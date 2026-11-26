@@ -1,6 +1,7 @@
 package com.iris.localai.ui.agent
 
 import com.iris.localai.I18n
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.R
 import com.iris.localai.agent.web.SearchText
 import com.iris.localai.ui.components.IrisDialog
@@ -153,7 +154,7 @@ private fun StepFoldRow(text: String, expanded: Boolean, onClick: () -> Unit) {
         Icon(Icons.Outlined.Build, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         Text(text, style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
+        Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
     }
 }
 
@@ -215,7 +216,7 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
             else Text(StepText.status(step.status), style = IrisType.caption, color = tint, maxLines = 1, softWrap = false)
             if (expandable) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary,
+                    Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph,
                     modifier = Modifier.padding(start = IrisDimens.space2).size(IrisDimens.space16).graphicsLayer { rotationZ = turn },
                 )
             }

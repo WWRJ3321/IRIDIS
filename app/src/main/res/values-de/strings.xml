@@ -493,17 +493,17 @@
     <string name="settings_efaae4">z. B.: Du bist ein knapper, professioneller Assistent. Antworte möglichst in Stichpunkten.</string>
     <string name="settings_9f7070">Kontext &amp; Gedächtnis</string>
     <string name="settings_0ebfd1">Kontextfenster</string>
-    <string name="settings_474626">Wie viel vom Chat das Modell auf einmal sieht; größer braucht mehr Speicher. Wirkt nach Neuladen des Modells</string>
+    <string name="settings_474626">Wie viel Chat das Modell auf einmal sieht; größer braucht mehr Speicher. Gilt nach Neuladen</string>
     <string name="settings_3f1fee">Bei Kontextüberlauf</string>
     <string name="settings_dc8bfe">Runden im gleitenden Fenster</string>
     <string name="settings_14f1d0">%1$s Runden</string>
     <string name="settings_f2104d">Wie viele letzte Runden das „gleitende Fenster“ behält</string>
     <string name="settings_0e766b">Schwelle für Zusammenfassung</string>
-    <string name="settings_4bc8ad">Überschreitet der Verlauf diesen Anteil des Kontextbudgets, fasst „Auto-Zusammenfassung“ zuerst ältere Runden zusammen</string>
+    <string name="settings_4bc8ad">Frühere Runden zusammenfassen, sobald der Verlauf diesen Anteil des Kontextbudgets übersteigt</string>
     <string name="settings_e471c9">Strategie pro Chat</string>
-    <string name="settings_99314d">„Strategie für diesen Chat“ im Kontextmenü zeigen, damit ein Chat eine andere Strategie nutzen kann</string>
-    <string name="settings_97fdbb">Du hast eine andere Strategie als „Nach Token-Budget“ gewählt: Im Chatmodus wird nicht mehr automatisch aufgeräumt, und die Hauptseite zeigt „%1$s“.</string>
-    <string name="settings_9a4613">Jeder Chat lässt sich über seine Kontextbelegung einzeln einstellen. Kontextverschiebung unterstützen nur GGUF-Modelle.</string>
+    <string name="settings_99314d">Einzelnen Chats eine andere Strategie erlauben</string>
+    <string name="settings_97fdbb">Diese Strategie räumt Chats nicht automatisch auf; die Hauptseite zeigt „%1$s“.</string>
+    <string name="settings_9a4613">Pro Chat über die Kontextanzeige einstellbar. Kontextverschiebung nur bei GGUF.</string>
     <string name="settings_81791e">Ressourcenstufe</string>
     <string name="settings_25a91d">Niedriger spart Energie, höher ist schneller</string>
     <string name="settings_81197c">.</string>
@@ -1054,7 +1054,7 @@
     <string name="models_7bc0c1">GPU-Laden hing beim letzten Mal; CPU wird standardmäßig genutzt · Rechts tippen zum Wiederholen</string>
     <string name="models_429d7e">Letztes Mal auf diesem Backend abgestürzt; wird beim Auto-Laden übersprungen · Rechts tippen zum Zurücksetzen</string>
     <string name="models_7e17b1">Aktiv: %1$s</string>
-    <string name="models_32578b">Schlägt das Laden fehl, werden automatisch GPU und CPU versucht. Änderungen gelten nach dem Neuladen.</string>
+    <string name="models_32578b">Schlägt das Laden fehl, werden GPU und dann CPU versucht. Gilt nach Neuladen.</string>
     <string name="models_a04961">Verhalten</string>
     <string name="models_112be9">Global übernehmen</string>
     <string name="models_4ebee0">Danach ändert die „Denken“-Taste im Eingabefeld den Wert dieses Modells</string>
@@ -1065,7 +1065,7 @@
     <string name="models_422a72">Max. Ausgabelänge</string>
     <string name="models_528fa3">Sampling, Leistung &amp; Cache</string>
     <string name="models_42ac9b">Sampling</string>
-    <string name="models_5be881">Anzahl der letzten Tokens für Repeat-/Presence-/Frequency-Strafen</string>
+    <string name="models_5be881">Wie viele letzte Tokens die Strafen berücksichtigen</string>
     <string name="models_b0db48">Zufalls-Seed</string>
     <string name="models_bf8c1c">Standard (%1$s)</string>
     <string name="models_c3318e">Leistung</string>
@@ -1165,7 +1165,7 @@
     <string name="settings_c97ff7">gehört nicht zum Open-Source-Teil dieses Projekts und wird von Maven Central (com.qualcomm.qti:geniex-android:%1$s, bei Fehler vom Aliyun-Mirror) geladen, per SHA-256 geprüft; nur die nötigen Bibliotheken bleiben.</string>
     <string name="settings_358252">Mit dem Download stimmst du den Qualcomm-Nutzungsbedingungen (Qualcomm Terms of Use) zu.</string>
     <string name="settings_ee089e">Lizenzdatei nicht gefunden. Die Lizenzen der Komponenten stehen in der Open-Source-Liste auf der vorherigen Seite.</string>
-    <string name="settings_a638b9">Von IRIDIS genutzte Drittanbieter-Komponenten und ihre vollständigen Lizenztexte. Zum Ansehen tippen.</string>
+    <string name="settings_a638b9">Drittanbieter-Komponenten und ihre Lizenzen.</string>
     <string name="settings_2cd607">Lizenzdatei nicht gefunden: %1$s</string>
     <string name="settings_9e910f">Projektseite</string>
     <string name="settings_204d38">Chat-Inhalt</string>
@@ -1180,11 +1180,11 @@
     <string name="settings_308707">%1$s Threads · %2$s · nice %3$s</string>
     <string name="settings_ef2768">Letzte Antwort</string>
     <string name="settings_c3cc2a">Noch keine Daten</string>
-    <string name="settings_c55f8f">Lade ein Modell und sende eine Nachricht, um hier Tempo, CPU und Strom je Stufe zu sehen</string>
+    <string name="settings_c55f8f">Nach einer Nachricht siehst du hier Tempo, CPU und Strom je Stufe</string>
     <string name="settings_7f6fa4">Stufen auf diesem Gerät</string>
     <string name="settings_83575b">CPU:\u0020</string>
     <string name="settings_78f6de">\nGPU:\u0020</string>
-    <string name="settings_bcecaf">Zum Stromvergleich Ladekabel abziehen, Helligkeit gleich lassen und dieselbe Frage einmal pro Stufe stellen.</string>
+    <string name="settings_bcecaf">Zum Stromvergleich: Ladekabel ab, Helligkeit fix, in jeder Stufe dieselbe Frage.</string>
     <string name="settings_97dbb1">Fehlerbehebung</string>
     <string name="settings_b100d8">Bildmodul deaktivieren (MNN)</string>
     <string name="settings_38669a">Bildmodelle nur als Text laden (nach Neuladen aktiv)</string>
@@ -1331,7 +1331,7 @@
     <string name="settings_027203">Modelle in „Downloads“ verschieben</string>
     <string name="settings_5b633a">Modelle werden verschoben…</string>
     <string name="settings_506943">Derzeit in der App gespeichert und wird bei Deinstallation gelöscht. In Download/IRIDIS gespeichert bleiben sie auch nach Neuinstallation</string>
-    <string name="settings_f08a87">Threads, Kerne und Priorität je Profil. Standardwerte basieren auf dem Chip dieses Geräts.</string>
+    <string name="settings_f08a87">Threads, Kerne und Priorität je Stufe, voreingestellt für diesen Chip.</string>
     <string name="settings_6fc6f4">CPU-Backend: Das Profil bestimmt Inferenz-Threads, Kerne und Priorität</string>
     <string name="settings_7588ab">\u0020(aktuell)</string>
     <string name="settings_e2e459">\u0020· Geändert</string>
@@ -1345,7 +1345,7 @@
     <string name="settings_26e98b">Priorität (nice)</string>
     <string name="settings_a9f9de">%1$s bis %2$s; kleiner = höhere Priorität, zu klein konkurriert mit der Oberfläche um die CPU</string>
     <string name="settings_117661">GPU-Leistungshinweis</string>
-    <string name="settings_febd08">OpenCL-Leistungshinweis für Adreno (Standard: Energiesparen→Niedrig, Mittel→Normal, Hoch→Hoch). Gilt beim Laden eines Modells, wenn MNN die GPU nutzt; LiteRT hat diese Option nicht, daher ohne Wirkung</string>
+    <string name="settings_febd08">Adreno-GPU-Leistungsstufe, folgt der Tempostufe. Nur für MNN auf der GPU</string>
     <string name="settings_2006be">Mandarin</string>
     <string name="settings_319dbf">Kantonesisch</string>
     <string name="settings_4145d4">Englisch</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">Der CPU dieses Geräts fehlen die %1$s-Befehle, daher kann die GGUF-Engine nicht laufen (Snapdragon 855/865 oder neuer erforderlich)</string>
     <string name="v250_compat_needed">Dieses Gerät braucht die Version für ältere Chips</string>
     <string name="v259_mtp">MTP-Beschleunigung (experimentell)</string>
-    <string name="v259_mtp_sub">Das Modell hat Multi-Token-Prediction-Schichten: erst entwerfen, dann prüfen. Gleiche Ausgabe, evtl. schneller. Gilt nach Neuladen</string>
+    <string name="v259_mtp_sub">Nutzt die eigenen Vorhersageschichten des Modells; gleiche Ausgabe, oft schneller. Gilt nach Neuladen</string>
     <string name="v2510_mtp_gpu">. Auf der GPU experimentell: evtl. langsamer oder schaltet sich selbst ab</string>
     <string name="v2510_litert_no_mtp">Diese Modelldatei enthält kein MTP – bitte die neue Version erneut herunterladen</string>
     <string name="v259_imagegen_models">Bildmodelle</string>
@@ -1967,7 +1967,7 @@
     <string name="v251_moe_cpu_sub">Experten bleiben auf der CPU und laden bei Bedarf: weniger RAM, langsamer. Gilt nach Neuladen</string>
     <string name="v254_les">Vorausschauende Experten-Planung (LES)</string>
     <string name="v254_les_auto">Auto: an bei Experten auf Abruf; aus bei GPU</string>
-    <string name="v254_les_sub">Lädt Experten der nächsten Schicht vor und cacht häufige. Nur CPU: GPU wird dann nicht genutzt. Wirkt nach Neuladen</string>
+    <string name="v254_les_sub">Lädt häufige Experten vor und cacht sie; nur CPU. Gilt nach Neuladen</string>
     <string name="v251_experts">Aktive Experten</string>
     <string name="v251_experts_default">Modellstandard (%1$d)</string>
     <string name="v251_experts_sub">Weniger ist schneller, Qualität kann sinken. Gilt nach Neuladen</string>
@@ -2046,11 +2046,11 @@
     <string name="v255_notes_exp">Experimentell</string>
     <string name="v255_notes_fix">Fehlerbehebungen</string>
     <string name="v256_warn_popups">Warn-Pop-ups</string>
-    <string name="v256_warn_popups_sub">Bei knappem Speicher vor dem Laden oder Bildgenerieren nachfragen. Aus: sofort starten (kann abstürzen)</string>
+    <string name="v256_warn_popups_sub">Bei knappem Speicher vor Laden oder Bildgenerierung nachfragen. Aus kann abstürzen</string>
     <string name="v256_sha_bad">%1$s: sha256-Prüfung fehlgeschlagen, gelöscht und neu geladen</string>
     <string name="v256_ctx_len">Kontextlänge</string>
     <string name="v256_ctx_len_now">Aktuell %1$s</string>
-    <string name="v256_ctx_len_hint">Eine Änderung lädt das Modell neu. Länger braucht mehr Speicher</string>
+    <string name="v256_ctx_len_hint">Ändern lädt das Modell neu; länger braucht mehr Speicher</string>
     <string name="v256_ctx_len_reload">Kontextlänge auf %1$s gesetzt, Modell wird neu geladen</string>
     <string name="v256_theme_mist">Nebelregen</string>
     <string name="v256_theme_sky">Himmel</string>
@@ -2179,7 +2179,7 @@
     <string name="npu27_qnn_installed">Installiert · QNN 2.50</string>
     <string name="npu27_geniex_installed">Installiert · GenieX %1$s</string>
     <string name="ctx27_takeover">Chat folgt den Entwickleroptionen; der Agent nutzt weiter diese Einstellung</string>
-    <string name="ig27c_nomodel">Kein Chatmodell geladen – es werden nur übliche Qualitätswörter ergänzt. Lade zuerst auf der Modellseite ein Chatmodell.</string>
+    <string name="ig27c_nomodel">Kein Chatmodell geladen; nur gängige Qualitätswörter werden ergänzt.</string>
     <string name="ig27c_manage">Tags verwalten</string>
     <string name="ig27c_search">Tags suchen</string>
     <string name="ig27c_all">Alle</string>

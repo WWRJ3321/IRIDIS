@@ -2,6 +2,7 @@
 package com.iris.localai.ui.components
 
 import com.iris.localai.I18n
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.R
 import com.iris.localai.ui.feedback.FeedbackEvent
 import com.iris.localai.ui.theme.IrisSpace
@@ -93,7 +94,7 @@ fun PageDescription(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = IrisType.secondary,
-        color = Iris.colors.textSecondary,
+        color = Iris.colors.textTertiary, // 3.0.1 r2: explanations step behind group headers (same size, headers are Medium + secondary)
         modifier = modifier.padding(start = SectionInset, end = IrisDimens.pageGutter, top = IrisDimens.space4, bottom = IrisDimens.space8),
     )
 }
@@ -320,7 +321,7 @@ fun AdvancedFold(key: String, title: String = I18n.s(R.string.components_dfac15)
         trailing = {
             Icon(
                 androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
-                tint = Iris.colors.textTertiary,
+                tint = Iris.colors.glyph,
                 modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
             )
         },
@@ -343,7 +344,7 @@ fun SectionFold(key: String, title: String, content: @Composable ColumnScope.() 
             trailing = {
                 Icon(
                     androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
-                    tint = Iris.colors.textTertiary,
+                    tint = Iris.colors.glyph,
                     modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
                 )
             },
@@ -361,7 +362,7 @@ fun HairlineDivider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPad
 @Composable
 fun Chevron() = Icon(
     Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
-    tint = Iris.colors.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium),
+    tint = Iris.colors.glyph, modifier = Modifier.size(IrisDimens.iconMedium),
 )
 
 /** Full-width navigation row used in the drawer: icon + label, rounded highlight. */

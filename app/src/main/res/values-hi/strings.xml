@@ -493,17 +493,17 @@
     <string name="settings_efaae4">उदाहरण: आप एक संक्षिप्त, पेशेवर सहायक हैं। जहाँ हो सके बिंदुओं में जवाब दें।</string>
     <string name="settings_9f7070">कॉन्टेक्स्ट और मेमोरी</string>
     <string name="settings_0ebfd1">कॉन्टेक्स्ट विंडो</string>
-    <string name="settings_474626">मॉडल एक बार में चैट का कितना हिस्सा देखता है; बड़ा = ज़्यादा मेमोरी। मॉडल रीलोड के बाद लागू</string>
+    <string name="settings_474626">मॉडल एक बार में कितनी चैट देखता है; बड़ा = ज़्यादा मेमोरी। दोबारा लोड करने पर लागू</string>
     <string name="settings_3f1fee">कॉन्टेक्स्ट से ज़्यादा होने पर</string>
     <string name="settings_dc8bfe">स्लाइडिंग विंडो के राउंड</string>
     <string name="settings_14f1d0">%1$s राउंड</string>
     <string name="settings_f2104d">“स्लाइडिंग विंडो” कितने हाल के राउंड रखे</string>
     <string name="settings_0e766b">सारांश सीमा</string>
-    <string name="settings_4bc8ad">इतिहास कॉन्टेक्स्ट बजट के इस हिस्से से ज़्यादा हो तो “ऑटो सारांश” पहले पुराने राउंड का सारांश बनाता है</string>
+    <string name="settings_4bc8ad">इतिहास संदर्भ बजट का यह हिस्सा पार करे तो पुरानी बातचीत का सार बनाएँ</string>
     <string name="settings_e471c9">हर चैट की रणनीति</string>
-    <string name="settings_99314d">चैट के कॉन्टेक्स्ट मेनू में “इस चैट की रणनीति” दिखाएँ ताकि किसी चैट में अलग रणनीति चुनी जा सके</string>
-    <string name="settings_97fdbb">आपने “टोकन बजट के अनुसार” के अलावा रणनीति चुनी है: चैट मोड अब अपने आप व्यवस्थित नहीं करेगा, और मुख्य पेज पर “%1$s” दिखेगा।</string>
-    <string name="settings_9a4613">हर चैट को उसके कॉन्टेक्स्ट उपयोग से अलग सेट कर सकते हैं। कॉन्टेक्स्ट शिफ़्ट केवल GGUF मॉडल में।</string>
+    <string name="settings_99314d">किसी एक चैट को अलग रणनीति इस्तेमाल करने दें</string>
+    <string name="settings_97fdbb">यह रणनीति चैट अपने-आप नहीं समेटती; मुख्य पेज पर “%1$s” दिखता है।</string>
+    <string name="settings_9a4613">हर चैट के लिए संदर्भ उपयोग से सेट करें। संदर्भ खिसकाना केवल GGUF में।</string>
     <string name="settings_81791e">संसाधन स्तर</string>
     <string name="settings_25a91d">कम = बिजली की बचत, ज़्यादा = तेज़</string>
     <string name="settings_81197c">।</string>
@@ -1054,7 +1054,7 @@
     <string name="models_7bc0c1">पिछली बार GPU लोड अटक गया, डिफ़ॉल्ट रूप से CPU उपयोग हो रहा है · दोबारा कोशिश के लिए दाएँ टैप करें</string>
     <string name="models_429d7e">पिछली बार इस बैकएंड पर क्रैश हुआ, ऑटो-लोड में छोड़ा जाएगा · हटाने के लिए दाएँ टैप करें</string>
     <string name="models_7e17b1">उपयोग में: %1$s</string>
-    <string name="models_32578b">लोड विफल होने पर अपने-आप GPU, फिर CPU आज़माया जाता है। बदलाव दोबारा लोड करने पर लागू होंगे।</string>
+    <string name="models_32578b">लोड विफल हो तो पहले GPU फिर CPU आज़माया जाता है। दोबारा लोड करने पर लागू।</string>
     <string name="models_a04961">व्यवहार</string>
     <string name="models_112be9">ग्लोबल अनुसार</string>
     <string name="models_4ebee0">अलग से सेट करने पर इनपुट बॉक्स का “सोचें” बटन इसी मॉडल का मान बदलेगा</string>
@@ -1065,7 +1065,7 @@
     <string name="models_422a72">अधिकतम आउटपुट लंबाई</string>
     <string name="models_528fa3">सैंपलिंग, परफ़ॉर्मेंस और कैश</string>
     <string name="models_42ac9b">सैंपलिंग</string>
-    <string name="models_5be881">repeat / presence / frequency पेनल्टी के लिए हाल के कितने token गिने जाएँ</string>
+    <string name="models_5be881">दंड कितने हाल के टोकन देखता है</string>
     <string name="models_b0db48">रैंडम सीड</string>
     <string name="models_bf8c1c">डिफ़ॉल्ट (%1$s)</string>
     <string name="models_c3318e">परफ़ॉर्मेंस</string>
@@ -1165,7 +1165,7 @@
     <string name="settings_c97ff7">जो इस प्रोजेक्ट के ओपन सोर्स हिस्से में नहीं है; इसे Maven Central (com.qualcomm.qti:geniex-android:%1$s, विफल होने पर Aliyun मिरर) से डाउनलोड किया जाता है, SHA-256 जाँच के बाद केवल ज़रूरी लाइब्रेरी रखी जाती हैं।</string>
     <string name="settings_358252">डाउनलोड करके आप Qualcomm की उपयोग शर्तों (Qualcomm Terms of Use) से सहमत होते हैं।</string>
     <string name="settings_ee089e">लाइसेंस फ़ाइल नहीं मिली। हर घटक का लाइसेंस पिछले पेज की ओपन सोर्स घटक सूची में देखें।</string>
-    <string name="settings_a638b9">IRIDIS द्वारा उपयोग किए गए तृतीय-पक्ष घटक और उनके पूरे लाइसेंस। देखने के लिए टैप करें।</string>
+    <string name="settings_a638b9">तृतीय-पक्ष घटक और उनके लाइसेंस।</string>
     <string name="settings_2cd607">लाइसेंस फ़ाइल नहीं मिली: %1$s</string>
     <string name="settings_9e910f">प्रोजेक्ट होमपेज</string>
     <string name="settings_204d38">चैट सामग्री</string>
@@ -1180,11 +1180,11 @@
     <string name="settings_308707">%1$s थ्रेड · %2$s · nice %3$s</string>
     <string name="settings_ef2768">पिछला जवाब</string>
     <string name="settings_c3cc2a">अभी कोई डेटा नहीं</string>
-    <string name="settings_c55f8f">मॉडल लोड करके एक संदेश भेजें, यहाँ हर स्तर की गति, CPU और करंट दिखेगा</string>
+    <string name="settings_c55f8f">संदेश भेजने के बाद हर स्तर की गति, CPU और करंट यहाँ दिखेगा</string>
     <string name="settings_7f6fa4">इस डिवाइस के स्तर</string>
     <string name="settings_83575b">CPU:\u0020</string>
     <string name="settings_78f6de">\nGPU:\u0020</string>
-    <string name="settings_bcecaf">करंट की तुलना के लिए चार्जर निकालें, ब्राइटनेस एक जैसी रखें और हर स्तर में एक ही सवाल एक बार पूछें।</string>
+    <string name="settings_bcecaf">करंट की तुलना के लिए: चार्जर हटाएँ, ब्राइटनेस स्थिर रखें, हर स्तर में वही सवाल पूछें।</string>
     <string name="settings_97dbb1">समस्या निवारण</string>
     <string name="settings_b100d8">विज़न मॉड्यूल बंद करें (MNN)</string>
     <string name="settings_38669a">विज़न मॉडल केवल टेक्स्ट के रूप में लोड करें (दोबारा लोड करने पर लागू)</string>
@@ -1331,7 +1331,7 @@
     <string name="settings_027203">मॉडल डाउनलोड फ़ोल्डर में ले जाएँ</string>
     <string name="settings_5b633a">मॉडल स्थानांतरित हो रहे हैं…</string>
     <string name="settings_506943">अभी ऐप में सहेजे हैं, अनइंस्टॉल करने पर साथ में हट जाएँगे। Download/IRIDIS में रखने पर दोबारा इंस्टॉल करने से भी नहीं हटेंगे</string>
-    <string name="settings_f08a87">हर प्रोफ़ाइल के थ्रेड, कोर और प्राथमिकता। डिफ़ॉल्ट मान इस डिवाइस की चिप के अनुसार बनते हैं।</string>
+    <string name="settings_f08a87">हर स्तर के थ्रेड, कोर और प्राथमिकता; डिफ़ॉल्ट इस चिप के अनुसार।</string>
     <string name="settings_6fc6f4">CPU बैकएंड: प्रोफ़ाइल इनफ़रेंस थ्रेड, कोर और प्राथमिकता तय करती है</string>
     <string name="settings_7588ab">\u0020(वर्तमान)</string>
     <string name="settings_e2e459">\u0020· बदला गया</string>
@@ -1345,7 +1345,7 @@
     <string name="settings_26e98b">प्राथमिकता (nice)</string>
     <string name="settings_a9f9de">%1$s से %2$s; कम मान = अधिक प्राथमिकता, बहुत कम होने पर UI से CPU की होड़ होगी</string>
     <string name="settings_117661">GPU परफ़ॉर्मेंस संकेत</string>
-    <string name="settings_febd08">Adreno का OpenCL परफ़ॉर्मेंस संकेत (डिफ़ॉल्ट: बचत→कम, मध्यम→सामान्य, उच्च→उच्च)। MNN के GPU पर मॉडल लोड करते समय लागू होता है; LiteRT में यह विकल्प नहीं, इसलिए असर नहीं होता</string>
+    <string name="settings_febd08">Adreno GPU प्रदर्शन स्तर, गति स्तर के साथ। केवल GPU पर MNN के लिए</string>
     <string name="settings_2006be">मंदारिन</string>
     <string name="settings_319dbf">कैंटोनीज़</string>
     <string name="settings_4145d4">अंग्रेज़ी</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">इस डिवाइस के CPU में %1$s निर्देश नहीं हैं, इसलिए GGUF इंजन नहीं चल सकता (Snapdragon 855/865 या नया आवश्यक)</string>
     <string name="v250_compat_needed">इस डिवाइस को पुराने चिप वाला संस्करण चाहिए</string>
     <string name="v259_mtp">MTP त्वरण (प्रायोगिक)</string>
-    <string name="v259_mtp_sub">मॉडल में मल्टी-टोकन प्रेडिक्शन परतें हैं: पहले ड्राफ्ट, फिर जाँच। आउटपुट वही, संभवतः तेज़। दोबारा लोड करने पर लागू</string>
+    <string name="v259_mtp_sub">मॉडल की अपनी पूर्वानुमान परतों से तेज़; आउटपुट वही। दोबारा लोड करने पर लागू</string>
     <string name="v2510_mtp_gpu">। GPU पर प्रायोगिक: धीमा हो सकता है या अपने-आप बंद हो सकता है</string>
     <string name="v2510_litert_no_mtp">इस मॉडल फ़ाइल में MTP नहीं है; नया संस्करण फिर से डाउनलोड करें</string>
     <string name="v259_imagegen_models">इमेज मॉडल</string>
@@ -1967,7 +1967,7 @@
     <string name="v251_moe_cpu_sub">एक्सपर्ट CPU पर रहते हैं और ज़रूरत पर लोड होते हैं: कम RAM, धीमा। दोबारा लोड करने पर लागू</string>
     <string name="v254_les">आगे की एक्सपर्ट शेड्यूलिंग (LES)</string>
     <string name="v254_les_auto">ऑटो: ऑन-डिमांड एक्सपर्ट पर चालू; GPU चुनने पर बंद</string>
-    <string name="v254_les_sub">अगली लेयर के एक्सपर्ट पहले से पढ़ता है। केवल CPU: चालू रहने पर GPU उपयोग नहीं होता। रीलोड के बाद लागू</string>
+    <string name="v254_les_sub">अक्सर उपयोग होने वाले विशेषज्ञ पहले से लोड व कैश; केवल CPU। दोबारा लोड करने पर लागू</string>
     <string name="v251_experts">सक्रिय एक्सपर्ट</string>
     <string name="v251_experts_default">मॉडल डिफ़ॉल्ट (%1$d)</string>
     <string name="v251_experts_sub">कम = तेज़, गुणवत्ता घट सकती है। दोबारा लोड करने पर लागू</string>
@@ -2046,11 +2046,11 @@
     <string name="v255_notes_exp">प्रायोगिक</string>
     <string name="v255_notes_fix">बग सुधार</string>
     <string name="v256_warn_popups">चेतावनी पॉप-अप</string>
-    <string name="v256_warn_popups_sub">लोड या इमेज बनाने से पहले मेमोरी कम हो तो पूछें। बंद: सीधे शुरू (क्रैश हो सकता है)</string>
+    <string name="v256_warn_popups_sub">मेमोरी कम हो तो लोड या इमेज बनाने से पहले पूछें। बंद करने पर क्रैश हो सकता है</string>
     <string name="v256_sha_bad">%1$s का sha256 मेल नहीं खाया; हटाकर फिर डाउनलोड कर रहे हैं</string>
     <string name="v256_ctx_len">कॉन्टेक्स्ट लंबाई</string>
     <string name="v256_ctx_len_now">अभी %1$s</string>
-    <string name="v256_ctx_len_hint">बदलने पर मॉडल फिर से लोड होगा; लंबा होने पर ज़्यादा मेमोरी लगती है</string>
+    <string name="v256_ctx_len_hint">बदलने पर मॉडल दोबारा लोड होगा; लंबा = ज़्यादा मेमोरी</string>
     <string name="v256_ctx_len_reload">कॉन्टेक्स्ट %1$s किया, मॉडल फिर से लोड हो रहा है</string>
     <string name="v256_theme_mist">धुंध</string>
     <string name="v256_theme_sky">आसमान</string>
@@ -2179,7 +2179,7 @@
     <string name="npu27_qnn_installed">इंस्टॉल · QNN 2.50</string>
     <string name="npu27_geniex_installed">इंस्टॉल · GenieX %1$s</string>
     <string name="ctx27_takeover">चैट डेवलपर विकल्पों से; एजेंट अब भी यही सेटिंग मानता है</string>
-    <string name="ig27c_nomodel">कोई चैट मॉडल लोड नहीं है, इसलिए केवल सामान्य गुणवत्ता शब्द जोड़े जाएँगे। पहले मॉडल पेज पर चैट मॉडल लोड करें।</string>
+    <string name="ig27c_nomodel">चैट मॉडल लोड नहीं; केवल आम गुणवत्ता शब्द जोड़े जाएँगे।</string>
     <string name="ig27c_manage">टैग प्रबंधित करें</string>
     <string name="ig27c_search">टैग खोजें</string>
     <string name="ig27c_all">सभी</string>

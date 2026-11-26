@@ -25,6 +25,15 @@
 | 8 | 「已加载」用强调色；删除图标降为三级灰 | models/ModelsScreen.kt |
 | 9 | 侧栏日期分组标签改二级灰 | chat/HistoryDrawer.kt |
 
+## 第二轮（r2，versionCode 302）
+| # | 改动 | 位置 |
+|---|---|---|
+| 10 | 图标与文字分开：新增 `IrisColors.glyph`（加深前的三级灰），箭头、回复操作、侧栏置顶/搜索/清空、删除、拖动手柄用它，比小字浅一档 | theme/Theme.kt 及各调用处 |
+| 11 | 页面说明（PageDescription）改三级灰，与分组标题拉开 | components/Lists.kt |
+| 12 | 回复里一、二级标题上方留白 6→12dp，其它 2→4dp | markdown/MarkdownView.kt |
+| 13 | 工具箱卡片：名称 SemiBold，用途改三级灰，中间留 2dp | toolbox/ToolboxPage.kt |
+| 14 | 17 条设置说明精简，7 种语言同步，占位符不变 | res/values*/strings.xml |
+
 ## 刻意没动
 - 主页按钮位置、数量、隐藏规则（按既定布局规则）。
 - 字号体系仍是 28/20/16/14/12 五级，没有新增字号。

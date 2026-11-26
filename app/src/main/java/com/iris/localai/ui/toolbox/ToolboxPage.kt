@@ -180,8 +180,10 @@ private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Mo
                 Icon(icon, null, tint = c.accent, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.height(IrisDimens.space12))
-            Text(title, style = IrisType.label, color = c.text)
-            Text(sub, style = IrisType.caption, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // 3.0.1 r2: name first (SemiBold), the one-line use steps back to tertiary
+            Text(title, style = IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.text)
+            Spacer(Modifier.height(IrisDimens.space2))
+            Text(sub, style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

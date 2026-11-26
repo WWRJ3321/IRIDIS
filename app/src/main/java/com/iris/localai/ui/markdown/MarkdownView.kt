@@ -107,7 +107,7 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
             Text(
                 rememberInline(block.text, c),
                 style = head.copy(color = color).chatScaled(f),
-                modifier = Modifier.padding(top = if (block.level <= 2) IrisDimens.space6 else IrisDimens.space2),
+                modifier = Modifier.padding(top = if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4), // 3.0.1 r2: more air above than below, a heading belongs to what follows
             )
         }
         is MdBlock.Paragraph -> Text(rememberInline(block.text, c), style = body)

@@ -1,5 +1,6 @@
 package com.iris.localai.ui.models
 import androidx.compose.foundation.text.selection.SelectionContainer
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.ui.components.InlineError
 import com.iris.localai.ui.motion.RollingText
 
@@ -763,7 +764,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.material3.Icon(
-            Icons.Outlined.DragHandle, I18n.s(R.string.models_138a26), tint = c.textTertiary,
+            Icons.Outlined.DragHandle, I18n.s(R.string.models_138a26), tint = c.glyph,
             modifier = dragHandle.size(40.dp).padding(IrisDimens.space8),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(IrisDimens.space2)) {
@@ -803,7 +804,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
             else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !busy && state !is EngineState.Loading)
         }
         PressableIcon(Icons.Outlined.Tune, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.textTertiary, enabled = !loading, onClick = onDelete)
+        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
     }
 }
 

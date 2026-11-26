@@ -1,6 +1,7 @@
 package com.iris.localai.ui.agent
 
 import com.iris.localai.I18n
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.R
 import com.iris.localai.ui.feedback.FeedbackEvent
 import com.iris.localai.ui.theme.IrisSpace
@@ -106,7 +107,7 @@ fun PlanCard(plan: Plan?, backdrop: GlassBackdrop, onClear: () -> Unit, modifier
                     style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
+                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
                 PressableIcon(Icons.Outlined.Close, I18n.s(R.string.agent_ed1da1), size = 40.dp, iconSize = IrisDimens.space16, tint = c.textTertiary, onClick = onClear)
             }
             AnimatedVisibility(open, enter = IrisMotion.expand(), exit = IrisMotion.collapse()) {

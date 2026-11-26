@@ -1,6 +1,7 @@
 package com.iris.localai.ui.chat
 
 import com.iris.localai.I18n
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.IrisApp
 import com.iris.localai.R
 import com.iris.localai.agent.core.Citations
@@ -377,16 +378,16 @@ private fun ActionRow(
         val iconSize = 18.dp
         PressableIcon(
             if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
-            size = 40.dp, iconSize = iconSize, tint = c.textTertiary, haptic = true,
+            size = 40.dp, iconSize = iconSize, tint = c.glyph, haptic = true,
             modifier = Modifier.padding(end = IrisDimens.space2),
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.textTertiary, onClick = onRegenerate)
+            PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
         PressableIcon(
             if (speaking) Icons.Outlined.StopCircle else Icons.AutoMirrored.Outlined.VolumeUp,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
-            size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.textTertiary,
+            size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
             modifier = Modifier.pulse(speaking, min = 0.55f),
             onClick = if (speaking) onStopSpeaking else onSpeak,
         )
@@ -395,7 +396,7 @@ private fun ActionRow(
             var overflow by remember { mutableStateOf(false) }
             val translator = rememberTranslator()
             Box {
-                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = 40.dp, iconSize = iconSize, tint = c.textTertiary) { overflow = true }
+                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = 40.dp, iconSize = iconSize, tint = c.glyph) { overflow = true }
                 IrisMenu(overflow, { overflow = false }) {
                     // translate the answer (thinking excluded), shown under the reply.
                     if (answer.isNotBlank()) IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { overflow = false; translator.translateMessage(message.id, answer) }
@@ -460,7 +461,7 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
             }
             Icon(
                 Icons.Outlined.KeyboardArrowDown, if (expanded) I18n.s(R.string.chat_83cb1e) else I18n.s(R.string.chat_fedcac),
-                tint = c.textTertiary, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = arrow },
+                tint = c.glyph, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = arrow },
             )
         }
         // While thinking streams the body is already there (one line tall), so the first words do

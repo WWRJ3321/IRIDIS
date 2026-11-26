@@ -1,6 +1,7 @@
 package com.iris.localai.ui.settings
 
 import androidx.compose.animation.core.animateFloatAsState
+import com.iris.localai.ui.theme.glyph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -299,7 +300,7 @@ private fun MiniButton(item: HomeItem, lifted: Boolean) {
             if (!iconOnly) {
                 Text(LayoutText.label(item), color = fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Clip)
                 if (item == HomeItem.MODEL || item == HomeItem.CHARACTER || item == HomeItem.SPEED) {
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(14.dp))
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.iris.localai.ui.whatsnew
 
 import androidx.compose.animation.animateContentSize
+import com.iris.localai.ui.theme.glyph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -103,7 +104,7 @@ private fun ReleaseCard(r: UpdateNotes.Release, isCurrent: Boolean, open: Boolea
             if (collapsible) {
                 if (!open) Text(I18n.s(R.string.v30b2_notes_count, r.items.size), style = IrisType.caption, color = c.textTertiary)
                 val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, com.iris.localai.ui.motion.IrisMotion.standard(), label = "notesChevron")
-                Icon(com.iris.localai.ui.icons.IrisIcons.ChevronRight, null, tint = c.textTertiary,
+                Icon(com.iris.localai.ui.icons.IrisIcons.ChevronRight, null, tint = c.glyph,
                     modifier = Modifier.padding(start = IrisDimens.space4).size(18.dp).graphicsLayer { rotationZ = rot })
             }
         }

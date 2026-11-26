@@ -1,6 +1,7 @@
 package com.iris.localai.ui.chat
 
 import com.iris.localai.I18n
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.R
 import com.iris.localai.data.ChatExport
 import com.iris.localai.data.HistorySearch
@@ -717,7 +718,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             .padding(start = IrisDimens.space12, end = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium))
+        Icon(Icons.Outlined.Search, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.iconMedium))
         Spacer(Modifier.width(IrisDimens.space8))
         BasicTextField(
             value, onChange, singleLine = true,
@@ -731,7 +732,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             },
         )
         AnimatedVisibility(value.isNotEmpty(), enter = IrisMotion.fadeIn(), exit = IrisMotion.fadeOut()) {
-            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_4403fc), size = 36.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { onChange("") }
+            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_4403fc), size = 36.dp, iconSize = IrisDimens.iconSmall, tint = c.glyph) { onChange("") }
         }
     }
 }
@@ -810,7 +811,7 @@ private fun ConversationItem(
                 }
             }
             if (s.pinned) {
-                Icon(Icons.Outlined.PushPin, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
+                Icon(Icons.Outlined.PushPin, null, tint = c.glyph, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(IrisDimens.space6))
             }
             Text(

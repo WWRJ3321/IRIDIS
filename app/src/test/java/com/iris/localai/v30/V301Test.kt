@@ -35,6 +35,22 @@ class V301Test {
         assertTrue(src("ui/agent/FilesPage.kt").contains("IrisType.crumbStrong else IrisType.secondary"))
     }
 
+    @Test fun glyphsStayQuiet() {
+        val t = src("ui/theme/Theme.kt")
+        assertTrue(t.contains("quietGlyph = if (c.quietGlyph != Color.Unspecified) c.quietGlyph else c.textTertiary"))
+        // 图标用原三级灰：浅色 0x8C 对白底 ≥ 3:1（非文字图形），且比加深后的小字浅
+        assertTrue(contrast(0x8C, 0xFF) >= 3.0)
+        assertTrue(0x8C > 0x75)
+        assertTrue(src("ui/components/Lists.kt").contains("tint = Iris.colors.glyph, modifier = Modifier.size(IrisDimens.iconMedium)"))
+        val m = src("ui/chat/MessageItem.kt")
+        assertTrue(m.contains("tint = if (speaking) c.text else c.glyph"))
+        assertTrue(!m.contains("iconSize = iconSize, tint = c.textTertiary"))
+    }
+
+    @Test fun headingAir() {
+        assertTrue(src("ui/markdown/MarkdownView.kt").contains("if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4"))
+    }
+
     private fun lum(v: Int): Double { val s = v / 255.0; return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4) }
     private fun contrast(a: Int, b: Int): Double { val x = lum(a); val y = lum(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05) }
 }

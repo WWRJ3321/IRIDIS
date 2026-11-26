@@ -72,7 +72,13 @@ data class IrisColors(
     val backgroundTop: Color = Color.Unspecified,
     /** 柔光: the tinted tile behind row icons (Unspecified = no tile, 经典). */
     val iconTile: Color = Color.Unspecified,
+    /** 3.0.1 r2: tone of quiet glyphs (chevrons, reply actions) — the palette's own tertiary,
+     *  kept when [Legibility] lifts tertiary text, so icons stay a step behind small text. */
+    val quietGlyph: Color = Color.Unspecified,
 )
+
+/** Quiet glyph tone; falls back to tertiary text outside [IrisTheme]. */
+val IrisColors.glyph: Color get() = if (quietGlyph != Color.Unspecified) quietGlyph else textTertiary
 
 /** HyperOS blue (dark and light use the same hue; light is a touch deeper for contrast on white). */
 internal val HyperBlueLight = Color(0xFF0D84FF)
@@ -197,7 +203,10 @@ object Legibility {
     const val LIGHT_T = 0.5f
     const val DARK_T = 0.3f
     fun apply(c: IrisColors): IrisColors =
-        c.copy(textTertiary = SoftLook.mix(c.textTertiary, c.textSecondary, if (c.isDark) DARK_T else LIGHT_T))
+        c.copy(
+            textTertiary = SoftLook.mix(c.textTertiary, c.textSecondary, if (c.isDark) DARK_T else LIGHT_T),
+            quietGlyph = if (c.quietGlyph != Color.Unspecified) c.quietGlyph else c.textTertiary,
+        )
 }
 
 object SoftLook {

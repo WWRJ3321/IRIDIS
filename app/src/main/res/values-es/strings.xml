@@ -493,17 +493,17 @@
     <string name="settings_efaae4">Ej.: Eres un asistente conciso y profesional. Responde con viñetas cuando sea posible.</string>
     <string name="settings_9f7070">Contexto y memoria</string>
     <string name="settings_0ebfd1">Ventana de contexto</string>
-    <string name="settings_474626">Cuánto del chat ve el modelo a la vez; más grande usa más memoria. Se aplica tras recargar el modelo</string>
+    <string name="settings_474626">Cuánto chat ve el modelo a la vez; más grande usa más memoria. Se aplica al recargar</string>
     <string name="settings_3f1fee">Al desbordar el contexto</string>
     <string name="settings_dc8bfe">Turnos de la ventana deslizante</string>
     <string name="settings_14f1d0">%1$s turnos</string>
     <string name="settings_f2104d">Cuántos turnos recientes conserva la «ventana deslizante»</string>
     <string name="settings_0e766b">Umbral de resumen</string>
-    <string name="settings_4bc8ad">Cuando el historial supera esta parte del presupuesto de contexto, el «resumen automático» resume primero los turnos antiguos</string>
+    <string name="settings_4bc8ad">Resume los turnos anteriores cuando el historial supera esta parte del presupuesto de contexto</string>
     <string name="settings_e471c9">Estrategia por chat</string>
-    <string name="settings_99314d">Muestra «Estrategia de este chat» en el menú de contexto para que un chat use otra estrategia</string>
-    <string name="settings_97fdbb">Elegiste una estrategia distinta de «Por presupuesto de tokens»: el modo chat ya no ordena automáticamente y la página principal muestra «%1$s».</string>
-    <string name="settings_9a4613">Cada chat se ajusta por separado desde su uso de contexto. El desplazamiento de contexto solo funciona con modelos GGUF.</string>
+    <string name="settings_99314d">Permitir que un chat use otra estrategia</string>
+    <string name="settings_97fdbb">Esta estrategia no ordena los chats automáticamente; la página principal muestra «%1$s».</string>
+    <string name="settings_9a4613">Ajustable por chat desde el uso de contexto. El desplazamiento de contexto es solo GGUF.</string>
     <string name="settings_81791e">Nivel de recursos</string>
     <string name="settings_25a91d">Más bajo ahorra energía, más alto es más rápido</string>
     <string name="settings_81197c">.</string>
@@ -1054,7 +1054,7 @@
     <string name="models_7bc0c1">La carga en GPU se bloqueó la última vez; se usa CPU por defecto · Toca a la derecha para reintentar</string>
     <string name="models_429d7e">Falló en este backend la última vez; se omitirá al cargar automáticamente · Toca a la derecha para borrar</string>
     <string name="models_7e17b1">En uso: %1$s</string>
-    <string name="models_32578b">Si la carga falla, se prueba automáticamente con GPU y luego CPU. Los cambios se aplican al recargar.</string>
+    <string name="models_32578b">Si la carga falla, se prueban GPU y luego CPU. Se aplica al recargar.</string>
     <string name="models_a04961">Comportamiento</string>
     <string name="models_112be9">Seguir ajuste global</string>
     <string name="models_4ebee0">Una vez configurado, el botón «Pensar» del cuadro de texto cambia el valor de este modelo</string>
@@ -1065,7 +1065,7 @@
     <string name="models_422a72">Longitud máxima de salida</string>
     <string name="models_528fa3">Muestreo, rendimiento y caché</string>
     <string name="models_42ac9b">Muestreo</string>
-    <string name="models_5be881">Cuántos tokens recientes cuentan para las penalizaciones repeat / presence / frequency</string>
+    <string name="models_5be881">Cuántos tokens recientes cuentan para las penalizaciones</string>
     <string name="models_b0db48">Semilla aleatoria</string>
     <string name="models_bf8c1c">Predeterminado (%1$s)</string>
     <string name="models_c3318e">Rendimiento</string>
@@ -1165,7 +1165,7 @@
     <string name="settings_c97ff7">no forma parte del código abierto de este proyecto y se descarga de Maven Central (com.qualcomm.qti:geniex-android:%1$s, con el espejo de Aliyun si falla); se verifica con SHA-256 y solo se conservan las bibliotecas necesarias.</string>
     <string name="settings_358252">Al descargar, aceptas los términos de uso de Qualcomm (Qualcomm Terms of Use).</string>
     <string name="settings_ee089e">No se encontró el archivo de licencia. Consulta la lista de componentes de código abierto en la página anterior.</string>
-    <string name="settings_a638b9">Componentes de terceros que usa IRIDIS y sus licencias completas. Toca para ver.</string>
+    <string name="settings_a638b9">Componentes de terceros y sus licencias.</string>
     <string name="settings_2cd607">No se encontró el archivo de licencia: %1$s</string>
     <string name="settings_9e910f">Página del proyecto</string>
     <string name="settings_204d38">Contenido del chat</string>
@@ -1180,11 +1180,11 @@
     <string name="settings_308707">%1$s hilos · %2$s · nice %3$s</string>
     <string name="settings_ef2768">Última respuesta</string>
     <string name="settings_c3cc2a">Aún no hay datos</string>
-    <string name="settings_c55f8f">Carga un modelo y envía un mensaje para ver aquí la velocidad, CPU y corriente de cada nivel</string>
+    <string name="settings_c55f8f">Envía un mensaje para ver aquí velocidad, CPU y corriente de cada nivel</string>
     <string name="settings_7f6fa4">Niveles en este dispositivo</string>
     <string name="settings_83575b">CPU:\u0020</string>
     <string name="settings_78f6de">\nGPU:\u0020</string>
-    <string name="settings_bcecaf">Para comparar la corriente, desconecta el cargador, mantén el brillo fijo y haz la misma pregunta una vez en cada nivel.</string>
+    <string name="settings_bcecaf">Para comparar la corriente: desenchufa, brillo fijo y la misma pregunta en cada nivel.</string>
     <string name="settings_97dbb1">Solución de problemas</string>
     <string name="settings_b100d8">Desactivar módulo de visión (MNN)</string>
     <string name="settings_38669a">Cargar modelos de visión solo como texto (se aplica al recargar)</string>
@@ -1331,7 +1331,7 @@
     <string name="settings_027203">Mover modelos a Descargas</string>
     <string name="settings_5b633a">Moviendo modelos…</string>
     <string name="settings_506943">Ahora se guardan en la app y se borran al desinstalarla. En Download/IRIDIS se conservan aunque reinstales</string>
-    <string name="settings_f08a87">Hilos, núcleos y prioridad de cada perfil. Los valores predeterminados se basan en el chip de este dispositivo.</string>
+    <string name="settings_f08a87">Hilos, núcleos y prioridad por nivel, ajustados a este chip por defecto.</string>
     <string name="settings_6fc6f4">Backend CPU: el perfil define hilos de inferencia, núcleos y prioridad</string>
     <string name="settings_7588ab">\u0020(actual)</string>
     <string name="settings_e2e459">\u0020· Modificado</string>
@@ -1345,7 +1345,7 @@
     <string name="settings_26e98b">Prioridad (nice)</string>
     <string name="settings_a9f9de">%1$s a %2$s; menor = más prioridad; demasiado bajo compite con la interfaz por la CPU</string>
     <string name="settings_117661">Sugerencia de rendimiento GPU</string>
-    <string name="settings_febd08">Sugerencia de rendimiento OpenCL de Adreno (por defecto: Ahorro→Bajo, Medio→Normal, Alto→Alto). Se aplica al cargar el modelo cuando MNN usa la GPU; LiteRT no tiene esta opción, así que no influye</string>
+    <string name="settings_febd08">Nivel de rendimiento de la GPU Adreno; sigue el nivel de velocidad. Solo para MNN en GPU</string>
     <string name="settings_2006be">Mandarín</string>
     <string name="settings_319dbf">Cantonés</string>
     <string name="settings_4145d4">Inglés</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">La CPU de este dispositivo no tiene las instrucciones %1$s, por lo que el motor GGUF no puede ejecutarse (requiere Snapdragon 855/865 o superior)</string>
     <string name="v250_compat_needed">Este dispositivo necesita la versión para chips antiguos</string>
     <string name="v259_mtp">Aceleración MTP (experimental)</string>
-    <string name="v259_mtp_sub">El modelo tiene capas de predicción multitoken: borrador y verificación. Misma salida, posiblemente más rápido. Se aplica al recargar</string>
+    <string name="v259_mtp_sub">Usa las capas de predicción del propio modelo para acelerar; misma salida. Se aplica al recargar</string>
     <string name="v2510_mtp_gpu">. Experimental en GPU: puede ser más lento o desactivarse solo</string>
     <string name="v2510_litert_no_mtp">Este archivo de modelo no incluye MTP; vuelve a descargar la versión nueva</string>
     <string name="v259_imagegen_models">Modelos de imagen</string>
@@ -1967,7 +1967,7 @@
     <string name="v251_moe_cpu_sub">Los expertos quedan en la CPU y se cargan bajo demanda: menos RAM, más lento. Se aplica al recargar</string>
     <string name="v254_les">Planificación anticipada de expertos (LES)</string>
     <string name="v254_les_auto">Auto: activo con expertos bajo demanda; no con GPU</string>
-    <string name="v254_les_sub">Precarga expertos de la siguiente capa y guarda los frecuentes. Solo CPU: la GPU no se usa. Se aplica al recargar</string>
+    <string name="v254_les_sub">Precarga y guarda en caché los expertos frecuentes; solo CPU. Se aplica al recargar</string>
     <string name="v251_experts">Expertos activos</string>
     <string name="v251_experts_default">Predeterminado del modelo (%1$d)</string>
     <string name="v251_experts_sub">Menos es más rápido; la calidad puede bajar. Se aplica al recargar</string>
@@ -2046,11 +2046,11 @@
     <string name="v255_notes_exp">Experimental</string>
     <string name="v255_notes_fix">Correcciones</string>
     <string name="v256_warn_popups">Avisos emergentes</string>
-    <string name="v256_warn_popups_sub">Preguntar si falta memoria antes de cargar o generar imágenes. Desactivado: empieza directamente (puede cerrarse)</string>
+    <string name="v256_warn_popups_sub">Confirmar antes de cargar o generar si falta memoria. Desactivado puede cerrarse</string>
     <string name="v256_sha_bad">%1$s no pasó la verificación sha256; se borra y se vuelve a descargar</string>
     <string name="v256_ctx_len">Longitud de contexto</string>
     <string name="v256_ctx_len_now">Actual %1$s</string>
-    <string name="v256_ctx_len_hint">Al cambiarla se recarga el modelo. Más larga usa más memoria</string>
+    <string name="v256_ctx_len_hint">Cambiarlo recarga el modelo; más largo usa más memoria</string>
     <string name="v256_ctx_len_reload">Contexto cambiado a %1$s, recargando el modelo</string>
     <string name="v256_theme_mist">Llovizna</string>
     <string name="v256_theme_sky">Cielo</string>
@@ -2179,7 +2179,7 @@
     <string name="npu27_qnn_installed">Instalado · QNN 2.50</string>
     <string name="npu27_geniex_installed">Instalado · GenieX %1$s</string>
     <string name="ctx27_takeover">El chat sigue las opciones de desarrollador; el agente usa este ajuste</string>
-    <string name="ig27c_nomodel">No hay modelo de chat cargado: solo se añaden palabras de calidad comunes. Carga primero uno en la página de modelos.</string>
+    <string name="ig27c_nomodel">Sin modelo de chat cargado; solo se añaden palabras de calidad comunes.</string>
     <string name="ig27c_manage">Gestionar etiquetas</string>
     <string name="ig27c_search">Buscar etiquetas</string>
     <string name="ig27c_all">Todas</string>
