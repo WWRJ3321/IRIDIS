@@ -2446,4 +2446,5 @@
     <string name="b30_n13">Aspecto: nuevos sonidos y vibración, página Acerca de, logotipo y animaciones; frases mientras esperas (desactivables) y un huevo de pascua.</string>
     <string name="b30_n14">Corregido: el cursor saltaba al inicio tras dictar; resalte de pulsación cuadrado; aviso falso de «memoria justa»; «Pensar» no se desactivaba; la traducción Hunyuan se repetía.</string>
     <string name="b30_n15">Corregidos varios cierres inesperados y problemas de permisos.</string>
+    <string name="b301_n1">Jerarquía visual más clara: los textos pequeños como notas y horas se leen mejor; los títulos de grupo, los nombres de modelo y el elemento seleccionado destacan más; los botones bajo una respuesta son más discretos; el modelo cargado se marca con el color de acento.</string>
 </resources>

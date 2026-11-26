@@ -177,14 +177,16 @@ object IrisType {
     /** Summary line under a row title (HyperOS ≈ 14 sp, grey). */
     val rowSummary = TextStyle(fontSize = IrisFontSize.S, lineHeight = 19.sp)
     /** Emphasised list text (model names, drawer). */
-    val rowStrong = TextStyle(fontSize = IrisFontSize.S, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+    val rowStrong = TextStyle(fontSize = IrisFontSize.M, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
+    /** 3.0.1: the current crumb of a breadcrumb — same size as the others, only heavier. */
+    val crumbStrong = TextStyle(fontSize = IrisFontSize.S, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
     val body = TextStyle(fontSize = IrisFontSize.M, lineHeight = 22.sp)
     /** Descriptions, secondary explanations, footnotes under groups. */
     val secondary = TextStyle(fontSize = IrisFontSize.S, lineHeight = 20.sp)
     val label = TextStyle(fontSize = IrisFontSize.S, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
     val labelSmall = TextStyle(fontSize = IrisFontSize.XS, lineHeight = 17.sp, fontWeight = FontWeight.Medium)
     /** Small grey header above a group. */
-    val sectionHeader = TextStyle(fontSize = IrisFontSize.S, lineHeight = 18.sp)
+    val sectionHeader = TextStyle(fontSize = IrisFontSize.S, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
     /** Segmented control labels. */
     val segment = TextStyle(fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
     /** Subtitles under row titles, meta lines. */
@@ -199,7 +201,7 @@ object IrisType {
     val voiceReply = TextStyle(fontSize = IrisFontSize.L, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
     /** Markdown inside replies — same body metrics as [message], so streaming plain text
      *  and the finished Markdown never change line height. */
-    val mdH1 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp)
+    val mdH1 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
     val mdH2 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp)
     val mdH3 = TextStyle(fontSize = IrisFontSize.M, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold)
     val mono = TextStyle(fontSize = IrisFontSize.S, lineHeight = 20.sp, fontFamily = FontFamily.Monospace)

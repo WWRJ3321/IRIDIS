@@ -21,6 +21,9 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.0.1", listOf(
+            f(R.string.b301_n1, "视觉层次优化：说明、时间等小字更清楚；分组标题、模型名、列表选中项更醒目；回复下方的操作按钮更低调，正文更突出；当前已加载的模型用强调色标出。"),
+        )),
         Release("3.0.0", listOf(
             f(R.string.b30_n1, "AI 工具箱（侧栏）：生图、悬浮窗、文本转语音、语音转文本（按住说话，可选识别模型）、找文件。"),
             f(R.string.b30_n2, "悬浮窗：点小球弹出菜单——屏幕翻译（译文盖在原文上）、识屏、问 AI（带上剪贴板，可搜索）；闲置贴边半隐，拖到底部关闭。"),

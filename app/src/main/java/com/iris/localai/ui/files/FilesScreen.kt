@@ -169,7 +169,7 @@ internal fun FilesHeader(state: FilesState, actions: FilesActions, showCrumbs: B
             state.crumbs.forEachIndexed { i, crumb ->
                 val last = i == state.crumbs.lastIndex
                 Text(
-                    crumb.label, style = if (last) IrisType.rowStrong else IrisType.secondary,
+                    crumb.label, style = if (last) IrisType.crumbStrong else IrisType.secondary,
                     color = if (last) c.text else c.accent, maxLines = 1,
                     modifier = Modifier.clip(IrisRadius.smallShape).clickable(enabled = !last) { actions.navigate(crumb.relPath) }
                         .padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space4),

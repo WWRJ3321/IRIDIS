@@ -183,7 +183,7 @@ fun IrisButton(
     ) {
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
         AnimatedContent(text, transitionSpec = { motion(reduce) { IrisMotion.crossfade() } }, label = "btnText") { t ->
-            FitText(t, style = IrisType.label, color = fg) // shrink to fit instead of 「…」
+            FitText(t, style = if (style == IrisButtonStyle.Primary) IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) else IrisType.label, color = fg) // shrink to fit instead of 「…」
         }
     }
 }

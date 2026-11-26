@@ -373,7 +373,7 @@ fun HistoryDrawer(
                         val shiftMod = Modifier.graphicsLayer { translationY = shift }
                         when (e) {
                             is DrawerEntry.Header -> Text(
-                                e.label, style = IrisType.caption.copy(fontWeight = IrisType.labelSmall.fontWeight), color = c.textTertiary,
+                                e.label, style = IrisType.caption.copy(fontWeight = IrisType.labelSmall.fontWeight), color = c.textSecondary,
                                 modifier = anim.then(shiftMod).padding(start = IrisDimens.pageGutter, top = IrisDimens.space16, bottom = IrisDimens.space4),
                             )
                             is DrawerEntry.Hit -> if (!selecting) SearchHitRow(e.hit, anim) { onOpenAt(e.hit.conversationId, e.hit.messageId) }

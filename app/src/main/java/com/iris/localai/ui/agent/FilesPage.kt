@@ -206,7 +206,7 @@ fun FilesPage(onBack: () -> Unit) {
                     crumbs.forEachIndexed { i, (label, path) ->
                         val last = i == crumbs.lastIndex
                         Text(
-                            label, style = if (last) IrisType.rowStrong else IrisType.secondary,
+                            label, style = if (last) IrisType.crumbStrong else IrisType.secondary,
                             color = if (last) c.text else c.accent, maxLines = 1,
                             modifier = Modifier.clip(IrisRadius.smallShape).clickable(enabled = !last) { rel = path }.padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space4),
                         )

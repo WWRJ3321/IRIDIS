@@ -25,7 +25,7 @@ class V300ReleaseTest {
     // ---- 此次更新 / 更新历史
 
     @Test fun notesFindRelease() {
-        assertEquals("3.0.0", UpdateNotes.RELEASES.first().version)
+        assertEquals("3.0.1", UpdateNotes.RELEASES.first().version)
         assertEquals("3.0.0", UpdateNotes.find("3.0.0-full")?.version)
         assertEquals("3.0.0", UpdateNotes.find("3.0.0")?.version)
         // beta 版本名退回到数字版本号匹配
@@ -44,7 +44,7 @@ class V300ReleaseTest {
 
     @Test fun notes300Content() {
         assertTrue(UpdateNotes.RELEASES.none { it.version.startsWith("3.0.0 Beta") })
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.find("3.0.0")!!
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.size <= 16)
         val all = r.items.joinToString("\n") { it.text }
@@ -238,14 +238,14 @@ class V300ReleaseTest {
         assertEquals("下載模型 %1\$d%%", value(strings("values-zh-rTW"), "b5_upscale_dl"))
         assertEquals(Prompts.builtin(PromptKey.FLOAT_SCREEN), value(zh, "b30_prompt_float_screen"))
         assertEquals(Prompts.builtin(PromptKey.FLOAT_ASK), value(zh, "b30_prompt_float_ask"))
-        val keys = UpdateNotes.RELEASES.first().items.indices.map { "b30_n${it + 1}" } +
+        val keys = UpdateNotes.find("3.0.0")!!.items.indices.map { "b30_n${it + 1}" } +
             listOf("b30_mic_denied", "b30_find_perm", "b30_find_perm_go", "b30_upscale_big", "b30_upscale_oom", "b30_prompt_float_screen", "b30_prompt_float_ask")
         for (l in locales) {
             val x = strings(l)
             for (k in keys) assertNotNull("$l/$k", value(x, k))
         }
         // 3.0.0 更新说明：资源里的中文与代码里的原文一致
-        UpdateNotes.RELEASES.first().items.forEachIndexed { i, it -> assertEquals(it.text, value(zh, "b30_n${i + 1}")) }
+        UpdateNotes.find("3.0.0")!!.items.forEachIndexed { i, it -> assertEquals(it.text, value(zh, "b30_n${i + 1}")) }
     }
 
     @Test fun accessibilityNameUnified() {

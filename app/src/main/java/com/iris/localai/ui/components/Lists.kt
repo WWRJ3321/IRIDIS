@@ -77,7 +77,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         text,
         // 柔光: small secondary-grey headers (no accent colour); 经典: tertiary grey as before.
         style = IrisType.sectionHeader,
-        color = if (softStyle()) Iris.colors.textSecondary else Iris.colors.textTertiary,
+        color = Iris.colors.textSecondary, // 3.0.1: group headers read as headers in both styles
         modifier = modifier.padding(
             start = SectionInset,
             end = IrisDimens.pageGutter,

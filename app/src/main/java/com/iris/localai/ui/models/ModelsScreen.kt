@@ -797,13 +797,13 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
         }
         Spacer(Modifier.width(IrisDimens.space8))
         when {
-            loaded -> Text(I18n.s(R.string.models_bec33d), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8))
+            loaded -> Text(I18n.s(R.string.models_bec33d), style = IrisType.labelSmall, color = c.accent, modifier = Modifier.padding(end = IrisDimens.space8))
             loading && (state as? EngineState.Loading)?.applyingTier == null -> IrisButton(I18n.s(R.string.chat_6e60d2), onCancelLoad, style = IrisButtonStyle.Outline, compact = true)
             loading -> Text(I18n.s(R.string.models_fb4ca1), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8).pulse())
             else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !busy && state !is EngineState.Loading)
         }
         PressableIcon(Icons.Outlined.Tune, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, enabled = !loading, onClick = onDelete)
+        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.textTertiary, enabled = !loading, onClick = onDelete)
     }
 }
 

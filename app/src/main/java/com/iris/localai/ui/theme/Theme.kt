@@ -188,6 +188,18 @@ object SoftNeutral {
     }
 }
 
+/**
+ * 3.0.1 visual hierarchy: the third text tone (captions, meta, footnotes — the app's most used
+ * small text) sat near 3.3:1 on light cards. Pull it toward the secondary tone so it stays clearly
+ * quieter than secondary yet readable (≈4.5:1), for every palette and style.
+ */
+object Legibility {
+    const val LIGHT_T = 0.5f
+    const val DARK_T = 0.3f
+    fun apply(c: IrisColors): IrisColors =
+        c.copy(textTertiary = SoftLook.mix(c.textTertiary, c.textSecondary, if (c.isDark) DARK_T else LIGHT_T))
+}
+
 object SoftLook {
     fun mix(a: Color, b: Color, t: Float): Color = Color(
         red = a.red + (b.red - a.red) * t, green = a.green + (b.green - a.green) * t,
@@ -288,6 +300,7 @@ fun IrisTheme(
     val c = palette.colors(dark)
         .let { if (style == IrisStyle.SOFT) SoftLook.apply(it) else it }
         .let { if (solid) it.solid() else if (backdrop) it.overBackdrop() else it }
+        .let { Legibility.apply(it) }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {

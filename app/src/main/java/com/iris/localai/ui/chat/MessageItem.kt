@@ -377,16 +377,16 @@ private fun ActionRow(
         val iconSize = 18.dp
         PressableIcon(
             if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
-            size = 40.dp, iconSize = iconSize, tint = c.textSecondary, haptic = true,
+            size = 40.dp, iconSize = iconSize, tint = c.textTertiary, haptic = true,
             modifier = Modifier.padding(end = IrisDimens.space2),
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.textSecondary, onClick = onRegenerate)
+            PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.textTertiary, onClick = onRegenerate)
         }
         PressableIcon(
             if (speaking) Icons.Outlined.StopCircle else Icons.AutoMirrored.Outlined.VolumeUp,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
-            size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.textSecondary,
+            size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.textTertiary,
             modifier = Modifier.pulse(speaking, min = 0.55f),
             onClick = if (speaking) onStopSpeaking else onSpeak,
         )
@@ -395,7 +395,7 @@ private fun ActionRow(
             var overflow by remember { mutableStateOf(false) }
             val translator = rememberTranslator()
             Box {
-                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = 40.dp, iconSize = iconSize, tint = c.textSecondary) { overflow = true }
+                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = 40.dp, iconSize = iconSize, tint = c.textTertiary) { overflow = true }
                 IrisMenu(overflow, { overflow = false }) {
                     // translate the answer (thinking excluded), shown under the reply.
                     if (answer.isNotBlank()) IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { overflow = false; translator.translateMessage(message.id, answer) }
