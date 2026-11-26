@@ -71,6 +71,13 @@ internal val SectionInset = IrisDimens.groupGutter + 14.dp
 /** Inset of footnotes under a group (HyperOS: aligned a touch further in than the header). */
 internal val FootnoteInset = IrisDimens.groupGutter + 18.dp
 
+@Composable
+fun GroupGap() {
+    // 3.0.1 r3: a group whose only row already names it gets a plain gap instead of a header
+    // repeating that name (MCP › MCP, 浏览器 › 浏览器 …).
+    androidx.compose.foundation.layout.Spacer(Modifier.height(IrisDimens.space24))
+}
+
 /** Small grey header above a group (HyperOS 14 sp, regular weight). */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {

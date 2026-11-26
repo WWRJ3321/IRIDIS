@@ -2447,4 +2447,5 @@
     <string name="b30_n14">Behoben: Cursor springt nach Diktat an den Anfang; eckiges Tipp-Feedback; falsche „Speicher knapp“-Warnung; „Denken“ ließ sich nicht abschalten; Hunyuan-Übersetzung wiederholte sich.</string>
     <string name="b30_n15">Mehrere Abstürze und Berechtigungsprobleme behoben.</string>
     <string name="b301_n1">Klarere visuelle Hierarchie: kleine Texte wie Hinweise und Zeiten sind besser lesbar; Gruppenüberschriften, Modellnamen und die Auswahl heben sich ab; die Knöpfe unter einer Antwort treten zurück; das geladene Modell ist in der Akzentfarbe markiert.</string>
+    <string name="b301_mode">Hell / Dunkel</string>
 </resources>

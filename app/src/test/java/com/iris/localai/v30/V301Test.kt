@@ -51,6 +51,46 @@ class V301Test {
         assertTrue(src("ui/markdown/MarkdownView.kt").contains("if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4"))
     }
 
+    @Test fun softBarNoBand() {
+        // r3 简约: only the status bar is covered, no band under the pills
+        val k = src("ui/components/Kit.kt")
+        assertTrue(k.contains("if (softStyle()) androidx.compose.foundation.layout.Column(Modifier.matchParentSize())"))
+        assertTrue(k.contains("windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)"))
+        assertTrue(!k.contains("LocalSolidBackground.current || softStyle()"))
+    }
+
+    @Test fun appearanceTidy() {
+        val s = src("ui/settings/SettingsScreens.kt")
+        assertTrue(!s.contains("I18n.s(R.string.v250_style) + \" · \""))
+        assertTrue(s.contains("SectionTitle(I18n.s(R.string.v250_style))"))
+        assertTrue(s.contains("I18n.s(R.string.b301_mode), icon = IrisIcons.Contrast"))
+        assertTrue(s.contains("icon = IrisIcons.Island"))
+        assertTrue(src("ui/settings/AppearanceTheme.kt").contains("icon = IrisIcons.Palette"))
+    }
+
+    @Test fun kbMarksTidy() {
+        val k = com.iris.localai.knowledge.KbPrompt
+        assertEquals("故事。主角是兔子。¹", k.tidyMarks("故事。主角是兔子。[1]", 1))
+        assertEquals("故事。主角是兔子¹。", k.tidyMarks("故事 [1]。主角是兔子 [1]。", 1))
+        assertEquals("见¹˒²", k.tidyMarks("见 [1][2]", 2))
+        assertEquals("数组 a[3]", k.tidyMarks("数组 a[3]", 2))
+        assertEquals("```\nx [1]\n```", k.tidyMarks("```\nx [1]\n```", 1))
+        val src = listOf("疯狂动物城.md · 第 1 段", "疯狂动物城.md · 第 2 段")
+        assertEquals(listOf(src[0]), k.cited("《疯狂动物城》讲述了故事 [1]。", src))
+        assertEquals(src, k.cited("《疯狂动物城》讲述了故事。", src))
+    }
+
+    @Test fun morphNoCooldown() {
+        val t = src("ui/chat/ChatTopBar.kt")
+        assertTrue(t.contains("if (expanded) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier"))
+        assertTrue(t.contains("onClickLabel = closeLabel, enabled = expanded"))
+    }
+
+    @Test fun pasteBarFollows() {
+        assertTrue(src("ui/chat/Composer.kt").contains("LocalTextToolbar provides fieldToolbar"))
+        assertTrue(src("ui/chat/SelectionMenu.kt").contains("internal class FieldToolbar"))
+    }
+
     private fun lum(v: Int): Double { val s = v / 255.0; return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4) }
     private fun contrast(a: Int, b: Int): Double { val x = lum(a); val y = lum(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05) }
 }

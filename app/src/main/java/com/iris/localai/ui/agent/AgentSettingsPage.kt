@@ -71,6 +71,7 @@ import com.iris.localai.ui.components.IrisDialog
 import com.iris.localai.ui.components.PressableIcon
 import com.iris.localai.ui.components.ScrollBody
 import com.iris.localai.ui.components.SectionTitle
+import com.iris.localai.ui.components.GroupGap
 import com.iris.localai.ui.components.SegmentedControl
 import com.iris.localai.ui.components.SettingsGroup
 import com.iris.localai.ui.components.SettingsRow
@@ -263,16 +264,16 @@ fun AgentSettingsPage(
             GroupFootnote(AgentText.PERMISSION_NOTE)
 
             // remote MCP servers (tools join the built-in ones).
-            SectionTitle(McpText.TITLE)
+            GroupGap()
             SettingsGroup(Modifier.tourTarget(TourId.MCP)) {
                 val mcpServers by agent.mcp.servers.collectAsStateWithLifecycle()
-                SettingsRow(McpText.TITLE, icon = IrisIcons.Globe,
+                SettingsRow(McpText.TITLE, icon = IrisIcons.Plug,
                     subtitle = if (mcpServers.isEmpty()) McpText.NAV else I18n.s(R.string.agent_392241, mcpServers.count { it.enabled }, mcpServers.size),
                     onClick = { onOpenMcp?.invoke() ?: run { showMcp = true } }, trailing = { Chevron() })
             }
 
             // the agent's in-app browser.
-            SectionTitle(I18n.s(R.string.agent_912302))
+            GroupGap()
             SettingsGroup {
                 SettingsRow(I18n.s(R.string.agent_912302), icon = IrisIcons.Globe, subtitle = ToolPageText.BROWSER_NAV,
                     onClick = onOpenBrowser, trailing = { Chevron() })

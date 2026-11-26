@@ -77,6 +77,7 @@ import com.iris.localai.ui.components.PageDescription
 import com.iris.localai.ui.components.PressableIcon
 import com.iris.localai.ui.components.ScrollBody
 import com.iris.localai.ui.components.SectionTitle
+import com.iris.localai.ui.components.GroupGap
 import com.iris.localai.ui.components.SegmentedControl
 import com.iris.localai.ui.components.SegmentedRow
 import com.iris.localai.ui.components.SettingsGroup
@@ -219,7 +220,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 val customAdv = remember(s.ttsPack, customList) { vm.activeCustomTts() }
                 // an imported multi-voice model (Kokoro, multi-speaker VITS) uses the same 音色编号 (clamped to its voices).
                 if (((customAdv == null && ttsActive?.singleSpeaker == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA)) && !cloneOn) {
-                    SectionTitle(I18n.s(R.string.settings_966b10))
+                    GroupGap()
                     SettingsGroup {
                         SliderRow(I18n.s(R.string.settings_966b10), s.ttsSpeakerId.toFloat(), 0f..102f, "#${s.ttsSpeakerId}") { v -> vm.update { it.copy(ttsSpeakerId = v.toInt()) } }
                     }

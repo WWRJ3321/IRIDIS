@@ -8,12 +8,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -175,7 +177,17 @@ fun IrisTopBar(
         // 纯色背景: a plain bar in the page colour instead of the fade.
         // 柔光 has no blur, so the fade let scrolled text show through the title — solid
         // opaque bar there too (as 2.4.6 looked, where the glass blur hid it).
-        if (LocalSolidBackground.current || softStyle()) Box(Modifier.matchParentSize().background(c.background))
+        // 3.0.1 r3 简约: the back circle and title pill are opaque, so no band under them — only the
+        // status bar is covered (plus a short fade); content scrolls freely between the pills.
+        if (softStyle()) androidx.compose.foundation.layout.Column(Modifier.matchParentSize()) {
+            Box(Modifier.fillMaxWidth().windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars).background(c.background))
+            Box(
+                Modifier.fillMaxWidth().height(IrisDimens.space8).background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(0f to c.background, 1f to c.background.copy(alpha = 0f)),
+                ),
+            )
+        }
+        else if (LocalSolidBackground.current) Box(Modifier.matchParentSize().background(c.background))
         else Box(
             Modifier.matchParentSize().background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(

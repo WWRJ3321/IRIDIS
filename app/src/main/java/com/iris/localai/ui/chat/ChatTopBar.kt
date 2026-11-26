@@ -283,8 +283,9 @@ internal fun MorphPanel(
                         IrisElevation.menu,
                         strong = true,
                     )
-                    // taps on the glass itself never reach the dismiss catcher
-                    .pointerInput(Unit) { detectTapGestures { } },
+                    // taps on the glass itself never reach the dismiss catcher.
+                    // 3.0.1 r3：收起动画途中不再吃点击，胶囊能立刻再点开（原来要等动画走完，像有冷却）。
+                    .then(if (expanded) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier),
             ) {
                 Column(
                     Modifier
@@ -299,7 +300,7 @@ internal fun MorphPanel(
                             .width(w.toDp()).height(headerH.toDp())
                             .clickable(
                                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                                indication = null, onClickLabel = closeLabel,
+                                indication = null, onClickLabel = closeLabel, enabled = expanded,
                             ) { onDismiss() },
                         verticalAlignment = Alignment.CenterVertically,
                     ) { header(p, hPad) }

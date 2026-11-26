@@ -231,7 +231,7 @@ fun AssistantMessage(
             )
         }
         when {
-            hasAnswer -> AnswerBody(text = { parts.value.answer }, streaming = streaming, sources = sources)
+            hasAnswer -> AnswerBody(text = { parts.value.answer }, streaming = streaming, sources = sources, kbMarks = maxOf(message.kbSources.size, message.kbRefs))
             stepActive -> {}
             streaming && !hasThinking && status != null -> Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -260,7 +260,7 @@ fun AssistantMessage(
                 ActionRow(message, parts.value.answer, isLast, speaking, onRegenerate, onSpeak, onStopSpeaking, onShowPrompt, onEdit, onRemember, onDelete = onDelete)
                 // only the snippets the reply really cites (file name or [n]); none → no chips.
                 val citedKb = remember(message.content, message.kbSources) { KbPrompt.cited(message.content, message.kbSources) }
-                if (citedKb.isNotEmpty()) KbSourceChips(citedKb)
+                if (citedKb.isNotEmpty()) KbSourceChips(citedKb, message.kbSources)
                 if (sources.isNotEmpty()) WebSourceChips(sources)
                 val suggestion = message.memorySuggestion
                 if (suggestion != null && onAcceptMemory != null) {
@@ -273,9 +273,10 @@ fun AssistantMessage(
 
 /** The visible answer: smooth reveal + incremental Markdown while streaming. */
 @Composable
-private fun AnswerBody(text: () -> String, streaming: Boolean, sources: List<Citations.Source> = emptyList()) {
+private fun AnswerBody(text: () -> String, streaming: Boolean, sources: List<Citations.Source> = emptyList(), kbMarks: Int = 0) {
     val revealed by rememberRevealedText(text, animate = streaming)
-    val shown = if (streaming || sources.isEmpty()) revealed else remember(revealed, sources) { Citations.linkify(revealed, sources) }
+    val linked = if (streaming || sources.isEmpty()) revealed else remember(revealed, sources) { Citations.linkify(revealed, sources) }
+    val shown = if (streaming || kbMarks <= 0 || sources.isNotEmpty()) linked else remember(linked, kbMarks) { KbPrompt.tidyMarks(linked, kbMarks) }
     // a finished reply is selectable — long-press, drag the handles, copy just a part.
     // (Not while streaming: the text changes under the selection.)
     if (streaming) Markdown(shown, streaming = true)
@@ -652,21 +653,24 @@ private fun WebSourceChips(sources: List<Citations.Source>) {
 }
 
 @Composable
-private fun KbSourceChips(sources: List<String>) {
+private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
     val c = Iris.colors
     val context = androidx.compose.ui.platform.LocalContext.current
     var open by remember { mutableStateOf<String?>(null) }
-    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-    androidx.compose.foundation.layout.FlowRow(
-        Modifier.padding(top = IrisDimens.space4),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(IrisDimens.space8),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(IrisDimens.space8),
+    // 3.0.1 r3：和网页来源一样一行：「来源」+ 编号小胶囊，不再每条都写「出处：」。
+    Row(
+        Modifier.fillMaxWidth().padding(top = IrisDimens.space4).horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
     ) {
+        Text(I18n.s(R.string.chat_26ca20), style = IrisType.caption, color = c.textTertiary)
         sources.forEach { label ->
+            val n = all.indexOf(label) + 1
             Text(
-                KbSource.chip(label), style = IrisType.caption, color = c.textSecondary, maxLines = 1,
+                if (n > 0) "$n · $label" else label, style = IrisType.caption, color = c.textSecondary, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
+                    .widthIn(max = 260.dp)
                     .clip(IrisRadius.pillShape)
                     .background(c.surfaceVariant)
                     .clickable { open = label }

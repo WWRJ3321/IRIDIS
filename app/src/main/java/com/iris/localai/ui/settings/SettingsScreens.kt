@@ -125,6 +125,7 @@ import com.iris.localai.ui.components.IrisDialog
 import com.iris.localai.ui.components.IrisProgressBar
 import com.iris.localai.ui.components.ScrollBody
 import com.iris.localai.ui.components.SectionTitle
+import com.iris.localai.ui.components.GroupGap
 import com.iris.localai.ui.components.SegmentedRow
 import com.iris.localai.ui.components.GroupFootnote
 import com.iris.localai.ui.components.CheckRow
@@ -661,7 +662,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     ) { v -> vm.update { it.copy(threads = v.toInt()) } }
                     Divider()
                     SwitchRow(
-                        I18n.s(R.string.settings_a99d5a), s.perfOverlay, icon = IrisIcons.Gauge,
+                        I18n.s(R.string.settings_a99d5a), s.perfOverlay, icon = IrisIcons.Pulse,
                         subtitle = I18n.s(R.string.settings_69a45f),
                     ) { on -> vm.update { it.copy(perfOverlay = on) } }
                     Divider()
@@ -1197,33 +1198,33 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
     }
     SubpageScaffold(I18n.s(R.string.settings_afcde2), onBack) {
         ScrollBody {
-            SectionTitle(I18n.s(R.string.settings_9970ad))
+            // 3.0.1 r3: 界面风格 is its own group (rows name only the style, no "界面风格 ·" prefix ×3);
+            // 主题 holds 明暗 / 配色 / 视觉效果; 灵动岛 and 闲言碎语 sit in a third, untitled group.
+            SectionTitle(I18n.s(R.string.v250_style))
             SettingsGroup {
                 // 界面风格: 柔光 (default) / 经典 (the ≤ 2.4.6 look). Beta4: single-choice rows (2.4.6 CheckRow), no segmented control.
                 val curStyle = IrisStyle.of(s.uiStyle)
                 val classicStyle = curStyle == IrisStyle.CLASSIC
                 CheckRow(
-                    I18n.s(R.string.v250_style) + " · " + I18n.s(R.string.v250_style_soft),
+                    I18n.s(R.string.v250_style_soft),
                     selected = curStyle == IrisStyle.SOFT,
                 ) { vm.update { it.copy(uiStyle = IrisStyle.SOFT.id) } }
                 Divider()
                 CheckRow(
-                    I18n.s(R.string.v250_style) + " · " + I18n.s(R.string.v250_style_classic),
+                    I18n.s(R.string.v250_style_classic),
                     selected = classicStyle,
                 ) { vm.update { it.copy(uiStyle = IrisStyle.CLASSIC.id) } }
                 Divider()
                 // 3.0 液态玻璃
                 CheckRow(
-                    I18n.s(R.string.v250_style) + " · " + I18n.s(R.string.v30_style_liquid),
+                    I18n.s(R.string.v30_style_liquid),
                     selected = curStyle == IrisStyle.LIQUID,
                 ) { vm.update { it.copy(uiStyle = IrisStyle.LIQUID.id, liquidGlass = true) } }
-                Divider()
-                SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Download) { on -> vm.update { it.copy(dynamicIsland = on) } }
-                Divider()
-                SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
-                Divider()
+            }
+            SectionTitle(I18n.s(R.string.settings_9970ad))
+            SettingsGroup {
                 SegmentedRow(
-                    I18n.s(R.string.settings_9970ad), icon = IrisIcons.Contrast,
+                    I18n.s(R.string.b301_mode), icon = IrisIcons.Contrast,
                     options = THEME_OPTIONS.map { it.second },
                     selectedIndex = THEME_OPTIONS.indexOfFirst { it.first == s.themeMode },
                     onSelect = { i -> vm.update { it.copy(themeMode = THEME_OPTIONS[i].first) } },
@@ -1242,8 +1243,14 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     },
                 )
             }
+            GroupGap()
+            SettingsGroup {
+                SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Island) { on -> vm.update { it.copy(dynamicIsland = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
+            }
             // 对话文字大小（vc283）：只缩放对话正文，下方预览即时跟着变。
-            SectionTitle(I18n.s(R.string.v277_chat_text))
+            GroupGap()
             SettingsGroup {
                 val pct = com.iris.localai.data.ChatTextScale.sanitize(s.chatTextScale)
                 SliderRow(
@@ -1270,13 +1277,13 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 SwitchRow(
                     I18n.s(R.string.settings_c847fe), s.solidBackground,
                     subtitle = I18n.s(R.string.settings_1f71ce),
-                    icon = IrisIcons.Image,
+                    icon = IrisIcons.Solid,
                 ) { on -> vm.update { it.copy(solidBackground = on) } }
                 Divider()
                 SwitchRow(
                     I18n.s(R.string.settings_e2bc30), s.dynamicBlend, enabled = !s.solidBackground,
                     subtitle = if (hasBg) I18n.s(R.string.settings_d864cc) else I18n.s(R.string.settings_01c110),
-                    icon = IrisIcons.Image,
+                    icon = IrisIcons.Blend,
                 ) { on -> vm.update { it.copy(dynamicBlend = on) } }
                 Divider()
                 SettingsRow(

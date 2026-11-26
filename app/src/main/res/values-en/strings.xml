@@ -2447,4 +2447,5 @@
     <string name="b30_n14">Fixed: cursor jumping to the start after dictation; square press highlight; false \"memory tight\" warning; Thinking not turning off; Hunyuan translation repeating itself.</string>
     <string name="b30_n15">Fixed several crashes and permission issues.</string>
     <string name="b301_n1">Clearer visual hierarchy: small text such as notes and times is easier to read; group headers, model names and the selected item stand out more; the buttons under a reply are quieter so the answer leads; the loaded model is marked in the accent colour.</string>
+    <string name="b301_mode">Light / dark</string>
 </resources>

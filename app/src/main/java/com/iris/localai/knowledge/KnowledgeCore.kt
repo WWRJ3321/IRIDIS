@@ -444,12 +444,47 @@ object KbPrompt {
      */
     fun cited(reply: String, sources: List<String>): List<String> {
         if (reply.isBlank() || sources.isEmpty()) return emptyList()
+        fun marked(n: Int) = "[$n]" in reply || "【$n】" in reply || "［$n］" in reply
+        // 3.0.1 r3：回复里有编号时按编号算，不再因为提到书名就把同一文件的每一段都列出来。
+        val numbered = sources.indices.any { marked(it + 1) }
         return sources.filterIndexed { i, label ->
-            val n = i + 1
             val path = KbSource.parse(label).first
             val name = path.substringAfterLast('/')
             val base = name.substringBeforeLast('.')
-            "[$n]" in reply || "【$n】" in reply || "［$n］" in reply || name in reply || (base.length >= 2 && base in reply)
+            marked(i + 1) || name in reply || (!numbered && base.length >= 2 && base in reply)
+        }
+    }
+
+    private val SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+    private val MARK = Regex("""[ \u00A0]?(?:\[(\d{1,2})]|【(\d{1,2})】|［(\d{1,2})］)""")
+
+    /**
+     * 3.0.1 r3：显示用。模型常在每句后面都写一遍 `[1]`；同一行里同一个编号只留最后一个，并改成上标
+     * （¹ ²），只认 1..[n]，代码块里不动。存的原文不变。Pure.
+     */
+    fun tidyMarks(text: String, n: Int): String {
+        if (n <= 0 || text.isEmpty()) return text
+        var fence = false
+        return text.lines().joinToString("\n") { line ->
+            if (line.trimStart().startsWith("```")) { fence = !fence; return@joinToString line }
+            if (fence) return@joinToString line
+            val hits = MARK.findAll(line).map { m -> m to (m.groupValues.drop(1).first { it.isNotEmpty() }.toInt()) }
+                .filter { it.second in 1..n }.toList()
+            if (hits.isEmpty()) return@joinToString line
+            val last = hits.associate { it.second to it.first.range.first }
+            val sb = StringBuilder()
+            var at = 0
+            for ((m, k) in hits) {
+                sb.append(line, at, m.range.first)
+                if (last[k] == m.range.first) {
+                    val prevSup = sb.isNotEmpty() && sb.last() in SUP
+                    if (prevSup) sb.append('˒')
+                    sb.append(if (k <= 9) SUP[k].toString() else "[$k]")
+                }
+                at = m.range.last + 1
+            }
+            sb.append(line, at, line.length)
+            sb.toString()
         }
     }
 

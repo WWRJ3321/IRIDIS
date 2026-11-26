@@ -108,6 +108,52 @@ internal class IrisTextToolbar : TextToolbar {
         get() = if (request != null) TextToolbarStatus.Shown else TextToolbarStatus.Hidden
 }
 
+/**
+ * 3.0.1 r3：输入框长按出的系统「粘贴」浮条。系统按长按那一刻的位置画，之后键盘弹出、输入框上移它不跟，
+ * 也不会自己收（截图里挂在键盘上、点哪都不掉）。这里包一层：输入框移动时按位移重画，
+ * 键盘收起、文字变了、输入框失焦时收掉。
+ */
+internal class FieldToolbar(private val sys: TextToolbar) : TextToolbar {
+    private var rect: Rect? = null
+    private var copy: (() -> Unit)? = null
+    private var paste: (() -> Unit)? = null
+    private var cut: (() -> Unit)? = null
+    private var all: (() -> Unit)? = null
+
+    override fun showMenu(
+        rect: Rect,
+        onCopyRequested: (() -> Unit)?,
+        onPasteRequested: (() -> Unit)?,
+        onCutRequested: (() -> Unit)?,
+        onSelectAllRequested: (() -> Unit)?,
+    ) {
+        this.rect = rect; copy = onCopyRequested; paste = onPasteRequested; cut = onCutRequested; all = onSelectAllRequested
+        sys.showMenu(rect, onCopyRequested, onPasteRequested, onCutRequested, onSelectAllRequested)
+    }
+
+    override fun hide() { rect = null; pending = false; sys.hide() }
+
+    private var pending = false
+
+    /** 输入框在窗口里移动了 [dy] 像素（键盘动画中每帧都会来）：先收起，位置记下。 */
+    fun moved(dy: Float) {
+        val r = rect ?: return
+        if (dy == 0f) return
+        rect = r.translate(0f, dy)
+        if (sys.status == TextToolbarStatus.Shown) { pending = true; sys.hide() }
+    }
+
+    /** 移动停下后在新位置重画。 */
+    fun settle() {
+        val r = rect ?: return
+        if (!pending) return
+        pending = false
+        sys.showMenu(r, copy, paste, cut, all)
+    }
+
+    override val status: TextToolbarStatus get() = if (pending) TextToolbarStatus.Shown else sys.status
+}
+
 /** 选择区域内的剪贴板：平时直通系统；[grab] 期间截下「复制」的文字。 */
 internal class GrabClipboard(private val system: ClipboardManager) : ClipboardManager {
     private var capture = false

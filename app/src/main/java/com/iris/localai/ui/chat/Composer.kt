@@ -73,6 +73,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -402,6 +405,16 @@ fun Composer(
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
                 val fieldValue = if (tfv.text == state.text) tfv
                     else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))
+                // 3.0.1 r3：系统「粘贴」浮条跟着输入框走，键盘收起 / 打字 / 失焦时收掉（见 FieldToolbar）。
+                val sysToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
+                val fieldToolbar = remember(sysToolbar) { FieldToolbar(sysToolbar) }
+                var fieldY by remember { mutableStateOf(Float.NaN) }
+                val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+                var imeWasOpen by remember { mutableStateOf(imeOpen) }
+                androidx.compose.runtime.LaunchedEffect(imeOpen) { if (imeWasOpen && !imeOpen) fieldToolbar.hide(); imeWasOpen = imeOpen }
+                androidx.compose.runtime.LaunchedEffect(state.text) { fieldToolbar.hide() }
+                androidx.compose.runtime.LaunchedEffect(fieldY) { kotlinx.coroutines.delay(160); fieldToolbar.settle() }
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalTextToolbar provides fieldToolbar) {
                 BasicTextField(
                     value = fieldValue,
                     onValueChange = { v -> tfv = v; if (v.text != state.text) onTextChange(v.text) },
@@ -414,6 +427,12 @@ fun Composer(
                         .fillMaxWidth()
                         .heightIn(min = 44.dp)
                         .graphicsLayer { alpha = fieldAlpha }
+                        .onGloballyPositioned { lc ->
+                            val y = lc.positionInWindow().y
+                            if (!fieldY.isNaN() && y != fieldY) fieldToolbar.moved(y - fieldY)
+                            fieldY = y
+                        }
+                        .onFocusChanged { if (!it.isFocused) fieldToolbar.hide() }
                         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                     decorationBox = { inner ->
                         Box(Modifier.padding(horizontal = IrisSpace.S, vertical = IrisSpace.M)) {
@@ -424,6 +443,7 @@ fun Composer(
                         }
                     },
                 )
+                }
             androidx.compose.animation.AnimatedVisibility(
                 visible = dictMode == DictationOverlay.Mode.FULL,
                 enter = fadeIn(IrisMotion.enter()),

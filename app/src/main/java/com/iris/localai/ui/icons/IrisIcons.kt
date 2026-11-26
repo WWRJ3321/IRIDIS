@@ -66,6 +66,18 @@ object IrisIcons {
     val Plug: ImageVector by lazy { icon("Plug", "M9 3v4 M15 3v4 M7 7h10v3a5 5 0 0 1-10 0z M12 15v6") }
 
     /** 外观 / 主题 */
+    /** 3.0.1 r3 配色: a palette with three dots. */
+    val Palette: ImageVector by lazy { icon("Palette", "M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.9 1.4-1.9-.4-1 .3-2.1 1.4-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z", "F:M7.5 10.2a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6z", "F:M10.5 6.4a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6z", "F:M15.2 7.2a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6z") }
+
+    /** 3.0.1 r3 应用内灵动岛: a phone with the island pill on top. */
+    val Island: ImageVector by lazy { icon("Island", "M8 3h8a2.5 2.5 0 0 1 2.5 2.5v13A2.5 2.5 0 0 1 16 21H8a2.5 2.5 0 0 1-2.5-2.5v-13A2.5 2.5 0 0 1 8 3z", "F:M10 5.5h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2z") }
+
+    /** 3.0.1 r3 纯色背景: a filled rounded square. */
+    val Solid: ImageVector by lazy { icon("Solid", "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z", "F:M8 8h8v8H8z") }
+
+    /** 3.0.1 r3 动态混色: two overlapping circles. */
+    val Blend: ImageVector by lazy { icon("Blend", "M9 5.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12z", "M15 6.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12z") }
+
     val Contrast: ImageVector by lazy { icon("Contrast", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "F:M12 3a9 9 0 0 1 0 18z") }
 
     /** 诊断 */
