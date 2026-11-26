@@ -38,7 +38,7 @@ object ImageGenFiles {
     }
 
 
-    fun modelDir(imagegenRoot: File, model: ImageModel): File = File(imagegenRoot, model.id)
+    fun modelDir(imagegenRoot: File, model: ImageModel): File = File(imagegenRoot, model.dirName ?: model.id)
 
     /**
      * Downloaded = every listed file present with its size (an archive counts once its [RemoteFile.unpacked]

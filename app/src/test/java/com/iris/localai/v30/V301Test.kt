@@ -79,6 +79,23 @@ class V301Test {
         assertEquals(src, k.cited("《疯狂动物城》讲述了故事。", src))
     }
 
+    @Test fun imageFolderFollowsName() {
+        val I = com.iris.localai.imagegen.ImportedImages
+        assertEquals("MiaoMiao-Anima1.6-NPU", I.folderName("MiaoMiao-Anima1.6-NPU"))
+        assertEquals("a_b_c", I.folderName("a/b:c"))
+        assertEquals("model", I.folderName(" .. "))
+        assertEquals("x 3", I.uniqueFolder("x", "", setOf("x", "x 2")::contains))
+        assertEquals("x", I.uniqueFolder("x", "x") { true })
+        val old = com.iris.localai.imagegen.ImportedImage("imp-1", "n", "AUTO", "imp-1/d.gguf", "_shared/q.gguf", "imp-1/v.safetensors", 8, 1f)
+        assertEquals("imp-1", old.folder)
+        val m = I.moveFolder(old, "imp-1", "New")
+        assertEquals("New/d.gguf", m.diffusion); assertEquals("_shared/q.gguf", m.llm); assertEquals("New/v.safetensors", m.vae); assertEquals("New", m.folder)
+        val npu = com.iris.localai.imagegen.ImportedImage("imp-2", "n", "ANIMA_NPU", "imp-2", "imp-2", "imp-2", 8, 1f)
+        assertEquals("P", I.moveFolder(npu, "imp-2", "P").diffusion)
+        assertEquals("New", m.toModel().dirName)
+        assertEquals(1, I.decode(I.encode(listOf(m))).size)
+    }
+
     @Test fun morphNoCooldown() {
         val t = src("ui/chat/ChatTopBar.kt")
         assertTrue(t.contains("if (expanded) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier"))

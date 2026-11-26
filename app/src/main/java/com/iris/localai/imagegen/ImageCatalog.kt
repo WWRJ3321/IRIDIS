@@ -70,6 +70,8 @@ data class ImageModel(
     val animaQnn: Boolean = false,
     /** Anima NPU：流匹配调度偏移（每个导入模型单独存，[ImportedImage.shift]）。 */
     val animaShift: Float = AnimaMath.DEFAULT_SHIFT,
+    /** 3.0.1：模型文件夹名（导入的模型跟显示名走）；null = [id]。 */
+    val dirName: String? = null,
 ) {
     /** Files under [ImageCatalog.SHARED_DIR] other models may use too (kept when this one is deleted). */
     val sharedPaths: List<String> get() = files.map { it.path }.filter { it.startsWith(ImageCatalog.SHARED_DIR + "/") }

@@ -568,7 +568,9 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val id = imp.newId()
             val root = withContext(Dispatchers.IO) { repo.modelsLocation().dir }
-            val dir = File(root, id)
+            // 3.0.1：文件夹跟显示名走（没填名字就用 id）
+            val folder = withContext(Dispatchers.IO) { if (name.isBlank()) id else imp.freeFolder(name, runCatching { repo.roots() }.getOrDefault(listOf(root))) }
+            val dir = File(root, folder)
             val err = withContext(Dispatchers.IO) {
                 runCatching {
                     val total = plan.files.sumOf { sizeOf(it.first).coerceAtLeast(0L) }.coerceAtLeast(1L)
@@ -594,7 +596,7 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
                             }
                         } ?: throw IllegalStateException(I18n.s(R.string.ig269_bad_file, fn))
                         if (!part.renameTo(out)) throw IllegalStateException(I18n.s(R.string.ig269_bad_file, fn))
-                        return "$id/${out.name}"
+                        return "$folder/${out.name}"
                     }
                     _ui.update { it.copy(importing = 0f) }
                     val rel = HashMap<FileRole, String>()
@@ -606,7 +608,7 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
                         diffusion = if (isCkpt) "" else mainRel, llm = rel[FR.LLM] ?: plan.reuseLlm, vae = rel[FR.VAE] ?: plan.reuseVae,
                         steps = steps.coerceIn(1, 100), cfg = cfg.coerceIn(0f, 30f),
                         model = if (isCkpt) mainRel else "", clipL = rel[FR.CLIP_L] ?: "", clipG = rel[FR.CLIP_G] ?: "", t5 = rel[FR.T5] ?: "",
-                        tagStyle = plan.defaults.tagStyle,
+                        tagStyle = plan.defaults.tagStyle, dir = folder,
                     ))
                     null
                 }.exceptionOrNull()
@@ -629,7 +631,8 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val id = imp.newId()
             val root = withContext(Dispatchers.IO) { repo.modelsLocation().dir }
-            val dir = File(root, id)
+            val folder = withContext(Dispatchers.IO) { imp.freeFolder(imp.cleanName(name, I18n.s(R.string.ig27_npu)), runCatching { repo.roots() }.getOrDefault(listOf(root))) }
+            val dir = File(root, folder)
             val err = withContext(Dispatchers.IO) {
                 runCatching {
                     val named = uris.map { it to nameOf(it) }
@@ -681,8 +684,8 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
                     val miss = files.missing()
                     if (miss.isNotEmpty()) throw IllegalStateException(I18n.s(R.string.ig270_npu_missing, miss.joinToString()))
                     val a = ImportArch.ANIMA_NPU
-                    imp.put(ImportedImage(id, imp.cleanName(name, I18n.s(R.string.ig27_npu)), a.name, id, id, id, steps.coerceIn(1, 50), 1f,
-                        pack = if (files.ld) ImportedImage.PACK_LD else ""))
+                    imp.put(ImportedImage(id, imp.cleanName(name, I18n.s(R.string.ig27_npu)), a.name, folder, folder, folder, steps.coerceIn(1, 50), 1f,
+                        pack = if (files.ld) ImportedImage.PACK_LD else "", dir = folder))
                     null
                 }.exceptionOrNull()
             }
@@ -705,8 +708,13 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
 
     fun renameImported(m: ImageModel, name: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { ImportedImages.rename(m.id, name) }
+            withContext(Dispatchers.IO) {
+                // 生成中不动文件夹，只改显示名
+                if (_ui.value.running) ImportedImages.rename(m.id, name)
+                else ImportedImages.renameWithFolder(m.id, name, runCatching { repo.roots() }.getOrDefault(emptyList()))
+            }
             _ui.update { it.copy(catalogRev = it.catalogRev + 1) }
+            refresh()
         }
     }
 

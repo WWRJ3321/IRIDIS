@@ -43,7 +43,10 @@ data class ImportedImage(
     val pack: String = "",
     /** Anima NPU 包的调度偏移（高级里调，默认 3.0）。 */
     val shift: Float = AnimaMath.DEFAULT_SHIFT,
+    /** 3.0.1：文件夹名（相对生图模型根目录），跟显示名一致；"" = 旧版，用 [id]。 */
+    val dir: String = "",
 ) {
+    val folder: String get() = dir.ifEmpty { id }
     val sdFiles: SdFiles get() = SdFiles(diffusion, llm, vae, model, clipL, clipG, t5)
 
     companion object { const val PACK_LD = "ld" }
@@ -56,7 +59,7 @@ data class ImportedImage(
             id = id, tier = Tier.MID, name = name, backend = Backend.QNN,
             files = emptyList(), fixedSize = null, defaultSteps = steps, defaultCfg = 1f,
             note = "NPU", minHtpArch = if (pack == PACK_LD) AnimaLdFiles.MIN_ARCH else 79, tagStyle = true, imported = true, animaQnn = true,
-            animaShift = AnimaMath.clampShift(shift),
+            animaShift = AnimaMath.clampShift(shift), dirName = folder,
         )
         return ImageModel(
             id = id, tier = Tier.MID, name = name, backend = Backend.SDCPP,
@@ -65,7 +68,7 @@ data class ImportedImage(
             note = "", // 导入的模型不按牌子标注
             sdFiles = sdFiles,
             tagStyle = a?.tagStyle == true || tagStyle,
-            imported = true,
+            imported = true, dirName = folder,
         )
     }
 }
@@ -109,6 +112,36 @@ object ImportedImages {
     @Synchronized fun rename(id: String, name: String) =
         save(list().map { if (it.id == id) it.copy(name = cleanName(name, it.name)) else it })
 
+    /**
+     * 改名并把文件夹改成同名（每个存放位置都改）。生成中、改不动或目标已存在就只改显示名。
+     * 清单里以旧文件夹开头的相对路径一并改写。
+     */
+    @Synchronized fun renameWithFolder(id: String, name: String, roots: List<File>) {
+        val e = list().firstOrNull { it.id == id } ?: return
+        val shown = cleanName(name, e.name)
+        val old = e.folder
+        val want = freeFolder(shown, roots, keep = old, except = id)
+        var moved = want != old && roots.none { File(it, want).exists() }
+        if (moved) {
+            val done = ArrayList<File>()
+            for (r in roots) {
+                val src = File(r, old)
+                if (!src.exists()) continue
+                if (src.renameTo(File(r, want))) done += r else { moved = false; break }
+            }
+            // 有一处改不动就全部改回去，保持清单和磁盘一致
+            if (!moved) done.forEach { File(it, want).renameTo(File(it, old)) }
+        }
+        save(list().map { if (it.id != id) it else if (moved) moveFolder(it.copy(name = shown), old, want) else it.copy(name = shown) })
+    }
+
+    /** 新文件夹名：按显示名，避开其它导入模型、内置模型、_shared 和磁盘上已有的文件夹。 */
+    fun freeFolder(name: String, roots: List<File>, keep: String = "", except: String = ""): String {
+        val reserved = runCatching { ImageCatalog.builtIn.flatMap { m -> listOf(m.id) + m.files.map { it.path.substringBefore('/') } } }.getOrDefault(emptyList())
+        val taken = (list().filter { it.id != except }.map { it.folder } + reserved + ImageCatalog.SHARED_DIR).map { it.lowercase() }.toSet()
+        return uniqueFolder(folderName(name), keep) { n -> n.lowercase() in taken || roots.any { File(it, n).exists() } }
+    }
+
     private fun save(l: List<ImportedImage>) {
         val f = file ?: return
         f.parentFile?.mkdirs()
@@ -122,9 +155,27 @@ object ImportedImages {
     fun encode(l: List<ImportedImage>): String = json.encodeToString(kotlinx.serialization.builtins.ListSerializer(ImportedImage.serializer()), l)
     fun decode(s: String): List<ImportedImage> =
         json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(ImportedImage.serializer()), s)
-            .filter { e -> isImported(e.id) && e.sdFiles.paths().all(::safeRel) && (e.diffusion.isNotEmpty() || e.model.isNotEmpty() || e.archOrNull?.npuPack == true) }
+            .filter { e -> isImported(e.id) && safeRel(e.folder) && !e.folder.contains('/') && e.sdFiles.paths().all(::safeRel) && (e.diffusion.isNotEmpty() || e.model.isNotEmpty() || e.archOrNull?.npuPack == true) }
 
     fun newId(seed: Long = System.nanoTime()): String = PREFIX + java.lang.Long.toHexString(seed and 0xFFFFFFFFL).padStart(8, '0')
+
+    /** 显示名 → 文件夹名：去掉文件系统不认的字符和首尾点/空格；空了就用 "model"。 */
+    fun folderName(name: String): String =
+        name.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "_").trim().trim('.').trim().take(60)
+            .let { if (it.isEmpty() || it.startsWith("_shared") || it == "..") "model" else it }
+
+    /** [base] 被占用时依次试 "base 2"、"base 3"…；[keep] 是自己现在的文件夹，不算占用。 */
+    fun uniqueFolder(base: String, keep: String, taken: (String) -> Boolean): String {
+        if (base == keep || !taken(base)) return base
+        var n = 2
+        while (true) { val c = "$base $n"; if (c == keep || !taken(c)) return c; n++ }
+    }
+
+    /** 清单里的相对路径从 [old]/ 改到 [new]/（NPU 包的三个字段就是文件夹名本身）。 */
+    fun moveFolder(e: ImportedImage, old: String, new: String): ImportedImage {
+        fun m(p: String) = when { p == old -> new; p.startsWith("$old/") -> new + p.substring(old.length); else -> p }
+        return e.copy(dir = new, diffusion = m(e.diffusion), llm = m(e.llm), vae = m(e.vae), model = m(e.model), clipL = m(e.clipL), clipG = m(e.clipG), t5 = m(e.t5))
+    }
 
     fun cleanName(name: String, fallback: String): String = name.trim().replace(Regex("\\s+"), " ").take(40).ifEmpty { fallback }
 
