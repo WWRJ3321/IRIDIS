@@ -190,6 +190,12 @@ IRIS_JNI(nativeSetLes)(JNIEnv *env, jobject, jlong h, jboolean on, jbyteArray jd
     if (auto *e = engine(h)) e->set_les(on == JNI_TRUE, jdir ? bytes_to_string(env, jdir) : std::string());
 }
 
+/** 3.1: system-prompt KV on disk; empty dir = off. */
+JNIEXPORT void JNICALL
+IRIS_JNI(nativeSetPrefixCache)(JNIEnv *env, jobject, jlong h, jbyteArray jdir, jbyteArray jtag) {
+    if (auto *e = engine(h)) e->set_prefix_cache(jdir ? bytes_to_string(env, jdir) : std::string(), jtag ? bytes_to_string(env, jtag) : std::string());
+}
+
 /** 2.5.4: "off" | "on" | "skip: <reason>" for the loaded model. */
 JNIEXPORT jstring JNICALL
 IRIS_JNI(nativeLesStatus)(JNIEnv *env, jobject, jlong h) {
@@ -354,6 +360,8 @@ static jstring run_generate(JNIEnv *env, jlong h, jobjectArray roles, jobjectArr
     std::string j = "{";
     j += "\"promptTokens\":" + std::to_string(st.prompt_tokens) + ",";
     j += "\"reusedTokens\":" + std::to_string(st.reused_tokens) + ",";
+    j += "\"diskPrefix\":" + std::to_string(st.disk_prefix) + ",";
+    j += "\"diskPrefixTokens\":" + std::to_string(st.disk_prefix_tokens) + ",";
     j += "\"prefillUs\":" + std::to_string(st.prefill_us) + ",";
     j += "\"generatedTokens\":" + std::to_string(st.generated_tokens) + ",";
     j += "\"generateUs\":" + std::to_string(st.generate_us) + ",";

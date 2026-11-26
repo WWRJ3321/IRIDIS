@@ -2448,4 +2448,16 @@
     <string name="b30_n15">कई क्रैश और अनुमति समस्याएँ ठीक कीं।</string>
     <string name="b301_n1">दृश्य पदानुक्रम बेहतर: नोट और समय जैसे छोटे अक्षर पढ़ने में आसान; समूह शीर्षक, मॉडल नाम और चुना गया आइटम ज़्यादा उभरते हैं; जवाब के नीचे के बटन हल्के, ताकि जवाब आगे रहे; लोड किया गया मॉडल एक्सेंट रंग में दिखता है।</string>
     <string name="b301_mode">लाइट / डार्क</string>
+    <string name="v31_kvdisk">प्रॉम्प्ट को स्टोरेज में कैश करें</string>
+    <string name="v31_autothreads">थ्रेड अपने आप चुनें</string>
+    <string name="v31_long">लंबा प्रॉम्प्ट %1$d tokens: %2$s t/s, %3$d ms</string>
+    <string name="v31_temp">तापमान %1$s → %2$s °C</string>
+    <string name="v31_copy">परिणाम कॉपी करें</string>
+    <string name="v31_copied">कॉपी हो गया</string>
+    <string name="v31_kb_add">फ़ाइलें जोड़ें (txt / pdf / docx / xlsx / epub…)</string>
+    <string name="v31_kb_note">txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint आदि समर्थित। बस फ़ोल्डर में रखें; इंडेक्स इसी डिवाइस पर बनता है।</string>
+    <string name="b31_n1">तेज़: कैरेक्टर कार्ड, एजेंट नियम जैसे सिस्टम प्रॉम्प्ट एक बार गणना कर स्टोरेज में सहेजे जाते हैं, नई चैट जल्दी जवाब देती है (सेटिंग्स › मॉडल और लोडिंग)।</string>
+    <string name="b31_n2">थ्रेड अपने आप: थ्रेड तय न करने पर शुरुआती कुछ जवाब इस फ़ोन और मॉडल के लिए सबसे तेज़ थ्रेड संख्या खोजते हैं।</string>
+    <string name="b31_n3">स्पीड टेस्ट: लंबे प्रॉम्प्ट का प्रीफ़िल और पहले/बाद का तापमान; परिणाम कॉपी कर सकते हैं।</string>
+    <string name="b31_n4">चैट अटैचमेंट और नॉलेज बेस PDF (टेक्स्ट), Word, Excel, PowerPoint और OpenDocument पढ़ते हैं; GBK जैसी चीनी एन्कोडिंग अपने आप पहचानी जाती है।</string>
 </resources>

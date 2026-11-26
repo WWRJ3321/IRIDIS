@@ -84,7 +84,7 @@ object KnowledgeText {
     val TOGGLE: String get() = I18n.s(R.string.agent_bc270f)
     val TOGGLE_SUB: String get() = I18n.s(R.string.agent_db3b61)
     val REBUILD: String get() = I18n.s(R.string.agent_be0ade)
-    val ADD: String get() = I18n.s(R.string.agent_2a6c4d)
+    val ADD: String get() = I18n.s(R.string.v31_kb_add)
     val DELETE: String get() = I18n.s(R.string.chat_2f4aad)
     val PASTE_TITLE: String get() = I18n.s(R.string.agent_32c65d)
     const val MAX_TITLE = 40
@@ -105,7 +105,7 @@ object KnowledgeText {
     val EDIT_TEXT: String get() = I18n.s(R.string.kb232_edit_text)
     val READONLY: String get() = I18n.s(R.string.kb232_readonly)
     val EMPTY: String get() = I18n.s(R.string.agent_ce81e3)
-    val NOTE: String get() = I18n.s(R.string.agent_16ca25)
+    val NOTE: String get() = I18n.s(R.string.v31_kb_note)
 
     fun status(files: Int, chunks: Int, unsupported: Int): String =
         if (files == 0) I18n.s(R.string.agent_e93a44) else I18n.s(R.string.agent_6b7690, files, chunks) + if (unsupported > 0) I18n.s(R.string.agent_f07c0e, unsupported) else ""
@@ -246,7 +246,10 @@ fun KnowledgePage(
         ScrollBody {
             Spacer(Modifier.height(IrisDimens.space8))
             IrisButton(
-                KnowledgeText.ADD, { pick.launch(arrayOf("text/*", "application/json", "application/epub+zip", "application/octet-stream")) },
+                KnowledgeText.ADD, { pick.launch(arrayOf("text/*", "application/json", "application/epub+zip", "application/pdf",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.oasis.opendocument.text",
+                    "application/vnd.oasis.opendocument.spreadsheet", "application/vnd.oasis.opendocument.presentation", "application/octet-stream")) },
                 icon = Icons.Outlined.Add, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter),
             )

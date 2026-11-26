@@ -80,6 +80,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     // ---- NPU runtime (full flavour only) ----
     val npu = EngineFactory.npu(app)
     private var npuJob: Job? = null
+    /** 3.1：清空系统提示 KV 落盘缓存。 */
+    fun clearKvDiskCache() {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.iris.localai.engine.KvPrefixCache.clear(getApplication()) } }
+    }
+
+    fun clearAutoThreads() { com.iris.localai.engine.resources.AutoThreads.clear() }
+
     fun installNpu() {
         val n = npu ?: return
         if (npuJob?.isActive == true) return
@@ -103,7 +110,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     sealed interface Bench {
         data object Idle : Bench
         data class Running(val done: Int, val total: Int) : Bench
-        data class Done(val rows: List<BenchResult>, val backend: String) : Bench
+        data class Done(val rows: List<BenchResult>, val backend: String, val extra: com.iris.localai.engine.BenchExtra = com.iris.localai.engine.BenchExtra(), val model: String = "") : Bench
         data class Failed(val message: String) : Bench
     }
     private val _bench = kotlinx.coroutines.flow.MutableStateFlow<Bench>(Bench.Idle)
@@ -123,7 +130,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                     listOf(4, 5, 6, 7, 8).filter { it <= pc.coerceAtLeast(4) }
                 } else listOf(0)
                 val rows = c.engine.benchmark(counts) { d, t -> _bench.value = Bench.Running(d, t) }
-                _bench.value = Bench.Done(rows, details.backend)
+                _bench.value = Bench.Done(rows, details.backend, c.engine.lastBenchExtra, c.engine.readyModel?.displayName.orEmpty())
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) { _bench.value = Bench.Idle; throw t }
                 _bench.value = Bench.Failed(t.message ?: t.javaClass.simpleName)
@@ -132,6 +139,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun cancelBenchmark() { benchJob?.cancel(); c.engine.cancelBenchmark(); _bench.value = Bench.Idle }
     fun dismissBenchmark() { if (benchJob?.isActive != true) _bench.value = Bench.Idle }
+    /** 3.1：测速结果复制成一段文字（方便发群 / 对比竞品）。 */
+    fun copyBenchmark() {
+        val d = _bench.value as? Bench.Done ?: return
+        val text = com.iris.localai.engine.BenchText.format(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL, d.model, d.backend, d.rows, d.extra)
+        val cm = getApplication<Application>().getSystemService(android.content.ClipboardManager::class.java)
+        runCatching { cm?.setPrimaryClip(android.content.ClipData.newPlainText("IRIDIS", text)) }
+    }
     fun applyThreads(n: Int) { update { it.copy(threads = n) }; dismissBenchmark() }
 
     private val downloads = HashMap<VoicePack, Job>()

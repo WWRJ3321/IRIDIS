@@ -2448,4 +2448,16 @@
     <string name="b30_n15">Mehrere Abstürze und Berechtigungsprobleme behoben.</string>
     <string name="b301_n1">Klarere visuelle Hierarchie: kleine Texte wie Hinweise und Zeiten sind besser lesbar; Gruppenüberschriften, Modellnamen und die Auswahl heben sich ab; die Knöpfe unter einer Antwort treten zurück; das geladene Modell ist in der Akzentfarbe markiert.</string>
     <string name="b301_mode">Hell / Dunkel</string>
+    <string name="v31_kvdisk">Prompts im Speicher zwischenspeichern</string>
+    <string name="v31_autothreads">Threads automatisch anpassen</string>
+    <string name="v31_long">Langer Prompt %1$d Tokens: %2$s t/s, %3$d ms</string>
+    <string name="v31_temp">Temperatur %1$s → %2$s °C</string>
+    <string name="v31_copy">Ergebnis kopieren</string>
+    <string name="v31_copied">Kopiert</string>
+    <string name="v31_kb_add">Dateien hinzufügen (txt / pdf / docx / xlsx / epub…)</string>
+    <string name="v31_kb_note">Unterstützt txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint u. a. Einfach in den Ordner legen; die Indexierung erfolgt auf dem Gerät.</string>
+    <string name="b31_n1">Schneller: System-Prompts (Charakterkarten, Agentenregeln) werden einmal berechnet und gespeichert, neue Chats antworten schneller (Einstellungen › Modelle &amp; Laden).</string>
+    <string name="b31_n2">Threads automatisch: Ohne manuelle Vorgabe ermitteln die ersten Antworten die schnellste Thread-Zahl für dieses Gerät und Modell.</string>
+    <string name="b31_n3">Geschwindigkeitstest: mit langem Prompt-Prefill und Temperatur vorher/nachher; Ergebnis kopierbar.</string>
+    <string name="b31_n4">Chat-Anhänge und Wissensbasis lesen PDF (Text), Word, Excel, PowerPoint und OpenDocument; GBK u. a. chinesische Kodierungen werden erkannt.</string>
 </resources>

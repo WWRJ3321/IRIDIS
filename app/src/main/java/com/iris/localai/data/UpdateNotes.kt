@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.0", listOf(
+            f(R.string.b31_n1, "提速：角色卡、智能体规则等系统提示算一次存到存储，新对话直接读回，首字更快（设置 › 模型与加载可关）。"),
+            f(R.string.b31_n2, "自动调线程：没手动指定线程时，前几次回复自动试出这台手机跑这个模型最快的线程数。"),
+            f(R.string.b31_n3, "测速：加长提示预填充与前后温度，结果可一键复制。"),
+            f(R.string.b31_n4, "聊天附件与知识库支持 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文编码的 txt 自动识别。"),
+        )),
         Release("3.0.1", listOf(
             f(R.string.b301_n1, "视觉层次优化：说明、时间等小字更清楚；分组标题、模型名、列表选中项更醒目；回复下方的操作按钮更低调，正文更突出；当前已加载的模型用强调色标出。"),
         )),

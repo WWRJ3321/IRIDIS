@@ -68,6 +68,8 @@ object LlamaNative {
     @JvmStatic external fun nativeSetLes(handle: Long, on: Boolean, dirUtf8: ByteArray)
     /** "off" | "on" | "skip: <reason>"。 */
     @JvmStatic external fun nativeLesStatus(handle: Long): String
+    /** 3.1：系统提示 KV 落盘目录与模型标签（空目录 = 关）。 */
+    @JvmStatic external fun nativeSetPrefixCache(handle: Long, dirUtf8: ByteArray, tagUtf8: ByteArray)
     /** "off" | "active n=<draft>" | "fallback: <reason>". */
     @JvmStatic external fun nativeMtpStatus(handle: Long): String
     @JvmStatic external fun nativeUnload(handle: Long)

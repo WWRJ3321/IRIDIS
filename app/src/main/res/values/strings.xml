@@ -2449,4 +2449,16 @@
     <string name="b30_n15">修复若干闪退与权限问题。</string>
     <string name="b301_n1">视觉层次优化：说明、时间等小字更清楚；分组标题、模型名、列表选中项更醒目；回复下方的操作按钮更低调，正文更突出；当前已加载的模型用强调色标出。</string>
     <string name="b301_mode">明暗</string>
+    <string name="v31_kvdisk">提示缓存到存储</string>
+    <string name="v31_autothreads">自动调线程</string>
+    <string name="v31_long">长提示 %1$d tokens：%2$s t/s，%3$d ms</string>
+    <string name="v31_temp">温度 %1$s → %2$s °C</string>
+    <string name="v31_copy">复制结果</string>
+    <string name="v31_copied">已复制</string>
+    <string name="v31_kb_add">添加文件（txt / pdf / docx / xlsx / epub…）</string>
+    <string name="v31_kb_note">支持 txt、md、csv、html、epub、pdf、Word、Excel、PPT 等。放进文件夹即可，自动在本机建索引。</string>
+    <string name="b31_n1">提速：角色卡、智能体规则等系统提示算一次存到存储，新对话直接读回，首字更快（设置 › 模型与加载可关）。</string>
+    <string name="b31_n2">自动调线程：没手动指定线程时，前几次回复自动试出这台手机跑这个模型最快的线程数。</string>
+    <string name="b31_n3">测速：加长提示预填充与前后温度，结果可一键复制。</string>
+    <string name="b31_n4">聊天附件与知识库支持 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文编码的 txt 自动识别。</string>
 </resources>

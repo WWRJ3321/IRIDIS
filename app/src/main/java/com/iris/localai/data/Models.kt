@@ -237,6 +237,10 @@ data class AppSettings(
     val mnnNoVisual: Boolean = false,
     /** 识图（mmproj）选 GPU（设置里的 CPU / GPU 分段，GPU = true）：Adreno 上视觉投影器也跑 GPU；默认 CPU。重新加载生效。 */
     val visionGpu: Boolean = false,
+    /** 3.1：系统提示 KV 落盘（新对话免重算角色卡 / 智能体规则）。重新加载生效。 */
+    val kvDiskCache: Boolean = true,
+    /** 3.1：没手动指定线程时，按机型 + 模型自动选线程数。 */
+    val autoThreads: Boolean = true,
     /** crash-diag: global override — force off mmap weight mapping on every load. Takes effect on next model load. */
     val mnnForceNoMmap: Boolean = false,
     val keepScreenOn: Boolean = true,

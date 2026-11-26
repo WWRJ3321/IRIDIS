@@ -39,8 +39,8 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 305
-        versionName = "3.0.1"
+        versionCode = 310
+        versionName = "3.1.0"
 
         ndk { abiFilters += "arm64-v8a" }
         if (prebuiltNative == null) externalNativeBuild {
@@ -191,6 +191,8 @@ dependencies {
 
     // .tar.bz2 unpacking for voice packs published only as sherpa-onnx GitHub release archives (ZipVoice).
     implementation(libs.commons.compress)
+    // 3.1: PDF text layer for chat attachments and the knowledge base (PdfBox-Android, Apache-2.0).
+    implementation(libs.pdfbox.android)
     // 2.2.3: GUI agent OCR fallback — ML Kit text recognition, Chinese, bundled model (full only).
     "fullImplementation"("com.google.mlkit:text-recognition-chinese:16.0.1")
 

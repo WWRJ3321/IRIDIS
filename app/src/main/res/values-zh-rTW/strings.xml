@@ -2448,4 +2448,16 @@
     <string name="b30_n15">修復若干閃退與權限問題。</string>
     <string name="b301_n1">視覺層次優化：說明、時間等小字更清楚；分組標題、模型名、列表選中項更醒目；回覆下方的操作按鈕更低調，正文更突出；目前已載入的模型以強調色標出。</string>
     <string name="b301_mode">明暗</string>
+    <string name="v31_kvdisk">提示快取到儲存空間</string>
+    <string name="v31_autothreads">自動調整執行緒</string>
+    <string name="v31_long">長提示 %1$d tokens：%2$s t/s，%3$d ms</string>
+    <string name="v31_temp">溫度 %1$s → %2$s °C</string>
+    <string name="v31_copy">複製結果</string>
+    <string name="v31_copied">已複製</string>
+    <string name="v31_kb_add">新增檔案（txt / pdf / docx / xlsx / epub…）</string>
+    <string name="v31_kb_note">支援 txt、md、csv、html、epub、pdf、Word、Excel、PPT 等。放進資料夾即可，自動在本機建立索引。</string>
+    <string name="b31_n1">提速：角色卡、智慧體規則等系統提示算一次存到儲存空間，新對話直接讀回，首字更快（設定 › 模型與載入可關）。</string>
+    <string name="b31_n2">自動調整執行緒：沒手動指定執行緒時，前幾次回覆自動試出這台手機跑這個模型最快的執行緒數。</string>
+    <string name="b31_n3">測速：加入長提示預填充與前後溫度，結果可一鍵複製。</string>
+    <string name="b31_n4">聊天附件與知識庫支援 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文編碼的 txt 自動識別。</string>
 </resources>

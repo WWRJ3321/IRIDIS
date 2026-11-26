@@ -2448,4 +2448,16 @@
     <string name="b30_n15">いくつかのクラッシュと権限の問題を修正。</string>
     <string name="b301_n1">視覚的な階層を改善：説明や時刻などの小さな文字が読みやすく、グループ見出し・モデル名・選択中の項目が目立つように。返信下のボタンは控えめにして本文を際立たせ、読み込み中のモデルはアクセントカラーで表示。</string>
     <string name="b301_mode">ライト / ダーク</string>
+    <string name="v31_kvdisk">プロンプトをストレージにキャッシュ</string>
+    <string name="v31_autothreads">スレッド数を自動調整</string>
+    <string name="v31_long">長いプロンプト %1$d tokens：%2$s t/s、%3$d ms</string>
+    <string name="v31_temp">温度 %1$s → %2$s °C</string>
+    <string name="v31_copy">結果をコピー</string>
+    <string name="v31_copied">コピーしました</string>
+    <string name="v31_kb_add">ファイルを追加（txt / pdf / docx / xlsx / epub…）</string>
+    <string name="v31_kb_note">txt・md・csv・html・epub・pdf・Word・Excel・PowerPoint などに対応。フォルダに入れるだけで端末内で自動的にインデックス化します。</string>
+    <string name="b31_n1">高速化：キャラクターカードやエージェントルールなどのシステムプロンプトを一度計算して保存し、新しい会話の最初の応答を速くしました（設定 › モデルと読み込みでオフ可）。</string>
+    <string name="b31_n2">スレッド数の自動調整：手動で指定していない場合、最初の数回の返信でこの端末とモデルに最適なスレッド数を見つけます。</string>
+    <string name="b31_n3">速度テスト：長いプロンプトのプリフィルと前後の温度を追加、結果をコピーできます。</string>
+    <string name="b31_n4">チャット添付とナレッジベースが PDF（テキスト）、Word、Excel、PowerPoint、OpenDocument に対応。GBK などの中国語エンコードも自動判別。</string>
 </resources>

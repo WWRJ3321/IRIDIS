@@ -68,3 +68,9 @@
 -keep class com.iris.localai.engine.edge0.Edge0Native { native <methods>; *; }
 -keep interface com.iris.localai.engine.edge0.Edge0Native$Events { *; }
 -keepclassmembers class * implements com.iris.localai.engine.edge0.Edge0Native$Events { void onEvent(int, int, byte[]); }
+
+# 3.1 PdfBox-Android: fonts / filters are looked up by name; JPEG2000 and BouncyCastle are optional.
+-keep class com.tom_roush.** { *; }
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.bouncycastle.**
+-dontwarn com.tom_roush.**

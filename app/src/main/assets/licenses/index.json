@@ -196,5 +196,11 @@
     "license": "MIT",
     "file": "mit-hexanima.txt",
     "url": "https://github.com/ayanoby/hexanima"
+  },
+  {
+    "name": "PdfBox-Android (Apache PDFBox port)",
+    "license": "Apache-2.0",
+    "file": "notice-pdfbox-android.txt",
+    "url": "https://github.com/TomRoush/PdfBox-Android"
   }
 ]

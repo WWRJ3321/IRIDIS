@@ -503,11 +503,17 @@ object KbFormats {
     val HTML = setOf("html", "htm")
     /** e-books; the chapters become plain text and go through the same chunker + BM25. */
     val EPUB = setOf("epub")
+    /** 3.1：Office / OpenDocument（[DocText]）与 PDF 文字层（[pdf]，App 启动时接上 PdfBox）。 */
+    val OFFICE = DocText.EXT
+    val PDF = setOf("pdf")
+    @Volatile var pdf: ((ByteArray) -> String?)? = null
     fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
-    fun supported(name: String) = !name.startsWith(".") && ext(name).let { it in TEXT || it in HTML || it in EPUB }
+    fun supported(name: String) = !name.startsWith(".") && !name.startsWith("~$") && ext(name).let { it in TEXT || it in HTML || it in EPUB || it in OFFICE || it in PDF }
     /** Size cap per file: an .epub carries images and zip overhead, so it may be larger than a text file. */
     fun maxBytes(name: String, textMax: Long): Long = when (ext(name)) {
         in EPUB -> EpubText.MAX_FILE_BYTES
+        in OFFICE -> DocText.MAX_FILE_BYTES
+        in PDF -> 32_000_000L
         in TEXT -> maxOf(textMax, KbText.MAX_FILE_BYTES) // 2.7.2：txt 等 32 MB（流式切片）
         else -> textMax
     }
@@ -518,6 +524,8 @@ object KbFormats {
     /** 2.7.2：编码自动识别（BOM / UTF-8 / GB18030 / Big5，[KbText.decode]）。 */
     fun text(name: String, bytes: ByteArray): String? {
         if (ext(name) in EPUB) return EpubText.toText(bytes)
+        if (ext(name) in OFFICE) return DocText.toText(name, bytes)
+        if (ext(name) in PDF) return pdf?.invoke(bytes)
         val s = KbText.decode(bytes) ?: return null
         return if (ext(name) in HTML) HtmlText.toText(s) else s
     }

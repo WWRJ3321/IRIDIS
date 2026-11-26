@@ -94,6 +94,8 @@ struct GenerateStats {
     int32_t live_switches = 0;     // 1.7.2: resource-tier switches applied during this generation
     int32_t drafted_tokens = 0;    // 2.5.0-beta9: MTP draft tokens sent for verification
     int32_t accepted_tokens = 0;   // 2.5.0-beta9: of those, accepted by the target model
+    int32_t disk_prefix = 0;       // 3.1: system-prompt KV from disk — 1 loaded, 2 saved this turn
+    int32_t disk_prefix_tokens = 0;
     StopReason stop = StopReason::EndOfGeneration;
     std::string error;
 };
@@ -211,6 +213,12 @@ public:
     /// Drops the KV cache (e.g. when the user switches conversation).
     void reset();
 
+    /// 3.1: on-disk KV for the system prompt (empty dir = off). [tag] names the model + KV settings.
+    void set_prefix_cache(const std::string &dir, const std::string &tag) {
+        std::lock_guard<std::mutex> lk(pc_mu_);
+        pc_dir_ = dir; pc_tag_ = tag;
+    }
+
     /// Exposed for tests.
     std::string format_prompt(const std::vector<ChatMessage> &messages, bool disable_thinking, int effort = 0) const;
     std::vector<int32_t> tokenize(const std::string &text) const;
@@ -225,6 +233,8 @@ private:
     bool reuse_prefix(std::vector<int32_t> &tokens, bool need_tail, GenerateStats &st);
     bool prefill_media(const std::string &prompt, const std::vector<std::string> &images, GenerateStats &st);
     bool decode_tokens(const std::vector<int32_t> &tokens, size_t from, GenerateStats &st);
+    bool disk_prefix(const std::vector<ChatMessage> &messages, const std::vector<int32_t> &tokens,
+                     bool disable_thinking, int effort, GenerateStats &st);
     void resync_after_failure();
     void apply_pending_threads();
     bool apply_pending_policy(int32_t token_index);
@@ -273,6 +283,8 @@ private:
     bool spec_sync_ = false;         // draft context has seen every target decode since the last clear
     std::string spec_status_ = "off";
     mutable std::mutex mu_;          // serialises load/unload/generate/reset
+    std::mutex pc_mu_;               // 3.1 prefix cache config
+    std::string pc_dir_, pc_tag_;
 };
 
 }  // namespace iris

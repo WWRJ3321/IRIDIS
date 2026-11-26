@@ -2448,4 +2448,16 @@
     <string name="b30_n15">Corregidos varios cierres inesperados y problemas de permisos.</string>
     <string name="b301_n1">Jerarquía visual más clara: los textos pequeños como notas y horas se leen mejor; los títulos de grupo, los nombres de modelo y el elemento seleccionado destacan más; los botones bajo una respuesta son más discretos; el modelo cargado se marca con el color de acento.</string>
     <string name="b301_mode">Claro / oscuro</string>
+    <string name="v31_kvdisk">Guardar prompts en caché</string>
+    <string name="v31_autothreads">Ajustar hilos automáticamente</string>
+    <string name="v31_long">Prompt largo %1$d tokens: %2$s t/s, %3$d ms</string>
+    <string name="v31_temp">Temperatura %1$s → %2$s °C</string>
+    <string name="v31_copy">Copiar resultados</string>
+    <string name="v31_copied">Copiado</string>
+    <string name="v31_kb_add">Añadir archivos (txt / pdf / docx / xlsx / epub…)</string>
+    <string name="v31_kb_note">Admite txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint y más. Ponlos en la carpeta; se indexan en el dispositivo.</string>
+    <string name="b31_n1">Más rápido: los prompts del sistema (tarjetas de personaje, reglas del agente) se calculan una vez y se guardan, así los chats nuevos responden antes (Ajustes › Modelos y carga).</string>
+    <string name="b31_n2">Hilos automáticos: si no fijas los hilos, las primeras respuestas encuentran el número más rápido para este móvil y modelo.</string>
+    <string name="b31_n3">Prueba de velocidad: añade prefill de prompt largo y temperatura antes/después; resultados copiables.</string>
+    <string name="b31_n4">Adjuntos y base de conocimiento leen PDF (texto), Word, Excel, PowerPoint y OpenDocument; se detectan GBK y otras codificaciones chinas.</string>
 </resources>

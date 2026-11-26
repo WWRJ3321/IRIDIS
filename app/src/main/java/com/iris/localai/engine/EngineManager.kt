@@ -126,6 +126,9 @@ class GenerationOwnership(private val stopEngine: () -> Unit) {
 /** One row of the built-in speed test. [threads] 0 = the backend picks (LiteRT / NPU). */
 data class BenchResult(val threads: Int, val promptTokens: Int, val prefillTps: Float, val decodeTps: Float, val firstTokenMs: Long)
 
+/** 3.1：测速的长提示预填充（约 1500 token，空 KV）与前后温度。 */
+data class BenchExtra(val longTokens: Int = 0, val longPrefillTps: Float = 0f, val longFirstMs: Long = 0, val tempStart: Float = Float.NaN, val tempEnd: Float = Float.NaN)
+
 /**
  * Single owner of the loaded model. Chat, voice mode and the HTTP API all go through here, so:
  *  - only one model is ever resident;
@@ -535,6 +538,9 @@ class EngineManager(
                                 expertUsed = if (model.format == ModelFormat.GGUF) MoeLoad.expertUsed(cfg.expertUsed, quant) else 0,
                                 // LES 前瞻专家调度（安全模式不开）
                                 les = !safeMode && model.format == ModelFormat.GGUF && MoeLoad.lesActive(cfg.les, quant, moeCpu, gpu = backend == Backend.GPU),
+                                // 3.1：系统提示 KV 落盘（安全模式、NPU 不开）
+                                prefixCacheDir = if (safeMode || model.format != ModelFormat.GGUF || backend == Backend.NPU || !settings.current.kvDiskCache) null
+                                    else KvPrefixCache.dir(appContext).path,
                             ),
                         ) { p ->
                             // Native loaders report progress very often; only publish visible changes.
@@ -760,7 +766,17 @@ class EngineManager(
         keepTokens: Int = 4,
     ): SamplingConfig {
         // the plan of the backend the model really runs on (CPU or GPU/NPU profile set).
-        val plan = threadPolicy.plan(tier, cfg.threads, readyDetails?.activeBackend)
+        var plan = threadPolicy.plan(tier, cfg.threads, readyDetails?.activeBackend)
+        // 3.1：没手动指定线程、llama.cpp 跑 CPU、没发热 → 自动线程数（前几次回复轮流试）
+        val m = readyModel
+        val tuneKey = if (cfg.threads <= 0 && settings.current.autoThreads && m?.format == ModelFormat.GGUF &&
+            readyDetails?.activeBackend == Backend.CPU && threadPolicy.thermalStatus == 0) "${m.fileName}|${tier.name}" else null
+        val tuneBase = plan.threads
+        val tuneMax = threadPolicy.performanceCores.coerceAtLeast(plan.threads)
+        if (tuneKey != null) {
+            val t = AutoThreads.threadsFor(tuneKey, tuneBase, tuneMax)
+            if (t != plan.threads) plan = threadPolicy.plan(tier, t, readyDetails?.activeBackend)
+        }
         return SamplingConfig(
             temperature = cfg.temperature,
             topP = cfg.topP,
@@ -779,6 +795,7 @@ class EngineManager(
             contextShift = contextShift,
             keepTokens = keepTokens,
             resources = plan,
+            autoTuneKey = tuneKey, autoTuneBase = tuneBase, autoTuneMax = tuneMax,
         )
     }
 
@@ -931,6 +948,11 @@ class EngineManager(
                         if (retry) " → retrying on CPU" else "",
             )
             if (plan != null) telemetry.end(tokens, tokPerSec)
+            // 3.1：自动线程数记一次速度（只记正常结束、没降频的回复）
+            params.autoTuneKey?.let { k ->
+                if (done?.reason == StopReason.END || done?.reason == StopReason.MAX_TOKENS)
+                    if (threadPolicy.thermalStatus == 0) runCatching { AutoThreads.report(k, params.autoTuneBase, params.autoTuneMax, params.threads, tokens, tokPerSec) }
+            }
             // one line per reply for comparing tiers / backends on the phone (adb logcat -s IrisResource).
             Log.i(RES_TAG, ResourceLog.perReply(
                 backend = readyDetails?.backend ?: "?", active = readyDetails?.activeBackend, plan = plan,
@@ -1103,8 +1125,12 @@ class EngineManager(
      * count, each with an empty KV cache so prefill is measured in full. A short warm-up run first
      * keeps page-in / kernel compilation out of the numbers.
      */
+    /** 3.1：上次测速的长提示与温度（[benchmark] 结束时写）。 */
+    @Volatile var lastBenchExtra: BenchExtra = BenchExtra()
+
     suspend fun benchmark(threadCounts: List<Int>, onStep: (done: Int, total: Int) -> Unit): List<BenchResult> {
         if (threadCounts.isEmpty()) return emptyList()
+        val temp0 = ThermalGovernor.tempC
         val prompt = buildString {
             append("下面是一段测试文字，请忽略它的内容。")
             repeat(12) { append("本地大模型在手机上运行时，预填充速度取决于矩阵乘法吞吐，解码速度取决于内存带宽。") }
@@ -1125,7 +1151,7 @@ class EngineManager(
             err?.let { throw EngineException(it) }
             return stats
         }
-        val total = threadCounts.size + 1
+        val total = threadCounts.size + 2
         onStep(0, total)
         run(threadCounts.first(), 8) // warm-up
         val out = ArrayList<BenchResult>()
@@ -1143,6 +1169,26 @@ class EngineManager(
                 )
             }
         }
+        // 3.1：长提示预填充（用解码最快的线程数），更接近角色卡 / 智能体的真实开销
+        val bestT = out.maxByOrNull { it.decodeTps }?.threads ?: threadCounts.first()
+        val longHistory = listOf(PromptMessage(PromptMessage.USER, buildString {
+            append("下面是一段测试文字，请忽略它的内容。")
+            repeat(60) { append("本地大模型在手机上运行时，预填充速度取决于矩阵乘法吞吐，解码速度取决于内存带宽。") }
+            append("\n只回答：好。")
+        }))
+        resetContext()
+        var ls: GenerationStats? = null
+        runCatching {
+            generate(longHistory, params(bestT, 4), Requester.CHAT, benchOwner).collect { ev -> if (ev is GenEvent.Done) ls = ev.stats }
+        }
+        onStep(total, total)
+        val lp = ls?.let { (it.promptTokens - it.reusedTokens).coerceAtLeast(0) } ?: 0
+        lastBenchExtra = BenchExtra(
+            longTokens = lp,
+            longPrefillTps = ls?.let { if (it.prefillMs > 0) lp * 1000f / it.prefillMs else 0f } ?: 0f,
+            longFirstMs = ls?.prefillMs ?: 0,
+            tempStart = temp0, tempEnd = ThermalGovernor.tempC,
+        )
         resetContext()
         return out
     }

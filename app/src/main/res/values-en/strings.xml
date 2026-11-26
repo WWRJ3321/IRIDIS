@@ -2448,4 +2448,16 @@
     <string name="b30_n15">Fixed several crashes and permission issues.</string>
     <string name="b301_n1">Clearer visual hierarchy: small text such as notes and times is easier to read; group headers, model names and the selected item stand out more; the buttons under a reply are quieter so the answer leads; the loaded model is marked in the accent colour.</string>
     <string name="b301_mode">Light / dark</string>
+    <string name="v31_kvdisk">Cache prompts to storage</string>
+    <string name="v31_autothreads">Auto-tune threads</string>
+    <string name="v31_long">Long prompt %1$d tokens: %2$s t/s, %3$d ms</string>
+    <string name="v31_temp">Temp %1$s → %2$s °C</string>
+    <string name="v31_copy">Copy results</string>
+    <string name="v31_copied">Copied</string>
+    <string name="v31_kb_add">Add files (txt / pdf / docx / xlsx / epub…)</string>
+    <string name="v31_kb_note">Supports txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint and more. Just put them in the folder; they are indexed on this device.</string>
+    <string name="b31_n1">Faster: system prompts (character cards, agent rules) are computed once and saved to storage, so new chats start sooner (Settings › Models &amp; loading).</string>
+    <string name="b31_n2">Auto-tune threads: when no thread count is set, the first few replies find the fastest one for this phone and model.</string>
+    <string name="b31_n3">Speed test: adds long-prompt prefill and temperature before/after; results can be copied.</string>
+    <string name="b31_n4">Chat attachments and the knowledge base read PDF (text), Word, Excel, PowerPoint and OpenDocument; GBK and other Chinese encodings are detected.</string>
 </resources>

@@ -122,6 +122,8 @@ class IrisApp : Application() {
         }
         ModelAliases.init(this) // 模型自定义名，先于模型列表
         ImportedImages.init(filesDir) // 导入的生图模型（:imagegen 进程也要）
+        com.iris.localai.engine.resources.AutoThreads.init(filesDir) // 3.1 自动线程数
+        com.iris.localai.knowledge.KbFormats.pdf = { b -> com.iris.localai.util.io.PdfText.toText(this, b) } // 3.1 PDF 文字层
         // 2.7.1：生图低内存模式的默认值按本机内存（低于约 9.5 GB 默认开）
         runCatching {
             val am = getSystemService(android.app.ActivityManager::class.java)

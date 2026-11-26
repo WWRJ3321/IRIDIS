@@ -36,6 +36,9 @@
 #include <sched.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
+#include <sys/stat.h>
+#include <utime.h>
+#include <cstdio>
 #include <unistd.h>
 #endif
 #if defined(__ANDROID__)
@@ -1083,6 +1086,91 @@ bool Engine::shift_context(int32_t n_keep, GenerateStats &st) {
     return true;
 }
 
+// 3.1: system-prompt KV on disk. Only for a prefix of >= kDiskPrefixMin tokens that is not already in
+// memory. Any failure clears memory and falls back to a normal prefill; returns false only when the
+// prefix decode itself was cancelled / failed (st carries why).
+static constexpr size_t kDiskPrefixMin = 256;
+
+bool Engine::disk_prefix(const std::vector<ChatMessage> &messages, const std::vector<int32_t> &tokens,
+                         bool disable_thinking, int effort, GenerateStats &st) {
+    std::string dir, tag;
+    { std::lock_guard<std::mutex> lk(pc_mu_); dir = pc_dir_; tag = pc_tag_; }
+    if (dir.empty() || messages.size() < 2 || messages[0].role != "system") return true;
+    size_t common = 0;
+    while (common < kv_tokens_.size() && common < tokens.size() && kv_tokens_[common] == tokens[common]) common++;
+    if (common >= kDiskPrefixMin && common + 64 >= tokens.size()) return true;
+    std::vector<int32_t> probe;
+    try {
+        probe = tokenize(format_prompt({messages[0], ChatMessage{"user", "Hi"}}, disable_thinking, effort));
+    } catch (...) { return true; }
+    size_t P = 0;
+    while (P < probe.size() && P < tokens.size() && probe[P] == tokens[P]) P++;
+    if (P < kDiskPrefixMin || P + 1 >= tokens.size() || common >= P) return true;
+
+    uint64_t h = 1469598103934665603ULL;
+    auto mix = [&](const void *p, size_t n) {
+        const auto *b = (const unsigned char *) p;
+        for (size_t i = 0; i < n; ++i) { h ^= b[i]; h *= 1099511628211ULL; }
+    };
+    mix(tag.data(), tag.size());
+    mix(&n_ctx_, sizeof(n_ctx_));
+    mix(tokens.data(), P * sizeof(int32_t));
+    char name[40];
+    snprintf(name, sizeof(name), "%016llx.kvc", (unsigned long long) h);
+    const std::string path = dir + "/" + name;
+    const std::string dpath = path + ".d";
+    llama_memory_t mem = llama_get_memory(ctx_);
+    struct stat sb {};
+
+    if (stat(path.c_str(), &sb) == 0) {
+        llama_memory_clear(mem, true);
+        kv_tokens_.clear();
+        if (spec_) spec_mem_rm(0);
+        std::vector<llama_token> got(P);
+        size_t n_out = 0;
+        const size_t rd = llama_state_seq_load_file(ctx_, path.c_str(), 0, got.data(), got.size(), &n_out);
+        bool ok = rd > 0 && n_out == P && std::equal(got.begin(), got.end(), tokens.begin());
+        if (ok) {
+            kv_tokens_.assign(tokens.begin(), tokens.begin() + (long) P);
+            if (spec_) {
+                size_t dn = 0;
+                std::vector<llama_token> dg(P);
+                const bool dok = ctx_dft_ && stat(dpath.c_str(), &sb) == 0 &&
+                                 llama_state_seq_load_file(ctx_dft_, dpath.c_str(), 0, dg.data(), dg.size(), &dn) > 0 && dn == P;
+                if (!dok) { spec_mem_rm(0); spec_sync_ = false; }  // MTP sits out this conversation
+            }
+            utime(path.c_str(), nullptr);  // LRU: most recently used
+            st.disk_prefix = 1;
+            st.disk_prefix_tokens = (int32_t) P;
+            return true;
+        }
+        llama_memory_clear(mem, true);
+        kv_tokens_.clear();
+        if (spec_) { spec_mem_rm(0); spec_sync_ = true; }
+        std::remove(path.c_str());
+        std::remove(dpath.c_str());
+    }
+
+    // miss: prefill the prefix alone, save it, then the caller decodes the rest
+    std::vector<int32_t> pre(tokens.begin(), tokens.begin() + (long) P);
+    if (!reuse_prefix(pre, false, st)) return true;
+    if (!decode_tokens(pre, (size_t) st.reused_tokens, st)) return false;
+    if (kv_tokens_.size() != P) return true;
+    if (spec_ && spec_sync_ && ctx_dft_) {
+        const std::string t = dpath + ".tmp";
+        if (llama_state_seq_save_file(ctx_dft_, t.c_str(), 0, pre.data(), P) > 0) std::rename(t.c_str(), dpath.c_str());
+        else std::remove(t.c_str());
+    }
+    const std::string t = path + ".tmp";
+    if (llama_state_seq_save_file(ctx_, t.c_str(), 0, pre.data(), P) > 0 && std::rename(t.c_str(), path.c_str()) == 0) {
+        st.disk_prefix = 2;
+        st.disk_prefix_tokens = (int32_t) P;
+    } else {
+        std::remove(t.c_str());
+    }
+    return true;
+}
+
 bool Engine::reuse_prefix(std::vector<int32_t> &tokens, bool need_tail, GenerateStats &st) {
     llama_memory_t mem = llama_get_memory(ctx_);
     size_t n_common = 0;
@@ -1302,7 +1390,10 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
         if (spec_) spec_sync_ = false;
         if (!prefill_media(prompt, *images, st)) return st;
     } else {
+        // 3.1: a new / switched conversation reads the system prompt's KV from disk (or writes it once)
+        if (!disk_prefix(messages, tokens, sp.disable_thinking, sp.think_effort, st)) return st;
         if (!reuse_prefix(tokens, true, st)) return st;
+        if (st.disk_prefix != 0) st.reused_tokens = std::max(st.reused_tokens, st.disk_prefix == 1 ? st.disk_prefix_tokens : 0);
         if (!decode_tokens(tokens, (size_t) st.reused_tokens, st)) return st;
     }
     st.prefill_us = us_since(t_prefill);

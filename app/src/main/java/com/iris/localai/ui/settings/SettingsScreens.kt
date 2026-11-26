@@ -386,6 +386,17 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                     { idx -> vm.update { it.copy(visionGpu = idx == 1) } },
                     subtitle = I18n.s(R.string.vg27b_note),
                 )
+                Divider()
+                // 3.1：系统提示 KV 落盘；关掉时顺手清空
+                SwitchRow(I18n.s(R.string.v31_kvdisk), s.kvDiskCache) { on ->
+                    vm.update { it.copy(kvDiskCache = on) }
+                    if (!on) vm.clearKvDiskCache()
+                }
+                Divider()
+                SwitchRow(I18n.s(R.string.v31_autothreads), s.autoThreads) { on ->
+                    vm.update { it.copy(autoThreads = on) }
+                    if (!on) vm.clearAutoThreads()
+                }
             }
 
             // 加载选项 moved to 设置 › 生成 (模型与加载 manages models only).
@@ -1077,6 +1088,16 @@ private fun BenchmarkDialog(vm: SettingsViewModel) {
                 }
                 Spacer(Modifier.height(IrisDimens.space12))
                 Text(I18n.s(R.string.settings_fa4fe7, st.rows.firstOrNull()?.promptTokens ?: 0), style = IrisType.caption, color = c.textTertiary)
+                // 3.1：长提示预填充、前后温度、复制结果
+                val x = st.extra
+                if (x.longTokens > 0) Text(I18n.s(R.string.v31_long, x.longTokens, f1(x.longPrefillTps), x.longFirstMs), Modifier.padding(top = IrisDimens.space6), style = IrisType.secondary, color = c.textSecondary)
+                if (!x.tempStart.isNaN() && !x.tempEnd.isNaN()) Text(I18n.s(R.string.v31_temp, f1(x.tempStart), f1(x.tempEnd)), Modifier.padding(top = IrisDimens.space6), style = IrisType.secondary, color = c.textSecondary)
+                var copied by remember { mutableStateOf(false) }
+                Text(
+                    if (copied) I18n.s(R.string.v31_copied) else I18n.s(R.string.v31_copy),
+                    Modifier.padding(top = IrisDimens.space12).clickable { vm.copyBenchmark(); copied = true },
+                    style = IrisType.label, color = c.accent,
+                )
             }
             else -> {}
         }

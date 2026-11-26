@@ -47,13 +47,25 @@ object Attachments {
     fun looksBinary(bytes: ByteArray): Boolean = bytes.take(4096).any { it == 0.toByte() }
 
     /** Text of a file for the prompt, capped, or null when it is not readable text. */
-    fun textOf(bytes: ByteArray): String? {
-        if (looksBinary(bytes)) return null
-        val s = bytes.toString(Charsets.UTF_8).removePrefix("\uFEFF")
-        // Too many replacement chars = not UTF-8 text (GBK etc. are rare in files people attach here).
+    fun textOf(bytes: ByteArray): String? = fullTextOf(bytes)?.let { if (it.length <= MAX_TEXT_CHARS) it else it.substring(0, MAX_TEXT_CHARS) }
+
+    /** 3.1：编码自动识别（UTF-8 / UTF-16 / GB18030 / Big5，同知识库 [com.iris.localai.knowledge.KbText]），不截断。 */
+    fun fullTextOf(bytes: ByteArray): String? {
+        if (bytes.isEmpty()) return ""
+        val s = com.iris.localai.knowledge.KbText.decode(bytes) ?: return null
         if (s.isNotEmpty() && s.count { it == '\uFFFD' } > s.length / 20) return null
-        return if (s.length <= MAX_TEXT_CHARS) s else s.substring(0, MAX_TEXT_CHARS)
+        return s
     }
+
+    /** 3.1：文档（Office / OpenDocument / PDF / EPUB）抽出的文字，不截断；不是文档或读不出返回 null。 */
+    fun documentText(name: String, bytes: ByteArray, pdf: ((ByteArray) -> String?)? = com.iris.localai.knowledge.KbFormats.pdf): String? = when (ext(name)) {
+        in com.iris.localai.knowledge.DocText.EXT -> com.iris.localai.knowledge.DocText.toText(name, bytes)
+        "pdf" -> pdf?.invoke(bytes)
+        "epub" -> com.iris.localai.knowledge.EpubText.toText(bytes)
+        else -> null
+    }
+
+    fun isDocument(name: String): Boolean = ext(name).let { it in com.iris.localai.knowledge.DocText.EXT || it == "pdf" || it == "epub" }
 
     /** What the model reads for a message's attachments (appended to the user's words). */
     fun promptBlock(list: List<Attachment>, vision: Boolean = false): String {
@@ -114,8 +126,10 @@ object Attachments {
         var finalKind = kind
         if (kind != AttachmentKind.IMAGE) {
             val bytes = out.readBytes()
-            text = textOf(bytes)
-            if (text != null) { finalKind = AttachmentKind.TEXT; truncated = text.length < bytes.toString(Charsets.UTF_8).length }
+            // 3.1：文档先抽文字；其它按文本读（编码自动识别）
+            val full = if (isDocument(name)) documentText(name, bytes) else fullTextOf(bytes)
+            text = full?.let { if (it.length <= MAX_TEXT_CHARS) it else it.substring(0, MAX_TEXT_CHARS) }
+            if (text != null && full != null) { finalKind = AttachmentKind.TEXT; truncated = text.length < full.length }
             else if (kind == AttachmentKind.TEXT) finalKind = AttachmentKind.FILE
         }
         return Attachment(name = name, path = out.path, mime = mime, sizeBytes = copied, kind = finalKind, text = text, truncated = truncated)

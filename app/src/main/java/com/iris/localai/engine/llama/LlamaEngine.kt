@@ -5,6 +5,7 @@ import com.iris.localai.R
 import com.iris.localai.engine.Backend
 import com.iris.localai.engine.ChannelThink
 import com.iris.localai.engine.LengthRule
+import com.iris.localai.engine.KvPrefixCache
 import com.iris.localai.engine.resources.LiveApply
 import com.iris.localai.engine.resources.LiveResourcePolicy
 import com.iris.localai.engine.resources.NativeThreadPolicy
@@ -120,6 +121,11 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
             mtpActive = MtpStats.active(mtp)
             if (config.mtpDraft > 0) android.util.Log.i(LOG_TAG, "MTP ${model.fileName}: $mtp")
             lesStatus = if (config.les && !npu) jni.lesStatus(h) else "off"
+            // 3.1：系统提示 KV 落盘；标签含模型文件与 KV 设置，换任何一项就是另一份缓存
+            val pcDir = config.prefixCacheDir?.takeIf { !npu }
+            jni.setPrefixCache(h, (pcDir ?: "").toByteArray(Charsets.UTF_8),
+                KvPrefixCache.tag(model.path, java.io.File(model.path).let { it.length() to it.lastModified() }, config.kvCacheType, config.flashAttention, gpu, config.mtpDraft).toByteArray(Charsets.UTF_8))
+            pcDir?.let { d -> runCatching { KvPrefixCache.prune(java.io.File(d)) } }
             if (config.les) android.util.Log.i(LOG_TAG, "LES ${model.fileName}: $lesStatus")
             val accel = if (npu) Backend.NPU else Backend.GPU
             val lesOn = lesStatus == "on"

@@ -37,6 +37,8 @@ interface LlamaJni {
     /** LES（只有 libiris_llama 有；旧库 / NPU 库无此符号时保持原样）。 */
     fun setLes(h: Long, on: Boolean, dir: ByteArray) {}
     fun lesStatus(h: Long): String = "off"
+    /** 3.1：系统提示 KV 落盘（空目录 = 关）。旧库 / NPU 库没有就不做。 */
+    fun setPrefixCache(h: Long, dir: ByteArray, tag: ByteArray) {}
 }
 
 object LlamaJnis {
@@ -64,6 +66,7 @@ object LlamaJnis {
         override fun setMoe(h: Long, moeCpu: Boolean, expertUsed: Int) { runCatching { LlamaNative.nativeSetMoe(h, moeCpu, expertUsed) } }
         override fun setLes(h: Long, on: Boolean, dir: ByteArray) { runCatching { LlamaNative.nativeSetLes(h, on, dir) } }
         override fun lesStatus(h: Long): String = runCatching { LlamaNative.nativeLesStatus(h) }.getOrDefault("off")
+        override fun setPrefixCache(h: Long, dir: ByteArray, tag: ByteArray) { runCatching { LlamaNative.nativeSetPrefixCache(h, dir, tag) } }
     }
     val htp: LlamaJni = object : LlamaJni {
         override fun create() = LlamaHtpNative.nativeCreate()

@@ -14,6 +14,7 @@ geniex = "0.10.0"
 junit = "4.13.2"
 sqliteJdbc = "3.46.1.3"
 commonsCompress = "1.27.1"
+pdfboxAndroid = "2.0.27.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,6 +40,7 @@ litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-and
 # 2.2.0: Qualcomm GenieX (full flavour). Only its Kotlin classes are packaged; the .so files are a user download.
 geniex-android = { group = "com.qualcomm.qti", name = "geniex-android", version.ref = "geniex" }
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 # 1.10.0: host SQLite (FTS5 + FTS4) for the history-store unit tests only; not packaged.
 sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }

@@ -44,6 +44,8 @@ data class LoadConfig(
     val expertUsed: Int = 0,
     /** LES 前瞻专家调度（qwen35moe，CPU）。 */
     val les: Boolean = false,
+    /** 3.1, GGUF (llama.cpp CPU/GPU): 系统提示 KV 落盘目录，null = 不缓存。 */
+    val prefixCacheDir: String? = null,
 )
 
 data class SamplingConfig(
@@ -69,6 +71,11 @@ data class SamplingConfig(
     val keepTokens: Int = 4,
     /** Cores / priority for this request (applied on the engine thread before decoding). */
     val resources: ResourcePlan? = null,
+    /** 3.1：自动线程数在试的键（[com.iris.localai.engine.resources.AutoThreads]），null = 不在调。 */
+    val autoTuneKey: String? = null,
+    /** 自动线程数的档位默认值与可用核数（记录时用）。 */
+    val autoTuneBase: Int = 0,
+    val autoTuneMax: Int = 0,
 )
 
 data class ModelDetails(

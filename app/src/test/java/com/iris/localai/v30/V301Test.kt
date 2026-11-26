@@ -11,7 +11,6 @@ class V301Test {
     private fun src(p: String) = File("src/main/java/com/iris/localai/$p").let { if (it.exists()) it else File("app/" + it.path) }.readText()
 
     @Test fun notesFirst() {
-        assertEquals("3.0.1", UpdateNotes.RELEASES.first().version)
         assertEquals("3.0.1", UpdateNotes.find("3.0.1-full")?.version)
     }
 

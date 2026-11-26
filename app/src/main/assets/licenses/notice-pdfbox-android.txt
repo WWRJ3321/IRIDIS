@@ -1,0 +1,12 @@
+PdfBox-Android
+Copyright 2014 The Apache Software Foundation / Tom Roush
+
+Apache PDFBox
+Copyright 2014 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+Licensed under the Apache License, Version 2.0 (see apache-2.0.txt).
+PdfBox-Android also bundles resources under their own notices
+(Adobe Glyph List, Adobe AFM font metrics), redistributable as included.
