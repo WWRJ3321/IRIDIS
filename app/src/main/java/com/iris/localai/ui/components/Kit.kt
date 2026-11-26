@@ -179,14 +179,8 @@ fun IrisTopBar(
         // opaque bar there too (as 2.4.6 looked, where the glass blur hid it).
         // 3.0.1 r3 简约: the back circle and title pill are opaque, so no band under them — only the
         // status bar is covered (plus a short fade); content scrolls freely between the pills.
-        if (softStyle()) androidx.compose.foundation.layout.Column(Modifier.matchParentSize()) {
-            Box(Modifier.fillMaxWidth().windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars).background(c.background))
-            Box(
-                Modifier.fillMaxWidth().height(IrisDimens.space8).background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(0f to c.background, 1f to c.background.copy(alpha = 0f)),
-                ),
-            )
-        }
+        // 3.0.1 r4 简约: 不画任何遮罩，状态栏也不盖（用户要求）。
+        if (softStyle()) Unit
         else if (LocalSolidBackground.current) Box(Modifier.matchParentSize().background(c.background))
         else Box(
             Modifier.matchParentSize().background(

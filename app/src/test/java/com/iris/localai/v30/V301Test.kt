@@ -54,8 +54,7 @@ class V301Test {
     @Test fun softBarNoBand() {
         // r3 简约: only the status bar is covered, no band under the pills
         val k = src("ui/components/Kit.kt")
-        assertTrue(k.contains("if (softStyle()) androidx.compose.foundation.layout.Column(Modifier.matchParentSize())"))
-        assertTrue(k.contains("windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)"))
+        assertTrue(k.contains("if (softStyle()) Unit\n        else if (LocalSolidBackground.current)"))
         assertTrue(!k.contains("LocalSolidBackground.current || softStyle()"))
     }
 
