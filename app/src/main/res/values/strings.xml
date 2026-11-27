@@ -2461,4 +2461,13 @@
     <string name="b31_n2">自动调线程：没手动指定线程时，前几次回复自动试出这台手机跑这个模型最快的线程数。</string>
     <string name="b31_n3">测速：加长提示预填充与前后温度，结果可一键复制。</string>
     <string name="b31_n4">聊天附件与知识库支持 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文编码的 txt 自动识别。</string>
+    <string name="v31_pv_none">这条回复没有记录</string>
+    <string name="v31_pv_total">%1$d 条消息 · 约 %2$d token</string>
+    <string name="v31_pv_call">第 %1$d 次调用 · %2$d 条 · 约 %3$d token</string>
+    <string name="v31_pv_tok">约 %1$d token</string>
+    <string name="v31_pv_system">系统</string>
+    <string name="v31_pv_user">用户</string>
+    <string name="v31_pv_model">模型</string>
+    <string name="v31_pv_more">展开</string>
+    <string name="v31_pv_less">收起</string>
 </resources>

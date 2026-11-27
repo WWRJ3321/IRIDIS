@@ -327,7 +327,7 @@ private fun ChatScreenContent(
         runCatching { takePhoto.launch(uri) }.onFailure { cameraFile = null; vm.showNotice(I18n.s(R.string.b5_no_camera)) }
     }
     /** 「查看提示内容」 text (null = closed). */
-    var promptView by remember { mutableStateOf<String?>(null) }
+    var promptView by remember { mutableStateOf<String?>(null) }  // reply id
     // the model pill morphs into the model panel (container transform).
     var modelMenu by remember { mutableStateOf(false) }
     var pillBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -610,7 +610,7 @@ private fun ChatScreenContent(
                                         onStopSpeaking = vm::stopSpeaking,
                                         streamText = { streamState.value?.takeIf { it.id == m.id }?.text },
                                         status = if (m.id == ui.streamingId) replyStatus else null,
-                                        onShowPrompt = { promptView = vm.promptText(m.id) },
+                                        onShowPrompt = { promptView = m.id },
                                         // 2.0.x: edit the reply in place (same composer edit mode as a user message).
                                         onEdit = {
                                             editingId = m.id
@@ -983,21 +983,15 @@ private fun ChatScreenContent(
             onDismiss = { remembering = null },
         )
     }
-    promptView?.let { text ->
+    promptView?.let { id ->
         val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+        val calls = remember(id) { vm.promptCalls(id) }
         IrisDialog(
             onDismiss = { promptView = null }, title = I18n.s(R.string.chat_c7c46c),
             confirmText = I18n.s(R.string.ui_b15d91), onConfirm = { promptView = null },
-            dismissText = I18n.s(R.string.ui_79d3ab), onDismissClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(text)) },
+            dismissText = I18n.s(R.string.ui_79d3ab), onDismissClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(vm.promptText(id))) },
         ) {
-            Box(
-                Modifier.fillMaxWidth().clip(IrisRadius.smallShape).background(Iris.colors.codeBackground)
-                    .heightIn(max = 480.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(IrisSpace.S),
-            ) {
-                androidx.compose.foundation.text.selection.SelectionContainer {
-                    Text(text, style = IrisType.monoSmall, color = Iris.colors.text)
-                }
-            }
+            PromptViewBody(calls)
         }
     }
     selTranslate?.let { t ->

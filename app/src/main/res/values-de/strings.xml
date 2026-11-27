@@ -2460,4 +2460,13 @@
     <string name="b31_n2">Threads automatisch: Ohne manuelle Vorgabe ermitteln die ersten Antworten die schnellste Thread-Zahl für dieses Gerät und Modell.</string>
     <string name="b31_n3">Geschwindigkeitstest: mit langem Prompt-Prefill und Temperatur vorher/nachher; Ergebnis kopierbar.</string>
     <string name="b31_n4">Chat-Anhänge und Wissensbasis lesen PDF (Text), Word, Excel, PowerPoint und OpenDocument; GBK u. a. chinesische Kodierungen werden erkannt.</string>
+    <string name="v31_pv_none">Für diese Antwort nichts gespeichert</string>
+    <string name="v31_pv_total">%1$d Nachrichten · ~%2$d Token</string>
+    <string name="v31_pv_call">Aufruf %1$d · %2$d Nachrichten · ~%3$d Token</string>
+    <string name="v31_pv_tok">~%1$d Token</string>
+    <string name="v31_pv_system">System</string>
+    <string name="v31_pv_user">Nutzer</string>
+    <string name="v31_pv_model">Modell</string>
+    <string name="v31_pv_more">Alles zeigen</string>
+    <string name="v31_pv_less">Weniger</string>
 </resources>

@@ -2460,4 +2460,13 @@
     <string name="b31_n2">スレッド数の自動調整：手動で指定していない場合、最初の数回の返信でこの端末とモデルに最適なスレッド数を見つけます。</string>
     <string name="b31_n3">速度テスト：長いプロンプトのプリフィルと前後の温度を追加、結果をコピーできます。</string>
     <string name="b31_n4">チャット添付とナレッジベースが PDF（テキスト）、Word、Excel、PowerPoint、OpenDocument に対応。GBK などの中国語エンコードも自動判別。</string>
+    <string name="v31_pv_none">この返信の記録はありません</string>
+    <string name="v31_pv_total">%1$d 件 · 約 %2$d トークン</string>
+    <string name="v31_pv_call">%1$d 回目 · %2$d 件 · 約 %3$d トークン</string>
+    <string name="v31_pv_tok">約 %1$d トークン</string>
+    <string name="v31_pv_system">システム</string>
+    <string name="v31_pv_user">ユーザー</string>
+    <string name="v31_pv_model">モデル</string>
+    <string name="v31_pv_more">すべて表示</string>
+    <string name="v31_pv_less">閉じる</string>
 </resources>

@@ -1389,6 +1389,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
 
     /** readable dump of everything sent to the model for [replyId]. */
     fun promptText(replyId: String): String = PromptLog.format(promptLog.get(replyId))
+    fun promptCalls(replyId: String) = promptLog.get(replyId)
 
     /** the previous 智能体 run's prompt, continued by the next turn (see [continuedAgentBase]). */
     internal data class AgentTranscript(val convId: String, val anchorId: String, val anchorText: String, val messages: List<PromptMessage>)

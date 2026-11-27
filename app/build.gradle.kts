@@ -39,7 +39,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 310
+        versionCode = 311
         versionName = "3.1.0"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -139,6 +139,8 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // 3.1: BouncyCastle (via PdfBox) post-quantum tables (≈4 MB); encrypted PDFs are never read.
+            excludes += "org/bouncycastle/pqc/**"
         }
     }
 

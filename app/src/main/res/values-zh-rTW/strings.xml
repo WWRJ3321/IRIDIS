@@ -2460,4 +2460,13 @@
     <string name="b31_n2">自動調整執行緒：沒手動指定執行緒時，前幾次回覆自動試出這台手機跑這個模型最快的執行緒數。</string>
     <string name="b31_n3">測速：加入長提示預填充與前後溫度，結果可一鍵複製。</string>
     <string name="b31_n4">聊天附件與知識庫支援 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文編碼的 txt 自動識別。</string>
+    <string name="v31_pv_none">這則回覆沒有記錄</string>
+    <string name="v31_pv_total">%1$d 則訊息 · 約 %2$d token</string>
+    <string name="v31_pv_call">第 %1$d 次呼叫 · %2$d 則 · 約 %3$d token</string>
+    <string name="v31_pv_tok">約 %1$d token</string>
+    <string name="v31_pv_system">系統</string>
+    <string name="v31_pv_user">使用者</string>
+    <string name="v31_pv_model">模型</string>
+    <string name="v31_pv_more">展開</string>
+    <string name="v31_pv_less">收合</string>
 </resources>

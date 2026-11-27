@@ -2460,4 +2460,13 @@
     <string name="b31_n2">Auto-tune threads: when no thread count is set, the first few replies find the fastest one for this phone and model.</string>
     <string name="b31_n3">Speed test: adds long-prompt prefill and temperature before/after; results can be copied.</string>
     <string name="b31_n4">Chat attachments and the knowledge base read PDF (text), Word, Excel, PowerPoint and OpenDocument; GBK and other Chinese encodings are detected.</string>
+    <string name="v31_pv_none">Nothing recorded for this reply</string>
+    <string name="v31_pv_total">%1$d messages · ~%2$d tokens</string>
+    <string name="v31_pv_call">Call %1$d · %2$d messages · ~%3$d tokens</string>
+    <string name="v31_pv_tok">~%1$d tokens</string>
+    <string name="v31_pv_system">System</string>
+    <string name="v31_pv_user">User</string>
+    <string name="v31_pv_model">Model</string>
+    <string name="v31_pv_more">Show all</string>
+    <string name="v31_pv_less">Show less</string>
 </resources>

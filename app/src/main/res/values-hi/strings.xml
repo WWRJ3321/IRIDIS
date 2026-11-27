@@ -2460,4 +2460,13 @@
     <string name="b31_n2">थ्रेड अपने आप: थ्रेड तय न करने पर शुरुआती कुछ जवाब इस फ़ोन और मॉडल के लिए सबसे तेज़ थ्रेड संख्या खोजते हैं।</string>
     <string name="b31_n3">स्पीड टेस्ट: लंबे प्रॉम्प्ट का प्रीफ़िल और पहले/बाद का तापमान; परिणाम कॉपी कर सकते हैं।</string>
     <string name="b31_n4">चैट अटैचमेंट और नॉलेज बेस PDF (टेक्स्ट), Word, Excel, PowerPoint और OpenDocument पढ़ते हैं; GBK जैसी चीनी एन्कोडिंग अपने आप पहचानी जाती है।</string>
+    <string name="v31_pv_none">इस जवाब का कोई रिकॉर्ड नहीं</string>
+    <string name="v31_pv_total">%1$d संदेश · ~%2$d टोकन</string>
+    <string name="v31_pv_call">कॉल %1$d · %2$d संदेश · ~%3$d टोकन</string>
+    <string name="v31_pv_tok">~%1$d टोकन</string>
+    <string name="v31_pv_system">सिस्टम</string>
+    <string name="v31_pv_user">उपयोगकर्ता</string>
+    <string name="v31_pv_model">मॉडल</string>
+    <string name="v31_pv_more">सब दिखाएँ</string>
+    <string name="v31_pv_less">कम दिखाएँ</string>
 </resources>

@@ -2460,4 +2460,13 @@
     <string name="b31_n2">Hilos automáticos: si no fijas los hilos, las primeras respuestas encuentran el número más rápido para este móvil y modelo.</string>
     <string name="b31_n3">Prueba de velocidad: añade prefill de prompt largo y temperatura antes/después; resultados copiables.</string>
     <string name="b31_n4">Adjuntos y base de conocimiento leen PDF (texto), Word, Excel, PowerPoint y OpenDocument; se detectan GBK y otras codificaciones chinas.</string>
+    <string name="v31_pv_none">No hay registro de esta respuesta</string>
+    <string name="v31_pv_total">%1$d mensajes · ~%2$d tokens</string>
+    <string name="v31_pv_call">Llamada %1$d · %2$d mensajes · ~%3$d tokens</string>
+    <string name="v31_pv_tok">~%1$d tokens</string>
+    <string name="v31_pv_system">Sistema</string>
+    <string name="v31_pv_user">Usuario</string>
+    <string name="v31_pv_model">Modelo</string>
+    <string name="v31_pv_more">Ver todo</string>
+    <string name="v31_pv_less">Ver menos</string>
 </resources>
