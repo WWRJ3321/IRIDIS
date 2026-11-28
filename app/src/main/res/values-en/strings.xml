@@ -2469,4 +2469,25 @@
     <string name="v31_pv_model">Model</string>
     <string name="v31_pv_more">Show all</string>
     <string name="v31_pv_less">Show less</string>
+    <string name="v311_tr_auto">Translate</string>
+    <string name="v311_tr_zh">To Chinese</string>
+    <string name="v311_tr_en">To English</string>
+    <string name="v311_icon">App icon</string>
+    <string name="v311_icon_default">Default</string>
+    <string name="v311_icon_night">Night</string>
+    <string name="v311_icon_aurora">Aurora</string>
+    <string name="v311_icon_done">Icon changed. Home screen updates shortly</string>
+    <string name="v311_mnn_whole">MNN model (whole folder)</string>
+    <string name="v311_mnn_none">No usable MNN model files</string>
+    <string name="v311_vc_prep">Getting ready</string>
+    <string name="v311_vc_next">One moment</string>
+    <string name="v311_vc_speak">Answering</string>
+    <string name="v311_vc_err">Error. Tap the circle to retry</string>
+    <string name="v311_vc_hint">Go ahead, pause and I\'ll answer</string>
+    <string name="v311_save_local">Save to device</string>
+    <string name="b311_n1">Citation numbers in answers are now small rounded badges: no underline, never wrapped onto a line by themselves; tap to open the source.</string>
+    <string name="b311_n2">Settings › Appearance: choose the app icon (Default / Night / Aurora). The + attachment panel is now a tidy icon grid.</string>
+    <string name="b311_n3">Online model search now finds and downloads MNN models (taobao-mnn -MNN repos, whole folder, runs on CPU / GPU).</string>
+    <string name="b311_n4">Softer thinking icon and animation, consistent message action icons; the voice chat orb, status text and bottom buttons are tidied up.</string>
+    <string name="b311_n5">Generated images stay inside the app by default; tap Save to device to add one to the gallery.</string>
 </resources>

@@ -376,17 +376,17 @@ private fun ActionRow(
     }
     // Icons sit flush with the text column: the first button's ripple starts at the text edge.
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 0.dp).height(40.dp)) {
-        val iconSize = 18.dp
+        val iconSize = ActionIcons.SIZE_DP.dp // 3.1.1: one size, one stroke (IrisIcons) for every action
         PressableIcon(
-            if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
+            if (copied) IrisIcons.Check else IrisIcons.Copy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
             size = 40.dp, iconSize = iconSize, tint = c.glyph, haptic = true,
             modifier = Modifier.padding(end = IrisDimens.space2),
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
+            PressableIcon(IrisIcons.Retry, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
         PressableIcon(
-            if (speaking) Icons.Outlined.StopCircle else Icons.AutoMirrored.Outlined.VolumeUp,
+            if (speaking) IrisIcons.StopSpeak else IrisIcons.Speaker,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
             size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
             modifier = Modifier.pulse(speaking, min = 0.55f),
@@ -443,7 +443,7 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
         ) {
-            Icon(IrisIcons.Think, null, tint = c.textSecondary, modifier = Modifier.size(IrisDimens.iconSmall + IrisDimens.space2))
+            ThinkIcon(thinking && !reduce)
             val title = when {
                 thinking -> I18n.s(R.string.chat_234bae)
                 elapsedMs > 0 -> I18n.s(R.string.chat_78b04b, Format.seconds(elapsedMs))
@@ -457,12 +457,13 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
                 Text(
                     t, style = IrisType.label, color = c.textSecondary,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.pulse(thinking, min = ThinkMotion.PULSE_MIN, periodMs = ThinkMotion.PULSE_MS).thinkShimmer(thinking && !reduce),
+                    // 3.1.1: no opacity pulse (read as flicker), only a slow soft sweep.
+                    modifier = Modifier.thinkShimmer(thinking && !reduce),
                 )
             }
             Icon(
-                Icons.Outlined.KeyboardArrowDown, if (expanded) I18n.s(R.string.chat_83cb1e) else I18n.s(R.string.chat_fedcac),
-                tint = c.glyph, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = arrow },
+                IrisIcons.ChevronDown, if (expanded) I18n.s(R.string.chat_83cb1e) else I18n.s(R.string.chat_fedcac),
+                tint = c.glyph, modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = arrow },
             )
         }
         // While thinking streams the body is already there (one line tall), so the first words do
@@ -482,10 +483,40 @@ object ThinkMotion {
     /** 呼吸最暗透明度（原 0.4 偏重，改轻）。 */
     const val PULSE_MIN = 0.6f
     const val PULSE_MS = 1100
-    /** 流光扫过一次的时长。 */
-    const val SHIMMER_MS = 1600
+    /** 流光扫过一次的时长（3.1.1：放慢，更柔）。 */
+    const val SHIMMER_MS = 2200
+    /** 3.1.1 思考图标的呼吸：缩放下限与周期（只缩放，不改透明度）。 */
+    const val ICON_SCALE_MIN = 0.86f
+    const val ICON_MS = 1800
     /** 流光位置 [t]∈[0,1) → 高光中心在宽度上的比例（从左外到右外）。 */
     fun shimmerX(t: Float): Float = -0.3f + 1.6f * t.coerceIn(0f, 1f)
+}
+
+/** 3.1.1 思考图标：星芒；思考中缓慢「呼吸」缩放并带一点旋转（不改透明度，不闪）。 */
+@Composable
+private fun ThinkIcon(animate: Boolean) {
+    val c = Iris.colors
+    val mod = if (animate && com.iris.localai.ui.motion.LocalDecorativeMotion.current) {
+        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "thinkIcon")
+        val k by tr.animateFloat(
+            0f, 1f,
+            androidx.compose.animation.core.infiniteRepeatable(
+                androidx.compose.animation.core.tween<Float>(ThinkMotion.ICON_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "thinkIconK",
+        )
+        Modifier.graphicsLayer {
+            val s = 1f - (1f - ThinkMotion.ICON_SCALE_MIN) * k
+            scaleX = s; scaleY = s; rotationZ = 12f * k
+        }
+    } else Modifier
+    Icon(IrisIcons.Reason, null, tint = if (animate) c.accent else c.textSecondary, modifier = Modifier.size(ActionIcons.SIZE_DP.dp).then(mod))
+}
+
+/** 3.1.1 消息里的小图标统一尺寸。 */
+object ActionIcons {
+    const val SIZE_DP = 18
 }
 
 /** 生成中的思考标题：一道淡淡的高光从左扫到右（只画在文字上，不改布局）。 */
@@ -504,10 +535,10 @@ private fun Modifier.thinkShimmer(enabled: Boolean): Modifier {
         .drawWithContent {
             drawContent()
             val cx = size.width * ThinkMotion.shimmerX(t)
-            val half = size.width * 0.25f
+            val half = size.width * 0.32f
             drawRect(
                 androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(Color.Transparent, hi.copy(alpha = 0.55f), Color.Transparent), startX = cx - half, endX = cx + half,
+                    listOf(Color.Transparent, hi.copy(alpha = 0.22f), hi.copy(alpha = 0.5f), hi.copy(alpha = 0.22f), Color.Transparent), startX = cx - half, endX = cx + half,
                 ),
                 blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop,
             )

@@ -2469,4 +2469,25 @@
     <string name="v31_pv_model">Modell</string>
     <string name="v31_pv_more">Alles zeigen</string>
     <string name="v31_pv_less">Weniger</string>
+    <string name="v311_tr_auto">Übersetzen</string>
+    <string name="v311_tr_zh">Auf Chinesisch</string>
+    <string name="v311_tr_en">Auf Englisch</string>
+    <string name="v311_icon">App-Symbol</string>
+    <string name="v311_icon_default">Standard</string>
+    <string name="v311_icon_night">Nacht</string>
+    <string name="v311_icon_aurora">Aurora</string>
+    <string name="v311_icon_done">Symbol geändert. Startbildschirm aktualisiert gleich</string>
+    <string name="v311_mnn_whole">MNN-Modell (ganzer Ordner)</string>
+    <string name="v311_mnn_none">Keine nutzbaren MNN-Modelldateien</string>
+    <string name="v311_vc_prep">Wird vorbereitet</string>
+    <string name="v311_vc_next">Einen Moment</string>
+    <string name="v311_vc_speak">Antwortet</string>
+    <string name="v311_vc_err">Fehler. Kreis antippen zum Wiederholen</string>
+    <string name="v311_vc_hint">Sprich, nach einer Pause antworte ich</string>
+    <string name="v311_save_local">Auf Gerät speichern</string>
+    <string name="b311_n1">Quellennummern in Antworten sind jetzt kleine runde Marken: ohne Unterstreichung, nie allein in der nächsten Zeile; Antippen öffnet die Quelle.</string>
+    <string name="b311_n2">Einstellungen › Darstellung: App-Symbol wählbar (Standard / Nacht / Aurora). Das +-Anhangsfeld ist jetzt ein aufgeräumtes Symbolraster.</string>
+    <string name="b311_n3">Die Online-Modellsuche findet und lädt jetzt MNN-Modelle (taobao-mnn -MNN-Repos, ganzer Ordner, läuft auf CPU / GPU).</string>
+    <string name="b311_n4">Ruhigeres Denk-Symbol und -Animation, einheitliche Aktionssymbole; Kugel, Statustext und Tasten im Sprachchat aufgeräumt.</string>
+    <string name="b311_n5">Erzeugte Bilder bleiben standardmäßig in der App; „Auf Gerät speichern“ legt sie in die Galerie.</string>
 </resources>

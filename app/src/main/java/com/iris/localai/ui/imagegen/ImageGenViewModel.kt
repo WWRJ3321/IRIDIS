@@ -85,7 +85,7 @@ object ImageGenText {
     val GENERATE: String get() = I18n.s(R.string.settings_4dfe70)
     val CANCEL: String get() = I18n.s(R.string.chat_625fb2)
     val CANCELLED: String get() = I18n.s(R.string.imagegen_2111cc)
-    val SAVE: String get() = I18n.s(R.string.settings_be5fbb)
+    val SAVE: String get() = I18n.s(R.string.v311_save_local)
     val SHARE: String get() = I18n.s(R.string.files_c31f48)
     val TO_CHAT: String get() = I18n.s(R.string.imagegen_bf1781)
     val HISTORY: String get() = I18n.s(R.string.imagegen_c827d8)

@@ -2469,4 +2469,25 @@
     <string name="v31_pv_model">モデル</string>
     <string name="v31_pv_more">すべて表示</string>
     <string name="v31_pv_less">閉じる</string>
+    <string name="v311_tr_auto">翻訳</string>
+    <string name="v311_tr_zh">中国語へ</string>
+    <string name="v311_tr_en">英語へ</string>
+    <string name="v311_icon">アプリアイコン</string>
+    <string name="v311_icon_default">標準</string>
+    <string name="v311_icon_night">ナイト</string>
+    <string name="v311_icon_aurora">オーロラ</string>
+    <string name="v311_icon_done">アイコンを変更しました。ホーム画面は少し後に更新されます</string>
+    <string name="v311_mnn_whole">MNN モデル（フォルダごと）</string>
+    <string name="v311_mnn_none">使える MNN モデルファイルがありません</string>
+    <string name="v311_vc_prep">準備中</string>
+    <string name="v311_vc_next">少々お待ちを</string>
+    <string name="v311_vc_speak">応答中</string>
+    <string name="v311_vc_err">エラー。円をタップして再試行</string>
+    <string name="v311_vc_hint">どうぞ。少し間をあけると答えます</string>
+    <string name="v311_save_local">端末に保存</string>
+    <string name="b311_n1">回答内の引用番号を小さな角丸バッジに変更。下線なし、単独で次の行に落ちません。タップで出典を開きます。</string>
+    <string name="b311_n2">設定 › 外観でアプリアイコンを変更可能（標準 / ナイト / オーロラ）。「+」の添付パネルを整ったアイコングリッドに。</string>
+    <string name="b311_n3">オンラインのモデル検索で MNN モデルも検索・ダウンロード可能に（taobao-mnn の -MNN リポジトリ、フォルダごと、CPU / GPU で実行）。</string>
+    <string name="b311_n4">思考アイコンとアニメーションをより柔らかく、メッセージ操作アイコンを統一。音声会話画面の光球・状態表示・下部ボタンを整理。</string>
+    <string name="b311_n5">生成画像は標準でアプリ内のみに保存。「端末に保存」でギャラリーに追加します。</string>
 </resources>

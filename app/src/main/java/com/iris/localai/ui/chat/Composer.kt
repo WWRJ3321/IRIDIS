@@ -26,6 +26,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -103,6 +104,7 @@ import com.iris.localai.ui.glass.GlassBackdrop
 import com.iris.localai.ui.glass.glass
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
+import com.iris.localai.ui.components.pressScale
 import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
@@ -327,13 +329,18 @@ fun Composer(
                 HomeItem.ATTACH -> Box {
                     PressableIcon(IrisIcons.Plus, ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH), size = ComposerPillStyle.COMPACT_HEIGHT_DP.dp, iconSize = 22.dp, tint = c.textSecondary, onClick = { attachMenu = true })
                     IrisMenu(attachMenu, { attachMenu = false }) {
-                        IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }
-                        IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { attachMenu = false; onTakePhoto() }
-                        IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder) { attachMenu = false; onPickFiles() }
+                        // 3.1.1: one tidy grid of icon tiles (icon + short word), no list rows.
+                        AttachTileRow {
+                            AttachTile(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }
+                            AttachTile(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { attachMenu = false; onTakePhoto() }
+                            AttachTile(ComposerText.ATTACH_FILES, IrisIcons.Folder) { attachMenu = false; onPickFiles() }
+                        }
                         // translate the draft before sending (default 中↔英 by detection).
                         if (state.text.isNotBlank() && !state.translating) {
-                            for ((target, label) in listOf("auto" to TranslateText.DRAFT_AUTO, "zh" to TranslateText.DRAFT_ZH, "en" to TranslateText.DRAFT_EN)) {
-                                IrisMenuItem(label, IrisIcons.Translate) { attachMenu = false; onTranslateDraft(target) }
+                            AttachTileRow {
+                                for ((target, label) in listOf("auto" to I18n.s(R.string.v311_tr_auto), "zh" to I18n.s(R.string.v311_tr_zh), "en" to I18n.s(R.string.v311_tr_en))) {
+                                    AttachTile(label, IrisIcons.Translate) { attachMenu = false; onTranslateDraft(target) }
+                                }
                             }
                         }
                     }
@@ -474,6 +481,40 @@ fun Composer(
             // the left side scrolls on a very narrow screen instead of squeezing the buttons.
             LayoutRow(layout, HomeLayout.Row.LOWER, Modifier, renderItem)
         }
+    }
+}
+
+/** 3.1.1 「+」面板：一排三格。 */
+@Composable
+private fun AttachTileRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Row(
+        Modifier.padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
+        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
+        content = content,
+    )
+}
+
+/** One 「+」 tile: soft rounded card, 22 dp icon over a one-line label. */
+@Composable
+private fun AttachTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val c = Iris.colors
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Column(
+        Modifier
+            .width(76.dp)
+            .pressScale(interaction)
+            .clip(IrisRadius.mediumShape)
+            .background(c.surfaceVariant.copy(alpha = if (c.isDark) 0.7f else 0.85f))
+            .clickable(interaction, androidx.compose.foundation.LocalIndication.current, onClick = onClick)
+            .padding(vertical = IrisDimens.space12, horizontal = IrisDimens.space4),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(IrisDimens.space6),
+    ) {
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(22.dp))
+        Text(
+            label, style = IrisType.caption, color = c.textSecondary, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
 

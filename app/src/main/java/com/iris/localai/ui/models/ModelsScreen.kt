@@ -428,6 +428,12 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.availMem
     }.getOrDefault(0L)
 
+    /** 3.1.1: an MNN search hit → the whole repo into the MNN model folder (same as the recommended MNN models). */
+    fun downloadMnnHit() {
+        val hit = _search.value.repo ?: return
+        if (hit.mnn) downloadMnn(hit.id)
+    }
+
     fun downloadGguf(choice: GgufSearch.Choice, projector: GgufSearch.GgufFile?) {
         startGguf(_search.value.repo ?: return, choice, projector)
     }

@@ -106,6 +106,24 @@ internal fun GgufRepoSheet(vm: ModelsViewModel, hubActive: Boolean) {
             if (files != null) {
                 if (files.gated) {
                     Text(MnnHub.GATED, style = IrisType.caption, color = c.danger)
+                } else if (repo.mnn) {
+                    // 3.1.1: an MNN repo downloads as one folder (CPU / GPU MNN engine).
+                    if (hubActive) Text(DownloadText.ONE_AT_A_TIME, style = IrisType.caption, color = c.warning)
+                    val ram = remember { vm.availRam() }
+                    Row(Modifier.fillMaxWidth().padding(vertical = IrisDimens.space6), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(I18n.s(R.string.v311_mnn_whole), style = IrisType.rowStrong, color = c.text)
+                            Text(
+                                if (files.mnnBytes > 0) listOfNotNull(Format.bytes(files.mnnBytes), if (ram > 0) GgufSearch.fitHint(files.mnnBytes, ram) else null).joinToString(" · ")
+                                else I18n.s(R.string.v311_mnn_none),
+                                style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        IrisButton(I18n.s(R.string.settings_f26ef9), {
+                            vm.downloadMnnHit()
+                            vm.closeRepo()
+                        }, style = IrisButtonStyle.Tonal, compact = true, enabled = !hubActive && files.mnnBytes > 0)
+                    }
                 } else if (files.choices.isEmpty()) {
                     Text(SearchText.NO_GGUF, style = IrisType.caption, color = c.textTertiary)
                 } else {

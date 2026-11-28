@@ -2469,4 +2469,25 @@
     <string name="v31_pv_model">मॉडल</string>
     <string name="v31_pv_more">सब दिखाएँ</string>
     <string name="v31_pv_less">कम दिखाएँ</string>
+    <string name="v311_tr_auto">अनुवाद</string>
+    <string name="v311_tr_zh">चीनी में</string>
+    <string name="v311_tr_en">अंग्रेज़ी में</string>
+    <string name="v311_icon">ऐप आइकन</string>
+    <string name="v311_icon_default">डिफ़ॉल्ट</string>
+    <string name="v311_icon_night">रात</string>
+    <string name="v311_icon_aurora">अरोरा</string>
+    <string name="v311_icon_done">आइकन बदला गया, होम स्क्रीन थोड़ी देर में अपडेट होगी</string>
+    <string name="v311_mnn_whole">MNN मॉडल (पूरा फ़ोल्डर)</string>
+    <string name="v311_mnn_none">कोई उपयोगी MNN मॉडल फ़ाइल नहीं</string>
+    <string name="v311_vc_prep">तैयारी</string>
+    <string name="v311_vc_next">एक पल</string>
+    <string name="v311_vc_speak">जवाब दे रहा है</string>
+    <string name="v311_vc_err">त्रुटि। दोबारा के लिए गोले पर टैप करें</string>
+    <string name="v311_vc_hint">बोलिए, रुकते ही मैं जवाब दूँगा</string>
+    <string name="v311_save_local">डिवाइस में सहेजें</string>
+    <string name="b311_n1">जवाब में उद्धरण संख्याएँ अब छोटे गोल बैज हैं: बिना रेखांकन, अकेले अगली पंक्ति में नहीं जातीं; टैप करने पर स्रोत खुलता है।</string>
+    <string name="b311_n2">सेटिंग्स › रूप: ऐप आइकन चुनें (डिफ़ॉल्ट / रात / अरोरा)। + अटैचमेंट पैनल अब साफ़ आइकन ग्रिड है।</string>
+    <string name="b311_n3">ऑनलाइन मॉडल खोज अब MNN मॉडल भी ढूँढती और डाउनलोड करती है (taobao-mnn के -MNN रिपो, पूरा फ़ोल्डर, CPU / GPU पर)।</string>
+    <string name="b311_n4">सोचने का आइकन और एनिमेशन अधिक सौम्य, संदेश क्रिया आइकन एकरूप; वॉइस चैट का गोला, स्थिति पाठ और नीचे के बटन व्यवस्थित।</string>
+    <string name="b311_n5">बनाई गई छवियाँ डिफ़ॉल्ट रूप से ऐप में ही रहती हैं; गैलरी में डालने के लिए \'डिवाइस में सहेजें\' टैप करें।</string>
 </resources>

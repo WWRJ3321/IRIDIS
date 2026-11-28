@@ -72,6 +72,13 @@ object ImageGenFiles {
         if (req.initImagePath != null) append(", Denoising strength: ${req.strength}")
     }
 
+    /**
+     * 3.1.1: where a new result goes. The 生图 page keeps it inside the app ([privateRoot] = filesDir/workspace,
+     * shown in 历史 as before; 「保存到本机」 copies it to the gallery). generate_image (the agent) still writes
+     * into its own workspace so the reply can show it. Pure.
+     */
+    fun resultRoot(privateRoot: File, workspaceRoot: File, forAgent: Boolean): File = if (forAgent) workspaceRoot else privateRoot
+
     /** Generated images under [workspaceRoot]/images, newest first. */
     fun history(workspaceRoot: File): List<File> =
         File(workspaceRoot, IMAGES_SUB).listFiles().orEmpty()
@@ -155,10 +162,14 @@ class ImageGenRepository(internal val context: Context) {
     /** The agent workspace (Download/IRIDIS/workspace or the private one). */
     fun workspaceRoot(): File = agent.workspace.value.root
 
-    /** Saves the result as `images/IMG_….png`; falls back to the private workspace when Download is not writable. */
-    fun save(png: ByteArray, req: ImageRequest, model: ImageModel, time: LocalDateTime = LocalDateTime.now()): File {
+    /**
+     * Saves the result as `images/IMG_….png`: app-private by default (3.1.1), the agent workspace for
+     * generate_image; falls back to the private workspace when that is not writable.
+     */
+    fun save(png: ByteArray, req: ImageRequest, model: ImageModel, time: LocalDateTime = LocalDateTime.now(), forAgent: Boolean = false): File {
         val params = ImageGenFiles.parametersText(req, model)
-        return runCatching { ImageGenFiles.write(ImageGenFiles.outputFile(workspaceRoot(), time), png, params) }
+        val root = ImageGenFiles.resultRoot(agent.privateRoot, workspaceRoot(), forAgent)
+        return runCatching { ImageGenFiles.write(ImageGenFiles.outputFile(root, time), png, params) }
             .getOrElse { ImageGenFiles.write(ImageGenFiles.outputFile(agent.privateRoot, time), png, params) }
     }
 
@@ -227,7 +238,7 @@ class RepositoryImageGenBackend(
     override suspend fun generate(req: ImageRequest, model: ImageModel, onProgress: (step: Int, total: Int) -> Unit): Result<ByteArray> =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { engine.generate(req, model, onProgress) }
 
-    override fun save(png: ByteArray, req: ImageRequest, model: ImageModel): File = repo.save(png, req, model)
+    override fun save(png: ByteArray, req: ImageRequest, model: ImageModel): File = repo.save(png, req, model, forAgent = true)
 
     override fun cancel() = engine.cancel()
 }

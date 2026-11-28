@@ -1270,6 +1270,9 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 Divider()
                 SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
             }
+            // 3.1.1 应用图标
+            SectionTitle(I18n.s(R.string.v311_icon))
+            SettingsGroup { AppIconPicker() }
             // 对话文字大小（vc283）：只缩放对话正文，下方预览即时跟着变。
             GroupGap()
             SettingsGroup {

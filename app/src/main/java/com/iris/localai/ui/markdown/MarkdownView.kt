@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.appendInlineContent
+import com.iris.localai.agent.core.Citations
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -90,6 +93,56 @@ fun Markdown(
     }
 }
 
+private const val CITE_TAG = "iris.cite"
+
+/** One block's inline Markdown, with citation badges as inline content. */
+@Composable
+private fun InlineText(text: String, c: IrisColors, style: TextStyle, modifier: Modifier = Modifier) {
+    val a = rememberInline(text, c)
+    val f = LocalChatTextScale.current
+    val cites = remember(a, c, f) {
+        a.getStringAnnotations(CITE_TAG, 0, a.length).associate { r ->
+            val parts = r.item.split('\u0001')
+            val num = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            val url = parts.getOrNull(2).orEmpty()
+            r.item to androidx.compose.foundation.text.InlineTextContent(
+                androidx.compose.ui.text.Placeholder(
+                    width = (CiteBadge.widthSp(num) * f).sp, height = (CiteBadge.HEIGHT_SP * f).sp,
+                    placeholderVerticalAlign = androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter,
+                ),
+            ) { CitePill(num, url, c, f) }
+        }
+    }
+    Text(a, style = style, modifier = modifier, inlineContent = cites)
+}
+
+/** 3.1.1 citation badge sizes (sp, before the chat text scale). Pure. */
+object CiteBadge {
+    const val HEIGHT_SP = 15f
+    /** 2 sp gap before the pill + 9 sp side padding + 6.5 sp per digit. */
+    fun widthSp(n: Int): Float = 2f + 9f + 6.5f * n.coerceAtLeast(1).toString().length
+}
+
+@Composable
+private fun CitePill(num: Int, url: String, c: IrisColors, f: Float) {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    Box(Modifier.fillMaxSize().padding(start = (2 * f).dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize()
+                .clip(RoundedCornerShape(50))
+                .background(c.accent.copy(alpha = if (c.isDark) 0.22f else 0.12f))
+                .clickable(enabled = url.isNotEmpty()) { runCatching { uri.openUri(url) } },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                num.toString(), color = c.accent, fontSize = (10.5f * f).sp, lineHeight = (11f * f).sp,
+                fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                style = TextStyle(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)),
+            )
+        }
+    }
+}
+
 /** Builds (and remembers) the styled inline text of a block; keyed by content so equal text is never rebuilt. */
 @Composable
 private fun rememberInline(text: String, c: IrisColors): AnnotatedString {
@@ -104,13 +157,13 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
     when (block) {
         is MdBlock.Heading -> {
             val head = when (block.level) { 1 -> IrisType.mdH1; 2 -> IrisType.mdH2; 3 -> IrisType.mdH3; else -> IrisType.message.copy(fontWeight = FontWeight.SemiBold) }
-            Text(
-                rememberInline(block.text, c),
+            InlineText(
+                block.text, c,
                 style = head.copy(color = color).chatScaled(f),
                 modifier = Modifier.padding(top = if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4), // 3.0.1 r2: more air above than below, a heading belongs to what follows
             )
         }
-        is MdBlock.Paragraph -> Text(rememberInline(block.text, c), style = body)
+        is MdBlock.Paragraph -> InlineText(block.text, c, style = body)
         is MdBlock.Code -> when (val kind = HtmlBlocks.kindOf(block)) {
             null -> CodeBlock(block, c)
             else -> HtmlCodeBlock(block.code, kind) { CodeBlock(block, c) }
@@ -133,7 +186,7 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
                     tint = c.textSecondary, modifier = Modifier.padding(top = IrisDimens.space4, end = IrisDimens.space6).size(18.dp),
                 )
             }
-            Text(rememberInline(block.text, c), style = body, modifier = Modifier.weight(1f))
+            InlineText(block.text, c, style = body, modifier = Modifier.weight(1f))
         }
         is MdBlock.Table -> TableBlock(block, c)
         is MdBlock.Math -> MathBlock(block, c, color)
@@ -153,7 +206,13 @@ private fun inline(text: String, c: IrisColors, f: Float = 1f): AnnotatedString 
                     SpanStyle(fontFamily = FontFamily.Monospace, fontSize = IrisFontSize.S.chatScaled(f), background = c.surfaceVariant),
                 ) { append("\u2009" + n.text + "\u2009") }
                 is MdInline.Math -> withStyle(SpanStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic)) { append(TexText.render(n.tex)) }
-                is MdInline.Link -> withLink(
+                is MdInline.Link -> Citations.markNumber(n.text)?.let { num ->
+                    // 3.1.1: a citation is a small rounded badge (inline content), not underlined superscript.
+                    val id = "$CITE_TAG\u0001$num\u0001${n.url}"
+                    pushStringAnnotation(CITE_TAG, id)
+                    appendInlineContent(id, "[$num]")
+                    pop()
+                } ?: withLink(
                     LinkAnnotation.Url(
                         n.url,
                         TextLinkStyles(SpanStyle(color = c.onAccentContainer, textDecoration = TextDecoration.Underline)),
@@ -243,8 +302,8 @@ private fun TableBlock(block: MdBlock.Table, c: IrisColors) {
                         MdBlock.Align.END -> TextAlign.End
                         else -> TextAlign.Start
                     }
-                    Text(
-                        rememberInline(row.getOrElse(col) { "" }, c),
+                    InlineText(
+                        row.getOrElse(col) { "" }, c,
                         style = TextStyle(
                             fontSize = IrisFontSize.S, lineHeight = 20.sp, color = c.text, textAlign = align,
                             fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal,

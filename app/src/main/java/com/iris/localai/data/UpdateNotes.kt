@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.1", listOf(
+            f(R.string.b311_n1, "回答里的引用编号改成小圆角标签，不再带下划线，也不会单独掉到下一行；点一下仍打开来源。"),
+            f(R.string.b311_n2, "设置 › 外观可换应用图标（默认 / 夜色 / 极光）；「+」附件面板改成整齐的图标格。"),
+            f(R.string.b311_n3, "在线搜索模型可找到并下载 MNN 模型（taobao-mnn 的 -MNN 仓库，整个文件夹下载，CPU / GPU 运行）。"),
+            f(R.string.b311_n4, "思考图标与动画更柔和，消息操作图标统一；语音对话页的光球、状态文字和底部按钮重新整理。"),
+            f(R.string.b311_n5, "生图结果默认只存在 App 内，点「保存到本机」才写入相册。"),
+        )),
         Release("3.1.0", listOf(
             f(R.string.b31_n1, "提速：角色卡、智能体规则等系统提示算一次存到存储，新对话直接读回，首字更快（设置 › 模型与加载可关）。"),
             f(R.string.b31_n2, "自动调线程：没手动指定线程时，前几次回复自动试出这台手机跑这个模型最快的线程数。"),

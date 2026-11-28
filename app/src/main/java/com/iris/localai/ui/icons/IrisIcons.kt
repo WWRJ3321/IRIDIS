@@ -33,6 +33,15 @@ object IrisIcons {
     /** 深度思考 */
     val Think: ImageVector by lazy { icon("Think", "M9.5 18h5 M10.5 21h3 M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z") }
 
+    /** 3.1.1 思考：一大一小两颗星芒（替换消息里的灯泡）。 */
+    val Reason: ImageVector by lazy { icon("Reason", "M10 6.5c.5 3.4 2.6 5.5 6 6-3.4.5-5.5 2.6-6 6-.5-3.4-2.6-5.5-6-6 3.4-.5 5.5-2.6 6-6z", "M18 3c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z") }
+
+    /** 3.1.1 消息操作栏：重试 / 朗读 / 停止朗读 / 展开（同一 24 栅格、1.75 线宽）。 */
+    val Retry: ImageVector by lazy { icon("Retry", "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4.5v4h-4") }
+    val Speaker: ImageVector by lazy { icon("Speaker", "M4.5 9.5h2.8L11 6.5v11l-3.7-3H4.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5z M14.8 9.2a4 4 0 0 1 0 5.6 M17.5 6.8a7.5 7.5 0 0 1 0 10.4") }
+    val StopSpeak: ImageVector by lazy { icon("StopSpeak", "M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17z", "F:M10 9.25h4a.75.75 0 0 1 .75.75v4a.75.75 0 0 1-.75.75h-4a.75.75 0 0 1-.75-.75v-4a.75.75 0 0 1 .75-.75z") }
+    val ChevronDown: ImageVector by lazy { icon("ChevronDown", "M6.5 9.5l5.5 5.5 5.5-5.5") }
+
     /** 长期记忆 */
     /** 翻译: 文 + A with a swap arc. */
     val Translate: ImageVector by lazy { icon("Translate", "M4 5h8 M8 3v2 M10 5c-.6 3-2.6 5.6-5.5 7 M6.5 8.5c1 1.6 2.4 2.8 4 3.5", "M12.5 21l4-10 4 10 M14 17.5h5", "M3 16c0 2.8 2.2 5 5 5") }

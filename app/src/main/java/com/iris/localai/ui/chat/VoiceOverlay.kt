@@ -1,5 +1,7 @@
 package com.iris.localai.ui.chat
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.compositeOver
 import com.iris.localai.I18n
 import com.iris.localai.R
 import com.iris.localai.ui.feedback.FeedbackEvent
@@ -160,12 +162,13 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
         VoicePhase.PREPARING -> c.textTertiary
     }
     val phaseText = when (state.phase) {
-        VoicePhase.PREPARING -> I18n.s(R.string.chat_f601cb)
+        VoicePhase.PREPARING -> I18n.s(R.string.v311_vc_prep)
         VoicePhase.LISTENING -> if (muted) I18n.s(R.string.chat_557582) else I18n.s(R.string.chat_5cca6a)
         VoicePhase.RECOGNIZING -> I18n.s(R.string.chat_b77edf)
         VoicePhase.THINKING -> I18n.s(R.string.chat_1b0a9d)
-        VoicePhase.SPEAKING -> if (state.awaitingAudio) I18n.s(R.string.chat_97058e) else I18n.s(R.string.chat_9b174d)
-        VoicePhase.ERROR -> I18n.s(R.string.chat_985c39)
+        // 3.1.1: short status words; how to interrupt is in the 打断 button below.
+        VoicePhase.SPEAKING -> if (state.awaitingAudio) I18n.s(R.string.v311_vc_next) else I18n.s(R.string.v311_vc_speak)
+        VoicePhase.ERROR -> I18n.s(R.string.v311_vc_err)
     }
 
     Box(
@@ -259,7 +262,7 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
                     }
                 } else if (state.lastHeard.isBlank()) {
                     Text(
-                        if (state.phase == VoicePhase.LISTENING && !muted) I18n.s(R.string.chat_0c2a12) else "",
+                        if (state.phase == VoicePhase.LISTENING && !muted) I18n.s(R.string.v311_vc_hint) else "",
                         style = IrisType.secondary, color = c.textTertiary, textAlign = TextAlign.Center,
                     )
                 }
@@ -268,26 +271,26 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
             // Controls
             Row(
                 Modifier.graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 60f }.fillMaxWidth().padding(top = IrisDimens.space20, bottom = IrisSpace.XL, start = IrisDimens.space24, end = IrisDimens.space24),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(VoiceLayout.GAP_DP.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top,
             ) {
                 VoiceControl(if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1)) {
                     PressableIcon(
                         if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1),
-                        size = 64.dp, iconSize = 26.dp,
+                        size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp,
                         background = if (muted) c.text else c.surfaceVariant,
                         tint = if (muted) c.chatBackground else c.text,
                     ) { muted = !muted; vm.voice.setMuted(muted) }
                 }
                 VoiceControl(I18n.s(R.string.chat_7c1e51)) {
                     PressableIcon(
-                        Icons.Outlined.PanTool, I18n.s(R.string.chat_7c1e51), size = 64.dp, iconSize = IrisDimens.space24, background = c.surfaceVariant,
+                        Icons.Outlined.PanTool, I18n.s(R.string.chat_7c1e51), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp, background = c.surfaceVariant,
                         enabled = state.phase == VoicePhase.SPEAKING || state.phase == VoicePhase.THINKING,
                     ) { vm.voice.interrupt() }
                 }
                 VoiceControl(I18n.s(R.string.chat_12f1d7)) {
                     PressableIcon(
-                        Icons.Outlined.Close, I18n.s(R.string.chat_137760), size = 64.dp, iconSize = 26.dp,
+                        Icons.Outlined.Close, I18n.s(R.string.chat_137760), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp,
                         background = c.danger, tint = Color.White, haptic = true, onClick = onClose,
                     )
                 }
@@ -296,12 +299,20 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
     }
 }
 
+/** 3.1.1 语音页底栏：三个同尺寸圆钮，等宽标签列，居中等距。 */
+object VoiceLayout {
+    const val BUTTON_DP = 64
+    const val ICON_DP = 24
+    const val LABEL_DP = 76
+    const val GAP_DP = 20
+}
+
 @Composable
 private fun VoiceControl(label: String, content: @Composable () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(VoiceLayout.LABEL_DP.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         content()
         Spacer(Modifier.height(IrisDimens.space8))
-        Text(label, style = IrisType.caption, color = Iris.colors.textSecondary)
+        Text(label, style = IrisType.caption, color = Iris.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
@@ -333,7 +344,7 @@ private fun VoiceOrb(phase: VoicePhase, waiting: Boolean, level: Float, color: C
             VoicePhase.SPEAKING, VoicePhase.LISTENING -> if (level.isFinite()) (level * 10f).coerceIn(0f, 1f) else 0f
             else -> 0f
         },
-        motionSpec(IrisMotion.Bouncy, reduce, 0.001f),
+        motionSpec(IrisMotion.Gentle, reduce, 0.001f), // 3.1.1: softer, no overshoot
         label = "energy",
     )
     val tint by animateColorAsState(color, IrisMotion.standard(), label = "orbColor")
@@ -349,8 +360,23 @@ private fun VoiceOrb(phase: VoicePhase, waiting: Boolean, level: Float, color: C
         val m = OrbMotion.at(f, amount)
         val r = r0 * (1f + pulse + m.scale + 0.12f * en)
         val center = Offset(size.width / 2f, size.height / 2f + m.dy * size.minDimension)
-        drawCircle(tint.copy(alpha = 0.10f + 0.10f * en + 0.06f * waitHalo), radius = r * (1.18f + 0.10f * en + 0.10f * waitHalo), center = center)
-        drawCircle(tint, radius = r, center = center)
+        // 3.1.1: two soft halos fading out + a lit disc (radial light from the upper left), no hard edge.
+        val haloR = r * (1.22f + 0.12f * en + 0.10f * waitHalo)
+        drawCircle(
+            Brush.radialGradient(
+                listOf(tint.copy(alpha = 0.16f + 0.10f * en + 0.06f * waitHalo), tint.copy(alpha = 0f)),
+                center = center, radius = haloR * 1.25f,
+            ),
+            radius = haloR * 1.25f, center = center,
+        )
+        drawCircle(tint.copy(alpha = 0.10f + 0.06f * en), radius = r * (1.08f + 0.06f * en + 0.04f * wave), center = center)
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color.White.copy(alpha = 0.28f).compositeOver(tint), tint, tint.copy(alpha = 0.92f)),
+                center = Offset(center.x - r * 0.35f, center.y - r * 0.4f), radius = r * 1.6f,
+            ),
+            radius = r, center = center,
+        )
         // 3.0 进入波纹：一圈细环从圆边散开淡出（只在进入时，ripple 到 1 后不画）。
         val rp = ripple()
         if (rp < 1f) drawCircle(

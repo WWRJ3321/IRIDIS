@@ -42,6 +42,8 @@ object GgufSearch {
         /** Parameter count (HF gguf metadata, else from the name like "4B"); 0 = unknown. */
         val params: Long = 0,
         val arch: String? = null,
+        /** 3.1.1: an MNN model repo (whole folder → MNN model directory), not a GGUF one. */
+        val mnn: Boolean = false,
     ) {
         /** Rough file sizes of the usual quants: Q4 ≈ 0.57 byte/param … Q8 ≈ 1.07. */
         val sizeRange: LongRange? get() = if (params > 0) (params * 57 / 100)..(params * 107 / 100) else null
@@ -69,7 +71,11 @@ object GgufSearch {
         val complete: Boolean get() = main.split?.let { (_, n) -> parts.size == n } ?: true
     }
 
-    data class Files(val choices: List<Choice>, val projectors: List<GgufFile>, val license: String? = null, val gated: Boolean = false)
+    data class Files(
+        val choices: List<Choice>, val projectors: List<GgufFile>, val license: String? = null, val gated: Boolean = false,
+        /** 3.1.1: bytes of the MNN file set (config.json + llm.mnn …), 0 = not an MNN repo. */
+        val mnnBytes: Long = 0,
+    )
 
     val SPLIT = Regex("-(\\d{5})-of-(\\d{5})\\.gguf$", RegexOption.IGNORE_CASE)
 
@@ -106,6 +112,34 @@ object GgufSearch {
             id, Site.HF, o["downloads"].num(), o["likes"].num(), date(o["lastModified"].str()), licenseOf(o), gatedOf(o["gated"]),
             g?.get("total").num().takeIf { it > 0 } ?: paramsFromName(id), g?.get("architecture").str(),
         )
+    }
+
+    /** 3.1.1: an MNN build repo by its name (taobao-mnn/Qwen3-4B-MNN). Pure. */
+    fun looksMnn(id: String): Boolean = Regex("(?i)[-_]mnn$").containsMatchIn(id.trim()) && '/' in id
+
+    /** HF search of MNN repos (the taobao-mnn org, where the ready-made LLM builds live). Pure. */
+    fun hfMnnSearchPath(q: String, limit: Int = 20, sort: String = "downloads") =
+        "/api/models?author=$MNN_ORG&" + (if (q.isNotBlank()) "search=${enc(q)}&" else "") + "sort=$sort&direction=-1&limit=$limit" +
+            "&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=gated&expand%5B%5D=cardData&expand%5B%5D=tags"
+
+    const val MNN_ORG = "taobao-mnn"
+
+    /** HF search result → MNN repo hits (LLM builds only: name ends in -MNN). Pure. */
+    fun parseHfMnnSearch(body: String): List<RepoHit> = json.parseToJsonElement(body).jsonArray.mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        val id = (o["id"] ?: o["modelId"]).str() ?: return@mapNotNull null
+        if (!looksMnn(id)) return@mapNotNull null
+        RepoHit(
+            id, Site.HF, o["downloads"].num(), o["likes"].num(), date(o["lastModified"].str()), licenseOf(o), gatedOf(o["gated"]),
+            paramsFromName(id), mnn = true,
+        )
+    }
+
+    /** A repo tree → bytes of its MNN model file set (root has config.json + llm.mnn), 0 when it is not one. Pure. */
+    fun mnnBytes(files: List<Pair<String, Long>>): Long {
+        val root = files.filter { '/' !in it.first }
+        if (!MnnModels.isModelFileSet(root.map { it.first }.toSet())) return 0
+        return files.filter { MnnModels.shouldCopy(it.first) }.sumOf { it.second }.coerceAtLeast(1)
     }
 
     /** Not an MNN / LiteRT / MLX / ONNX / GPTQ / AWQ repo (those can carry a stray gguf tag). Pure. */
@@ -254,16 +288,23 @@ object GgufSearch {
                     parseMsSearch(body) to (msRawCount(body) >= MS_PAGE)
                 }
             }
-            val h = hf.await(); val m = ms.await()
+            // 3.1.1: MNN builds from the taobao-mnn org, first page only (best effort, errors ignored).
+            val mnn = async {
+                if (hfNext != "") emptyList() else runCatching {
+                    parseHfMnnSearch(firstOk(hfHosts(chosen)) { get(it + hfMnnSearchPath(q, sort = hfSort(mode))) })
+                }.getOrDefault(emptyList())
+            }
+            val h = hf.await(); val m = ms.await(); val mn = mnn.await()
             val errors = listOfNotNull(
                 h?.exceptionOrNull()?.let { "HuggingFace：${DownloadSources.describe(it)}" },
                 m?.exceptionOrNull()?.let { "魔搭：${DownloadSources.describe(it)}" },
             )
             val msFirst = chosen == DownloadSource.MODELSCOPE || DownloadSources.lastGood == DownloadSource.MODELSCOPE
             var a = m?.getOrNull()?.first.orEmpty(); var b = h?.getOrNull()?.first.orEmpty()
-            if (mode == Browse.FIT) { a = a.filter { fits(it, totalRam) }; b = b.filter { fits(it, totalRam) } }
+            var mm = mn
+            if (mode == Browse.FIT) { a = a.filter { fits(it, totalRam) }; b = b.filter { fits(it, totalRam) }; mm = mm.filter { fits(it, totalRam) } }
             val page = Page(
-                interleave(if (msFirst) a else b, if (msFirst) b else a),
+                interleave(interleave(if (msFirst) a else b, if (msFirst) b else a), mm),
                 hfNext = h?.getOrNull()?.second,
                 msNext = if (m?.getOrNull()?.second == true) msNext!! + 1 else null,
                 errors = errors,
@@ -290,8 +331,8 @@ object GgufSearch {
             Site.HF -> {
                 val hosts = hfHosts(chosen)
                 val (lic, gated) = runCatching { parseHfDetail(firstOk(hosts) { get("$it/api/models/${hit.id}") }) }.getOrDefault(hit.license to hit.gated)
-                group(parseHfTree(firstOk(hosts) { get("$it/api/models/${hit.id}/tree/main?recursive=true") }))
-                    .copy(license = lic ?: hit.license, gated = gated || hit.gated)
+                val tree = parseHfTree(firstOk(hosts) { get("$it/api/models/${hit.id}/tree/main?recursive=true") })
+                group(tree).copy(license = lic ?: hit.license, gated = gated || hit.gated, mnnBytes = if (hit.mnn) mnnBytes(tree) else 0)
             }
         }
     }
