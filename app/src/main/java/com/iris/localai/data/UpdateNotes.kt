@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.3", listOf(
+            f(R.string.b313_n1, "点语音按钮进入语音对话时，按钮会飞起变成光球。"),
+            f(R.string.b313_n2, "平板芯片（如天玑 9400+ 平板版 MT8799）按同代手机芯片识别，NPU 与推荐不再误判为不支持。"),
+            f(R.string.b313_n3, "特色模型新增腾讯混元翻译 Hy-MT3 1.8B（Q4_0），加载后翻译自动用官方提示词。"),
+        )),
         Release("3.1.2", listOf(
             f(R.string.b312_n1, "设置 › 模型与加载可分别指定聊天和智能体的默认模型，新建对话、打开智能体时自动切换。"),
             f(R.string.b312_n2, "设置 › 生成新增「思考默认折叠」。"),

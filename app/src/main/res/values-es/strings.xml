@@ -2498,4 +2498,8 @@
     <string name="b312_n1">Ajustes › Modelos: elige un modelo por defecto para chat y otro para agente; se cambia solo al crear un chat o activar el agente.</string>
     <string name="b312_n2">Ajustes › Generación: nuevo «Contraer razonamiento».</string>
     <string name="b312_n3">Los botones Agente, Habilidades, Velocidad y Razonar tienen el mismo tamaño; el botón + es más grande.</string>
+    <string name="b313_n1">Al tocar el botón de voz, sale volando y se convierte en la esfera de voz.</string>
+    <string name="b313_n2">Los chips de tableta (p. ej. MT8799, Dimensity 9400+) se tratan como su versión de móvil: NPU y recomendaciones funcionan.</string>
+    <string name="b313_n3">Nuevo modelo destacado: traductor Tencent Hy-MT3 1.8B (Q4_0), con su prompt oficial.</string>
+    <string name="v313_hymt_purpose">Traductor de Tencent, 102 idiomas</string>
 </resources>

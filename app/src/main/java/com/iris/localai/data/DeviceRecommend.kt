@@ -15,7 +15,7 @@ object DeviceRecommend {
 
     fun vendor(manufacturer: String?, soc: String?): Vendor {
         val m = manufacturer.orEmpty().lowercase()
-        val s = soc.orEmpty().lowercase()
+        val s = NpuIds.aliasOf(soc) ?: soc.orEmpty().lowercase()
         return when {
             "qualcomm" in m || "qti" in m || s.startsWith("sm") || s.startsWith("sdm") -> Vendor.QUALCOMM
             "mediatek" in m || s.startsWith("mt") -> Vendor.MEDIATEK
@@ -25,8 +25,8 @@ object DeviceRecommend {
 
     /** Chip class from Build.SOC_MODEL ("SM8750", "MT6991"…); UNKNOWN when it says nothing useful. */
     fun chip(manufacturer: String?, soc: String?): Chip {
-        // 平板版型号（MT8910 = 天玑 9500）先换成手机版型号再分级
-        val s = soc.orEmpty().lowercase().trim().let { raw -> NpuIds.SOC_ALIAS[raw.takeWhile(Char::isLetterOrDigit)] ?: raw }
+        // 平板版 / 变体型号（MT8799 = 天玑 9400+）先换成手机版型号再分级（3.1.3：带后缀的 MT8799Z 也认）
+        val s = NpuIds.aliasOf(soc) ?: soc.orEmpty().lowercase().trim()
         val num = Regex("\\d{3,4}").find(s)?.value?.toIntOrNull()
         return when (vendor(manufacturer, soc)) {
             Vendor.QUALCOMM -> when {

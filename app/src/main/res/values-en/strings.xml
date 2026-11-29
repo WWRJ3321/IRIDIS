@@ -2498,4 +2498,8 @@
     <string name="b312_n1">Settings › Models: pick separate default models for chat and agent; switched automatically for new chats and when the agent turns on.</string>
     <string name="b312_n2">Settings › Generation: new “Collapse thinking by default”.</string>
     <string name="b312_n3">Agent, Skills, Speed and Thinking buttons under the input are now the same size; the + button is larger.</string>
+    <string name="b313_n1">Tapping the voice button now flings it up into the voice orb.</string>
+    <string name="b313_n2">Tablet chips (e.g. MT8799, the Dimensity 9400+ tablet part) are now treated as their phone twins, so NPU and recommendations work.</string>
+    <string name="b313_n3">Featured models: Tencent Hy-MT3 1.8B (Q4_0) translator; translation uses its official prompt.</string>
+    <string name="v313_hymt_purpose">Tencent translator, 102 languages</string>
 </resources>

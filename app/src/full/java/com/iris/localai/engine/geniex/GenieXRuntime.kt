@@ -50,7 +50,7 @@ class GenieXRuntime private constructor(context: Context) : GenieXSupport {
     val dir: File = File(context.filesDir, "geniex/rt-${GenieX.VERSION}-v${arch ?: 0}")
     private val cache = File(context.cacheDir, "geniex-dl")
 
-    override val chipLabel: String? = arch?.let { "$soc · Hexagon V$it" }
+    override val chipLabel: String? = arch?.let { "${com.iris.localai.engine.NpuIds.displaySoc(soc)} · Hexagon V$it" }
     override val qairtSupported: Boolean = arch != null && arch in GenieXLibs.QAIRT_ARCHS
     override val downloadBytes: Long = GenieXLibs.AAR_BYTES
     override val installedBytes: Long = arch?.let { GenieXLibs.installedBytes(it) } ?: 0L

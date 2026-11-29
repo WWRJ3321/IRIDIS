@@ -21,18 +21,45 @@ object NpuIds {
      * "sm8750"). Variants of one family share the same Hexagon generation and run the same AOT
      * graph. Non-Qualcomm-style ids fall back to their leading letters/digits, lower-case.
      */
-    fun baseSocId(raw: String?): String? {
+    fun baseSocId(raw: String?): String? = rawBase(raw)?.let { SOC_ALIAS[it] ?: it }
+
+    /**
+     * 3.1.3：平板版 / 变体芯片编号 → 同代手机芯片编号。所有按芯片判断的地方（原生库、NPU：GenieX / QNN /
+     * LiteRT-LM NPU / NeuroPilot、推荐档位、Kleidi）都经 [baseSocId] 走这张表。只收已核实的：
+     * - MediaTek 平板版：Wikipedia「List of MediaTek systems on chips」（2026-11 版）型号栏
+     *   MT8798 = 天玑 9000/9000+（MT6983），MT8796 = 天玑 9300/9300+（MT6989），MT8799 = 天玑 9400+（MT6991，
+     *   9500s 也是 MT6991 衍生），MT8795 = 天玑 8100（MT6895），MT8792 = 天玑 8300/8350（MT6897）。
+     *   天玑 9200（MT6985）/ 8400（MT6899）没查到平板版编号，不加。
+     * - MT8910 = 天玑 9500（MT6993）：用户实机（8.8 英寸平板，系统显示「天玑9500 最高 4.21GHz」）。
+     * - 高通：平板与手机同用 SM8xxx（Xiaomi Pad 8 Pro / OnePlus Pad 2 Pro = SM8750，Tab S9 Ultra = SM8550），
+     *   -AB/-AC/-3-AB/P/Q 后缀由 [BASE] 去掉；个别机型 SOC_MODEL 报平台代号，按 postmarketOS Wiki 与
+     *   Uotan 高通对照表：kalama/kailua = SM8550，pineapple/lanai = SM8650，sun/pakala = SM8750，
+     *   canoe/kaanapali = SM8850。waipio/taro 同时覆盖 8 Gen 1 / 8+ Gen 1 / 7+ Gen 2，不加。
+     */
+    val SOC_ALIAS: Map<String, String> = mapOf(
+        "mt8798" to "mt6983", "mt8796" to "mt6989", "mt8799" to "mt6991", "mt8910" to "mt6993",
+        "mt8795" to "mt6895", "mt8792" to "mt6897",
+        "kalama" to "sm8550", "kailua" to "sm8550", "pineapple" to "sm8650", "lanai" to "sm8650",
+        "sun" to "sm8750", "pakala" to "sm8750", "canoe" to "sm8850", "kaanapali" to "sm8850",
+    )
+
+    /** Raw id with its suffix removed ("MT8799Z/TNZB" → "mt8799"), before the alias table. */
+    private fun rawBase(raw: String?): String? {
         val s = raw.orEmpty().trim().lowercase()
         if (s.isEmpty()) return null
-        BASE.find(s)?.let { val b = it.groupValues[1] + it.groupValues[2]; return SOC_ALIAS[b] ?: b }
+        BASE.find(s)?.let { return it.groupValues[1] + it.groupValues[2] }
         return s.takeWhile { it.isLetterOrDigit() }.ifEmpty { null }
     }
 
-    /**
-     * 同一颗芯片的平板版报另一个型号。用户实机（8.8 英寸平板，系统显示「天玑9500 最高 4.21GHz」）
-     * Build.SOC_MODEL = "MT8910"，按 MT6993（天玑 9500）处理：NPU 模型、推荐、机型分级都跟着走。
-     */
-    val SOC_ALIAS: Map<String, String> = mapOf("mt8910" to "mt6993")
+    /** The phone chip a tablet / variant id stands for ("MT8799" → "mt6991"), null when [raw] is not in [SOC_ALIAS]. */
+    fun aliasOf(raw: String?): String? = rawBase(raw)?.let { SOC_ALIAS[it] }
+
+    /** Settings label: "MT8799（≈ MT6991）" for a mapped chip, else [raw] as reported. */
+    fun displaySoc(raw: String?): String {
+        val r = raw.orEmpty().trim()
+        val a = aliasOf(r) ?: return r
+        return "$r（≈ ${a.uppercase()}）"
+    }
 
     /** Lower-case base SoC id a file was compiled for ("sm8750"), or null for a portable model. */
     fun targetSoc(fileName: String): String? = FILE_SOC.find(fileName)?.groupValues?.get(1)?.lowercase()

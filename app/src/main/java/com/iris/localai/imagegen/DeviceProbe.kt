@@ -25,7 +25,8 @@ object DeviceProbe {
 
     /** HTP arch for [soc] ("SM8750", "sm8750-ab", "SM8650P" …), null when unknown. */
     fun htpArch(soc: String?): Int? {
-        val s = soc?.trim()?.uppercase() ?: return null
+        // 3.1.3：平板 / 变体编号先映射到手机芯片（NpuIds.SOC_ALIAS）
+        val s = (com.iris.localai.engine.NpuIds.aliasOf(soc) ?: soc?.trim())?.uppercase() ?: return null
         return HTP_ARCH.entries.firstOrNull { s.startsWith(it.key) }?.value
     }
 

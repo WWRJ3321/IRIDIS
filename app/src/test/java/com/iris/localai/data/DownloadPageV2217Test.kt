@@ -18,7 +18,7 @@ class DownloadPageV2217Test {
     @Test fun sectionsAndFeaturedCoder() {
         assertEquals(listOf("对话", "特色模型", "生图", "语音", "翻译", "知识库嵌入模型"), Section.entries.map { it.title })
         assertEquals(29, RecommendedCatalog.section(Section.CHAT).size) // 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B; 2.6.5: +Edge0-35B
-        val coder = RecommendedCatalog.section(Section.FEATURED).first()
+        val coder = RecommendedCatalog.section(Section.FEATURED).first { it.repoId == "ccore/Qwen3.5-4B-3D-Coder" } // 3.1.3：Hy-MT3 按名字排在前面
         assertEquals("ccore/Qwen3.5-4B-3D-Coder", coder.repoId)
         assertEquals("Apache-2.0", coder.licence)
         assertEquals(RecommendedCatalog.Engine.GGUF, coder.engine)

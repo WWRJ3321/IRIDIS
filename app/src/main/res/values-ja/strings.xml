@@ -2498,4 +2498,8 @@
     <string name="b312_n1">設定 › モデルでチャットとエージェントの既定モデルを個別に指定。新しい会話やエージェント起動時に自動で切り替え。</string>
     <string name="b312_n2">設定 › 生成に「思考を既定で折りたたむ」を追加。</string>
     <string name="b312_n3">入力欄下のエージェント・スキル・速度・思考ボタンのサイズを統一し、「+」ボタンを大きく。</string>
+    <string name="b313_n1">音声ボタンをタップすると、ボタンが飛び上がって光の球になります。</string>
+    <string name="b313_n2">タブレット用チップ（例：Dimensity 9400+ の MT8799）をスマホ版と同じに扱い、NPU とおすすめが使えるようになりました。</string>
+    <string name="b313_n3">注目モデルに Tencent Hy-MT3 1.8B（Q4_0）翻訳を追加。翻訳は公式プロンプトを使います。</string>
+    <string name="v313_hymt_purpose">Tencent の翻訳モデル、102 言語</string>
 </resources>

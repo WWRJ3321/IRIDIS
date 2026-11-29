@@ -2498,4 +2498,8 @@
     <string name="b312_n1">Einstellungen › Modelle: eigene Standardmodelle für Chat und Agent; wechselt bei neuem Chat und beim Einschalten des Agenten automatisch.</string>
     <string name="b312_n2">Einstellungen › Generierung: neu „Denken standardmäßig einklappen“.</string>
     <string name="b312_n3">Agent-, Skills-, Tempo- und Denken-Knöpfe unter dem Eingabefeld sind gleich groß; der +-Knopf ist größer.</string>
+    <string name="b313_n1">Die Sprachtaste fliegt beim Antippen nach oben und wird zur Sprachkugel.</string>
+    <string name="b313_n2">Tablet-Chips (z. B. MT8799, Dimensity 9400+) gelten jetzt als ihr Smartphone-Pendant – NPU und Empfehlungen funktionieren.</string>
+    <string name="b313_n3">Neu bei den Spezialmodellen: Tencent Hy-MT3 1.8B (Q4_0) zum Übersetzen, mit offiziellem Prompt.</string>
+    <string name="v313_hymt_purpose">Tencent-Übersetzer, 102 Sprachen</string>
 </resources>

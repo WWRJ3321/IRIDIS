@@ -42,7 +42,7 @@ class MediaTekNpuRuntime private constructor(context: Context) : NpuSupport {
 
     override val vendor: NpuVendor get() = NpuVendor.MEDIATEK
 
-    override val chipLabel: String? = socId?.let { "${soc.uppercase()} · ${NpuIds.MEDIATEK_NPU[it]} · NeuroPilot" }
+    override val chipLabel: String? = socId?.let { "${NpuIds.displaySoc(soc.uppercase())} · ${NpuIds.MEDIATEK_NPU[it]} · NeuroPilot" }
 
     private val _state = MutableStateFlow(diskState())
     override val state: StateFlow<NpuState> = _state.asStateFlow()

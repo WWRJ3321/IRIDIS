@@ -81,10 +81,19 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 
 /** Full-screen hands-free voice conversation, ChatGPT-voice style. */
 @Composable
-fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
+fun VoiceOverlay(
+    vm: ChatViewModel,
+    onClose: () -> Unit,
+    /** 3.1.3：语音按钮「抛出」的进度（[VoiceThrow]）；落地（1）前光球不显示，由飞行中的按钮代替。 */
+    landing: () -> Float = { 1f },
+    /** 3.1.3：光球画布在根布局里的位置（飞行终点）。 */
+    onOrbBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
+) {
     val c = Iris.colors
     val reduce = LocalReduceMotion.current
     val state by vm.voice.state.collectAsStateWithLifecycle()
@@ -95,7 +104,10 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
     LaunchedEffect(ptt) { vm.voice.setPushToTalk(ptt); vm.setVoicePushToTalk(ptt) }
     // 3.0 进入动画：圆从小到大弹出、一圈波纹散开，文字和按钮随后升起。
     val appear = remember { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduce) appear.animateTo(1f, IrisMotion.Gentle.float()) }
+    // 3.1.3：从按钮抛进来时光球已经是满尺寸，波纹 / 按钮升起等到落地再开始。
+    val thrown = remember { landing() < 1f }
+    val landed by remember { androidx.compose.runtime.derivedStateOf { landing() >= 1f } }
+    LaunchedEffect(landed) { if (!reduce && landed) appear.animateTo(1f, IrisMotion.Gentle.float()) }
 
     // The microphone only runs while this overlay is visible and the app is in the foreground.
     val owner = LocalLifecycleOwner.current
@@ -214,9 +226,13 @@ fun VoiceOverlay(vm: ChatViewModel, onClose: () -> Unit) {
 
             Spacer(Modifier.weight(1f))
             VoiceOrb(
-                modifier = Modifier.size(220.dp).graphicsLayer {
-                    val a = appear.value
-                    scaleX = 0.35f + 0.65f * a; scaleY = scaleX; alpha = a.coerceIn(0f, 1f)
+                modifier = Modifier.size(220.dp).onGloballyPositioned { onOrbBounds(it.boundsInRoot()) }.graphicsLayer {
+                    if (thrown) {
+                        scaleX = 1f; scaleY = 1f; alpha = if (landing() >= 1f) 1f else 0f
+                    } else {
+                        val a = appear.value
+                        scaleX = 0.35f + 0.65f * a; scaleY = scaleX; alpha = a.coerceIn(0f, 1f)
+                    }
                 }.clickable(
                     remember { MutableInteractionSource() }, indication = null,
                     enabled = state.phase == VoicePhase.ERROR || state.phase == VoicePhase.SPEAKING,

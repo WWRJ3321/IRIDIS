@@ -342,6 +342,7 @@ private fun ChatScreenContent(
     /** One place that drops the keyboard, so overlays and gestures never fight the IME animation. */
     fun hideKeyboard() = focusManager.clearFocus(force = true)
     var voiceMode by rememberSaveable { mutableStateOf(false) }
+    val voiceThrow = rememberVoiceThrow()
     // 3.0：桌面快捷方式 / 小组件「语音聊天」
     val quickVoice by com.iris.localai.ui.QuickNav.voice.collectAsStateWithLifecycle()
     var listening by remember { mutableStateOf(false) }
@@ -888,17 +889,35 @@ private fun ChatScreenContent(
                             }
                         }
                     },
-                    onVoiceMode = { hideKeyboard(); withMic { voiceMode = true } },
+                    onVoiceMode = { hideKeyboard(); withMic { voiceThrow.pending = true; voiceMode = true } },
+                    onVoiceBounds = { voiceThrow.button = it },
+                    voiceAlpha = { if (voiceThrow.flying) 0f else 1f },
                 )
             }
 
+            // 3.1.3：从语音按钮进入时按钮「抛出」落成光球（VoiceThrow）；快捷方式进入 / 减少动效照旧。
+            val throwing by remember(reduce) { androidx.compose.runtime.derivedStateOf { voiceThrow.flying && VoiceThrow.shouldFly(reduce, voiceThrow.button != null) } }
+            LaunchedEffect(voiceMode) {
+                if (voiceMode && voiceThrow.pending && VoiceThrow.shouldFly(reduce, voiceThrow.button != null)) voiceThrow.fly()
+                voiceThrow.pending = false
+                if (!voiceMode) { voiceThrow.orb = null; voiceThrow.progress.snapTo(1f) } // 飞到一半关掉：按钮立即复原
+            }
             AnimatedVisibility(
                 visible = voiceMode,
-                enter = if (reduce) fadeIn(snap()) else fadeIn(IrisMotion.enter()) + scaleIn(IrisMotion.enter(), initialScale = 0.96f),
+                enter = when {
+                    reduce -> fadeIn(snap())
+                    throwing -> fadeIn(androidx.compose.animation.core.tween(VoiceThrow.FADE_MS))
+                    else -> fadeIn(IrisMotion.enter()) + scaleIn(IrisMotion.enter(), initialScale = 0.96f)
+                },
                 exit = if (reduce) fadeOut(snap()) else fadeOut(IrisMotion.exit()) + scaleOut(IrisMotion.exit(), targetScale = 0.97f),
             ) {
-                VoiceOverlay(vm = vm, onClose = { voiceMode = false })
+                VoiceOverlay(
+                    vm = vm, onClose = { voiceMode = false },
+                    landing = if (throwing) ({ voiceThrow.landing }) else ({ 1f }),
+                    onOrbBounds = { voiceThrow.orb = it },
+                )
             }
+            if (voiceMode && throwing) VoiceThrowLayer(voiceThrow, Iris.colors.accent)
         }
 
             // ---- 2.2.7: model pill → panel morph, above everything in this screen ----

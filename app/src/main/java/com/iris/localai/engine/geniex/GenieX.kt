@@ -154,8 +154,8 @@ object GenieXLibs {
     /** Hexagon arch of a Qualcomm SoC (Build.SOC_MANUFACTURER / SOC_MODEL); null = not a supported Snapdragon. */
     fun hexagonArch(manufacturer: String?, socModel: String?): Int? {
         if (!isQualcomm(manufacturer)) return null
-        val id = RX_1.find(socModel.orEmpty().trim().lowercase())?.let { it.groupValues[1] + it.groupValues[2] }
-        return when (id) {
+        // 3.1.3：经 NpuIds 的别名表（平板 / 变体编号、平台代号）
+        return when (com.iris.localai.engine.NpuIds.baseSocId(socModel)) {
             "sm8850" -> 81
             "sm8750" -> 79
             "sm8650" -> 75

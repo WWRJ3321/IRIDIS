@@ -109,11 +109,11 @@ class V312Test {
     }
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.1.2", r.version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.1.2" }
         assertTrue(r.items.size in 2..5)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(root("CHANGELOG.md").contains("## 3.1.2"))
-        assertTrue(root("app/build.gradle.kts").contains("versionCode = 316"))
+        val vc = Regex("versionCode = (\\d+)").find(root("app/build.gradle.kts"))!!.groupValues[1].toInt()
+        assertTrue(vc >= 316)
     }
 }

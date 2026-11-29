@@ -117,6 +117,12 @@ object RecommendedCatalog {
     const val CODER_DEMO = "用 Three.js 写一个单文件 HTML：星空中漂浮着一颗缓慢自转的彩色立方体，周围环绕几个发光小球，" +
         "有柔和灯光和阴影，可以用鼠标或手指拖动旋转视角。直接输出完整代码。"
 
+    const val HYMT3_REPO = "Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF"
+    const val HYMT3_FILE = "Hy-MT3-1.8B-Q4_0.gguf"
+    const val HYMT3_BYTES = 1_079_996_704L
+    /** 模型卡「中外互译」模板（没有 system prompt）。 */
+    const val HYMT3_DEMO = "将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：\n\n今天天气真好，我们去公园散步吧。"
+
     /** base SoC id of this phone ("mt6991"), set once at app start; null in unit tests. */
     @Volatile var deviceSoc: String? = null
 
@@ -188,6 +194,16 @@ object RecommendedCatalog {
             2_708_804_096L, Engine.GGUF,
             Kind.Gguf(CODER_REPO, "Qwen3.5-4B-3D-Coder-Q4_K_M.gguf", 2_708_804_096L, "mmproj-Qwen3.5-4B-BF16.gguf", 675_568_768L),
             top = true, quant = "Q4_K_M", licence = APACHE, demoPrompt = CODER_DEMO,
+        ),
+        // 3.1.3：腾讯混元翻译 Hy-MT3-1.8B（2026-11-24 开源，hunyuan-dense）。许可：Apache-2.0（tencent/Hy-MT3-1.8B-GGUF 的
+        // LICENSE.txt：「licensed under Apache-2.0 … does not impose any additional restrictions」，不是混元社区许可，无地区限制）。
+        // 官方 GGUF 只有 Q4_K_M / Q8_0；Q4_0 取 Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF（非官方：由官方 Q8_0 + imatrix 重量化，
+        // EOS = 官方 120020）。mradermacher 的转换 EOS 被写成「$」，不用。文件名 / 大小来自 HF tree API 2026-11-29，
+        // sha256 dbb41f6e60c5577bfb0989494bf303e095d95050b7d0027d0f90dbde4c823e5e。翻译提示词 / 采样走 translate/HyMt（与模型卡一致）。
+        Item(
+            HYMT3_REPO, Section.FEATURED, "Hy-MT3 1.8B", I18n.s(R.string.v313_hymt_purpose),
+            HYMT3_BYTES, Engine.GGUF, Kind.Gguf(HYMT3_REPO, HYMT3_FILE, HYMT3_BYTES),
+            quant = "Q4_0", licence = APACHE, demoPrompt = HYMT3_DEMO,
         ),
         // Bonsai 2 (PrismML, Qwen3.5 ternary): only the upstream Q2_0 files (PQ2_0 / PTQ1_0 need PrismML's fork).
         // HF prism-ml/Ternary-Bonsai-2-{2B,4B}-gguf checked 2026-11-04 (sizes from the tree API). 测试: CPU / OpenCL only, text only.

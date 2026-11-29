@@ -40,7 +40,7 @@ class QualcommNpuRuntime private constructor(context: Context) : NpuSupport {
     val dir: File = File(context.filesDir, "npu/qnn-$QNN_VERSION-v${arch ?: 0}")
     private val cache = File(context.cacheDir, "npu-dl")
 
-    override val chipLabel: String? = arch?.let { "$soc · Hexagon V$it" }
+    override val chipLabel: String? = arch?.let { "${NpuIds.displaySoc(soc)} · Hexagon V$it" }
 
     private val _state = MutableStateFlow(diskState())
     override val state: StateFlow<NpuState> = _state.asStateFlow()

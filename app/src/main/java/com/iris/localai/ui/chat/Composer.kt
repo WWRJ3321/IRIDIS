@@ -92,6 +92,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -222,6 +223,10 @@ fun Composer(
     onHoldToTalkStart: () -> Unit,
     onHoldToTalkEnd: () -> Unit,
     onVoiceMode: () -> Unit,
+    /** 3.1.3：语音按钮在根布局里的位置（「抛出」动画的起点）。 */
+    onVoiceBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
+    /** 3.1.3：飞行中把原按钮藏起来（0 = 隐藏）。 */
+    voiceAlpha: () -> Float = { 1f },
     onResourceTier: (Int) -> Unit = {},
     /** long-press 发送 while generating → 「打断并发送」. */
     onInterruptSend: () -> Unit = {},
@@ -361,7 +366,7 @@ fun Composer(
                 // with text / attachments 发送, while generating 停止.
                 HomeItem.VOICE -> {
                     val action = ComposerActions.of(generating = state.generating, hasText = state.text.isNotBlank(), hasAttachments = state.attachments.isNotEmpty(), recording = recording)
-                    Box(Modifier.tourTarget(TourId.VOICE)) { VoiceCapsuleButton(
+                    Box(Modifier.tourTarget(TourId.VOICE).onGloballyPositioned { onVoiceBounds(it.boundsInRoot()) }.graphicsLayer { alpha = voiceAlpha() }) { VoiceCapsuleButton(
                         action = action,
                         holding = state.listening,
                         micLevel = state.micLevel,

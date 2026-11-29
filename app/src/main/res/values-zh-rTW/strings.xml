@@ -2498,4 +2498,8 @@
     <string name="b312_n1">設定 › 模型與載入可分別指定聊天和智慧體的預設模型，新建對話、開啟智慧體時自動切換。</string>
     <string name="b312_n2">設定 › 生成新增「思考預設摺疊」。</string>
     <string name="b312_n3">輸入框下方的智慧體、技能、速度、思考按鈕統一大小，「+」按鈕更大。</string>
+    <string name="b313_n1">點語音按鈕進入語音對話時，按鈕會飛起變成光球。</string>
+    <string name="b313_n2">平板晶片（如天璣 9400+ 平板版 MT8799）按同代手機晶片識別，NPU 與推薦不再誤判為不支援。</string>
+    <string name="b313_n3">特色模型新增騰訊混元翻譯 Hy-MT3 1.8B（Q4_0），載入後翻譯自動用官方提示詞。</string>
+    <string name="v313_hymt_purpose">騰訊混元翻譯，102 種語言互譯</string>
 </resources>
