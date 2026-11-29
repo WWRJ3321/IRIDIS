@@ -39,8 +39,8 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 317
-        versionName = "3.1.3"
+        versionCode = 318
+        versionName = "3.1.4"
 
         ndk { abiFilters += "arm64-v8a" }
         if (prebuiltNative == null) externalNativeBuild {
@@ -125,7 +125,7 @@ android {
         jniLibs {
             // Compressed in the APK (≈55% smaller download); extracted once at install time.
             useLegacyPackaging = true
-            // 2.2.0: GenieX (geniex-android 0.10.0 since 2.4.1, full flavour) ships 52 native libraries (≈ 89 MB AAR).
+            // 2.2.0: GenieX (geniex-android 0.12.0 since 3.1.4, full flavour) ships 52 native libraries (≈ 92 MB AAR).
             // None go into the APK: the ones this phone needs are downloaded on demand from Maven
             // Central into app storage (GenieXRuntime, 设置 › 模型与后端), like the LiteRT NPU runtime.
             // No name overlaps ours (libiris_llama / libiris_mnn / liblitertlm_jni / sherpa).

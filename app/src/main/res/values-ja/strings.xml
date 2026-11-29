@@ -550,7 +550,7 @@
     <string name="settings_934216">Apache-2.0 · .litertlm 推論 · 0.18.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU スケジューリング層</string>
     <string name="settings_4e0e80">Qualcomm GenieX（Kotlin 層）</string>
-    <string name="settings_887484">BSD-3-Clause · 0.10.0 · full 版の GenieX エンジン。ネイティブランタイムは Qualcomm の独自ソフトウェアで、ユーザーが自分でダウンロードします</string>
+    <string name="settings_887484">BSD-3-Clause · 0.12.0 · full 版の GenieX エンジン。ネイティブランタイムは Qualcomm の独自ソフトウェアで、ユーザーが自分でダウンロードします</string>
     <string name="settings_53cc9e">Apache-2.0 · 音声認識 / 合成 / VAD · 1.13.8</string>
     <string name="settings_c46311">MIT · 音声モデルランタイム · sherpa-onnx に静的リンク</string>
     <string name="settings_0bc708">Khronos OpenCL ヘッダー</string>
@@ -2502,4 +2502,6 @@
     <string name="b313_n2">タブレット用チップ（例：Dimensity 9400+ の MT8799）をスマホ版と同じに扱い、NPU とおすすめが使えるようになりました。</string>
     <string name="b313_n3">注目モデルに Tencent Hy-MT3 1.8B（Q4_0）翻訳を追加。翻訳は公式プロンプトを使います。</string>
     <string name="v313_hymt_purpose">Tencent の翻訳モデル、102 言語</string>
+    <string name="b314_n1">GenieX エンジンを 0.12 に更新（QAIRT 2.51、NPU での MTP と大型モデル分割を改善）。設定したサンプリング値をそのまま使います（温度 0 = 貪欲）。</string>
+    <string name="b314_n2">GenieX ランタイムは 設定 › モデルと読み込み で一度再ダウンロードが必要です。</string>
 </resources>

@@ -550,7 +550,7 @@
     <string name="settings_934216">Apache-2.0 · .litertlm 推理 · 0.18.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU 排程層</string>
     <string name="settings_4e0e80">Qualcomm GenieX（Kotlin 層）</string>
-    <string name="settings_887484">BSD-3-Clause · 0.10.0 · full 版 GenieX 引擎；原生執行庫為高通專有軟體，使用者自行下載</string>
+    <string name="settings_887484">BSD-3-Clause · 0.12.0 · full 版 GenieX 引擎；原生執行庫為高通專有軟體，使用者自行下載</string>
     <string name="settings_53cc9e">Apache-2.0 · 語音辨識 / 合成 / VAD · 1.13.8</string>
     <string name="settings_c46311">MIT · 語音模型執行時 · 隨 sherpa-onnx 靜態連結</string>
     <string name="settings_0bc708">Khronos OpenCL 標頭檔案</string>
@@ -2502,4 +2502,6 @@
     <string name="b313_n2">平板晶片（如天璣 9400+ 平板版 MT8799）按同代手機晶片識別，NPU 與推薦不再誤判為不支援。</string>
     <string name="b313_n3">特色模型新增騰訊混元翻譯 Hy-MT3 1.8B（Q4_0），載入後翻譯自動用官方提示詞。</string>
     <string name="v313_hymt_purpose">騰訊混元翻譯，102 種語言互譯</string>
+    <string name="b314_n1">GenieX 引擎升級到 0.12（QAIRT 2.51，NPU 上的 MTP 與大模型分層改進），並嚴格使用你設定的取樣參數（溫度 0 即貪婪）。</string>
+    <string name="b314_n2">GenieX 執行庫需要到 設定 › 模型與載入 重新下載一次。</string>
 </resources>

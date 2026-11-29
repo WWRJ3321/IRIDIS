@@ -550,7 +550,7 @@
     <string name="settings_934216">Apache-2.0 · .litertlm इन्फ़रेंस · 0.18.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU शेड्यूलिंग परत</string>
     <string name="settings_4e0e80">Qualcomm GenieX (Kotlin परत)</string>
-    <string name="settings_887484">BSD-3-Clause · 0.10.0 · full संस्करण का GenieX इंजन; नेटिव रनटाइम Qualcomm का स्वामित्व वाला सॉफ़्टवेयर है, जिसे उपयोगकर्ता स्वयं डाउनलोड करता है</string>
+    <string name="settings_887484">BSD-3-Clause · 0.12.0 · full संस्करण का GenieX इंजन; नेटिव रनटाइम Qualcomm का स्वामित्व वाला सॉफ़्टवेयर है, जिसे उपयोगकर्ता स्वयं डाउनलोड करता है</string>
     <string name="settings_53cc9e">Apache-2.0 · वाक् पहचान / संश्लेषण / VAD · 1.13.8</string>
     <string name="settings_c46311">MIT · वॉइस मॉडल रनटाइम · sherpa-onnx में स्टैटिक लिंक</string>
     <string name="settings_0bc708">Khronos OpenCL हेडर</string>
@@ -2502,4 +2502,6 @@
     <string name="b313_n2">टैबलेट चिप (जैसे MT8799, Dimensity 9400+) अब फ़ोन चिप जैसे पहचाने जाते हैं, NPU और सुझाव काम करते हैं।</string>
     <string name="b313_n3">विशेष मॉडल में Tencent Hy-MT3 1.8B (Q4_0) अनुवादक जोड़ा गया, आधिकारिक प्रॉम्प्ट के साथ।</string>
     <string name="v313_hymt_purpose">Tencent अनुवादक, 102 भाषाएँ</string>
+    <string name="b314_n1">GenieX इंजन 0.12 पर अपडेट (QAIRT 2.51, NPU पर बेहतर MTP और बड़े मॉडल का विभाजन); अब आपकी सैंपलिंग सेटिंग ठीक वैसे ही इस्तेमाल होती है (तापमान 0 = greedy)।</string>
+    <string name="b314_n2">GenieX रनटाइम को सेटिंग › मॉडल और लोडिंग में एक बार फिर से डाउनलोड करना होगा।</string>
 </resources>

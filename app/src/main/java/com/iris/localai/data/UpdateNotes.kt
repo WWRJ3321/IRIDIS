@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.4", listOf(
+            f(R.string.b314_n1, "GenieX 引擎升级到 0.12（QAIRT 2.51，NPU 上的 MTP 与大模型分层改进），并严格使用你设置的采样参数（温度 0 即贪心）。"),
+            f(R.string.b314_n2, "GenieX 运行库需要到 设置 › 模型与加载 重新下载一次。"),
+        )),
         Release("3.1.3", listOf(
             f(R.string.b313_n1, "点语音按钮进入语音对话时，按钮会飞起变成光球。"),
             f(R.string.b313_n2, "平板芯片（如天玑 9400+ 平板版 MT8799）按同代手机芯片识别，NPU 与推荐不再误判为不支持。"),

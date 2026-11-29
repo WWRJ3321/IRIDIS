@@ -17,7 +17,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 /**
- * the GenieX native runtime ([GenieX.VERSION]; 0.10.0 = QAIRT 2.50 since 2.4.1), installed on demand (the APK carries only the SDK's
+ * the GenieX native runtime ([GenieX.VERSION]; 0.12.0 = QAIRT 2.51 since 3.1.4), installed on demand (the APK carries only the SDK's
  * Kotlin classes; every GenieX .so is excluded from packaging in app/build.gradle.kts).
  *
  * Install: Maven Central (aliyun mirror as fallback) `geniex-android-<VERSION>.aar` → size + SHA-256 of

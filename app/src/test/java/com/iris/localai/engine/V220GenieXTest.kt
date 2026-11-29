@@ -150,7 +150,7 @@ class V220GenieXTest {
     }
 
     @Test fun loadOrderPutsEveryDependencyFirst() {
-        // NEEDED entries (llvm-readelf -d on the 0.8.0 AAR; unchanged in 0.10.0), restricted to GenieX's own libraries.
+        // NEEDED entries (llvm-readelf -d on the 0.8.0 AAR; unchanged in 0.10.0 and 0.12.0), restricted to GenieX's own libraries.
         val needed = mapOf(
             "libggml-cpu.so" to listOf("libggml-base.so"),
             "libggml-opencl.so" to listOf("libggml-base.so"),
@@ -193,10 +193,10 @@ class V220GenieXTest {
 
     @Test fun downloadSourcesArePinned() {
         assertEquals(2, GenieXLibs.AAR_URLS.size)
-        assertTrue(GenieXLibs.AAR_URLS[0].startsWith("https://repo1.maven.org/maven2/com/qualcomm/qti/geniex-android/0.10.0/"))
+        assertTrue(GenieXLibs.AAR_URLS[0].startsWith("https://repo1.maven.org/maven2/com/qualcomm/qti/geniex-android/${GenieX.VERSION}/"))
         assertTrue(GenieXLibs.AAR_URLS[1].startsWith("https://maven.aliyun.com/"))
         assertEquals(64, GenieXLibs.AAR_SHA256.length)
-        assertEquals(89_045_966L, GenieXLibs.AAR_BYTES)
+        assertEquals(91_968_331L, GenieXLibs.AAR_BYTES)
     }
 
     @Test fun adspPathPutsOursFirstWithSemicolons() {
@@ -266,9 +266,9 @@ class V220GenieXTest {
         disableThinking = false, seed = seed,
     )
 
-    @Test fun samplerZeroMeansDefaultSoGreedyIsTopK1() {
+    @Test fun samplerPassesUserValuesRandomSeedUnset() {
         val a = GenieXSampling.args(sampling())
-        assertEquals(0.7f, a.temperature); assertEquals(40, a.topK); assertEquals(0, a.seed)
+        assertEquals(0.7f, a.temperature); assertEquals(40, a.topK); assertEquals(null, a.seed)
         val g = GenieXSampling.args(sampling(t = 0f, seed = 7))
         assertEquals(1, g.topK); assertEquals(7, g.seed)
     }

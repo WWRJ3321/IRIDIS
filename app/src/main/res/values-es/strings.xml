@@ -550,7 +550,7 @@
     <string name="settings_934216">Apache-2.0 · Inferencia .litertlm · 0.18.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · Capa de planificación NPU</string>
     <string name="settings_4e0e80">Qualcomm GenieX (capa Kotlin)</string>
-    <string name="settings_887484">BSD-3-Clause · 0.10.0 · Motor GenieX de la versión full; el entorno nativo es software propietario de Qualcomm que descarga el usuario</string>
+    <string name="settings_887484">BSD-3-Clause · 0.12.0 · Motor GenieX de la versión full; el entorno nativo es software propietario de Qualcomm que descarga el usuario</string>
     <string name="settings_53cc9e">Apache-2.0 · Reconocimiento / síntesis de voz / VAD · 1.13.8</string>
     <string name="settings_c46311">MIT · Entorno de modelos de voz · enlazado estáticamente en sherpa-onnx</string>
     <string name="settings_0bc708">Cabeceras Khronos OpenCL</string>
@@ -2502,4 +2502,6 @@
     <string name="b313_n2">Los chips de tableta (p. ej. MT8799, Dimensity 9400+) se tratan como su versión de móvil: NPU y recomendaciones funcionan.</string>
     <string name="b313_n3">Nuevo modelo destacado: traductor Tencent Hy-MT3 1.8B (Q4_0), con su prompt oficial.</string>
     <string name="v313_hymt_purpose">Traductor de Tencent, 102 idiomas</string>
+    <string name="b314_n1">Motor GenieX actualizado a 0.12 (QAIRT 2.51, mejor MTP y división de modelos grandes en la NPU); ahora usa exactamente tus ajustes de muestreo (temperatura 0 = greedy).</string>
+    <string name="b314_n2">El entorno de GenieX debe descargarse de nuevo una vez en Ajustes › Modelos y carga.</string>
 </resources>
