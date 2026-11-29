@@ -443,7 +443,7 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
         ) {
-            ThinkIcon(thinking && !reduce)
+            ThinkIcon(thinking && !reduce, text)
             // 3.1.2: 结束瞬间引擎的用时可能还没写回，先用本地计时，避免「已思考」→「已思考（x 秒）」跳两次。
             var t0 by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
             var localMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -496,83 +496,102 @@ object ThinkMotion {
     /** 3.1.1 思考图标的呼吸：缩放下限与周期（只缩放，不改透明度）。 */
     const val ICON_SCALE_MIN = 0.86f
     const val ICON_MS = 1800
-    /** 思考图标：行星一圈、X 自转一圈、恒星呼吸一次的时长；静止相位；轨道倾角（度，交叉成 X）；彗尾点数与间隔；结束淡出时长。 */
-    const val ORBIT_MS = 1800
-    const val SPIN_MS = 9000
-    const val GLOW_MS = 2400
+    /** 思考图标：静止相位；轨道倾角（度，交叉成 X）；拖尾点数与间隔；结束淡出时长。 */
     const val ORBIT_REST = 0.12f
     val ORBIT_TILTS = floatArrayOf(-40f, 40f)
-    const val TAIL = 4
-    const val TAIL_STEP = 0.022f
+    const val TAIL = 3
+    const val TAIL_STEP = 0.03f
     const val SETTLE_MS = 400
+    /** 转速：0 token/s 时一圈 [SLOW_MS]，[FAST_TPS] 及以上一圈 [FAST_MS]，中间线性。 */
+    const val SLOW_MS = 1500f
+    const val FAST_MS = 420f
+    const val FAST_TPS = 40f
+    const val RATE_WINDOW_NS = 250_000_000L
+    const val RATE_SMOOTH = 0.35f
+    const val PERIOD_SMOOTH = 0.06f
+    fun periodMs(tps: Float): Float {
+        val k = (tps / FAST_TPS).coerceIn(0f, 1f)
+        return SLOW_MS + (FAST_MS - SLOW_MS) * k
+    }
+    /** 估算 [text] 从 [from] 起新增部分的 token 数：中日韩字符各算 1，其余每 4 个字符算 1。 */
+    fun tokens(text: String, from: Int): Float {
+        var cjk = 0; var other = 0
+        for (i in from.coerceAtLeast(0) until text.length) {
+            val ch = text[i]
+            if (ch.code in 0x3000..0x9FFF || ch.code in 0xAC00..0xD7AF || ch.code in 0xF900..0xFAFF) cjk++ else other++
+        }
+        return cjk + other / 4f
+    }
     /** 一颗行星在单位轨道上的位置：x、y ∈ [-1,1]，z>0 在恒星前面；[tilt] 为该轨道当前倾角（含自转 [rot]）。 */
     data class Planet(val x: Float, val y: Float, val z: Float, val tilt: Float)
     /** [p] 行星相位（可为负，按周期取）；两颗行星各走一条轨道，相差半圈。 */
-    fun planets(p: Float, rot: Float = 0f): List<Planet> {
+    fun planets(p: Float): List<Planet> {
         val t = 2 * Math.PI * p
         return ORBIT_TILTS.mapIndexed { i, tilt ->
             val a = t + i * Math.PI
             val sn = Math.sin(a).toFloat()
-            Planet(Math.cos(a).toFloat(), sn, sn, tilt + rot)
+            Planet(Math.cos(a).toFloat(), sn, sn, tilt)
         }
     }
     /** 流光位置 [t]∈[0,1) → 高光中心在宽度上的比例（从左外到右外）。 */
     fun shimmerX(t: Float): Float = -0.3f + 1.6f * t.coerceIn(0f, 1f)
 }
 
-/** 思考图标：中心恒星，两条轨道交叉成 X，各有一颗带彗尾的行星；整个 X 缓慢自转，恒星柔光呼吸。
- *  思考结束：颜色淡回灰，行星停在静止位。
+/** 思考图标：中心恒星，两颗行星沿交叉成 X 的两条（不画出的）轨道环绕，各带一小段拖尾。
+ *  转速跟随思考文字的实时生成速度（约 0–40+ token/s），平滑过渡；结束后颜色淡回、定格。
  *  注意：不看 LocalDecorativeMotion（生成中它为 false，图标会不动），只尊重「减少动效」（由调用方传入）。 */
 @Composable
-private fun ThinkIcon(animate: Boolean) {
+private fun ThinkIcon(animate: Boolean, text: () -> String) {
     val c = Iris.colors
     val tint by androidx.compose.animation.animateColorAsState(
         if (animate) c.accent else c.textSecondary,
         androidx.compose.animation.core.tween(ThinkMotion.SETTLE_MS), label = "orbitTint",
     )
-    val clock: () -> Triple<Float, Float, Float> = if (animate) {
-        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "orbit")
-        fun loop(ms: Int) = androidx.compose.animation.core.infiniteRepeatable<Float>(
-            androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.LinearEasing),
-        )
-        val orbit = tr.animateFloat(0f, 1f, loop(ThinkMotion.ORBIT_MS), label = "orbitP")
-        val spin = tr.animateFloat(0f, 1f, loop(ThinkMotion.SPIN_MS), label = "orbitSpin")
-        val glow = tr.animateFloat(0f, 1f, loop(ThinkMotion.GLOW_MS), label = "orbitGlow")
-        ({ Triple(orbit.value, spin.value, glow.value) })
-    } else ({ Triple(ThinkMotion.ORBIT_REST, 0f, 0.25f) })
-    val trail = animate
+    val phase = remember { androidx.compose.runtime.mutableFloatStateOf(ThinkMotion.ORBIT_REST) }
+    LaunchedEffect(animate) {
+        if (!animate) { phase.floatValue = ThinkMotion.ORBIT_REST; return@LaunchedEffect }
+        var lastNs = 0L
+        var seenLen = text().length
+        var winNs = 0L; var winTok = 0f
+        var tps = 0f
+        var period = ThinkMotion.periodMs(0f)
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { now ->
+                if (lastNs != 0L) {
+                    val dt = (now - lastNs).coerceAtMost(100_000_000L)
+                    val t = text()
+                    if (t.length > seenLen) { winTok += ThinkMotion.tokens(t, seenLen); seenLen = t.length }
+                    else if (t.length < seenLen) seenLen = t.length
+                    winNs += dt
+                    if (winNs >= ThinkMotion.RATE_WINDOW_NS) {
+                        val inst = winTok * 1e9f / winNs
+                        tps += (inst - tps) * ThinkMotion.RATE_SMOOTH
+                        winNs = 0L; winTok = 0f
+                    }
+                    // 周期也做平滑，速度变化时不会突然跳。
+                    period += (ThinkMotion.periodMs(tps) - period) * ThinkMotion.PERIOD_SMOOTH
+                    phase.floatValue = (phase.floatValue + dt / 1e6f / period) % 1f
+                }
+                lastNs = now
+            }
+        }
+    }
     androidx.compose.foundation.Canvas(Modifier.size(ActionIcons.SIZE_DP.dp)) {
-        val (p, spin, glow) = clock()
+        val p = phase.floatValue
         val u = size.minDimension / 18f
         val cx = size.width / 2f; val cy = size.height / 2f
-        val rx = 8.0f * u; val ry = 2.8f * u
+        val rx = 7.8f * u; val ry = 2.8f * u
         val pivot = androidx.compose.ui.geometry.Offset(cx, cy)
-        val rot = 360f * spin
-        for (tilt in ThinkMotion.ORBIT_TILTS) {
-            drawContext.transform.rotate(tilt + rot, pivot)
-            drawOval(tint.copy(alpha = 0.22f), topLeft = androidx.compose.ui.geometry.Offset(cx - rx, cy - ry),
-                size = androidx.compose.ui.geometry.Size(rx * 2, ry * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.9f * u))
-            drawContext.transform.rotate(-(tilt + rot), pivot)
-        }
-        // 恒星柔光（正弦呼吸，平滑无跳变）
-        val breathe = 0.5f - 0.5f * kotlin.math.cos(2f * Math.PI.toFloat() * glow)
-        drawCircle(
-            androidx.compose.ui.graphics.Brush.radialGradient(
-                listOf(tint.copy(alpha = 0.30f + 0.20f * breathe), Color.Transparent), center = pivot, radius = (4.6f + 1.2f * breathe) * u,
-            ),
-            radius = (4.6f + 1.2f * breathe) * u, center = pivot,
-        )
-        val now = ThinkMotion.planets(p, rot)
-        val tails = if (trail) ThinkMotion.TAIL else 0
-        // 先画恒星后面的（含尾巴），再画恒星，再画前面的。
+        val tails = if (animate) ThinkMotion.TAIL else 0
+        // 先画恒星后面的（含拖尾），再画恒星，再画前面的。
         for (front in listOf(false, true)) {
-            if (front) drawCircle(tint, radius = 2.4f * u, center = pivot)
-            for (i in now.indices) {
+            if (front) drawCircle(tint, radius = 2.5f * u, center = pivot)
+            for (i in ThinkMotion.ORBIT_TILTS.indices) {
                 for (k in tails downTo 0) {
-                    val pl = if (k == 0) now[i] else ThinkMotion.planets(p - k * ThinkMotion.TAIL_STEP, rot)[i]
+                    val pl = ThinkMotion.planets(p - k * ThinkMotion.TAIL_STEP)[i]
                     if ((pl.z >= 0f) != front) continue
                     val fade = 1f - k.toFloat() / (tails + 1)
-                    drawPlanet(pl, cx, cy, rx, ry, u, tint, fade, if (k == 0) 1f else 0.35f + 0.45f * fade)
+                    drawPlanet(pl, cx, cy, rx, ry, u, tint, if (k == 0) 1f else 0.45f * fade, if (k == 0) 1f else 0.4f + 0.4f * fade)
                 }
             }
         }
@@ -587,8 +606,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlanet(
     val px = cx + (x * Math.cos(rad) - y * Math.sin(rad)).toFloat()
     val py = cy + (x * Math.sin(rad) + y * Math.cos(rad)).toFloat()
     val depth = (pl.z + 1f) / 2f // 0 远 … 1 近
-    drawCircle(tint.copy(alpha = (0.45f + 0.55f * depth) * alphaK * if (sizeK < 1f) 0.55f else 1f),
-        radius = 1.75f * u * (0.72f + 0.42f * depth) * sizeK,
+    drawCircle(tint.copy(alpha = (0.5f + 0.5f * depth) * alphaK),
+        radius = 1.8f * u * (0.72f + 0.42f * depth) * sizeK,
         center = androidx.compose.ui.geometry.Offset(px, py))
 }
 

@@ -138,4 +138,12 @@ class V311Test {
         assertEquals(-1f, a[1].x, 1e-4f) // inner planet starts opposite
         assertTrue(a[0].tilt == -a[1].tilt && a[0].tilt != 0f) // crossing orbits form an X
     }
+
+    @Test fun thinkOrbitFollowsSpeed() {
+        assertEquals(ThinkMotion.SLOW_MS, ThinkMotion.periodMs(0f), 1e-3f)
+        assertEquals(ThinkMotion.FAST_MS, ThinkMotion.periodMs(80f), 1e-3f)
+        assertTrue(ThinkMotion.periodMs(20f) < ThinkMotion.periodMs(10f))
+        assertEquals(3f, ThinkMotion.tokens("ab用户说", 2), 1e-4f)
+        assertEquals(2f, ThinkMotion.tokens("hello world!", 4), 1e-4f)
+    }
 }
