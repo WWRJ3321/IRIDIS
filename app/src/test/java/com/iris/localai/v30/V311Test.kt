@@ -136,6 +136,6 @@ class V311Test {
         assertEquals(2, a.size)
         assertEquals(1f, a[0].x, 1e-4f); assertEquals(1f, b[0].z, 1e-4f) // quarter turn: outer planet in front
         assertEquals(-1f, a[1].x, 1e-4f) // inner planet starts opposite
-        assertTrue(a[1].orbit < a[0].orbit)
+        assertTrue(a[0].tilt == -a[1].tilt && a[0].tilt != 0f) // crossing orbits form an X
     }
 }
