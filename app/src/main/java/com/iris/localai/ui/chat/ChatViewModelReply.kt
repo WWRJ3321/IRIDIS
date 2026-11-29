@@ -286,7 +286,7 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
             c.engine.request(onWaiting = { waiting ->
                 if (waiting) { bubble(); watchdog.waitingForModel(); _replyStatus.value = RELOADING_STATUS } else _replyStatus.value = null
             }) {
-                val loaded = c.engine.ensureLoaded()
+                val loaded = c.engine.ensureLoaded(modeDefault = com.iris.localai.data.DefaultModels.fileFor(c.agent.settings.current.agentMode, c.settings.current))
                 if (_replyStatus.value == LOADING_STATUS) _replyStatus.value = null
                 if (!loaded) {
                     val failed = (c.engine.state.value as? EngineState.Failed)?.message

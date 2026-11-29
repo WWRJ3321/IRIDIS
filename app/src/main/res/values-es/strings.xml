@@ -2490,4 +2490,12 @@
     <string name="b311_n3">La búsqueda de modelos en línea encuentra y descarga modelos MNN (repos -MNN de taobao-mnn, carpeta completa, CPU / GPU).</string>
     <string name="b311_n4">Icono y animación de razonamiento más suaves, iconos de acciones unificados; orbe, estado y botones del chat de voz reorganizados.</string>
     <string name="b311_n5">Las imágenes generadas se quedan en la app; toca Guardar en el dispositivo para pasarlas a la galería.</string>
+    <string name="v312_dm_chat">Modelo para chat</string>
+    <string name="v312_dm_agent">Modelo para agente</string>
+    <string name="v312_dm_none">Ninguno</string>
+    <string name="v312_dm_missing">Modelo no encontrado</string>
+    <string name="v312_fold_default">Contraer razonamiento</string>
+    <string name="b312_n1">Ajustes › Modelos: elige un modelo por defecto para chat y otro para agente; se cambia solo al crear un chat o activar el agente.</string>
+    <string name="b312_n2">Ajustes › Generación: nuevo «Contraer razonamiento».</string>
+    <string name="b312_n3">Los botones Agente, Habilidades, Velocidad y Razonar tienen el mismo tamaño; el botón + es más grande.</string>
 </resources>

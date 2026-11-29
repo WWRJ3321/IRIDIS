@@ -2490,4 +2490,12 @@
     <string name="b311_n3">Online model search now finds and downloads MNN models (taobao-mnn -MNN repos, whole folder, runs on CPU / GPU).</string>
     <string name="b311_n4">Softer thinking icon and animation, consistent message action icons; the voice chat orb, status text and bottom buttons are tidied up.</string>
     <string name="b311_n5">Generated images stay inside the app by default; tap Save to device to add one to the gallery.</string>
+    <string name="v312_dm_chat">Chat default model</string>
+    <string name="v312_dm_agent">Agent default model</string>
+    <string name="v312_dm_none">None</string>
+    <string name="v312_dm_missing">Model not found</string>
+    <string name="v312_fold_default">Collapse thinking by default</string>
+    <string name="b312_n1">Settings › Models: pick separate default models for chat and agent; switched automatically for new chats and when the agent turns on.</string>
+    <string name="b312_n2">Settings › Generation: new “Collapse thinking by default”.</string>
+    <string name="b312_n3">Agent, Skills, Speed and Thinking buttons under the input are now the same size; the + button is larger.</string>
 </resources>

@@ -445,6 +445,14 @@ data class AppSettings(
     val promptOverrides: Map<String, String> = emptyMap(),
     /** 彩蛋：已发现的彩蛋 id。 */
     val eggsFound: Set<String> = emptySet(),
+
+    // ---- 3.1.2 ----
+    /** 「聊天默认模型」：新建对话（普通聊天）时自动切到这个模型；"" = 不指定（沿用原逻辑）。 */
+    val chatDefaultModelFile: String = "",
+    /** 「智能体默认模型」：打开智能体或在智能体模式下新建对话时自动切到这个模型；"" = 不指定。 */
+    val agentDefaultModelFile: String = "",
+    /** 「思考默认折叠」：思考块一出现就是收起的。默认关。 */
+    val foldThinkingByDefault: Boolean = false,
 )
 
 /** How a conversation's history is fitted into the model's context window. */

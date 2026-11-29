@@ -125,7 +125,7 @@ class V311Test {
     }
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.find("3.1.1")!!
         assertEquals("3.1.1", r.version)
         assertTrue(r.items.size in 3..5)
         assertTrue(r.items.all { it.res != 0 })

@@ -341,6 +341,11 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                 Divider()
                 DefaultModelRow(vm, s.defaultModelFile)
                 Divider()
+                // 3.1.2：普通聊天 / 智能体各自的默认模型（新建对话、打开智能体时自动选用）
+                ModeDefaultModelRow(vm, I18n.s(R.string.v312_dm_chat), IrisIcons.Cube, s.chatDefaultModelFile) { f -> vm.update { it.copy(chatDefaultModelFile = f) } }
+                Divider()
+                ModeDefaultModelRow(vm, I18n.s(R.string.v312_dm_agent), IrisIcons.Agent, s.agentDefaultModelFile) { f -> vm.update { it.copy(agentDefaultModelFile = f) } }
+                Divider()
                 VisionQualityRow(vm, s.visionSide)
                 Divider()
                 SettingsRow(I18n.s(R.string.settings_41ba97), icon = IrisIcons.Reload, subtitle = I18n.s(R.string.settings_1a7844), onClick = { vm.reloadModel() })
@@ -424,6 +429,9 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     I18n.s(R.string.models_1d878d), s.deepThinking, icon = IrisIcons.Think,
                     subtitle = I18n.s(R.string.settings_18c5b3),
                 ) { on -> vm.update { it.copy(deepThinking = on) } }
+                Divider()
+                // 3.1.2 思考默认折叠
+                SwitchRow(I18n.s(R.string.v312_fold_default), s.foldThinkingByDefault, icon = IrisIcons.Think) { on -> vm.update { it.copy(foldThinkingByDefault = on) } }
                 Divider()
                 SliderRow(
                     I18n.s(R.string.settings_1727e1), s.thinkingBudget.toFloat(), 0f..8192f,
@@ -1431,6 +1439,33 @@ private fun DefaultModelRow(vm: SettingsViewModel, current: String) {
                 CheckRow(m.displayName, current == m.fileName, subtitle = m.fileName) {
                     vm.setDefaultModel(m.fileName); open = false
                 }
+            }
+        }
+    }
+}
+
+/** 3.1.2「聊天默认模型」「智能体默认模型」：不指定 / 已安装的模型之一（不含嵌入模型）。 */
+@Composable
+private fun ModeDefaultModelRow(vm: SettingsViewModel, title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, current: String, onSet: (String) -> Unit) {
+    val all by vm.installedModels.collectAsStateWithLifecycle()
+    val models = remember(all) { all.filterNot { com.iris.localai.knowledge.KbEmbedModels.isEmbedFile(it.fileName) } }
+    var open by remember { mutableStateOf(false) }
+    val name = models.firstOrNull { current.isNotBlank() && it.fileName == current }?.displayName
+    SettingsRow(
+        title, icon = icon,
+        subtitle = when {
+            current.isBlank() -> I18n.s(R.string.v312_dm_none)
+            name != null -> name
+            else -> I18n.s(R.string.v312_dm_missing)
+        },
+        onClick = { vm.refreshModels(); open = true },
+    )
+    if (open) {
+        IrisSheet(onDismiss = { open = false }) {
+            SheetHeader(title)
+            CheckRow(I18n.s(R.string.v312_dm_none), current.isBlank()) { onSet(""); open = false }
+            models.forEach { m ->
+                CheckRow(m.displayName, current == m.fileName, subtitle = m.fileName) { onSet(m.fileName); open = false }
             }
         }
     }

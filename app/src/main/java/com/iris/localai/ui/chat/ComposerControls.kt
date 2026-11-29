@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.iris.localai.engine.resources.ResourceTier
 import com.iris.localai.ui.components.pressScale
 import com.iris.localai.ui.motion.IrisMotion
@@ -65,7 +66,7 @@ enum class SpeedLevel(val label: String, val tier: ResourceTier) {
 
 /**
  * pill toggles under the text field (HyperOS / iOS). On = HyperOS blue with white text,
- * off = grey; 36 dp high. Pure values so they can be unit-tested.
+ * off = grey; 32 dp high (3.1.2). Pure values so they can be unit-tested.
  */
 object ComposerPillStyle {
     const val HEIGHT_DP = 36f
@@ -73,9 +74,21 @@ object ComposerPillStyle {
     const val H_PADDING_DP = 14f
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
-    const val COMPACT_HEIGHT_DP = 28f
+    const val COMPACT_HEIGHT_DP = 32f
     const val COMPACT_MIN_WIDTH_DP = 0f
-    const val COMPACT_H_PADDING_DP = 10f
+    const val COMPACT_H_PADDING_DP = 11f
+    // 3.1.2：输入框下方四个按钮（智能体、技能、速度、思考）统一尺寸——智能体 / 技能放大，速度 / 思考缩小。
+    /** 速度、思考 pill 实际高度（[HEIGHT_DP] 保留作语音胶囊的参照）。 */
+    const val PILL_HEIGHT_DP = 32f
+    const val PILL_H_PADDING_DP = 12f
+    const val PILL_MIN_WIDTH_DP = 48f
+    const val COMPACT_ICON_DP = 15f
+    const val PILL_ICON_DP = 15f
+    const val COMPACT_FONT_SP = 13f
+    const val PILL_FONT_SP = 13f
+    /** 「+」附件按钮（3.1.2 放大：28 → 34 dp，图标 22 → 26 dp）。 */
+    const val PLUS_SIZE_DP = 34f
+    const val PLUS_ICON_DP = 26f
     // 取自主题令牌（不再写死颜色）；界面上由调用方传入当前主题的 accent / surfaceVariant / text。
     val ON_LIGHT = IrisLightColors.accent
     val ON_DARK = IrisDarkColors.accent
@@ -111,7 +124,7 @@ internal fun ComposerPill(
     icon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
     onDisabledClick: (() -> Unit)? = null,
-    /** the small top-left variant (28 dp, 13 sp). */
+    /** 智能体 / 技能 variant (3.1.2: same size as 速度 / 思考). */
     compact: Boolean = false,
     /** taps handled by the caller's own gesture (思考 long-press bar). */
     customGesture: Boolean = false,
@@ -128,8 +141,8 @@ internal fun ComposerPill(
     val clickable = (enabled || onDisabledClick != null) && !customGesture
     Row(
         modifier
-            .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.HEIGHT_DP).dp)
-            .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.MIN_WIDTH_DP).dp)
+            .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
+            .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
             .pressScale(interaction, 0.95f)
             .clip(IrisRadius.pillShape)
             .drawBehind { drawRect(bg.copy(alpha = bg.alpha * a)) }
@@ -153,12 +166,12 @@ internal fun ComposerPill(
                     onClick = { if (enabled) onClick() else onDisabledClick?.invoke() },
                 )
             )
-            .padding(horizontal = (if (compact) ComposerPillStyle.COMPACT_H_PADDING_DP else ComposerPillStyle.H_PADDING_DP).dp),
+            .padding(horizontal = (if (compact) ComposerPillStyle.COMPACT_H_PADDING_DP else ComposerPillStyle.PILL_H_PADDING_DP).dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) IrisSpace.XS else IrisSpace.XS, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) Icon(icon, null, tint = fg.copy(alpha = a), modifier = Modifier.size(if (compact) 14.dp else 16.dp))
-        Text(text, style = if (compact) IrisType.labelSmall else IrisType.labelSmall.copy(fontSize = IrisType.label.fontSize), color = fg.copy(alpha = a), maxLines = 1)
-        if (trailingIcon != null) Icon(trailingIcon, null, tint = fg.copy(alpha = a * 0.7f), modifier = Modifier.size(16.dp))
+        if (icon != null) Icon(icon, null, tint = fg.copy(alpha = a), modifier = Modifier.size((if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
+        Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fg.copy(alpha = a), maxLines = 1)
+        if (trailingIcon != null) Icon(trailingIcon, null, tint = fg.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
     }
 }

@@ -2490,4 +2490,12 @@
     <string name="b311_n3">オンラインのモデル検索で MNN モデルも検索・ダウンロード可能に（taobao-mnn の -MNN リポジトリ、フォルダごと、CPU / GPU で実行）。</string>
     <string name="b311_n4">思考アイコンとアニメーションをより柔らかく、メッセージ操作アイコンを統一。音声会話画面の光球・状態表示・下部ボタンを整理。</string>
     <string name="b311_n5">生成画像は標準でアプリ内のみに保存。「端末に保存」でギャラリーに追加します。</string>
+    <string name="v312_dm_chat">チャットの既定モデル</string>
+    <string name="v312_dm_agent">エージェントの既定モデル</string>
+    <string name="v312_dm_none">指定しない</string>
+    <string name="v312_dm_missing">モデルが見つかりません</string>
+    <string name="v312_fold_default">思考を既定で折りたたむ</string>
+    <string name="b312_n1">設定 › モデルでチャットとエージェントの既定モデルを個別に指定。新しい会話やエージェント起動時に自動で切り替え。</string>
+    <string name="b312_n2">設定 › 生成に「思考を既定で折りたたむ」を追加。</string>
+    <string name="b312_n3">入力欄下のエージェント・スキル・速度・思考ボタンのサイズを統一し、「+」ボタンを大きく。</string>
 </resources>

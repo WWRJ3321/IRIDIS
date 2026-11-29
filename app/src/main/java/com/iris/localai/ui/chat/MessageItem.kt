@@ -421,7 +421,9 @@ private fun ActionRow(
 @Composable
 private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streaming: Boolean, elapsedMs: Long, initiallyExpanded: Boolean = true, answerStarted: Boolean = false) {
     val c = Iris.colors
-    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    // 3.1.2 思考默认折叠：打开后思考块一出现就是收起的（点开照常；自动收起逻辑不变）
+    val foldByDefault = rememberFoldThinkingByDefault()
+    var expanded by rememberSaveable { mutableStateOf(ThinkFold.initialExpanded(initiallyExpanded, foldByDefault)) }
     // 思考自动收起：本条正在生成、正文刚开始输出时收起一次（之后用户再点开不再干预）
     if (streaming) {
         val autoFold = rememberAutoFoldThinking()
@@ -830,6 +832,15 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
 /** 思考自动收起：何时收起。纯函数，单测覆盖。 */
 internal object ThinkFold {
     fun shouldFold(enabled: Boolean, streaming: Boolean, answerStarted: Boolean): Boolean = enabled && streaming && answerStarted
+    /** 3.1.2：思考块初始是否展开——「思考默认折叠」打开时一律收起。 */
+    fun initialExpanded(requested: Boolean, foldByDefault: Boolean): Boolean = requested && !foldByDefault
+}
+
+@Composable
+private fun rememberFoldThinkingByDefault(): Boolean {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as? IrisApp ?: return false
+    val s by app.container.settings.settings.collectAsStateWithLifecycle()
+    return s.foldThinkingByDefault
 }
 
 @Composable

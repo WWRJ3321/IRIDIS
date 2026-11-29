@@ -327,7 +327,7 @@ fun Composer(
                 )
                 // attach pictures / files: a small IRIS menu first (user: not straight into the file manager).
                 HomeItem.ATTACH -> Box {
-                    PressableIcon(IrisIcons.Plus, ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH), size = ComposerPillStyle.COMPACT_HEIGHT_DP.dp, iconSize = 22.dp, tint = c.textSecondary, onClick = { attachMenu = true })
+                    PressableIcon(IrisIcons.Plus, ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH), size = ComposerPillStyle.PLUS_SIZE_DP.dp, iconSize = ComposerPillStyle.PLUS_ICON_DP.dp, tint = c.textSecondary, onClick = { attachMenu = true })
                     IrisMenu(attachMenu, { attachMenu = false }) {
                         // 3.1.1: one tidy grid of icon tiles (icon + short word), no list rows.
                         AttachTileRow {

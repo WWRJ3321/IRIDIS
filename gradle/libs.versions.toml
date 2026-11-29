@@ -13,7 +13,7 @@ litertlm = "0.18.0"
 geniex = "0.10.0"
 junit = "4.13.2"
 sqliteJdbc = "3.46.1.3"
-commonsCompress = "1.27.1"
+commonsCompress = "1.28.0"
 pdfboxAndroid = "2.0.27.0"
 
 [libraries]

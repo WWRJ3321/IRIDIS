@@ -819,7 +819,7 @@ private fun ChatScreenContent(
                         val on = !agentSettings.agentMode
                         // skills / tools need the agent — turning it off drops the references.
                         if (!on) refs = emptyList()
-                        vm.setAgentMode(on)
+                        vm.toggleAgentMode(on)
                         vm.showNotice(ComposerText.agentNotice(on))
                     },
                     onThinkingUnsupported = { vm.showNotice(ComposerText.THINK_UNSUPPORTED) },

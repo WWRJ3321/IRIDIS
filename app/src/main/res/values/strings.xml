@@ -2491,4 +2491,12 @@
     <string name="b311_n3">在线搜索模型可找到并下载 MNN 模型（taobao-mnn 的 -MNN 仓库，整个文件夹下载，CPU / GPU 运行）。</string>
     <string name="b311_n4">思考图标与动画更柔和，消息操作图标统一；语音对话页的光球、状态文字和底部按钮重新整理。</string>
     <string name="b311_n5">生图结果默认只存在 App 内，点「保存到本机」才写入相册。</string>
+    <string name="v312_dm_chat">聊天默认模型</string>
+    <string name="v312_dm_agent">智能体默认模型</string>
+    <string name="v312_dm_none">不指定</string>
+    <string name="v312_dm_missing">模型已不在</string>
+    <string name="v312_fold_default">思考默认折叠</string>
+    <string name="b312_n1">设置 › 模型与加载可分别指定聊天和智能体的默认模型，新建对话、打开智能体时自动切换。</string>
+    <string name="b312_n2">设置 › 生成新增「思考默认折叠」。</string>
+    <string name="b312_n3">输入框下方的智能体、技能、速度、思考按钮统一大小，「+」按钮更大。</string>
 </resources>

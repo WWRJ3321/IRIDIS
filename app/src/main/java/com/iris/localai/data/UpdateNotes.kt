@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.2", listOf(
+            f(R.string.b312_n1, "设置 › 模型与加载可分别指定聊天和智能体的默认模型，新建对话、打开智能体时自动切换。"),
+            f(R.string.b312_n2, "设置 › 生成新增「思考默认折叠」。"),
+            f(R.string.b312_n3, "输入框下方的智能体、技能、速度、思考按钮统一大小，「+」按钮更大。"),
+        )),
         Release("3.1.1", listOf(
             f(R.string.b311_n1, "回答里的引用编号改成小圆角标签，不再带下划线，也不会单独掉到下一行；点一下仍打开来源。"),
             f(R.string.b311_n2, "设置 › 外观可换应用图标（默认 / 夜色 / 极光）；「+」附件面板改成整齐的图标格。"),

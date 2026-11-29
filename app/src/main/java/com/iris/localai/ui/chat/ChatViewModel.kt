@@ -458,6 +458,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         conversation.value = Conversation()
         // llama.cpp keeps the cached system prompt for the new chat (common-prefix reuse).
         viewModelScope.launch { c.engine.resetForNewChat() }
+        applyModeDefault(c.agent.settings.current.agentMode)
+    }
+
+    /** 3.1.2：切到当前模式（聊天 / 智能体）的默认模型；没设置、不在了、没加载模型或正在生成 → 不动。 */
+    internal fun applyModeDefault(agent: Boolean) {
+        val st = c.engine.state.value
+        val target = com.iris.localai.data.DefaultModels.switchTarget(
+            file = com.iris.localai.data.DefaultModels.fileFor(agent, c.settings.current),
+            installed = c.models.models.value.map { it.fileName },
+            loaded = (st as? EngineState.Ready)?.model?.fileName,
+            loading = (st as? EngineState.Loading)?.model?.fileName,
+            generating = genJob?.isActive == true,
+        ) ?: return
+        c.models.find(target)?.let { loadModel(it) }
     }
 
     // ------------------------------------------------------------------ 2.6.3 历史搜索 / 导出
@@ -1124,6 +1138,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
 
     val agentSettings = c.agent.settings.settings
     fun setAgentMode(on: Boolean) = c.agent.settings.update { it.copy(agentMode = on) }
+    /** 输入框「智能体」按钮：切换模式并选用该模式的默认模型（3.1.2）。 */
+    fun toggleAgentMode(on: Boolean) { setAgentMode(on); applyModeDefault(on) }
 
     /** r5：这一轮临时给模型的工具（手机指令 = phone）；startReply 取走即清空。 */
     @Volatile internal var turnTools: Set<String>? = null

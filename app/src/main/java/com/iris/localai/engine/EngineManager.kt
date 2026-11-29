@@ -733,7 +733,7 @@ class EngineManager(
     }
 
     /** Loads the last used model if nothing is loaded (used by auto-load and the API). */
-    suspend fun ensureLoaded(preferredFileName: String? = null): Boolean {
+    suspend fun ensureLoaded(preferredFileName: String? = null, modeDefault: String? = null): Boolean {
         if (preferredFileName == null) {
             // a load is running (any model) → wait for it and answer with that model; never
             // cancel it to reload the previously used one. Follows a newer load started meanwhile.
@@ -744,6 +744,7 @@ class EngineManager(
         models.refresh()
         val target = models.find(preferredFileName)
             ?: readyModel
+            ?: models.find(modeDefault?.takeIf { it.isNotBlank() }) // 3.1.2 聊天 / 智能体默认模型（不在了 → 原逻辑）
             ?: defaultModel()
             ?: com.iris.localai.data.GetStarted.fallback(models.models.value, { it.fileName }, com.iris.localai.knowledge.KbEmbedModels::isEmbedFile) // Beta4：刚下载完、从没选过也能直接发
             ?: return false
