@@ -266,8 +266,8 @@
     <string name="chat_b9082b">停止朗讀</string>
     <string name="chat_f9ab1f">朗讀</string>
     <string name="chat_234bae">思考中…</string>
-    <string name="chat_78b04b">已深度思考（用時 %1$s 秒）</string>
-    <string name="chat_6df621">已深度思考</string>
+    <string name="chat_78b04b">已思考（用時 %1$s 秒）</string>
+    <string name="chat_6df621">已思考</string>
     <string name="chat_83cb1e">收起思考過程</string>
     <string name="chat_fedcac">展開思考過程</string>
     <string name="chat_b54f81">上一個版本</string>

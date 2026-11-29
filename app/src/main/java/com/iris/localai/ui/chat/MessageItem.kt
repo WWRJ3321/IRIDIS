@@ -444,9 +444,17 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
             horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
         ) {
             ThinkIcon(thinking && !reduce)
+            // 3.1.2: 结束瞬间引擎的用时可能还没写回，先用本地计时，避免「已思考」→「已思考（x 秒）」跳两次。
+            var t0 by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+            var localMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+            androidx.compose.runtime.LaunchedEffect(thinking) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (thinking) t0 = now else if (t0 > 0L) localMs = now - t0
+            }
+            val shownMs = if (elapsedMs > 0) elapsedMs else localMs
             val title = when {
                 thinking -> I18n.s(R.string.chat_234bae)
-                elapsedMs > 0 -> I18n.s(R.string.chat_78b04b, Format.seconds(elapsedMs))
+                shownMs > 0 -> I18n.s(R.string.chat_78b04b, Format.seconds(shownMs))
                 else -> I18n.s(R.string.chat_6df621)
             }
             // 2.7.4：「正在思考」轻微呼吸 + 流光；结束时标题淡入淡出切换，不闪。
@@ -488,30 +496,71 @@ object ThinkMotion {
     /** 3.1.1 思考图标的呼吸：缩放下限与周期（只缩放，不改透明度）。 */
     const val ICON_SCALE_MIN = 0.86f
     const val ICON_MS = 1800
+    /** 3.1.2 行星环绕：外圈一周的时长、静止时的相位、轨道倾角（度）。 */
+    const val ORBIT_MS = 2400
+    const val ORBIT_REST = 0.12f
+    const val ORBIT_TILT = -24f
+    /** 一颗行星在单位轨道上的位置：x、y ∈ [-1,1]，z>0 在恒星前面。 */
+    data class Planet(val x: Float, val y: Float, val z: Float, val orbit: Float, val size: Float)
+    /** [p] ∈ [0,1) 外圈相位；内圈行星转两倍快、反相起步。 */
+    fun planets(p: Float): List<Planet> {
+        fun at(a: Double, orbit: Float, size: Float): Planet {
+            val x = Math.cos(a).toFloat(); val s = Math.sin(a).toFloat()
+            return Planet(x, s, s, orbit, size)
+        }
+        val t = 2 * Math.PI * p
+        return listOf(at(t, 1f, 1.9f), at(2 * t + Math.PI, 0.62f, 1.3f))
+    }
     /** 流光位置 [t]∈[0,1) → 高光中心在宽度上的比例（从左外到右外）。 */
     fun shimmerX(t: Float): Float = -0.3f + 1.6f * t.coerceIn(0f, 1f)
 }
 
-/** 3.1.1 思考图标：星芒；思考中缓慢「呼吸」缩放并带一点旋转（不改透明度，不闪）。 */
+/** 3.1.2 思考图标：恒星 + 两颗行星沿倾斜轨道环绕；思考中转动，结束后停在固定位置。 */
 @Composable
 private fun ThinkIcon(animate: Boolean) {
     val c = Iris.colors
-    val mod = if (animate && com.iris.localai.ui.motion.LocalDecorativeMotion.current) {
-        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "thinkIcon")
-        val k by tr.animateFloat(
+    val tint = if (animate) c.accent else c.textSecondary
+    val run = animate && com.iris.localai.ui.motion.LocalDecorativeMotion.current
+    val phase: () -> Float = if (run) {
+        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "orbit")
+        val p by tr.animateFloat(
             0f, 1f,
             androidx.compose.animation.core.infiniteRepeatable(
-                androidx.compose.animation.core.tween<Float>(ThinkMotion.ICON_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                androidx.compose.animation.core.RepeatMode.Reverse,
+                androidx.compose.animation.core.tween<Float>(ThinkMotion.ORBIT_MS, easing = androidx.compose.animation.core.LinearEasing),
             ),
-            label = "thinkIconK",
+            label = "orbitP",
         )
-        Modifier.graphicsLayer {
-            val s = 1f - (1f - ThinkMotion.ICON_SCALE_MIN) * k
-            scaleX = s; scaleY = s; rotationZ = 12f * k
-        }
-    } else Modifier
-    Icon(IrisIcons.Reason, null, tint = if (animate) c.accent else c.textSecondary, modifier = Modifier.size(ActionIcons.SIZE_DP.dp).then(mod))
+        ({ p })
+    } else ({ ThinkMotion.ORBIT_REST })
+    androidx.compose.foundation.Canvas(Modifier.size(ActionIcons.SIZE_DP.dp)) {
+        val u = size.minDimension / 18f
+        val cx = size.width / 2f; val cy = size.height / 2f
+        val rx = 7.6f * u; val ry = 3.0f * u
+        val tilt = ThinkMotion.ORBIT_TILT
+        val p = phase()
+        val pivot = androidx.compose.ui.geometry.Offset(cx, cy)
+        drawContext.transform.rotate(tilt, pivot)
+        drawOval(tint.copy(alpha = 0.28f), topLeft = androidx.compose.ui.geometry.Offset(cx - rx, cy - ry),
+            size = androidx.compose.ui.geometry.Size(rx * 2, ry * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1f * u))
+        drawContext.transform.rotate(-tilt, pivot)
+        val planets = ThinkMotion.planets(p)
+        // 后面的行星先画（被恒星挡住），前面的后画。
+        planets.filter { it.z < 0f }.forEach { pl -> drawPlanet(pl, cx, cy, rx, ry, tilt, u, tint) }
+        drawCircle(tint, radius = 2.6f * u, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        planets.filter { it.z >= 0f }.forEach { pl -> drawPlanet(pl, cx, cy, rx, ry, tilt, u, tint) }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlanet(
+    pl: ThinkMotion.Planet, cx: Float, cy: Float, rx: Float, ry: Float, tilt: Float, u: Float, tint: Color,
+) {
+    val x = pl.x * rx * pl.orbit; val y = pl.y * ry * pl.orbit
+    val rad = Math.toRadians(tilt.toDouble())
+    val px = cx + (x * Math.cos(rad) - y * Math.sin(rad)).toFloat()
+    val py = cy + (x * Math.sin(rad) + y * Math.cos(rad)).toFloat()
+    val depth = (pl.z + 1f) / 2f // 0 远 … 1 近
+    drawCircle(tint.copy(alpha = 0.45f + 0.55f * depth), radius = pl.size * u * (0.8f + 0.35f * depth),
+        center = androidx.compose.ui.geometry.Offset(px, py))
 }
 
 /** 3.1.1 消息里的小图标统一尺寸。 */

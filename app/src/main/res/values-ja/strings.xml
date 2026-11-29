@@ -266,8 +266,8 @@
     <string name="chat_b9082b">読み上げを停止</string>
     <string name="chat_f9ab1f">読み上げ</string>
     <string name="chat_234bae">思考中…</string>
-    <string name="chat_78b04b">じっくり考えました（%1$s 秒）</string>
-    <string name="chat_6df621">じっくり考えました</string>
+    <string name="chat_78b04b">考えました（%1$s 秒）</string>
+    <string name="chat_6df621">考えました</string>
     <string name="chat_83cb1e">思考過程を閉じる</string>
     <string name="chat_fedcac">思考過程を表示</string>
     <string name="chat_b54f81">前のバージョン</string>

@@ -130,4 +130,12 @@ class V311Test {
         assertTrue(r.items.size in 3..5)
         assertTrue(r.items.all { it.res != 0 })
     }
+
+    @Test fun thinkOrbit() {
+        val a = ThinkMotion.planets(0f); val b = ThinkMotion.planets(0.25f)
+        assertEquals(2, a.size)
+        assertEquals(1f, a[0].x, 1e-4f); assertEquals(1f, b[0].z, 1e-4f) // quarter turn: outer planet in front
+        assertEquals(-1f, a[1].x, 1e-4f) // inner planet starts opposite
+        assertTrue(a[1].orbit < a[0].orbit)
+    }
 }
