@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">語音鍵</string>
     <string name="tour253_voice_b">點按語音通話，按住說話轉文字；有內容時變成傳送。</string>
     <string name="tour253_drawer_t">快捷入口</string>
-    <string name="tour253_drawer_b">模型、生圖、檔案、本機 API 和設定。</string>
+    <string name="tour253_drawer_b">模型、生圖、工具箱（懸浮窗、語音、找檔案）、檔案、本機 API 和設定。</string>
     <string name="tour253_download_t">下載模型</string>
     <string name="tour253_download_b">依手機記憶體挑選模型，一鍵下載。</string>
     <string name="tour253_import_t">匯入模型</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">GenieX 執行庫需要到 設定 › 模型與載入 重新下載一次。</string>
     <string name="b315_n1">本機 API 新增語音辨識 /v1/audio/transcriptions（上傳音訊回傳文字），朗讀 /v1/audio/speech 支援 model / voice；/v1/models 列出已裝語音模型。</string>
     <string name="b315_n2">內建 llama.cpp 升級到 v1.1.0（ggml 1.1.1），GPU / CPU 推論隨上游改進。</string>
+    <string name="v316_community">作者與社群</string>
+    <string name="v316_author">作者</string>
+    <string name="v316_github">GitHub 原始碼</string>
+    <string name="v316_github_sub">看原始碼、下載新版、提 Issue</string>
+    <string name="v316_qq">QQ 群</string>
+    <string name="v316_qq_sub">WWRJ的小窩 · %1$s · 點按顯示 QR 碼</string>
+    <string name="v316_qq_copy">複製群號</string>
+    <string name="v316_qq_hint">用 QQ 掃一掃，或搜尋群號 %1$s 加入。</string>
+    <string name="v316_contribute">參與開發</string>
+    <string name="v316_contribute_sub">歡迎提 Issue 和 Pull Request，先看貢獻指南</string>
+    <string name="v316_official">官方下載管道</string>
+    <string name="v316_official_sub">IRIDIS 官方版只在 GitHub Releases 和 QQ 群免費發布。在其他平台花錢買到的不是官方管道，請申請退款。</string>
+    <string name="v316_tour_layout_t">主頁佈局</string>
+    <string name="v316_tour_layout_b">頂欄和輸入框的按鈕可以拖動換位置。</string>
+    <string name="b316_n1">關於 IRIDIS 新增「作者與社群」：作者、GitHub 原始碼、QQ 群（點按顯示 QR 碼，可複製群號）、參與開發，以及官方下載管道說明。</string>
+    <string name="b316_n2">新手引導更新：側欄快捷入口加入 AI 工具箱，新增「主頁佈局」一步。</string>
 </resources>

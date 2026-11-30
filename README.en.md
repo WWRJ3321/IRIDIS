@@ -108,9 +108,13 @@ JDK 17 · Android SDK 36 · NDK r30 (full flavour, to match the prebuilt MNN; li
 
 QQ group "WWRJ的小窝": **1106294553**, for bug reports, ideas and chat. Or open a [GitHub Issue](https://github.com/WWRJ3321/IRIDIS/issues).
 
+## Official downloads
+
+The official IRIDIS app is published free only on [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases) and in the QQ group. If you paid for it elsewhere, it did not come from us; ask for a refund.
+
 ## License
 
-[Apache-2.0](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The QNN runtime is proprietary Qualcomm software and is not distributed with the source; parts of the image-generation native library derive from Local Dream (CC BY-NC 4.0, non-commercial); some optional voice models are non-commercial only.
+[Apache-2.0](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The QNN runtime is proprietary Qualcomm software and is not distributed with the source; parts of the image-generation native library derive from Local Dream (CC BY-NC 4.0, non-commercial); some optional voice models are non-commercial only. The IRIDIS name and logo are not licensed under Apache-2.0 (see [NOTICE](NOTICE)); forks must not present themselves as the official app.
 
 > AI output can be wrong; do not rely on it for medical, legal or financial decisions. The agent can go online and change workspace files, and the GUI agent and screen reading can read or operate the screen; enable them only for content you trust.
 

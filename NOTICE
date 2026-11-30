@@ -2,3 +2,9 @@ IRIDIS (IRIS LocalAI)
 Copyright 2024-2026 The IRIDIS Authors
 
 This product includes software developed by third parties; see THIRD_PARTY_NOTICES.md and app/src/main/assets/licenses/.
+
+Trademarks: "IRIDIS" and the IRIDIS logo are names and marks of the IRIDIS Authors.
+The Apache License 2.0 does not grant permission to use them (Section 6). Forks and
+redistributions must not present themselves as the official IRIDIS app; the official
+builds are published only at https://github.com/WWRJ3321/IRIDIS/releases and in the
+project's QQ group.

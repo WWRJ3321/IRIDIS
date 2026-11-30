@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">Sprachtaste</string>
     <string name="tour253_voice_b">Tippen: Anruf, halten: Diktat; mit Text wird gesendet.</string>
     <string name="tour253_drawer_t">Schnellzugriff</string>
-    <string name="tour253_drawer_b">Modelle, Bildgenerierung, Dateien, lokale API, Einstellungen.</string>
+    <string name="tour253_drawer_b">Modelle, Bildgenerierung, Werkzeuge (schwebende Blase, Sprache, Dateisuche), Dateien, lokale API, Einstellungen.</string>
     <string name="tour253_download_t">Modelle laden</string>
     <string name="tour253_download_b">Passendes Modell zum RAM wählen und laden.</string>
     <string name="tour253_import_t">Modelle importieren</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">Die GenieX-Laufzeit muss einmal unter Einstellungen › Modelle &amp; Laden neu geladen werden.</string>
     <string name="b315_n1">Lokale API: neue Spracherkennung unter /v1/audio/transcriptions (Audio hochladen, Text erhalten); /v1/audio/speech nimmt model / voice; /v1/models listet installierte Sprachmodelle.</string>
     <string name="b315_n2">Integriertes llama.cpp auf v1.1.0 (ggml 1.1.1) aktualisiert, mit Upstream-Verbesserungen für GPU-/CPU-Inferenz.</string>
+    <string name="v316_community">Autor &amp; Community</string>
+    <string name="v316_author">Autor</string>
+    <string name="v316_github">Quellcode auf GitHub</string>
+    <string name="v316_github_sub">Quellcode, neue Versionen und Issues</string>
+    <string name="v316_qq">QQ-Gruppe</string>
+    <string name="v316_qq_sub">WWRJ\'s Den · %1$s · tippen für QR-Code</string>
+    <string name="v316_qq_copy">Gruppennummer kopieren</string>
+    <string name="v316_qq_hint">Mit QQ scannen oder nach Gruppe %1$s suchen.</string>
+    <string name="v316_contribute">Mitmachen</string>
+    <string name="v316_contribute_sub">Issues und Pull Requests willkommen – zuerst den Beitragsleitfaden lesen</string>
+    <string name="v316_official">Offizielle Downloads</string>
+    <string name="v316_official_sub">Die offizielle IRIDIS-App gibt es kostenlos nur über GitHub Releases und in der QQ-Gruppe. Wenn du anderswo dafür bezahlt hast, stammt sie nicht von uns – fordere eine Erstattung.</string>
+    <string name="v316_tour_layout_t">Startseiten-Layout</string>
+    <string name="v316_tour_layout_b">Ziehe die Schaltflächen der oberen Leiste und des Eingabefelds an die gewünschte Stelle.</string>
+    <string name="b316_n1">„Über IRIDIS“ hat einen neuen Bereich „Autor &amp; Community“: Autor, Quellcode auf GitHub, QQ-Gruppe (QR-Code per Tippen, Nummer kopierbar), Mitmachen und offizielle Download-Quellen.</string>
+    <string name="b316_n2">Die Einführung zeigt jetzt den KI-Werkzeugkasten in der Seitenleiste und hat einen neuen Schritt zum Startseiten-Layout.</string>
 </resources>

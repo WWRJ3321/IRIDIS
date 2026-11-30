@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.6", listOf(
+            f(R.string.b316_n1, "关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按显示二维码，可复制群号）、参与开发，以及官方下载渠道说明。"),
+            f(R.string.b316_n2, "新手引导更新：侧栏快捷入口加入 AI 工具箱，新增「主页布局」一步。"),
+        )),
         Release("3.1.5", listOf(
             f(R.string.b315_n1, "本地 API 新增语音识别 /v1/audio/transcriptions（上传音频返回文字），朗读 /v1/audio/speech 支持 model / voice；/v1/models 列出已装语音模型。"),
             f(R.string.b315_n2, "内置 llama.cpp 升级到 v1.1.0（ggml 1.1.1），GPU / CPU 推理随上游改进。"),

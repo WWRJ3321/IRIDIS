@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">Voice button</string>
     <string name="tour253_voice_b">Tap to call, hold to dictate; sends when there is text.</string>
     <string name="tour253_drawer_t">Shortcuts</string>
-    <string name="tour253_drawer_b">Models, image generation, files, local API and settings.</string>
+    <string name="tour253_drawer_b">Models, image generation, Toolbox (floating bubble, voice, file finder), files, local API and settings.</string>
     <string name="tour253_download_t">Download models</string>
     <string name="tour253_download_b">Pick a model that fits your RAM and download it.</string>
     <string name="tour253_import_t">Import models</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">The GenieX runtime needs to be downloaded again once in Settings › Models &amp; loading.</string>
     <string name="b315_n1">Local API: new speech recognition at /v1/audio/transcriptions (upload audio, get text); /v1/audio/speech takes model / voice; /v1/models lists installed voice models.</string>
     <string name="b315_n2">Built-in llama.cpp updated to v1.1.0 (ggml 1.1.1), with upstream GPU / CPU inference improvements.</string>
+    <string name="v316_community">Author &amp; community</string>
+    <string name="v316_author">Author</string>
+    <string name="v316_github">Source on GitHub</string>
+    <string name="v316_github_sub">Source code, new releases and issues</string>
+    <string name="v316_qq">QQ group</string>
+    <string name="v316_qq_sub">WWRJ\'s Den · %1$s · tap for the QR code</string>
+    <string name="v316_qq_copy">Copy group number</string>
+    <string name="v316_qq_hint">Scan with QQ, or search for group %1$s to join.</string>
+    <string name="v316_contribute">Contribute</string>
+    <string name="v316_contribute_sub">Issues and pull requests welcome; start with the contributing guide</string>
+    <string name="v316_official">Official downloads</string>
+    <string name="v316_official_sub">The official IRIDIS app is published free only on GitHub Releases and in the QQ group. If you paid for it elsewhere, it didn\'t come from us; ask for a refund.</string>
+    <string name="v316_tour_layout_t">Home layout</string>
+    <string name="v316_tour_layout_b">Drag the top-bar and input buttons into the places you like.</string>
+    <string name="b316_n1">About IRIDIS has a new Author &amp; community section: author, GitHub source, the QQ group (tap for the QR code or copy the number), how to contribute, and where official downloads come from.</string>
+    <string name="b316_n2">The guided tour now covers the AI Toolbox in the sidebar and adds a Home layout step.</string>
 </resources>

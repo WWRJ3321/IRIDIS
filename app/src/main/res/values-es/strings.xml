@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">Botón de voz</string>
     <string name="tour253_voice_b">Toca para llamar, mantén para dictar; con texto envía.</string>
     <string name="tour253_drawer_t">Accesos rápidos</string>
-    <string name="tour253_drawer_b">Modelos, imágenes, archivos, API local y ajustes.</string>
+    <string name="tour253_drawer_b">Modelos, imágenes, Herramientas (burbuja flotante, voz, buscar archivos), archivos, API local y ajustes.</string>
     <string name="tour253_download_t">Descargar modelos</string>
     <string name="tour253_download_b">Elige un modelo según tu RAM y descárgalo.</string>
     <string name="tour253_import_t">Importar modelos</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">El entorno de GenieX debe descargarse de nuevo una vez en Ajustes › Modelos y carga.</string>
     <string name="b315_n1">API local: nuevo reconocimiento de voz en /v1/audio/transcriptions (sube audio y recibe texto); /v1/audio/speech acepta model / voice; /v1/models lista los modelos de voz instalados.</string>
     <string name="b315_n2">llama.cpp integrado actualizado a v1.1.0 (ggml 1.1.1), con mejoras de inferencia GPU / CPU del proyecto original.</string>
+    <string name="v316_community">Autor y comunidad</string>
+    <string name="v316_author">Autor</string>
+    <string name="v316_github">Código en GitHub</string>
+    <string name="v316_github_sub">Código, nuevas versiones e issues</string>
+    <string name="v316_qq">Grupo de QQ</string>
+    <string name="v316_qq_sub">WWRJ\'s Den · %1$s · toca para ver el código QR</string>
+    <string name="v316_qq_copy">Copiar número del grupo</string>
+    <string name="v316_qq_hint">Escanéalo con QQ o busca el grupo %1$s para unirte.</string>
+    <string name="v316_contribute">Contribuir</string>
+    <string name="v316_contribute_sub">Issues y pull requests bienvenidos; empieza por la guía de contribución</string>
+    <string name="v316_official">Descargas oficiales</string>
+    <string name="v316_official_sub">La app oficial de IRIDIS solo se publica gratis en GitHub Releases y en el grupo de QQ. Si pagaste por ella en otro sitio, no viene de nosotros: pide un reembolso.</string>
+    <string name="v316_tour_layout_t">Diseño de inicio</string>
+    <string name="v316_tour_layout_b">Arrastra los botones de la barra superior y del campo de texto donde prefieras.</string>
+    <string name="b316_n1">Acerca de IRIDIS incluye la nueva sección Autor y comunidad: autor, código en GitHub, grupo de QQ (toca para ver el QR o copia el número), cómo contribuir y dónde están las descargas oficiales.</string>
+    <string name="b316_n2">La guía ahora incluye la caja de herramientas de IA en la barra lateral y un paso nuevo sobre el diseño de inicio.</string>
 </resources>

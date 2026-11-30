@@ -2,6 +2,12 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.1.6
+
+- 关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按弹出二维码，可复制群号）、参与开发（贡献指南）、官方下载渠道说明（只在 GitHub Releases 与 QQ 群免费发布，别处付费请退款）。
+- 新手引导：侧栏快捷入口说明加入工具箱（悬浮窗、语音、找文件）；设置页新增「主页布局」一步（在「新手引导」之前）。
+- 仓库：README 去掉「某版新在哪」，加「官方渠道」；NOTICE 加商标说明（名称与标志不在 Apache-2.0 授权内）；内部开发文档移到 docs/dev/；CI 改用 NDK r30（与预编译 MNN 一致），lint 0 error，全部单测可编译并通过。
+
 ## 3.1.5
 
 - 本地 API 新增语音接口：语音识别 `/v1/audio/transcriptions`（上传音频返回文字），朗读 `/v1/audio/speech` 支持 `model` / `voice` 参数；`/v1/models` 同时列出已安装的语音模型。

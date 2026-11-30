@@ -95,7 +95,7 @@ import kotlinx.coroutines.launch
  */
 enum class TourId {
     MENU, MODEL, CHARACTER, NEW_CHAT, INPUT, AGENT, SKILLS, ATTACH, THINK, SPEED, VOICE,
-    DRAWER_NAV, DOWNLOAD, IMPORT, MODEL_LIST, TEMPERATURE, PERF_TIER, VOICE_TTS, KB, AGENT_MODE, MCP, REPLAY,
+    DRAWER_NAV, DOWNLOAD, IMPORT, MODEL_LIST, TEMPERATURE, PERF_TIER, VOICE_TTS, KB, AGENT_MODE, MCP, LAYOUT, REPLAY,
 }
 
 /** Where a step's target lives; MainActivity maps each one onto its route stack. DRAWER = chat with the drawer open. */
@@ -134,6 +134,7 @@ object TourSteps {
         TourStep(TourId.KB, TourScreen.CONTEXT, R.string.tour253_kb_t, R.string.tour253_kb_b),
         TourStep(TourId.AGENT_MODE, TourScreen.AGENT, R.string.tour253_agentset_t, R.string.tour253_agentset_b),
         TourStep(TourId.MCP, TourScreen.AGENT, R.string.tour253_mcp_t, R.string.tour253_mcp_b),
+        TourStep(TourId.LAYOUT, TourScreen.SETTINGS, R.string.v316_tour_layout_t, R.string.v316_tour_layout_b),
         TourStep(TourId.REPLAY, TourScreen.SETTINGS, R.string.tour253_replay_t, R.string.tour253_replay_b),
     )
 }

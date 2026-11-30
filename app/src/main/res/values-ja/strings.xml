@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">音声ボタン</string>
     <string name="tour253_voice_b">タップで通話、長押しで音声入力。入力があると送信に。</string>
     <string name="tour253_drawer_t">ショートカット</string>
-    <string name="tour253_drawer_b">モデル・画像生成・ファイル・ローカル API・設定。</string>
+    <string name="tour253_drawer_b">モデル・画像生成・ツール（フローティングボタン・音声・ファイル検索）・ファイル・ローカル API・設定。</string>
     <string name="tour253_download_t">モデルをダウンロード</string>
     <string name="tour253_download_b">メモリに合うモデルを選んでダウンロード。</string>
     <string name="tour253_import_t">モデルを取り込む</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">GenieX ランタイムは 設定 › モデルと読み込み で一度再ダウンロードが必要です。</string>
     <string name="b315_n1">ローカル API に音声認識 /v1/audio/transcriptions を追加（音声をアップロードして文字に）。/v1/audio/speech は model / voice に対応、/v1/models に音声モデルも表示。</string>
     <string name="b315_n2">内蔵 llama.cpp を v1.1.0（ggml 1.1.1）に更新し、上流の GPU / CPU 推論改善を反映しました。</string>
+    <string name="v316_community">作者とコミュニティ</string>
+    <string name="v316_author">作者</string>
+    <string name="v316_github">GitHub のソースコード</string>
+    <string name="v316_github_sub">ソースコード・最新版・Issue</string>
+    <string name="v316_qq">QQ グループ</string>
+    <string name="v316_qq_sub">WWRJ的小窝 · %1$s · タップで QR コード</string>
+    <string name="v316_qq_copy">グループ番号をコピー</string>
+    <string name="v316_qq_hint">QQ でスキャンするか、グループ番号 %1$s で検索して参加。</string>
+    <string name="v316_contribute">開発に参加</string>
+    <string name="v316_contribute_sub">Issue と Pull Request を歓迎。まずはコントリビュートガイドへ</string>
+    <string name="v316_official">公式の配布先</string>
+    <string name="v316_official_sub">IRIDIS の公式版は GitHub Releases と QQ グループでのみ無料で配布しています。他で購入した場合は公式ではありません。返金を求めてください。</string>
+    <string name="v316_tour_layout_t">ホームのレイアウト</string>
+    <string name="v316_tour_layout_b">上部バーと入力欄のボタンはドラッグで並べ替えできます。</string>
+    <string name="b316_n1">「IRIDIS について」に「作者とコミュニティ」を追加：作者、GitHub のソース、QQ グループ（タップで QR コード、番号コピー可）、開発への参加、公式の配布先。</string>
+    <string name="b316_n2">ガイドを更新：サイドバーのショートカットに AI ツールボックスを追加し、「ホームのレイアウト」の手順を追加。</string>
 </resources>

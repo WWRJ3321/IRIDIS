@@ -2011,7 +2011,7 @@
     <string name="tour253_voice_t">वॉइस बटन</string>
     <string name="tour253_voice_b">टैप करें कॉल, दबाकर बोलें; टेक्स्ट हो तो भेजें।</string>
     <string name="tour253_drawer_t">शॉर्टकट</string>
-    <string name="tour253_drawer_b">मॉडल, इमेज जनरेशन, फ़ाइलें, लोकल API और सेटिंग्स।</string>
+    <string name="tour253_drawer_b">मॉडल, इमेज जनरेशन, टूलबॉक्स (फ़्लोटिंग बबल, आवाज़, फ़ाइल खोज), फ़ाइलें, लोकल API और सेटिंग्स।</string>
     <string name="tour253_download_t">मॉडल डाउनलोड</string>
     <string name="tour253_download_b">अपनी RAM के हिसाब से मॉडल चुनें और डाउनलोड करें।</string>
     <string name="tour253_import_t">मॉडल इम्पोर्ट</string>
@@ -2506,4 +2506,20 @@
     <string name="b314_n2">GenieX रनटाइम को सेटिंग › मॉडल और लोडिंग में एक बार फिर से डाउनलोड करना होगा।</string>
     <string name="b315_n1">लोकल API: नया वाक् पहचान /v1/audio/transcriptions (ऑडियो भेजें, टेक्स्ट पाएँ); /v1/audio/speech अब model / voice लेता है; /v1/models में इंस्टॉल वॉइस मॉडल दिखते हैं।</string>
     <string name="b315_n2">बिल्ट-इन llama.cpp को v1.1.0 (ggml 1.1.1) पर अपडेट किया गया, अपस्ट्रीम GPU / CPU इन्फ़रेंस सुधारों के साथ।</string>
+    <string name="v316_community">लेखक और समुदाय</string>
+    <string name="v316_author">लेखक</string>
+    <string name="v316_github">GitHub पर सोर्स कोड</string>
+    <string name="v316_github_sub">सोर्स कोड, नए संस्करण और Issue</string>
+    <string name="v316_qq">QQ ग्रुप</string>
+    <string name="v316_qq_sub">WWRJ\'s Den · %1$s · QR कोड के लिए टैप करें</string>
+    <string name="v316_qq_copy">ग्रुप नंबर कॉपी करें</string>
+    <string name="v316_qq_hint">QQ से स्कैन करें, या जुड़ने के लिए ग्रुप %1$s खोजें।</string>
+    <string name="v316_contribute">योगदान करें</string>
+    <string name="v316_contribute_sub">Issue और Pull Request का स्वागत है; पहले योगदान गाइड पढ़ें</string>
+    <string name="v316_official">आधिकारिक डाउनलोड</string>
+    <string name="v316_official_sub">IRIDIS का आधिकारिक ऐप सिर्फ़ GitHub Releases और QQ ग्रुप में मुफ़्त मिलता है। अगर आपने कहीं और इसके लिए भुगतान किया है, तो वह हमारी ओर से नहीं है; रिफ़ंड मांगें।</string>
+    <string name="v316_tour_layout_t">होम लेआउट</string>
+    <string name="v316_tour_layout_b">ऊपर की बार और इनपुट के बटन खींचकर अपनी पसंद की जगह रखें।</string>
+    <string name="b316_n1">IRIDIS के बारे में नया «लेखक और समुदाय» भाग: लेखक, GitHub सोर्स, QQ ग्रुप (QR कोड के लिए टैप करें या नंबर कॉपी करें), योगदान कैसे करें, और आधिकारिक डाउनलोड कहाँ मिलते हैं।</string>
+    <string name="b316_n2">गाइडेड टूर अब साइडबार में AI टूलबॉक्स दिखाता है और होम लेआउट का नया चरण जोड़ता है।</string>
 </resources>

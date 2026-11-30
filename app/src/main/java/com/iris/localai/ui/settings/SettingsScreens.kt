@@ -270,8 +270,10 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
             SettingsGroup {
                 NavItem(I18n.s(R.string.settings_afcde2), SettingsText.APPEARANCE, IrisIcons.Contrast) { onOpen(SettingsPage.APPEARANCE) }
                 Divider()
-                // 3.0.0 Beta6 自定布局
-                NavItem(I18n.s(R.string.b6_layout), I18n.s(R.string.b6_layout_sub), IrisIcons.Layers) { onOpen(SettingsPage.LAYOUT) }
+                // 3.0.0 Beta6 自定布局（3.1.6 起新手引导会指到这里）
+                Box(Modifier.tourTarget(TourId.LAYOUT)) {
+                    NavItem(I18n.s(R.string.b6_layout), I18n.s(R.string.b6_layout_sub), IrisIcons.Layers) { onOpen(SettingsPage.LAYOUT) }
+                }
                 Divider()
                 // 语言 is its own entry (moved out of 外观).
                 val ctx = LocalContext.current
@@ -711,6 +713,7 @@ fun AboutPage(onBack: () -> Unit, onDeveloper: () -> Unit = {}, onOpenLicenses: 
         ScrollBody {
             // 3.0：关于卡片——背景是放大并模糊的标志，上层居中字标、下面版本号（参考 ColorOS / HyperOS 关于本机）。
             AboutHeroCard()
+            AboutCommunity()
             SectionTitle(I18n.s(R.string.models_20a284))
             SettingsGroup {
                 SettingsRow(I18n.s(R.string.settings_50322d), subtitle = I18n.s(R.string.settings_521717))
@@ -731,6 +734,56 @@ fun AboutPage(onBack: () -> Unit, onDeveloper: () -> Unit = {}, onOpenLicenses: 
             Spacer(Modifier.height(IrisDimens.space24))
             SettingsGroup {
                 NavItem(I18n.s(R.string.settings_1b6949), SettingsText.DEVELOPER, IrisIcons.Pulse, onDeveloper)
+            }
+        }
+    }
+}
+
+/** 3.1.6：作者、源码、QQ 群、参与开发与官方下载渠道（链接集中在 [AboutLinks]，单测覆盖）。 */
+object AboutLinks {
+    const val AUTHOR = "RJ · GitHub @WWRJ3321"
+    const val REPO = "https://github.com/WWRJ3321/IRIDIS"
+    const val RELEASES = "$REPO/releases"
+    const val CONTRIBUTING = "$REPO/blob/main/CONTRIBUTING.md"
+    const val QQ_GROUP = "1106294553"
+}
+
+@Composable
+private fun AboutCommunity() {
+    val ctx = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var showQr by rememberSaveable { mutableStateOf(false) }
+    fun open(url: String) {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+    }
+    SectionTitle(I18n.s(R.string.v316_community))
+    SettingsGroup {
+        SettingsRow(I18n.s(R.string.v316_author), subtitle = AboutLinks.AUTHOR)
+        Divider()
+        SettingsRow(I18n.s(R.string.v316_github), subtitle = I18n.s(R.string.v316_github_sub), onClick = { open(AboutLinks.REPO) }, trailing = { Chevron() })
+        Divider()
+        SettingsRow(I18n.s(R.string.v316_qq), subtitle = I18n.s(R.string.v316_qq_sub, AboutLinks.QQ_GROUP), onClick = { showQr = true }, trailing = { Chevron() })
+        Divider()
+        SettingsRow(I18n.s(R.string.v316_contribute), subtitle = I18n.s(R.string.v316_contribute_sub), onClick = { open(AboutLinks.CONTRIBUTING) }, trailing = { Chevron() })
+        Divider()
+        SettingsRow(I18n.s(R.string.v316_official), subtitle = I18n.s(R.string.v316_official_sub), onClick = { open(AboutLinks.RELEASES) }, trailing = { Chevron() })
+    }
+    if (showQr) {
+        IrisDialog(
+            onDismiss = { showQr = false },
+            title = I18n.s(R.string.v316_qq),
+            confirmText = I18n.s(R.string.v316_qq_copy),
+            onConfirm = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(AboutLinks.QQ_GROUP)); showQr = false },
+            dismissText = I18n.s(R.string.ui_b15d91),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.qq_group_qr),
+                    contentDescription = I18n.s(R.string.v316_qq),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.8f).clip(IrisRadius.smallShape),
+                )
+                Spacer(Modifier.height(IrisDimens.space8))
+                Text(I18n.s(R.string.v316_qq_hint, AboutLinks.QQ_GROUP), style = IrisType.secondary, color = Iris.colors.textSecondary)
             }
         }
     }

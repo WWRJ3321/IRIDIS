@@ -193,15 +193,14 @@ class V315Test {
     // ---- 发布
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.1.5", r.version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.1.5" }
         assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         assertEquals("3.1.4", UpdateNotes.find("3.1.4")?.version)
         val cl = root("CHANGELOG.md")
         assertTrue(cl.indexOf("## 3.1.5") in 0 until cl.indexOf("## 3.1.4"))
         assertFalse(cl.substringBefore("## 3.1.4").contains("未真机测试"))
         val gradle = root("app/build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 319"))
-        assertTrue(gradle.contains("versionName = \"3.1.5\""))
+        val vc = Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toInt()
+        assertTrue(vc >= 319)
     }
 }
