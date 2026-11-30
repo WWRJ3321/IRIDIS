@@ -5,7 +5,7 @@
 |----|------|
 | JDK | 17 或 21 |
 | Android SDK | platform 36（compileSdk 36，targetSdk 35）、build-tools 35.0.0 |
-| NDK | r27c（`27.2.12479018`）或更新；arm64 Linux 主机可用第三方 arm64-host NDK（`local.properties` 中 `ndk.path`） |
+| NDK | full 版 r30（须与 `third_party/mnn` 预编译库一致，r27c 链接报 `__hash_memory` 未定义）；lite 版 r27c（`27.2.12479018`）起；arm64 Linux 主机可用第三方 arm64-host NDK（`local.properties` 中 `ndk.path`） |
 | CMake | ≥ 3.22（SDK Manager 安装，或 `cmake.dir` 指定） |
 | Gradle | 8.11.1（wrapper 自动下载） |
 | AGP / Kotlin | 8.7.3 / 2.3.21 |

@@ -25,6 +25,7 @@
   <a href="docs/API.md">API</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/STORY.md">Story</a> ·
   <a href="#community">Community</a>
 </p>
 
@@ -38,18 +39,6 @@
 
 ---
 
-## What's new in 3.0.0
-
-- **AI Toolbox** (sidebar): image generation, floating bubble, text-to-speech, speech-to-text and file finder, one tile each
-- **Floating bubble**: a small bubble on the screen edge for on-screen translation (overlaid on the original text), screen reading and Ask AI (with your clipboard) over any app; tucks into the edge when idle, drag to the bottom to close
-- **Dynamic Island**: download, image and model-loading progress in the bottom-left corner; finished images pop up large
-- **Arrange your home screen**: Settings › Home layout, drag the home buttons into place
-- **Better image generation**: sizes suggested per model, one-tap prompt cleanup; zoomable viewer with 2×/4× HD upscaling; take photos straight from chat attachments
-- **One-step setup**: download a recommended model in one tap, loaded automatically when done
-- **Editable prompts**, **Liquid Glass** style, home-screen widget and app shortcuts, hands-free voice chat, word-by-word dictation
-
-Full history in the [CHANGELOG](CHANGELOG.md) (Chinese). The story behind IRIDIS: [docs/STORY.md](docs/STORY.md) (Chinese).
-
 ## Highlights
 
 | Feature | Details |
@@ -57,6 +46,7 @@ Full history in the [CHANGELOG](CHANGELOG.md) (Chinese). The story behind IRIDIS
 | **Four inference engines** | llama.cpp · MNN · LiteRT-LM · GenieX (GGUF on Qualcomm NPU), plus a bundled Hexagon runtime; picks the fastest of CPU / GPU / NPU per device |
 | **Fully offline** | Inference, voice, image generation and history stay on the phone; works in airplane mode |
 | **Agent** | Read and write files, web search and page reading, local image generation, calculator, remote MCP tools, undoable changes; GUI agent (beta) can operate your phone |
+| **AI Toolbox & floating bubble** | Sidebar toolbox: image generation, floating bubble, text-to-speech, speech-to-text, file finder; the bubble translates the screen, reads it or asks AI over any app; a Dynamic Island shows download, image and model-loading progress |
 | **Local image generation** | GPU / CPU (stable-diffusion.cpp): SD1.5, SDXL, SD3.5, FLUX.1 and more, with automatic file detection on import; Snapdragon NPU: SD1.5 and Anima packages. LoRA, live preview, keeps running in the background |
 | **Character cards** | Import / export SillyTavern V2/V3 cards (PNG / JSON / CHARX), switchable greetings, keyword-triggered lorebooks, per-card model and voice |
 | **Memory & knowledge base** | Long-term memory; local document retrieval (folders, edits, pasted text, large files and GBK encoding); editable messages and multi-version regeneration |
@@ -64,7 +54,7 @@ Full history in the [CHANGELOG](CHANGELOG.md) (Chinese). The story behind IRIDIS
 | **Model downloads** | Curated list, online GGUF search, auto source selection (ModelScope / hf-mirror / Hugging Face), import from file; GGUF + mmproj for vision |
 | **LAN API** | OpenAI / Ollama compatible; your phone is the model server |
 | **Tuned for phones** | KV cache reuse, thermal throttling and overheat stop, idle unload, automatic fallbacks on low-memory devices |
-| **More** | 7 UI languages, chat text size, settings export / import, HTML / Three.js preview, history trash, storage cleanup |
+| **More** | Drag-to-arrange home layout, Liquid Glass style, home-screen widget, 7 UI languages, chat text size, settings export / import, HTML / Three.js preview, history trash, storage cleanup |
 
 ## Quick start
 
@@ -112,7 +102,7 @@ cp local.properties.example local.properties   # set sdk.dir / ndk.path
 ./gradlew assembleFullRelease                  # llama.cpp only: assembleLiteRelease
 ```
 
-JDK 17 · Android SDK 36 · NDK r27c+ · CMake. See [docs/BUILD.md](docs/BUILD.md).
+JDK 17 · Android SDK 36 · NDK r30 (full flavour, to match the prebuilt MNN; lite builds with r27c+) · CMake. See [docs/BUILD.md](docs/BUILD.md).
 
 ## Community
 

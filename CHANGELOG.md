@@ -185,7 +185,7 @@
 - 思考档位（长按「思考」）弹出框：外围加透明边距、改用与菜单相同的玻璃面与阴影，不再被弹窗窗口裁成方形阴影。
 - 生图导入的 Anima NPU 包新增支持另一种常见布局：clip.bin、unet_part1.bin、unet_part2.bin、vae_decoder.bin、token_emb.bin、tokenizer.json、tokenizer_t5.json（QNN 2.28，HTP v75 编译，1024×1024；8 Gen 3 及更新芯片可选）。可多选包内文件或直接选整包 zip（只解出认得的文件）。输入输出按文件内图信息对接；未真机测试。
 - 修复：小模型把整条链接（或 github.com/… 这类域名路径）交给 web_search 时，必应返回无关结果；现在直接改为读取该网页，工具说明也写明有链接就用 web_fetch。
-- 代码整理：package 与目录对齐、全限定名改 import、注释去掉版本号前缀、读源码文字的测试删除、测试目录按功能分组（对照表见 docs/test-layout.md）。
+- 代码整理：package 与目录对齐、全限定名改 import、注释去掉版本号前缀、读源码文字的测试删除、测试目录按功能分组（对照表见 docs/dev/test-layout.md）。
 
 ## 2.7.0 Beta（未真机测试）
 **本版未在真机测试。**
@@ -221,16 +221,16 @@
 
 - 新增生图「导入模型」（生图页模型行末尾）：导入 .gguf / .safetensors 文件。架构预设 Anima / Z-Image / FLUX.2 Klein 4B（各带默认步数与 CFG，可改）；文本编码器与 VAE 默认复用同一模型目录里已下载的（Qwen3-0.6B / Qwen3-4B、qwen_image_vae / ae / flux2-vae），没有就一起选文件。复制时校验扩展名与文件头（GGUF 魔数 / safetensors 头），进度在导入卡片上；文件放到生图模型目录 imp-xxxx/，清单 filesDir/imagegen/imported.json（:imagegen 进程同样读取）。引擎库 libiris_sd.so 没下过会自动补下。导入的模型可改名、删除（只删自己的文件，复用的不动），智能体 generate_image 与本地 API 同样可用。仅限 diffusion + LLM 文本编码器 + VAE 三件套：现有 JNI 只传这三个路径，SD1.5/SDXL 单文件与 FLUX.1（clip_l+t5）需要改 JNI 并重新托管库，记入交接。
 - 修复智能体页（GUI 智能体一行）在无障碍未连接时每次重组都在主线程尝试重开无障碍并最多 sleep 2 秒；页面改为只读检查，「开始」时的检查移到 IO 线程。
-- 精简：删除未引用的 118 条文案（7 种语言，含 full/lite 源集检查）与死代码 rowIconSlot。审查报告 docs/audit/2.6.9-audit.md；新增 ARCHITECTURE.md、GLOSSARY.md。完整审查（拆大文件、重命名测试、统一组件与动画）放到 2.7.0。
+- 精简：删除未引用的 118 条文案（7 种语言，含 full/lite 源集检查）与死代码 rowIconSlot。审查报告 docs/dev/audit/2.6.9-audit.md；新增 ARCHITECTURE.md、GLOSSARY.md。完整审查（拆大文件、重命名测试、统一组件与动画）放到 2.7.0。
 
 ## 2.6.8（未真机测试）
 **本版未在真机测试。**
 
-- 新增生图「扩写提示词」（生图页提示词下方，默认开；与智能体共用设置）：提示词较短时（少于约 40 个词、未含质量词）自动扩写。生图页先用已加载的文本模型改写（不思考、最多 256 token、45 秒超时，在卸载文本模型之前完成），失败/超时/没加载模型时用规则模板补质量词；用户没填负面词时补默认负面词（CFG>1 才生效）。结果下方显示实际用的提示词。标签风格模型（Anima、Anything V5）按 Danbooru 逗号标签扩写。调研结论见 docs/roadmap/imagegen-prompt.md。
+- 新增生图「扩写提示词」（生图页提示词下方，默认开；与智能体共用设置）：提示词较短时（少于约 40 个词、未含质量词）自动扩写。生图页先用已加载的文本模型改写（不思考、最多 256 token、45 秒超时，在卸载文本模型之前完成），失败/超时/没加载模型时用规则模板补质量词；用户没填负面词时补默认负面词（CFG>1 才生效）。结果下方显示实际用的提示词。标签风格模型（Anima、Anything V5）按 Danbooru 逗号标签扩写。调研结论见 docs/dev/roadmap/imagegen-prompt.md。
 - 新增生图提示词标签库：主体 / 风格 / 光线 / 构图 / 画质 / 负面六类内置标签（中文名 + 英文 + Danbooru 写法），点一下追加到提示词（负面类追加到负面词）；「+」添加自定义标签，长按删除（内置的是隐藏，「恢复内置」找回）；存在 filesDir/imagegen/tags.json。智能体 generate_image 可用 list_tags=true 读取标签库挑词。
 - 新增生图「低内存模式」（生图页参数里，默认关；智能体与本地 API 生图同样生效）：长边限 768（等比缩、16 对齐）、sd.cpp 的 VAE 也放 CPU（权重留在 mmap，不复制进 Vulkan 缓冲）、每张生成完立即释放全部权重、生成前总是先卸载文本模型。借鉴 Local Dream 的思路，未使用其代码。更彻底的原生层做法（params_backend=disk 分阶段丢弃文本编码器、max_vram 预算）需要改 JNI 并重新托管 libiris_sd.so，记入交接。
 - 实验：新增 Anima 生图（2B 动漫 DiT）。用现有 libiris_sd.so（stable-diffusion.cpp 3e92bf9）走「主模型 + 文本编码器 + VAE」三件套，8 步、CFG 1。
-- Edge0-8B-A1B：评估后不接入（8B 是 Ling 3.0 / bailing_moe_v3 架构，与 35B 完全不同，上游 edge0-infer 尚未支持），结论见 docs/roadmap/edge0-eval.md。
+- Edge0-8B-A1B：评估后不接入（8B 是 Ling 3.0 / bailing_moe_v3 架构，与 35B 完全不同，上游 edge0-infer 尚未支持），结论见 docs/dev/roadmap/edge0-eval.md。
 
 ## 2.6.7（未真机测试）
 **本版未在真机测试。**
@@ -666,7 +666,7 @@
 - 角色：离开绑定模型的角色对话时提示「换回原模型」（不自动切换）；智能体模式也应用世界书与历史后指令；顶栏角色面板按屏幕贴边、靠右时向左展开。
 - 语音：设置里的试听始终使用全局音色。
 - 设置：「语言」成为独立入口与页面（从外观移出）。
-- 测试与文档：修复偶发失败的 v229 测试；开发包新增 docs/roadmap/。
+- 测试与文档：修复偶发失败的 v229 测试；开发包新增 docs/dev/roadmap/。
 
 ## 2.3.3（2026-11-04）
 

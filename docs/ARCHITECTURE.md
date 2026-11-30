@@ -52,9 +52,9 @@ IRIDIS/
 │   │           ├── chat/  agent/  models/  settings/
 │   │           └── components/  theme/  motion/  glass/  markdown/
 │   ├── src/full/ · src/lite/       full 版额外引擎（LiteRT-LM、MNN）/ lite 版
-│   └── src/test/                   单元测试，按版本分目录（v190 … v1120）
-├── docs/                           ARCHITECTURE · API · BUILD · CHANGELOG
-│   └── changelog/                  PROGRESS-x.y.z.md（每版改动说明）
+│   └── src/test/                   单元测试，按功能分目录（agent/ chat/ engine/ …）
+├── docs/                           ARCHITECTURE · API · BUILD · GLOSSARY · STORY
+│   └── dev/                        开发记录（计划、审查、旧进度，不影响构建）
 ├── scripts/  native-test/          构建脚本、原生宿主机测试
 ├── third_party/                    llama.cpp、MNN（不随源码包分发）
 └── README.md · THIRD_PARTY_NOTICES.md

@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * 生图提示词标签库 + 扩写（纯逻辑，单测覆盖；调研见 docs/roadmap/imagegen-prompt.md）。
+ * 生图提示词标签库 + 扩写（纯逻辑，单测覆盖；调研见 docs/dev/roadmap/imagegen-prompt.md）。
  *
  * 标签：每条有分类、中文名、写进提示词的英文值；[danbooru] 为 Danbooru 风格的写法（Anime/Anima 用下划线
  * 之外的空格形式，如 "1girl"、"looking at viewer"）。用户可自定义增删（[TagStore] 存 JSON），内置标签可隐藏。
