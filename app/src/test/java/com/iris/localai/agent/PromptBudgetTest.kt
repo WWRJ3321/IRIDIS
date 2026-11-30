@@ -63,7 +63,8 @@ class PromptBudgetTest {
 
     @Test fun onlyEnabledToolsAreListed() {
         val s = AgentSettings(enabled = AgentTools.all.associate { it.name to (it.name == ReadFileTool.name) })
-        val tools = AgentTools.enabled(s, historyAvailable = true, memoryOn = true)
+        // 2.7.0 Beta3 (a78b537): the memory tool follows the memory switch, not its tool toggle
+        val tools = AgentTools.enabled(s, historyAvailable = true, memoryOn = false)
         assertEquals(listOf(ReadFileTool), tools)
         val p = AgentPrompt.build(tools)
         assertTrue(p.contains("read_file("))

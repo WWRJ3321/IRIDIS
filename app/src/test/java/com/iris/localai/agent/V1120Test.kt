@@ -16,56 +16,9 @@ import androidx.compose.ui.unit.dp
 
 class V1120Test {
     private val zone = ZoneId.of("Asia/Hong_Kong")
-    private fun env(phone: PhoneActions? = null, schedules: ScheduleStore? = null, skills: SkillCatalog? = null, now: Long = 1_792_200_000_000L): ToolEnv {
+    private fun env(phone: PhoneActions? = null, skills: SkillCatalog? = null, now: Long = 1_792_200_000_000L): ToolEnv {
         val d = File(System.getProperty("java.io.tmpdir"), "iris1120-" + System.nanoTime())
-        return ToolEnv(WorkspaceSandbox(File(d, "ws")), UndoStore(File(d, "undo")), clock = { now }, zone = { zone }, phone = phone, schedules = schedules, skills = skills)
-    }
-
-    @Test fun commandRulesDefaults() {
-        val none = emptyMap<String, Permission>()
-        assertEquals(Permission.ALLOW, CommandRules.decide("ls -la", Permission.ASK, none))
-        assertEquals(Permission.ALLOW, CommandRules.decide("cat a.txt | grep x | wc -l", Permission.ASK, none))
-        assertEquals(Permission.ASK, CommandRules.decide("rm a.txt", Permission.ASK, none))
-        assertEquals(Permission.ASK, CommandRules.decide("ls && rm a", Permission.ASK, none))
-        assertEquals(Permission.ASK, CommandRules.decide("echo hi > a.txt", Permission.ASK, none))
-        assertEquals(Permission.ASK, CommandRules.decide("echo $(rm a)", Permission.ASK, none))
-        assertEquals(Permission.ASK, CommandRules.decide("find . -delete", Permission.ASK, none))
-        assertEquals(Permission.DENY, CommandRules.decide("ls", Permission.DENY, none))
-    }
-
-    @Test fun commandRulesUser() {
-        val u = mapOf("git status" to Permission.ALLOW, "git" to Permission.ASK, "rm" to Permission.DENY)
-        assertEquals(Permission.ALLOW, CommandRules.decide("git status -s", Permission.ASK, u))
-        assertEquals(Permission.ASK, CommandRules.decide("git push", Permission.ASK, u))
-        assertEquals(Permission.DENY, CommandRules.decide("ls; rm -rf x", Permission.ALLOW, u))
-        assertEquals(Permission.ASK, CommandRules.decide("rmdir x", Permission.ASK, u))
-        assertEquals("git status", CommandRules.prefixOf("git status -s"))
-        assertEquals("python3", CommandRules.prefixOf("python3 a.py && ls"))
-        assertEquals("apk add", CommandRules.prefixOf("apk add python3"))
-        assertEquals("make", CommandRules.prefixOf("CC=clang make -j4"))
-        assertEquals(Permission.ALLOW, RunCommandTool.permissionFor(buildJsonObject { put("command", "ls") }, Permission.ASK, env()))
-    }
-
-    @Test fun headTailBuffer() {
-        val b = HeadTailBuffer(10)
-        val data = "0123456789abcdefghij".toByteArray()
-        b.write(data, data.size)
-        assertTrue(b.truncated)
-        val t = b.text()
-        assertTrue(t, t.startsWith("01234") && t.endsWith("fghij") && t.contains("省略"))
-        val small = HeadTailBuffer(100).apply { write("hello".toByteArray(), 5) }
-        assertEquals("hello", small.text())
-    }
-
-    @Test fun prootSessionWrap() {
-        val w = ProotSession.wrap("cd src; ls")
-        assertTrue(w.contains(". /root/.iris/env"))
-        assertTrue(w.contains("{ cd src; ls\n}"))
-        assertTrue(w.trimEnd().endsWith("exit \$__iris_rc"))
-        assertEquals(CommandBackend.PROOT, CommandBackend.parse("proot"))
-        RunCommandTool.kind = CommandBackend.PROOT
-        assertTrue(RunCommandTool.promptLine.contains("Alpine"))
-        RunCommandTool.kind = CommandBackend.BUILTIN
+        return ToolEnv(WorkspaceSandbox(File(d, "ws")), UndoStore(File(d, "undo")), clock = { now }, zone = { zone }, phone = phone, skills = skills)
     }
 
     @Test fun groupedPromptFitsBudget() {
@@ -73,8 +26,8 @@ class V1120Test {
         assertTrue("~${TokenEstimator.estimate(all)}", TokenEstimator.estimate(all) <= 800)
         assertTrue(all.contains("## Files"))
         assertTrue(all.contains("## Web — you are online"))
-        assertTrue(all.contains("phone(action"))
-        assertTrue(all.contains("schedule(action"))
+        // 2.2.2: schedules removed (1a213c5); phone is a legacy tool no longer offered (6e9df34)
+        assertFalse(all.contains("schedule(action"))
         val sk = listOf(SkillInfo("daily-news", "Summarize today's news", "内置", { "" }))
         val withSkills = AgentPrompt.build(AgentTools.all, style = AgentPrompt.CallStyle.QWEN, skills = sk)
         assertTrue(withSkills.contains("- daily-news: Summarize"))
@@ -140,30 +93,6 @@ class V1120Test {
         assertEquals(1_792_479_600_000L, PhoneTool.parseDateTime("2026-10-20 15:00", e))
     }
 
-    @Test fun schedules() {
-        var saved: String? = null
-        val store = ScheduleStore({ saved }, { saved = it })
-        val now = PhoneTool.parseDateTime("2026-10-17 09:00", env())!!
-        val e = env(schedules = store, now = now)
-        val r = ScheduleTool.run(buildJsonObject { put("title", "整理新闻"); put("time", "08:00"); put("repeat", "daily"); put("prompt", "整理今天的新闻") }, e)
-        assertTrue(r.output, r.ok)
-        val s = store.items.value.single()
-        assertEquals(PhoneTool.parseDateTime("2026-10-18 08:00", e), s.nextAt)
-        val next = ScheduleRules.afterFire(s, s.nextAt + 1000, zone)!!
-        assertEquals(PhoneTool.parseDateTime("2026-10-19 08:00", e), next.nextAt)
-        // weekdays: Fri 2026-10-23 08:00 → Mon 10-26
-        val fri = PhoneTool.parseDateTime("2026-10-23 08:30", e)!!
-        assertEquals(PhoneTool.parseDateTime("2026-10-26 08:00", e), ScheduleRules.next(Repeat.WEEKDAYS, 8, 0, fri, zone))
-        assertTrue(ScheduleTool.run(buildJsonObject { put("action", "list") }, e).output.contains("整理新闻"))
-        assertTrue(ScheduleTool.run(buildJsonObject { put("action", "remove"); put("id", s.id) }, e).ok)
-        assertTrue(store.items.value.isEmpty())
-        assertNull(ScheduleRules.afterFire(s.copy(repeat = Repeat.NONE), now, zone))
-        // reload from saved json
-        ScheduleTool.run(buildJsonObject { put("title", "a"); put("time", "2026-10-17 10:00") }, e)
-        assertEquals(1, ScheduleStore({ saved }, {}).items.value.size)
-        assertThrows(IllegalArgumentException::class.java) { ScheduleTool.run(buildJsonObject { put("title", "past"); put("time", "2026-10-16 10:00") }, e) }
-    }
-
     @Test fun skills() {
         val d = File(System.getProperty("java.io.tmpdir"), "iris-skills-" + System.nanoTime())
         File(d, "skills/my-skill").mkdirs()
@@ -213,31 +142,11 @@ class V1120Test {
         assertTrue(o.steps.single().detail, o.steps.single().detail.contains("Usage: read_file("))
     }
 
-    @Test fun moveFileAndUndo() {
-        val e = env()
-        File(e.sandbox.root, "a.txt").apply { parentFile.mkdirs(); writeText("hi") }
-        val r = MoveFileTool.run(buildJsonObject { put("from", "a.txt"); put("to", "notes/b.txt") }, e)
-        assertTrue(r.output, r.ok)
-        assertFalse(File(e.sandbox.root, "a.txt").exists()); assertEquals("hi", File(e.sandbox.root, "notes/b.txt").readText())
-        assertFalse(MoveFileTool.run(buildJsonObject { put("from", "missing"); put("to", "x") }, e).ok)
-        e.undo.undoLast(e.sandbox); e.undo.undoLast(e.sandbox)
-        assertTrue(File(e.sandbox.root, "a.txt").exists()); assertFalse(File(e.sandbox.root, "notes/b.txt").exists())
-    }
-
-    @Test fun todoPlan() {
-        val e = ToolEnv(env().sandbox, env().undo, conversationId = "c-todo")
-        val items = kotlinx.serialization.json.JsonArray(listOf("搜索", "整理", "回答").map { kotlinx.serialization.json.JsonPrimitive(it) })
-        val r = TodoTool.run(kotlinx.serialization.json.JsonObject(mapOf("items" to items)), e)
-        assertTrue(r.output, r.output.contains("1. [ ] 搜索"))
-        val d = TodoTool.run(buildJsonObject { put("done", "1,2") }, e)
-        assertTrue(d.output.contains("2. [x] 整理")); assertEquals("2/3 完成", d.summary)
-        assertEquals("全部完成", TodoTool.run(buildJsonObject { put("done", "3") }, e).summary)
-    }
-
     @Test fun promptWithEveryToolStaysSmall() {
         val p = AgentPrompt.build(AgentTools.all)
         assertTrue("≈ ${TokenEstimator.estimate(p)}", TokenEstimator.estimate(p) <= 800)
-        assertTrue(p.contains("move_file(") && p.contains("plan("))
+        // move_file was removed in 2.2.13 (dba9946); write_file / plan remain
+        assertTrue(p.contains("write_file(") && p.contains("plan("))
     }
 
     @Test fun stepFoldAndAdaptive() {

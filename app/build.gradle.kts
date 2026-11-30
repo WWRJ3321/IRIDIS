@@ -151,12 +151,15 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Tests read sources/assets by repo-relative paths (app/src/main/...), the same way runtests.sh runs them.
+        unitTests.all { it.workingDir = rootDir }
     }
 
     lint {
         abortOnError = true
         warningsAsErrors = false
-        disable += listOf("MissingTranslation")
+        // ProduceStateDoesNotAssignValue: false positive under K2 UAST; every producer assigns `value = withContext(..)`.
+        disable += listOf("MissingTranslation", "ProduceStateDoesNotAssignValue")
     }
 }
 

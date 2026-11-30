@@ -103,11 +103,12 @@ class V180Test {
     // ---------------------------------------------------------------- tokens
 
     @Test fun tokensFollowTheReference() {
-        assertEquals(24.dp, IrisRadius.large)
-        assertEquals(17.sp, IrisType.row.fontSize)
+        // 2.5.0 (08495f9) design tokens: radii / font sizes snap to IrisCorner / IrisFontSize (28/20/16/14/12)
+        assertEquals(20.dp, IrisRadius.large)
+        assertEquals(16.sp, IrisType.row.fontSize)
         assertEquals(14.sp, IrisType.rowSummary.fontSize)
         assertEquals(14.sp, IrisType.sectionHeader.fontSize)
-        assertTrue(IrisType.largeTitle.fontSize.value >= 30f)
+        assertTrue(IrisType.largeTitle.fontSize.value >= 28f)
     }
 
 

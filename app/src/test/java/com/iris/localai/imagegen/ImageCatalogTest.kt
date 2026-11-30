@@ -12,7 +12,8 @@ class ImageCatalogTest {
     @Test fun idsUniqueAndKnown() {
         val ids = ImageCatalog.all.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
-        assertEquals(listOf("sd15-qnn", "sd15-mnn", "flux2-klein-4b", "z-image-turbo"), ids)
+        // 2.5.1 (9d6b651): sd15-mnn (MNN CPU) is hidden from the listed models; byId still knows it
+        assertEquals(listOf("sd15-qnn", "flux2-klein-4b", "z-image-turbo"), ids)
     }
 
     @Test fun invariants() {

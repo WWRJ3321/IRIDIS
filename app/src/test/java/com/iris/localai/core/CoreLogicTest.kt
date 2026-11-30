@@ -22,7 +22,9 @@ class ThinkParserRegressionTest {
         // Prefilled reasoning model: "reasoning</think>answer", and the answer talks about "<think>".
         val p = ThinkParser.parse("推理过程</think>答案里提到 <think> 标签")
         assertEquals("推理过程", p.thinking)
-        assertEquals("答案里提到 <think> 标签", p.answer)
+        // 2.2.8 part A (b4f2cb9): ThinkParser.stripTags removes stray/echoed tags from the visible answer;
+        // the text around it stays in the answer (not mistaken for a new reasoning block)
+        assertEquals("答案里提到  标签", p.answer)
         assertFalse(p.thinkingOpen)
     }
 

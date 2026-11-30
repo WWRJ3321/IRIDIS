@@ -235,6 +235,7 @@ class V200BrowserSearchTest {
     @Test fun promptStaysSmall() {
         val all = AgentPrompt.build(AgentTools.all, style = AgentPrompt.CallStyle.QWEN)
         assertTrue("prompt ~${TokenEstimator.estimate(all)}", TokenEstimator.estimate(all) <= 800)
-        assertTrue(WebSearchTool.description.length <= "用必应搜索网页或新闻，返回前几条结果的标题、摘要和链接（只发送搜索词）".length)
+        // 2.7.0 Beta2 (726861b) appended the web_fetch hint to the settings description; still short
+        assertTrue(WebSearchTool.description.length <= 60)
     }
 }

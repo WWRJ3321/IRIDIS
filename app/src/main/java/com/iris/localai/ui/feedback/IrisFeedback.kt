@@ -225,7 +225,8 @@ internal object Haptics {
         if (steps.any { sup[it.primitive] != true }) return false
         val c = android.os.VibrationEffect.startComposition()
         steps.forEach { c.addPrimitive(it.primitive, it.scale, it.delayMs) }
-        v.vibrate(c.compose(), android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH))
+        if (android.os.Build.VERSION.SDK_INT >= 33) v.vibrate(c.compose(), android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH))
+        else v.vibrate(c.compose())
         true
     }.getOrDefault(false)
 }

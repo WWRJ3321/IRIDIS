@@ -52,52 +52,33 @@ class V1140Test {
     }
 
     @Test fun lazyGroupsAreListedByNameOnly() {
-        val full = AgentPrompt.build(AgentTools.all)
-        val lazy = AgentPrompt.build(AgentTools.all, lazy = true)
-        assertTrue(full.contains("run_command("))
-        assertFalse(lazy.contains("run_command("))
-        assertTrue(lazy, lazy.contains("## More (call activate(group) first)") && lazy.contains("terminal: run_command"))
+        // 2.2.2 (1a213c5) removed run_command / terminal; the only lazy group left is PHONE
+        // (ActivateTool.LAZY), and phone is no longer in AgentTools.all (6e9df34), so add it here
+        val tools = AgentTools.all + PhoneTool
+        val full = AgentPrompt.build(tools)
+        val lazy = AgentPrompt.build(tools, lazy = true)
+        assertTrue(full.contains("phone("))
+        assertFalse(lazy.contains("phone("))
+        assertTrue(lazy, lazy.contains("## More (call activate(group) first)") && lazy.contains("phone: phone"))
         assertFalse("activate is not listed without lazy groups", full.contains("activate("))
         assertTrue(TokenEstimator.estimate(lazy) < TokenEstimator.estimate(full))
         assertTrue("≈ ${TokenEstimator.estimate(lazy)}", TokenEstimator.estimate(lazy) <= 700)
     }
 
     @Test fun activateReturnsTheGroupsUsage() {
-        val e = env(PlanStore())
-        val r = ActivateTool.run(buildJsonObject { put("group", "terminal") }, e)
-        assertTrue(r.ok); assertTrue(r.output, r.output.contains("run_command("))
+        // terminal / schedule removed in 2.2.2 (1a213c5): use the phone group and the calculator tool
+        val e = env(PlanStore(), AgentTools.all + PhoneTool)
+        val r = ActivateTool.run(buildJsonObject { put("group", "phone") }, e)
+        assertTrue(r.ok); assertTrue(r.output, r.output.contains("phone("))
         val bad = ActivateTool.run(buildJsonObject { put("group", "nope") }, e)
         assertFalse(bad.ok)
         // a tool name works too
-        assertTrue(ActivateTool.run(buildJsonObject { put("group", "schedule") }, e).output.contains("schedule("))
+        assertTrue(ActivateTool.run(buildJsonObject { put("group", "calculator") }, e).output.contains("calculator("))
     }
 
     @Test fun planFirstRule() {
         assertTrue(AgentPrompt.build(listOf(PlanTool), planFirst = true).contains("# Plan mode"))
         assertFalse(AgentPrompt.build(listOf(ReadFileTool), planFirst = true).contains("# Plan mode"))
-    }
-
-    @Test fun heartbeatRules() {
-        assertEquals(5, HeartbeatRules.delayMinutes(0, 5, 60))
-        assertEquals(60, HeartbeatRules.delayMinutes(3, 5, 60))
-        assertEquals(HeartbeatRules.Verdict.Nothing, HeartbeatRules.check(null))
-        val p = Plan(steps = listOf(PlanStep("a", PlanStatus.DONE), PlanStep("b", PlanStatus.DOING), PlanStep("c")))
-        val v = HeartbeatRules.check(p) as HeartbeatRules.Verdict.Pending
-        assertEquals(2, v.left); assertEquals("b", v.next)
-        assertEquals(HeartbeatRules.Verdict.Nothing, HeartbeatRules.check(p.copy(steps = p.steps.map { it.copy(status = PlanStatus.DONE) })))
-    }
-
-    @Test fun powerGate() {
-        assertTrue(PowerGate.allows(50, false, chargingOnly = false))
-        assertFalse(PowerGate.allows(10, false, chargingOnly = false))
-        assertTrue(PowerGate.allows(10, true, chargingOnly = false))
-        assertFalse(PowerGate.allows(90, false, chargingOnly = true))
-    }
-
-    @Test fun scheduleAutoAndLimits() {
-        val s = Schedule(title = "新闻", prompt = "整理新闻", nextAt = 0, autoRun = true, chargingOnly = true, maxMinutes = 5)
-        assertEquals("自动执行 · 仅充电时 · 最长 5 分钟", ScheduleRules.limits(s))
-        assertEquals("到点通知，点按执行", ScheduleRules.limits(s.copy(autoRun = false)))
     }
 
     @Test fun planStorePersists() {
@@ -111,7 +92,7 @@ class V1140Test {
 
     @Test fun rackRules() {
         val m = RackRules.modules(RackInput(modelName = "Gemma", modelState = RackState.RUN, agentMode = true, agentRunning = true, tool = "联网搜索", toolGroup = "WEB", webOn = true))
-        assertEquals(8, m.size)
+        assertEquals(7, m.size) // 2.2.2 (1a213c5) removed the SHELL and CRON slots
         assertEquals(RackState.RUN, m[1].state)
         assertEquals(RackState.RUN, m[2].state)
         assertEquals(2, RackRules.autoSelect(m))

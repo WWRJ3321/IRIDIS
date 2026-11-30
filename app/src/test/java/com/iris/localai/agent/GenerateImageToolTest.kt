@@ -8,7 +8,6 @@ import com.iris.localai.agent.tools.GenerateImageTool
 import com.iris.localai.agent.tools.ImageGenBackend
 import com.iris.localai.agent.core.Permission
 import com.iris.localai.agent.workspace.SandboxException
-import com.iris.localai.agent.StepImages
 import com.iris.localai.agent.core.StepStatus
 import com.iris.localai.agent.tools.ToolEnv
 import com.iris.localai.agent.tools.ToolGroup
@@ -181,7 +180,7 @@ class GenerateImageToolTest {
         assertTrue(AgentTools.enabled(AgentSettings(), historyAvailable = true, memoryOn = true, imageGenOn = true).contains(GenerateImageTool))
         assertFalse(AgentTools.enabled(AgentSettings(), historyAvailable = true, memoryOn = true).contains(GenerateImageTool))
         assertFalse(AgentTools.enabled(AgentSettings(enabled = mapOf("generate_image" to false)), true, true, imageGenOn = true).contains(GenerateImageTool))
-        assertEquals("generate_image(prompt, image?): on-device picture; omit image for a new picture; image ONLY to edit an existing file the user attached or named", GenerateImageTool.promptLine)
+        assertEquals("generate_image(prompt, image?): on-device picture; omit image for a new picture; image ONLY to edit an existing file the user attached or named; list_tags=true returns the prompt tag library", GenerateImageTool.promptLine)
         assertTrue(AgentPrompt.build(AgentTools.all).contains(GenerateImageTool.promptLine))
     }
 
@@ -211,14 +210,6 @@ class GenerateImageToolTest {
         assertFalse(json.encodeToString(AgentStep.serializer(), step).contains("images"))
         // ToolResult: old call sites without images keep compiling and default to none
         assertEquals(emptyList<String>(), ToolResult(true, "o", "s").images)
-    }
-
-    @Test fun stepImagesJoinTheReplyOnce() {
-        val steps = listOf(AgentStep(tool = "generate_image", images = listOf("images/IMG_a.png")), AgentStep(tool = "read_file"))
-        assertEquals("好了\n\n![](images/IMG_a.png)", StepImages.appendTo("好了", steps))
-        assertEquals("看 ![](images/IMG_a.png)", StepImages.appendTo("看 ![](images/IMG_a.png)", steps))
-        assertEquals("![](images/IMG_a.png)", StepImages.appendTo("", steps))
-        assertEquals("x", StepImages.appendTo("x", listOf(AgentStep(tool = "read_file"))))
     }
 
 }

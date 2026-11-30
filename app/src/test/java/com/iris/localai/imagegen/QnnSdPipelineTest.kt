@@ -225,12 +225,17 @@ class QnnSdPipelineTest {
         assertEquals(px[0], px[px.size - 1])
     }
 
-    @Test fun rejectsNchwVaeOutput() {
+    // 2.2.12 (9dc3c29): NCHW VAE output is supported (Local Dream / Anything V5 graphs, see
+    // AnythingV5V2212Test); only a non-RGB output is still rejected.
+    @Test fun acceptsNchwVaeOutputButRejectsNonRgb() {
         val nchw = u16("image", listOf(1, 3, 512, 512), null)
+        val p = SdPipeline(FakeTe(), FakeUnet(), FakeVae(outputs = listOf(nchw)))
+        assertTrue(p.vaeNchw); assertEquals(512, p.width); assertEquals(512, p.height)
+        val notRgb = u16("image", listOf(1, 512, 512, 4), null)
         try {
-            SdPipeline(FakeTe(), FakeUnet(), FakeVae(outputs = listOf(nchw)))
-            fail("NCHW output must be rejected")
-        } catch (e: IllegalArgumentException) { assertTrue(e.message!!.contains("NHWC")) }
+            SdPipeline(FakeTe(), FakeUnet(), FakeVae(outputs = listOf(notRgb)))
+            fail("non-RGB output must be rejected")
+        } catch (e: IllegalArgumentException) { assertTrue(e.message!!.contains("RGB")) }
     }
 
     @Test fun findsUnetInputsByShapeWhenNamesDiffer() {

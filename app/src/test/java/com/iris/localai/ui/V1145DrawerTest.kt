@@ -72,7 +72,7 @@ class V1145DrawerTest {
             modelName = "Qwen3", modelState = RackState.ON, modelDetail = "GPU", modelChips = listOf("GPU", "8K", "均衡"),
             apiRunning = true, apiPort = 8080, memoryOn = true, voicePacks = 2,
         ))
-        assertEquals(8, mods.size)
+        assertEquals(7, mods.size) // 2.2.2 (1a213c5) removed the SHELL and CRON slots
         mods.forEach { m ->
             assertTrue(m.name.isNotBlank())
             assertTrue(m.detail.isNotBlank())

@@ -144,20 +144,19 @@ class AgentAnswerTest {
         assertEquals("plain".length, ToolCallParser.callEnd("plain<tool_response>x"))
     }
 
-    @Test fun callInsideUnfinishedThinkingIsRun() = runTest {
-        // the adapter stops the stream right after the call, so the think block never closes
+    @Test fun callInsideUnfinishedThinkingIsNotRun() = runTest {
+        // 2.2.14 (f06d8f0) "no tool calls from thinking": a call written inside unclosed thinking
+        // neither ends the stream nor runs (callInOpenThink is deprecated and always null)
         val thinkCall = "<think>用户要新闻，我搜一下。\n" + call("今日新闻")
-        assertNotNull(ToolCallParser.callEnd(thinkCall))
-        assertEquals("web_search", ToolCallParser.callInOpenThink(thinkCall)?.let { (ToolCallParser.parse(it) as com.iris.localai.agent.core.ParsedReply.Call).call.name })
+        assertNull(ToolCallParser.callEnd(thinkCall))
+        assertNull(ToolCallParser.callInOpenThink(thinkCall))
         assertNull(ToolCallParser.callInOpenThink("<think>a</think>" + call("x")))
         assertNull(ToolCallParser.callInOpenThink("<think>只是在想"))
         val m = FakeModel(thinkCall, "<think>好</think>港股收涨，台风预警解除。")
         val cb = Cb()
         val o = AgentLoop(m, listOf(WebSearchTool), { Permission.ALLOW }, env, cb, 8, Int.MAX_VALUE,
             answerOf = { ThinkParser.parse(it, expectThinking = true).answer }).run(base)
-        assertEquals(listOf("web_search"), o.steps.map { it.tool })
-        assertEquals(StepStatus.OK, o.steps[0].status)
-        assertTrue(o.finalText.contains("港股收涨"))
+        assertTrue(o.steps.isEmpty())
     }
 
     // ---------------------------------------------------------------- step limit

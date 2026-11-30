@@ -208,7 +208,7 @@ class ImageGenJobService : LifecycleService() {
         val chip = if (total > 0) I18n.s(R.string.ig271_n_chip, step, total) else "…"
         val stop = PendingIntent.getService(this, 21, Intent(this, ImageGenJobService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         val focus = if (HyperFocus.protocol(this) >= 1) Bundle().apply { putString(HyperFocus.EXTRA, HyperFocus.param(title, text, HyperFocus.percent(step, total), chip)) } else null
-        if (LiveUpdate.supported(android.os.Build.VERSION.SDK_INT)) {
+        if (android.os.Build.VERSION.SDK_INT >= LiveUpdate.MIN_SDK) {
             runCatching { return liveUpdate(title, text, chip, step, total, stop, focus, j?.startedAt) }
         }
         val b = NotificationCompat.Builder(this, CHANNEL_PROGRESS)

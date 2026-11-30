@@ -1,7 +1,7 @@
 package com.iris.localai.agent
 
 import com.iris.localai.agent.mcp.*
-import com.sun.net.httpserver.HttpServer
+import com.iris.localai.testutil.MiniHttpServer as HttpServer
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test

@@ -181,6 +181,7 @@ class GenerationService : LifecycleService() {
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .addExtras(android.os.Bundle().apply { putBoolean(LiveUpdate.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
             .build()
+        if (android.os.Build.VERSION.SDK_INT < LiveUpdate.MIN_SDK) return n
         return runCatching { LiveUpdate.withChip(this, n, GenerationText.liveChip(chars)) }.getOrDefault(n)
     }
 

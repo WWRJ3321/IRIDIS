@@ -101,8 +101,9 @@ class SendWhileBusyTest {
     @Test fun supplementIsInjectedBeforeTheNextStep() = runTest {
         val dir = kotlin.io.path.createTempDirectory("sendq").toFile()
         val env = ToolEnv(WorkspaceSandbox(File(dir, "ws").apply { mkdirs() }), UndoStore(File(dir, "u")))
-        val tool = AgentTools.all.first { it.name == "datetime" }
-        val m = FakeModel("```tool\n{\"tool\": \"datetime\", \"args\": {}}\n```", "好，按上海来。")
+        // datetime was removed in 2.2.13 (dba9946); any SAFE tool shows the same injection
+        val tool = AgentTools.all.first { it.name == "calculator" }
+        val m = FakeModel("```tool\n{\"tool\": \"calculator\", \"args\": {\"expression\": \"1+1\"}}\n```", "好，按上海来。")
         val q = SendQueue()
         val cb = Cb()
         var calls = 0
@@ -114,7 +115,7 @@ class SendWhileBusyTest {
         })
         val o = loop.run(listOf(PromptMessage(PromptMessage.SYSTEM, "sys"), PromptMessage(PromptMessage.USER, "现在几点")))
         assertEquals("好，按上海来。", o.finalText)
-        assertEquals(listOf("datetime"), cb.before)
+        assertEquals(listOf("calculator"), cb.before)
         assertFalse(m.seen[0].any { it.content.contains("用户补充") })
         val second = m.seen[1]
         assertTrue(second.last().content.startsWith("<tool_response>"))

@@ -15,10 +15,12 @@ class V1147LicenseTest {
     private val openSource = screens.substringAfter("internal val OPEN_SOURCE = listOf(").substringBefore("\n)\n")
 
     @Test fun aboutPrivacyTextIsAccurate() {
-        val about = screens.substringAfter("internal const val ABOUT_PRIVACY").substringBefore("\n\n")
+        // 2.6.2 (CHANGELOG "隐私说明精简", b583948): shorter text in R.string.about262_privacy;
+        // 2.3.1 (b18f430) moved UI strings to resources, so the resolved text is checked
+        val about = com.iris.localai.ui.settings.ABOUT_PRIVACY
+        assertTrue(about, about.contains("本机完成"))
         assertTrue(about.contains("智能体"))
-        assertTrue(about.contains("NPU 运行库"))
-        assertTrue(about.contains("对话内容不会上传"))
+        assertTrue(about.contains("下载模型"))
         assertFalse(screens.contains("对话内容不会离开你的手机"))
         assertTrue(screens.substringAfter("fun AboutPage(").contains("AboutHeroCard()")) // 3.0：关于页改为卡片，隐私说明不再列在页面上
     }
@@ -27,13 +29,14 @@ class V1147LicenseTest {
 
 
     @Test fun npuRuntimeAsksForConsent() {
-        assertTrue(screens.contains("\"高通 NPU 运行库许可\""))
-        assertTrue(screens.contains("为高通专有软件，不属于本项目开源部分，将从 Maven Central 下载"))
-        assertTrue(screens.contains("\"同意并下载\""))
-        assertTrue(screens.contains("\"查看条款\""))
+        // 2.3.1 (b18f430): the texts are string resources; check the resolved values and the wiring
+        assertEquals("高通 NPU 运行库许可", com.iris.localai.ui.settings.NPU_LICENSE_TITLE)
+        assertTrue(com.iris.localai.ui.settings.NPU_LICENSE_BODY.contains("为高通专有软件，不属于本项目开源部分，将从 Maven Central 下载"))
+        assertTrue(screens.contains("confirmText = I18n.s(R.string.settings_ad7951)")) // 同意并下载
+        assertTrue(screens.contains("I18n.s(R.string.settings_81d193)")) // 查看条款
         val row = screens.substringAfter("private fun NpuRuntimeRow(").substringBefore("private fun NpuLicenseDialog(")
-        assertTrue(row.contains("(\"下载\" to install)"))
-        assertTrue(row.contains("(\"重试\" to install)"))
+        assertTrue(row.contains("(I18n.s(R.string.settings_f26ef9) to install)")) // 下载
+        assertTrue(row.contains("(I18n.s(R.string.settings_132c5c) to install)")) // 重试
         assertFalse(row.contains("to onInstall)"))
         assertTrue(row.contains("NpuConsent.accepted"))
         val dialog = screens.substringAfter("private fun NpuLicenseDialog(").substringBefore("private fun BenchmarkDialog(")

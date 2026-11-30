@@ -1,6 +1,5 @@
 package com.iris.localai.agent
 
-import com.iris.localai.agent.TerminalLog
 import com.iris.localai.ui.agent.FilesOps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,13 +22,4 @@ class V1122Test {
         assertTrue(FilesOps.validName("新建 文件夹")); assertFalse(FilesOps.validName("../x")); assertFalse(FilesOps.validName(".."))
     }
 
-    @Test fun terminalLogSharesAgentCommands() {
-        TerminalLog.clear()
-        val id = TerminalLog.start("ls", byAgent = true)
-        TerminalLog.finish(id, "a.txt", 0)
-        val e = TerminalLog.entries.value.single()
-        assertTrue(e.byAgent); assertEquals("a.txt", e.output); assertEquals(0, e.exit)
-        repeat(TerminalLog.MAX + 5) { TerminalLog.start("echo $it", false) }
-        assertEquals(TerminalLog.MAX, TerminalLog.entries.value.size)
-    }
 }

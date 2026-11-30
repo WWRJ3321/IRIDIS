@@ -43,7 +43,7 @@ class V213SimplifyTest {
         val missing = BackendCapabilities.options(ModelFormat.GGUF, "a.gguf", ready.copy(geniexBlock = GenieXRules.block(NpuState.NotInstalled)))
         val npu = missing.first { it.backend == Backend.NPU }
         assertFalse(npu.available)
-        assertEquals("需先在 设置 › 模型与后端 下载 GenieX", npu.reason)
+        assertEquals("需先在 设置 › 模型与加载 下载 GenieX", npu.reason) // 2.2.16 (c4c5464) 模型与加载合并
         assertTrue(missing.first { it.backend == Backend.CPU }.available)
         assertTrue(missing.first { it.backend == Backend.GPU }.available)
         // lite build: no GenieX at all

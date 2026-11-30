@@ -156,7 +156,8 @@ class V210KnowledgeTest {
         val ws = tmp()
         val ext = object : ExternalFiles {
             override fun list(relDir: String) = when (relDir) {
-                "knowledge" -> listOf(ExternalFiles.Entry("note.txt", false, 30), ExternalFiles.Entry("a.pdf", false, 9))
+                // 3.1.0 (5348cc2) reads PDF, so the unsupported example is a .bin
+                "knowledge" -> listOf(ExternalFiles.Entry("note.txt", false, 30), ExternalFiles.Entry("a.bin", false, 9))
                 else -> null
             }
             override fun read(relPath: String, maxBytes: Long) = if (relPath == "knowledge/note.txt") "会议纪要：周五发布 2.1.0 版本".toByteArray() else null
@@ -169,7 +170,8 @@ class V210KnowledgeTest {
 
     @Test fun formats() {
         assertTrue(KbFormats.supported("a.MD")); assertTrue(KbFormats.supported("x.htm"))
-        assertFalse(KbFormats.supported("a.pdf")); assertFalse(KbFormats.supported(".hidden.txt"))
+        // 3.1.0 (5348cc2): PDF text layer is supported
+        assertTrue(KbFormats.supported("a.pdf")); assertFalse(KbFormats.supported("a.bin")); assertFalse(KbFormats.supported(".hidden.txt"))
         assertEquals(null, KbFormats.text("a.txt", byteArrayOf(0, 1, 2)))
         assertEquals("你好", KbFormats.text("a.txt", "\uFEFF你好".toByteArray()))
     }
@@ -179,7 +181,8 @@ class V210KnowledgeTest {
     @Test fun injectionIsCappedAndAttachedToTheQuestion() {
         val hits = (1..3).map { KbHit("f$it.md", "很长的资料".repeat(200), 5.0) }
         val block = KbPrompt.inject(hits)
-        val body = block.lines().filter { it.startsWith("[") }.joinToString("") { it.substringAfter(": ") }
+        // 2.7.2 (edd1406): each line is "[n] 《title》（file）：text" (full-width colon)
+        val body = block.lines().filter { it.startsWith("[") }.joinToString("") { it.substringAfter("：") }
         assertTrue("${body.length}", body.length <= KbPrompt.INJECT_CHARS)
         assertTrue(block.contains("f1.md")); assertTrue(block.startsWith("<knowledge>"))
         assertEquals("", KbPrompt.inject(emptyList()))
@@ -194,7 +197,7 @@ class V210KnowledgeTest {
         val sb = WorkspaceSandbox(tmp())
         val env = ToolEnv(sb, UndoStore(tmp()), knowledge = KnowledgeSearch { q, n -> listOf(KbHit("合同.txt", "每月租金 3500 元", 3.0)).take(n).filter { q.isNotBlank() } })
         val r = KbSearchTool.run(buildJsonObject { put("query", "租金") }, env)
-        assertTrue(r.ok); assertTrue(r.output.contains("[合同.txt]")); assertTrue(r.summary.startsWith("1 段"))
+        assertTrue(r.ok); assertTrue(r.output.contains("[《合同》（合同.txt）]")); assertTrue(r.summary.startsWith("1 段")) // 2.7.2: source with its title
         val none = KbSearchTool.run(buildJsonObject { put("query", "租金") }, ToolEnv(sb, UndoStore(tmp())))
         assertFalse(none.ok)
     }
@@ -205,10 +208,12 @@ class V210KnowledgeTest {
         assertEquals(KbSearchTool, AgentTools.byName("kb_search"))
         val s = AgentSettings()
         assertFalse(AgentTools.enabled(s, true, true).contains(KbSearchTool))
+        // 2.2.2 (6e9df34): kb_search is no longer offered even with files; search_local covers the knowledge folder
         val withKb = AgentTools.enabled(s, true, true, knowledgeOn = true)
+        assertFalse(withKb.contains(KbSearchTool))
         // the default prompt (按需载入 on) with every tool and the knowledge base
         val p = AgentPrompt.build(withKb, style = AgentPrompt.CallStyle.QWEN, lazy = s.lazyTools)
-        assertTrue(p.contains("kb_search(query)"))
+        assertTrue(p.contains("search_local(query)") && p.contains("knowledge folder"))
         assertTrue("prompt ~${TokenEstimator.estimate(p)}", TokenEstimator.estimate(p) <= 800)
         assertTrue(KbSearchTool.promptLine.length <= 60)
     }

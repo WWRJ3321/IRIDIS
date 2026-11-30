@@ -110,7 +110,7 @@ class ImageGenDownloadTest {
         val model = ImageModel(
             id = "fake", tier = Tier.LOW, name = "Fake", backend = Backend.QNN,
             files = listOf(
-                RemoteFile("https://huggingface.co/r/resolve/main/vocab.json", vocab.length(), "fake/tokenizer/vocab.json"),
+                RemoteFile("https://huggingface.co/o/r/resolve/main/vocab.json", vocab.length(), "fake/tokenizer/vocab.json"),
                 RemoteFile("https://example.com/m.zip", z.length(), "fake/.part/m.zip",
                     unpacked = listOf(UnpackedFile("unet.bin", 3000), UnpackedFile("metadata.json", 7))),
             ),
@@ -126,6 +126,7 @@ class ImageGenDownloadTest {
         var failMirrorOnce = true
         val states = mutableListOf<ImageDl>()
         assertFalse(ImageGenFiles.isDownloaded(root, model))
+        // 2.2.16 (c4c5464): only owner/name HF urls are mirrored, so the fake repo is "o/r"
         ImageDownloads.download(root, model, DownloadSource.HF_MIRROR, fetch = { url, target, expected, onBytes ->
             calls += url
             if (url.startsWith("https://hf-mirror.com") && failMirrorOnce) { failMirrorOnce = false; throw IOException("flaky") }
@@ -143,7 +144,7 @@ class ImageGenDownloadTest {
         assertFalse("zip deleted", File(dir, ".part/m.zip").exists())
         assertFalse(".part folder removed", File(dir, ".part").exists())
         assertFalse("flattened", File(dir, "top").exists())
-        assertEquals(listOf("https://hf-mirror.com/r/resolve/main/vocab.json", "https://hf-mirror.com/r/resolve/main/vocab.json", "https://example.com/m.zip"), calls)
+        assertEquals(listOf("https://hf-mirror.com/o/r/resolve/main/vocab.json", "https://hf-mirror.com/o/r/resolve/main/vocab.json", "https://example.com/m.zip"), calls)
         assertTrue(states.any { it is ImageDl.Extracting })
         val lastDl = states.filterIsInstance<ImageDl.Downloading>().last()
         assertEquals(lastDl.total, lastDl.done)
@@ -163,24 +164,27 @@ class ImageGenDownloadTest {
         val (model, sources) = fakeModel(src)
         val hosts = mutableListOf<String>()
         ImageDownloads.download(root, model, DownloadSource.HF_MIRROR, fetch = { url, target, _, _ ->
-            hosts += url.substringBefore("/r/")
+            hosts += url.substringBefore("/o/r/")
             if (url.startsWith("https://hf-mirror.com")) throw IOException("mirror down")
             sources.getValue(url.substringAfterLast('/')).copyTo(target, overwrite = true)
         }, publish = {}, retryDelayMs = 0)
-        assertEquals(3, hosts.count { it == "https://hf-mirror.com" })
+        // 2.2.16 (c4c5464) fetchAny: 2 tries without progress per source, then the next source
+        assertEquals(2, hosts.count { it == "https://hf-mirror.com" })
+        assertEquals(1, hosts.count { it == "https://huggingface.co" })
         assertTrue(ImageGenFiles.isDownloaded(root, model))
 
         val root2 = tmp()
         try {
             ImageDownloads.download(root2, model, DownloadSource.HF_MIRROR, fetch = { _, _, _, _ -> throw IOException("offline") }, publish = {}, retryDelayMs = 0)
             fail("must throw")
-        } catch (e: IOException) { assertEquals("offline", e.message) }
+        } catch (e: IOException) { assertTrue(e.message, e.message!!.contains("offline")) } // every source's error is listed
         assertFalse(ImageGenFiles.isDownloaded(root2, model))
     }
 
     @Test fun nothingToDownloadForHexagonModels() = runBlocking<Unit> {
         try {
-            ImageDownloads.download(tmp(), ImageCatalog.FLUX2_KLEIN, DownloadSource.HF_MIRROR, fetch = { _, _, _, _ -> }, publish = {})
+            // 2.4.0 (dfef2be): FLUX.2 Klein has files now; a model without files still throws
+            ImageDownloads.download(tmp(), ImageCatalog.FLUX2_KLEIN.copy(files = emptyList()), DownloadSource.HF_MIRROR, fetch = { _, _, _, _ -> }, publish = {})
             fail("must throw")
         } catch (_: IOException) { }
     }

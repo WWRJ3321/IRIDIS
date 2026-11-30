@@ -326,6 +326,7 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
  * the load settings (formerly the page 设置 › 模型与加载), shown at the bottom of the merged
  * 「模型与加载」 page ([com.iris.localai.ui.models.ModelsScreen]): one page for models, 档位 and loading.
  */
+@Suppress("SuspiciousIndentation") // body kept at its pre-merge indentation (moved from the old settings page)
 @Composable
 fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
     val s by vm.settings.collectAsStateWithLifecycle()

@@ -184,7 +184,8 @@ class V178Test {
             assertTrue("key $k still exists", k in now)
             assertEquals("default of $k", v, now[k].toString())
         }
-        assertEquals(setOf("tierProfiles", "thinkingBudget", "mnnNoVisual", "mnnForceNoMmap", "topBarCapsules", "showStatusRack", "welcomeAccepted", "thermalLimitC", "knowledgeInChat", "haptics", "sound", "ggufEngine", "themePalette", "backgroundImage", "backgroundBlur", "backgroundScrim", "renderHtml", "loadNetworkImages", "defaultModelFile", "visionSide", "fileViewStyle"), now.keys - DEFAULTS_177.map { it.first }.toSet() - setOf("askedBatteryExemption"))
+        // keys added after 1.7.7 (list refreshed for 3.1.5; additions only, none removed)
+        assertEquals(setOf("agentDefaultModelFile", "agentReset292", "autoFoldThinking", "autoThreads", "backgroundBlur", "backgroundImage", "backgroundScrim", "chatDefaultModelFile", "chatTextScale", "contextHintShown", "coolPauseC", "coolStopNow", "crashReportPopup", "defaultModelFile", "developerMode", "downloadSourceMigrated", "dynamicBlend", "dynamicIsland", "eggsFound", "fileViewStyle", "floatItems", "floatPeek", "floatSize", "foldThinkingByDefault", "ggufEngine", "haptics", "homeLayout", "idleQuips", "knowledgeInChat", "kvDiskCache", "lastGoodSource", "liquidGlass", "loadNetworkImages", "mnnForceNoMmap", "mnnNoVisual", "notes_seen", "promptOverrides", "renderHtml", "showStatusRack", "solidBackground", "sound", "themePalette", "thermalCutoffC", "thermalLimitC", "thinkLevel", "thinkingBudget", "tierProfiles", "topBarCapsules", "tour253_done", "translateEngine", "translateTarget", "ttsEngine", "uiStyle", "visionGpu", "visionSide", "voicePushToTalk", "warnPopups", "welcomeAccepted"), now.keys - DEFAULTS_177.map { it.first }.toSet() - setOf("askedBatteryExemption"))
     }
 
     // ---------------------------------------------------------------- pinning from the user's cores
@@ -358,7 +359,8 @@ class V178Test {
         val r = listOf("<thi", "nk>x</th", "ink>y<think>z").flatMap { q.push(it) } + q.flush()
         assertEquals("x", r.filter { it.thinking }.joinToString("") { it.text })
         assertEquals("y<think>z", r.filter { !it.thinking }.joinToString("") { it.text })
-        assertEquals("y<think>z", com.iris.localai.util.thinking.ThinkParser.parse("<think>x</think>y<think>z").answer)
+        // 2.2.8 part A (b4f2cb9): the stored-message parser strips the stray tag (the streaming splitter keeps it)
+        assertEquals("yz", com.iris.localai.util.thinking.ThinkParser.parse("<think>x</think>y<think>z").answer)
     }
 
     @Test fun idleUnloadWaitsForRegisteredRequestsAndReloads() {
@@ -432,7 +434,7 @@ class V178Test {
         "ttsPack" to "\"kokoro-int8-multi-lang-v1_1\"",
         "ttsSpeed" to "1.0",
         "autoSpeak" to "false",
-        "downloadSource" to "\"HF_MIRROR\"",
+        "downloadSource" to "\"AUTO\"", // 2.2.16 (c4c5464) 下载换源: AUTO picks the source
         "cloneVoiceId" to "\"\"",
         "cloneFidelity" to "0",
         "cloneStepsFast" to "4",

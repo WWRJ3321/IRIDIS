@@ -107,28 +107,4 @@ class V210ModelDirsTest {
         assertFalse(File(shared, "a.gguf").exists()); assertFalse(File(shared, "a.gguf.part").exists())
     }
 
-    @Test fun storageScanCountsSharedModelsAsExternal() {
-        val data = tmp.newFolder("data"); val ext = tmp.newFolder("ext"); val dl = tmp.newFolder("Download")
-        val shared = ModelDirs.sharedDir(dl)
-        val files = File(data, "files"); val cache = File(data, "cache")
-        val p = StorageUsage.Paths(
-            roots = listOf(data, ext), modelsDir = File(ext, "models"),
-            litertCache = File(files, "litert-cache"), mnnCache = File(cache, "mnn"), openclCache = File(cache, "opencl"),
-            npuRuntime = File(files, "npu"), voiceRoot = File(ext, "voice"), voiceClones = File(files, "voice-clones"),
-            workspace = File(files, "workspace"), privateWorkspace = File(files, "workspace"), undo = File(files, "agent-undo"),
-            memory = File(files, "memory"), alpine = File(files, "alpine"), conversations = File(files, "conversations"),
-            attachments = File(files, "attachments"), historyDb = emptyList(), cacheDir = cache, externalCache = null,
-            logFiles = emptyList(), restoreStage = File(files, ".restore"), sharedModelsDir = shared,
-        )
-        val a = StorageUsage.ModelRef("a.gguf", "A", "a.gguf", File(ext, "models/a.gguf").write(1000))
-        val b = StorageUsage.ModelRef("b.gguf", "B", "b.gguf", File(shared, "b.gguf").write(4000))
-        File(shared, "c.gguf.part").write(70)
-        val r = StorageUsage.scan(p, listOf(a, b), emptyList())
-        val g = r.group(StorageUsage.Category.MODELS)!!
-        assertFalse(g.entry("model:a.gguf")!!.external)
-        assertTrue(g.entry("model:b.gguf")!!.external)
-        assertEquals(1000, g.appBytes)
-        assertEquals(70, g.entry(StorageUsage.Ids.MODEL_LEFTOVER_SHARED)!!.bytes)
-        assertEquals(null, g.entry(StorageUsage.Ids.MODEL_LEFTOVER))
-    }
 }

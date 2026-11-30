@@ -92,6 +92,8 @@ class ImageGenFilesTest {
     @Test fun sizes() {
         assertEquals(709_785_222L + 1_059_962L + 524_619L, ImageGenFiles.sizeBytes(ImageCatalog.SD15_QNN))
         assertEquals(1_154_788_884L, ImageGenFiles.sizeBytes(ImageCatalog.SD15_MNN))
-        assertNull(ImageGenFiles.sizeBytes(ImageCatalog.FLUX2_KLEIN))
+        // 2.4.0 (dfef2be): FLUX.2 Klein is a downloadable sd.cpp model now (GGUF + Qwen3-4B + sd lib + VAE)
+        assertEquals(5_364_719_268L, ImageGenFiles.sizeBytes(ImageCatalog.FLUX2_KLEIN))
+        assertNull(ImageGenFiles.sizeBytes(ImageCatalog.FLUX2_KLEIN.copy(files = emptyList())))
     }
 }

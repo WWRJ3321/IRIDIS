@@ -20,8 +20,9 @@ class ImageGenUiTest {
         assertNull("QNN model has no img2img", r.initImagePath)
         assertEquals(512, r.width); assertEquals(512, r.height); assertEquals(7L, r.seed)
 
-        val hex = ImageGenUi(modelId = ImageCatalog.FLUX2_KLEIN.id, prompt = "cat")
-        assertFalse(hex.canGenerate)
+        // 2.4.0 (dfef2be): FLUX.2 Klein runs on sd.cpp; canGenerate only needs a prompt and no running job
+        val flux = ImageGenUi(modelId = ImageCatalog.FLUX2_KLEIN.id, prompt = "cat")
+        assertTrue(flux.canGenerate)
         assertFalse(ImageGenUi().canGenerate)
         assertTrue(ImageGenUi(prompt = "x").canGenerate)
         assertTrue(ImageGenUi(prompt = "x").request().seed >= 0)

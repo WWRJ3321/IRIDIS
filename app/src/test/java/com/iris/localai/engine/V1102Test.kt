@@ -59,36 +59,37 @@ class V1102Test {
 
     // ================================================================ A. composer
 
+    // 3.0.0 Beta6 (30494ba) 自定布局: the composer renders its buttons from HomeLayout rows
+    // (UPPER above the text field, LOWER below it); the default keeps the old arrangement.
     @Test fun agentPillIsTopLeftAboveTheTextField() {
         val b = composerBody
-        val agent = b.indexOf("ComposerText.AGENT,")
+        val d = com.iris.localai.data.HomeLayout.DEFAULT
+        assertEquals(com.iris.localai.data.HomeItem.AGENT, d.start(com.iris.localai.data.HomeLayout.Row.UPPER).first())
+        val upper = b.indexOf("LayoutRow(layout, HomeLayout.Row.UPPER")
         val field = b.indexOf("BasicTextField(")
-        val edit = b.indexOf("\"编辑消息\"")
+        val edit = b.indexOf("R.string.chat_2fb441") // 编辑消息
+        assertTrue("upper row exists", upper > 0)
+        assertTrue("upper row above the text field", upper < field)
+        assertTrue("below the 编辑消息 row", edit in 1 until upper)
+        val agent = b.indexOf("HomeItem.AGENT -> ComposerPill( ComposerText.AGENT,")
         assertTrue("agent pill exists", agent > 0)
-        assertTrue("agent pill above the text field", agent < field)
-        assertTrue("below the 编辑消息 row", edit in 1 until agent)
-        // its own row, start-aligned (no weight / end arrangement before it)
-        val row = b.substring(b.lastIndexOf("Row(", agent), agent)
-        assertFalse(row.contains("Arrangement.End") || row.contains("Alignment.End"))
         assertTrue(b.substring(agent, b.indexOf(")", b.indexOf("compact", agent))).contains("compact = true"))
-        assertTrue(b.substring(agent, field).contains("onClick = onToggleAgent"))
+        assertTrue(b.substring(agent, b.indexOf("HomeItem.SKILLS", agent)).contains("onClick = onToggleAgent"))
     }
 
     @Test fun thinkingAndSpeedStayInTheBottomRow() {
         val b = composerBody
+        val d = com.iris.localai.data.HomeLayout.DEFAULT
+        assertEquals(listOf(com.iris.localai.data.HomeItem.THINK, com.iris.localai.data.HomeItem.SPEED), d.start(com.iris.localai.data.HomeLayout.Row.LOWER))
+        assertEquals(listOf(com.iris.localai.data.HomeItem.VOICE), d.end(com.iris.localai.data.HomeLayout.Row.LOWER))
         val field = b.indexOf("BasicTextField(")
-        val think = b.indexOf("ComposerText.THINK,")
-        val speed = b.indexOf("SpeedChip(state.resourceTier")
-        // 2.2: the mic + round button became one voice capsule (see v220/V220ComposerTest)
-        val action = b.indexOf("ComposerActions.of(")
-        val mic = b.indexOf("VoiceCapsuleButton(")
-        assertTrue(field in 1 until think)
-        assertTrue(think < speed && speed < action && action < mic)
-        // 智能体 + 技能 (2.2) + 思考 pills + one speed chip
-        assertEquals(3, Regex("ComposerPill\\(").findAll(b).count())
+        val lower = b.indexOf("LayoutRow(layout, HomeLayout.Row.LOWER")
+        assertTrue(field in 1 until lower)
+        // 智能体 + 技能 (2.2) pills + 思考 (ThinkPill) + one speed chip
+        assertEquals(2, Regex("ComposerPill\\(").findAll(b).count())
+        assertEquals(1, Regex("ThinkPill\\(").findAll(b).count())
         assertEquals(1, Regex("SpeedChip\\(").findAll(b).count())
     }
-
 
     @Test fun roundActionFollowsTheOldRules() {
         // 2.1.7: text while generating = 发送 (补充 / interrupt).

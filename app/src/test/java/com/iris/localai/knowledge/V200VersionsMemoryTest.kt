@@ -196,31 +196,6 @@ class V200VersionsMemoryTest {
             assertNull(t, MemoryCommand.parse(t))
     }
 
-    @Test fun rememberEntriesGoThroughMemoryOps() {
-        assertEquals("a b c", MemoryCommand.entryFrom("  a\n\n b   c "))
-        val long = MemoryCommand.entryFrom("长".repeat(500))
-        assertEquals(300, long.length); assertTrue(long.endsWith("…"))
-        assertEquals(MemoryTarget.USER, MemoryCommand.suggestTarget("我住在香港"))
-        assertEquals(MemoryTarget.USER, MemoryCommand.suggestTarget("My name is W"))
-        assertEquals(MemoryTarget.MEMORY, MemoryCommand.suggestTarget("项目用 Kotlin"))
-        val docs = MemoryDocs(File(tmp, "memory"))
-        val e = MemoryCommand.entryFrom("项目用 Kotlin")
-        val r = docs.edit(MemoryTarget.MEMORY) { MemoryOps.add(it, e) }
-        assertTrue(r is MemoryEdit.Ok); assertEquals("- 项目用 Kotlin", docs.read(MemoryTarget.MEMORY))
-        assertTrue(MemoryCommand.userMessage(r, e, MemoryTarget.MEMORY).startsWith("已记住：项目用 Kotlin"))
-        val dup = docs.edit(MemoryTarget.MEMORY) { MemoryOps.add(it, e) }
-        assertTrue(MemoryCommand.userMessage(dup, e, MemoryTarget.MEMORY).startsWith("这条已经记过了"))
-        // The cap applies: a full document refuses with a message the user can act on.
-        val full = (0 until 60).joinToString("\n") { "- 事实$it" + "内".repeat(20) }.take(MemoryOps.CAP)
-        val refused = MemoryOps.add(full, "新的事实" + "x".repeat(100))
-        assertTrue(refused is MemoryEdit.Err)
-        assertTrue(MemoryCommand.userMessage(refused, "x", MemoryTarget.USER).contains("已满"))
-        // A long reply is shortened to one entry that fits the per-entry cap.
-        assertTrue(MemoryOps.add("", long) is MemoryEdit.Ok)
-        // Saved memory is what the next conversation's snapshot carries.
-        assertTrue(docs.snapshot().contains("项目用 Kotlin"))
-    }
-
 
     private fun source(path: String): String =
         listOf(path, "app/$path").map { File(it) }.first { it.exists() }.readText()

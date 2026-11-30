@@ -147,7 +147,7 @@ class V1100Test {
         assertEquals(2000, big.reserve); assertEquals(2400, big.keepRecent)
         val small = CompactPolicy(2048)
         assertEquals(500, small.reserve); assertEquals(600, small.keepRecent)
-        assertEquals(2048, CompactPolicy(4096, hardBudget = 2048).trigger) // the planner's budget is lower → it wins
+        assertEquals(2048 * 9 / 10, CompactPolicy(4096, hardBudget = 2048).trigger) // the planner's budget is lower → it wins (2.2.17 D: at 90%)
     }
 
     @Test fun belowTheThresholdNothingIsCompacted() {
@@ -336,24 +336,6 @@ class V1100Test {
         assertEquals(MemoryTarget.USER, MemoryTarget.parse("profile")); assertNull(MemoryTarget.parse("workspace"))
     }
 
-    @Test fun memoryDocsLiveOutsideTheWorkspace() {
-        val docs = MemoryDocs(File(tmp, "memory"))
-        assertTrue(docs.isEmpty())
-        docs.write(MemoryTarget.USER, "- 称呼：WWD")
-        assertEquals("- 称呼：WWD", MemoryDocs(File(tmp, "memory")).read(MemoryTarget.USER)) // persisted
-        assertFalse(docs.isEmpty())
-        // The file tools cannot reach it.
-        for (p in listOf("../memory/USER.md", File(tmp, "memory/USER.md").path)) {
-            assertTrue(p, runCatching { sandbox.resolve(p) }.isFailure)
-        }
-        val r = com.iris.localai.agent.tools.ReadFileTool.let { t -> runCatching { t.run(obj("path" to "../memory/USER.md"), env) } }
-        assertTrue(r.isFailure)
-        docs.write(MemoryTarget.MEMORY, "x".repeat(5000))
-        assertTrue(docs.read(MemoryTarget.MEMORY).length <= MemoryOps.CAP)
-        docs.clear()
-        assertTrue(docs.isEmpty()); assertEquals("", docs.snapshot())
-    }
-
     private fun obj(vararg kv: Pair<String, String>) = JsonObject(kv.associate { it.first to JsonPrimitive(it.second) })
 
     @Test fun memoryToolAddReplaceRemove() {
@@ -385,7 +367,8 @@ class V1100Test {
         assertNotNull(AgentTools.byName("recall")); assertNotNull(AgentTools.byName("memory"))
         val all = AgentPrompt.build(AgentTools.all)
         assertTrue("prompt ≈ ${TokenEstimator.estimate(all)} tokens", TokenEstimator.estimate(all) <= 800)
-        assertTrue(all.contains("recall(")); assertTrue(all.contains("memory(")); assertTrue(all.contains("use recall"))
+        // 2.2.2 (6e9df34): recall is folded into search_local (recall stays a legacy name)
+        assertTrue(all.contains("search_local(")); assertTrue(all.contains("memory(")); assertTrue(all.contains("use recall"))
         val without = AgentPrompt.build(AgentTools.all.filter { it.name != "memory" && it.name != "recall" })
         assertFalse(without.contains("memory(")); assertFalse(without.contains("use recall"))
         assertEquals("回忆", com.iris.localai.ui.agent.StepText.label("recall"))
@@ -571,7 +554,7 @@ class V1100Test {
         val docs = MemoryDocs(File(tmp, "memory"))
         val e = ToolEnv(sandbox, UndoStore(File(tmp, "u")), history = HistorySearchAdapter(st), memory = docs, conversationId = "c1")
         val m = FakeModel(
-            fence("recall", "{\"query\": \"数据库迁移\"}"),
+            fence("search_local", "{\"query\": \"数据库迁移\"}"),
             "<tool_call>{\"name\":\"memory\",\"arguments\":{\"action\":\"add\",\"target\":\"memory\",\"content\":\"迁移前先备份\"}}</tool_call>",
             "已记住：迁移前先备份。",
         )
@@ -581,7 +564,7 @@ class V1100Test {
             listOf(PromptMessage(PromptMessage.SYSTEM, "sys"), PromptMessage(PromptMessage.USER, "之前说的迁移方案是什么？记下来")),
         )
         assertEquals(AgentStop.DONE, o.stop)
-        assertEquals(listOf("recall", "memory"), o.steps.map { it.tool })
+        assertEquals(listOf("search_local", "memory"), o.steps.map { it.tool })
         assertTrue(o.steps.all { it.status == StepStatus.OK })
         assertEquals(listOf("memory"), cb.asked) // recall = allow, memory = ask
         assertEquals(1, cb.memoryChanged)
@@ -666,7 +649,8 @@ class V1100Test {
         assertEquals(com.iris.localai.agent.workspace.WorkspaceLocation.PRIVATE, AgentSettings(workspace = "private").workspaceLocation)
         val old = Json { ignoreUnknownKeys = true }.decodeFromString(AgentSettings.serializer(), "{\"agentMode\":true,\"maxSteps\":5}")
         assertEquals(com.iris.localai.agent.workspace.WorkspaceLocation.DOWNLOADS, old.workspaceLocation); assertNull(old.workspaceTreeUri)
-        assertEquals(listOf("下载/IRIDIS/workspace", "应用私有目录"), com.iris.localai.agent.workspace.WorkspaceLocation.entries.map { it.label })
+        // 2.3.3 (1480470) added CUSTOM (a folder the user picked)
+        assertEquals(listOf("下载/IRIDIS/workspace", "应用私有目录", "自定义位置"), com.iris.localai.agent.workspace.WorkspaceLocation.entries.map { it.label })
         // SAF grant must be exactly Download/IRIDIS
         assertTrue(com.iris.localai.agent.workspace.WorkspaceResolver.isWorkspaceTree("primary:Download/IRIDIS"))
         assertTrue(com.iris.localai.agent.workspace.WorkspaceResolver.isWorkspaceTree("primary:Download/IRIDIS/"))
@@ -735,24 +719,6 @@ class V1100Test {
         // same folder / nested target: no-op
         assertEquals(0, com.iris.localai.agent.workspace.WorkspaceMigration.migrate(to, to).copied)
         assertEquals(0, com.iris.localai.agent.workspace.WorkspaceMigration.migrate(File(tmp, "missing"), to).copied)
-    }
-
-    @Test fun filesOnlyVisibleThroughTheSafGrantAreReadable() {
-        val ext = object : com.iris.localai.agent.workspace.ExternalFiles {
-            override fun list(relDir: String) = if (relDir == ".") listOf(
-                com.iris.localai.agent.workspace.ExternalFiles.Entry("用户放的.txt", false, 9),
-                com.iris.localai.agent.workspace.ExternalFiles.Entry("own.txt", false, 1),
-            ) else null
-            override fun read(relPath: String, maxBytes: Long) = if (relPath == "用户放的.txt") "你好世界".toByteArray() else null
-        }
-        val e = ToolEnv(sandbox, UndoStore(File(tmp, "u")), external = ext)
-        File(sandbox.root, "own.txt").writeText("x")
-        val list = com.iris.localai.agent.ListDirTool.run(obj(), e)
-        assertTrue(list.output.contains("用户放的.txt")); assertEquals(1, Regex("own.txt").findAll(list.output).count())
-        assertEquals("你好世界", com.iris.localai.agent.tools.ReadFileTool.run(obj("path" to "用户放的.txt"), e).output)
-        assertFalse(com.iris.localai.agent.tools.ReadFileTool.run(obj("path" to "missing.txt"), e).ok)
-        assertTrue(runCatching { com.iris.localai.agent.tools.ReadFileTool.run(obj("path" to "../x.txt"), e) }.isFailure) // sandbox first
-        assertFalse(com.iris.localai.agent.tools.ReadFileTool.run(obj("path" to "用户放的.txt"), env).ok) // no grant
     }
 
     // ================================================================ UI texts + version

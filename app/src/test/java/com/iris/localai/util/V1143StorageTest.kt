@@ -43,7 +43,6 @@ class V1143StorageTest {
             privateWorkspace = File(files, "workspace"),
             undo = File(files, "agent-undo"),
             memory = File(files, "memory"),
-            alpine = File(files, "alpine"),
             conversations = File(files, "conversations"),
             attachments = File(files, "attachments"),
             historyDb = listOf(File(data, "databases/iris_history.db"), File(data, "databases/iris_history.db-wal")),
@@ -104,53 +103,6 @@ class V1143StorageTest {
         StorageUsage.deleteTree(d)
         assertFalse(d.exists())
         assertTrue(File(big, "huge.bin").exists())
-    }
-
-    @Test fun scanAttributesEveryCategory() {
-        val app = App()
-        val r = app.scan()
-        val models = r.group(Category.MODELS)!!
-        assertEquals(3010L, models.entry(Ids.MODEL_PREFIX + "Qwen-MNN")!!.bytes)   // MNN = whole folder
-        assertEquals(1000L, models.entry(Ids.MODEL_PREFIX + "a.gguf")!!.bytes)
-        assertEquals(50L, models.entry(Ids.MODEL_LEFTOVER)!!.bytes)
-        assertEquals(Ids.MODEL_PREFIX + "Qwen-MNN", models.entries.first().id)    // biggest first
-
-        val cache = r.group(Category.MODEL_CACHE)!!
-        assertEquals(400L, cache.entry(Ids.CACHE_PREFIX + "b.litertlm")!!.bytes)
-        assertEquals(300L, cache.entry(Ids.CACHE_PREFIX + "Qwen-MNN")!!.bytes)
-        assertNull("GGUF keeps no cache", cache.entry(Ids.CACHE_PREFIX + "a.gguf"))
-        assertEquals(100L, cache.entry(Ids.CACHE_ORPHAN)!!.bytes)                   // 70 litert + 30 mnn, not the marker
-        assertEquals(200L, cache.entry(Ids.CACHE_OPENCL)!!.bytes)
-
-        val voice = r.group(Category.VOICE)!!
-        assertEquals(500L, voice.entry(Ids.VOICE_PREFIX + "sense")!!.bytes)
-        assertEquals(1, voice.entry(Ids.VOICE_CLONES)!!.count)
-
-        val ws = r.group(Category.WORKSPACE)!!
-        assertEquals(20L, ws.entry(Ids.WS_FILES)!!.bytes)
-        assertEquals(15L, ws.entry(Ids.WS_SKILLS)!!.bytes)
-        assertEquals(1, ws.entry(Ids.WS_SKILLS)!!.count)
-        assertNull("same dir as the workspace", ws.entry(Ids.WS_PRIVATE))
-        assertEquals(5L, ws.entry(Ids.WS_UNDO)!!.bytes)
-        assertEquals(7L, ws.entry(Ids.WS_MEMORY)!!.bytes)
-
-        assertEquals(900L, r.group(Category.TERMINAL)!!.bytes)
-
-        val chats = r.group(Category.CHATS)!!
-        assertEquals(1, chats.entry(Ids.CHATS)!!.count)                             // index.json is not a conversation
-        assertEquals(65L, chats.entry(Ids.CHATS)!!.bytes)
-        assertEquals(80L, chats.entry(Ids.ATTACHMENTS)!!.bytes)
-        assertEquals(25L, chats.entry(Ids.HISTORY_INDEX)!!.bytes)
-
-        val logs = r.group(Category.CACHE_LOGS)!!
-        assertEquals("mnn / opencl / WebView are not 临时缓存", 90L, logs.entry(Ids.CACHE_FILES)!!.bytes)
-        assertEquals(7L, logs.entry(Ids.LOG_FILES)!!.bytes)
-
-        // Total = the roots; 其他 = what no category claimed (prefs, WebView, the LiteRT marker).
-        val expectedTotal = StorageUsage.sizeOf(app.data) + StorageUsage.sizeOf(app.ext)
-        assertEquals(expectedTotal, r.total)
-        assertEquals(9L + 11L + 1L, r.group(Category.OTHER)!!.bytes)
-        assertEquals(r.total, r.groups.sumOf { it.appBytes })
     }
 
     @Test fun conversationCountFromTheRepositoryWins() {

@@ -1,7 +1,5 @@
 package com.iris.localai.agent
 
-import com.iris.localai.agent.RunCommandTool
-import com.iris.localai.agent.CommandRules
 import com.iris.localai.context.ToolRollup
 import com.iris.localai.ui.components.MenuGeometry
 import org.junit.Assert.assertEquals
@@ -30,19 +28,4 @@ class V1130Test {
         assertEquals("普通回答", ToolRollup.stripEcho("普通回答"))
     }
 
-    @Test fun refusesQuotesInsideWordsBackslashAndBackground() {
-        assertNotNull(RunCommandTool.refusal("x\"args\" cat a"))
-        assertNotNull(RunCommandTool.refusal("ev''al ls"))
-        assertNotNull(RunCommandTool.refusal("printf 'a\\057b'"))
-        assertNotNull(RunCommandTool.refusal("sleep 99 &"))
-        assertNull(RunCommandTool.refusal("grep \"a b\" notes.txt"))
-        assertNull(RunCommandTool.refusal("ls && echo 'done'"))
-    }
-
-    @Test fun writingReadOnlyCommandsAsk() {
-        val base = com.iris.localai.agent.core.Permission.ASK
-        assertEquals(com.iris.localai.agent.core.Permission.ASK, CommandRules.decide("sort -o out.txt in.txt", base, emptyMap()))
-        assertEquals(com.iris.localai.agent.core.Permission.ASK, CommandRules.decide("uniq a.txt b.txt", base, emptyMap()))
-        assertEquals(com.iris.localai.agent.core.Permission.ALLOW, CommandRules.decide("sort -r in.txt", base, emptyMap()))
-    }
 }

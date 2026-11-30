@@ -13,27 +13,6 @@ import org.junit.Test
 import java.io.File
 
 class V1110Test {
-    @Test fun backendParse() {
-        assertEquals(CommandBackend.BUILTIN, CommandBackend.parse(null))
-        assertEquals(CommandBackend.TERMUX, CommandBackend.parse("termux"))
-        assertEquals(CommandBackend.BUILTIN, AgentSettings(commandBackend = "x").sanitized().backend)
-    }
-
-    @Test fun termuxRefusal() {
-        assertNull(TermuxResult.refusal("pkg install python -y"))
-        assertNull(TermuxResult.refusal("python3 -c 'print(1)'"))
-        assertNull(TermuxResult.refusal("rm -rf build"))
-        assertNotNull(TermuxResult.refusal("su -c id"))
-        assertNotNull(TermuxResult.refusal("rm -rf /"))
-        assertNotNull(TermuxResult.refusal("rm -rf ~"))
-        assertNotNull(TermuxResult.refusal("rm -rf /sdcard"))
-        assertNotNull(TermuxResult.refusal(":(){ :|:& };:"))
-    }
-
-    @Test fun termuxMerge() {
-        assertEquals("a\nb", TermuxResult.merge("a\n", "b", null))
-        assertEquals("[Termux] x", TermuxResult.merge("", null, "x"))
-    }
 
     @Test fun normalizeUrl() {
         assertEquals("https://example.com", BrowserText.normalizeUrl("example.com"))
@@ -88,17 +67,4 @@ class V1110Test {
         assertNotNull(AgentTools.byName("browser"))
     }
 
-    @Test fun runCommandUsesTermuxRules() {
-        val dir = kotlin.io.path.createTempDirectory("v1110").toFile()
-        val shell = ShellRunner { c, _, _, _ -> ShellOutput(0, "ran $c", false, false) }
-        val termux = ToolEnv(WorkspaceSandbox(dir), UndoStore(File(dir, "u")), shell = shell, shellKind = CommandBackend.TERMUX)
-        assertTrue(RunCommandTool.run(buildJsonObject { put("command", "python3 -V") }, termux).ok)
-        val builtin = ToolEnv(WorkspaceSandbox(dir), UndoStore(File(dir, "u")), shell = shell)
-        assertFalse(RunCommandTool.run(buildJsonObject { put("command", "curl example.com") }, builtin).ok)
-    }
-
-    @Test fun texts() {
-        assertTrue(com.iris.localai.ui.agent.ToolPageText.BACKEND_NOTE.contains("Termux"))
-        assertTrue(TermuxBridge.SETUP.contains("allow-external-apps=true"))
-    }
 }

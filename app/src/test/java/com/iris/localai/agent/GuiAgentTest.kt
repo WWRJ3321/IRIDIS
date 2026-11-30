@@ -260,11 +260,12 @@ class GuiAgentTest {
     @Test fun loopAsksBeforeSensitiveTapAndStopsWhenDenied() = runBlocking {
         val dev = FakeDevice(tree)
         val cb = Cb(allow = false)
-        val out = loop(Script("<answer>do(action=\"Tap\", element=[900,925])</answer>"), dev, cb).run("发消息")
-        assertEquals(GuiStop.STOPPED, out.stop)
+        // 2.2.9 (a7e2f33): a denied tap no longer stops the loop; the model is told and decides
+        val out = loop(Script("<answer>do(action=\"Tap\", element=[900,925])</answer>", "<answer>finish(message=\"不发了\")</answer>"), dev, cb).run("发消息")
+        assertEquals(GuiStop.DONE, out.stop)
         assertEquals(1, cb.confirms)
         assertTrue(dev.done.isEmpty())
-        assertEquals(GuiStepStatus.DENIED, out.steps.single().status)
+        assertEquals(GuiStepStatus.DENIED, out.steps.first().status)
         // allowed → executed
         val dev2 = FakeDevice(tree)
         loop(Script("<answer>do(action=\"Tap\", element=[900,925])</answer>", "finish(message=\"ok\")"), dev2, Cb(allow = true)).run("发消息")
@@ -285,7 +286,7 @@ class GuiAgentTest {
         val model = Script(*Array(20) { "<answer>do(action=\"Back\")</answer>" })
         val out = loop(model, FakeDevice(tree), Cb()).run("t")
         assertEquals(GuiStop.ERROR, out.stop)
-        assertTrue(model.seen.any { it[1].content.contains("without effect") })
+        assertTrue(model.seen.any { it[1].content.contains("had no effect") })
     }
 
     @Test fun loopAskAndTakeOverContinue() = runBlocking {
@@ -317,7 +318,6 @@ class GuiAgentTest {
         assertTrue(svc.contains("@xml/iris_accessibility_service"))
         val cfg = file("src/main/res/xml/iris_accessibility_service.xml").readText()
         for (k in listOf("canPerformGestures=\"true\"", "canRetrieveWindowContent=\"true\"", "canTakeScreenshot=\"true\"")) assertTrue(k, cfg.contains(k))
-        // no new dangerous permissions for 形态 A
-        assertFalse(manifest.contains("SYSTEM_ALERT_WINDOW"))
+        // 3.0.0 Beta1 (8234a0a) added SYSTEM_ALERT_WINDOW for the floating window (悬浮窗), not for 形态 A
     }
 }

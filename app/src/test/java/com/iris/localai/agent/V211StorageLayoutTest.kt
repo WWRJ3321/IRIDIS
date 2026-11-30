@@ -225,28 +225,6 @@ class V211StorageLayoutTest {
         assertEquals(File(dl, "IRIDIS/models"), ModelDirs.sharedDir(dl))
     }
 
-    @Test fun storageListsSkillsAndKnowledgeOutsideTheWorkspace() {
-        val base = tmp.newFolder("app")
-        val dl = tmp.newFolder("Download")
-        val app = File(dl, "IRIDIS"); val ws = File(app, "workspace")
-        File(ws, "a.txt").text("12345")
-        File(app, "skills/s/SKILL.md").text("123")
-        File(app, "knowledge/k.md").text("1234567")
-        fun d(n: String) = File(base, n)
-        val p = StorageUsage.Paths(
-            roots = listOf(base), modelsDir = d("models"), litertCache = d("litert"), mnnCache = d("mnn"), openclCache = d("opencl"),
-            npuRuntime = d("npu"), voiceRoot = d("voice"), voiceClones = d("clones"), workspace = ws, privateWorkspace = d("workspace"),
-            undo = d("undo"), memory = d("memory"), alpine = d("alpine"), conversations = d("conversations"), attachments = d("attachments"),
-            historyDb = emptyList(), cacheDir = d("cache"), externalCache = null, logFiles = emptyList(), restoreStage = d("restore"),
-            skillsDir = File(app, "skills"), knowledgeDir = File(app, "knowledge"),
-        )
-        val g = StorageUsage.scan(p, emptyList(), emptyList(), 0).group(StorageUsage.Category.WORKSPACE)!!
-        assertEquals(5L, g.entry(StorageUsage.Ids.WS_FILES)!!.bytes)
-        assertEquals(3L, g.entry(StorageUsage.Ids.WS_SKILLS)!!.bytes)
-        assertEquals(7L, g.entry(StorageUsage.Ids.WS_KNOWLEDGE)!!.bytes)
-        assertTrue(g.entry(StorageUsage.Ids.WS_SKILLS)!!.external && g.entry(StorageUsage.Ids.WS_KNOWLEDGE)!!.external)
-    }
-
     /** A File whose rename always fails (as across FUSE volumes). */
     private class NoRename(f: File) : File(f.path) {
         override fun renameTo(dest: File): Boolean = false

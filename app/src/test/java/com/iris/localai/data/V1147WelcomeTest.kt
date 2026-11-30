@@ -39,8 +39,9 @@ class V1147WelcomeTest {
         assertTrue(WelcomeText.DISCLAIMER.contains("智能体操作的后果由你自行承担"))
         assertEquals(listOf("本地推理", "智能体", "开源"), WelcomeText.FEATURES.map { it.first })
         val src = welcome
-        assertTrue(src.contains("\"开始使用\""))
-        assertTrue(src.contains("本应用按原样提供，不提供任何担保。AI 生成内容可能有误"))
+        // 2.3.1 (b18f430) 多语言界面: the texts live in string resources; the screen uses WelcomeText
+        assertTrue(src.contains("WelcomeText.START"))
+        assertTrue(src.contains("WelcomeText.DISCLAIMER"))
         assertTrue(src.contains("c.textTertiary"))
         assertTrue(src.contains("R.drawable.iridis_wordmark_ink") && src.contains("R.drawable.iridis_wordmark_accent"))
         assertTrue(src.contains("R.drawable.ic_iris_mark"))

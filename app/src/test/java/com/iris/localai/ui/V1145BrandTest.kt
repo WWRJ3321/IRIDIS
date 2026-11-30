@@ -10,7 +10,7 @@ import java.io.File
 class V1145BrandTest {
     private fun res(p: String) = listOf(File("src/main/res/$p"), File("app/src/main/res/$p")).first { it.exists() }.readText()
 
-    @Test fun appNameIsIridis() = assertTrue(res("values/strings.xml").contains("<string name=\"app_name\">IRIDIS</string>"))
+    @Test fun appNameIsIridis() = assertTrue(res("values/strings.xml").contains("<string name=\"app_name\" translatable=\"false\">IRIDIS</string>")) // 2.3.1 (b18f430) marked untranslatable
 
     @Test fun versionLineUsesNewName() = assertEquals("IRIDIS 1.14.5-full", SettingsText.versionLine("1.14.5-full"))
 

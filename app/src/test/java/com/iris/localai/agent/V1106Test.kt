@@ -9,15 +9,11 @@ import com.iris.localai.agent.core.AgentStep
 import com.iris.localai.agent.core.AgentStop
 import com.iris.localai.agent.tools.AgentTool
 import com.iris.localai.agent.tools.AgentTools
-import com.iris.localai.agent.EditFileTool
 import com.iris.localai.agent.workspace.ExternalFiles
 import com.iris.localai.agent.core.ModelTurn
 import com.iris.localai.agent.core.PermissionPolicy
 import com.iris.localai.agent.core.Permission
 import com.iris.localai.agent.tools.ReadFileTool
-import com.iris.localai.agent.RunCommandTool
-import com.iris.localai.agent.ShellOutput
-import com.iris.localai.agent.ShellRunner
 import com.iris.localai.agent.core.ToolCall
 import com.iris.localai.agent.tools.ToolEnv
 import com.iris.localai.agent.tools.ToolRisk
@@ -118,15 +114,6 @@ class V1106Test {
         override fun delete(relPath: String) = files.remove(relPath) != null
     }
 
-    @Test fun editsAFileOnlyVisibleThroughTheGrant() {
-        val ext = Ext(mutableMapOf("user.md" to "hello world".toByteArray()))
-        val env = ToolEnv(sandbox, undo, external = ext)
-        val r = EditFileTool.run(obj("path" to "user.md", "old" to "world", "new" to "IRIS"), env)
-        assertTrue(r.output, r.ok)
-        assertEquals("hello IRIS", String(ext.files["user.md"]!!))
-        assertEquals(1, undo.count())
-    }
-
     @Test fun notFoundCarriesTheAccessHint() {
         val env = ToolEnv(sandbox, undo, accessHint = "turn on 全部文件访问")
         val r = ReadFileTool.run(obj("path" to "missing.md"), env)
@@ -136,25 +123,6 @@ class V1106Test {
     }
 
     // ---- run_command ----
-
-    @Test fun runCommandRefusesPathsOutsideTheWorkspace() {
-        assertNull(RunCommandTool.refusal("ls -la"))
-        assertNull(RunCommandTool.refusal("grep -n TODO notes/*.md | head -20"))
-        assertNull(RunCommandTool.refusal("cat a.txt > /dev/null"))
-        assertNotNull(RunCommandTool.refusal("cat ../secret"))
-        assertNotNull(RunCommandTool.refusal("ls /data/data"))
-        assertNotNull(RunCommandTool.refusal("cat ~/x"))
-        assertNotNull(RunCommandTool.refusal("su -c id"))
-        assertNotNull(RunCommandTool.refusal("  "))
-    }
-
-    @Test fun runCommandBlocksEveryWayOut() {
-        for (ok in listOf("sed -i 's/a/b/' notes.md", "grep -rn content .", "find . -name '*.md' | wc -l", "mkdir -p a/b && mv x.txt a/b", "cp a.txt b.txt"))
-            assertNull(ok, RunCommandTool.refusal(ok))
-        for (bad in listOf("cd sub && ls", "ln -s x y", "echo \$HOME", "cat `echo a`", "sh -c ls", "find -L . -name x",
-                "find . -exec cat {} +", "cp -s a b", "ls a/../..", "tar xf a.tar", "cat a\nls /", "/system/bin/ls", "xargs cat", "ls|sh"))
-            assertNotNull(bad, RunCommandTool.refusal(bad))
-    }
 
     @Test fun promptLogKeepsEveryCallAndFormats() {
         val log = com.iris.localai.util.diagnostics.PromptLog(maxReplies = 2)
@@ -169,21 +137,6 @@ class V1106Test {
         val f = com.iris.localai.util.diagnostics.PromptLog.format(two.get("a"))
         assertTrue(f.contains("共 2 次") && f.contains("SYS2") && f.contains("系统 system"))
         assertTrue(com.iris.localai.util.diagnostics.PromptLog.format(emptyList()).contains("没有记录"))
-    }
-
-    @Test fun runCommandUsesTheWorkspaceAsCwdAndReportsExit() {
-        var cwd: File? = null
-        val shell = ShellRunner { _, dir, _, _ -> cwd = dir; ShellOutput(1, "oops", false, false) }
-        val r = RunCommandTool.run(obj("command" to "ls"), ToolEnv(sandbox, undo, shell = shell))
-        assertEquals(sandbox.root, cwd)
-        assertFalse(r.ok)
-        assertTrue(r.output.contains("[exit 1]"))
-    }
-
-    @Test fun runCommandAsksByDefault() {
-        assertEquals(ToolRisk.DELETE, RunCommandTool.risk)
-        assertEquals(Permission.ASK, PermissionPolicy.defaultFor(RunCommandTool.risk))
-        assertTrue(AgentTools.all.contains(RunCommandTool))
     }
 
     @Test fun promptWithEveryToolStaysCompact() {

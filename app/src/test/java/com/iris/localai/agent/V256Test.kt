@@ -4,7 +4,7 @@ import com.iris.localai.engine.GgufQuant
 import com.iris.localai.engine.MoeLoad
 import com.iris.localai.util.io.HttpDownload
 import com.iris.localai.util.io.ParallelDownload
-import com.sun.net.httpserver.HttpServer
+import com.iris.localai.testutil.MiniHttpServer as HttpServer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

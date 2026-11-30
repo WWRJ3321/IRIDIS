@@ -8,9 +8,14 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Install SDK components
+        # third_party/mnn/libMNN.a (ci/mnn-out) is built by mnn.yml with NDK r30; linking it with r27c fails
+        # (undefined std::__ndk1::__hash_memory). Build the app with the same r30 via local.properties ndk.path.
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDKV=$("$SDKM" --list 2>/dev/null | grep -o 'ndk;30\.[0-9.]*' | sort -V | tail -1)
+          echo "using $NDKV"; test -n "$NDKV"
+          yes | "$SDKM" "platforms;android-36" "build-tools;35.0.0" "$NDKV" > /dev/null
+          echo "ndk.path=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> local.properties
       - run: sh scripts/fetch-deps.sh
       - name: Native engine tests (host, real model)
         # Hugging Face hiccups must not turn the whole build red; the Gradle unit tests below still gate.

@@ -10,16 +10,9 @@ import com.iris.localai.agent.core.AgentStop
 import com.iris.localai.agent.tools.AgentTool
 import com.iris.localai.agent.tools.AgentTools
 import com.iris.localai.agent.core.Args
-import com.iris.localai.agent.CalcException
-import com.iris.localai.agent.Calculator
 import com.iris.localai.agent.core.CallFormat
-import com.iris.localai.agent.DateTimeTool
-import com.iris.localai.agent.DeleteFileTool
-import com.iris.localai.agent.EditFileTool
-import com.iris.localai.agent.EditPatch
 import com.iris.localai.agent.tools.FetchResult
 import com.iris.localai.agent.tools.HttpWebFetcher
-import com.iris.localai.agent.ListDirTool
 import com.iris.localai.agent.core.ModelTurn
 import com.iris.localai.agent.core.ParsedReply
 import com.iris.localai.agent.core.Permission
@@ -165,7 +158,8 @@ class V190Test {
         assertTrue(ToolCallParser.parse("<tool_call>read_file a.txt</tool_call>") is ParsedReply.Malformed)
         assertTrue(ToolCallParser.parse("```tool\n{\"args\": {\"path\": \"a\"}}\n```") is ParsedReply.Malformed) // no tool name
         assertTrue(ToolCallParser.parse("```tool\n{\"tool\": \"x\", \"args\": [1, 2]}\n```") is ParsedReply.Malformed)
-        assertTrue(ToolCallParser.parse("{\"tool\": read_file(a.txt)") is ParsedReply.Malformed)
+        // 2.2.8 part A (b4f2cb9) tolerant parse: `name(…)` after a registered tool name is read as that call
+        assertEquals("read_file", (ToolCallParser.parse("{\"tool\": read_file(a.txt)") as ParsedReply.Call).call.name)
     }
 
     @Test fun ordinaryAnswersStayAnswers() {
@@ -239,22 +233,6 @@ class V190Test {
 
     // ================================================================ undo
 
-    @Test fun everyChangeCanBeUndone() {
-        WriteFileTool.run(obj("path" to "n/a.txt", "content" to "v1"), env)
-        WriteFileTool.run(obj("path" to "n/a.txt", "content" to "v2"), env)
-        EditFileTool.run(obj("path" to "n/a.txt", "old" to "v2", "new" to "v3"), env)
-        DeleteFileTool.run(obj("path" to "n/a.txt"), env)
-        val f = File(sandbox.root, "n/a.txt")
-        assertFalse(f.exists())
-        assertEquals(4, undo.count())
-        assertEquals("删除", undo.peek()!!.action)
-        assertTrue(undo.undoLast(sandbox)!!.contains("恢复")); assertEquals("v3", f.readText())
-        undo.undoLast(sandbox); assertEquals("v2", f.readText())
-        undo.undoLast(sandbox); assertEquals("v1", f.readText())
-        assertTrue(undo.undoLast(sandbox)!!.contains("删除新建")); assertFalse(f.exists())
-        assertNull(undo.undoLast(sandbox))
-    }
-
     @Test fun undoKeepsOnlyTheNewestSteps() {
         val small = UndoStore(File(tmp, "u2"), max = 3)
         val e = ToolEnv(sandbox, small)
@@ -265,26 +243,6 @@ class V190Test {
     }
 
     // ================================================================ permissions
-
-    @Test fun permissionDefaultsAndOverrides() {
-        val s = AgentSettings()
-        assertFalse("对话 stays the default", s.agentMode)
-        assertEquals(8, s.maxSteps)
-        for (t in AgentTools.all) {
-            val want = t.defaultPermission ?: when (t.risk) { ToolRisk.SAFE, ToolRisk.READ -> Permission.ALLOW; else -> Permission.ASK }
-            assertEquals(t.name, want, s.permission(t))
-        }
-        assertEquals(Permission.ALLOW, s.permission(ReadFileTool))
-        assertEquals(Permission.ASK, s.permission(WriteFileTool))
-        assertEquals(Permission.ASK, s.permission(EditFileTool))
-        assertEquals(Permission.ASK, s.permission(DeleteFileTool))
-        assertEquals(Permission.ASK, s.permission(WebFetchTool))
-        assertTrue("1.12.0: web_fetch on by default", s.isEnabled(WebFetchTool))
-        assertTrue(s.isEnabled(ReadFileTool))
-        val o = s.copy(permissions = mapOf("read_file" to "DENY", "write_file" to "allow"))
-        assertEquals(Permission.DENY, o.permission(ReadFileTool))
-        assertEquals(Permission.ALLOW, o.permission(WriteFileTool))
-    }
 
     @Test fun decisionsAndSanitising() {
         val s = AgentSettings()
@@ -307,42 +265,10 @@ class V190Test {
 
     // ================================================================ edit_file patch
 
-    @Test fun editPatchExactUniqueAndAll() {
-        val t = "a = 1\nb = 2\na = 1\n"
-        assertTrue((EditPatch.apply(t, "a = 1", "a = 9") as EditPatch.Result.Err).message.contains("2 次"))
-        val all = EditPatch.apply(t, "a = 1", "a = 9", all = true) as EditPatch.Result.Ok
-        assertEquals("a = 9\nb = 2\na = 9\n", all.text); assertEquals(2, all.replacements)
-        val one = EditPatch.apply(t, "b = 2", "b = 3") as EditPatch.Result.Ok
-        assertEquals("a = 1\nb = 3\na = 1\n", one.text); assertFalse(one.fuzzy)
-        assertTrue(EditPatch.apply(t, "zzz", "y") is EditPatch.Result.Err)
-        assertTrue(EditPatch.apply(t, "", "y") is EditPatch.Result.Err)
-        assertTrue(EditPatch.apply(t, "b = 2", "b = 2") is EditPatch.Result.Err)
-        assertEquals("a = 1\na = 1\n", (EditPatch.apply(t, "b = 2\n", "") as EditPatch.Result.Ok).text)
-    }
-
-    @Test fun editPatchToleratesLineEndingsAndIndentation() {
-        val crlf = "one\r\ntwo\r\nthree\r\n"
-        val r = EditPatch.apply(crlf, "one\ntwo", "1\n2") as EditPatch.Result.Ok
-        assertEquals("1\r\n2\r\nthree\r\n", r.text)
-        val code = "fun f() {\n    if (x) {\n        call()\n    }\n}\n"
-        val fz = EditPatch.apply(code, "if (x) {\ncall()\n}", "if (y) {\n    other()\n}") as EditPatch.Result.Ok
-        assertTrue(fz.fuzzy)
-        assertEquals("fun f() {\n    if (y) {\n        other()\n    }\n}\n", fz.text)
-    }
-
-    @Test fun editFileToolUsesThePatchAndReportsErrors() {
-        File(sandbox.root, "e.txt").writeText("hello world")
-        val ok = EditFileTool.run(obj("path" to "e.txt", "old_string" to "world", "new_string" to "IRIS"), env)
-        assertTrue(ok.ok); assertEquals("hello IRIS", File(sandbox.root, "e.txt").readText())
-        val miss = EditFileTool.run(obj("path" to "e.txt", "old" to "nope", "new" to "x"), env)
-        assertFalse(miss.ok); assertTrue(miss.output.contains("read_file"))
-        assertEquals(1, undo.count()) // a failed edit takes no snapshot
-    }
-
     // ================================================================ calculator
 
     @Test fun calculatorEvaluatesSafely() {
-        fun v(s: String) = Calculator.evaluate(s)
+        fun v(s: String) = com.iris.localai.agent.tools.Calc.eval(s)
         assertEquals(14.0, v("2 + 3 * 4"), 1e-12)
         assertEquals(20.0, v("(2 + 3) * 4"), 1e-12)
         assertEquals(512.0, v("2^3^2"), 1e-12)          // right-associative
@@ -356,17 +282,17 @@ class V190Test {
         assertEquals(2.0, v("log(100)"), 1e-12)
         assertEquals(3.0, v("log(8, 2)"), 1e-12)
         assertEquals(1.0, v("ln(e)"), 1e-12)
-        assertEquals(3.14, v("round(pi, 2)"), 1e-12)
+        assertEquals(3.0, v("round(pi)"), 1e-12) // 2.7.0 Beta2 (02ac10b) calculator: round takes 1 argument
         assertEquals(7.0, v("max(1, 7, 3)"), 1e-12)
         assertEquals(1500.0, v("1.5e3"), 1e-12)
         assertEquals(1000000.0, v("1_000_000"), 1e-12)
         for (bad in listOf("1/0", "sqrt(-1)", "foo(1)", "java.lang.System.exit(0)", "Runtime.getRuntime()", "2 +", "(1+2", "1 2", "", "\"a\"", "x = 1")) {
-            try { v(bad); fail("accepted $bad") } catch (_: CalcException) {}
+            try { v(bad); fail("accepted $bad") } catch (_: com.iris.localai.agent.tools.Calc.CalcException) {}
         }
-        assertEquals("0.3", Calculator.format(v("0.1 + 0.2")))
-        assertEquals("42", Calculator.format(42.0))
-        assertEquals("= 8", com.iris.localai.agent.CalculatorTool.run(obj("expression" to "2^3"), env).summary)
-        assertFalse(com.iris.localai.agent.CalculatorTool.run(obj("expression" to "1/0"), env).ok)
+        assertEquals("0.3", com.iris.localai.agent.tools.Calc.format(v("0.1 + 0.2")))
+        assertEquals("42", com.iris.localai.agent.tools.Calc.format(42.0))
+        assertEquals("= 8", com.iris.localai.agent.tools.CalculatorTool.run(obj("expression" to "2^3"), env).summary)
+        assertFalse(com.iris.localai.agent.tools.CalculatorTool.run(obj("expression" to "1/0"), env).ok)
     }
 
     // ================================================================ other tools
@@ -437,12 +363,13 @@ class V190Test {
 
     @Test fun loopRunsToolsAndFeedsResultsBack() = runTest {
         File(sandbox.root, "a.txt").writeText("内容A")
-        val m = FakeModel(fence("list_dir", "{}"), "<tool_call>{\"name\":\"read_file\",\"arguments\":{\"path\":\"a.txt\"}}</tool_call>", "文件里写着：内容A")
+        // list_dir / datetime were removed in 2.2.13 (dba9946): calculator is the first step now
+        val m = FakeModel(fence("calculator", "{\"expression\": \"1+1\"}"), "<tool_call>{\"name\":\"read_file\",\"arguments\":{\"path\":\"a.txt\"}}</tool_call>", "文件里写着：内容A")
         val cb = Recorder()
         val o = loop(m, cb).run(base)
         assertEquals(AgentStop.DONE, o.stop)
         assertEquals("文件里写着：内容A", o.finalText)
-        assertEquals(listOf("list_dir", "read_file"), o.steps.map { it.tool })
+        assertEquals(listOf("calculator", "read_file"), o.steps.map { it.tool })
         assertTrue(o.steps.all { it.status == StepStatus.OK })
         assertTrue(cb.asked.isEmpty()) // reads are allowed without asking
         val last = m.seen.last()
@@ -481,10 +408,11 @@ class V190Test {
     }
 
     @Test fun malformedCallIsRetriedOnceThenGivesUp() = runTest {
-        val m = FakeModel("```tool\nread a.txt\n```", fence("datetime", "{}"), "现在是晚上。")
+        val m = FakeModel("```tool\nread a.txt\n```", fence("calculator", "{\"expression\": \"1+1\"}"), "现在是晚上。")
         val o = loop(m, Recorder()).run(base)
         assertEquals(AgentStop.DONE, o.stop)
-        assertEquals(listOf("datetime"), o.steps.map { it.tool }) // 1.10.8: first retry is silent
+        // 2.7.x: attempt 1 stays as a folded 格式错误 card (AgentLoop "attempt 1 is kept") instead of a silent retry
+        assertEquals(listOf(AgentLoop.FORMAT_ERROR, "calculator"), o.steps.map { it.tool })
         assertTrue(m.seen[1].last().content.contains("could not be read"))
         val twice = loop(FakeModel("```tool\nnope\n```", "```tool\nstill nope\n```"), Recorder()).run(base)
         assertEquals(AgentStop.ERROR, twice.stop)
@@ -503,7 +431,7 @@ class V190Test {
     }
 
     @Test fun stepLimitStopsTheLoopWithASummaryTurn() = runTest {
-        val calls = Array(4) { fence("datetime", "{}") }
+        val calls = Array(4) { fence("calculator", "{\"expression\": \"1+$it\"}") }
         val m = FakeModel(*calls, "已完成 3 步，剩下的请稍后再试。")
         val o = loop(m, Recorder(), maxSteps = 3).run(base)
         assertEquals(AgentStop.MAX_STEPS, o.stop)
