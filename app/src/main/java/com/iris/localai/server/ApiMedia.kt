@@ -21,8 +21,22 @@ interface ApiMedia {
     suspend fun generateImage(p: ApiImageGen, model: String?): Result<ByteArray>
     /** True when a voice is ready for /v1/audio/speech. */
     fun speechAvailable(): Boolean
-    /** Mono PCM in -1..1 and its sample rate. */
-    suspend fun speech(text: String, speed: Float): Result<Pair<FloatArray, Int>>
+    /** Mono PCM in -1..1 and its sample rate. [speaker] = a speaker id of a multi-speaker voice, null = the one set in the app. */
+    suspend fun speech(text: String, speed: Float, speaker: Int? = null): Result<Pair<FloatArray, Int>>
+
+    // ---- 3.1.5：语音模型对外 ----
+
+    /** Installed speech-recognition and voice models for /v1/models (empty = none / not supported). */
+    fun voiceModels(): List<ApiVoiceModel> = emptyList()
+    /** True when a speech-recognition model is installed for /v1/audio/transcriptions. */
+    fun transcriptionAvailable(): Boolean = false
+    /**
+     * Transcribes an audio file (WAV read directly; mp3 / m4a / ogg / flac… through the platform decoder).
+     * [model] = an installed ASR id that is not the active one, null = the one set in 设置 › 语音;
+     * [language] = ISO-639-1 or "auto", null = the app's setting.
+     */
+    suspend fun transcribe(audio: ByteArray, fileName: String?, language: String?, model: String?): Result<String> =
+        Result.failure(UnsupportedOperationException("speech recognition is not available"))
 }
 
 /** Parsed /v1/images/generations body. */
@@ -40,8 +54,8 @@ data class ApiImageGen(
     val model: String? = null,
 )
 
-/** Parsed /v1/audio/speech body. */
-data class ApiSpeech(val input: String, val speed: Float = 1f, val format: String = "wav")
+/** Parsed /v1/audio/speech body. [model] / [voice] as sent (null = absent); see [ApiVoice.resolveModel] / [ApiVoice.speaker]. */
+data class ApiSpeech(val input: String, val speed: Float = 1f, val format: String = "wav", val model: String? = null, val voice: String? = null)
 
 /** pure helpers for images sent in chat (image_url) and the media endpoints. */
 object ApiImages {
@@ -148,7 +162,7 @@ object ApiImages {
         if (fmt != "wav" && fmt != "pcm") throw HttpError(400, "only response_format wav or pcm is supported on device")
         val speed = (root["speed"] as? JsonPrimitive)?.floatOrNull?.takeIf { !it.isNaN() } ?: 1f
         if (speed !in 0.25f..4f) throw HttpError(400, "'speed' must be 0.25–4.0")
-        return ApiSpeech(input, speed.coerceIn(0.5f, 2f), fmt)
+        return ApiSpeech(input, speed.coerceIn(0.5f, 2f), fmt, model = str("model")?.trim()?.takeIf { it.isNotEmpty() }, voice = str("voice")?.trim()?.takeIf { it.isNotEmpty() })
     }
 
     /** Float PCM → 16-bit little-endian samples (clipped). */

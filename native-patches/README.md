@@ -1,6 +1,8 @@
 # native-patches
 
-对 llama.cpp（rev bee2332，编译脚本 LLAMA_DIR）的本地补丁，编译原生库前在 llama.cpp 目录 `git apply <patch>`。
+对 llama.cpp（v1.1.0 = 1715275，3.1.5 起；此前 bee2332 / b12099；编译脚本 LLAMA_DIR）的本地补丁，编译原生库前在 llama.cpp 目录 `git apply <patch>`。
 
 - `llama-mmap-prefetch.patch`（2.5.1）：新增 `llama_set_mmap_prefetch(bool)`（全局开关，默认 true，`LLAMA_HAS_MMAP_PREFETCH` 宏标识）。false 时加载 `init_mappings(false)`（无 MAP_POPULATE / WILLNEED），整文件 `posix_fadvise` 与 `posix_madvise` 均为 RANDOM，供 MoE「专家按需加载」使用；iris_engine.cpp 在加载前设置、加载后复位为 true。
 - `llama-les.patch`（2.5.4）：LES 前瞻专家调度，移植自 OpenBMB/llama.cpp-omni a64932e（MIT，`src/llama-moe-slot.*`、`src/llama-moe-experts.*`、`tools/moe/*`）。相对 bee2332 的完整 diff（先打本补丁，再打 `llama-mmap-prefetch.patch`）。IRIDIS 改动：① CPU 用 `ggml_backend_cpu_buffer_type_alloc_only()`（CPU_LES，不被 mmap 包住）放专家槽位；② 图把阶段（prefill / decode 窗口）传给槽位运行时，修复 prefill 末层只剩输出行时按行数误判阶段、读错专家的问题；③ 支持「原地 manifest」（直接指向原 GGUF，stride = 每专家字节，按家族逐段读），手机上不必另存专家文件；④ Linux/Android 无 F_NOCACHE，改 posix_fadvise。主机 aarch64 用随机小 qwen35moe 模型验证：开关 LES、解码窗口、前瞻预取、A2 拆分、剥离 GGUF、原地 manifest 的 logits 与基线逐位一致。
+
+- 3.1.5 rebase 到 v1.1.0：上游删除了 `cparams.warmup` / `llama_set_warmup`、`llama_path_max`，build_moe_ffn 改为 `build_experts(cur, ids, mm_ids, cached)` 并自带 MoE cache、权重 scale 改由 `model.get_w_scale()` 自动套用。LES 随之调整：LES 层用槽位 id 作 `mm_ids`（bias / scale 仍按专家 id），跳过上游 MoE cache；A2 拆分条件里的 per-expert scale 改查 `get_w_scale`；`n_expert_used` 运行时覆盖保留（去掉 warmup 分支）；qwen35moe 不再传 scale 参数。

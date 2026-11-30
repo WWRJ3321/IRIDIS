@@ -2,6 +2,11 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.1.5
+
+- 本地 API 新增语音接口：语音识别 `/v1/audio/transcriptions`（上传音频返回文字），朗读 `/v1/audio/speech` 支持 `model` / `voice` 参数；`/v1/models` 同时列出已安装的语音模型。
+- 依赖：内置 llama.cpp b12099 → v1.1.0（ggml 1.1.1；旧 llama_batch API 已弃用但仍可编译），native-patches 随之更新。Hexagon NPU 版 GGUF 引擎（libiris_lhtp / HTP skel）仍停在 b12099。
+
 ## 3.1.4
 
 - 依赖：GenieX（geniex-android）0.10.0 → 0.12.0（QAIRT 2.50 → 2.51；HTP 上 MTP 解码对齐 llama.cpp、MTP heads 加载与 drafter KV 同步修复、≥2 GiB 模型跨 HTP session 分层）。运行库按 0.12.0 AAR 重新固定大小与 SHA-256（52 个库、加载顺序不变），需重新下载一次。

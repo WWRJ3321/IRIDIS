@@ -1,8 +1,8 @@
 diff --git a/include/llama.h b/include/llama.h
-index 3877b69..4509a84 100644
+index b8cfa81..0158c6f 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -568,6 +568,12 @@ extern "C" {
+@@ -579,6 +579,12 @@ extern "C" {
      LLAMA_API size_t llama_max_parallel_sequences(void);
      LLAMA_API size_t llama_max_tensor_buft_overrides(void);
  
@@ -16,10 +16,10 @@ index 3877b69..4509a84 100644
      LLAMA_API bool llama_supports_mlock      (void);
      LLAMA_API bool llama_supports_gpu_offload(void);
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index 4d1cd31..6c9a097 100644
+index 02e4ede..b52e2e7 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
-@@ -10,6 +10,7 @@
+@@ -9,6 +9,7 @@
  #include <stdexcept>
  #include <cerrno>
  #include <algorithm>
@@ -27,7 +27,7 @@ index 4d1cd31..6c9a097 100644
  
  #ifdef __has_include
      #if __has_include(<unistd.h>)
-@@ -485,7 +486,14 @@ struct llama_mmap::impl {
+@@ -711,7 +712,14 @@ struct llama_mmap::impl {
          int flags = MAP_SHARED;
          if (numa) { prefetch = 0; }
  #ifdef __linux__
@@ -43,7 +43,7 @@ index 4d1cd31..6c9a097 100644
              LLAMA_LOG_WARN("warning: posix_fadvise(.., POSIX_FADV_SEQUENTIAL) failed: %s\n",
                      strerror(errno));
          }
-@@ -518,7 +526,7 @@ struct llama_mmap::impl {
+@@ -744,7 +752,7 @@ struct llama_mmap::impl {
          for (const auto & range : lazy_ranges) {
              advise(range.first, range.second, POSIX_MADV_RANDOM, "POSIX_MADV_RANDOM");
          }
@@ -52,7 +52,7 @@ index 4d1cd31..6c9a097 100644
              if (posix_madvise(addr, file->size(), POSIX_MADV_RANDOM)) {
                  LLAMA_LOG_WARN("warning: posix_madvise(.., POSIX_MADV_RANDOM) failed: %s\n",
                          strerror(errno));
-@@ -834,6 +842,11 @@ const bool llama_mlock::SUPPORTED = true;
+@@ -1060,6 +1068,11 @@ const bool llama_mlock::SUPPORTED = true;
  const bool llama_mlock::SUPPORTED = false;
  #endif
  
@@ -65,25 +65,24 @@ index 4d1cd31..6c9a097 100644
  #if defined(__linux__) || defined(__APPLE__) || (defined(_WIN32) && _WIN32_WINNT >= 0x602)
      if (mr.empty()) {
 diff --git a/src/llama-mmap.h b/src/llama-mmap.h
-index 6c6393d..325ac5f 100644
+index 39715bf..51a3a77 100644
 --- a/src/llama-mmap.h
 +++ b/src/llama-mmap.h
-@@ -89,4 +89,8 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
+@@ -88,3 +88,7 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
+ 
  // Prefetch the host pages covering these memory ranges.
  void llama_prefetch(llama_memory_ranges mr);
- 
++
 +// IRIDIS patch: state behind llama_set_mmap_prefetch() (default true)
 +void llama_mmap_set_prefetch(bool on);
 +bool llama_mmap_get_prefetch();
-+
- size_t llama_path_max();
 diff --git a/src/llama-model.cpp b/src/llama-model.cpp
-index 3c4e598..4f7321f 100644
+index e8bb3d4..9e20c31 100644
 --- a/src/llama-model.cpp
 +++ b/src/llama-model.cpp
-@@ -1979,7 +1979,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
-     // per-tensor activation precision policy
-     prec_policy.load(ml, *this);
+@@ -2259,7 +2259,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+ 
+     load_prec_policy(ml);
  
 -    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
 +    ml.init_mappings(llama_mmap_get_prefetch(), use_mlock ? &pimpl->mlock_mmaps : nullptr); // IRIDIS patch
@@ -91,7 +90,7 @@ index 3c4e598..4f7321f 100644
  
      // create the backend buffers
 diff --git a/src/llama.cpp b/src/llama.cpp
-index e3699ea..c40754b 100644
+index cee6a7d..d59787e 100644
 --- a/src/llama.cpp
 +++ b/src/llama.cpp
 @@ -87,6 +87,10 @@ size_t llama_max_devices(void) {

@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">Error al exportar</string>
     <string name="ex263_txt">Texto (.txt)</string>
     <string name="models264_guide_link">¿Qué significan estos términos? ›</string>
-    <string name="api264_more">También: imágenes en el chat (image_url), /v1/images/generations, /v1/audio/speech</string>
+    <string name="api264_more">También: imágenes en el chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models incluye los modelos de voz instalados</string>
     <string name="e265_unsupported">Edge0 requiere una CPU arm64 con i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 o posterior)</string>
     <string name="e265_lib_missing">No se pudo cargar el motor Edge0</string>
     <string name="e265_bad_assets">Carpeta de recursos Edge0 no válida: %1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">Traductor de Tencent, 102 idiomas</string>
     <string name="b314_n1">Motor GenieX actualizado a 0.12 (QAIRT 2.51, mejor MTP y división de modelos grandes en la NPU); ahora usa exactamente tus ajustes de muestreo (temperatura 0 = greedy).</string>
     <string name="b314_n2">El entorno de GenieX debe descargarse de nuevo una vez en Ajustes › Modelos y carga.</string>
+    <string name="b315_n1">API local: nuevo reconocimiento de voz en /v1/audio/transcriptions (sube audio y recibe texto); /v1/audio/speech acepta model / voice; /v1/models lista los modelos de voz instalados.</string>
+    <string name="b315_n2">llama.cpp integrado actualizado a v1.1.0 (ggml 1.1.1), con mejoras de inferencia GPU / CPU del proyecto original.</string>
 </resources>

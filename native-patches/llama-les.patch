@@ -1,5 +1,5 @@
 diff --git a/ggml/include/ggml-backend.h b/ggml/include/ggml-backend.h
-index afb8633..4f990b8 100644
+index a077e22..99374a7 100644
 --- a/ggml/include/ggml-backend.h
 +++ b/ggml/include/ggml-backend.h
 @@ -42,6 +42,9 @@ extern "C" {
@@ -21,7 +21,7 @@ index afb8633..4f990b8 100644
      GGML_API void                           ggml_backend_buffer_set_usage     (ggml_backend_buffer_t buffer, enum ggml_backend_buffer_usage usage);
      GGML_API enum ggml_backend_buffer_usage ggml_backend_buffer_get_usage     (ggml_backend_buffer_t buffer);
      GGML_API ggml_backend_buffer_type_t     ggml_backend_buffer_get_type      (ggml_backend_buffer_t buffer);
-@@ -472,6 +477,8 @@ extern "C" {
+@@ -474,6 +479,8 @@ extern "C" {
      // CPU buffer types are always available
      GGML_API ggml_backend_buffer_t      ggml_backend_cpu_buffer_from_ptr(void * ptr, size_t size);
      GGML_API ggml_backend_buffer_type_t ggml_backend_cpu_buffer_type(void);
@@ -31,10 +31,10 @@ index afb8633..4f990b8 100644
  #ifdef  __cplusplus
  }
 diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
-index 3520b43..2a219bc 100644
+index 9a12391..515e202 100644
 --- a/ggml/src/ggml-backend.cpp
 +++ b/ggml/src/ggml-backend.cpp
-@@ -226,6 +226,12 @@ bool ggml_backend_buft_is_host(ggml_backend_buffer_type_t buft) {
+@@ -227,6 +227,12 @@ bool ggml_backend_buft_is_host(ggml_backend_buffer_type_t buft) {
      return false;
  }
  
@@ -47,7 +47,7 @@ index 3520b43..2a219bc 100644
  ggml_backend_dev_t ggml_backend_buft_get_device(ggml_backend_buffer_type_t buft) {
      GGML_ASSERT(buft);
      return buft->device;
-@@ -324,6 +330,10 @@ bool ggml_backend_buffer_is_host(ggml_backend_buffer_t buffer) {
+@@ -325,6 +331,10 @@ bool ggml_backend_buffer_is_host(ggml_backend_buffer_t buffer) {
      return ggml_backend_buft_is_host(ggml_backend_buffer_get_type(buffer));
  }
  
@@ -58,7 +58,7 @@ index 3520b43..2a219bc 100644
  void ggml_backend_buffer_set_usage(ggml_backend_buffer_t buffer, enum ggml_backend_buffer_usage usage) {
      GGML_ASSERT(buffer);
      buffer->usage = usage;
-@@ -2866,6 +2876,23 @@ ggml_backend_buffer_type_t ggml_backend_cpu_buffer_type(void) {
+@@ -3043,6 +3053,23 @@ ggml_backend_buffer_type_t ggml_backend_cpu_buffer_type(void) {
      return &ggml_backend_cpu_buffer_type;
  }
  
@@ -83,10 +83,10 @@ index 3520b43..2a219bc 100644
      return "CPU_Mapped";
  
 diff --git a/include/llama.h b/include/llama.h
-index 3877b69..844bece 100644
+index 9cc17a8..b8cfa81 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -348,6 +348,11 @@ extern "C" {
+@@ -358,6 +358,11 @@ extern "C" {
          // override key-value pairs of the model meta data
          const struct llama_model_kv_override * kv_overrides;
  
@@ -98,7 +98,7 @@ index 3877b69..844bece 100644
          // Keep the booleans together to avoid misalignment during copy-by-value.
          bool vocab_only;      // only load the vocabulary, no weights
          bool check_tensors;   // validate model tensor data
-@@ -1106,6 +1111,24 @@ extern "C" {
+@@ -1123,6 +1128,24 @@ extern "C" {
      // Get the number of threads used for prompt and batch processing (multiple token).
      LLAMA_API int32_t llama_n_threads_batch(struct llama_context * ctx);
  
@@ -123,7 +123,7 @@ index 3877b69..844bece 100644
      // Set whether the context outputs embeddings or not
      // TODO: rename to avoid confusion with llama_get_embeddings()
      LLAMA_API void llama_set_embeddings(struct llama_context * ctx, bool embeddings);
-@@ -1114,6 +1137,10 @@ extern "C" {
+@@ -1131,6 +1154,10 @@ extern "C" {
      // If set to true, the model will only attend to the past tokens
      LLAMA_API void llama_set_causal_attn(struct llama_context * ctx, bool causal_attn);
  
@@ -135,7 +135,7 @@ index 3877b69..844bece 100644
      LLAMA_API bool llama_get_causal_attn(const struct llama_context * ctx);
  
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 97250c2..c5b6029 100644
+index 426c487..078930c 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -34,6 +34,10 @@ set(LLAMA_CORE_SOURCES
@@ -158,7 +158,7 @@ index 97250c2..c5b6029 100644
  target_compile_features   (llama PRIVATE cxx_std_17) # don't bump
  
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index eb97569..ee1fe44 100644
+index aa0b930..f693721 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
 @@ -8,6 +8,7 @@
@@ -169,7 +169,7 @@ index eb97569..ee1fe44 100644
  #include "llama-model.h"
  #include "llama-moe-cache.h"
  #include "llama-ext.h"
-@@ -181,6 +182,7 @@ llama_context::llama_context(
+@@ -164,6 +165,7 @@ llama_context::llama_context(
          const llama_model & model,
                llama_context_params params) :
      model(model),
@@ -177,8 +177,8 @@ index eb97569..ee1fe44 100644
      cvec(std::make_unique<llama_adapter_cvec>()),
      loras(std::make_unique<llama_adapter_loras>()),
      // MTP uses the embd input for the hidden state
-@@ -1529,6 +1531,70 @@ void llama_context::set_warmup(bool value) {
-     cparams.warmup = value;
+@@ -1708,6 +1710,70 @@ bool llama_context::get_causal_attn() const {
+     return cparams.causal_attn;
  }
  
 +void llama_context::set_moe_lookahead_prefetch_depth(int32_t depth) {
@@ -248,7 +248,7 @@ index eb97569..ee1fe44 100644
  bool llama_context::set_sampler(llama_seq_id seq_id, llama_sampler * sampler) {
      if (!sampler && sampling.samplers.count(seq_id) == 0) {
          return true;
-@@ -1645,7 +1711,85 @@ bool llama_context::set_adapter_cvec(
+@@ -1824,7 +1890,85 @@ bool llama_context::set_adapter_cvec(
      return res;
  }
  
@@ -334,7 +334,7 @@ index eb97569..ee1fe44 100644
      if (mctx && !mctx->apply()) {
          LLAMA_LOG_ERROR("%s: failed to apply memory context\n", __func__);
          ret = GGML_STATUS_FAILED;
-@@ -2890,6 +3034,16 @@ llm_graph_params llama_context::graph_params(
+@@ -3070,6 +3214,16 @@ llm_graph_params llama_context::graph_params(
          /*.cvec        =*/ cvec.get(),
          /*.loras       =*/ loras.get(),
          /*.mctx        =*/ mctx,
@@ -350,8 +350,8 @@ index eb97569..ee1fe44 100644
 +                                ubatch.n_tokens <= moe_slots->window_max_rows(),
          /*.cross       =*/ &cross,
          /*.moe_cache   =*/ moe_cache.get(),
-         /*.prec_policy =*/ &model.prec_policy,
-@@ -4434,6 +4588,28 @@ void llama_set_abort_callback(llama_context * ctx, bool (*abort_callback)(void *
+         /*.layer_inp_dev =*/ layer_inp_dev,
+@@ -4659,6 +4813,28 @@ void llama_set_abort_callback(llama_context * ctx, bool (*abort_callback)(void *
      ctx->set_abort_callback(abort_callback, abort_callback_data);
  }
  
@@ -380,7 +380,7 @@ index eb97569..ee1fe44 100644
  void llama_set_embeddings(llama_context * ctx, bool embeddings) {
      ctx->set_embeddings(embeddings);
  }
-@@ -4442,6 +4618,16 @@ void llama_set_causal_attn(llama_context * ctx, bool causal_attn) {
+@@ -4667,6 +4843,16 @@ void llama_set_causal_attn(llama_context * ctx, bool causal_attn) {
      ctx->set_causal_attn(causal_attn);
  }
  
@@ -398,7 +398,7 @@ index eb97569..ee1fe44 100644
      return ctx->get_causal_attn();
  }
 diff --git a/src/llama-context.h b/src/llama-context.h
-index 39c5619..5602de8 100644
+index 3e3921c..d89b97c 100644
 --- a/src/llama-context.h
 +++ b/src/llama-context.h
 @@ -17,6 +17,7 @@
@@ -409,10 +409,10 @@ index 39c5619..5602de8 100644
  class llama_batch_allocr;
  class llama_moe_cache;
  
-@@ -129,6 +130,13 @@ struct llama_context {
+@@ -138,6 +139,13 @@ struct llama_context {
+     bool supports_state_row() const;
      void set_nextn_layer_offset(int32_t offset);
      void set_causal_attn(bool value);
-     void set_warmup(bool value);
 +    void set_moe_lookahead_prefetch_depth(int32_t depth);
 +    int32_t get_moe_lookahead_prefetch_depth() const;
 +    void park_moe_expert_memory();
@@ -423,7 +423,7 @@ index 39c5619..5602de8 100644
  
      void set_adapters_lora(llama_adapter_lora ** adapters, size_t n_adapters, float * scales);
  
-@@ -309,6 +317,7 @@ private:
+@@ -335,6 +343,7 @@ private:
      //
  
      const llama_model & model;
@@ -432,10 +432,10 @@ index 39c5619..5602de8 100644
      llama_cparams cparams;
  
 diff --git a/src/llama-cparams.h b/src/llama-cparams.h
-index 9141cba..c9be7c8 100644
+index c71582a..a369b1f 100644
 --- a/src/llama-cparams.h
 +++ b/src/llama-cparams.h
-@@ -19,6 +19,9 @@ struct llama_cparams {
+@@ -20,6 +20,9 @@ struct llama_cparams {
      int32_t  n_threads;       // number of threads to use for generation
      int32_t  n_threads_batch; // number of threads to use for batch processing
  
@@ -446,7 +446,7 @@ index 9141cba..c9be7c8 100644
  
      float rope_freq_base;
 diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
-index edf1ca7..ebd8e70 100644
+index a96577f..a955471 100644
 --- a/src/llama-graph.cpp
 +++ b/src/llama-graph.cpp
 @@ -5,6 +5,7 @@
@@ -457,19 +457,18 @@ index edf1ca7..ebd8e70 100644
  #include "llama-sampler.h"
  
  #include "llama-kv-cache.h"
-@@ -1580,7 +1581,10 @@ llm_graph_context::llm_graph_context(const llm_graph_params & params) :
+@@ -1730,7 +1731,9 @@ llm_graph_context::llm_graph_context(const llm_graph_params & params) :
      n_embd_head_v    (hparams.n_embd_head_v()),
      n_embd_v_gqa     (hparams.n_embd_v_gqa()),
      n_expert         (hparams.n_expert),
--    n_expert_used    (cparams.warmup ? hparams.n_expert : hparams.n_expert_used()),
-+    n_expert_used    (cparams.warmup && params.moe_slots == nullptr ? hparams.n_expert
-+                      : (cparams.n_expert_used > 0
-+                         ? std::min((int64_t) cparams.n_expert_used, (int64_t) hparams.n_expert_used())
-+                         : (int64_t) hparams.n_expert_used())),
+-    n_expert_used    (hparams.n_expert_used()),
++    n_expert_used    (cparams.n_expert_used > 0
++                      ? std::min((int64_t) cparams.n_expert_used, (int64_t) hparams.n_expert_used())
++                      : (int64_t) hparams.n_expert_used()),
      freq_base        (cparams.rope_freq_base),
      freq_scale       (cparams.rope_freq_scale),
      ext_factor       (cparams.yarn_ext_factor),
-@@ -1599,6 +1603,8 @@ llm_graph_context::llm_graph_context(const llm_graph_params & params) :
+@@ -1749,6 +1752,8 @@ llm_graph_context::llm_graph_context(const llm_graph_params & params) :
      cvec             (params.cvec),
      loras            (params.loras),
      mctx             (params.mctx),
@@ -477,19 +476,21 @@ index edf1ca7..ebd8e70 100644
 +    moe_decode_phase (params.moe_decode_phase),
      cross            (params.cross),
      moe_cache        (params.moe_cache),
-     prec_policy      (params.prec_policy),
-@@ -2395,11 +2401,81 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-     //call early so that topk-moe can be used
-     ggml_build_forward_expand(gf, weights);
+     hdmd             (model.hdmd.rot.empty() ? nullptr : &model.hdmd),
+@@ -2545,11 +2550,82 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     ggml_build_forward_expand(gf, cur);
  
-+    ggml_tensor * selected_experts_mm = selected_experts;
+     // the experts of host-resident layers may be read from the MoE cache (see llama_moe_cache::build_lookup)
+-    const llama_moe_cache_lookup cache = moe_cache == nullptr ? llama_moe_cache_lookup{} :
++    // IRIDIS LES: layers in the expert slot bank read their experts by slot id (the MoE cache is not used for them)
++    ggml_tensor * selected_experts_mm = nullptr;
 +    if (moe_slots && moe_slots->uses_layer(il)) {
 +        selected_experts_mm = moe_slots->build_slot_ids_tensor(ctx0, selected_experts, il, moe_decode_phase ? 1 : 0);
 +        cb(selected_experts_mm, "ffn_moe_slots", il);
 +    }
 +
-     // the experts of host-resident layers may be read from the MoE cache
-     ggml_tensor * slots = build_moe_cache_slots(selected_experts, up_exps, gate_exps, down_exps, gate_up_exps, il);
++    const llama_moe_cache_lookup cache = (moe_cache == nullptr || selected_experts_mm != nullptr) ? llama_moe_cache_lookup{} :
+         moe_cache->build_lookup(*this, { il, up_exps, gate_exps, down_exps, gate_up_exps, weight_before_ffn }, selected_experts);
  
      cur = ggml_reshape_3d(ctx0, cur, n_embd, 1, n_tokens);
  
@@ -516,7 +517,7 @@ index edf1ca7..ebd8e70 100644
 +        moe_slots && moe_slots->uses_layer(il) && moe_slots->matmul_split() > 0 &&
 +        !weight_before_ffn && !gate_up_exps && gate_exps && up_exps && down_exps &&
 +        !up_exps_b && !gate_exps_b && !down_exps_b &&
-+        !up_exps_s && !gate_exps_s && !down_exps_s &&
++        !model.get_w_scale(up_exps) && !model.get_w_scale(gate_exps) && !model.get_w_scale(down_exps) &&
 +        (int) n_expert_used > moe_slots->matmul_split()) {
 +        const int split_at = (int) n_expert_used - moe_slots->matmul_split();
 +        auto slice_ids = [&](ggml_tensor * t, int lo, int hi) {
@@ -560,76 +561,18 @@ index edf1ca7..ebd8e70 100644
      if (weight_before_ffn) {
          // repeat cur to [n_embd, n_expert_used, n_tokens]
          ggml_tensor * repeated = ggml_repeat_4d(ctx0, cur, n_embd, n_expert_used, n_tokens, 1);
-@@ -2412,7 +2488,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+@@ -2708,7 +2784,9 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         return experts;
+     };
  
-     if (gate_up_exps) {
-         // merged gate_up path: one mul_mat_id, then split into gate and up views
--        ggml_tensor * gate_up = build_lora_mm_id(gate_up_exps, cur, selected_experts, up_exps_s, slots); // [n_ff*2, n_expert_used, n_tokens]
-+        ggml_tensor * gate_up = build_lora_mm_id(gate_up_exps, cur, selected_experts_mm, up_exps_s, slots); // [n_ff*2, n_expert_used, n_tokens]
-         cb(gate_up, "ffn_moe_gate_up", il);
- 
-         if (up_exps_s) {
-@@ -2420,7 +2496,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-         }
- 
-         if (gate_up_exps_b) {
--            gate_up = ggml_add_id(ctx0, gate_up, gate_up_exps_b, selected_experts);
-+            gate_up = ggml_add_id(ctx0, gate_up, gate_up_exps_b, selected_experts_mm);
-             cb(gate_up, "ffn_moe_gate_up_biased", il);
-         }
- 
-@@ -2431,7 +2507,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-         cb(up, "ffn_moe_up", il);
-     } else {
-         // separate gate and up path
--        up = build_lora_mm_id(up_exps, cur, selected_experts, up_exps_s, slots); // [n_ff, n_expert_used, n_tokens]
-+        up = build_lora_mm_id(up_exps, cur, selected_experts_mm, up_exps_s, slots); // [n_ff, n_expert_used, n_tokens]
-         cb(up, "ffn_moe_up", il);
- 
-         if (up_exps_s) {
-@@ -2439,12 +2515,12 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-         }
- 
-         if (up_exps_b) {
--            up = ggml_add_id(ctx0, up, up_exps_b, selected_experts);
-+            up = ggml_add_id(ctx0, up, up_exps_b, selected_experts_mm);
-             cb(up, "ffn_moe_up_biased", il);
-         }
- 
-         if (gate_exps) {
--            cur = build_lora_mm_id(gate_exps, cur, selected_experts, gate_exps_s, slots); // [n_ff, n_expert_used, n_tokens]
-+            cur = build_lora_mm_id(gate_exps, cur, selected_experts_mm, gate_exps_s, slots); // [n_ff, n_expert_used, n_tokens]
-             cb(cur, "ffn_moe_gate", il);
-         } else {
-             cur = up;
-@@ -2455,7 +2531,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-         }
- 
-         if (gate_exps_b) {
--            cur = ggml_add_id(ctx0, cur, gate_exps_b, selected_experts);
-+            cur = ggml_add_id(ctx0, cur, gate_exps_b, selected_experts_mm);
-             cb(cur, "ffn_moe_gate_biased", il);
-         }
-     }
-@@ -2557,7 +2633,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-             cur = amax_src1.res;
-         }
- 
--        experts = build_lora_mm_id(down_exps, cur, selected_experts, down_exps_s, slots); // [n_embd, n_expert_used, n_tokens]
-+        experts = build_lora_mm_id(down_exps, cur, selected_experts_mm, down_exps_s, slots); // [n_embd, n_expert_used, n_tokens]
-         //ggml_prec_set_src(experts, GGML_PREC_BF16, 1); // (see TODO above)
-         cb(experts, "ffn_moe_down", il);
- 
-@@ -2571,7 +2647,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
-     }
- 
-     if (down_exps_b) {
--        experts = ggml_add_id(ctx0, experts, down_exps_b, selected_experts);
-+        experts = ggml_add_id(ctx0, experts, down_exps_b, selected_experts_mm);
-         cb(experts, "ffn_moe_down_biased", il);
-     }
- 
-@@ -2597,7 +2673,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+-    ggml_tensor * experts = cache.slots == nullptr ?
++    ggml_tensor * experts = selected_experts_mm != nullptr ?
++        build_experts(cur, selected_experts, selected_experts_mm, false) :
++        cache.slots == nullptr ?
+         build_experts(cur, selected_experts, nullptr, true) :
+         moe_cache->build_experts(*this, cache, cur, selected_experts,
+                 [](ggml_tensor * cur, ggml_tensor * ids, ggml_tensor * mm_ids, bool cached, void * user_data) {
+@@ -2742,7 +2820,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
      // Use per-layer n_expert_used to bound the graph even during warmup (avoids
      // the large-add-nodes issue for uniform arches; for Puzzle the per-layer
      // value is correct). ref: https://github.com/ggml-org/llama.cpp/pull/14753
@@ -639,10 +582,10 @@ index edf1ca7..ebd8e70 100644
          cur_experts[i] = ggml_view_2d(ctx0, experts, n_embd, n_tokens, experts->nb[2], i*experts->nb[1]);
  
 diff --git a/src/llama-graph.h b/src/llama-graph.h
-index e1804fb..2b3c4a9 100644
+index 508d055..a25a077 100644
 --- a/src/llama-graph.h
 +++ b/src/llama-graph.h
-@@ -25,6 +25,7 @@ struct llama_hadamard;
+@@ -26,6 +26,7 @@ struct llama_hadamard;
  class llama_moe_cache;
  
  struct llama_memory_context_i;
@@ -650,7 +593,7 @@ index e1804fb..2b3c4a9 100644
  
  class llama_kv_cache_context;
  class llama_kv_cache_dsa_context;
-@@ -805,6 +806,9 @@ struct llm_graph_params {
+@@ -870,6 +871,9 @@ struct llm_graph_params {
      const llama_adapter_cvec     * cvec;
      const llama_adapter_loras    * loras;
      const llama_memory_context_i * mctx;
@@ -660,14 +603,15 @@ index e1804fb..2b3c4a9 100644
      const llama_cross            * cross;
      const llama_moe_cache        * moe_cache;
  
-@@ -907,12 +911,15 @@ struct llm_graph_params {
+@@ -970,6 +974,7 @@ struct llm_graph_params {
              cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
              cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
              cparams.causal_attn             == other.cparams.causal_attn             &&
 +            cparams.n_expert_used == other.cparams.n_expert_used &&
              layer_inp_dev == other.layer_inp_dev &&
              layer_inp_src == other.layer_inp_src &&
-             arch  == other.arch  &&
+             h_nextn_dev   == other.h_nextn_dev   &&
+@@ -978,6 +983,8 @@ struct llm_graph_params {
              gtype == other.gtype &&
              cvec  == other.cvec  &&
              loras == other.loras &&
@@ -676,7 +620,7 @@ index e1804fb..2b3c4a9 100644
              cross == other.cross;
      }
  };
-@@ -1069,6 +1076,8 @@ struct llm_graph_context {
+@@ -1144,6 +1151,8 @@ struct llm_graph_context {
      const llama_adapter_cvec     * cvec;
      const llama_adapter_loras    * loras;
      const llama_memory_context_i * mctx;
@@ -686,10 +630,10 @@ index e1804fb..2b3c4a9 100644
      const llama_moe_cache        * moe_cache;
  
 diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
-index 485483b..402141c 100644
+index 808fb44..3b8305c 100644
 --- a/src/llama-model-loader.cpp
 +++ b/src/llama-model-loader.cpp
-@@ -1126,6 +1126,41 @@ bool llama_model_loader::lazy_read::add(const std::string & name, const ggml_ten
+@@ -1208,6 +1208,41 @@ bool llama_model_loader::lazy_read::add(const std::string & name, const ggml_ten
      return true;
  }
  
@@ -731,7 +675,7 @@ index 485483b..402141c 100644
  struct ggml_tensor * llama_model_loader::create_tensor(
          const llama_hparams & hparams, const buft_list_t * buft_list_cpu, const buft_list_t * buft_list_input, const buft_list_t * buft_list_output,
          const buft_list_t * buft_list_layer, const LLM_TN_IMPL & tn, const std::initializer_list<int64_t> & ne, int flags) {
-@@ -1133,35 +1168,7 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+@@ -1215,35 +1250,7 @@ struct ggml_tensor * llama_model_loader::create_tensor(
      bool is_lazy = false;
  
      auto ctx_for_buft = [&](ggml_backend_buffer_type_t buft) -> ggml_context * {
@@ -768,7 +712,7 @@ index 485483b..402141c 100644
      };
  
      auto buft_for_tensor = [&](ggml_tensor * t_meta) -> ggml_backend_buffer_type_t {
-@@ -1380,6 +1387,9 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+@@ -1462,6 +1469,9 @@ struct ggml_tensor * llama_model_loader::create_tensor(
  
      ggml_context * ctx = ctx_for_buft(buft);
  
@@ -778,7 +722,7 @@ index 485483b..402141c 100644
      // if duplicated, check if the original tensor was allocated in the same buffer type context and avoid creating a new one
      if (flags & TENSOR_DUPLICATED) {
          ggml_tensor * t = ggml_get_tensor(ctx, tn.str().c_str());
-@@ -1402,7 +1412,143 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+@@ -1484,7 +1494,143 @@ struct ggml_tensor * llama_model_loader::create_tensor(
      return tensor;
  }
  
@@ -993,7 +937,7 @@ index ed59079..52cfad4 100644
  
      void init_mappings(bool prefetch = true, llama_mlocks * mlock_mmaps = nullptr);
 diff --git a/src/llama-model.cpp b/src/llama-model.cpp
-index 3c4e598..fcbca16 100644
+index 72ad1b0..e8bb3d4 100644
 --- a/src/llama-model.cpp
 +++ b/src/llama-model.cpp
 @@ -5,6 +5,7 @@
@@ -1004,7 +948,7 @@ index 3c4e598..fcbca16 100644
  #include "llama-cparams.h"
  #include "llama-model-loader.h"
  
-@@ -1169,6 +1170,7 @@ static llama_rope_scaling_type llama_rope_scaling_type_from_string(const std::st
+@@ -1262,6 +1263,7 @@ static llama_rope_scaling_type llama_rope_scaling_type_from_string(const std::st
      return LLAMA_ROPE_SCALING_TYPE_UNSPECIFIED;
  }
  
@@ -1012,7 +956,7 @@ index 3c4e598..fcbca16 100644
  static const std::map<llama_rope_section_order, const char *> LLAMA_ROPE_SECTION_ORDERS = {
      { LLAMA_ROPE_SECTION_ORDER_TYXZ, "tyxz" },
      { LLAMA_ROPE_SECTION_ORDER_ZYXT, "zyxt" },
-@@ -1283,6 +1285,33 @@ static buft_list_t make_cpu_buft_list(const std::vector<llama_device> & devices,
+@@ -1376,6 +1378,33 @@ static buft_list_t make_cpu_buft_list(const std::vector<llama_device> & devices,
  }
  
  // GPU: split if LLAMA_SPLIT_MODE_ROW -> GPU
@@ -1046,7 +990,7 @@ index 3c4e598..fcbca16 100644
  static buft_list_t make_gpu_buft_list(ggml_backend_dev_t dev, llama_split_mode split_mode, const float * tensor_split) {
      buft_list_t buft_list;
  
-@@ -1356,6 +1385,10 @@ struct llama_model::impl {
+@@ -1449,6 +1478,10 @@ struct llama_model::impl {
      buft_list_t cpu_buft_list;
      std::map<ggml_backend_dev_t, buft_list_t> gpu_buft_list;
  
@@ -1057,7 +1001,7 @@ index 3c4e598..fcbca16 100644
      struct layer_dev {
          ggml_backend_dev_t dev;
          buft_list_t * buft_list;
-@@ -1366,6 +1399,7 @@ struct llama_model::impl {
+@@ -1459,6 +1492,7 @@ struct llama_model::impl {
      std::vector<layer_dev> dev_layer;
  
      bool has_tensor_overrides;
@@ -1065,7 +1009,7 @@ index 3c4e598..fcbca16 100644
  
      std::vector<float> tensor_split_owned;
  };
-@@ -1428,6 +1462,15 @@ llama_model::llama_model(const llama_model_params & params) : params(params), pi
+@@ -1533,6 +1567,15 @@ llama_model::llama_model(const llama_model_params & params) : params(params), pi
          this->params.tensor_split = pimpl->tensor_split_owned.data();
      }
      pimpl->has_tensor_overrides = params.tensor_buft_overrides && params.tensor_buft_overrides[0].pattern;
@@ -1081,7 +1025,7 @@ index 3c4e598..fcbca16 100644
  }
  
  llama_model::~llama_model() {
-@@ -1643,6 +1686,40 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
+@@ -1768,6 +1811,40 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
      // per-arch hparams
      load_arch_hparams(ml);
  
@@ -1122,7 +1066,7 @@ index 3c4e598..fcbca16 100644
      pimpl->n_bytes = ml.n_bytes;
  
      pimpl->desc_str = arch_name() + " " + type_name() + " " + ml.ftype_name();
-@@ -1655,6 +1732,11 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
+@@ -1780,6 +1857,11 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
  
      hparams.rope_type = llama_model_rope_type(this);
  
@@ -1134,7 +1078,7 @@ index 3c4e598..fcbca16 100644
      if (hparams.rope_section_order != LLAMA_ROPE_SECTION_ORDER_TYXZ && hparams.n_pos_per_embd() != 4) {
          throw std::runtime_error("rope section order " + llama_rope_section_order_name(hparams.rope_section_order) + " requires M-RoPE");
      }
-@@ -1715,6 +1797,10 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+@@ -1864,6 +1946,10 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
          // add CPU buffer types as a fallback
          buft_list.insert(buft_list.end(), pimpl->cpu_buft_list.begin(), pimpl->cpu_buft_list.end());
          pimpl->gpu_buft_list.emplace(dev.dev, std::move(buft_list));
@@ -1145,7 +1089,7 @@ index 3c4e598..fcbca16 100644
      }
  
      ggml_backend_dev_t cpu_dev = ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU);
-@@ -2483,6 +2569,73 @@ ggml_tensor * llama_model_base::create_tensor(llama_model_loader & ml, const LLM
+@@ -2681,6 +2767,73 @@ ggml_tensor * llama_model_base::create_tensor(llama_model_loader & ml, const LLM
          tn, ne, flags);
  }
  
@@ -1219,8 +1163,8 @@ index 3c4e598..fcbca16 100644
  std::string llama_model::arch_name() const {
      return llm_arch_name(arch);
  }
-@@ -2850,6 +3003,132 @@ const ggml_tensor * llama_model::get_tensor(const char * name) const {
-     return it->second;
+@@ -3085,6 +3238,132 @@ llama_rope_params llama_model::get_rope_params_indexer(const llama_cparams & cpa
+     return res;
  }
  
 +bool llama_model::moe_slot_bank_enabled() const {
@@ -1352,7 +1296,7 @@ index 3c4e598..fcbca16 100644
  float llama_model::get_rope_freq_base (const llama_cparams & cparams, int il) const {
      return hparams.is_swa(il) ? hparams.rope_freq_base_train_swa : cparams.rope_freq_base;
  }
-@@ -3489,6 +3768,8 @@ llama_model_params llama_model_default_params() {
+@@ -3767,6 +4046,8 @@ llama_model_params llama_model_default_params() {
          /*.progress_callback           =*/ nullptr,
          /*.progress_callback_user_data =*/ nullptr,
          /*.kv_overrides                =*/ nullptr,
@@ -1362,7 +1306,7 @@ index 3c4e598..fcbca16 100644
          /*.check_tensors               =*/ false,
          /*.use_extra_bufts             =*/ true,
 diff --git a/src/llama-model.h b/src/llama-model.h
-index 45d2b86..c22aa53 100644
+index 62fbda6..db01522 100644
 --- a/src/llama-model.h
 +++ b/src/llama-model.h
 @@ -17,6 +17,7 @@
@@ -1373,7 +1317,7 @@ index 45d2b86..c22aa53 100644
  struct llama_model;
  
  // available models
-@@ -352,6 +353,21 @@ struct llama_layer {
+@@ -372,6 +373,21 @@ struct llama_layer {
      struct ggml_tensor * ffn_down_exps     = nullptr;
      struct ggml_tensor * ffn_up_exps       = nullptr;
      struct ggml_tensor * ffn_gate_up_exps  = nullptr;
@@ -1395,9 +1339,9 @@ index 45d2b86..c22aa53 100644
      struct ggml_tensor * ffn_gate_inp_b    = nullptr;
      struct ggml_tensor * ffn_gate_exps_b   = nullptr;
      struct ggml_tensor * ffn_down_exps_b   = nullptr;
-@@ -968,6 +984,34 @@ struct llama_model {
- 
-     const struct ggml_tensor * get_tensor(const char * name) const;
+@@ -1087,6 +1103,34 @@ struct llama_model {
+     // same, for the keys of the lightning indexer
+     virtual llama_rope_params get_rope_params_indexer(const llama_cparams & cparams, int il) const;
  
 +    bool moe_slot_bank_enabled() const;
 +    int32_t moe_slot_bank_size() const;
@@ -1430,7 +1374,7 @@ index 45d2b86..c22aa53 100644
      float get_rope_freq_base (const llama_cparams & cparams, int il) const;
      float get_rope_freq_scale(const llama_cparams & cparams, int il) const;
  
-@@ -1021,6 +1065,20 @@ struct llama_model_base : public llama_model {
+@@ -1149,6 +1193,20 @@ struct llama_model_base : public llama_model {
      // convenience overload of create_tensor that doesn't require llama_model_loader
      ggml_tensor * create_tensor(const LLM_TN_IMPL & tn, const std::initializer_list<int64_t> & ne, int flags);
  
@@ -4611,7 +4555,7 @@ index 0000000..a6d0992
 +    std::unique_ptr<impl> pimpl;
 +};
 diff --git a/src/models/qwen35moe.cpp b/src/models/qwen35moe.cpp
-index 939f10f..fca09d4 100644
+index c92b84d..97e3c15 100644
 --- a/src/models/qwen35moe.cpp
 +++ b/src/models/qwen35moe.cpp
 @@ -1,5 +1,7 @@
@@ -4880,7 +4824,7 @@ index 939f10f..fca09d4 100644
  }
  
  std::unique_ptr<llm_graph_context> llama_model_qwen35moe::build_arch_graph(const llm_graph_params & params) const {
-@@ -210,6 +445,18 @@ llama_model_qwen35moe::graph::graph(const llama_model & model, const llm_graph_p
+@@ -207,6 +442,18 @@ llama_model_qwen35moe::graph::graph(const llm_graph_params & params) :
          ggml_tensor * attn_post_norm = build_norm(cur, model.layers[il].attn_post_norm, nullptr, LLM_NORM_RMS, il);
          cb(attn_post_norm, "attn_post_norm", il);
  
@@ -4899,7 +4843,7 @@ index 939f10f..fca09d4 100644
          // MOE FFN layer
          cur = build_layer_ffn(attn_post_norm, il);
          cb(cur, "ffn_out", il);
-@@ -489,18 +736,26 @@ ggml_tensor * llama_model_qwen35moe::graph::build_layer_ffn(ggml_tensor * cur, c
+@@ -468,18 +715,26 @@ ggml_tensor * llama_model_qwen35moe::graph::build_layer_ffn(ggml_tensor * cur, c
      // Check if this is an MoE layer
      GGML_ASSERT(model.layers[il].ffn_gate_inp != nullptr);
  
@@ -4925,11 +4869,11 @@ index 939f10f..fca09d4 100644
              LLM_FFN_SILU, true,
              hparams.expert_weights_scale,
              LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX, il,
--            nullptr, model.layers[il].ffn_gate_up_exps,
-+            nullptr, p_gu,
-             model.layers[il].ffn_up_exps_s,
-             model.layers[il].ffn_gate_exps_s,
-             model.layers[il].ffn_down_exps_s);
+-            nullptr, model.layers[il].ffn_gate_up_exps);
++            nullptr, p_gu);
+     cb(moe_out, "ffn_moe_out", il);
+ 
+     // Add shared experts if present - following Qwen3Next reference implementation
 diff --git a/tools/moe/experts.py b/tools/moe/experts.py
 new file mode 100644
 index 0000000..697cebf

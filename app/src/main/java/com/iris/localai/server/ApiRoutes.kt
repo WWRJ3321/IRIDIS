@@ -47,11 +47,10 @@ import java.util.UUID
  *   POST /api/chat                 (Ollama, NDJSON stream)
  *   GET  /health
  *   image_url in chat (vision models), POST /v1/images/generations (生图), POST /v1/audio/speech (朗读)
+ *   POST /v1/audio/transcriptions (语音识别, 3.1.5)
  */
 private const val GEN_TAG = "IrisGen"
 
-/** Paths that exist (a wrong method on them is 405, not 404). */
-private val KNOWN_PATHS = setOf("/v1/models", "/api/tags", "/v1/chat/completions", "/api/chat", "/v1/images/generations", "/v1/audio/speech")
 
 class ApiRoutes(
     private val engine: EngineManager,
@@ -69,16 +68,17 @@ class ApiRoutes(
             return res.json(200, """{"status":"ok","model":${HttpServer.jsonString(engine.readyModel?.fileName ?: "")}}""")
         }
         authorize(req)
-        when (req.method to req.path) {
-            "GET" to "/v1/models" -> listModels(res, ollama = false)
-            "GET" to "/api/tags" -> listModels(res, ollama = true)
-            "POST" to "/v1/chat/completions" -> chatCompletions(req, res)
-            "POST" to "/api/chat" -> ollamaChat(req, res)
-            "POST" to "/v1/images/generations" -> imageGenerations(req, res)
-            "POST" to "/v1/audio/speech" -> audioSpeech(req, res)
-            else -> when {
+        // known path + wrong method → 405 (thrown by resolve), unknown path → 404
+        when (ApiEndpoint.resolve(req.method, req.path)) {
+            ApiEndpoint.MODELS -> listModels(res, ollama = false)
+            ApiEndpoint.TAGS -> listModels(res, ollama = true)
+            ApiEndpoint.CHAT -> chatCompletions(req, res)
+            ApiEndpoint.OLLAMA_CHAT -> ollamaChat(req, res)
+            ApiEndpoint.IMAGES -> imageGenerations(req, res)
+            ApiEndpoint.SPEECH -> audioSpeech(req, res)
+            ApiEndpoint.TRANSCRIPTIONS -> audioTranscriptions(req, res)
+            null -> when {
                 req.method == "GET" && req.path.startsWith("/v1/models/") -> getModel(req.path.removePrefix("/v1/models/"), res)
-                req.path in KNOWN_PATHS -> throw HttpError(405, "method ${req.method} not allowed on ${req.path}")
                 else -> throw HttpError(404, "unknown endpoint ${req.method} ${req.path}")
             }
         }
@@ -87,7 +87,10 @@ class ApiRoutes(
     private suspend fun getModel(rawId: String, res: HttpResponder) {
         val id = runCatching { java.net.URLDecoder.decode(rawId, "UTF-8") }.getOrDefault(rawId)
         val m = models.refresh().firstOrNull { it.fileName == id }
-            ?: throw HttpError(404, "model '$id' not found")
+        if (m == null) {
+            val v = voiceModels().firstOrNull { it.id == id } ?: throw HttpError(404, "model '$id' not found")
+            return res.json(200, voiceModelJson(v).toString())
+        }
         res.json(200, buildJsonObject {
             put("id", m.fileName); put("object", "model"); put("created", 0); put("owned_by", "iris-localai")
         }.toString())
@@ -117,9 +120,18 @@ class ApiRoutes(
                         put("id", m.fileName); put("object", "model"); put("created", 0); put("owned_by", "iris-localai")
                     })
                 }
+                // 3.1.5: installed speech-recognition / voice models (ids for /v1/audio/*)
+                voiceModels().forEach { add(voiceModelJson(it)) }
             }
         }
         res.json(200, body.toString())
+    }
+
+    private fun voiceModels(): List<ApiVoiceModel> = media?.let { runCatching { it.voiceModels() }.getOrDefault(emptyList()) }.orEmpty()
+
+    private fun voiceModelJson(v: ApiVoiceModel) = buildJsonObject {
+        put("id", v.id); put("object", "model"); put("created", 0); put("owned_by", "iris-localai")
+        put("type", if (v.kind == ApiVoiceModel.ASR) "transcription" else "speech"); put("active", v.active)
     }
 
     private fun parseChat(req: HttpRequest, ollama: Boolean): ChatRequest =
@@ -509,13 +521,41 @@ class ApiRoutes(
         res.finishJson(200, body.toString())
     }
 
-    /** OpenAI speech API on the app's 朗读 voice (the voice set in 设置 › 语音; `voice` / `model` are ignored). */
+    /**
+     * OpenAI speech API on the app's 朗读 voice (the voice set in 设置 › 语音). `model`: an OpenAI name
+     * (tts-1…) or the active voice's id; another installed voice is 400 (it is switched in the app).
+     * `voice`: a number picks that speaker of a multi-speaker voice; OpenAI names use the app's speaker.
+     */
     private suspend fun audioSpeech(req: HttpRequest, res: HttpResponder) {
         val m = media ?: throw HttpError(501, "speech is not available")
         val p = ApiImages.parseSpeech(bodyObject(req))
-        if (!m.speechAvailable()) throw HttpError(503, "no voice; download a voice under 设置 › 语音 in the app")
-        val (pcm, rate) = m.speech(p.input, p.speed).getOrElse { e -> throw HttpError(500, "speech failed: ${e.message ?: e.javaClass.simpleName}") }
+        if (!m.speechAvailable()) throw HttpError(503, "no voice model installed; download a voice under 设置 › 语音 in the app")
+        ApiVoice.resolveModel(p.model, voiceModels(), ApiVoiceModel.TTS)?.let { other ->
+            throw HttpError(400, "voice model '${other.id}' is installed but not the selected voice; select it under 设置 › 语音, or omit 'model'")
+        }
+        val (pcm, rate) = m.speech(p.input, p.speed, ApiVoice.speaker(p.voice)).getOrElse { e -> throw HttpError(500, "speech failed: ${e.message ?: e.javaClass.simpleName}") }
         if (p.format == "pcm") res.bytes(200, "audio/pcm;rate=$rate", ApiImages.pcm16(pcm))
         else res.bytes(200, "audio/wav", ApiImages.wav(pcm, rate))
+    }
+
+    /**
+     * 3.1.5: OpenAI transcription API on the app's speech recognition (sherpa-onnx; the model set in
+     * 设置 › 语音, or another installed one named in `model`). multipart `file` (wav / mp3 / m4a / ogg / flac…).
+     */
+    private suspend fun audioTranscriptions(req: HttpRequest, res: HttpResponder) {
+        val m = media ?: throw HttpError(501, "speech recognition is not available")
+        val p = ApiVoice.parseTranscription(req.headers["content-type"], req.body)
+        if (!m.transcriptionAvailable()) throw HttpError(503, "no speech recognition model installed; download one under 设置 › 语音 in the app")
+        val pick = ApiVoice.resolveModel(p.model, voiceModels(), ApiVoiceModel.ASR)
+        suspend fun recognize(): String = m.transcribe(p.audio, p.fileName, p.language, pick?.id).getOrElse { e ->
+            throw if (e is HttpError) e else HttpError(500, "transcription failed: ${e.message ?: e.javaClass.simpleName}")
+        }
+        if (p.format == "text") {
+            val (type, body) = ApiVoice.transcriptionBody(recognize(), "text")
+            return res.bytes(200, type, body.toByteArray(Charsets.UTF_8))
+        }
+        // long audio can take a while on a phone: keep the connection alive like non-streamed chat
+        val text = ApiKeepAlive.run(res) { recognize() } ?: return
+        res.finishJson(200, ApiVoice.transcriptionBody(text, "json").second)
     }
 }

@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.1.5", listOf(
+            f(R.string.b315_n1, "本地 API 新增语音识别 /v1/audio/transcriptions（上传音频返回文字），朗读 /v1/audio/speech 支持 model / voice；/v1/models 列出已装语音模型。"),
+            f(R.string.b315_n2, "内置 llama.cpp 升级到 v1.1.0（ggml 1.1.1），GPU / CPU 推理随上游改进。"),
+        )),
         Release("3.1.4", listOf(
             f(R.string.b314_n1, "GenieX 引擎升级到 0.12（QAIRT 2.51，NPU 上的 MTP 与大模型分层改进），并严格使用你设置的采样参数（温度 0 即贪心）。"),
             f(R.string.b314_n2, "GenieX 运行库需要到 设置 › 模型与加载 重新下载一次。"),

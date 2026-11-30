@@ -103,9 +103,10 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         ),
     )
 
-    suspend fun prepare(lang: String) = withContext(worker) {
+    /** [only] = load this installed pack instead of the one set in 设置 › 语音 (local API, 3.1.5). */
+    suspend fun prepare(lang: String, only: VoicePack? = null) = withContext(worker) {
         val wanted = if (lang == "auto") "" else lang
-        val pack = activePack() ?: return@withContext
+        val pack = only?.takeIf { it.kind == VoiceKind.ASR && store.isInstalled(it) } ?: activePack() ?: return@withContext
         if (recognizer != null && language == wanted && loadedPack == pack) return@withContext
         recognizer?.release()
         recognizer = null
@@ -193,6 +194,34 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
             CrashReporter.breadcrumb(null)
             stream.release()
         }
+    }
+
+    /**
+     * 3.1.5 (local API): a whole recording (16 kHz mono) → text. The VAD cuts it into speech segments
+     * (≤ 20 s each, as in dictation), each is recognised, and the pieces are joined.
+     */
+    suspend fun transcribeLong(samples: FloatArray, join: (List<String>) -> String): String {
+        if (samples.size < ASR_SAMPLE_RATE / 4) return ""
+        val segments = withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val vad = newVad(minSilenceSec = 0.4f)
+            val found = ArrayList<FloatArray>()
+            try {
+                val window = FloatArray(VAD_WINDOW)
+                var i = 0
+                while (i + VAD_WINDOW <= samples.size) {
+                    samples.copyInto(window, 0, i, i + VAD_WINDOW)
+                    vad.acceptWaveform(window)
+                    i += VAD_WINDOW
+                    while (!vad.empty()) { found.add(vad.front().samples); vad.pop() }
+                }
+                vad.flush()
+                while (!vad.empty()) { found.add(vad.front().samples); vad.pop() }
+            } finally {
+                vad.release()
+            }
+            found
+        }
+        return join(segments.map { transcribe(it) })
     }
 
     suspend fun release() = withContext(worker) {

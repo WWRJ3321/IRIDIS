@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">匯出失敗</string>
     <string name="ex263_txt">純文字 (.txt)</string>
     <string name="models264_guide_link">看懂這些術語 ›</string>
-    <string name="api264_more">也支援：識圖（image_url）、生圖 /v1/images/generations、朗讀 /v1/audio/speech</string>
+    <string name="api264_more">也支援：識圖（image_url）、生圖 /v1/images/generations、朗讀 /v1/audio/speech、轉寫 /v1/audio/transcriptions；/v1/models 含已裝語音模型</string>
     <string name="e265_unsupported">本機不支援 Edge0：需要 arm64 且 CPU 支援 i8mm（驍龍 8 Gen 2 / 天璣 9200 及以後）</string>
     <string name="e265_lib_missing">Edge0 引擎庫載入失敗</string>
     <string name="e265_bad_assets">Edge0 資產目錄無效：%1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">騰訊混元翻譯，102 種語言互譯</string>
     <string name="b314_n1">GenieX 引擎升級到 0.12（QAIRT 2.51，NPU 上的 MTP 與大模型分層改進），並嚴格使用你設定的取樣參數（溫度 0 即貪婪）。</string>
     <string name="b314_n2">GenieX 執行庫需要到 設定 › 模型與載入 重新下載一次。</string>
+    <string name="b315_n1">本機 API 新增語音辨識 /v1/audio/transcriptions（上傳音訊回傳文字），朗讀 /v1/audio/speech 支援 model / voice；/v1/models 列出已裝語音模型。</string>
+    <string name="b315_n2">內建 llama.cpp 升級到 v1.1.0（ggml 1.1.1），GPU / CPU 推論隨上游改進。</string>
 </resources>

@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">Export fehlgeschlagen</string>
     <string name="ex263_txt">Text (.txt)</string>
     <string name="models264_guide_link">Was bedeuten die Begriffe? ›</string>
-    <string name="api264_more">Außerdem: Bilder im Chat (image_url), /v1/images/generations, /v1/audio/speech</string>
+    <string name="api264_more">Außerdem: Bilder im Chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models listet installierte Sprachmodelle</string>
     <string name="e265_unsupported">Edge0 braucht eine arm64-CPU mit i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 oder neuer)</string>
     <string name="e265_lib_missing">Edge0-Engine konnte nicht geladen werden</string>
     <string name="e265_bad_assets">Ungültiger Edge0-Asset-Ordner: %1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">Tencent-Übersetzer, 102 Sprachen</string>
     <string name="b314_n1">GenieX-Engine auf 0.12 aktualisiert (QAIRT 2.51, besseres MTP und Aufteilung großer Modelle auf der NPU); deine Sampling-Einstellungen werden jetzt exakt genutzt (Temperatur 0 = greedy).</string>
     <string name="b314_n2">Die GenieX-Laufzeit muss einmal unter Einstellungen › Modelle &amp; Laden neu geladen werden.</string>
+    <string name="b315_n1">Lokale API: neue Spracherkennung unter /v1/audio/transcriptions (Audio hochladen, Text erhalten); /v1/audio/speech nimmt model / voice; /v1/models listet installierte Sprachmodelle.</string>
+    <string name="b315_n2">Integriertes llama.cpp auf v1.1.0 (ggml 1.1.1) aktualisiert, mit Upstream-Verbesserungen für GPU-/CPU-Inferenz.</string>
 </resources>

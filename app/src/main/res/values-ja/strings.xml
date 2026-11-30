@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">エクスポートに失敗しました</string>
     <string name="ex263_txt">テキスト (.txt)</string>
     <string name="models264_guide_link">用語の意味を見る ›</string>
-    <string name="api264_more">対応：画像入力（image_url）、/v1/images/generations、/v1/audio/speech</string>
+    <string name="api264_more">対応：画像入力（image_url）、/v1/images/generations、/v1/audio/speech、/v1/audio/transcriptions（/v1/models に音声モデルも表示）</string>
     <string name="e265_unsupported">Edge0 には i8mm 対応の arm64 CPU が必要です（Snapdragon 8 Gen 2 / Dimensity 9200 以降）</string>
     <string name="e265_lib_missing">Edge0 エンジンを読み込めません</string>
     <string name="e265_bad_assets">Edge0 アセットフォルダが無効です：%1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">Tencent の翻訳モデル、102 言語</string>
     <string name="b314_n1">GenieX エンジンを 0.12 に更新（QAIRT 2.51、NPU での MTP と大型モデル分割を改善）。設定したサンプリング値をそのまま使います（温度 0 = 貪欲）。</string>
     <string name="b314_n2">GenieX ランタイムは 設定 › モデルと読み込み で一度再ダウンロードが必要です。</string>
+    <string name="b315_n1">ローカル API に音声認識 /v1/audio/transcriptions を追加（音声をアップロードして文字に）。/v1/audio/speech は model / voice に対応、/v1/models に音声モデルも表示。</string>
+    <string name="b315_n2">内蔵 llama.cpp を v1.1.0（ggml 1.1.1）に更新し、上流の GPU / CPU 推論改善を反映しました。</string>
 </resources>

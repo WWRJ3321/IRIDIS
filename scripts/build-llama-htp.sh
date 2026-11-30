@@ -3,7 +3,7 @@
 #  - libiris_lhtp.so: our JNI + llama.cpp (third_party/llama.cpp, see fetch-deps.sh) built with the NDK, CPU only,
 #    ggml-base exported.
 #  - libiris-hexagon.so + libiris-htp-v73..v85.so: ggml-hexagon host + HTP skels from the official
-#    llama.cpp release b12099 (bee2332, the same commit as fetch-deps.sh; 2.3.6), built by
+#    llama.cpp release b12099 (bee2332; 2.3.6). Still pinned at b12099 although fetch-deps.sh moved to v1.1.0 (3.1.5), built by
 #    upstream CI with the Hexagon SDK. Renamed so they never collide with GenieX's older copies:
 #    host soname libggml-hexagon.so -> libiris-hexagon.so, NEEDED libggml-base.so -> libiris_lhtp.so,
 #    skel URI/soname libggml-htp-vNN.so -> libiris-htp-vNN.so (same length, in-place).

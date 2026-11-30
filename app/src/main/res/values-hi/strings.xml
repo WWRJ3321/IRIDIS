@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">निर्यात विफल</string>
     <string name="ex263_txt">सादा पाठ (.txt)</string>
     <string name="models264_guide_link">इन शब्दों का अर्थ ›</string>
-    <string name="api264_more">यह भी: चैट में चित्र (image_url), /v1/images/generations, /v1/audio/speech</string>
+    <string name="api264_more">यह भी: चैट में चित्र (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models में इंस्टॉल वॉइस मॉडल भी</string>
     <string name="e265_unsupported">Edge0 के लिए i8mm वाला arm64 CPU चाहिए (Snapdragon 8 Gen 2 / Dimensity 9200 या नया)</string>
     <string name="e265_lib_missing">Edge0 इंजन लोड नहीं हुआ</string>
     <string name="e265_bad_assets">Edge0 एसेट फ़ोल्डर अमान्य: %1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">Tencent अनुवादक, 102 भाषाएँ</string>
     <string name="b314_n1">GenieX इंजन 0.12 पर अपडेट (QAIRT 2.51, NPU पर बेहतर MTP और बड़े मॉडल का विभाजन); अब आपकी सैंपलिंग सेटिंग ठीक वैसे ही इस्तेमाल होती है (तापमान 0 = greedy)।</string>
     <string name="b314_n2">GenieX रनटाइम को सेटिंग › मॉडल और लोडिंग में एक बार फिर से डाउनलोड करना होगा।</string>
+    <string name="b315_n1">लोकल API: नया वाक् पहचान /v1/audio/transcriptions (ऑडियो भेजें, टेक्स्ट पाएँ); /v1/audio/speech अब model / voice लेता है; /v1/models में इंस्टॉल वॉइस मॉडल दिखते हैं।</string>
+    <string name="b315_n2">बिल्ट-इन llama.cpp को v1.1.0 (ggml 1.1.1) पर अपडेट किया गया, अपस्ट्रीम GPU / CPU इन्फ़रेंस सुधारों के साथ।</string>
 </resources>

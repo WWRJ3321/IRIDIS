@@ -2091,7 +2091,7 @@
     <string name="ex263_failed">Export failed</string>
     <string name="ex263_txt">Plain text (.txt)</string>
     <string name="models264_guide_link">What do these terms mean? ›</string>
-    <string name="api264_more">Also: images in chat (image_url), /v1/images/generations, /v1/audio/speech</string>
+    <string name="api264_more">Also: images in chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models lists installed voice models</string>
     <string name="e265_unsupported">Edge0 needs an arm64 CPU with i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 or newer)</string>
     <string name="e265_lib_missing">Could not load the Edge0 engine library</string>
     <string name="e265_bad_assets">Invalid Edge0 asset folder: %1$s</string>
@@ -2504,4 +2504,6 @@
     <string name="v313_hymt_purpose">Tencent translator, 102 languages</string>
     <string name="b314_n1">GenieX engine updated to 0.12 (QAIRT 2.51, better MTP and large-model splitting on the NPU) and now uses your sampling settings exactly (temperature 0 = greedy).</string>
     <string name="b314_n2">The GenieX runtime needs to be downloaded again once in Settings › Models &amp; loading.</string>
+    <string name="b315_n1">Local API: new speech recognition at /v1/audio/transcriptions (upload audio, get text); /v1/audio/speech takes model / voice; /v1/models lists installed voice models.</string>
+    <string name="b315_n2">Built-in llama.cpp updated to v1.1.0 (ggml 1.1.1), with upstream GPU / CPU inference improvements.</string>
 </resources>

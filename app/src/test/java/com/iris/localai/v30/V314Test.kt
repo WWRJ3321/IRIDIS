@@ -91,16 +91,13 @@ class V314Test {
     // ---- 发布
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.find("3.1.4")!!
         assertEquals("3.1.4", r.version)
         assertEquals(2, r.items.size)
         assertTrue(r.items.all { it.res != 0 })
         val cl = root("CHANGELOG.md")
         assertTrue(cl.indexOf("## 3.1.4") in 0 until cl.indexOf("## 3.1.3"))
         assertFalse(cl.substringBefore("## 3.1.3").contains("未真机测试"))
-        val gradle = root("app/build.gradle.kts")
-        assertTrue(gradle.contains("versionCode = 318"))
-        assertTrue(gradle.contains("versionName = \"3.1.4\""))
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
             val x = root("app/src/main/res/$d/strings.xml")
             for (k in listOf("b314_n1", "b314_n2")) assertTrue("$d $k", x.contains("name=\"$k\""))
