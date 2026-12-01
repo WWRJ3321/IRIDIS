@@ -75,13 +75,13 @@ object ComposerPillStyle {
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
     const val COMPACT_HEIGHT_DP = 32f
-    const val COMPACT_MIN_WIDTH_DP = 88f
+    const val COMPACT_MIN_WIDTH_DP = 48f
     const val COMPACT_H_PADDING_DP = 12f
     // 3.1.2：输入框下方四个按钮（智能体、技能、速度、思考）统一尺寸——智能体 / 技能放大，速度 / 思考缩小。
     /** 速度、思考 pill 实际高度（[HEIGHT_DP] 保留作语音胶囊的参照）。 */
     const val PILL_HEIGHT_DP = 32f
     const val PILL_H_PADDING_DP = 12f
-    const val PILL_MIN_WIDTH_DP = 88f
+    const val PILL_MIN_WIDTH_DP = 48f
     const val COMPACT_ICON_DP = 15f
     const val PILL_ICON_DP = 15f
     const val COMPACT_FONT_SP = 13f

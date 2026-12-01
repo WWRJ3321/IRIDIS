@@ -11,7 +11,7 @@ import java.io.File
 /** 3.2.0 主页栅格统一 + 速度按钮改长按档位条。 */
 class V320GridTest {
     private fun src(p: String): String = listOf(File("app/src/main/$p"), File("src/main/$p")).first { it.exists() }.readText()
-    private val grid = setOf(4f, 8f, 12f, 16f, 24f, 32f, 40f, 72f, 88f)
+    private val grid = setOf(4f, 8f, 12f, 16f, 24f, 32f, 40f, 48f, 72f)
 
     @Test fun pillsShareOneSizeOnTheGrid() {
         assertEquals(ComposerPillStyle.PILL_HEIGHT_DP, ComposerPillStyle.COMPACT_HEIGHT_DP)

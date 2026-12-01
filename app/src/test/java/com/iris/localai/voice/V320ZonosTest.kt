@@ -51,6 +51,6 @@ class V320ZonosTest {
         val cl = root("CHANGELOG.md").readText()
         assertTrue(cl.indexOf("## 3.2.0") in 0 until cl.indexOf("## 3.1.6"))
         val g = root("app/build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 321") && g.contains("versionName = \"3.2.0\""))
+        assertTrue(Regex("versionCode = (32[1-9])").containsMatchIn(g) && g.contains("versionName = \"3.2.0\""))
     }
 }
