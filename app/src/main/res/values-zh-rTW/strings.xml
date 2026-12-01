@@ -2458,7 +2458,7 @@
     <string name="v31_kb_note">支援 txt、md、csv、html、epub、pdf、Word、Excel、PPT 等。放進資料夾即可，自動在本機建立索引。</string>
     <string name="b31_n1">提速：角色卡、智慧體規則等系統提示算一次存到儲存空間，新對話直接讀回，首字更快（設定 › 模型與載入可關）。</string>
     <string name="b31_n2">自動調整執行緒：沒手動指定執行緒時，前幾次回覆自動試出這台手機跑這個模型最快的執行緒數。</string>
-    <string name="b31_n3">測速：加入長提示預填充與前後溫度，結果可一鍵複製。</string>
+    <string name="b31_n3">測速更準：用更長的內容測試，並記錄測試前後的手機溫度；結果可一鍵複製。</string>
     <string name="b31_n4">聊天附件與知識庫支援 PDF（文字版）、Word、Excel、PPT、OpenDocument；GBK 等中文編碼的 txt 自動識別。</string>
     <string name="v31_pv_none">這則回覆沒有記錄</string>
     <string name="v31_pv_total">%1$d 則訊息 · 約 %2$d token</string>
@@ -2487,7 +2487,7 @@
     <string name="v311_save_local">儲存到本機</string>
     <string name="b311_n1">回答裡的引用編號改成小圓角標籤，不再帶底線，也不會單獨掉到下一行；點一下仍開啟來源。</string>
     <string name="b311_n2">設定 › 外觀可換應用程式圖示（預設 / 夜色 / 極光）；「+」附件面板改成整齊的圖示格。</string>
-    <string name="b311_n3">線上搜尋模型可找到並下載 MNN 模型（taobao-mnn 的 -MNN 儲存庫，整個資料夾下載，CPU / GPU 執行）。</string>
+    <string name="b311_n3">線上搜尋模型也能找到並下載 MNN 格式的模型（整個資料夾一起下，CPU / GPU 執行）。</string>
     <string name="b311_n4">思考圖示與動畫更柔和，訊息操作圖示統一；語音對話頁的光球、狀態文字和底部按鈕重新整理。</string>
     <string name="b311_n5">生圖結果預設只存在 App 內，點「儲存到本機」才寫入相簿。</string>
     <string name="v312_dm_chat">聊天預設模型</string>
@@ -2500,7 +2500,7 @@
     <string name="b312_n3">輸入框下方的智慧體、技能、速度、思考按鈕統一大小，「+」按鈕更大。</string>
     <string name="b313_n1">點語音按鈕進入語音對話時，按鈕會飛起變成光球。</string>
     <string name="b313_n2">平板晶片（如天璣 9400+ 平板版 MT8799）按同代手機晶片識別，NPU 與推薦不再誤判為不支援。</string>
-    <string name="b313_n3">特色模型新增騰訊混元翻譯 Hy-MT3 1.8B（Q4_0），載入後翻譯自動用官方提示詞。</string>
+    <string name="b313_n3">特色模型新增騰訊混元翻譯 Hy-MT3 1.8B，載入後翻譯自動用官方提示詞。</string>
     <string name="v313_hymt_purpose">騰訊混元翻譯，102 種語言互譯</string>
     <string name="b314_n1">高通 NPU 引擎更新，大模型在 NPU 上跑得更穩更快；回答完全按你在設定裡調的參數生成（溫度調到 0 時，同一個問題每次回答都一樣）。</string>
     <string name="b314_n2">GenieX 執行庫需要到 設定 › 模型與載入 重新下載一次。</string>

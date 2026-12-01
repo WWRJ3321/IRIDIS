@@ -2458,7 +2458,7 @@
     <string name="v31_kb_note">Admite txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint y más. Ponlos en la carpeta; se indexan en el dispositivo.</string>
     <string name="b31_n1">Más rápido: los prompts del sistema (tarjetas de personaje, reglas del agente) se calculan una vez y se guardan, así los chats nuevos responden antes (Ajustes › Modelos y carga).</string>
     <string name="b31_n2">Hilos automáticos: si no fijas los hilos, las primeras respuestas encuentran el número más rápido para este móvil y modelo.</string>
-    <string name="b31_n3">Prueba de velocidad: añade prefill de prompt largo y temperatura antes/después; resultados copiables.</string>
+    <string name="b31_n3">Prueba de velocidad más precisa: usa un texto más largo y registra la temperatura del móvil antes y después; el resultado se copia con un toque.</string>
     <string name="b31_n4">Adjuntos y base de conocimiento leen PDF (texto), Word, Excel, PowerPoint y OpenDocument; se detectan GBK y otras codificaciones chinas.</string>
     <string name="v31_pv_none">No hay registro de esta respuesta</string>
     <string name="v31_pv_total">%1$d mensajes · ~%2$d tokens</string>
@@ -2487,7 +2487,7 @@
     <string name="v311_save_local">Guardar en el dispositivo</string>
     <string name="b311_n1">Los números de cita son ahora pequeñas etiquetas redondeadas: sin subrayado y sin quedar solos en otra línea; tócalas para abrir la fuente.</string>
     <string name="b311_n2">Ajustes › Apariencia: elige el icono de la app (Predeterminado / Noche / Aurora). El panel de adjuntos + es ahora una cuadrícula de iconos.</string>
-    <string name="b311_n3">La búsqueda de modelos en línea encuentra y descarga modelos MNN (repos -MNN de taobao-mnn, carpeta completa, CPU / GPU).</string>
+    <string name="b311_n3">La búsqueda de modelos en línea ahora encuentra y descarga modelos en formato MNN (la carpeta completa; funcionan en CPU / GPU).</string>
     <string name="b311_n4">Icono y animación de razonamiento más suaves, iconos de acciones unificados; orbe, estado y botones del chat de voz reorganizados.</string>
     <string name="b311_n5">Las imágenes generadas se quedan en la app; toca Guardar en el dispositivo para pasarlas a la galería.</string>
     <string name="v312_dm_chat">Modelo para chat</string>
@@ -2500,7 +2500,7 @@
     <string name="b312_n3">Los botones Agente, Habilidades, Velocidad y Razonar tienen el mismo tamaño; el botón + es más grande.</string>
     <string name="b313_n1">Al tocar el botón de voz, sale volando y se convierte en la esfera de voz.</string>
     <string name="b313_n2">Los chips de tableta (p. ej. MT8799, Dimensity 9400+) se tratan como su versión de móvil: NPU y recomendaciones funcionan.</string>
-    <string name="b313_n3">Nuevo modelo destacado: traductor Tencent Hy-MT3 1.8B (Q4_0), con su prompt oficial.</string>
+    <string name="b313_n3">Modelos destacados: se añade el traductor Tencent Hy-MT3 1.8B; la traducción usa su prompt oficial.</string>
     <string name="v313_hymt_purpose">Traductor de Tencent, 102 idiomas</string>
     <string name="b314_n1">Motor NPU de Qualcomm actualizado: los modelos grandes funcionan con más estabilidad y rapidez en la NPU, y las respuestas siguen exactamente tus ajustes (con temperatura 0, la misma pregunta siempre da la misma respuesta).</string>
     <string name="b314_n2">El entorno de GenieX debe descargarse de nuevo una vez en Ajustes › Modelos y carga.</string>

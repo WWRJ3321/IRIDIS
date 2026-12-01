@@ -2458,7 +2458,7 @@
     <string name="v31_kb_note">Supports txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint and more. Just put them in the folder; they are indexed on this device.</string>
     <string name="b31_n1">Faster: system prompts (character cards, agent rules) are computed once and saved to storage, so new chats start sooner (Settings › Models &amp; loading).</string>
     <string name="b31_n2">Auto-tune threads: when no thread count is set, the first few replies find the fastest one for this phone and model.</string>
-    <string name="b31_n3">Speed test: adds long-prompt prefill and temperature before/after; results can be copied.</string>
+    <string name="b31_n3">More accurate speed test: uses longer input and records phone temperature before and after; results can be copied in one tap.</string>
     <string name="b31_n4">Chat attachments and the knowledge base read PDF (text), Word, Excel, PowerPoint and OpenDocument; GBK and other Chinese encodings are detected.</string>
     <string name="v31_pv_none">Nothing recorded for this reply</string>
     <string name="v31_pv_total">%1$d messages · ~%2$d tokens</string>
@@ -2487,7 +2487,7 @@
     <string name="v311_save_local">Save to device</string>
     <string name="b311_n1">Citation numbers in answers are now small rounded badges: no underline, never wrapped onto a line by themselves; tap to open the source.</string>
     <string name="b311_n2">Settings › Appearance: choose the app icon (Default / Night / Aurora). The + attachment panel is now a tidy icon grid.</string>
-    <string name="b311_n3">Online model search now finds and downloads MNN models (taobao-mnn -MNN repos, whole folder, runs on CPU / GPU).</string>
+    <string name="b311_n3">Online model search can now find and download MNN-format models (the whole folder at once; runs on CPU / GPU).</string>
     <string name="b311_n4">Softer thinking icon and animation, consistent message action icons; the voice chat orb, status text and bottom buttons are tidied up.</string>
     <string name="b311_n5">Generated images stay inside the app by default; tap Save to device to add one to the gallery.</string>
     <string name="v312_dm_chat">Chat default model</string>
@@ -2500,7 +2500,7 @@
     <string name="b312_n3">Agent, Skills, Speed and Thinking buttons under the input are now the same size; the + button is larger.</string>
     <string name="b313_n1">Tapping the voice button now flings it up into the voice orb.</string>
     <string name="b313_n2">Tablet chips (e.g. MT8799, the Dimensity 9400+ tablet part) are now treated as their phone twins, so NPU and recommendations work.</string>
-    <string name="b313_n3">Featured models: Tencent Hy-MT3 1.8B (Q4_0) translator; translation uses its official prompt.</string>
+    <string name="b313_n3">Featured models: Tencent Hy-MT3 1.8B translator added; translation uses its official prompt.</string>
     <string name="v313_hymt_purpose">Tencent translator, 102 languages</string>
     <string name="b314_n1">Qualcomm NPU engine updated: large models run more smoothly on the NPU, and replies follow your generation settings exactly (at temperature 0, the same question always gets the same answer).</string>
     <string name="b314_n2">The GenieX runtime needs to be downloaded again once in Settings › Models &amp; loading.</string>

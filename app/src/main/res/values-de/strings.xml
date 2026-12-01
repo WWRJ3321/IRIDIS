@@ -2458,7 +2458,7 @@
     <string name="v31_kb_note">Unterstützt txt, md, csv, html, epub, pdf, Word, Excel, PowerPoint u. a. Einfach in den Ordner legen; die Indexierung erfolgt auf dem Gerät.</string>
     <string name="b31_n1">Schneller: System-Prompts (Charakterkarten, Agentenregeln) werden einmal berechnet und gespeichert, neue Chats antworten schneller (Einstellungen › Modelle &amp; Laden).</string>
     <string name="b31_n2">Threads automatisch: Ohne manuelle Vorgabe ermitteln die ersten Antworten die schnellste Thread-Zahl für dieses Gerät und Modell.</string>
-    <string name="b31_n3">Geschwindigkeitstest: mit langem Prompt-Prefill und Temperatur vorher/nachher; Ergebnis kopierbar.</string>
+    <string name="b31_n3">Genauerer Geschwindigkeitstest: längere Eingabe, Handytemperatur vorher und nachher; Ergebnis mit einem Tipp kopierbar.</string>
     <string name="b31_n4">Chat-Anhänge und Wissensbasis lesen PDF (Text), Word, Excel, PowerPoint und OpenDocument; GBK u. a. chinesische Kodierungen werden erkannt.</string>
     <string name="v31_pv_none">Für diese Antwort nichts gespeichert</string>
     <string name="v31_pv_total">%1$d Nachrichten · ~%2$d Token</string>
@@ -2487,7 +2487,7 @@
     <string name="v311_save_local">Auf Gerät speichern</string>
     <string name="b311_n1">Quellennummern in Antworten sind jetzt kleine runde Marken: ohne Unterstreichung, nie allein in der nächsten Zeile; Antippen öffnet die Quelle.</string>
     <string name="b311_n2">Einstellungen › Darstellung: App-Symbol wählbar (Standard / Nacht / Aurora). Das +-Anhangsfeld ist jetzt ein aufgeräumtes Symbolraster.</string>
-    <string name="b311_n3">Die Online-Modellsuche findet und lädt jetzt MNN-Modelle (taobao-mnn -MNN-Repos, ganzer Ordner, läuft auf CPU / GPU).</string>
+    <string name="b311_n3">Die Online-Modellsuche findet jetzt auch Modelle im MNN-Format und lädt sie herunter (ganzer Ordner, läuft auf CPU / GPU).</string>
     <string name="b311_n4">Ruhigeres Denk-Symbol und -Animation, einheitliche Aktionssymbole; Kugel, Statustext und Tasten im Sprachchat aufgeräumt.</string>
     <string name="b311_n5">Erzeugte Bilder bleiben standardmäßig in der App; „Auf Gerät speichern“ legt sie in die Galerie.</string>
     <string name="v312_dm_chat">Standardmodell Chat</string>
@@ -2500,7 +2500,7 @@
     <string name="b312_n3">Agent-, Skills-, Tempo- und Denken-Knöpfe unter dem Eingabefeld sind gleich groß; der +-Knopf ist größer.</string>
     <string name="b313_n1">Die Sprachtaste fliegt beim Antippen nach oben und wird zur Sprachkugel.</string>
     <string name="b313_n2">Tablet-Chips (z. B. MT8799, Dimensity 9400+) gelten jetzt als ihr Smartphone-Pendant – NPU und Empfehlungen funktionieren.</string>
-    <string name="b313_n3">Neu bei den Spezialmodellen: Tencent Hy-MT3 1.8B (Q4_0) zum Übersetzen, mit offiziellem Prompt.</string>
+    <string name="b313_n3">Empfohlene Modelle: Tencent-Übersetzer Hy-MT3 1.8B hinzugefügt; Übersetzung nutzt dessen offiziellen Prompt.</string>
     <string name="v313_hymt_purpose">Tencent-Übersetzer, 102 Sprachen</string>
     <string name="b314_n1">Qualcomm-NPU-Engine aktualisiert: große Modelle laufen stabiler und schneller auf der NPU, und Antworten folgen genau deinen Einstellungen (bei Temperatur 0 gibt dieselbe Frage immer dieselbe Antwort).</string>
     <string name="b314_n2">Die GenieX-Laufzeit muss einmal unter Einstellungen › Modelle &amp; Laden neu geladen werden.</string>

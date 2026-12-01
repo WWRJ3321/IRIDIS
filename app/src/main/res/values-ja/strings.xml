@@ -2458,7 +2458,7 @@
     <string name="v31_kb_note">txt・md・csv・html・epub・pdf・Word・Excel・PowerPoint などに対応。フォルダに入れるだけで端末内で自動的にインデックス化します。</string>
     <string name="b31_n1">高速化：キャラクターカードやエージェントルールなどのシステムプロンプトを一度計算して保存し、新しい会話の最初の応答を速くしました（設定 › モデルと読み込みでオフ可）。</string>
     <string name="b31_n2">スレッド数の自動調整：手動で指定していない場合、最初の数回の返信でこの端末とモデルに最適なスレッド数を見つけます。</string>
-    <string name="b31_n3">速度テスト：長いプロンプトのプリフィルと前後の温度を追加、結果をコピーできます。</string>
+    <string name="b31_n3">速度テストがより正確に：長めの入力でテストし、テスト前後の端末温度も記録。結果はワンタップでコピーできます。</string>
     <string name="b31_n4">チャット添付とナレッジベースが PDF（テキスト）、Word、Excel、PowerPoint、OpenDocument に対応。GBK などの中国語エンコードも自動判別。</string>
     <string name="v31_pv_none">この返信の記録はありません</string>
     <string name="v31_pv_total">%1$d 件 · 約 %2$d トークン</string>
@@ -2487,7 +2487,7 @@
     <string name="v311_save_local">端末に保存</string>
     <string name="b311_n1">回答内の引用番号を小さな角丸バッジに変更。下線なし、単独で次の行に落ちません。タップで出典を開きます。</string>
     <string name="b311_n2">設定 › 外観でアプリアイコンを変更可能（標準 / ナイト / オーロラ）。「+」の添付パネルを整ったアイコングリッドに。</string>
-    <string name="b311_n3">オンラインのモデル検索で MNN モデルも検索・ダウンロード可能に（taobao-mnn の -MNN リポジトリ、フォルダごと、CPU / GPU で実行）。</string>
+    <string name="b311_n3">オンラインのモデル検索で MNN 形式のモデルも検索・ダウンロードできるように（フォルダごと、CPU / GPU で実行）。</string>
     <string name="b311_n4">思考アイコンとアニメーションをより柔らかく、メッセージ操作アイコンを統一。音声会話画面の光球・状態表示・下部ボタンを整理。</string>
     <string name="b311_n5">生成画像は標準でアプリ内のみに保存。「端末に保存」でギャラリーに追加します。</string>
     <string name="v312_dm_chat">チャットの既定モデル</string>
@@ -2500,7 +2500,7 @@
     <string name="b312_n3">入力欄下のエージェント・スキル・速度・思考ボタンのサイズを統一し、「+」ボタンを大きく。</string>
     <string name="b313_n1">音声ボタンをタップすると、ボタンが飛び上がって光の球になります。</string>
     <string name="b313_n2">タブレット用チップ（例：Dimensity 9400+ の MT8799）をスマホ版と同じに扱い、NPU とおすすめが使えるようになりました。</string>
-    <string name="b313_n3">注目モデルに Tencent Hy-MT3 1.8B（Q4_0）翻訳を追加。翻訳は公式プロンプトを使います。</string>
+    <string name="b313_n3">注目モデルに Tencent Hy-MT3 1.8B 翻訳を追加。翻訳は公式プロンプトを使います。</string>
     <string name="v313_hymt_purpose">Tencent の翻訳モデル、102 言語</string>
     <string name="b314_n1">Qualcomm NPU エンジンを更新：大きなモデルも NPU でより安定・高速に動作し、回答は設定した生成パラメータどおりになります（温度 0 なら同じ質問には毎回同じ回答）。</string>
     <string name="b314_n2">GenieX ランタイムは 設定 › モデルと読み込み で一度再ダウンロードが必要です。</string>
