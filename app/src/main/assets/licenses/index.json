@@ -202,5 +202,17 @@
     "license": "Apache-2.0",
     "file": "notice-pdfbox-android.txt",
     "url": "https://github.com/TomRoush/PdfBox-Android"
+  },
+  {
+    "name": "stable-diffusion.cpp（libiris_sd.so、libiris_upscale.so）",
+    "license": "MIT",
+    "file": "mit-stable-diffusion.cpp.txt",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/tree/3e92bf990ad70566212ee5eb27ad7570fb7ed2af"
+  },
+  {
+    "name": "Real-ESRGAN x4plus anime 6B（超分模型，运行时下载）",
+    "license": "BSD-3-Clause",
+    "file": "bsd-3-real-esrgan.txt",
+    "url": "https://github.com/xinntao/Real-ESRGAN"
   }
 ]

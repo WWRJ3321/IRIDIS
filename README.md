@@ -120,7 +120,7 @@ IRIDIS 官方版只在 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/rele
 
 ## 许可证
 
-[Apache-2.0](LICENSE)。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；QNN 运行库为高通专有软件，不随源码分发；生图原生库部分源自 Local Dream（CC BY-NC 4.0，非商业）；部分可选语音模型仅限非商业使用。「IRIDIS」名称与标志不在 Apache-2.0 授权范围内（见 [NOTICE](NOTICE)），衍生版本请勿冒充官方。
+[Apache-2.0](LICENSE)。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；QNN 运行库为高通专有软件，不随源码分发；编进 App 的代码均为宽松许可（MIT / Apache-2.0 / BSD / MPL-2.0），不含非商业许可代码（Local Dream 代码已于 2.6.12 移除）；早期版本提供过几个仅限非商业的语音包和生图包，现已下架，详见第三方声明。「IRIDIS」名称与标志不在 Apache-2.0 授权范围内（见 [NOTICE](NOTICE)），衍生版本请勿冒充官方。
 
 > AI 输出可能出错，请勿用于医疗、法律、金融等重要决策。智能体可联网、改动工作区文件，GUI 智能体与识屏可读取或操作屏幕，请只对信任的内容开启。
 

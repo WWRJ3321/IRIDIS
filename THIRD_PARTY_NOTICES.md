@@ -22,6 +22,7 @@
 | Marian NMT（browsermt 分支）/ ruy / SentencePiece / ssplit-cpp / PCRE2 / yaml-cpp / zlib（bergamot 依赖，静态链接） | 随 bergamot | MIT / Apache-2.0 / Apache-2.0 / Apache-2.0 / BSD-3-Clause / MIT / Zlib | 保留各自声明（assets/licenses/mit-marian.txt、bsd-pcre2.txt、mit-yaml-cpp.txt、zlib-notice.txt） |
 | llama.cpp Hexagon 运行库（libiris-hexagon.so、libiris-htp-v73…v85.so） | 取自 llama.cpp 官方 release b12032 android-arm64-snapdragon 包，改名（patchelf / soname 替换），作为 full 版 assets | MIT | 同 llama.cpp |
 | Local Dream (xororz/local-dream) | 2.6.12 起 libiris_imagegen.so 已全新编写，不再包含其代码；Anything V5 NPU 包不再提供下载（旧版已下载的仍可用） | CC BY-NC 4.0 | 已移除 |
+| stable-diffusion.cpp (leejet) | 3e92bf9 (2026-11-04) + app/src/main/cpp/sdcpp/sd_jni.cpp，编译为 libiris_sd.so（不在 APK 内，随 sd.cpp 生图模型下载，SHA-256 校验）与 libiris_upscale.so（ESRGAN 放大器） | MIT | 保留版权声明与许可证全文（assets/licenses/mit-stable-diffusion.cpp.txt） |
 | three.js | r170（HTML 预览内置，assets） | MIT | 保留版权声明（assets/licenses/mit-three.js.txt） |
 | Mika (wangzan101/Mika) | GUI 智能体的部分思路与代码（ScreenDiagnosis、StuckAdvice 等，已修改） | Apache-2.0 | 附许可证；修改说明见 assets/licenses/notice-mika.txt |
 | Haze (chrisbanes) | 1.2.2 | Apache-2.0 | 附许可证 |
@@ -39,6 +40,10 @@
 |---|---|---|
 | Stable Diffusion v1.5（QNN） | Qualcomm AI Hub | CreativeML OpenRAIL-M |
 | Anything V5.0（NPU 版） | Local Dream HF xororz/sd-qnn | CreativeML OpenRAIL-M（NPU 转换包遵循 Local Dream 的 CC BY-NC 4.0）（2.6.12 起不再提供下载） |
+| FLUX.2 Klein 4B（GGUF Q4_0 / FP8 NPU 版） | leejet/FLUX.2-klein-4B-GGUF、black-forest-labs/FLUX.2-klein-4b-fp8、VAE 取自 Comfy-Org/Flux-2-Klein-4B | Apache-2.0（注意：FLUX.2 Klein 9B 为非商用许可，本项目不提供） |
+| Z-Image Turbo（GGUF Q3_K / FP8 NPU 版） | leejet/Z-Image-Turbo-GGUF、Kijai/Z-Image_comfy_fp8_scaled、VAE 取自 Comfy-Org/Z-Image-Turbo | Apache-2.0 |
+| Qwen3-4B（上面两个模型的文本编码器） | unsloth/Qwen3-4B-GGUF | Apache-2.0 |
+| Real-ESRGAN x4plus anime 6B（生图后 2×/4× 放大） | xinntao/Real-ESRGAN v0.2.2.4 release | BSD-3-Clause（assets/licenses/bsd-3-real-esrgan.txt） |
 | Firefox Translations zh↔en（Bergamot/Marian） | Mozilla，经 HF TiberiuCristianLeon/Bergamot@18008da9 下载 | Mozilla 以 MPL-2.0 发布（HF 副本标注 CC-BY-4.0）；未修改 |
 
 ## 未使用

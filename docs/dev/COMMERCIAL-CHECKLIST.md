@@ -5,8 +5,8 @@
 - 仍有非商用残留：Anything V5 NPU 包（xororz/sd-qnn，CC BY-NC 转换包）和三个语音包（Matcha baker、ZipVoice、Piper xiao_ya）已下架，但已装用户仍可用（ImageCatalog.LEGACY_IDS、VoicePack.delisted）；assets/licenses/cc-by-nc-4.0-local-dream.txt 仍随包。
 
 ## 只收捐款（自愿、不解锁功能）
-1. README / README.en 许可证段删掉过期说法「生图原生库部分源自 Local Dream」「部分可选语音模型仅限非商业」→ 改为「已下架的旧包」。
-2. THIRD_PARTY_NOTICES 补漏：stable-diffusion.cpp（MIT，libiris_sd.so / libiris_upscale.so）、Real-ESRGAN x4plus anime 6B（BSD-3）、FLUX.2 Klein 4B、Z-Image Turbo、Qwen3-4B 文本编码器（Apache-2.0）；assets/licenses 与关于页同步。
+1. 【已做 12-01】README / README.en 许可证段删掉过期说法「生图原生库部分源自 Local Dream」「部分可选语音模型仅限非商业」→ 改为「已下架的旧包」。
+2. 【已做 12-01】THIRD_PARTY_NOTICES 补漏：stable-diffusion.cpp（MIT，libiris_sd.so / libiris_upscale.so）、Real-ESRGAN x4plus anime 6B（BSD-3）、FLUX.2 Klein 4B、Z-Image Turbo、Qwen3-4B 文本编码器（Apache-2.0）；assets/licenses 与关于页同步。
 3. 捐款入口：关于页 + README + .github/FUNDING.yml，文案写明「自愿打赏，不解锁任何功能」。
 
 ## 收费 / Pro / 广告
