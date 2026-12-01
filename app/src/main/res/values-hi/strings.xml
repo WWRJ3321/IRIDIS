@@ -2502,10 +2502,10 @@
     <string name="b313_n2">टैबलेट चिप (जैसे MT8799, Dimensity 9400+) अब फ़ोन चिप जैसे पहचाने जाते हैं, NPU और सुझाव काम करते हैं।</string>
     <string name="b313_n3">विशेष मॉडल में Tencent Hy-MT3 1.8B (Q4_0) अनुवादक जोड़ा गया, आधिकारिक प्रॉम्प्ट के साथ।</string>
     <string name="v313_hymt_purpose">Tencent अनुवादक, 102 भाषाएँ</string>
-    <string name="b314_n1">GenieX इंजन 0.12 पर अपडेट (QAIRT 2.51, NPU पर बेहतर MTP और बड़े मॉडल का विभाजन); अब आपकी सैंपलिंग सेटिंग ठीक वैसे ही इस्तेमाल होती है (तापमान 0 = greedy)।</string>
+    <string name="b314_n1">Qualcomm NPU इंजन अपडेट: बड़े मॉडल NPU पर ज़्यादा स्थिर और तेज़ चलते हैं, और जवाब ठीक आपकी सेटिंग्स के अनुसार बनते हैं (तापमान 0 पर एक ही सवाल का जवाब हर बार एक जैसा होता है)।</string>
     <string name="b314_n2">GenieX रनटाइम को सेटिंग › मॉडल और लोडिंग में एक बार फिर से डाउनलोड करना होगा।</string>
     <string name="b315_n1">लोकल API: नया वाक् पहचान /v1/audio/transcriptions (ऑडियो भेजें, टेक्स्ट पाएँ); /v1/audio/speech अब model / voice लेता है; /v1/models में इंस्टॉल वॉइस मॉडल दिखते हैं।</string>
-    <string name="b315_n2">बिल्ट-इन llama.cpp को v1.1.0 (ggml 1.1.1) पर अपडेट किया गया, अपस्ट्रीम GPU / CPU इन्फ़रेंस सुधारों के साथ।</string>
+    <string name="b315_n2">बिल्ट-इन llama.cpp इंजन अपडेट, GPU / CPU पर सुधार के साथ।</string>
     <string name="v316_community">लेखक और समुदाय</string>
     <string name="v316_author">लेखक</string>
     <string name="v316_github">GitHub पर सोर्स कोड</string>

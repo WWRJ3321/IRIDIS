@@ -2502,10 +2502,10 @@
     <string name="b313_n2">Tablet chips (e.g. MT8799, the Dimensity 9400+ tablet part) are now treated as their phone twins, so NPU and recommendations work.</string>
     <string name="b313_n3">Featured models: Tencent Hy-MT3 1.8B (Q4_0) translator; translation uses its official prompt.</string>
     <string name="v313_hymt_purpose">Tencent translator, 102 languages</string>
-    <string name="b314_n1">GenieX engine updated to 0.12 (QAIRT 2.51, better MTP and large-model splitting on the NPU) and now uses your sampling settings exactly (temperature 0 = greedy).</string>
+    <string name="b314_n1">Qualcomm NPU engine updated: large models run more smoothly on the NPU, and replies follow your generation settings exactly (at temperature 0, the same question always gets the same answer).</string>
     <string name="b314_n2">The GenieX runtime needs to be downloaded again once in Settings › Models &amp; loading.</string>
     <string name="b315_n1">Local API: new speech recognition at /v1/audio/transcriptions (upload audio, get text); /v1/audio/speech takes model / voice; /v1/models lists installed voice models.</string>
-    <string name="b315_n2">Built-in llama.cpp updated to v1.1.0 (ggml 1.1.1), with upstream GPU / CPU inference improvements.</string>
+    <string name="b315_n2">Built-in llama.cpp engine updated, with GPU / CPU improvements.</string>
     <string name="v316_community">Author &amp; community</string>
     <string name="v316_author">Author</string>
     <string name="v316_github">Source on GitHub</string>

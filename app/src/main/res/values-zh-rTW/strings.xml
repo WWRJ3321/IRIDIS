@@ -2502,10 +2502,10 @@
     <string name="b313_n2">平板晶片（如天璣 9400+ 平板版 MT8799）按同代手機晶片識別，NPU 與推薦不再誤判為不支援。</string>
     <string name="b313_n3">特色模型新增騰訊混元翻譯 Hy-MT3 1.8B（Q4_0），載入後翻譯自動用官方提示詞。</string>
     <string name="v313_hymt_purpose">騰訊混元翻譯，102 種語言互譯</string>
-    <string name="b314_n1">GenieX 引擎升級到 0.12（QAIRT 2.51，NPU 上的 MTP 與大模型分層改進），並嚴格使用你設定的取樣參數（溫度 0 即貪婪）。</string>
+    <string name="b314_n1">高通 NPU 引擎更新，大模型在 NPU 上跑得更穩更快；回答完全按你在設定裡調的參數生成（溫度調到 0 時，同一個問題每次回答都一樣）。</string>
     <string name="b314_n2">GenieX 執行庫需要到 設定 › 模型與載入 重新下載一次。</string>
     <string name="b315_n1">本機 API 新增語音辨識 /v1/audio/transcriptions（上傳音訊回傳文字），朗讀 /v1/audio/speech 支援 model / voice；/v1/models 列出已裝語音模型。</string>
-    <string name="b315_n2">內建 llama.cpp 升級到 v1.1.0（ggml 1.1.1），GPU / CPU 推論隨上游改進。</string>
+    <string name="b315_n2">內建推理引擎 llama.cpp 更新，GPU / CPU 執行隨之改進。</string>
     <string name="v316_community">作者與社群</string>
     <string name="v316_author">作者</string>
     <string name="v316_github">GitHub 原始碼</string>
