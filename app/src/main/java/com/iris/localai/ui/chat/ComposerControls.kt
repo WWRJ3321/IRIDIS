@@ -75,20 +75,20 @@ object ComposerPillStyle {
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
     const val COMPACT_HEIGHT_DP = 32f
-    const val COMPACT_MIN_WIDTH_DP = 0f
-    const val COMPACT_H_PADDING_DP = 11f
+    const val COMPACT_MIN_WIDTH_DP = 88f
+    const val COMPACT_H_PADDING_DP = 12f
     // 3.1.2：输入框下方四个按钮（智能体、技能、速度、思考）统一尺寸——智能体 / 技能放大，速度 / 思考缩小。
     /** 速度、思考 pill 实际高度（[HEIGHT_DP] 保留作语音胶囊的参照）。 */
     const val PILL_HEIGHT_DP = 32f
     const val PILL_H_PADDING_DP = 12f
-    const val PILL_MIN_WIDTH_DP = 48f
+    const val PILL_MIN_WIDTH_DP = 88f
     const val COMPACT_ICON_DP = 15f
     const val PILL_ICON_DP = 15f
     const val COMPACT_FONT_SP = 13f
     const val PILL_FONT_SP = 13f
     /** 「+」附件按钮（3.1.2 放大：28 → 34 dp，图标 22 → 26 dp）。 */
-    const val PLUS_SIZE_DP = 34f
-    const val PLUS_ICON_DP = 26f
+    const val PLUS_SIZE_DP = 32f
+    const val PLUS_ICON_DP = 24f
     // 取自主题令牌（不再写死颜色）；界面上由调用方传入当前主题的 accent / surfaceVariant / text。
     val ON_LIGHT = IrisLightColors.accent
     val ON_DARK = IrisDarkColors.accent
@@ -103,6 +103,18 @@ object ComposerPillStyle {
         on -> accent ?: if (dark) ON_DARK else ON_LIGHT
         else -> off ?: if (dark) OFF_DARK else OFF_LIGHT
     }
+
+    /**
+     * 3.2.0 速度 pill: white → blue by level (0 省电 = the off grey, 1 = 45 % accent, 2 = full accent),
+     * no arrow; text turns white only on the full-blue level.
+     */
+    fun speedBackground(level: Int, accent: Color, off: Color): Color = when (level.coerceIn(0, 2)) {
+        0 -> off
+        1 -> androidx.compose.ui.graphics.lerp(off, accent, SPEED_MID_MIX)
+        else -> accent
+    }
+    fun speedContent(level: Int, onAccent: Color, text: Color): Color = if (level >= 2) onAccent else text
+    const val SPEED_MID_MIX = 0.45f
 
     fun content(on: Boolean, dark: Boolean, onAccent: Color? = null, offText: Color? = null): Color =
         if (on) (onAccent ?: ON_TEXT) else offText ?: if (dark) OFF_TEXT_DARK else OFF_TEXT_LIGHT
@@ -130,13 +142,16 @@ internal fun ComposerPill(
     customGesture: Boolean = false,
     /** long-press (思考 opens its 低 中 高 bar); taps still go through the normal click. */
     onLongClick: (() -> Unit)? = null,
+    /** 3.2.0: colour overrides (速度 is tinted by level instead of on / off). */
+    bg: Color? = null,
+    fg: Color? = null,
 ) {
     val c = Iris.colors
     val dark = c.isDark
     val on = selected && enabled
     val interaction = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(ComposerPillStyle.background(on, dark, Iris.colors.accent, Iris.colors.surfaceVariant), motionSpec(IrisMotion.Color), label = "pillBg")
-    val fg by animateColorAsState(ComposerPillStyle.content(on, dark, Iris.colors.onAccent, Iris.colors.text), motionSpec(IrisMotion.Color), label = "pillFg")
+    val bgC by animateColorAsState(bg ?: ComposerPillStyle.background(on, dark, Iris.colors.accent, Iris.colors.surfaceVariant), motionSpec(IrisMotion.Color), label = "pillBg")
+    val fgC by animateColorAsState(fg ?: ComposerPillStyle.content(on, dark, Iris.colors.onAccent, Iris.colors.text), motionSpec(IrisMotion.Color), label = "pillFg")
     val a = if (enabled) 1f else ComposerPillStyle.DISABLED_ALPHA
     val clickable = (enabled || onDisabledClick != null) && !customGesture
     Row(
@@ -145,7 +160,7 @@ internal fun ComposerPill(
             .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
             .pressScale(interaction, 0.95f)
             .clip(IrisRadius.pillShape)
-            .drawBehind { drawRect(bg.copy(alpha = bg.alpha * a)) }
+            .drawBehind { drawRect(bgC.copy(alpha = bgC.alpha * a)) }
             .semantics {
                 if (toggle) {
                     role = Role.Switch
@@ -170,8 +185,8 @@ internal fun ComposerPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) IrisSpace.XS else IrisSpace.XS, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) Icon(icon, null, tint = fg.copy(alpha = a), modifier = Modifier.size((if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
-        Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fg.copy(alpha = a), maxLines = 1)
-        if (trailingIcon != null) Icon(trailingIcon, null, tint = fg.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
+        if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size((if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
+        Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fgC.copy(alpha = a), maxLines = 1)
+        if (trailingIcon != null) Icon(trailingIcon, null, tint = fgC.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
     }
 }

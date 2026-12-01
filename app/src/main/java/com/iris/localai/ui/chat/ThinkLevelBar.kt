@@ -79,6 +79,32 @@ internal fun ThinkPill(
     onPick: (Int) -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector?,
     modifier: Modifier = Modifier,
+) = LevelPill(
+    text, selected = thinking, current = ThinkLevelBar.current(thinking, level), labels = ThinkLevelBar.labels(),
+    enabled = enabled, onClick = onClick, onDisabledClick = onDisabledClick,
+    onPick = { lv -> ThinkToggle.onRelease(true, lv)?.let(onPick) }, icon = icon, modifier = modifier,
+)
+
+/**
+ * 3.2.0: one pill with a long-press 档位条 (思考 and 速度 share it). Tap = [onClick]; long-press shows
+ * [labels] above the pill, slide to choose, release to apply ([onPick] gets 1..n). Releasing without
+ * sliding only peeks. [bg] / [fg] override the pill colours (速度 tints white → blue by level).
+ */
+@Composable
+internal fun LevelPill(
+    text: String,
+    selected: Boolean,
+    current: Int,
+    labels: List<String>,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    onDisabledClick: (() -> Unit)?,
+    onPick: (Int) -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    modifier: Modifier = Modifier,
+    toggle: Boolean = true,
+    bg: androidx.compose.ui.graphics.Color? = null,
+    fg: androidx.compose.ui.graphics.Color? = null,
 ) {
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
@@ -86,7 +112,7 @@ internal fun ThinkPill(
     val slopPx = with(density) { 8.dp.toPx() }
     var open by remember { mutableStateOf(false) }
     var sel by remember { mutableIntStateOf(0) }
-    val cur by rememberUpdatedState(ThinkLevelBar.current(thinking, level))
+    val cur by rememberUpdatedState(current)
     val en by rememberUpdatedState(enabled)
     val pick by rememberUpdatedState(onPick)
 
@@ -94,8 +120,8 @@ internal fun ThinkPill(
         // Beta4 r3：点按交给 ComposerPill 自己的点击（和旁边「智能体」「高速」同一套，之前自定义手势在部分机型上
         // 点按被吞掉、思考关不掉）；这里只在长按弹出档位条后跟踪滑动，松手时应用。
         ComposerPill(
-            text, selected = thinking, enabled = enabled, onClick = onClick, icon = icon,
-            onDisabledClick = onDisabledClick,
+            text, selected = selected, enabled = enabled, onClick = onClick, icon = icon,
+            onDisabledClick = onDisabledClick, toggle = toggle, bg = bg, fg = fg,
             onLongClick = {
                 sel = cur
                 open = true
@@ -120,7 +146,7 @@ internal fun ThinkPill(
                     if (open) {
                         open = false
                         // 没滑动就松手 = 只是看一眼，不改开关。
-                        ThinkToggle.onRelease(moved, sel)?.let { pick(it) }
+                        if (moved) pick(sel)
                     }
                 }
             },
@@ -153,7 +179,7 @@ internal fun ThinkPill(
                         .height(ThinkLevelBar.HEIGHT_DP.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ThinkLevelBar.labels().forEachIndexed { i, t ->
+                    labels.forEachIndexed { i, t ->
                         val on = i + 1 == sel
                         Box(
                             Modifier.width(ThinkLevelBar.SEGMENT_DP.dp).fillMaxHeight().padding(3.dp)

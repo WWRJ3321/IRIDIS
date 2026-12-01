@@ -751,7 +751,7 @@ private fun ChatScreenContent(
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = com.iris.localai.ui.components.readableSidePadding(Adaptive.chatMaxWidth + IrisSpace.XL))
-                    .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
+                    .padding(horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8), // 3.2.0：与顶栏同为 16dp 边距
             ) {
                 SlowLoadBanner(ui.engine, backdrop = backdrop, onUseCpu = vm::switchLoadingModelToCpu)
                 NoticeBanner(ui.notice, backdrop = backdrop, onDismiss = vm::dismissNotice)

@@ -166,7 +166,7 @@
     <string name="chat_859362">对话</string>
     <string name="chat_72fbb9">智能体</string>
     <string name="chat_6f6822">给 IRIDIS 发送消息</string>
-    <string name="chat_db0873">交给 IRIDIS 智能体（可读写工作区文件）</string>
+    <string name="chat_db0873">交给 IRIDIS 智能体（可调用工具）</string>
     <string name="chat_21d68b">思考</string>
     <string name="chat_e3d835">当前模型不支持思考，换一个支持思考的模型后可开启</string>
     <string name="chat_c8bcad">正在聆听，松开结束，上滑取消</string>
@@ -2529,4 +2529,5 @@
     <string name="v320_zonos_blurb">更像真人 · 体积较大</string>
     <string name="b320_n1">朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。</string>
     <string name="b320_n2">聊天页底部小白条不再挡住内容，回复能一直滑到屏幕最底下。</string>
+    <string name="b320_n3">主页输入框重新对齐：边距和按钮大小统一；速度改成和思考一样，点一下换档、长按滑动选档，颜色越蓝越快。</string>
 </resources>

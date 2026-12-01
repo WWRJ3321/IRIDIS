@@ -165,7 +165,7 @@
     <string name="chat_859362">Chat</string>
     <string name="chat_72fbb9">Agent</string>
     <string name="chat_6f6822">Nachricht an IRIDIS</string>
-    <string name="chat_db0873">An den IRIDIS-Agenten (darf Dateien im Arbeitsbereich lesen und schreiben)</string>
+    <string name="chat_db0873">An den IRIDIS-Agenten (kann Werkzeuge nutzen)</string>
     <string name="chat_21d68b">Denken</string>
     <string name="chat_e3d835">Dieses Modell kann nicht denken. Wechsle zu einem Modell mit Denkmodus, um es einzuschalten</string>
     <string name="chat_c8bcad">Hört zu – loslassen zum Beenden, nach oben wischen zum Abbrechen</string>
@@ -2528,4 +2528,5 @@
     <string name="v320_zonos_blurb">Natürlicher · Größerer Download</string>
     <string name="b320_n1">Neue ZONOS3-Stimme zum Vorlesen (Download unter Einstellungen › Sprache): natürlicher, liest Chinesisch und Englisch, weibliche oder männliche Stimme, spielt schon während der Erzeugung.</string>
     <string name="b320_n2">Die Gestenleiste unten im Chat verdeckt keinen Text mehr; Antworten scrollen bis an den unteren Rand.</string>
+    <string name="b320_n3">Eingabefeld neu ausgerichtet: einheitliche Abstände und Knopfgrößen. Tempo funktioniert jetzt wie Denken: Tippen wechselt, lange drücken und wischen wählt; je blauer, desto schneller.</string>
 </resources>

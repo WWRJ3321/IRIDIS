@@ -165,7 +165,7 @@
     <string name="chat_859362">Chat</string>
     <string name="chat_72fbb9">Agente</string>
     <string name="chat_6f6822">Mensaje para IRIDIS</string>
-    <string name="chat_db0873">Encargar al agente de IRIDIS (puede leer y escribir archivos del espacio de trabajo)</string>
+    <string name="chat_db0873">Encargar al agente de IRIDIS (puede usar herramientas)</string>
     <string name="chat_21d68b">Pensar</string>
     <string name="chat_e3d835">Este modelo no admite razonamiento. Cambia a un modelo que lo admita para activarlo</string>
     <string name="chat_c8bcad">Escuchando: suelta para terminar, desliza hacia arriba para cancelar</string>
@@ -2528,4 +2528,5 @@
     <string name="v320_zonos_blurb">Más natural · Descarga grande</string>
     <string name="b320_n1">Nueva voz ZONOS3 para leer en voz alta (descárgala en Ajustes › Voz): más natural, lee chino e inglés, voz femenina o masculina, se reproduce mientras se genera.</string>
     <string name="b320_n2">La barra de gestos inferior del chat ya no tapa el texto; las respuestas se desplazan hasta el borde inferior.</string>
+    <string name="b320_n3">Cuadro de entrada realineado: márgenes y tamaños de botón uniformes. Velocidad ahora funciona como Pensar: toca para cambiar, mantén pulsado y desliza para elegir; cuanto más azul, más rápido.</string>
 </resources>

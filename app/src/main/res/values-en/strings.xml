@@ -165,7 +165,7 @@
     <string name="chat_859362">Chat</string>
     <string name="chat_72fbb9">Agent</string>
     <string name="chat_6f6822">Message IRIDIS</string>
-    <string name="chat_db0873">Ask the IRIDIS agent (can read and write workspace files)</string>
+    <string name="chat_db0873">Ask the IRIDIS agent (can use tools)</string>
     <string name="chat_21d68b">Think</string>
     <string name="chat_e3d835">This model can’t think. Switch to a model that supports thinking to turn it on</string>
     <string name="chat_c8bcad">Listening — release to finish, slide up to cancel</string>
@@ -2528,4 +2528,5 @@
     <string name="v320_zonos_blurb">More lifelike · Larger download</string>
     <string name="b320_n1">New ZONOS3 voice for read-aloud (download in Settings › Voice): more lifelike, reads Chinese and English, female or male voice, plays while it generates.</string>
     <string name="b320_n2">The gesture bar at the bottom of the chat no longer covers the text; replies scroll all the way to the bottom edge.</string>
+    <string name="b320_n3">Home input box realigned: consistent margins and button sizes. Speed now works like Thinking: tap to switch, long-press and slide to pick; the bluer, the faster.</string>
 </resources>

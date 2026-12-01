@@ -165,7 +165,7 @@
     <string name="chat_859362">チャット</string>
     <string name="chat_72fbb9">エージェント</string>
     <string name="chat_6f6822">IRIDIS にメッセージを送信</string>
-    <string name="chat_db0873">IRIDIS エージェントに任せる（ワークスペースのファイルを読み書き可）</string>
+    <string name="chat_db0873">IRIDIS エージェントに任せる（ツールを使えます）</string>
     <string name="chat_21d68b">思考</string>
     <string name="chat_e3d835">このモデルは思考に対応していません。対応モデルに切り替えると使えます</string>
     <string name="chat_c8bcad">聞いています。離すと終了、上にスライドで取り消し</string>
@@ -2528,4 +2528,5 @@
     <string name="v320_zonos_blurb">より人間らしい · サイズ大</string>
     <string name="b320_n1">読み上げに ZONOS3 音声を追加（設定 › 音声 でダウンロード）：より自然な声、中国語と英語に対応、女声・男声を選択、生成しながら再生。</string>
     <string name="b320_n2">チャット画面下部のジェスチャーバーが本文を隠さなくなり、返信が画面の一番下までスクロールできます。</string>
+    <string name="b320_n3">ホームの入力欄を整列：余白とボタンのサイズを統一。速度は思考と同じく、タップで切替、長押ししてスライドで選択。青いほど速い。</string>
 </resources>

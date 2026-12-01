@@ -84,7 +84,7 @@ enum class CapsuleTap { STOP, SEND, CALL }
  * Text / attachments: 发送. Generating: 停止. Pure (unit-tested).
  */
 object VoiceCapsule {
-    const val WIDTH_DP = 88f
+    const val WIDTH_DP = 72f
     const val HEIGHT_DP = 40f
     /** Slide this far up while holding → release cancels the dictation. */
     const val CANCEL_DRAG_DP = 56f

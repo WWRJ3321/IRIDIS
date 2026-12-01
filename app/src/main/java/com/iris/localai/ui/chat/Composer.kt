@@ -268,7 +268,7 @@ fun Composer(
             .glass(backdrop, shape)
             .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)
             .then(if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size()))
-            .padding(start = IrisSpace.S, end = IrisSpace.S, top = IrisSpace.XS, bottom = IrisSpace.S),
+            .padding(horizontal = IrisSpace.M, vertical = IrisSpace.S), // 3.2.0 栅格：四周 12 / 8，上下两排与文字左对齐
     ) {
         AnimatedVisibility(
             visible = state.editing,
@@ -361,7 +361,7 @@ fun Composer(
                     icon = IrisIcons.Think,
                     modifier = Modifier.tourTarget(TourId.THINK),
                 )
-                HomeItem.SPEED -> SpeedChip(state.resourceTier, state.resourceNote, { composerTop }, onResourceTier)
+                HomeItem.SPEED -> SpeedChip(state.resourceTier, onResourceTier)
                 // one long accent capsule. Tap = 语音通话, long-press = 语音输入 (slide up to cancel);
                 // with text / attachments 发送, while generating 停止.
                 HomeItem.VOICE -> {
@@ -387,21 +387,21 @@ fun Composer(
             }
         }
         if (!layout.isEmpty(HomeLayout.Row.UPPER)) {
-            LayoutRow(layout, HomeLayout.Row.UPPER, Modifier.padding(start = IrisSpace.XS, top = IrisSpace.XS, end = IrisSpace.XS), renderItem)
+            LayoutRow(layout, HomeLayout.Row.UPPER, Modifier, renderItem)
         }
         AnimatedVisibility(
             visible = state.attachments.isNotEmpty(),
             enter = fadeIn(IrisMotion.enter()),
             exit = fadeOut(IrisMotion.standard()),
         ) {
-            AttachmentStrip(state.attachments, onRemove = onRemoveAttachment, onMove = onMoveAttachment, onReplace = onReplaceAttachment, modifier = Modifier.padding(start = IrisSpace.XS, top = IrisSpace.XS, end = IrisSpace.XS))
+            AttachmentStrip(state.attachments, onRemove = onRemoveAttachment, onMove = onMoveAttachment, onReplace = onReplaceAttachment, modifier = Modifier.padding(top = IrisSpace.S))
         }
         AnimatedVisibility(
             visible = state.refs.isNotEmpty(),
             enter = fadeIn(IrisMotion.enter()),
             exit = fadeOut(IrisMotion.standard()),
         ) {
-            RefChips(state.refs, onRemove = onRemoveRef, modifier = Modifier.padding(start = IrisSpace.XS, top = IrisSpace.XS, end = IrisSpace.XS))
+            RefChips(state.refs, onRemove = onRemoveRef, modifier = Modifier.padding(top = IrisSpace.S))
         }
 
         // the text field stays in composition while dictating. Swapping it out (1.10–1.14.0)
@@ -447,7 +447,7 @@ fun Composer(
                         .onFocusChanged { if (!it.isFocused) fieldToolbar.hide() }
                         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                     decorationBox = { inner ->
-                        Box(Modifier.padding(horizontal = IrisSpace.S, vertical = IrisSpace.M)) {
+                        Box(Modifier.padding(vertical = IrisSpace.M)) {
                             if (state.text.isEmpty()) {
                                 Text(if (state.agentMode) ComposerText.AGENT_PLACEHOLDER else ComposerText.PLACEHOLDER, style = IrisType.message.copy(lineHeight = IrisType.row.lineHeight).chatScaled(), color = c.textTertiary)
                             }
@@ -532,14 +532,14 @@ private fun LayoutRow(layout: HomeLayout, row: HomeLayout.Row, modifier: Modifie
         Row(
             Modifier.weight(1f).horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IrisSpace.XS),
+            horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
         ) {
             layout.start(row).forEach { key(it) { render(it) } }
         }
         val end = layout.end(row)
         if (end.isNotEmpty()) {
-            Spacer(Modifier.width(IrisSpace.XS))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisSpace.XS)) {
+            Spacer(Modifier.width(IrisSpace.S))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
                 end.forEach { key(it) { render(it) } }
             }
         }
@@ -591,36 +591,24 @@ private val TIERS = ResourceTier.entries
 /**
  * the composer sets how much of the phone inference may use (threads, which cores,
  * priority, batch size, whether 自动 may use the GPU); the model then runs as fast as that allows.
- * shown as a speed — 低速 / 高速 / 极速 = the 省电 / 中 / 高 tier ([SpeedLevel]); same
- * setting, same behaviour. A grey pill with the current label opens the 1.7.6 slider card.
+ * shown as a speed ([SpeedLevel]) — same setting, same behaviour.
+ * 3.2.0: works like 思考 — tap steps to the next speed, long-press opens the 档位条 (slide, release);
+ * no arrow and no card any more, the pill itself goes white → blue with the speed.
  */
 @Composable
-private fun SpeedChip(tier: Int, note: String?, composerTop: () -> Int, onChange: (Int) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val speed = SpeedLevel.ofTier(tier)
-    Box(Modifier.tourTarget(TourId.SPEED)) {
-        ComposerPill(
-            speed.label, selected = false, toggle = false, onClick = { open = true },
-            icon = Icons.Rounded.Bolt, trailingIcon = Icons.Rounded.KeyboardArrowDown,
-            modifier = Modifier.semantics { contentDescription = I18n.s(R.string.chat_b9fef6, ComposerText.SPEED, speed.label) },
-        )
-        if (open) {
-            androidx.compose.ui.window.Popup(
-                popupPositionProvider = remember(density) {
-                    AbovePopupPosition(
-                        gap = with(density) { 8.dp.roundToPx() },
-                        margin = with(density) { 12.dp.roundToPx() },
-                        avoidTop = composerTop,
-                    )
-                },
-                onDismissRequest = { open = false },
-                properties = androidx.compose.ui.window.PopupProperties(focusable = true),
-            ) {
-                ResourceCard(tier, note, onChange)
-            }
-        }
-    }
+private fun SpeedChip(tier: Int, onChange: (Int) -> Unit) {
+    val c = Iris.colors
+    val t = tier.coerceIn(0, TIERS.lastIndex)
+    val speed = SpeedLevel.ofTier(t)
+    LevelPill(
+        speed.label, selected = false, current = t + 1, labels = SpeedLevel.labels,
+        enabled = true, onClick = { onChange((t + 1) % TIERS.size) }, onDisabledClick = null,
+        onPick = { lv -> onChange((lv - 1).coerceIn(0, TIERS.lastIndex)) },
+        icon = Icons.Rounded.Bolt, toggle = false,
+        bg = ComposerPillStyle.speedBackground(t, c.accent, c.surfaceVariant),
+        fg = ComposerPillStyle.speedContent(t, c.onAccent, c.text),
+        modifier = Modifier.tourTarget(TourId.SPEED).semantics { contentDescription = I18n.s(R.string.chat_b9fef6, ComposerText.SPEED, speed.label) },
+    )
 }
 
 /**
@@ -660,27 +648,3 @@ object ResourcePopupMath {
     }
 }
 
-/**
- * the 1.7.4 slider card again, flatter: one line (bolt + tier name, short real status on the
- * right) over the original track. No thread / core / batch details, no reset button.
- */
-@Composable
-private fun ResourceCard(tier: Int, note: String?, onChange: (Int) -> Unit) {
-    val c = Iris.colors
-    val shape = com.iris.localai.ui.theme.smoothShape(IrisRadius.large)
-    Column(
-        Modifier
-            .widthIn(max = minOf(300, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 24).coerceAtLeast(160).dp)
-            .fillMaxWidth()
-            .background(c.surface, shape)
-            .border(1.dp, c.outline.copy(alpha = 0.6f), shape)
-            .padding(start = IrisSpace.L, end = IrisSpace.L, top = IrisSpace.M, bottom = IrisSpace.S),
-    ) {
-        TierSlider(
-            labels = SpeedLevel.labels,
-            index = tier.coerceIn(0, TIERS.lastIndex),
-            onChange = onChange,
-            status = note,
-        )
-    }
-}

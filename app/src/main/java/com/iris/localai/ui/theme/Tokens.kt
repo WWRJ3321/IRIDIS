@@ -89,7 +89,7 @@ object IrisDimens {
     /** floating circular top-bar buttons and the chat model pill. */
     val floatingButton = 44.dp
     /** home top bar — round buttons and the model pill share one 48 dp height. */
-    val topBarControl = 42.dp // slimmer pill + side buttons
+    val topBarControl = 40.dp // slimmer pill + side buttons
     /** Height reserved for the large page title under the top bar (HyperOS / iOS large title). */
     val largeTitleHeight = 64.dp
     val drawerWidth = 304.dp
