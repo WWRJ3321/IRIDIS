@@ -46,13 +46,12 @@ class V316Test {
     }
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.1.6", r.version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.1.6" }
         assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         val cl = File("CHANGELOG.md").readText()
         assertTrue(cl.indexOf("## 3.1.6") in 0 until cl.indexOf("## 3.1.5"))
         assertTrue(!cl.substringBefore("## 3.1.5").contains("未真机测试"))
         val gradle = File("app/build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 320") && gradle.contains("versionName = \"3.1.6\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toInt() >= 320)
     }
 }

@@ -2524,4 +2524,7 @@
     <string name="b316_n2">La guía ahora incluye la caja de herramientas de IA en la barra lateral y un paso nuevo sobre el diseño de inicio.</string>
     <string name="v316_kvdisk_sub">Los chats nuevos arrancan antes</string>
     <string name="v316_autothreads_sub">Busca solo el número de hilos más rápido</string>
+    <string name="v320_zonos_title">ZONOS3 chino/inglés · Natural</string>
+    <string name="v320_zonos_blurb">Más natural · Descarga grande</string>
+    <string name="b320_n1">Nueva voz ZONOS3 para leer en voz alta (descárgala en Ajustes › Voz): más natural, lee chino e inglés, voz femenina o masculina, se reproduce mientras se genera.</string>
 </resources>

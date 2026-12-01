@@ -273,6 +273,16 @@ class SpeechSynthesizer(
     }.asCoroutineDispatcher()
     private var tts: OfflineTts? = null
     private var loadedPack: VoicePack? = null
+    /** 3.2.0: ZONOS3 (llama.cpp, [ZonosNative]) handle while [VoicePack.TTS_ZONOS3] is loaded, else 0. */
+    @Volatile private var zonos = 0L
+    private var zonosRate = 44_100
+    private var zonosVoices: List<String> = emptyList()
+
+    /** Frees ZONOS3 (TTS worker). */
+    private fun releaseZonos() {
+        if (zonos != 0L) { ZonosNative.free(zonos); zonos = 0L; zonosVoices = emptyList() }
+        if (loadedPack == VoicePack.TTS_ZONOS3) loadedPack = null
+    }
 
     /** Reference voice + transcript in use while ZipVoice is loaded. */
     private var clone: ClonedVoice? = null
@@ -289,7 +299,7 @@ class SpeechSynthesizer(
     /** The selected cloned voice, if it and the ZipVoice model are both present. */
     fun activeClone(): ClonedVoice? = sel().clone.takeIf { it.isNotEmpty() }
         ?.let { clones.get(it) }?.takeIf { store.states.value[VoicePack.CLONE_ZIPVOICE] == PackState.Installed }
-    val sampleRate: Int get() = tts?.sampleRate() ?: 24_000
+    val sampleRate: Int get() = if (zonos != 0L) zonosRate else tts?.sampleRate() ?: 24_000
     /** What is loaded right now: a cloned voice or a fixed-voice pack. */
     val speakingWithClone: Boolean get() = loadedPack == VoicePack.CLONE_ZIPVOICE
 
@@ -328,14 +338,17 @@ class SpeechSynthesizer(
             if (system?.prepare() != true) throw IllegalStateException("没有可用的系统 TTS 引擎，请在系统设置中安装或启用")
             // Free the built-in voice model while the system engine speaks.
             tts?.release(); tts = null; loadedPack = null; loadedCustom = null; clone = null; cloneAudio = null
+            releaseZonos()
             usingSystem = true
             return@withContext
         }
         system?.release() // no-op unless the system engine was in use
         val wantClone = override ?: activeClone()
-        if (wantClone != null) { loadedCustom = null; prepareClone(wantClone); return@withContext }
-        activeCustom()?.let { prepareCustom(it); return@withContext }
+        if (wantClone != null) { loadedCustom = null; releaseZonos(); prepareClone(wantClone); return@withContext }
+        activeCustom()?.let { releaseZonos(); prepareCustom(it); return@withContext }
         val pack = activePack() ?: return@withContext
+        if (pack == VoicePack.TTS_ZONOS3) { prepareZonos(); return@withContext }
+        releaseZonos()
         if (tts != null && loadedPack == pack && loadedCustom == null) return@withContext
         tts?.release()
         tts = null
@@ -420,6 +433,29 @@ class SpeechSynthesizer(
         cloneAudio = null
         CrashReporter.breadcrumb("预热语音合成 ${pack.id}")
         runCatching { tts!!.generateWithCallback("你好", 0, 1f, TtsChunkCallback { false }) } // warm-up, discarded
+        } finally {
+            CrashReporter.breadcrumb(null)
+        }
+    }
+
+    /** 3.2.0: loads ZONOS3 (backbone + mmproj) through llama.cpp. Runs on the TTS worker. */
+    private fun prepareZonos() {
+        if (zonos != 0L && loadedPack == VoicePack.TTS_ZONOS3) return
+        tts?.release(); tts = null; loadedCustom = null; clone = null; cloneAudio = null
+        releaseZonos()
+        ZonosNative.unavailableReason?.let { throw IllegalStateException(it) }
+        val d = store.dir(VoicePack.TTS_ZONOS3)
+        val lm = File(d, ZONOS_LM).absolutePath
+        val mm = File(d, ZONOS_MMPROJ).absolutePath
+        requireFiles(lm, mm)
+        try {
+            CrashReporter.breadcrumb("加载语音合成 ${VoicePack.TTS_ZONOS3.id}")
+            val h = ZonosNative.load(lm, mm, 4)
+            check(h != 0L) { "ZONOS3 加载失败" }
+            zonos = h
+            zonosRate = ZonosNative.sampleRate(h).takeIf { it > 0 } ?: 44_100
+            zonosVoices = ZonosNative.voices(h)
+            loadedPack = VoicePack.TTS_ZONOS3
         } finally {
             CrashReporter.breadcrumb(null)
         }
@@ -531,6 +567,15 @@ class SpeechSynthesizer(
                 }
                 return@withContext
             }
+            if (zonos != 0L && loadedPack == VoicePack.TTS_ZONOS3) {
+                CrashReporter.breadcrumb("语音合成 ${VoicePack.TTS_ZONOS3.id}：${text.take(40)}")
+                try {
+                    ZonosNative.speak(zonos, text, ZonosVoices.index(zonosVoices, speakerId), speed, ZONOS_SEED, ZonosChunk(onAudio))
+                } finally {
+                    CrashReporter.breadcrumb(null)
+                }
+                return@withContext
+            }
             val engine = tts ?: return@withContext
             val sid = if (loadedCustom != null) CustomTts.speaker(speakerId, customSpeakers) else if (loadedPack?.singleSpeaker != false) 0 else speakerId
             CrashReporter.breadcrumb("语音合成 ${loadedCustom ?: loadedPack?.id} 音色$sid：${text.take(40)}")
@@ -547,6 +592,7 @@ class SpeechSynthesizer(
         }
 
     suspend fun release() = withContext(worker) {
+        releaseZonos()
         system?.release()
         usingSystem = false
         tts?.release()
@@ -558,6 +604,16 @@ class SpeechSynthesizer(
     }
 }
 
+
+/** A real class (not a lambda) for the JNI callback of [ZonosNative.nativeTtsSpeak]. */
+class ZonosChunk(private val f: (FloatArray) -> Boolean) : ZonosSink {
+    override fun onAudio(pcm: FloatArray): Boolean = runCatching { f(pcm) }.getOrDefault(false)
+}
+
+/** ZONOS3 pack files and the fixed seed (the same take of a sentence every time). */
+internal const val ZONOS_LM = "ZONOS3-Mini-Q8_0.gguf"
+internal const val ZONOS_MMPROJ = "mmproj-ZONOS3-Mini-Q8_0.gguf"
+internal const val ZONOS_SEED = 42
 
 /**
  * sherpa-onnx's JNI looks the callback up as `invoke([F)Ljava/lang/Integer;` on the object's own class.

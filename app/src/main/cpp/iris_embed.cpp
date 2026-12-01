@@ -29,11 +29,7 @@ struct Embedder {
     std::mutex mu;
 };
 
-namespace {
-
-constexpr int kCtx = 2048;
-
-void embed_backend_init() {
+void backend_init_once() {
     static std::once_flag flag;
     std::call_once(flag, [] {
 #ifdef IRIS_VULKAN
@@ -53,6 +49,12 @@ void embed_backend_init() {
         llama_backend_init();
     });
 }
+
+namespace {
+
+constexpr int kCtx = 2048;
+
+void embed_backend_init() { backend_init_once(); }
 
 // 2.5.2: GGUF "general.architecture" (empty when missing).
 std::string model_arch(const llama_model *model) {

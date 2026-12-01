@@ -38,13 +38,18 @@ enum class VoicePack(val id: String, val kind: VoiceKind, val title: String, val
     TTS_MELO("vits-melo-tts-zh_en", VoiceKind.TTS, I18n.s(R.string.voice_03ace1), I18n.s(R.string.voice_b0fd88)),
     TTS_PIPER_XIAOYA("vits-piper-zh_CN-xiao_ya-medium", VoiceKind.TTS, I18n.s(R.string.voice_c3ab69), I18n.s(R.string.voice_e027fa)),
     TTS_MATCHA_BAKER("matcha-icefall-zh-baker", VoiceKind.TTS, I18n.s(R.string.voice_522e83), I18n.s(R.string.voice_39a7d1)),
+    // 3.2.0: ZONOS3-Mini (llama.cpp zonos3 + mtmd mmproj, Q8_0), spoken through ZonosNative; 女声 / 男声 = its two Chinese voices.
+    TTS_ZONOS3("zonos3-mini-q8", VoiceKind.TTS, I18n.s(R.string.v320_zonos_title), I18n.s(R.string.v320_zonos_blurb)),
     CLONE_ZIPVOICE("zipvoice-distill-int8-zh-en", VoiceKind.CLONE, I18n.s(R.string.voice_c767d0), I18n.s(R.string.voice_c92641));
 
     /** 非商用许可的语音包不再提供下载；已装的照常可用、可删除。 */
     val delisted: Boolean get() = this == TTS_PIPER_XIAOYA || this == TTS_MATCHA_BAKER || this == CLONE_ZIPVOICE
 
     /** Single-voice packs: the speaker id is ignored. */
-    val singleSpeaker: Boolean get() = this != TTS_KOKORO && this != TTS_KOKORO_HQ
+    val singleSpeaker: Boolean get() = this != TTS_KOKORO && this != TTS_KOKORO_HQ && this != TTS_ZONOS3
+
+    /** 3.2.0: only a 女声 / 男声 choice, no 音色编号 slider. */
+    val genderOnly: Boolean get() = this == TTS_ZONOS3
 
     val manifestAsset: String get() = "voice/$id.json"
 

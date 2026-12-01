@@ -32,6 +32,9 @@
 
 # sherpa-onnx TTS callback: JNI resolves invoke([F)Ljava/lang/Integer; by name
 -keep class com.iris.localai.voice.TtsChunkCallback { *; }
+-keep class com.iris.localai.voice.ZonosChunk { *; }
+-keep interface com.iris.localai.voice.ZonosSink { *; }
+-keep class com.iris.localai.voice.ZonosNative { *; }
 
 # ---- JNI contract with libiris_mnn.so (full flavour) ----
 -keep class com.iris.localai.engine.mnn.MnnNative { native <methods>; *; }

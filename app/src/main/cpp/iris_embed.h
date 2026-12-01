@@ -11,6 +11,9 @@ namespace iris {
 
 struct Embedder;
 
+/** llama_backend_init once per process (Vulkan kept off on Qualcomm first). Shared with iris_tts.cpp. */
+void backend_init_once();
+
 /** nullptr on failure ([error] says why). n_ctx = n_batch = n_ubatch = 2048. */
 Embedder *embed_load(const std::string &path, int threads, std::string &error);
 

@@ -2525,4 +2525,7 @@
     <string name="b316_n2">新手引导更新：侧栏快捷入口加入 AI 工具箱，新增「主页布局」一步。</string>
     <string name="v316_kvdisk_sub">新对话首字更快</string>
     <string name="v316_autothreads_sub">自动试出最快的线程数</string>
+    <string name="v320_zonos_title">ZONOS3 中英 · 自然</string>
+    <string name="v320_zonos_blurb">更像真人 · 体积较大</string>
+    <string name="b320_n1">朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。</string>
 </resources>

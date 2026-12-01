@@ -2524,4 +2524,7 @@
     <string name="b316_n2">Die Einführung zeigt jetzt den KI-Werkzeugkasten in der Seitenleiste und hat einen neuen Schritt zum Startseiten-Layout.</string>
     <string name="v316_kvdisk_sub">Neue Chats starten schneller</string>
     <string name="v316_autothreads_sub">Findet automatisch die schnellste Thread-Zahl</string>
+    <string name="v320_zonos_title">ZONOS3 Chin./Engl. · Natürlich</string>
+    <string name="v320_zonos_blurb">Natürlicher · Größerer Download</string>
+    <string name="b320_n1">Neue ZONOS3-Stimme zum Vorlesen (Download unter Einstellungen › Sprache): natürlicher, liest Chinesisch und Englisch, weibliche oder männliche Stimme, spielt schon während der Erzeugung.</string>
 </resources>

@@ -97,6 +97,8 @@ if (IRIS_MTMD)
     add_subdirectory(${LLAMA_DIR}/tools/mtmd mtmd EXCLUDE_FROM_ALL)
     target_compile_definitions(iris_llama PRIVATE IRIS_MTMD=1)
     target_link_libraries(iris_llama PRIVATE mtmd)
+    # 3.2.0: ZONOS3 语音合成 (zonos3 backbone + mtmd zonos3-gen), JNI class voice.ZonosNative.
+    target_sources(iris_llama PRIVATE iris_tts.cpp jni_tts.cpp)
 endif ()
 
 target_compile_features(iris_llama PRIVATE cxx_std_17)

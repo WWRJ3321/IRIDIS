@@ -147,6 +147,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     SettingsRow(
                         I18n.s(R.string.settings_d09e4a),
                         subtitle = when {
+                            ttsActive?.genderOnly == true -> null
                             s.ttsSpeakerId < 3 -> I18n.s(R.string.settings_09f9a7, s.ttsSpeakerId)
                             female -> I18n.s(R.string.settings_77bca1, s.ttsSpeakerId - 2)
                             else -> I18n.s(R.string.settings_aaac47, s.ttsSpeakerId - 57)
@@ -219,7 +220,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
                 val customAdv = remember(s.ttsPack, customList) { vm.activeCustomTts() }
                 // an imported multi-voice model (Kokoro, multi-speaker VITS) uses the same 音色编号 (clamped to its voices).
-                if (((customAdv == null && ttsActive?.singleSpeaker == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA)) && !cloneOn) {
+                if (((customAdv == null && ttsActive?.singleSpeaker == false && ttsActive.genderOnly == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA)) && !cloneOn) {
                     GroupGap()
                     SettingsGroup {
                         SliderRow(I18n.s(R.string.settings_966b10), s.ttsSpeakerId.toFloat(), 0f..102f, "#${s.ttsSpeakerId}") { v -> vm.update { it.copy(ttsSpeakerId = v.toInt()) } }

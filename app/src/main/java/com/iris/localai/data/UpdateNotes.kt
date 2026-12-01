@@ -21,6 +21,9 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.2.0", listOf(
+            f(R.string.b320_n1, "朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。"),
+        )),
         Release("3.1.6", listOf(
             f(R.string.b316_n1, "关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按显示二维码，可复制群号）、参与开发，以及官方下载渠道说明。"),
             f(R.string.b316_n2, "新手引导更新：侧栏快捷入口加入 AI 工具箱，新增「主页布局」一步。"),

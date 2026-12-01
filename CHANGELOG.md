@@ -2,6 +2,11 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.0
+
+- 朗读新增 ZONOS3 语音（设置 › 语音 › 朗读模型）：ZONOS3-Mini（Apache-2.0），Q8_0 主模型约 855 MB + 音频头约 476 MB。声音更自然，中英混读，女声 / 男声对应模型自带的两个中文音色，语速滑块可用，边生成边播放。走内置 llama.cpp v1.1.0（zonos3 + mtmd），只用 CPU；不支持 i8mm 的旧 CPU（兼容版原生库）不能用。
+- 原生：libiris_llama 新增 iris_tts.cpp / jni_tts.cpp（JNI 类 voice.ZonosNative），需重编原生库。
+
 ## 3.1.6
 
 - 关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按弹出二维码，可复制群号）、参与开发（贡献指南）、官方下载渠道说明（只在 GitHub Releases 与 QQ 群免费发布，别处付费请退款）。

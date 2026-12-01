@@ -2524,4 +2524,7 @@
     <string name="b316_n2">ガイドを更新：サイドバーのショートカットに AI ツールボックスを追加し、「ホームのレイアウト」の手順を追加。</string>
     <string name="v316_kvdisk_sub">新しい会話の出だしが速い</string>
     <string name="v316_autothreads_sub">最速のスレッド数を自動で探す</string>
+    <string name="v320_zonos_title">ZONOS3 中英 · 自然</string>
+    <string name="v320_zonos_blurb">より人間らしい · サイズ大</string>
+    <string name="b320_n1">読み上げに ZONOS3 音声を追加（設定 › 音声 でダウンロード）：より自然な声、中国語と英語に対応、女声・男声を選択、生成しながら再生。</string>
 </resources>
