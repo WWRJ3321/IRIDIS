@@ -451,17 +451,17 @@
     <string name="settings_3aed2c">自动</string>
     <string name="settings_b329a5">自动 = GPU（Qwen3.5、Agents-A1 用 CPU）。GPU %1$s，之后会用缓存。文件名带 _sm8750 的 NPU 编译模型始终用 NPU</string>
     <string name="settings_04e3d1">加载选项</string>
-    <string name="settings_c67060">长对话更省内存、更省电（GGUF）</string>
+    <string name="settings_c67060">长对话省内存、省电</string>
     <string name="settings_1747d7">KV 缓存量化</string>
-    <string name="settings_b9637e">压缩对话的临时记忆：Q8_0 省一半内存，Q4_0 更省</string>
+    <string name="settings_b9637e">Q8_0 省一半内存，Q4_0 更省</string>
     <string name="settings_1cf9cd">需开启 Flash Attention</string>
     <string name="settings_b65a0d">批大小</string>
     <string name="settings_eb0286">跟随资源档（%1$s）</string>
-    <string name="settings_6935d2">读长内容时每批读多少；越大越快，也越占内存</string>
+    <string name="settings_6935d2">越大读长内容越快，越占内存</string>
     <string name="settings_475473">mmap 加载</string>
-    <string name="settings_300fac">模型文件用到哪部分读哪部分，加载快、占内存少</string>
+    <string name="settings_300fac">用到才读，加载快、省内存</string>
     <string name="settings_810ed9">加载后预热</string>
-    <string name="settings_004e27">加载完先空跑一下，第一条回复来得更快</string>
+    <string name="settings_004e27">首条回复更快</string>
     <string name="settings_2a309b">修改后需重新加载模型。</string>
     <string name="settings_4579b7">指令与思考</string>
     <string name="settings_fba64a">自定义指令（System Prompt）</string>
@@ -1066,15 +1066,15 @@
     <string name="models_422a72">最大生成长度</string>
     <string name="models_528fa3">采样、性能与缓存</string>
     <string name="models_42ac9b">采样</string>
-    <string name="models_5be881">检查最近多少个词有没有重复</string>
+    <string name="models_5be881">检查最近多少个词的重复</string>
     <string name="models_b0db48">随机种子</string>
     <string name="models_bf8c1c">默认（%1$s）</string>
     <string name="models_c3318e">性能</string>
     <string name="models_aadb83">线程数</string>
-    <string name="models_92e1b7">读长内容时每批读多少；越大越快，也越占内存</string>
+    <string name="models_92e1b7">越大读长内容越快，越占内存</string>
     <string name="models_c63342">\u0020· 默认</string>
     <string name="models_f3d41d">Q8_0 内存减半、质量几乎不变；Q4_0 更省但可能变差</string>
-    <string name="models_f1f0d5">模型文件用到哪部分读哪部分，加载快、占内存少</string>
+    <string name="models_f1f0d5">用到才读，加载快、省内存</string>
     <string name="models_f08420">视觉投影 (mmproj)</string>
     <string name="models_a73152">自动：</string>
     <string name="models_a21729">未配对（不识图）</string>
@@ -1952,7 +1952,7 @@
     <string name="v250_cpu_missing">此设备 CPU 缺少 %1$s 指令集，无法运行 GGUF 引擎（需骁龙 855/865 及以上）</string>
     <string name="v250_compat_needed">本机需安装老芯片兼容版</string>
     <string name="v259_mtp">MTP 加速（实验）</string>
-    <string name="v259_mtp_sub">一次多猜几个字来提速，回答内容不变。重新加载后生效</string>
+    <string name="v259_mtp_sub">提速，回答不变。重新加载后生效</string>
     <string name="v2510_mtp_gpu">。GPU 上为实验，可能更慢或自动关闭</string>
     <string name="v2510_litert_no_mtp">此模型文件不含 MTP，需重新下载新版</string>
     <string name="v259_imagegen_models">生图模型</string>
@@ -1965,10 +1965,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">专家按需加载（MoE）</string>
     <string name="v251_moe_cpu_auto">自动：内存不足时开启，专家从存储按需读取</string>
-    <string name="v251_moe_cpu_sub">模型的各部分（专家）用到才读，省内存但较慢。重新加载后生效</string>
+    <string name="v251_moe_cpu_sub">省内存但较慢。重新加载后生效</string>
     <string name="v254_les">前瞻专家调度（LES）</string>
     <string name="v254_les_auto">自动：专家按需加载时开启；选了 GPU 时不开</string>
-    <string name="v254_les_sub">提前读入常用的部分（专家），只用 CPU。重新加载后生效</string>
+    <string name="v254_les_sub">预读常用部分，仅 CPU。重新加载后生效</string>
     <string name="v251_experts">激活专家数</string>
     <string name="v251_experts_default">模型默认（%1$d）</string>
     <string name="v251_experts_sub">越少越快，质量可能下降。重新加载后生效</string>
@@ -2175,7 +2175,7 @@
     <string name="models_gpu_recheck_ok">已重新检测：GPU 可用。</string>
     <string name="models_gpu_recheck_restart">已重新开启 GPU，重启应用后生效。</string>
     <string name="models_gpu_recheck_none">仍未找到 OpenCL 驱动。</string>
-    <string name="vg27b_note">看图时读图片这一步用哪个芯片；NPU 模式自动处理</string>
+    <string name="vg27b_note">读图用哪个芯片；NPU 自动</string>
     <string name="npu27_section">NPU（高通）</string>
     <string name="npu27_qnn_installed">已安装 · QNN 2.50</string>
     <string name="npu27_geniex_installed">已安装 · GenieX %1$s</string>
@@ -2523,6 +2523,6 @@
     <string name="v316_tour_layout_b">顶栏和输入框的按钮可以拖动换位置。</string>
     <string name="b316_n1">关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按显示二维码，可复制群号）、参与开发，以及官方下载渠道说明。</string>
     <string name="b316_n2">新手引导更新：侧栏快捷入口加入 AI 工具箱，新增「主页布局」一步。</string>
-    <string name="v316_kvdisk_sub">角色卡等固定开头算一次存起来，新对话首字更快</string>
-    <string name="v316_autothreads_sub">没手动设线程时，前几次回复自动试出最快的设置</string>
+    <string name="v316_kvdisk_sub">新对话首字更快</string>
+    <string name="v316_autothreads_sub">自动试出最快的线程数</string>
 </resources>

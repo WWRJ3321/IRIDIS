@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">Auto</string>
     <string name="settings_b329a5">Auto = GPU (Qwen3.5 and Agents-A1 use CPU). GPU %1$s, then uses the cache. NPU-compiled models with _sm8750 in the name always use NPU</string>
     <string name="settings_04e3d1">Load options</string>
-    <string name="settings_c67060">Uses less memory and power in long chats (GGUF)</string>
+    <string name="settings_c67060">Saves memory and power in long chats</string>
     <string name="settings_1747d7">KV cache quantization</string>
-    <string name="settings_b9637e">Compresses the chat\'s working memory: Q8_0 halves memory use, Q4_0 saves more</string>
+    <string name="settings_b9637e">Q8_0 halves memory, Q4_0 saves more</string>
     <string name="settings_1cf9cd">Requires Flash Attention</string>
     <string name="settings_b65a0d">Batch size</string>
     <string name="settings_eb0286">Follow resource tier (%1$s)</string>
-    <string name="settings_6935d2">How much of a long input is read per batch; larger is faster but uses more memory</string>
+    <string name="settings_6935d2">Larger reads long input faster, uses more memory</string>
     <string name="settings_475473">mmap loading</string>
-    <string name="settings_300fac">Reads only the parts of the model file it needs: faster loading, less memory</string>
+    <string name="settings_300fac">Reads on demand: faster load, less memory</string>
     <string name="settings_810ed9">Warm up after loading</string>
-    <string name="settings_004e27">Does a quick dry run after loading so the first reply comes faster</string>
+    <string name="settings_004e27">First reply comes faster</string>
     <string name="settings_2a309b">Reload the model for changes to take effect.</string>
     <string name="settings_4579b7">Instructions &amp; thinking</string>
     <string name="settings_fba64a">Custom instructions (system prompt)</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">Max output length</string>
     <string name="models_528fa3">Sampling, performance &amp; cache</string>
     <string name="models_42ac9b">Sampling</string>
-    <string name="models_5be881">How many recent words are checked for repetition</string>
+    <string name="models_5be881">How many recent words to check for repeats</string>
     <string name="models_b0db48">Random seed</string>
     <string name="models_bf8c1c">Default (%1$s)</string>
     <string name="models_c3318e">Performance</string>
     <string name="models_aadb83">Threads</string>
-    <string name="models_92e1b7">How much of a long input is read per batch; larger is faster but uses more memory</string>
+    <string name="models_92e1b7">Larger reads long input faster, uses more memory</string>
     <string name="models_c63342">\u0020· Default</string>
     <string name="models_f3d41d">Q8_0 halves memory with almost no quality loss; Q4_0 saves more but may be worse</string>
-    <string name="models_f1f0d5">Reads only the parts of the model file it needs: faster loading, less memory</string>
+    <string name="models_f1f0d5">Reads on demand: faster load, less memory</string>
     <string name="models_f08420">Vision projector (mmproj)</string>
     <string name="models_a73152">Auto:\u0020</string>
     <string name="models_a21729">Not paired (no image understanding)</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">This device\'s CPU lacks the %1$s instructions, so the GGUF engine cannot run (requires Snapdragon 855/865 or newer)</string>
     <string name="v250_compat_needed">This device needs the legacy-chip build</string>
     <string name="v259_mtp">MTP acceleration (experimental)</string>
-    <string name="v259_mtp_sub">Guesses several words at once to speed up; replies stay the same. Applies after reload</string>
+    <string name="v259_mtp_sub">Faster, same replies. Applies after reload</string>
     <string name="v2510_mtp_gpu">. Experimental on GPU: may be slower or turn itself off</string>
     <string name="v2510_litert_no_mtp">This model file has no MTP; download the new version again</string>
     <string name="v259_imagegen_models">Image models</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">Load experts on demand (MoE)</string>
     <string name="v251_moe_cpu_auto">Auto: on when memory is short; experts read from storage as needed</string>
-    <string name="v251_moe_cpu_sub">Model parts (experts) load only when needed: less memory, slower. Applies after reload</string>
+    <string name="v251_moe_cpu_sub">Less memory, slower. Applies after reload</string>
     <string name="v254_les">Lookahead expert scheduling (LES)</string>
     <string name="v254_les_auto">Auto: on with on-demand experts; off when GPU is chosen</string>
-    <string name="v254_les_sub">Preloads frequently used parts (experts); CPU only. Applies after reload</string>
+    <string name="v254_les_sub">Preloads common parts, CPU only. Applies after reload</string>
     <string name="v251_experts">Active experts</string>
     <string name="v251_experts_default">Model default (%1$d)</string>
     <string name="v251_experts_sub">Fewer is faster; quality may drop. Applies after reload</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">Re-checked: GPU is available.</string>
     <string name="models_gpu_recheck_restart">GPU re-enabled; restart the app for it to take effect.</string>
     <string name="models_gpu_recheck_none">Still no OpenCL driver found.</string>
-    <string name="vg27b_note">Which chip reads images when the model looks at a picture; automatic in NPU mode</string>
+    <string name="vg27b_note">Chip for reading images; auto on NPU</string>
     <string name="npu27_section">NPU (Qualcomm)</string>
     <string name="npu27_qnn_installed">Installed · QNN 2.50</string>
     <string name="npu27_geniex_installed">Installed · GenieX %1$s</string>
@@ -2522,6 +2522,6 @@
     <string name="v316_tour_layout_b">Drag the top-bar and input buttons into the places you like.</string>
     <string name="b316_n1">About IRIDIS has a new Author &amp; community section: author, GitHub source, the QQ group (tap for the QR code or copy the number), how to contribute, and where official downloads come from.</string>
     <string name="b316_n2">The guided tour now covers the AI Toolbox in the sidebar and adds a Home layout step.</string>
-    <string name="v316_kvdisk_sub">Saves fixed openings like character cards once, so new chats start faster</string>
-    <string name="v316_autothreads_sub">If threads aren\'t set manually, the first few replies find the fastest setting</string>
+    <string name="v316_kvdisk_sub">New chats start faster</string>
+    <string name="v316_autothreads_sub">Finds the fastest thread count automatically</string>
 </resources>

@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">Auto</string>
     <string name="settings_b329a5">Auto = GPU (Qwen3.5 y Agents-A1 usan CPU). GPU %1$s, después usa la caché. Los modelos compilados para NPU con _sm8750 en el nombre siempre usan la NPU</string>
     <string name="settings_04e3d1">Opciones de carga</string>
-    <string name="settings_c67060">Menos memoria y batería en chats largos (GGUF)</string>
+    <string name="settings_c67060">Ahorra memoria y batería en chats largos</string>
     <string name="settings_1747d7">Cuantización de caché KV</string>
-    <string name="settings_b9637e">Comprime la memoria de trabajo del chat: Q8_0 usa la mitad, Q4_0 aún menos</string>
+    <string name="settings_b9637e">Q8_0 usa la mitad de memoria, Q4_0 aún menos</string>
     <string name="settings_1cf9cd">Requiere Flash Attention</string>
     <string name="settings_b65a0d">Tamaño de lote</string>
     <string name="settings_eb0286">Según el nivel de recursos (%1$s)</string>
-    <string name="settings_6935d2">Cuánto de un texto largo se lee por tanda; más es más rápido pero usa más memoria</string>
+    <string name="settings_6935d2">Más alto lee textos largos más rápido, usa más memoria</string>
     <string name="settings_475473">Carga con mmap</string>
-    <string name="settings_300fac">Lee solo las partes del archivo que necesita: carga rápida, menos memoria</string>
+    <string name="settings_300fac">Lee bajo demanda: carga rápida, menos memoria</string>
     <string name="settings_810ed9">Calentar tras cargar</string>
-    <string name="settings_004e27">Hace una prueba rápida al cargar para que la primera respuesta llegue antes</string>
+    <string name="settings_004e27">La primera respuesta llega antes</string>
     <string name="settings_2a309b">Recarga el modelo para aplicar los cambios.</string>
     <string name="settings_4579b7">Instrucciones y razonamiento</string>
     <string name="settings_fba64a">Instrucciones personalizadas (prompt del sistema)</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">Longitud máxima de salida</string>
     <string name="models_528fa3">Muestreo, rendimiento y caché</string>
     <string name="models_42ac9b">Muestreo</string>
-    <string name="models_5be881">Cuántas palabras recientes se revisan para evitar repetir</string>
+    <string name="models_5be881">Cuántas palabras recientes revisar</string>
     <string name="models_b0db48">Semilla aleatoria</string>
     <string name="models_bf8c1c">Predeterminado (%1$s)</string>
     <string name="models_c3318e">Rendimiento</string>
     <string name="models_aadb83">Hilos</string>
-    <string name="models_92e1b7">Cuánto de un texto largo se lee por tanda; más es más rápido pero usa más memoria</string>
+    <string name="models_92e1b7">Más alto lee textos largos más rápido, usa más memoria</string>
     <string name="models_c63342">\u0020· Predeterminado</string>
     <string name="models_f3d41d">Q8_0 reduce la memoria a la mitad casi sin perder calidad; Q4_0 ahorra más pero puede empeorar</string>
-    <string name="models_f1f0d5">Lee solo las partes del archivo que necesita: carga rápida, menos memoria</string>
+    <string name="models_f1f0d5">Lee bajo demanda: carga rápida, menos memoria</string>
     <string name="models_f08420">Proyector de visión (mmproj)</string>
     <string name="models_a73152">Automático:\u0020</string>
     <string name="models_a21729">Sin emparejar (sin visión)</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">La CPU de este dispositivo no tiene las instrucciones %1$s, por lo que el motor GGUF no puede ejecutarse (requiere Snapdragon 855/865 o superior)</string>
     <string name="v250_compat_needed">Este dispositivo necesita la versión para chips antiguos</string>
     <string name="v259_mtp">Aceleración MTP (experimental)</string>
-    <string name="v259_mtp_sub">Adivina varias palabras a la vez para ir más rápido; la respuesta no cambia. Se aplica al recargar</string>
+    <string name="v259_mtp_sub">Más rápido, misma respuesta. Al recargar</string>
     <string name="v2510_mtp_gpu">. Experimental en GPU: puede ser más lento o desactivarse solo</string>
     <string name="v2510_litert_no_mtp">Este archivo de modelo no incluye MTP; vuelve a descargar la versión nueva</string>
     <string name="v259_imagegen_models">Modelos de imagen</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">Cargar expertos bajo demanda (MoE)</string>
     <string name="v251_moe_cpu_auto">Auto: activo si falta memoria; los expertos se leen según se necesitan</string>
-    <string name="v251_moe_cpu_sub">Las partes del modelo (expertos) se cargan solo al usarlas: menos memoria, más lento. Se aplica al recargar</string>
+    <string name="v251_moe_cpu_sub">Menos memoria, más lento. Al recargar</string>
     <string name="v254_les">Planificación anticipada de expertos (LES)</string>
     <string name="v254_les_auto">Auto: activo con expertos bajo demanda; no con GPU</string>
-    <string name="v254_les_sub">Precarga las partes (expertos) más usadas; solo CPU. Se aplica al recargar</string>
+    <string name="v254_les_sub">Precarga lo más usado, solo CPU. Al recargar</string>
     <string name="v251_experts">Expertos activos</string>
     <string name="v251_experts_default">Predeterminado del modelo (%1$d)</string>
     <string name="v251_experts_sub">Menos es más rápido; la calidad puede bajar. Se aplica al recargar</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">Detectado de nuevo: la GPU está disponible.</string>
     <string name="models_gpu_recheck_restart">GPU reactivada; reinicia la app para que surta efecto.</string>
     <string name="models_gpu_recheck_none">Sigue sin encontrarse un controlador OpenCL.</string>
-    <string name="vg27b_note">Qué chip lee la imagen cuando el modelo mira una foto; automático en modo NPU</string>
+    <string name="vg27b_note">Chip para leer imágenes; NPU automático</string>
     <string name="npu27_section">NPU (Qualcomm)</string>
     <string name="npu27_qnn_installed">Instalado · QNN 2.50</string>
     <string name="npu27_geniex_installed">Instalado · GenieX %1$s</string>
@@ -2522,6 +2522,6 @@
     <string name="v316_tour_layout_b">Arrastra los botones de la barra superior y del campo de texto donde prefieras.</string>
     <string name="b316_n1">Acerca de IRIDIS incluye la nueva sección Autor y comunidad: autor, código en GitHub, grupo de QQ (toca para ver el QR o copia el número), cómo contribuir y dónde están las descargas oficiales.</string>
     <string name="b316_n2">La guía ahora incluye la caja de herramientas de IA en la barra lateral y un paso nuevo sobre el diseño de inicio.</string>
-    <string name="v316_kvdisk_sub">Guarda una vez los inicios fijos como fichas de personaje; los chats nuevos arrancan antes</string>
-    <string name="v316_autothreads_sub">Si no fijas los hilos a mano, las primeras respuestas buscan el ajuste más rápido</string>
+    <string name="v316_kvdisk_sub">Los chats nuevos arrancan antes</string>
+    <string name="v316_autothreads_sub">Busca solo el número de hilos más rápido</string>
 </resources>
