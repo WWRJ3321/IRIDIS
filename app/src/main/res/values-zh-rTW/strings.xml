@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">自動</string>
     <string name="settings_b329a5">自動 = GPU（Qwen3.5、Agents-A1 用 CPU）。GPU %1$s，之後會用快取。檔名帶 _sm8750 的 NPU 編譯模型始終用 NPU</string>
     <string name="settings_04e3d1">載入選項</string>
-    <string name="settings_c67060">降低長上下文的記憶體與功耗（GGUF）</string>
+    <string name="settings_c67060">長對話更省記憶體、更省電（GGUF）</string>
     <string name="settings_1747d7">KV 快取量化</string>
-    <string name="settings_b9637e">GGUF：Q8_0 省一半記憶體，Q4_0 更省</string>
+    <string name="settings_b9637e">壓縮對話的暫存記憶：Q8_0 省一半記憶體，Q4_0 更省</string>
     <string name="settings_1cf9cd">需開啟 Flash Attention</string>
     <string name="settings_b65a0d">批大小</string>
     <string name="settings_eb0286">跟隨資源檔（%1$s）</string>
-    <string name="settings_6935d2">GGUF 預填充一次處理的 token 數</string>
+    <string name="settings_6935d2">讀長內容時每批讀多少；越大越快，也越佔記憶體</string>
     <string name="settings_475473">mmap 載入</string>
-    <string name="settings_300fac">按需分頁讀取權重（GGUF / MNN）</string>
+    <string name="settings_300fac">模型檔案用到哪部分讀哪部分，載入快、佔記憶體少</string>
     <string name="settings_810ed9">載入後預熱</string>
-    <string name="settings_004e27">載入完先跑 1 個 token，首條回覆更快</string>
+    <string name="settings_004e27">載入完先空跑一下，第一條回覆來得更快</string>
     <string name="settings_2a309b">修改後需重新載入模型。</string>
     <string name="settings_4579b7">指令與思考</string>
     <string name="settings_fba64a">自定義指令（System Prompt）</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">最大生成長度</string>
     <string name="models_528fa3">取樣、效能與快取</string>
     <string name="models_42ac9b">取樣</string>
-    <string name="models_5be881">懲罰統計最近多少個 token</string>
+    <string name="models_5be881">檢查最近多少個詞有沒有重複</string>
     <string name="models_b0db48">隨機種子</string>
     <string name="models_bf8c1c">預設（%1$s）</string>
     <string name="models_c3318e">效能</string>
     <string name="models_aadb83">執行緒數</string>
-    <string name="models_92e1b7">預填充一次處理的 token 數；越大長提示越快，也越佔記憶體</string>
+    <string name="models_92e1b7">讀長內容時每批讀多少；越大越快，也越佔記憶體</string>
     <string name="models_c63342">\u0020· 預設</string>
     <string name="models_f3d41d">Q8_0 記憶體減半、質量幾乎不變；Q4_0 更省但可能變差</string>
-    <string name="models_f1f0d5">按需分頁讀取權重，載入快、佔用少</string>
+    <string name="models_f1f0d5">模型檔案用到哪部分讀哪部分，載入快、佔記憶體少</string>
     <string name="models_f08420">視覺投影 (mmproj)</string>
     <string name="models_a73152">自動：</string>
     <string name="models_a21729">未配對（不識圖）</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">此裝置 CPU 缺少 %1$s 指令集，無法執行 GGUF 引擎（需驍龍 855/865 以上）</string>
     <string name="v250_compat_needed">本機需安裝老晶片相容版</string>
     <string name="v259_mtp">MTP 加速（實驗）</string>
-    <string name="v259_mtp_sub">用模型內建的預測層加速，輸出不變。重新載入後生效</string>
+    <string name="v259_mtp_sub">一次多猜幾個字來提速，回答內容不變。重新載入後生效</string>
     <string name="v2510_mtp_gpu">。GPU 上為實驗，可能更慢或自動關閉</string>
     <string name="v2510_litert_no_mtp">此模型檔案不含 MTP，需重新下載新版</string>
     <string name="v259_imagegen_models">生圖模型</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">專家按需載入（MoE）</string>
     <string name="v251_moe_cpu_auto">自動：記憶體不足時開啟，專家從儲存空間按需讀取</string>
-    <string name="v251_moe_cpu_sub">專家留在 CPU 按需讀取，省記憶體但較慢。重新載入後生效</string>
+    <string name="v251_moe_cpu_sub">模型的各部分（專家）用到才讀，省記憶體但較慢。重新載入後生效</string>
     <string name="v254_les">前瞻專家調度（LES）</string>
     <string name="v254_les_auto">自動：專家按需載入時開啟；選了 GPU 時不開</string>
-    <string name="v254_les_sub">預讀並快取常用專家，只用 CPU。重新載入後生效</string>
+    <string name="v254_les_sub">提前讀入常用的部分（專家），只用 CPU。重新載入後生效</string>
     <string name="v251_experts">啟用專家數</string>
     <string name="v251_experts_default">模型預設（%1$d）</string>
     <string name="v251_experts_sub">越少越快，品質可能下降。重新載入後生效</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">已重新偵測：GPU 可用。</string>
     <string name="models_gpu_recheck_restart">已重新開啟 GPU，重新啟動 App 後生效。</string>
     <string name="models_gpu_recheck_none">仍未找到 OpenCL 驅動。</string>
-    <string name="vg27b_note">一般 GGUF 識圖用；NPU 模式自動處理</string>
+    <string name="vg27b_note">看圖時讀圖片這一步用哪個晶片；NPU 模式自動處理</string>
     <string name="npu27_section">NPU（高通）</string>
     <string name="npu27_qnn_installed">已安裝 · QNN 2.50</string>
     <string name="npu27_geniex_installed">已安裝 · GenieX %1$s</string>
@@ -2522,4 +2522,6 @@
     <string name="v316_tour_layout_b">頂欄和輸入框的按鈕可以拖動換位置。</string>
     <string name="b316_n1">關於 IRIDIS 新增「作者與社群」：作者、GitHub 原始碼、QQ 群（點按顯示 QR 碼，可複製群號）、參與開發，以及官方下載管道說明。</string>
     <string name="b316_n2">新手引導更新：側欄快捷入口加入 AI 工具箱，新增「主頁佈局」一步。</string>
+    <string name="v316_kvdisk_sub">角色卡等固定開頭算一次存起來，新對話首字更快</string>
+    <string name="v316_autothreads_sub">沒手動設執行緒時，前幾次回覆自動試出最快的設定</string>
 </resources>

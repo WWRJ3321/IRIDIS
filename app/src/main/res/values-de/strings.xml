@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">Auto</string>
     <string name="settings_b329a5">Auto = GPU (Qwen3.5 und Agents-A1 nutzen CPU). GPU %1$s, danach aus dem Cache. NPU-kompilierte Modelle mit _sm8750 im Namen nutzen immer die NPU</string>
     <string name="settings_04e3d1">Ladeoptionen</string>
-    <string name="settings_c67060">Weniger Speicher und Energie bei langem Kontext (GGUF)</string>
+    <string name="settings_c67060">Weniger Speicher und Strom bei langen Chats (GGUF)</string>
     <string name="settings_1747d7">KV-Cache-Quantisierung</string>
-    <string name="settings_b9637e">GGUF: Q8_0 halbiert Speicher, Q4_0 spart mehr</string>
+    <string name="settings_b9637e">Komprimiert den Arbeitsspeicher des Chats: Q8_0 halbiert ihn, Q4_0 spart mehr</string>
     <string name="settings_1cf9cd">Erfordert Flash Attention</string>
     <string name="settings_b65a0d">Batchgröße</string>
     <string name="settings_eb0286">Wie Ressourcenstufe (%1$s)</string>
-    <string name="settings_6935d2">Tokens pro GGUF-Prefill-Durchgang</string>
+    <string name="settings_6935d2">Wie viel langer Eingabe pro Durchgang gelesen wird; größer ist schneller, braucht mehr Speicher</string>
     <string name="settings_475473">mmap-Laden</string>
-    <string name="settings_300fac">Gewichte bei Bedarf einlesen (GGUF / MNN)</string>
+    <string name="settings_300fac">Liest nur die benötigten Teile der Modelldatei: schneller laden, weniger Speicher</string>
     <string name="settings_810ed9">Nach dem Laden aufwärmen</string>
-    <string name="settings_004e27">Führt nach dem Laden 1 Token aus, damit die erste Antwort schneller kommt</string>
+    <string name="settings_004e27">Kurzer Probelauf nach dem Laden, damit die erste Antwort schneller kommt</string>
     <string name="settings_2a309b">Nach Änderungen muss das Modell neu geladen werden.</string>
     <string name="settings_4579b7">Anweisungen &amp; Denken</string>
     <string name="settings_fba64a">Eigene Anweisungen (System-Prompt)</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">Max. Ausgabelänge</string>
     <string name="models_528fa3">Sampling, Leistung &amp; Cache</string>
     <string name="models_42ac9b">Sampling</string>
-    <string name="models_5be881">Wie viele letzte Tokens die Strafen berücksichtigen</string>
+    <string name="models_5be881">Wie viele letzte Wörter auf Wiederholung geprüft werden</string>
     <string name="models_b0db48">Zufalls-Seed</string>
     <string name="models_bf8c1c">Standard (%1$s)</string>
     <string name="models_c3318e">Leistung</string>
     <string name="models_aadb83">Threads</string>
-    <string name="models_92e1b7">Tokens pro Prefill-Schritt; mehr = schneller bei langen Prompts, aber mehr Speicher</string>
+    <string name="models_92e1b7">Wie viel langer Eingabe pro Durchgang gelesen wird; größer ist schneller, braucht mehr Speicher</string>
     <string name="models_c63342">\u0020· Standard</string>
     <string name="models_f3d41d">Q8_0 halbiert den Speicher bei kaum Qualitätsverlust; Q4_0 spart mehr, kann aber schlechter sein</string>
-    <string name="models_f1f0d5">Lädt Gewichte seitenweise bei Bedarf: schneller und sparsamer</string>
+    <string name="models_f1f0d5">Liest nur die benötigten Teile der Modelldatei: schneller laden, weniger Speicher</string>
     <string name="models_f08420">Vision-Projektor (mmproj)</string>
     <string name="models_a73152">Automatisch:\u0020</string>
     <string name="models_a21729">Nicht gekoppelt (kein Bildverständnis)</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">Der CPU dieses Geräts fehlen die %1$s-Befehle, daher kann die GGUF-Engine nicht laufen (Snapdragon 855/865 oder neuer erforderlich)</string>
     <string name="v250_compat_needed">Dieses Gerät braucht die Version für ältere Chips</string>
     <string name="v259_mtp">MTP-Beschleunigung (experimentell)</string>
-    <string name="v259_mtp_sub">Nutzt die eigenen Vorhersageschichten des Modells; gleiche Ausgabe, oft schneller. Gilt nach Neuladen</string>
+    <string name="v259_mtp_sub">Errät mehrere Wörter auf einmal für mehr Tempo; Antworten bleiben gleich. Nach Neuladen aktiv</string>
     <string name="v2510_mtp_gpu">. Auf der GPU experimentell: evtl. langsamer oder schaltet sich selbst ab</string>
     <string name="v2510_litert_no_mtp">Diese Modelldatei enthält kein MTP – bitte die neue Version erneut herunterladen</string>
     <string name="v259_imagegen_models">Bildmodelle</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">Experten bei Bedarf laden (MoE)</string>
     <string name="v251_moe_cpu_auto">Auto: an bei knappem Speicher; Experten werden bei Bedarf gelesen</string>
-    <string name="v251_moe_cpu_sub">Experten bleiben auf der CPU und laden bei Bedarf: weniger RAM, langsamer. Gilt nach Neuladen</string>
+    <string name="v251_moe_cpu_sub">Modellteile (Experten) werden nur bei Bedarf geladen: weniger Speicher, langsamer. Nach Neuladen aktiv</string>
     <string name="v254_les">Vorausschauende Experten-Planung (LES)</string>
     <string name="v254_les_auto">Auto: an bei Experten auf Abruf; aus bei GPU</string>
-    <string name="v254_les_sub">Lädt häufige Experten vor und cacht sie; nur CPU. Gilt nach Neuladen</string>
+    <string name="v254_les_sub">Lädt häufig genutzte Teile (Experten) vorab; nur CPU. Nach Neuladen aktiv</string>
     <string name="v251_experts">Aktive Experten</string>
     <string name="v251_experts_default">Modellstandard (%1$d)</string>
     <string name="v251_experts_sub">Weniger ist schneller, Qualität kann sinken. Gilt nach Neuladen</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">Erneut geprüft: GPU ist verfügbar.</string>
     <string name="models_gpu_recheck_restart">GPU wieder aktiviert; App neu starten, damit es wirkt.</string>
     <string name="models_gpu_recheck_none">Weiterhin kein OpenCL-Treiber gefunden.</string>
-    <string name="vg27b_note">Für Bilderkennung normaler GGUF; auf der NPU automatisch</string>
+    <string name="vg27b_note">Welcher Chip Bilder einliest, wenn das Modell ein Bild ansieht; im NPU-Modus automatisch</string>
     <string name="npu27_section">NPU (Qualcomm)</string>
     <string name="npu27_qnn_installed">Installiert · QNN 2.50</string>
     <string name="npu27_geniex_installed">Installiert · GenieX %1$s</string>
@@ -2522,4 +2522,6 @@
     <string name="v316_tour_layout_b">Ziehe die Schaltflächen der oberen Leiste und des Eingabefelds an die gewünschte Stelle.</string>
     <string name="b316_n1">„Über IRIDIS“ hat einen neuen Bereich „Autor &amp; Community“: Autor, Quellcode auf GitHub, QQ-Gruppe (QR-Code per Tippen, Nummer kopierbar), Mitmachen und offizielle Download-Quellen.</string>
     <string name="b316_n2">Die Einführung zeigt jetzt den KI-Werkzeugkasten in der Seitenleiste und hat einen neuen Schritt zum Startseiten-Layout.</string>
+    <string name="v316_kvdisk_sub">Speichert feste Anfänge wie Charakterkarten einmal, neue Chats starten schneller</string>
+    <string name="v316_autothreads_sub">Ohne manuelle Thread-Einstellung finden die ersten Antworten die schnellste</string>
 </resources>

@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">自動</string>
     <string name="settings_b329a5">自動 = GPU（Qwen3.5、Agents-A1 は CPU）。GPU %1$s、以降はキャッシュを使用。ファイル名に _sm8750 を含む NPU 用モデルは常に NPU</string>
     <string name="settings_04e3d1">読み込みオプション</string>
-    <string name="settings_c67060">長いコンテキストのメモリと消費電力を削減（GGUF）</string>
+    <string name="settings_c67060">長い会話でメモリと電力を節約（GGUF）</string>
     <string name="settings_1747d7">KV キャッシュ量子化</string>
-    <string name="settings_b9637e">GGUF：Q8_0 でメモリ半分、Q4_0 はさらに節約</string>
+    <string name="settings_b9637e">会話の作業メモリを圧縮：Q8_0 でメモリ半分、Q4_0 はさらに節約</string>
     <string name="settings_1cf9cd">Flash Attention をオンにする必要があります</string>
     <string name="settings_b65a0d">バッチサイズ</string>
     <string name="settings_eb0286">リソース段階に従う（%1$s）</string>
-    <string name="settings_6935d2">GGUF のプリフィルで一度に処理するトークン数</string>
+    <string name="settings_6935d2">長い入力を一度に読む量。大きいほど速く、メモリも多く使う</string>
     <string name="settings_475473">mmap 読み込み</string>
-    <string name="settings_300fac">重みを必要に応じてページ読み込み（GGUF / MNN）</string>
+    <string name="settings_300fac">モデルファイルの必要な部分だけ読む。読み込みが速く省メモリ</string>
     <string name="settings_810ed9">読み込み後にウォームアップ</string>
-    <string name="settings_004e27">読み込み後に 1 トークン実行し、最初の返信を速くします</string>
+    <string name="settings_004e27">読み込み後に軽く空回しして、最初の返信を速くする</string>
     <string name="settings_2a309b">変更後はモデルの再読み込みが必要です。</string>
     <string name="settings_4579b7">指示と思考</string>
     <string name="settings_fba64a">カスタム指示（システムプロンプト）</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">最大生成長</string>
     <string name="models_528fa3">サンプリング・パフォーマンス・キャッシュ</string>
     <string name="models_42ac9b">サンプリング</string>
-    <string name="models_5be881">ペナルティの対象となる直近トークン数</string>
+    <string name="models_5be881">直近いくつの語を繰り返しチェックするか</string>
     <string name="models_b0db48">ランダムシード</string>
     <string name="models_bf8c1c">デフォルト（%1$s）</string>
     <string name="models_c3318e">パフォーマンス</string>
     <string name="models_aadb83">スレッド数</string>
-    <string name="models_92e1b7">プリフィル 1 回で処理する token 数。大きいほど長いプロンプトが速くなり、メモリも多く使います</string>
+    <string name="models_92e1b7">長い入力を一度に読む量。大きいほど速く、メモリも多く使う</string>
     <string name="models_c63342">\u0020· デフォルト</string>
     <string name="models_f3d41d">Q8_0 はメモリ半減で品質はほぼ同じ。Q4_0 はさらに省メモリだが劣化する場合あり</string>
-    <string name="models_f1f0d5">重みを必要に応じてページ単位で読み込み、高速かつ省メモリ</string>
+    <string name="models_f1f0d5">モデルファイルの必要な部分だけ読む。読み込みが速く省メモリ</string>
     <string name="models_f08420">ビジョンプロジェクター (mmproj)</string>
     <string name="models_a73152">自動：</string>
     <string name="models_a21729">未ペア（画像認識なし）</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">この端末の CPU には %1$s 命令がないため、GGUF エンジンを実行できません（Snapdragon 855/865 以降が必要）</string>
     <string name="v250_compat_needed">この端末には旧チップ互換版が必要です</string>
     <string name="v259_mtp">MTP 高速化（実験的）</string>
-    <string name="v259_mtp_sub">モデル内蔵の予測層で高速化。出力は同じ。再読み込み後に有効</string>
+    <string name="v259_mtp_sub">一度に数語先を予測して高速化、回答内容は同じ。再読み込みで反映</string>
     <string name="v2510_mtp_gpu">。GPU では実験的：遅くなったり自動でオフになる場合があります</string>
     <string name="v2510_litert_no_mtp">このモデルファイルには MTP がありません。新しい版を再ダウンロードしてください</string>
     <string name="v259_imagegen_models">画像生成モデル</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">エキスパートのオンデマンド読み込み（MoE）</string>
     <string name="v251_moe_cpu_auto">自動：メモリ不足時にオン、エキスパートはストレージから随時読み込み</string>
-    <string name="v251_moe_cpu_sub">エキスパートを CPU に置き随時読み込み。省メモリだが低速。再読み込み後に有効</string>
+    <string name="v251_moe_cpu_sub">モデルの各部分（エキスパート）を必要時だけ読む。省メモリだが遅い。再読み込みで反映</string>
     <string name="v254_les">先読みエキスパートスケジューリング（LES）</string>
     <string name="v254_les_auto">自動：エキスパート随時読み込み時にオン、GPU 選択時はオフ</string>
-    <string name="v254_les_sub">よく使うエキスパートを先読み・キャッシュ。CPU のみ。再読み込み後に有効</string>
+    <string name="v254_les_sub">よく使う部分（エキスパート）を先読み、CPU のみ。再読み込みで反映</string>
     <string name="v251_experts">アクティブなエキスパート数</string>
     <string name="v251_experts_default">モデル既定（%1$d）</string>
     <string name="v251_experts_sub">少ないほど高速、品質は下がる場合あり。再読み込み後に有効</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">再検出しました：GPU は使用できます。</string>
     <string name="models_gpu_recheck_restart">GPU を再び有効にしました。アプリを再起動すると反映されます。</string>
     <string name="models_gpu_recheck_none">OpenCL ドライバが見つかりません。</string>
-    <string name="vg27b_note">通常の GGUF の画像認識用。NPU では自動</string>
+    <string name="vg27b_note">画像を読み取る処理をどのチップで行うか。NPU モードでは自動</string>
     <string name="npu27_section">NPU（Qualcomm）</string>
     <string name="npu27_qnn_installed">インストール済み · QNN 2.50</string>
     <string name="npu27_geniex_installed">インストール済み · GenieX %1$s</string>
@@ -2522,4 +2522,6 @@
     <string name="v316_tour_layout_b">上部バーと入力欄のボタンはドラッグで並べ替えできます。</string>
     <string name="b316_n1">「IRIDIS について」に「作者とコミュニティ」を追加：作者、GitHub のソース、QQ グループ（タップで QR コード、番号コピー可）、開発への参加、公式の配布先。</string>
     <string name="b316_n2">ガイドを更新：サイドバーのショートカットに AI ツールボックスを追加し、「ホームのレイアウト」の手順を追加。</string>
+    <string name="v316_kvdisk_sub">キャラクターカードなど固定の冒頭を一度保存し、新しい会話の出だしを速く</string>
+    <string name="v316_autothreads_sub">スレッドを手動設定していなければ、最初の数回で最速の設定を自動で探す</string>
 </resources>

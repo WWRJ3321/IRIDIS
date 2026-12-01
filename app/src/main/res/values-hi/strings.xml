@@ -450,17 +450,17 @@
     <string name="settings_3aed2c">ऑटो</string>
     <string name="settings_b329a5">ऑटो = GPU (Qwen3.5 और Agents-A1 CPU पर)। GPU %1$s, फिर कैश का उपयोग। नाम में _sm8750 वाले NPU-कंपाइल मॉडल हमेशा NPU पर</string>
     <string name="settings_04e3d1">लोड विकल्प</string>
-    <string name="settings_c67060">लंबे कॉन्टेक्स्ट में कम मेमोरी और बिजली (GGUF)</string>
+    <string name="settings_c67060">लंबी चैट में कम मेमोरी और बैटरी (GGUF)</string>
     <string name="settings_1747d7">KV कैश क्वांटाइज़ेशन</string>
-    <string name="settings_b9637e">GGUF: Q8_0 आधी मेमोरी, Q4_0 और कम</string>
+    <string name="settings_b9637e">चैट की अस्थायी मेमोरी दबाता है: Q8_0 आधी मेमोरी, Q4_0 और भी कम</string>
     <string name="settings_1cf9cd">Flash Attention चालू होना ज़रूरी</string>
     <string name="settings_b65a0d">बैच आकार</string>
     <string name="settings_eb0286">संसाधन स्तर के अनुसार (%1$s)</string>
-    <string name="settings_6935d2">GGUF प्रीफ़िल में एक बार में प्रोसेस होने वाले टोकन</string>
+    <string name="settings_6935d2">लंबा इनपुट एक बार में कितना पढ़े; ज़्यादा = तेज़, पर ज़्यादा मेमोरी</string>
     <string name="settings_475473">mmap लोडिंग</string>
-    <string name="settings_300fac">वेट ज़रूरत के अनुसार पेज-दर-पेज पढ़ें (GGUF / MNN)</string>
+    <string name="settings_300fac">मॉडल फ़ाइल का सिर्फ़ ज़रूरी हिस्सा पढ़ता है: तेज़ लोड, कम मेमोरी</string>
     <string name="settings_810ed9">लोड के बाद वार्म-अप</string>
-    <string name="settings_004e27">लोड के बाद 1 टोकन चलाता है ताकि पहला जवाब तेज़ आए</string>
+    <string name="settings_004e27">लोड के बाद एक छोटा ट्रायल, ताकि पहला जवाब जल्दी आए</string>
     <string name="settings_2a309b">बदलाव के बाद मॉडल फिर से लोड करें।</string>
     <string name="settings_4579b7">निर्देश और सोच</string>
     <string name="settings_fba64a">कस्टम निर्देश (सिस्टम प्रॉम्प्ट)</string>
@@ -1065,15 +1065,15 @@
     <string name="models_422a72">अधिकतम आउटपुट लंबाई</string>
     <string name="models_528fa3">सैंपलिंग, परफ़ॉर्मेंस और कैश</string>
     <string name="models_42ac9b">सैंपलिंग</string>
-    <string name="models_5be881">दंड कितने हाल के टोकन देखता है</string>
+    <string name="models_5be881">हाल के कितने शब्दों में दोहराव जाँचा जाए</string>
     <string name="models_b0db48">रैंडम सीड</string>
     <string name="models_bf8c1c">डिफ़ॉल्ट (%1$s)</string>
     <string name="models_c3318e">परफ़ॉर्मेंस</string>
     <string name="models_aadb83">थ्रेड</string>
-    <string name="models_92e1b7">प्रीफ़िल में एक बार में प्रोसेस होने वाले token; ज़्यादा = लंबे प्रॉम्प्ट तेज़, पर ज़्यादा मेमोरी</string>
+    <string name="models_92e1b7">लंबा इनपुट एक बार में कितना पढ़े; ज़्यादा = तेज़, पर ज़्यादा मेमोरी</string>
     <string name="models_c63342">\u0020· डिफ़ॉल्ट</string>
     <string name="models_f3d41d">Q8_0 मेमोरी आधी, गुणवत्ता लगभग वही; Q4_0 ज़्यादा बचत पर गुणवत्ता घट सकती है</string>
-    <string name="models_f1f0d5">ज़रूरत के अनुसार पेज-दर-पेज वेट पढ़ता है: तेज़ लोड, कम मेमोरी</string>
+    <string name="models_f1f0d5">मॉडल फ़ाइल का सिर्फ़ ज़रूरी हिस्सा पढ़ता है: तेज़ लोड, कम मेमोरी</string>
     <string name="models_f08420">विज़न प्रोजेक्टर (mmproj)</string>
     <string name="models_a73152">स्वचालित:\u0020</string>
     <string name="models_a21729">जोड़ा नहीं गया (छवि पहचान नहीं)</string>
@@ -1951,7 +1951,7 @@
     <string name="v250_cpu_missing">इस डिवाइस के CPU में %1$s निर्देश नहीं हैं, इसलिए GGUF इंजन नहीं चल सकता (Snapdragon 855/865 या नया आवश्यक)</string>
     <string name="v250_compat_needed">इस डिवाइस को पुराने चिप वाला संस्करण चाहिए</string>
     <string name="v259_mtp">MTP त्वरण (प्रायोगिक)</string>
-    <string name="v259_mtp_sub">मॉडल की अपनी पूर्वानुमान परतों से तेज़; आउटपुट वही। दोबारा लोड करने पर लागू</string>
+    <string name="v259_mtp_sub">एक साथ कई शब्द अनुमान लगाकर तेज़; जवाब वही रहता है। रीलोड के बाद लागू</string>
     <string name="v2510_mtp_gpu">। GPU पर प्रायोगिक: धीमा हो सकता है या अपने-आप बंद हो सकता है</string>
     <string name="v2510_litert_no_mtp">इस मॉडल फ़ाइल में MTP नहीं है; नया संस्करण फिर से डाउनलोड करें</string>
     <string name="v259_imagegen_models">इमेज मॉडल</string>
@@ -1964,10 +1964,10 @@
     <!-- 2.5.1 -->
     <string name="v251_moe_cpu">एक्सपर्ट ज़रूरत पर लोड करें (MoE)</string>
     <string name="v251_moe_cpu_auto">स्वचालित: मेमोरी कम होने पर चालू; एक्सपर्ट ज़रूरत पर स्टोरेज से पढ़े जाते हैं</string>
-    <string name="v251_moe_cpu_sub">एक्सपर्ट CPU पर रहते हैं और ज़रूरत पर लोड होते हैं: कम RAM, धीमा। दोबारा लोड करने पर लागू</string>
+    <string name="v251_moe_cpu_sub">मॉडल के हिस्से (एक्सपर्ट) ज़रूरत पर ही लोड: कम मेमोरी, धीमा। रीलोड के बाद लागू</string>
     <string name="v254_les">आगे की एक्सपर्ट शेड्यूलिंग (LES)</string>
     <string name="v254_les_auto">ऑटो: ऑन-डिमांड एक्सपर्ट पर चालू; GPU चुनने पर बंद</string>
-    <string name="v254_les_sub">अक्सर उपयोग होने वाले विशेषज्ञ पहले से लोड व कैश; केवल CPU। दोबारा लोड करने पर लागू</string>
+    <string name="v254_les_sub">अक्सर इस्तेमाल होने वाले हिस्से (एक्सपर्ट) पहले से लोड; सिर्फ़ CPU। रीलोड के बाद लागू</string>
     <string name="v251_experts">सक्रिय एक्सपर्ट</string>
     <string name="v251_experts_default">मॉडल डिफ़ॉल्ट (%1$d)</string>
     <string name="v251_experts_sub">कम = तेज़, गुणवत्ता घट सकती है। दोबारा लोड करने पर लागू</string>
@@ -2174,7 +2174,7 @@
     <string name="models_gpu_recheck_ok">फिर से जाँचा: GPU उपलब्ध है।</string>
     <string name="models_gpu_recheck_restart">GPU फिर से चालू; लागू करने के लिए ऐप रीस्टार्ट करें।</string>
     <string name="models_gpu_recheck_none">अब भी कोई OpenCL ड्राइवर नहीं मिला।</string>
-    <string name="vg27b_note">सामान्य GGUF विज़न के लिए; NPU पर अपने आप</string>
+    <string name="vg27b_note">मॉडल तस्वीर देखते समय उसे कौन-सा चिप पढ़े; NPU मोड में अपने-आप</string>
     <string name="npu27_section">NPU (Qualcomm)</string>
     <string name="npu27_qnn_installed">इंस्टॉल · QNN 2.50</string>
     <string name="npu27_geniex_installed">इंस्टॉल · GenieX %1$s</string>
@@ -2522,4 +2522,6 @@
     <string name="v316_tour_layout_b">ऊपर की बार और इनपुट के बटन खींचकर अपनी पसंद की जगह रखें।</string>
     <string name="b316_n1">IRIDIS के बारे में नया «लेखक और समुदाय» भाग: लेखक, GitHub सोर्स, QQ ग्रुप (QR कोड के लिए टैप करें या नंबर कॉपी करें), योगदान कैसे करें, और आधिकारिक डाउनलोड कहाँ मिलते हैं।</string>
     <string name="b316_n2">गाइडेड टूर अब साइडबार में AI टूलबॉक्स दिखाता है और होम लेआउट का नया चरण जोड़ता है।</string>
+    <string name="v316_kvdisk_sub">कैरेक्टर कार्ड जैसी तय शुरुआत एक बार सेव, नई चैट जल्दी शुरू</string>
+    <string name="v316_autothreads_sub">थ्रेड हाथ से सेट न हों तो पहले कुछ जवाब सबसे तेज़ सेटिंग खोजते हैं</string>
 </resources>

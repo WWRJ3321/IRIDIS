@@ -396,12 +396,12 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                 )
                 Divider()
                 // 3.1：系统提示 KV 落盘；关掉时顺手清空
-                SwitchRow(I18n.s(R.string.v31_kvdisk), s.kvDiskCache) { on ->
+                SwitchRow(I18n.s(R.string.v31_kvdisk), s.kvDiskCache, subtitle = I18n.s(R.string.v316_kvdisk_sub)) { on ->
                     vm.update { it.copy(kvDiskCache = on) }
                     if (!on) vm.clearKvDiskCache()
                 }
                 Divider()
-                SwitchRow(I18n.s(R.string.v31_autothreads), s.autoThreads) { on ->
+                SwitchRow(I18n.s(R.string.v31_autothreads), s.autoThreads, subtitle = I18n.s(R.string.v316_autothreads_sub)) { on ->
                     vm.update { it.copy(autoThreads = on) }
                     if (!on) vm.clearAutoThreads()
                 }
