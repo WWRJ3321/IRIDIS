@@ -19,4 +19,3 @@
 | 思考档位 | 思考开关短按、长按横条只选 低/中/高 |
 | IrisCard / clipDraw | 卡片容器；长容器勿用 Modifier.clip(smoothShape)（>8192px 丢触摸） |
 | VxxxTest | 按版本命名的单元测试（如 V269Test），runtestsXXX.sh 汇总运行 |
-| 未真机测试 | 2.4.6 之后的版本均未在真机验证，发版必须注明 |

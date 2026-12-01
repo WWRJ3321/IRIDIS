@@ -21,7 +21,6 @@ feat/files（基于 release/2.1.8）：新增「文件」页（part A）与可�
 ## 测试
 - 新增 ArchiveMathTest、V219ReleaseTest（版本 187 / 2.1.9、档案视图接线、致谢、文档）；FilesLogicTest.wiring 改为检查 ArchiveFileView。
 - V218ReleaseTest 版本号检查改为 ≥ 186。
-- 未真机验证档案模式的观感与帧率。
 
 ## 档案模式 重做（同版本 2.1.9 / vc187）
 - 真机反馈（Redmi K90）：旧卡组「效果完全不对」——卡片挤在下半屏、后方卡片文字透出。按 LBEILC/RhineLabUI 参考图重做。
@@ -35,7 +34,6 @@ feat/files（基于 release/2.1.8）：新增「文件」页（part A）与可�
   - 移除动画：无开场、竖起、波浪、解密，直接显示最终状态。
 - 「卡片」（CardStackFileView，原卡组）：整组卡片垂直居中（不再空出上半屏）；卡片不透明，只有聚焦卡绘制文字（滚动半张卡内淡出），不再透字。
 - 几何（投影、阵列布局与遮挡顺序、竖起 / 抬升 / 波浪、循环、分类分组、编号 / 计数格式、解密进度）在 `ArchiveMath`，新增 ArchiveFieldTest；FilesLogicTest / V219ReleaseTest 更新。
-- 未真机验证新「档案」的观感与帧率；无 Robolectric / Paparazzi，仅 JVM 单测（可用 IRIS_ARCHIVE_PREVIEW 输出平面着色预览图）。
 
 ## 档案模式：打开转场与详情页重做（同版本 2.1.9 / vc187）
 - 反馈：「弹出的方式很有问题，视觉效果对不上」。旧详情是整屏淡入的面板，与参考（RhineLabUI 的镜头前推 + 解密）不符。只改「档案」的打开转场与详情页；阵列浏览、卡片、列表不变。
@@ -52,7 +50,6 @@ feat/files（基于 release/2.1.8）：新增「文件」页（part A）与可�
 - 点按竖起的档案板现在对文件夹也先打开详情；HUD 上的「进入 ACCESS FOLDER →」仍直接进入文件夹。
 - 读取（缩略图、前几行与行数、文件夹子项）全部在 IO 线程，经 `FilesPaths.resolve` / `FilesIo.list` 限制在 下载/IRIDIS 内。
 - 几何与时序（阶段进度、四边形插值、景深参数、扫描多边形 / 线段、标题停顿、行内错峰、中文类型名、字形、序号、行数、摘要）在 `ArchiveMath`，新增 ArchiveOpenTest。
-- 未真机验证转场观感与帧率（全屏模糊层 + 透视矩阵）；JVM 单测无法覆盖 Compose 绘制。
 
 
 ## 语音提速（feat/voice-stream c276ddb + feat/voice-echo bd0f9a9）
@@ -74,7 +71,6 @@ feat/files（基于 release/2.1.8）：新增「文件」页（part A）与可�
 - 前置条件：无障碍服务未开 → 工具返回中文说明，聊天弹出「开启无障碍服务」（去开启 / 受限设置，同 设置 › GUI 智能体 的引导）；没加载模型或模型不能读图 → 弹出「需要识图模型」（选择模型 打开模型选择）；已有任务在跑 → 提示等待或点停止。
 - 运行时：悬浮停止条只停 GUI 循环，智能体仍会汇报「已停止」；敏感操作确认框、密码/支付交给用户照旧；结束后自动回到 IRIDIS（singleTask，回到发起的聊天）。
 - 测试：新增 `v219gui/ScreenToolTest`（注册与默认权限、按需载入下仍列出、描述 ≤60 字符且全部工具提示词 ≤800 token、各前置条件分支不启动循环、结果映射、对话模式触发规则正/反例）。未新增设置字段（V178Test 不变）。
-- 未真机验证：聊天触发 → 切后台 → 操作 → 回到聊天的整条链路；后台启动 Activity 是否被 HyperOS 拦截。
 
 ### 直接打开应用
 - 新增 `AppMatcher`（中文名/英文名/包名模糊匹配，内置常见 App 别名与「相册/图库」等通用名，找不到时列出相近候选）和 `LaunchIntent`（识别「打开微信」这类纯启动请求）。

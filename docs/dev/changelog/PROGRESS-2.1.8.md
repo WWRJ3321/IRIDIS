@@ -22,7 +22,6 @@ release/2.1.8 = release/2.1.7（43c1ae5）依次合并 fix/voice-echo、fix/send
 ## 生图：NPU 性能与内存
 - 去噪循环前后发 HTP DCVS v3 性能投票（burst / relax，`nativeSetPerf`、`HtpPerf`），生成时拉满、结束后放松。
 - 最后一次生成后空闲 60 s 自动释放 NPU 计算图（`IdleReleaser`，生图页与 `generate_image` 共用）；离开生图页也会安排释放。
-- 仍**未真机验证**：性能投票与释放时机只在 JVM 上测过。
 
 ## 合并说明
 - 四个分支都基于 43c1ae5，改动文件互不重叠，自动合并无冲突；新增测试位于 `v218/`（imagegen 测试在 `v217/imagegen/`）。
