@@ -2527,4 +2527,5 @@
     <string name="v320_zonos_title">ZONOS3 chino/inglés · Natural</string>
     <string name="v320_zonos_blurb">Más natural · Descarga grande</string>
     <string name="b320_n1">Nueva voz ZONOS3 para leer en voz alta (descárgala en Ajustes › Voz): más natural, lee chino e inglés, voz femenina o masculina, se reproduce mientras se genera.</string>
+    <string name="b320_n2">La barra de gestos inferior del chat ya no tapa el texto; las respuestas se desplazan hasta el borde inferior.</string>
 </resources>

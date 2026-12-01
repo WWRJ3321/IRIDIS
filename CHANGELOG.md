@@ -5,6 +5,7 @@
 ## 3.2.0
 
 - 朗读新增 ZONOS3 语音（设置 › 语音 › 朗读模型）：ZONOS3-Mini（Apache-2.0），Q8_0 主模型约 855 MB + 音频头约 476 MB。声音更自然，中英混读，女声 / 男声对应模型自带的两个中文音色，语速滑块可用，边生成边播放。走内置 llama.cpp v1.1.0（zonos3 + mtmd），只用 CPU；不支持 i8mm 的旧 CPU（兼容版原生库）不能用。
+- 聊天页：去掉手势条（小白条）后面的实心底色，回复不再在输入框下方被切成半截，内容一直滑到屏幕底部。
 - 原生：libiris_llama 新增 iris_tts.cpp / jni_tts.cpp（JNI 类 voice.ZonosNative），需重编原生库。
 
 ## 3.1.6

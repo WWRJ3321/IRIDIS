@@ -2527,4 +2527,5 @@
     <string name="v320_zonos_title">ZONOS3 Chin./Engl. · Natürlich</string>
     <string name="v320_zonos_blurb">Natürlicher · Größerer Download</string>
     <string name="b320_n1">Neue ZONOS3-Stimme zum Vorlesen (Download unter Einstellungen › Sprache): natürlicher, liest Chinesisch und Englisch, weibliche oder männliche Stimme, spielt schon während der Erzeugung.</string>
+    <string name="b320_n2">Die Gestenleiste unten im Chat verdeckt keinen Text mehr; Antworten scrollen bis an den unteren Rand.</string>
 </resources>

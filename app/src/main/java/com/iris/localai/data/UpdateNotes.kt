@@ -23,6 +23,7 @@ object UpdateNotes {
     val RELEASES: List<Release> = listOf(
         Release("3.2.0", listOf(
             f(R.string.b320_n1, "朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。"),
+            b(R.string.b320_n2, "聊天页底部小白条不再挡住内容，回复能一直滑到屏幕最底下。"),
         )),
         Release("3.1.6", listOf(
             f(R.string.b316_n1, "关于 IRIDIS 新增「作者与社区」：作者、GitHub 源码、QQ 群（点按显示二维码，可复制群号）、参与开发，以及官方下载渠道说明。"),

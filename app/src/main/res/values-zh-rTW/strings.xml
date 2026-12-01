@@ -2527,4 +2527,5 @@
     <string name="v320_zonos_title">ZONOS3 中英 · 自然</string>
     <string name="v320_zonos_blurb">更像真人 · 體積較大</string>
     <string name="b320_n1">朗讀新增 ZONOS3 語音（設定 › 語音 下載）：聲音更像真人，中英都能讀，可選女聲或男聲，邊生成邊播放。</string>
+    <string name="b320_n2">聊天頁底部小白條不再擋住內容，回覆能一直滑到螢幕最底下。</string>
 </resources>

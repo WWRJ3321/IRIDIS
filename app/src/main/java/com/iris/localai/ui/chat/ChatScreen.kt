@@ -87,7 +87,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -650,7 +649,6 @@ private fun ChatScreenContent(
             // ---- Top bar: solid, no translucent scrim over the messages (user request, 1.5.0) ----
             // with a custom background the bar (status-bar area included) is see-through like
             // the cards, so the picture runs full-bleed to the top edge instead of being cut off.
-            val hasBgImage = settings.backgroundImage.isNotEmpty() && !settings.solidBackground
             // Kimi-style floating top bar — no flat full-width bar; two round buttons and a
             // model pill float on a transparent background so the chat scrolls under them.
             Column(
@@ -741,15 +739,9 @@ private fun ChatScreenContent(
                 ) { follow = true; scope.launch { scrollToEnd(true) } }
             }
 
-            // the gesture-bar strip under the composer is opaque, so the end of a reply never
-            // shows through below the composer card. 2.1.5: it is the page colour (no different-coloured
-            // strip), and with a custom background it is not drawn at all — the picture runs under the
-            // home pill; the composer still keeps navigationBarsPadding so it sits above the pill.
-            if (!hasBgImage) Spacer(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .windowInsetsBottomHeight(androidx.compose.foundation.layout.WindowInsets.navigationBars)
-                    .background(c.chatBackground),
-            )
+            // 3.2.0: no opaque strip behind the gesture bar any more (user: it cut the reply text in
+            // half under the composer); the chat scrolls under the home pill like with a custom
+            // background. The composer keeps navigationBarsPadding so it still sits above the pill.
             // ---- Composer (frosted glass) ----
             Column(
                 Modifier
