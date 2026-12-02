@@ -395,7 +395,7 @@ private fun CharacterEditor(entry: CharacterStore.Entry?, onClose: () -> Unit, o
                     I18n.s(R.string.ch232_bind_voice),
                     subtitle = if (ttsPack.isBlank()) I18n.s(R.string.ch232_follow_current) else I18n.s(R.string.ch232_voice_set, ttsPack + (if (cloneVoice.isNotBlank()) " · ${container.cloneVoices.get(cloneVoice)?.name ?: cloneVoice}" else if (ttsSpeaker >= 0) " #$ttsSpeaker" else "")),
                     onClick = {
-                        if (ttsPack.isBlank()) { val s = container.settings.current; ttsPack = s.ttsPack; ttsSpeaker = s.ttsSpeakerId; cloneVoice = s.cloneVoiceId }
+                        if (ttsPack.isBlank()) { val s = container.settings.current; ttsPack = s.ttsPack; ttsSpeaker = s.ttsSpeakerId; cloneVoice = if (s.ttsPack == com.iris.localai.voice.VoicePack.TTS_ZONOS3.id) s.zonosClone else "" }
                         else { ttsPack = ""; ttsSpeaker = -1; cloneVoice = "" }
                     },
                 )

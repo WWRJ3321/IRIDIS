@@ -109,13 +109,11 @@ class V322CloneTest {
     @Test fun pickCloneVoice() {
         val V = com.iris.localai.ui.settings.VoiceChoice
         val s0 = com.iris.localai.data.AppSettings()
-        val z = V.pickCloneVoice(s0, "abc", zipInUse = false, zonosInstalled = true)
+        val z = V.pickCloneVoice(s0, "abc", zonosInstalled = true)
         assertEquals("zonos3-mini-q8", z.ttsPack); assertEquals("abc", z.zonosClone); assertEquals("", z.cloneVoiceId)
-        assertTrue(V.zonosCloneActive(z, listOf("abc"), zonosActive = true, zipInUse = false))
-        assertTrue(!V.zonosCloneActive(z, listOf("x"), zonosActive = true, zipInUse = false))
-        val zip = V.pickCloneVoice(s0, "abc", zipInUse = true, zonosInstalled = true)
-        assertEquals("abc", zip.cloneVoiceId)
-        assertEquals("abc", V.pickCloneVoice(s0, "abc", zipInUse = false, zonosInstalled = false).cloneVoiceId)
+        assertTrue(V.zonosCloneActive(z, listOf("abc"), zonosActive = true))
+        assertTrue(!V.zonosCloneActive(z, listOf("x"), zonosActive = true))
+        assertEquals(s0, V.pickCloneVoice(s0, "abc", zonosInstalled = false))
     }
 }
 

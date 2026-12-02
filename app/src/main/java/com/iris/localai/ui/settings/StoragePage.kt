@@ -474,7 +474,6 @@ fun StoragePage(
                             val kind = when (pack?.kind) {
                                 VoiceKind.ASR -> I18n.s(R.string.settings_72eff8)
                                 VoiceKind.TTS -> I18n.s(R.string.chat_f9ab1f)
-                                VoiceKind.CLONE -> I18n.s(R.string.settings_25fe25)
                                 null -> null
                             }
                             val state = when {

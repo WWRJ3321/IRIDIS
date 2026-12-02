@@ -58,9 +58,6 @@
 | 语音包 | 上游 | 许可证 | 备注 |
 |---|---|---|---|
 | Kokoro v1.1 多语言 | hexgrad/Kokoro → csukuangfj 转换 | Apache-2.0 | |
-| Matcha zh-baker | csukuangfj/matcha-icefall-zh-baker | 训练数据标贝 Databaker（BZNSYP）：**仅限非商业** | ⚠ 非商用（2.6.12 起不再提供下载） |
-| ZipVoice distill zh-en (Emilia) | k2-fsa/ZipVoice | 代码 Apache-2.0；蒸馏权重在 Emilia 数据集（CC BY-NC 4.0）上训练 → **权重仅限非商业** | ⚠ 非商用（2.6.12 起不再提供下载） |
-| VITS Piper zh_CN xiao_ya | rhasspy/piper-voices → csukuangfj 转换 | 模型卡：从零训练，数据集 openspeech/BZNSYP（标贝），**仅限非商业**（https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/xiao_ya/medium/MODEL_CARD） | ⚠ 非商用（2.6.12 起不再提供下载） |
 | VITS MeloTTS zh_en | myshell-ai/MeloTTS | MIT | |
 | SenseVoice / Paraformer | FunASR (阿里达摩院) | FunASR 模型许可（要求署名） | 使用时保留署名 |
 | Qwen3-ASR 0.6B | Qwen | Apache-2.0 | |

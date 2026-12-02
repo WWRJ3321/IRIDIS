@@ -211,6 +211,18 @@ class IrisApp : Application() {
                 }
             }
         }
+        // 3.2.3 vc330：非商用语音包已移除——静默删掉旧文件；指向旧克隆模型的克隆音色改由 ZONOS3 模仿（装了的话）。
+        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { container.voiceStore.purgeRemoved() }
+            runCatching {
+                val id = container.settings.current.cloneVoiceId
+                if (id.isNotEmpty()) {
+                    val exists = container.cloneVoices.get(id) != null
+                    val zonos = container.voiceStore.isInstalled(com.iris.localai.voice.VoicePack.TTS_ZONOS3)
+                    container.settings.update { com.iris.localai.ui.settings.VoiceChoice.migrateLegacyClone(it, exists, zonos) }
+                }
+            }
+        }
         // removed the per-level speed estimates; drop their old store.
         runCatching { deleteSharedPreferences("speed_stats") }
         container.scope.launch {

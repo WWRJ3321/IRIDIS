@@ -11,9 +11,7 @@ import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
-import com.k2fsa.sherpa.onnx.OfflineTtsZipVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig
-import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.iris.localai.data.SettingsRepository
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
@@ -258,7 +256,7 @@ class SpeechSynthesizer(
     /** true while the settings 试听 plays — it always uses the global voice, never a card chat's override. */
     @Volatile var globalOnly: Boolean = false
     private val activeOverride: VoiceOverride? get() = VoiceBinding.applicable(override, globalOnly)
-    private fun sel(): VoiceSel = settings.current.let { s -> VoiceBinding.effective(VoiceSel(s.ttsPack, s.ttsSpeakerId, s.cloneVoiceId), activeOverride) }
+    private fun sel(): VoiceSel = settings.current.let { s -> VoiceBinding.effective(VoiceSel(s.ttsPack, s.ttsSpeakerId, ""), activeOverride) }
     /** Speaker to use: the card's when it binds one, else [global]. */
     fun speaker(global: Int): Int = activeOverride?.speaker ?: global
     fun systemSelected(): Boolean = activeOverride == null && settings.current.ttsEngine == TTS_ENGINE_SYSTEM && system != null
@@ -286,11 +284,7 @@ class SpeechSynthesizer(
         if (loadedPack == VoicePack.TTS_ZONOS3) loadedPack = null
     }
 
-    /** Reference voice + transcript in use while ZipVoice is loaded. */
-    private var clone: ClonedVoice? = null
-    private var cloneAudio: FloatArray? = null
-
-    val isAvailable: Boolean get() = (systemSelected() && system?.hasEngine() == true) || activeClone() != null || activeCustom() != null || activePack() != null
+    val isAvailable: Boolean get() = (systemSelected() && system?.hasEngine() == true) || cardClone() != null || activeCustom() != null || activePack() != null
     /** the chosen imported model, if it is still on disk. */
     fun activeCustom(): InstalledTts? = customs?.find(sel().pack)
     /** Imported model loaded right now (its id), and its voice count. */
@@ -298,12 +292,14 @@ class SpeechSynthesizer(
     private var customSpeakers = 1
     val speakingCustom: Boolean get() = loadedCustom != null
     fun activePack(): VoicePack? = store.active(VoiceKind.TTS, sel().pack)
-    /** The selected cloned voice, if it and the ZipVoice model are both present. */
-    fun activeClone(): ClonedVoice? = sel().clone.takeIf { it.isNotEmpty() }
-        ?.let { clones.get(it) }?.takeIf { store.states.value[VoicePack.CLONE_ZIPVOICE] == PackState.Installed }
+    /**
+     * 3.2.3 vc330：角色卡绑定的克隆音色——克隆音色只由 ZONOS3 模仿，装了 ZONOS3 且音色还在才生效；
+     * 否则忽略克隆，用卡绑定的模型。
+     */
+    fun cardClone(): ClonedVoice? = activeOverride?.clone?.takeIf { it.isNotEmpty() }
+        ?.takeIf { store.states.value[VoicePack.TTS_ZONOS3] == PackState.Installed }
+        ?.let { clones.get(it) }
     val sampleRate: Int get() = if (zonos != 0L) zonosRate else tts?.sampleRate() ?: 24_000
-    /** What is loaded right now: a cloned voice or a fixed-voice pack. */
-    val speakingWithClone: Boolean get() = loadedPack == VoicePack.CLONE_ZIPVOICE
 
     /**
      * Only one feature speaks at a time. The voice session, read-aloud and the settings 试听 used
@@ -331,28 +327,27 @@ class SpeechSynthesizer(
     }
 
     /**
-     * Loads the voice to speak with: [override] (a cloned voice being previewed in settings), else
-     * the selected cloned voice, else the selected fixed-voice pack.
+     * Loads the voice to speak with: [override] (a cloned voice being previewed in settings) or a
+     * card's bound cloned voice → ZONOS3 mimicking it; else the imported model or the selected pack.
      */
     suspend fun prepare(override: ClonedVoice? = null) = withContext(worker) {
         usingSystem = false
         if (override == null && systemSelected()) {
             if (system?.prepare() != true) throw IllegalStateException("没有可用的系统 TTS 引擎，请在系统设置中安装或启用")
             // Free the built-in voice model while the system engine speaks.
-            tts?.release(); tts = null; loadedPack = null; loadedCustom = null; clone = null; cloneAudio = null
+            tts?.release(); tts = null; loadedPack = null; loadedCustom = null
             releaseZonos()
             usingSystem = true
             return@withContext
         }
         system?.release() // no-op unless the system engine was in use
-        // 3.2.1：试听克隆音色时，没装 ZipVoice（或正在用 ZONOS3）就让 ZONOS3 模仿它。
+        // 克隆音色（试听或角色卡绑定）一律由 ZONOS3 模仿。
         zonosRef = null
-        if (override != null && store.isInstalled(VoicePack.TTS_ZONOS3) &&
-            (!store.isInstalled(VoicePack.CLONE_ZIPVOICE) || (activeClone() == null && activePack() == VoicePack.TTS_ZONOS3))) {
+        if (override != null) {
+            check(store.isInstalled(VoicePack.TTS_ZONOS3)) { "克隆音色需要先在 设置 › 语音 下载 ZONOS3" }
             loadedCustom = null; prepareZonos(); zonosRef = override; return@withContext
         }
-        val wantClone = override ?: activeClone()
-        if (wantClone != null) { loadedCustom = null; releaseZonos(); prepareClone(wantClone); return@withContext }
+        if (cardClone() != null) { loadedCustom = null; prepareZonos(); return@withContext }
         activeCustom()?.let { releaseZonos(); prepareCustom(it); return@withContext }
         val pack = activePack() ?: return@withContext
         if (pack == VoicePack.TTS_ZONOS3) { prepareZonos(); return@withContext }
@@ -366,8 +361,6 @@ class SpeechSynthesizer(
         fun p(name: String) = File(d, name).absolutePath
         when (pack) {
             VoicePack.TTS_MELO -> requireFiles(p("model.onnx"), p("lexicon.txt"), p("tokens.txt"), p("date.fst"), p("number.fst"))
-            VoicePack.TTS_PIPER_XIAOYA -> requireFiles(p("zh_CN-xiao_ya-medium.onnx"), p("lexicon.txt"), p("tokens.txt"), p("date.fst"), p("number.fst"), p("phone.fst"))
-            VoicePack.TTS_MATCHA_BAKER -> requireFiles(p("model-steps-3.onnx"), p("vocos-22khz-univ.onnx"), p("lexicon.txt"), p("tokens.txt"), p("date.fst"), p("number.fst"), p("phone.fst"))
             else -> requireFiles(
                 p(if (pack == VoicePack.TTS_KOKORO_HQ) "model.onnx" else "model.int8.onnx"), p("voices.bin"), p("tokens.txt"),
                 p("espeak-ng-data"), p("lexicon-us-en.txt"), p("lexicon-zh.txt"), p("date-zh.fst"), p("phone-zh.fst"), p("number-zh.fst"),
@@ -375,7 +368,6 @@ class SpeechSynthesizer(
         }
         try {
         CrashReporter.breadcrumb("加载语音合成 ${pack.id}")
-        val zhFsts = listOf("date.fst", "number.fst", "phone.fst").joinToString(",") { p(it) }
         tts = when (pack) {
             VoicePack.TTS_MELO -> OfflineTts(
             config = OfflineTtsConfig(
@@ -392,31 +384,6 @@ class SpeechSynthesizer(
                 ruleFsts = listOf("date.fst", "number.fst").joinToString(",") { p(it) }, // as in sherpa-onnx's own melo example
                 maxNumSentences = 1,
             ),
-            )
-            // Piper zh_CN (sherpa-onnx conversion: lexicon + tokens, no espeak). fp32 on purpose: on the
-            // aarch64 host test the int8 export was 2× slower (RTF 0.17 vs 0.08).
-            VoicePack.TTS_PIPER_XIAOYA -> OfflineTts(
-                config = OfflineTtsConfig(
-                    model = OfflineTtsModelConfig(
-                        vits = OfflineTtsVitsModelConfig(
-                            model = p("zh_CN-xiao_ya-medium.onnx"), lexicon = p("lexicon.txt"), tokens = p("tokens.txt"),
-                        ),
-                        numThreads = 4, provider = "cpu",
-                    ),
-                    ruleFsts = zhFsts, maxNumSentences = 1,
-                ),
-            )
-            VoicePack.TTS_MATCHA_BAKER -> OfflineTts(
-                config = OfflineTtsConfig(
-                    model = OfflineTtsModelConfig(
-                        matcha = OfflineTtsMatchaModelConfig(
-                            acousticModel = p("model-steps-3.onnx"), vocoder = p("vocos-22khz-univ.onnx"),
-                            lexicon = p("lexicon.txt"), tokens = p("tokens.txt"),
-                        ),
-                        numThreads = 4, provider = "cpu",
-                    ),
-                    ruleFsts = zhFsts, maxNumSentences = 1,
-                ),
             )
             else -> OfflineTts(
             config = OfflineTtsConfig(
@@ -437,8 +404,6 @@ class SpeechSynthesizer(
             )
         }
         loadedPack = pack
-        clone = null
-        cloneAudio = null
         CrashReporter.breadcrumb("预热语音合成 ${pack.id}")
         runCatching { tts!!.generateWithCallback("你好", 0, 1f, TtsChunkCallback { false }) } // warm-up, discarded
         } finally {
@@ -449,7 +414,7 @@ class SpeechSynthesizer(
     /** 3.2.0: loads ZONOS3 (backbone + mmproj) through llama.cpp. Runs on the TTS worker. */
     private fun prepareZonos() {
         if (zonos != 0L && loadedPack == VoicePack.TTS_ZONOS3) return
-        tts?.release(); tts = null; loadedCustom = null; clone = null; cloneAudio = null
+        tts?.release(); tts = null; loadedCustom = null
         releaseZonos()
         ZonosNative.unavailableReason?.let { throw IllegalStateException(it) }
         val d = store.dir(VoicePack.TTS_ZONOS3)
@@ -476,8 +441,6 @@ class SpeechSynthesizer(
         tts = null
         loadedPack = null
         loadedCustom = null
-        clone = null
-        cloneAudio = null
         val sp = m.model.spec
         fun p(name: String) = if (name.isEmpty()) "" else File(m.dir, name).absolutePath
         requireFiles(*(listOf(sp.model, sp.tokens, sp.vocoder, sp.voices, sp.dataDir).filter { it.isNotEmpty() } + sp.lexicons).map { p(it) }.toTypedArray())
@@ -509,56 +472,6 @@ class SpeechSynthesizer(
         }
     }
 
-    /** Loads ZipVoice (once) and the reference clip of [v]. Runs on the TTS worker. */
-    private fun prepareClone(v: ClonedVoice) {
-        val pack = VoicePack.CLONE_ZIPVOICE
-        check(store.isInstalled(pack)) { "音色克隆需要先在 设置 › 语音 下载 ZipVoice 模型" }
-        if (loadedPack != pack || tts == null) {
-            tts?.release()
-            tts = null
-            loadedPack = null
-            val d = store.dir(pack)
-            fun p(name: String) = File(d, name).absolutePath
-            requireFiles(p("encoder.int8.onnx"), p("decoder.int8.onnx"), p("vocos_24khz.onnx"), p("tokens.txt"), p("lexicon.txt"), p("espeak-ng-data"))
-            try {
-                CrashReporter.breadcrumb("加载音色克隆 ZipVoice")
-                tts = OfflineTts(
-                    config = OfflineTtsConfig(
-                        model = OfflineTtsModelConfig(
-                            zipvoice = OfflineTtsZipVoiceModelConfig(
-                                tokens = p("tokens.txt"), encoder = p("encoder.int8.onnx"), decoder = p("decoder.int8.onnx"),
-                                vocoder = p("vocos_24khz.onnx"), dataDir = p("espeak-ng-data"), lexicon = p("lexicon.txt"),
-                            ),
-                            numThreads = 4, provider = "cpu",
-                        ),
-                        maxNumSentences = 1,
-                    ),
-                )
-                loadedPack = pack
-            } finally {
-                CrashReporter.breadcrumb(null)
-            }
-        }
-        if (clone?.id != v.id || cloneAudio == null) {
-            val audio = clones.audio(v)
-            check(audio.isNotEmpty() && v.text.isNotBlank()) { "克隆音色「${v.name}」缺少参考音频或参考文本" }
-            clone = v
-            cloneAudio = audio
-        }
-    }
-
-    private fun cloneConfig(speed: Float): GenerationConfig {
-        val v = clone!!
-        val s = settings.current
-        return GenerationConfig(
-            speed = speed,
-            referenceAudio = cloneAudio!!,
-            referenceSampleRate = v.sampleRate,
-            referenceText = v.text,
-            numSteps = CloneAudio.steps(s.cloneFidelity, s.cloneStepsFast, s.cloneStepsFine),
-        )
-    }
-
     /**
      * Synthesises [text], handing audio to [onAudio] chunk by chunk as it is produced.
      * Return false from [onAudio] to stop early (barge-in).
@@ -580,7 +493,7 @@ class SpeechSynthesizer(
                 try {
                     // 3.2.0：选了克隆音色就模仿它（参考音频另存成 WAV），否则用选的预设音色。
                     val st = settings.current
-                    val ref = zonosRef ?: st.zonosClone.takeIf { it.isNotEmpty() && activeOverride == null }?.let { id -> clones.get(id) }
+                    val ref = zonosRef ?: cardClone() ?: st.zonosClone.takeIf { it.isNotEmpty() && activeOverride == null }?.let { id -> clones.get(id) }
                     val wav = ref?.let { v -> runCatching { clones.wav(v).absolutePath }.getOrNull() }.orEmpty()
                     val preset = if (activeOverride == null) st.zonosVoice else ""
                     ZonosNative.speak(zonos, text, ZonosVoices.index(zonosVoices, preset, speakerId), speed, ZONOS_SEED, ZonosChunk(onAudio), wav)
@@ -593,12 +506,7 @@ class SpeechSynthesizer(
             val sid = if (loadedCustom != null) CustomTts.speaker(speakerId, customSpeakers) else if (loadedPack?.singleSpeaker != false) 0 else speakerId
             CrashReporter.breadcrumb("语音合成 ${loadedCustom ?: loadedPack?.id} 音色$sid：${text.take(40)}")
             try {
-                if (loadedPack == VoicePack.CLONE_ZIPVOICE && clone != null) {
-                    // ZipVoice re-encodes the reference with every call; one sentence per call keeps the first audio early.
-                    engine.generateWithConfigAndCallback(text, cloneConfig(speed), TtsChunkCallback(onAudio))
-                } else {
-                    engine.generateWithCallback(text, sid, speed, TtsChunkCallback(onAudio))
-                }
+                engine.generateWithCallback(text, sid, speed, TtsChunkCallback(onAudio))
             } finally {
                 CrashReporter.breadcrumb(null)
             }
@@ -612,8 +520,6 @@ class SpeechSynthesizer(
         tts = null
         loadedPack = null
         loadedCustom = null
-        clone = null
-        cloneAudio = null
     }
 }
 

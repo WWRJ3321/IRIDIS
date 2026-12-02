@@ -227,12 +227,11 @@ object RecommendedCatalog {
         Item("sd15-qnn", Section.IMAGE, "Stable Diffusion 1.5", I18n.s(R.string.data_9026cb), 709_785_222L, Engine.NPU, Kind.Image("sd15-qnn"), top = true),
     ) + voiceItems() + translateItems() + KbEmbedModels.catalogItems() // 知识库嵌入模型
 
-    /** 语音: every downloadable voice pack (识别 / 朗读 / 音色克隆), same order as the 语音 page. */
-    private fun voiceItems(): List<Item> = VoicePack.entries.filter { !it.delisted }.map { p ->
+    /** 语音: every downloadable voice pack (识别 / 朗读), same order as the 语音 page. */
+    private fun voiceItems(): List<Item> = VoicePack.entries.map { p ->
         val kind = when (p.kind) {
             VoiceKind.ASR -> I18n.s(R.string.data_7c306e)
             VoiceKind.TTS -> I18n.s(R.string.chat_f9ab1f)
-            VoiceKind.CLONE -> I18n.s(R.string.data_8bc980)
         }
         Item(
             "voice:" + p.id, Section.SPEECH, p.title, "$kind · ${p.blurb}", 0L, Engine.ONNX, Kind.Voice(p.id),

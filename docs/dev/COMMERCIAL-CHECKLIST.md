@@ -2,7 +2,7 @@
 
 ## 现状结论
 - 编进 APK 的代码全部是宽松许可（MIT / Apache-2.0 / BSD / Zlib）加 MPL-2.0（bergamot）。Local Dream（CC BY-NC）代码 2.6.12 起已移除，prebuilt 库中无其字符串。
-- 仍有非商用残留：Anything V5 NPU 包（xororz/sd-qnn，CC BY-NC 转换包）和三个语音包（Matcha baker、ZipVoice、Piper xiao_ya）已下架，但已装用户仍可用（ImageCatalog.LEGACY_IDS、VoicePack.delisted）；assets/licenses/cc-by-nc-4.0-local-dream.txt 仍随包。
+- 仍有非商用残留：Anything V5 NPU 包（xororz/sd-qnn，CC BY-NC 转换包）已下架，但已装用户仍可用（ImageCatalog.LEGACY_IDS）；三个非商用语音包（Matcha baker、ZipVoice、Piper xiao_ya）3.2.3 vc330 起已从代码中彻底移除，旧文件启动时删除；assets/licenses/cc-by-nc-4.0-local-dream.txt 仍随包。
 
 ## 只收捐款（自愿、不解锁功能）
 1. 【已做 12-01】README / README.en 许可证段删掉过期说法「生图原生库部分源自 Local Dream」「部分可选语音模型仅限非商业」→ 改为「已下架的旧包」。
@@ -10,7 +10,7 @@
 3. 捐款入口：关于页 + README + .github/FUNDING.yml，文案写明「自愿打赏，不解锁任何功能」。
 
 ## 收费 / Pro / 广告
-4. 彻底移除非商用残留：Anything V5 旧包路径、三个已下架语音包的加载路径、CC BY-NC 许可文件（或只在开源版保留）。
+4. 彻底移除非商用残留：Anything V5 旧包路径、CC BY-NC 许可文件（或只在开源版保留）。
 5. MPL-2.0：bergamot 修改过的文件即使在闭源 Pro 中也须公开源码（保留 scripts/build-bergamot.sh 公开）。
 6. Apache-2.0 组件（MNN、Mika 等）：保留 NOTICE 与修改标注。
 7. Qualcomm QNN / GenieX 运行库：专有许可，用户同意后自行下载；商业分发前核对 Qualcomm 条款。

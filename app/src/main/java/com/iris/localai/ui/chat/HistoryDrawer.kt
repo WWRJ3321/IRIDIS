@@ -147,7 +147,6 @@ fun HistoryDrawer(
     onRename: (String, String) -> Unit,
     onPin: (String, Boolean) -> Unit,
     onDelete: (String) -> Unit,
-    onModels: () -> Unit,
     onSettings: () -> Unit,
     onApi: () -> Unit,
     onFiles: () -> Unit = {},
@@ -294,6 +293,8 @@ fun HistoryDrawer(
             }
         }
 
+        // 新对话与历史列表之间一道细分隔线。
+        Box(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4).height(IrisDimens.hairline).background(c.outline.copy(alpha = 0.6f)))
         val listState = rememberLazyListState()
         val overlayLift by animateFloatAsState(if (dragId != null) 1f else 0f, if (reduce) snap() else IrisMotion.standard(), label = "overlayLift")
         // Opening a different conversation or searching starts from the top.
@@ -594,18 +595,18 @@ fun HistoryDrawer(
                 .clickable { showTrash = true }
                 .padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
         )
-        // one row of icon buttons instead of five stacked rows — more room for the list.
+        // one row of round icon buttons, equal widths. 模型 lives in the top-bar model pill (管理…) since 3.2.3;
+        // 角色 moved to the top-bar 角色 pill (its 「管理角色…」 opens the page).
         Row(
-            Modifier.fillMaxWidth().tourTarget(TourId.DRAWER_NAV).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            Modifier.fillMaxWidth().tourTarget(TourId.DRAWER_NAV).padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space4),
+            verticalAlignment = Alignment.Top,
         ) {
-            DrawerNavButton(IrisIcons.Cube, DrawerNavText.MODELS, onClick = onModels)
-            // 角色 moved to the top-bar 角色 pill (its 「管理角色…」 opens the page).
-            DrawerNavButton(IrisIcons.Image, DrawerNavText.IMAGEGEN, onClick = onImageGen)
-            DrawerNavButton(IrisIcons.Tool, DrawerNavText.TOOLBOX, onClick = onToolbox)
-            DrawerNavButton(IrisIcons.Folder, DrawerNavText.FILES, onClick = onFiles)
-            DrawerNavButton(IrisIcons.Plug, DrawerNavText.API, badge = apiRunning, onClick = onApi)
-            DrawerNavButton(IrisIcons.Settings, DrawerNavText.SETTINGS, onClick = onSettings)
+            val w = Modifier.weight(1f)
+            DrawerNavButton(IrisIcons.Image, DrawerNavText.IMAGEGEN, modifier = w, onClick = onImageGen)
+            DrawerNavButton(IrisIcons.Tool, DrawerNavText.TOOLBOX, modifier = w, onClick = onToolbox)
+            DrawerNavButton(IrisIcons.Folder, DrawerNavText.FILES, modifier = w, onClick = onFiles)
+            DrawerNavButton(IrisIcons.Plug, DrawerNavText.API, badge = apiRunning, modifier = w, onClick = onApi)
+            DrawerNavButton(IrisIcons.Settings, DrawerNavText.SETTINGS, modifier = w, onClick = onSettings)
         }
         }
         Spacer(Modifier.height(IrisDimens.space8))
@@ -672,7 +673,6 @@ private fun SearchHitRow(h: HistorySearch.Hit, modifier: Modifier, onClick: () -
 
 /** short labels of the drawer's bottom navigation. */
 internal object DrawerNavText {
-    val MODELS: String get() = I18n.s(R.string.chat_8000f1)
     /** 2.1.7 */
     val IMAGEGEN: String get() = I18n.s(R.string.chat_19a9bc)
     val CHARACTERS: String get() = I18n.s(R.string.ch232_nav)
@@ -683,24 +683,30 @@ internal object DrawerNavText {
     val API_RUNNING: String get() = I18n.s(R.string.chat_992c3b)
 }
 
-/** Icon over a short label; [badge] puts a live dot on the icon (API server running). */
+/** Round tonal icon over a short label; [badge] puts a live dot on the icon (API server running). */
 @Composable
-private fun DrawerNavButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, badge: Boolean = false, onClick: () -> Unit) {
+private fun DrawerNavButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, badge: Boolean = false,
+    modifier: Modifier = Modifier, onClick: () -> Unit,
+) {
     val c = Iris.colors
     Column(
-        Modifier
+        modifier
             .clip(IrisRadius.mediumShape)
             .clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { if (badge) stateDescription = DrawerNavText.API_RUNNING }
-            .padding(horizontal = IrisSpace.S, vertical = IrisDimens.space6),
+            .padding(vertical = IrisDimens.space6),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box {
-            Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
-            if (badge) StatusDot(c.success, active = true, size = 7.dp, modifier = Modifier.align(Alignment.TopEnd))
+        Box(
+            Modifier.size(IrisDimens.topBarControl).clip(IrisRadius.pillShape).background(c.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconMedium))
+            if (badge) StatusDot(c.success, active = true, size = 7.dp, modifier = Modifier.align(Alignment.TopEnd).padding(top = IrisDimens.space6, end = IrisDimens.space6))
         }
-        Spacer(Modifier.height(IrisDimens.space2))
-        Text(label, style = IrisType.caption, color = c.textSecondary, maxLines = 1)
+        Spacer(Modifier.height(IrisDimens.space4))
+        Text(label, style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -772,15 +778,15 @@ private fun ConversationItem(
                     if (lift > 0f) Modifier
                         .graphicsLayer {
                             shadowElevation = 8.dp.toPx() * lift
-                            shape = IrisRadius.mediumShape
+                            shape = IrisRadius.largeShape
                             clip = false
                             val sc = 1f + 0.02f * lift
                             scaleX = sc; scaleY = sc
                         }
-                        .background(c.surface, IrisRadius.mediumShape)
+                        .background(c.surface, IrisRadius.largeShape)
                     else Modifier,
                 )
-                .clip(IrisRadius.mediumShape)
+                .clip(IrisRadius.largeShape)
                 .background(bg)
                 .then(
                     if (dragModifier != null) Modifier

@@ -562,9 +562,6 @@
     <string name="settings_cecfaa">FunASR Model License · वाक् पहचान मॉडल</string>
     <string name="settings_d45d0c">Apache-2.0 · वाक् संश्लेषण मॉडल</string>
     <string name="settings_a358bf">Apache-2.0 · चीनी वाक् पहचान मॉडल</string>
-    <string name="settings_f6afeb">कोड Apache-2.0 · मॉडल Emilia पर आधारित (CC BY-NC 4.0, केवल गैर-व्यावसायिक) · आवाज़ क्लोनिंग</string>
-    <string name="settings_8e93fd">DataBaker डेटा, केवल गैर-व्यावसायिक · वाक् संश्लेषण मॉडल</string>
-    <string name="settings_392cd5">मॉडल लाइसेंस देखें · वाक् संश्लेषण मॉडल</string>
     <string name="settings_152596">MIT · r170 · HTML प्रीव्यू के लिए बिल्ट-इन 3D लाइब्रेरी (three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils)</string>
     <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · डिज़ाइन प्रेरणा: “फ़ाइलें” आर्काइव मोड (कोड उपयोग नहीं हुआ)</string>
     <string name="settings_001963">%1$s। केवल-NPU मॉडल (फ़ाइल नाम में चिप मॉडल, जैसे _sm8750) चलाने के लिए ज़रूरी; लगभग 71 MB डाउनलोड, इंस्टॉल के बाद लगभग 113 MB</string>
@@ -1113,14 +1110,6 @@
     <string name="settings_f4a352">सुनें</string>
     <string name="settings_fc271e">नई क्लोन आवाज़</string>
     <string name="settings_4d9193">5–15 से. रिकॉर्ड करें या ऑडियो चुनें</string>
-    <string name="settings_3cc941">क्लोन आवाज़: तेज़ / सटीक</string>
-    <string name="settings_ba3c48">जनरेशन मोड</string>
-    <string name="settings_8fcedb">तेज़</string>
-    <string name="settings_2774eb">सटीक</string>
-    <string name="settings_39508e">तेज़: जल्दी शुरू, कम मिलती-जुलती</string>
-    <string name="settings_184e71">सटीक: ज़्यादा मिलती, 2–3 गुना धीमी</string>
-    <string name="settings_64acf2">डिफ़ॉल्ट 4</string>
-    <string name="settings_cd53ff">डिफ़ॉल्ट 12</string>
     <string name="settings_77062e">आवाज़ “%1$s” हटाएँ?</string>
     <string name="settings_61763a">संदर्भ रिकॉर्डिंग भी हटा दी जाएगी।</string>
     <string name="settings_e8ba81">सहेजें और उपयोग करें</string>
@@ -1272,7 +1261,6 @@
     <string name="settings_bc44bd">GGUF मॉडल कैश नहीं बनाते; LiteRT / MNN पहली लोडिंग के बाद बनाते हैं</string>
     <string name="settings_ecdf9c">%1$s आवाज़ें · %2$s</string>
     <string name="settings_72eff8">पहचान</string>
-    <string name="settings_25fe25">क्लोनिंग</string>
     <string name="settings_2d455c">डाउनलोड हो रहा है</string>
     <string name="settings_5d44a3">डाउनलोड अधूरा है</string>
     <string name="settings_b6a94c">कोई वॉइस मॉडल डाउनलोड नहीं हुआ</string>
@@ -1388,8 +1376,6 @@
     <string name="settings_959016">आसानी से रोकें (जवाब कॉल की तरह चलाएँ)</string>
     <string name="settings_02fac3">ज़्यादा संवेदनशील; कॉल वॉल्यूम, कम गुणवत्ता</string>
     <string name="settings_4a492f">मॉडल, इमेज, अनुवाद और आवाज़ सभी के लिए</string>
-    <string name="settings_855f7b">केवल गैर-व्यावसायिक</string>
-    <string name="settings_7e41cf">मॉडल लाइसेंस देखें</string>
     <string name="settings_46ffe3">अनुवाद करें</string>
     <string name="settings_009e7a">ऑटो: चीनी→अंग्रेज़ी, बाकी→चीनी</string>
     <string name="settings_51fc23">अनुवाद इंजन</string>
@@ -1584,12 +1570,6 @@
     <string name="voice_4645e0">103 आवाज़ें · पूर्ण सटीकता, ज़्यादा स्वाभाविक</string>
     <string name="voice_03ace1">MeloTTS चीनी-अंग्रेज़ी मिश्रित</string>
     <string name="voice_b0fd88">महिला · मिश्रित चीनी-अंग्रेज़ी में सबसे सहज</string>
-    <string name="voice_c3ab69">Piper Xiaoya · बहुत तेज़</string>
-    <string name="voice_e027fa">चीनी महिला · जल्दी शुरू, कम बिजली</string>
-    <string name="voice_522e83">Matcha Biaobei · बहुत तेज़</string>
-    <string name="voice_39a7d1">चीनी महिला · तेज़, स्वाभाविक लहजा</string>
-    <string name="voice_c767d0">ZipVoice आवाज़ क्लोनिंग</string>
-    <string name="voice_c92641">चीनी-अंग्रेज़ी · आपकी आवाज़ में बोलता है</string>
     <string name="voice_f59128">एक्सट्रैक्ट करने के बाद फ़ाइलें गायब हैं: %1$s</string>
     <string name="voice_077027">%1$s की जाँच विफल, कृपया फिर से डाउनलोड करें</string>
     <string name="agent_2b9315">मॉडल ने %1$s सेकंड तक आउटपुट शुरू नहीं किया (इमेज पढ़ना बहुत धीमा या अटका), रोक दिया गया। छोटा विज़न मॉडल आज़माएँ या लॉग एक्सपोर्ट करें</string>
@@ -1663,7 +1643,6 @@
     <string name="data_9026cb">सामान्य यथार्थवादी शैली, 512×512</string>
     <string name="data_479b48">एनीमे शैली, Snapdragon 8 Gen 3 या नया</string>
     <string name="data_7c306e">वाक् पहचान</string>
-    <string name="data_8bc980">आवाज़ क्लोनिंग</string>
     <string name="data_8df05e">ऑफ़लाइन अनुवाद %1$s</string>
     <string name="data_4b65d4">%1$s · मॉडल लोड न होने पर भी अनुवाद करता है</string>
     <string name="data_10091e">साइन इन ज़रूरी</string>
@@ -2011,7 +1990,7 @@
     <string name="tour253_voice_t">वॉइस बटन</string>
     <string name="tour253_voice_b">टैप करें कॉल, दबाकर बोलें; टेक्स्ट हो तो भेजें।</string>
     <string name="tour253_drawer_t">शॉर्टकट</string>
-    <string name="tour253_drawer_b">मॉडल, इमेज जनरेशन, टूलबॉक्स (फ़्लोटिंग बबल, आवाज़, फ़ाइल खोज), फ़ाइलें, लोकल API और सेटिंग्स।</string>
+    <string name="tour253_drawer_b">इमेज जनरेशन, टूलबॉक्स (फ़्लोटिंग बबल, आवाज़, फ़ाइल खोज), फ़ाइलें, लोकल API और सेटिंग्स।</string>
     <string name="tour253_download_t">मॉडल डाउनलोड</string>
     <string name="tour253_download_b">अपनी RAM के हिसाब से मॉडल चुनें और डाउनलोड करें।</string>
     <string name="tour253_import_t">मॉडल इम्पोर्ट</string>
@@ -2069,7 +2048,7 @@
     <string name="think_lv_low">कम</string>
     <string name="think_lv_mid">मध्यम</string>
     <string name="think_lv_high">अधिक</string>
-    <string name="about262_privacy">चैट, इनफ़रेंस और आवाज़ सब इसी डिवाइस पर। इंटरनेट सिर्फ़ मॉडल डाउनलोड, एजेंट की वेब खोज या लोकल API चालू करने पर।</string>
+    <string name="about262_privacy">चैट, इनफ़रेंस और आवाज़ सब इसी डिवाइस पर। इंटरनेट सिर्फ़ मॉडल डाउनलोड, एजेंट की वेब खोज, लोकल API चालू करने या अपडेट जाँचने पर।</string>
     <string name="about262_bergamot">MPL-2.0 · ऑफ़लाइन अनुवाद · main@9271618</string>
     <string name="kb262_embed_tap_dl">डाउनलोड नहीं · डाउनलोड के लिए टैप करें</string>
     <string name="img262_edit">संपादित करें</string>
@@ -2546,4 +2525,21 @@
     <string name="b322_n1">क्लोन आवाज़ों को अब ZipVoice नहीं चाहिए: ZONOS3 से रिकॉर्ड, चुनें और सुनें; ZipVoice हटाने पर भी यह हिस्सा रहता है।</string>
     <string name="b323_n1">ठीक किया: GPU और KV संपीड़न के साथ मॉडल कभी-कभी एक ही अक्षर (जैसे hhh) दोहराता था।</string>
     <string name="b323_n2">ठीक किया: होम लेआउट में पंक्ति भरी होने पर दोनों ओर के बटन चिपक जाते थे।</string>
+    <string name="u330_check">अपडेट जाँचें</string>
+    <string name="u330_check_sub">देखें कि नया संस्करण है या नहीं</string>
+    <string name="u330_checking">जाँच हो रही है…</string>
+    <string name="u330_latest">आप नवीनतम संस्करण पर हैं</string>
+    <string name="u330_new">नया संस्करण %1$s उपलब्ध</string>
+    <string name="u330_new_sub">संस्करण %1$s आ गया, डाउनलोड के लिए टैप करें</string>
+    <string name="u330_failed">जाँच विफल, बाद में फिर कोशिश करें</string>
+    <string name="u330_auto">अपडेट अपने-आप जाँचें</string>
+    <string name="u330_auto_sub">ऐप खोलने पर दिन में अधिकतम एक बार</string>
+    <string name="u330_dialog_body">इसे GitHub रिलीज़ पेज से डाउनलोड कर सकते हैं।</string>
+    <string name="u330_download">डाउनलोड करें</string>
+    <string name="u330_skip">यह संस्करण छोड़ें</string>
+    <string name="u330_later">बाद में</string>
+    <string name="b323_n3">नया: अपडेट जाँच। “के बारे में” में खुद जाँचें या ऐप को दिन में एक बार देखने दें, नया संस्करण आने पर सूचना मिलेगी।</string>
+    <string name="b323_n4">साइड मेन्यू साफ़: “मॉडल” बटन हटाया गया (ऊपर मॉडल मेन्यू में “प्रबंधित करें” से खोलें), बाकी बटन बराबर दूरी पर।</string>
+    <string name="b323_n5">सुधार: “के बारे में” और अन्य सेटिंग पेज स्क्रॉल करने पर ऊपर बैक बटन और शीर्षक के आसपास टेक्स्ट नहीं दिखेगा।</string>
+    <string name="b323_n6">केवल गैर-व्यावसायिक उपयोग वाली तीन पुरानी आवाज़ें (Xiaoya, Biaobei, ZipVoice) हटाई गईं; डाउनलोड की गई फ़ाइलें अपने-आप साफ़ होंगी। क्लोन आवाज़ें अब ZONOS3 बोलेगा।</string>
 </resources>

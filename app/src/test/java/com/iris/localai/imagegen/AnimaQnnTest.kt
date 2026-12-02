@@ -80,8 +80,11 @@ class AnimaQnnTest {
 class LicenseCleanupTest {
     @Test fun nonCommercialNotOffered() {
         assertTrue(com.iris.localai.imagegen.ImageCatalog.all.none { it.id == com.iris.localai.imagegen.ImageCatalog.ANYTHING_V5_ID })
-        val delisted = com.iris.localai.voice.VoicePack.entries.filter { it.delisted }.map { it.name }.toSet()
-        assertEquals(setOf("TTS_PIPER_XIAOYA", "TTS_MATCHA_BAKER", "CLONE_ZIPVOICE"), delisted)
+        // 3.2.3 vc330：三个非商用语音包从代码里彻底移除，旧文件夹按 id 启动时删掉。
+        val ids = com.iris.localai.voice.VoicePack.entries.map { it.id }
+        assertTrue(com.iris.localai.voice.VoicePack.REMOVED_IDS.none { it in ids })
+        assertEquals(3, com.iris.localai.voice.VoicePack.REMOVED_IDS.size)
+        assertTrue(com.iris.localai.voice.VoicePack.entries.none { it.name.contains("ZIPVOICE") || it.name.contains("BAKER") || it.name.contains("XIAOYA") })
         assertTrue(com.iris.localai.data.RecommendedCatalog.ITEMS.none { it.id == "anything-v5-qnn" || it.id.contains("zipvoice") || it.id.contains("baker") || it.id.contains("xiao_ya") })
         val notes = com.iris.localai.data.UpdateNotes.RELEASES.flatMap { r -> r.items.map { it.text } }
         assertTrue(notes.none { it.contains("Anima") || it.contains("许可由你自备") })

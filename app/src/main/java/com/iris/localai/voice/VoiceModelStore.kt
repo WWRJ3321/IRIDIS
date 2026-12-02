@@ -24,8 +24,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.coroutines.coroutineContext
 
-/** CLONE = the ZipVoice zero-shot model: never a voice by itself, it speaks with a saved reference voice. */
-enum class VoiceKind { ASR, TTS, CLONE }
+enum class VoiceKind { ASR, TTS }
 
 /** A downloadable voice model: a pinned Hugging Face repo revision and the files we need from it. */
 enum class VoicePack(val id: String, val kind: VoiceKind, val title: String, val blurb: String) {
@@ -36,14 +35,8 @@ enum class VoicePack(val id: String, val kind: VoiceKind, val title: String, val
     TTS_KOKORO("kokoro-int8-multi-lang-v1_1", VoiceKind.TTS, I18n.s(R.string.voice_163e32), I18n.s(R.string.voice_36f40b)),
     TTS_KOKORO_HQ("kokoro-multi-lang-v1_1", VoiceKind.TTS, I18n.s(R.string.voice_15f869), I18n.s(R.string.voice_4645e0)),
     TTS_MELO("vits-melo-tts-zh_en", VoiceKind.TTS, I18n.s(R.string.voice_03ace1), I18n.s(R.string.voice_b0fd88)),
-    TTS_PIPER_XIAOYA("vits-piper-zh_CN-xiao_ya-medium", VoiceKind.TTS, I18n.s(R.string.voice_c3ab69), I18n.s(R.string.voice_e027fa)),
-    TTS_MATCHA_BAKER("matcha-icefall-zh-baker", VoiceKind.TTS, I18n.s(R.string.voice_522e83), I18n.s(R.string.voice_39a7d1)),
     // 3.2.0: ZONOS3-Mini (llama.cpp zonos3 + mtmd mmproj, Q8_0), spoken through ZonosNative; 女声 / 男声 = its two Chinese voices.
-    TTS_ZONOS3("zonos3-mini-q8", VoiceKind.TTS, I18n.s(R.string.v320_zonos_title), I18n.s(R.string.v320_zonos_blurb)),
-    CLONE_ZIPVOICE("zipvoice-distill-int8-zh-en", VoiceKind.CLONE, I18n.s(R.string.voice_c767d0), I18n.s(R.string.voice_c92641));
-
-    /** 非商用许可的语音包不再提供下载；已装的照常可用、可删除。 */
-    val delisted: Boolean get() = this == TTS_PIPER_XIAOYA || this == TTS_MATCHA_BAKER || this == CLONE_ZIPVOICE
+    TTS_ZONOS3("zonos3-mini-q8", VoiceKind.TTS, I18n.s(R.string.v320_zonos_title), I18n.s(R.string.v320_zonos_blurb));
 
     /** Single-voice packs: the speaker id is ignored. */
     val singleSpeaker: Boolean get() = this != TTS_KOKORO && this != TTS_KOKORO_HQ && this != TTS_ZONOS3
@@ -55,6 +48,12 @@ enum class VoicePack(val id: String, val kind: VoiceKind, val title: String, val
 
     companion object {
         fun byId(id: String): VoicePack? = entries.firstOrNull { it.id == id }
+
+        /**
+         * 3.2.3 vc330：三个非商用语音包（Piper 小雅、Matcha 标贝、ZipVoice）已从应用里移除。
+         * 旧版装过的文件夹在启动时静默删掉（[VoiceModelStore.purgeRemoved]）。
+         */
+        val REMOVED_IDS = listOf("vits-piper-zh_CN-xiao_ya-medium", "matcha-icefall-zh-baker", "zipvoice-distill-int8-zh-en")
     }
 }
 
@@ -213,6 +212,17 @@ class VoiceModelStore(private val context: Context) {
         if (!got.equals(sha256, ignoreCase = true)) {
             file.delete()
             throw IOException(I18n.s(R.string.voice_077027, file.name))
+        }
+    }
+
+    /** 删掉已移除语音包（[VoicePack.REMOVED_IDS]）留在磁盘上的文件夹；尽力而为、不报错。 */
+    fun purgeRemoved() {
+        runCatching {
+            val dirs = (location().listDirs + privateRoot).distinct()
+            for (d in dirs) for (id in VoicePack.REMOVED_IDS) {
+                val f = File(d, id)
+                if (f.exists()) runCatching { f.deleteRecursively() }
+            }
         }
     }
 

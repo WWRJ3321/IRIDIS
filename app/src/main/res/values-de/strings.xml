@@ -562,9 +562,6 @@
     <string name="settings_cecfaa">FunASR Model License · Spracherkennungsmodell</string>
     <string name="settings_d45d0c">Apache-2.0 · Sprachausgabemodell</string>
     <string name="settings_a358bf">Apache-2.0 · Chinesisches Spracherkennungsmodell</string>
-    <string name="settings_f6afeb">Code Apache-2.0 · Modell basiert auf Emilia (CC BY-NC 4.0, nur nicht kommerziell) · Stimmklonen</string>
-    <string name="settings_8e93fd">DataBaker-Daten, nur nicht kommerziell · Sprachausgabemodell</string>
-    <string name="settings_392cd5">Siehe Modelllizenz · Sprachausgabemodell</string>
     <string name="settings_152596">MIT · r170 · Integrierte 3D-Bibliothek für die HTML-Vorschau (three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils)</string>
     <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · Designinspiration: Archivmodus „Dateien“ (kein Code übernommen)</string>
     <string name="settings_001963">%1$s. Nötig für NPU-Modelle (Chipmodell im Dateinamen, z. B. _sm8750); ca. 71 MB Download, ca. 113 MB installiert</string>
@@ -1113,14 +1110,6 @@
     <string name="settings_f4a352">Anhören</string>
     <string name="settings_fc271e">Neue geklonte Stimme</string>
     <string name="settings_4d9193">5–15 s aufnehmen oder Audiodatei wählen</string>
-    <string name="settings_3cc941">Geklonte Stimme: Schnell / Ähnlich</string>
-    <string name="settings_ba3c48">Generierungsmodus</string>
-    <string name="settings_8fcedb">Schnell</string>
-    <string name="settings_2774eb">Ähnlich</string>
-    <string name="settings_39508e">Schnell: startet früher, weniger ähnlich</string>
-    <string name="settings_184e71">Ähnlich: näher, 2–3× langsamer Start</string>
-    <string name="settings_64acf2">Standard 4</string>
-    <string name="settings_cd53ff">Standard 12</string>
     <string name="settings_77062e">Stimme „%1$s“ löschen?</string>
     <string name="settings_61763a">Die Referenzaufnahme wird ebenfalls gelöscht.</string>
     <string name="settings_e8ba81">Speichern und verwenden</string>
@@ -1272,7 +1261,6 @@
     <string name="settings_bc44bd">GGUF-Modelle erzeugen keinen Cache; bei LiteRT / MNN entsteht er nach dem ersten Laden</string>
     <string name="settings_ecdf9c">%1$s Stimmen · %2$s</string>
     <string name="settings_72eff8">Erkennung</string>
-    <string name="settings_25fe25">Klonen</string>
     <string name="settings_2d455c">Wird heruntergeladen</string>
     <string name="settings_5d44a3">Download unvollständig</string>
     <string name="settings_b6a94c">Keine Sprachmodelle heruntergeladen</string>
@@ -1388,8 +1376,6 @@
     <string name="settings_959016">Leichter unterbrechen (Antworten als Anruf abspielen)</string>
     <string name="settings_02fac3">Empfindlicher; Anrufsound, etwas schlechter</string>
     <string name="settings_4a492f">Gilt für Modelle, Bilder, Übersetzung und Stimme</string>
-    <string name="settings_855f7b">Nur nicht kommerziell</string>
-    <string name="settings_7e41cf">Siehe Modelllizenz</string>
     <string name="settings_46ffe3">Übersetzen in</string>
     <string name="settings_009e7a">Auto: Chinesisch→Englisch, sonst→Chinesisch</string>
     <string name="settings_51fc23">Übersetzungs-Engine</string>
@@ -1584,12 +1570,6 @@
     <string name="voice_4645e0">103 Stimmen · Volle Präzision, natürlicher</string>
     <string name="voice_03ace1">MeloTTS Chinesisch-Englisch gemischt</string>
     <string name="voice_b0fd88">Weiblich · Am flüssigsten bei Zh-En-Mix</string>
-    <string name="voice_c3ab69">Piper Xiaoya · Ultraschnell</string>
-    <string name="voice_e027fa">Chinesisch, weiblich · Schneller Start, sparsam</string>
-    <string name="voice_522e83">Matcha Biaobei · Ultraschnell</string>
-    <string name="voice_39a7d1">Chinesisch, weiblich · Schnell, natürlich</string>
-    <string name="voice_c767d0">ZipVoice Stimmklonen</string>
-    <string name="voice_c92641">Zh-En · Spricht mit deiner Stimme</string>
     <string name="voice_f59128">Nach dem Entpacken fehlen Dateien: %1$s</string>
     <string name="voice_077027">Prüfung von %1$s fehlgeschlagen, bitte erneut herunterladen</string>
     <string name="agent_2b9315">Modell hat %1$s s lang nichts ausgegeben (Bildanalyse zu langsam oder hängt), gestoppt. Probiere ein kleineres Vision-Modell oder exportiere die Logs</string>
@@ -1663,7 +1643,6 @@
     <string name="data_9026cb">Allgemeiner realistischer Stil, 512×512</string>
     <string name="data_479b48">Anime-Stil, Snapdragon 8 Gen 3 oder neuer</string>
     <string name="data_7c306e">Spracherkennung</string>
-    <string name="data_8bc980">Stimmklonen</string>
     <string name="data_8df05e">Offline-Übersetzung %1$s</string>
     <string name="data_4b65d4">%1$s · Übersetzt auch ohne geladenes Modell</string>
     <string name="data_10091e">Anmeldung erforderlich</string>
@@ -2011,7 +1990,7 @@
     <string name="tour253_voice_t">Sprachtaste</string>
     <string name="tour253_voice_b">Tippen: Anruf, halten: Diktat; mit Text wird gesendet.</string>
     <string name="tour253_drawer_t">Schnellzugriff</string>
-    <string name="tour253_drawer_b">Modelle, Bildgenerierung, Werkzeuge (schwebende Blase, Sprache, Dateisuche), Dateien, lokale API, Einstellungen.</string>
+    <string name="tour253_drawer_b">Bildgenerierung, Werkzeuge (schwebende Blase, Sprache, Dateisuche), Dateien, lokale API, Einstellungen.</string>
     <string name="tour253_download_t">Modelle laden</string>
     <string name="tour253_download_b">Passendes Modell zum RAM wählen und laden.</string>
     <string name="tour253_import_t">Modelle importieren</string>
@@ -2069,7 +2048,7 @@
     <string name="think_lv_low">Wenig</string>
     <string name="think_lv_mid">Mittel</string>
     <string name="think_lv_high">Viel</string>
-    <string name="about262_privacy">Chats, Inferenz und Sprache laufen auf dem Gerät. Online nur zum Laden von Modellen, für die Web-Tools des Agenten oder die lokale API.</string>
+    <string name="about262_privacy">Chats, Inferenz und Sprache laufen auf dem Gerät. Online nur zum Laden von Modellen, für die Web-Tools des Agenten, die lokale API oder die Update-Prüfung.</string>
     <string name="about262_bergamot">MPL-2.0 · Offline-Übersetzung · main@9271618</string>
     <string name="kb262_embed_tap_dl">Nicht geladen · tippen zum Laden</string>
     <string name="img262_edit">Bearbeiten</string>
@@ -2546,4 +2525,21 @@
     <string name="b322_n1">Stimmklone brauchen kein ZipVoice mehr: Mit ZONOS3 aufnehmen, wählen und anhören; der Bereich bleibt auch ohne ZipVoice.</string>
     <string name="b323_n1">Behoben: Mit GPU und KV-Kompression wiederholte das Modell manchmal ein Zeichen (z. B. hhh).</string>
     <string name="b323_n2">Behoben: Im Startseiten-Layout berührten sich die Knöpfe beider Seiten bei voller Zeile.</string>
+    <string name="u330_check">Nach Updates suchen</string>
+    <string name="u330_check_sub">Prüfen, ob es eine neue Version gibt</string>
+    <string name="u330_checking">Wird geprüft…</string>
+    <string name="u330_latest">Du bist auf dem neuesten Stand</string>
+    <string name="u330_new">Neue Version %1$s verfügbar</string>
+    <string name="u330_new_sub">Version %1$s ist da, zum Laden tippen</string>
+    <string name="u330_failed">Prüfung fehlgeschlagen, später erneut</string>
+    <string name="u330_auto">Automatisch nach Updates suchen</string>
+    <string name="u330_auto_sub">Höchstens einmal täglich beim Start</string>
+    <string name="u330_dialog_body">Du kannst sie auf der GitHub-Release-Seite laden.</string>
+    <string name="u330_download">Herunterladen</string>
+    <string name="u330_skip">Diese Version überspringen</string>
+    <string name="u330_later">Später</string>
+    <string name="b323_n3">Neu: Nach Updates suchen – manuell unter „Über“ oder automatisch einmal täglich, mit Hinweis bei einer neuen Version.</string>
+    <string name="b323_n4">Aufgeräumtes Seitenmenü: Der Modelle-Knopf ist weg (über „Verwalten“ im Modellmenü oben erreichbar), die übrigen Knöpfe sind gleichmäßig verteilt.</string>
+    <string name="b323_n5">Behoben: Beim Scrollen in „Über“ und anderen Einstellungsseiten schien oben Text um Zurück-Knopf und Titel durch.</string>
+    <string name="b323_n6">Drei alte, nur nicht-kommerziell nutzbare Stimmen entfernt (Xiaoya, Biaobei, ZipVoice); geladene Dateien werden aufgeräumt. Geklonte Stimmen spricht jetzt ZONOS3.</string>
 </resources>

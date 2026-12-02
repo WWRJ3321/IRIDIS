@@ -436,9 +436,6 @@ class V178Test {
         "autoSpeak" to "false",
         "downloadSource" to "\"AUTO\"", // 2.2.16 (c4c5464) 下载换源: AUTO picks the source
         "cloneVoiceId" to "\"\"",
-        "cloneFidelity" to "0",
-        "cloneStepsFast" to "4",
-        "cloneStepsFine" to "12",
         "perfOverlay" to "false",
         "backgroundGeneration" to "true",
         "askedNotificationPermission" to "false",

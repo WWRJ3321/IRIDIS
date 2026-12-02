@@ -562,9 +562,6 @@
     <string name="settings_cecfaa">FunASR Model License · 音声認識モデル</string>
     <string name="settings_d45d0c">Apache-2.0 · 音声合成モデル</string>
     <string name="settings_a358bf">Apache-2.0 · 中国語音声認識モデル</string>
-    <string name="settings_f6afeb">コード Apache-2.0 · モデルは Emilia ベース（CC BY-NC 4.0、非商用のみ）· 声のクローン</string>
-    <string name="settings_8e93fd">標貝データ、非商用のみ · 音声合成モデル</string>
-    <string name="settings_392cd5">モデルのライセンスを参照 · 音声合成モデル</string>
     <string name="settings_152596">MIT · r170 · HTML プレビュー内蔵 3D ライブラリ（three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils）</string>
     <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · デザインの着想：「ファイル」アーカイブモード（コードは未使用）</string>
     <string name="settings_001963">%1$s。NPU 専用モデル（ファイル名にチップ型番、例 _sm8750）の実行に必要。ダウンロード約 71 MB、インストール後約 113 MB</string>
@@ -1113,14 +1110,6 @@
     <string name="settings_f4a352">試聴</string>
     <string name="settings_fc271e">新しいクローン音声</string>
     <string name="settings_4d9193">5–15 秒録音か音声ファイルを選択</string>
-    <string name="settings_3cc941">クローン音声：速さ / 似せる</string>
-    <string name="settings_ba3c48">生成方式</string>
-    <string name="settings_8fcedb">速さ</string>
-    <string name="settings_2774eb">似せる</string>
-    <string name="settings_39508e">速さ：話し始めが速く、やや似ない</string>
-    <string name="settings_184e71">似せる：より似るが開始は 2–3 倍遅い</string>
-    <string name="settings_64acf2">デフォルト 4</string>
-    <string name="settings_cd53ff">デフォルト 12</string>
     <string name="settings_77062e">音声「%1$s」を削除しますか？</string>
     <string name="settings_61763a">参照録音も一緒に削除されます。</string>
     <string name="settings_e8ba81">保存して使用</string>
@@ -1272,7 +1261,6 @@
     <string name="settings_bc44bd">GGUFモデルはキャッシュを作りません。LiteRT / MNNは初回読み込み後に作成されます</string>
     <string name="settings_ecdf9c">%1$s個のボイス · %2$s</string>
     <string name="settings_72eff8">認識</string>
-    <string name="settings_25fe25">クローン</string>
     <string name="settings_2d455c">ダウンロード中</string>
     <string name="settings_5d44a3">ダウンロード未完了</string>
     <string name="settings_b6a94c">音声モデルがダウンロードされていません</string>
@@ -1388,8 +1376,6 @@
     <string name="settings_959016">中断しやすくする（返答を通話音声で再生）</string>
     <string name="settings_02fac3">より敏感。通話音量で音質やや低下</string>
     <string name="settings_4a492f">モデル・画像・翻訳・音声すべてに適用</string>
-    <string name="settings_855f7b">非商用のみ</string>
-    <string name="settings_7e41cf">モデルのライセンスを参照</string>
     <string name="settings_46ffe3">翻訳先</string>
     <string name="settings_009e7a">自動：中国語→英語、他→中国語</string>
     <string name="settings_51fc23">翻訳エンジン</string>
@@ -1584,12 +1570,6 @@
     <string name="voice_4645e0">103 種の音声 · フル精度、より自然</string>
     <string name="voice_03ace1">MeloTTS 中英混在</string>
     <string name="voice_b0fd88">女性 · 中英混在が最も自然</string>
-    <string name="voice_c3ab69">Piper Xiaoya · 超高速</string>
-    <string name="voice_e027fa">中国語女性 · 話し始めが速く省電力</string>
-    <string name="voice_522e83">Matcha Biaobei · 超高速</string>
-    <string name="voice_39a7d1">中国語女性 · 速く自然な抑揚</string>
-    <string name="voice_c767d0">ZipVoice ボイスクローン</string>
-    <string name="voice_c92641">中英 · あなたの声で話す</string>
     <string name="voice_f59128">解凍後にファイルが不足しています：%1$s</string>
     <string name="voice_077027">%1$s の検証に失敗しました。再ダウンロードしてください</string>
     <string name="agent_2b9315">モデルが %1$s 秒間出力を開始しないため停止しました（画像処理が遅いか停止）。小さい画像認識モデルに切り替えるか、ログをエクスポートしてください</string>
@@ -1663,7 +1643,6 @@
     <string name="data_9026cb">汎用リアル系スタイル、512×512</string>
     <string name="data_479b48">アニメ風、Snapdragon 8 Gen 3 以上</string>
     <string name="data_7c306e">音声認識</string>
-    <string name="data_8bc980">ボイスクローン</string>
     <string name="data_8df05e">オフライン翻訳 %1$s</string>
     <string name="data_4b65d4">%1$s · モデル未読み込みでも翻訳可</string>
     <string name="data_10091e">ログインが必要</string>
@@ -2011,7 +1990,7 @@
     <string name="tour253_voice_t">音声ボタン</string>
     <string name="tour253_voice_b">タップで通話、長押しで音声入力。入力があると送信に。</string>
     <string name="tour253_drawer_t">ショートカット</string>
-    <string name="tour253_drawer_b">モデル・画像生成・ツール（フローティングボタン・音声・ファイル検索）・ファイル・ローカル API・設定。</string>
+    <string name="tour253_drawer_b">画像生成・ツール（フローティングボタン・音声・ファイル検索）・ファイル・ローカル API・設定。</string>
     <string name="tour253_download_t">モデルをダウンロード</string>
     <string name="tour253_download_b">メモリに合うモデルを選んでダウンロード。</string>
     <string name="tour253_import_t">モデルを取り込む</string>
@@ -2069,7 +2048,7 @@
     <string name="think_lv_low">低</string>
     <string name="think_lv_mid">中</string>
     <string name="think_lv_high">高</string>
-    <string name="about262_privacy">会話・推論・音声はすべて端末内で完結。ネット接続はモデルのダウンロード、エージェントのウェブ検索、ローカル API を有効にした時だけ。</string>
+    <string name="about262_privacy">会話・推論・音声はすべて端末内で完結。ネット接続はモデルのダウンロード、エージェントのウェブ検索、ローカル API を有効にした時、アップデート確認の時だけ。</string>
     <string name="about262_bergamot">MPL-2.0 · オフライン翻訳 · main@9271618</string>
     <string name="kb262_embed_tap_dl">未ダウンロード · タップしてダウンロード</string>
     <string name="img262_edit">編集</string>
@@ -2546,4 +2525,21 @@
     <string name="b322_n1">クローン音声は ZipVoice 不要に：ZONOS3 があれば録音・選択・試聴でき、ZipVoice を削除しても欄が消えません。</string>
     <string name="b323_n1">修正：GPU と KV 圧縮の併用時、モデルが同じ文字（hhh など）を繰り返すことがある問題。</string>
     <string name="b323_n2">修正：ホームレイアウトで、行がいっぱいの時に左右のボタンがくっつく問題。</string>
+    <string name="u330_check">アップデートを確認</string>
+    <string name="u330_check_sub">新しいバージョンがあるか確認</string>
+    <string name="u330_checking">確認中…</string>
+    <string name="u330_latest">最新バージョンです</string>
+    <string name="u330_new">新しいバージョン %1$s があります</string>
+    <string name="u330_new_sub">%1$s が公開中、タップでダウンロード</string>
+    <string name="u330_failed">確認に失敗しました。後でもう一度</string>
+    <string name="u330_auto">アップデートを自動確認</string>
+    <string name="u330_auto_sub">起動時に1日1回まで</string>
+    <string name="u330_dialog_body">GitHub のリリースページからダウンロードできます。</string>
+    <string name="u330_download">ダウンロード</string>
+    <string name="u330_skip">このバージョンをスキップ</string>
+    <string name="u330_later">後で</string>
+    <string name="b323_n3">アップデート確認を追加：「情報」で手動確認、または1日1回自動で確認し、新しいバージョンがあればお知らせします。</string>
+    <string name="b323_n4">サイドメニューを整理：「モデル」ボタンを削除（上部のモデル名メニューの「管理」から開けます）、他のボタンを均等に配置。</string>
+    <string name="b323_n5">修正：「情報」などの設定ページをスクロールすると、上部の戻るボタンやタイトルの周りに文字が見えていた問題。</string>
+    <string name="b323_n6">非商用限定の旧音声3つ（Xiaoya・Biaobei・ZipVoice）を削除し、ダウンロード済みのものは自動で片付けます。クローン音声は ZONOS3 が読み上げます。</string>
 </resources>

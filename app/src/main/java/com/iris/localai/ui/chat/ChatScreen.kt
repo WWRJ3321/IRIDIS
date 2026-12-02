@@ -404,7 +404,6 @@ private fun ChatScreenContent(
                 onDelete = vm::delete,
                 customOrder = customOrder,
                 onReorder = vm::reorderChats,
-                onModels = { scope.launch { drawer.close() }; onOpenModels() },
                 onSettings = { scope.launch { drawer.close() }; onOpenSettings() },
                 onApi = { scope.launch { drawer.close() }; onOpenApi() },
                 onFiles = { scope.launch { drawer.close() }; onOpenFiles() },

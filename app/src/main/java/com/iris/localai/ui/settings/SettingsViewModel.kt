@@ -259,7 +259,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 val out = PcmPlayer(c.synthesizer.sampleRate).also { previewPlayer = it }
                 player = out
                 val s = c.settings.current
-                val text = if (c.synthesizer.usingSystem || c.synthesizer.speakingWithClone || c.synthesizer.speakingCustom || c.synthesizer.activePack()?.singleSpeaker != false || s.ttsSpeakerId >= 3)
+                val text = if (c.synthesizer.usingSystem || clone != null || c.synthesizer.speakingCustom || c.synthesizer.activePack()?.singleSpeaker != false || s.ttsSpeakerId >= 3)
                     I18n.s(R.string.settings_48574b) else "Hi, I'm IRIDIS, an assistant that runs entirely on your phone."
                 val job = kotlin.coroutines.coroutineContext[Job]
                 c.synthesizer.speak(text, s.ttsSpeakerId, s.ttsSpeed) { chunk ->
@@ -282,7 +282,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- cloned voices (ZipVoice) ----
+    // ---- cloned voices (spoken through ZONOS3) ----
     val cloneVoices = c.cloneVoices.voices
 
     sealed interface CloneDraft {
@@ -347,7 +347,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 _draft.value = CloneDraft.Failed(I18n.s(R.string.settings_da7116, t.message ?: t.javaClass.simpleName))
                 return@launch
             }
-            // Keep a 24 kHz reference: ZipVoice works at 24 kHz, higher rates only cost memory.
+            // Keep a 24 kHz reference: enough for the voice, higher rates only cost memory.
             val rate = minOf(pcm.sampleRate, CloneAudio.RECORD_RATE)
             processClip(CloneAudio.resample(pcm.samples, pcm.sampleRate, rate), rate)
         }
@@ -404,15 +404,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         _draft.value = CloneDraft.Idle
     }
 
-    fun useClone(id: String) = update { VoiceChoice.pickClone(it, id) }
-    /** 3.2.1：点克隆音色——ZONOS3 装了且没在用 ZipVoice 就用 ZONOS3 模仿（VoiceChoice.pickCloneVoice）。 */
+    /** 点克隆音色——由 ZONOS3 模仿（VoiceChoice.pickCloneVoice）；没装 ZONOS3 时不改设置。 */
     fun useCloneVoice(id: String) = update { s ->
-        val st = voicePacks.value
-        val zipInUse = VoiceChoice.cloneActive(s.cloneVoiceId, cloneVoices.value.map { it.id }, st[VoicePack.CLONE_ZIPVOICE] == com.iris.localai.voice.PackState.Installed)
-        VoiceChoice.pickCloneVoice(s, id, zipInUse, st[VoicePack.TTS_ZONOS3] == com.iris.localai.voice.PackState.Installed)
+        VoiceChoice.pickCloneVoice(s, id, voicePacks.value[VoicePack.TTS_ZONOS3] == com.iris.localai.voice.PackState.Installed)
     }
     fun deleteClone(id: String) {
-        if (settings.value.cloneVoiceId == id) update { it.copy(cloneVoiceId = "") }
         if (settings.value.zonosClone == id) update { it.copy(zonosClone = "") }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.cloneVoices.delete(id) }
     }

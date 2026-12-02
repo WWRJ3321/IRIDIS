@@ -35,6 +35,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -179,8 +180,16 @@ fun IrisTopBar(
         // opaque bar there too (as 2.4.6 looked, where the glass blur hid it).
         // 3.0.1 r3 简约: the back circle and title pill are opaque, so no band under them — only the
         // status bar is covered (plus a short fade); content scrolls freely between the pills.
-        // 3.0.1 r4 简约: 不画任何遮罩，状态栏也不盖（用户要求）。
-        if (softStyle()) Unit
+        // 3.0.1 r4 简约曾完全不画遮罩；3.2.3 vc330：滚动的文字会从状态栏、返回键和标题胶囊周围穿出来
+        // （关于页最明显），简约也改为页面底色的实心顶栏，底边一小段渐隐。
+        if (softStyle()) Box(
+            Modifier.matchParentSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to (if (c.backgroundTop.isSpecified) c.backgroundTop else c.background),
+                    0.86f to c.background, 1f to c.background.copy(alpha = 0f),
+                ),
+            ),
+        )
         else if (LocalSolidBackground.current) Box(Modifier.matchParentSize().background(c.background))
         else Box(
             Modifier.matchParentSize().background(

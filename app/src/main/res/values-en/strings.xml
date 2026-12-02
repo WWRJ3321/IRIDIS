@@ -562,9 +562,6 @@
     <string name="settings_cecfaa">FunASR Model License · Speech recognition model</string>
     <string name="settings_d45d0c">Apache-2.0 · Speech synthesis model</string>
     <string name="settings_a358bf">Apache-2.0 · Chinese speech recognition model</string>
-    <string name="settings_f6afeb">Code Apache-2.0 · Model based on Emilia (CC BY-NC 4.0, non-commercial only) · Voice cloning</string>
-    <string name="settings_8e93fd">DataBaker data, non-commercial only · Speech synthesis model</string>
-    <string name="settings_392cd5">See model license · Speech synthesis model</string>
     <string name="settings_152596">MIT · r170 · Built-in 3D library for HTML preview (three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils)</string>
     <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · Design inspiration: “Files” archive mode (no code used)</string>
     <string name="settings_001963">%1$s. Needed to run NPU-only models (chip model in the file name, e.g. _sm8750); about 71 MB download, about 113 MB installed</string>
@@ -1113,14 +1110,6 @@
     <string name="settings_f4a352">Preview</string>
     <string name="settings_fc271e">New cloned voice</string>
     <string name="settings_4d9193">Record 5–15 s or pick an audio file</string>
-    <string name="settings_3cc941">Cloned voice: Fast / Accurate</string>
-    <string name="settings_ba3c48">Generation mode</string>
-    <string name="settings_8fcedb">Fast</string>
-    <string name="settings_2774eb">Accurate</string>
-    <string name="settings_39508e">Fast: starts sooner, less similar</string>
-    <string name="settings_184e71">Accurate: closer, 2–3× slower start</string>
-    <string name="settings_64acf2">Default 4</string>
-    <string name="settings_cd53ff">Default 12</string>
     <string name="settings_77062e">Delete voice “%1$s”?</string>
     <string name="settings_61763a">The reference recording will also be deleted.</string>
     <string name="settings_e8ba81">Save and use</string>
@@ -1272,7 +1261,6 @@
     <string name="settings_bc44bd">GGUF models don\'t create a cache; LiteRT / MNN create one after the first load</string>
     <string name="settings_ecdf9c">%1$s voices · %2$s</string>
     <string name="settings_72eff8">Recognition</string>
-    <string name="settings_25fe25">Cloning</string>
     <string name="settings_2d455c">Downloading</string>
     <string name="settings_5d44a3">Download incomplete</string>
     <string name="settings_b6a94c">No voice models downloaded</string>
@@ -1388,8 +1376,6 @@
     <string name="settings_959016">Easier to interrupt (play replies as a call)</string>
     <string name="settings_02fac3">More sensitive; uses call volume, lower quality</string>
     <string name="settings_4a492f">Used for models, images, translation and voice</string>
-    <string name="settings_855f7b">Non-commercial only</string>
-    <string name="settings_7e41cf">See model license</string>
     <string name="settings_46ffe3">Translate to</string>
     <string name="settings_009e7a">Auto: Chinese→English, others→Chinese</string>
     <string name="settings_51fc23">Translation engine</string>
@@ -1584,12 +1570,6 @@
     <string name="voice_4645e0">103 voices · Full precision, more natural</string>
     <string name="voice_03ace1">MeloTTS Chinese-English mix</string>
     <string name="voice_b0fd88">Female · Smoothest with mixed Zh-En</string>
-    <string name="voice_c3ab69">Piper Xiaoya · Ultra-fast</string>
-    <string name="voice_e027fa">Chinese female · Quick start, low power</string>
-    <string name="voice_522e83">Matcha Biaobei · Ultra-fast</string>
-    <string name="voice_39a7d1">Chinese female · Fast, natural tone</string>
-    <string name="voice_c767d0">ZipVoice voice cloning</string>
-    <string name="voice_c92641">Zh-En · Speaks in your voice</string>
     <string name="voice_f59128">Files missing after extraction: %1$s</string>
     <string name="voice_077027">%1$s verification failed, please download again</string>
     <string name="agent_2b9315">Model produced no output for %1$s s (image reading too slow or stuck), stopped. Try a smaller vision model, or export logs for me to check</string>
@@ -1663,7 +1643,6 @@
     <string name="data_9026cb">General realistic style, 512×512</string>
     <string name="data_479b48">Anime style, Snapdragon 8 Gen 3 or newer</string>
     <string name="data_7c306e">Speech recognition</string>
-    <string name="data_8bc980">Voice cloning</string>
     <string name="data_8df05e">Offline translation %1$s</string>
     <string name="data_4b65d4">%1$s · Translates even with no model loaded</string>
     <string name="data_10091e">Sign-in required</string>
@@ -2011,7 +1990,7 @@
     <string name="tour253_voice_t">Voice button</string>
     <string name="tour253_voice_b">Tap to call, hold to dictate; sends when there is text.</string>
     <string name="tour253_drawer_t">Shortcuts</string>
-    <string name="tour253_drawer_b">Models, image generation, Toolbox (floating bubble, voice, file finder), files, local API and settings.</string>
+    <string name="tour253_drawer_b">Image generation, Toolbox (floating bubble, voice, file finder), files, local API and settings.</string>
     <string name="tour253_download_t">Download models</string>
     <string name="tour253_download_b">Pick a model that fits your RAM and download it.</string>
     <string name="tour253_import_t">Import models</string>
@@ -2069,7 +2048,7 @@
     <string name="think_lv_low">Low</string>
     <string name="think_lv_mid">Mid</string>
     <string name="think_lv_high">High</string>
-    <string name="about262_privacy">Chats, inference and voice run on this device. It goes online only to download models, for the agent\'s web tools, or for the local API you turn on.</string>
+    <string name="about262_privacy">Chats, inference and voice run on this device. It goes online only to download models, for the agent\'s web tools, for the local API you turn on, or to check for updates.</string>
     <string name="about262_bergamot">MPL-2.0 · Offline translation · main@9271618</string>
     <string name="kb262_embed_tap_dl">Not downloaded · tap to download</string>
     <string name="img262_edit">Edit</string>
@@ -2546,4 +2525,21 @@
     <string name="b322_n1">Cloned voices no longer need ZipVoice: with ZONOS3 installed you can record, pick and preview them, and the section stays even after deleting ZipVoice.</string>
     <string name="b323_n1">Fixed: with GPU and KV compression, the model sometimes kept repeating one character (like hhh).</string>
     <string name="b323_n2">Fixed: in Home layout, buttons on both sides touched when the row was full.</string>
+    <string name="u330_check">Check for updates</string>
+    <string name="u330_check_sub">See if a new version is out</string>
+    <string name="u330_checking">Checking…</string>
+    <string name="u330_latest">You\'re up to date</string>
+    <string name="u330_new">New version %1$s available</string>
+    <string name="u330_new_sub">Version %1$s is out, tap to download</string>
+    <string name="u330_failed">Check failed, try again later</string>
+    <string name="u330_auto">Check for updates automatically</string>
+    <string name="u330_auto_sub">At most once a day when the app opens</string>
+    <string name="u330_dialog_body">You can download it from the GitHub releases page.</string>
+    <string name="u330_download">Download</string>
+    <string name="u330_skip">Skip this version</string>
+    <string name="u330_later">Later</string>
+    <string name="b323_n3">New: check for updates. Check by hand in About, or let the app look once a day and tell you when a new version is out.</string>
+    <string name="b323_n4">Tidier side menu: the Models button is gone (open it from Manage in the model menu at the top), and the other buttons are evenly spaced.</string>
+    <string name="b323_n5">Fix: when scrolling About and other settings pages, text no longer shows around the back button and title at the top.</string>
+    <string name="b323_n6">Removed three old voices that were for non-commercial use only (Xiaoya, Biaobei, ZipVoice); downloaded copies are cleaned up. Cloned voices are now spoken by ZONOS3.</string>
 </resources>

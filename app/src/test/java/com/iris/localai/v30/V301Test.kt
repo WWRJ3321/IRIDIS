@@ -51,9 +51,9 @@ class V301Test {
     }
 
     @Test fun softBarNoBand() {
-        // r3 简约: only the status bar is covered, no band under the pills
+        // 3.2.3 vc330 简约: a solid page-colour bar again (scrolled text no longer shows around the pills)
         val k = src("ui/components/Kit.kt")
-        assertTrue(k.contains("if (softStyle()) Unit\n        else if (LocalSolidBackground.current)"))
+        assertTrue(k.contains("if (softStyle()) Box(\n            Modifier.matchParentSize().background("))
         assertTrue(!k.contains("LocalSolidBackground.current || softStyle()"))
     }
 

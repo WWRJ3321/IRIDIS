@@ -203,6 +203,8 @@ class MainActivity : ComponentActivity() {
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
                         )
+                        // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
+                        com.iris.localai.ui.settings.AutoUpdatePrompt()
                         // 升级后首次打开弹一次「此次更新」
                         if (UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done, settings.notesSeen, BuildConfig.VERSION_NAME)) {
                             UpdateNotesSheet(BuildConfig.VERSION_NAME, history = false) {

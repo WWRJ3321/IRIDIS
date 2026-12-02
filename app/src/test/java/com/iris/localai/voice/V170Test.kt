@@ -199,12 +199,6 @@ class CloneAudioTest {
         assertNull(CloneAudio.problem(CloneAudio.prepare(tone(6f, rate, 0.3f), rate), rate))
     }
 
-    @Test fun stepsForFastAndLike() {
-        assertEquals(4, CloneAudio.steps(0, 4, 12))
-        assertEquals(12, CloneAudio.steps(1, 4, 12))
-        assertEquals(2, CloneAudio.steps(0, 0, 12))
-    }
-
     @Test fun tarPathStripping() {
         assertEquals("a/b.onnx", TarBz2.relativePath("dir/a/b.onnx", "dir/"))
         assertEquals("x", TarBz2.relativePath("./x", ""))

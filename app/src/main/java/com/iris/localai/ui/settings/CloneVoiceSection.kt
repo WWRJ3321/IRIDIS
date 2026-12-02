@@ -69,37 +69,38 @@ import java.util.Locale
 
 /**
  * which read-aloud voice is in force, and the settings changes for a pick (pure; unit-tested).
- * The synthesizer speaks with the cloned voice whenever cloneVoiceId names a saved voice and ZipVoice is
- * installed, before any imported model or built-in pack — so the radios must use the same rule.
+ * Cloned voices are spoken by ZONOS3 only (3.2.3 vc330: the old clone-only model was removed).
  */
 object VoiceChoice {
-    fun cloneActive(cloneId: String, voiceIds: Collection<String>, zipInstalled: Boolean): Boolean =
-        cloneId.isNotEmpty() && zipInstalled && cloneId in voiceIds
-
-    fun pickClone(s: AppSettings, id: String): AppSettings =
-        if (id.isEmpty()) s.copy(cloneVoiceId = "") else s.copy(cloneVoiceId = id, ttsEngine = TTS_ENGINE_LOCAL)
-
     fun pickPack(s: AppSettings, packId: String): AppSettings =
         s.copy(ttsPack = packId, cloneVoiceId = "", ttsEngine = TTS_ENGINE_LOCAL)
 
     fun pickCustom(s: AppSettings, packId: String): AppSettings = pickPack(s, packId)
 
-    /**
-     * 3.2.1：点一个克隆音色。装了 ZONOS3 且当前没在用 ZipVoice → 用 ZONOS3 模仿它；
-     * 否则照旧交给 ZipVoice。ZipVoice 已下架，没装也能用克隆音色。
-     */
-    fun pickCloneVoice(s: AppSettings, id: String, zipInUse: Boolean, zonosInstalled: Boolean): AppSettings =
-        if (zonosInstalled && !zipInUse) s.copy(ttsPack = VoicePack.TTS_ZONOS3.id, zonosClone = id, cloneVoiceId = "", ttsEngine = TTS_ENGINE_LOCAL)
-        else pickClone(s, id)
+    /** 点一个克隆音色：装了 ZONOS3 → 切到 ZONOS3 并模仿它；没装则不改。 */
+    fun pickCloneVoice(s: AppSettings, id: String, zonosInstalled: Boolean): AppSettings =
+        if (zonosInstalled) s.copy(ttsPack = VoicePack.TTS_ZONOS3.id, zonosClone = id, cloneVoiceId = "", ttsEngine = TTS_ENGINE_LOCAL)
+        else s
 
-    /** ZONOS3 正在模仿 [s].zonosClone（选的是 ZONOS3、克隆音色还在、没被 ZipVoice 占用）。 */
-    fun zonosCloneActive(s: AppSettings, voiceIds: Collection<String>, zonosActive: Boolean, zipInUse: Boolean): Boolean =
-        zonosActive && !zipInUse && s.ttsEngine != TTS_ENGINE_SYSTEM && s.zonosClone.isNotEmpty() && s.zonosClone in voiceIds
+    /** ZONOS3 正在模仿 [s].zonosClone（选的是 ZONOS3、克隆音色还在、没用系统 TTS）。 */
+    fun zonosCloneActive(s: AppSettings, voiceIds: Collection<String>, zonosActive: Boolean): Boolean =
+        zonosActive && s.ttsEngine != TTS_ENGINE_SYSTEM && s.zonosClone.isNotEmpty() && s.zonosClone in voiceIds
+
+    /**
+     * 3.2.3 vc330：旧版选中的克隆音色（[AppSettings.cloneVoiceId]，靠已移除的克隆模型）——
+     * 音色还在且装了 ZONOS3 就改由 ZONOS3 模仿；否则清掉，朗读回到所选模型（没有就用第一个装好的）。
+     */
+    fun migrateLegacyClone(s: AppSettings, cloneExists: Boolean, zonosInstalled: Boolean): AppSettings = when {
+        s.cloneVoiceId.isEmpty() -> s
+        cloneExists && zonosInstalled && s.ttsEngine != TTS_ENGINE_SYSTEM ->
+            s.copy(ttsPack = VoicePack.TTS_ZONOS3.id, zonosClone = s.cloneVoiceId, cloneVoiceId = "")
+        else -> s.copy(cloneVoiceId = "")
+    }
 }
 
 /**
- * 设置 › 语音 › 克隆音色: ZipVoice model, saved voices (pick / 试听 / delete), a new voice from a
- * recording or an audio file, and the 快 / 像 trade-off.
+ * 设置 › 语音 › 克隆音色: saved voices (pick / 试听 / delete) and a new voice from a recording or an
+ * audio file. Shown only with ZONOS3 installed — it is what speaks the cloned voices.
  */
 @Composable
 internal fun CloneVoiceSection(vm: SettingsViewModel) {
@@ -109,39 +110,28 @@ internal fun CloneVoiceSection(vm: SettingsViewModel) {
     val voices by vm.cloneVoices.collectAsStateWithLifecycle()
     val preview by vm.preview.collectAsStateWithLifecycle()
     val previewTarget by vm.previewTarget.collectAsStateWithLifecycle()
-    val pack = VoicePack.CLONE_ZIPVOICE
-    val state = packs[pack] ?: PackState.NotInstalled
-    val installed = state == PackState.Installed
-    // 3.2.1：ZONOS3 也能用克隆音色，ZipVoice（已下架）删了也不能让整个分区消失。
     val zonosInstalled = packs[VoicePack.TTS_ZONOS3] == PackState.Installed
-    if (pack.delisted && !installed && !zonosInstalled) return
-    val usable = installed || zonosInstalled
+    if (!zonosInstalled) return
     var creating by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ClonedVoice?>(null) }
-    // selected = the voice the synthesizer really uses (a deleted voice id no longer shows as chosen).
-    val cloneOn = VoiceChoice.cloneActive(s.cloneVoiceId, voices.map { it.id }, installed)
+    // selected = the voice ZONOS3 really mimics (a deleted voice id no longer shows as chosen).
     val customOn = remember(s.ttsPack) { vm.activeCustomTts() } != null
     val zonosActive = !customOn && remember(packs, s.ttsPack) { vm.activePack(com.iris.localai.voice.VoiceKind.TTS) } == VoicePack.TTS_ZONOS3
-    val zonosClone = VoiceChoice.zonosCloneActive(s, voices.map { it.id }, zonosActive, cloneOn)
+    val zonosClone = VoiceChoice.zonosCloneActive(s, voices.map { it.id }, zonosActive)
 
     SectionTitle(I18n.s(R.string.settings_2c548f))
     SettingsGroup {
-        if (installed || !pack.delisted) PackRow(
-            pack, state, vm.packBytes(pack), selected = cloneOn,
-            // one radio group with the voices above — tapping ZipVoice picks the first saved voice (none yet → 新建).
-            onUse = { voices.firstOrNull()?.let { vm.useClone(it.id) } ?: run { creating = true } }, onDownload = { vm.download(pack) }, onCancel = { vm.cancelDownload(pack) }, onDelete = { vm.deletePack(pack) },
-        )
-        if (usable) {
+        run {
             // no 「不用克隆音色」 row — picking a model above turns the cloned voice off (VoiceChoice.pickPack).
             voices.forEachIndexed { i, v ->
-                if (i > 0 || installed || !pack.delisted) Divider()
+                if (i > 0) Divider()
                 val playing = previewTarget == v.id && preview != SettingsViewModel.Preview.Idle && preview !is SettingsViewModel.Preview.Failed
                 VoiceChoiceRow(
                     title = v.name,
                     subtitle = if (previewTarget == v.id && preview is SettingsViewModel.Preview.Failed)
                         (preview as SettingsViewModel.Preview.Failed).message
                     else String.format(Locale.US, I18n.s(R.string.settings_56de7d), v.durationMs / 1000f) + v.text,
-                    selected = (cloneOn && s.cloneVoiceId == v.id) || (zonosClone && s.zonosClone == v.id),
+                    selected = zonosClone && s.zonosClone == v.id,
                     onSelect = { vm.useCloneVoice(v.id) },
                 ) {
                     if (playing && preview == SettingsViewModel.Preview.Loading) TypingDots(Modifier.padding(horizontal = IrisDimens.space8))
@@ -152,32 +142,8 @@ internal fun CloneVoiceSection(vm: SettingsViewModel) {
                     PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.space20, tint = c.textSecondary) { deleting = v }
                 }
             }
-            if (voices.isNotEmpty() || installed || !pack.delisted) Divider()
+            if (voices.isNotEmpty()) Divider()
             SettingsRow(I18n.s(R.string.settings_fc271e), subtitle = I18n.s(R.string.settings_4d9193), titleColor = c.accent, onClick = { creating = true })
-        }
-    }
-
-    if (installed) {
-        SectionTitle(I18n.s(R.string.settings_3cc941))
-        SettingsGroup {
-            SegmentedRow(
-                I18n.s(R.string.settings_ba3c48),
-                options = listOf(I18n.s(R.string.settings_8fcedb), I18n.s(R.string.settings_2774eb)),
-                selectedIndex = s.cloneFidelity,
-                onSelect = { i -> vm.update { it.copy(cloneFidelity = i) } },
-                subtitle = if (s.cloneFidelity == 0) I18n.s(R.string.settings_39508e)
-                else I18n.s(R.string.settings_184e71),
-            )
-            Divider()
-            if (s.cloneFidelity == 0) {
-                SliderRow(I18n.s(R.string.imagegen_896303), s.cloneStepsFast.toFloat(), 2f..8f, "${s.cloneStepsFast}", subtitle = I18n.s(R.string.settings_64acf2), steps = 5) { v ->
-                    vm.update { it.copy(cloneStepsFast = v.toInt()) }
-                }
-            } else {
-                SliderRow(I18n.s(R.string.imagegen_896303), s.cloneStepsFine.toFloat(), 6f..24f, "${s.cloneStepsFine}", subtitle = I18n.s(R.string.settings_cd53ff), steps = 17) { v ->
-                    vm.update { it.copy(cloneStepsFine = v.toInt()) }
-                }
-            }
         }
     }
 

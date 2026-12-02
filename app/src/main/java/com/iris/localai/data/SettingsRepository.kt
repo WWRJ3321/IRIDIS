@@ -129,12 +129,9 @@ fun AppSettings.sanitized(): AppSettings {
         asrPack = asrPack.ifBlank { d.asrPack },
         ttsPack = ttsPack.ifBlank { d.ttsPack },
         lastModelFile = lastModelFile?.takeIf { it.isNotBlank() },
-        cloneFidelity = cloneFidelity.coerceIn(0, 1),
         bargeInSensitivity = bargeInSensitivity.coerceIn(0, 2),
         chatTextScale = ChatTextScale.sanitize(chatTextScale),
         promptOverrides = promptOverrides.filter { (k, v) -> k.isNotBlank() && v.isNotBlank() }.mapValues { it.value.take(8000) },
-        cloneStepsFast = cloneStepsFast.coerceIn(2, 8),
-        cloneStepsFine = cloneStepsFine.coerceIn(6, 32),
         // three tiers (「全部」 removed); a stale 3 lands on HIGH (= 2), see migrated().
         resourceTier = resourceTier.coerceIn(-1, ResourceTier.entries.size - 1),
         tierProfiles = TierProfiles.sanitize(tierProfiles),

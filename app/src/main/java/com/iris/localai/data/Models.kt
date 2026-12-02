@@ -276,12 +276,11 @@ data class AppSettings(
     /** old default HF_MIRROR → 自动 once; [lastGoodSource] = DownloadSource name that last worked. */
     val downloadSourceMigrated: Boolean = false,
     val lastGoodSource: String = "",
-    /** Cloned voice (ZipVoice) used for voice chat and read-aloud; "" = the fixed voice of [ttsPack]. */
+    /**
+     * 旧版克隆音色选择（已移除的克隆模型用）。3.2.3 vc330 起不再使用：启动时迁到 [zonosClone]
+     * （装了 ZONOS3）或清空（[com.iris.localai.ui.settings.VoiceChoice.migrateLegacyClone]）。
+     */
     val cloneVoiceId: String = "",
-    /** 0 = 快 (few ZipVoice steps), 1 = 像 (more steps: closer to the reference, slower to start). */
-    val cloneFidelity: Int = 0,
-    val cloneStepsFast: Int = 4,
-    val cloneStepsFine: Int = 12,
 
     // ---- 1.7.0 ----
     /** In-chat performance overlay (speed / CPU / memory / GPU if readable) while generating. */
@@ -461,6 +460,14 @@ data class AppSettings(
     val zonosVoice: String = "",
     /** ZONOS3 模仿的克隆音色 id（[com.iris.localai.voice.ClonedVoice.id]）；"" = 不克隆，用预设音色。 */
     val zonosClone: String = "",
+
+    // ---- 3.2.3 vc330：检查更新 ----
+    /** 启动时自动检查新版本（每 24 小时最多一次）。 */
+    val autoUpdateCheck: Boolean = true,
+    /** 上次自动检查的时间（毫秒）。 */
+    val lastUpdateCheck: Long = 0L,
+    /** 用户选了「忽略此版本」的 tag（如 v3.3.0）。 */
+    val skippedUpdateTag: String = "",
 )
 
 /** How a conversation's history is fitted into the model's context window. */

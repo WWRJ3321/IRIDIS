@@ -12,12 +12,12 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
 
-/** A voice cloned with ZipVoice: the user's reference clip plus what is said in it. */
+/** A cloned voice (spoken through ZONOS3): the user's reference clip plus what is said in it. */
 @Serializable
 data class ClonedVoice(
     val id: String,
     val name: String,
-    /** Transcript of the reference clip (auto from ASR, editable). ZipVoice needs it to align the voice. */
+    /** Transcript of the reference clip (auto from ASR, editable). Kept for display and older data. */
     val text: String,
     val sampleRate: Int,
     val durationMs: Long,
@@ -127,7 +127,7 @@ object CloneAudio {
 
     /**
      * Trims leading/trailing silence (frames under [threshold] RMS), caps at [MAX_SEC] and
-     * normalises the peak to −1 dBFS, so quiet recordings still give ZipVoice a usable prompt.
+     * normalises the peak to −1 dBFS, so quiet recordings still give a usable reference.
      */
     fun prepare(samples: FloatArray, rate: Int, threshold: Float = 0.01f): FloatArray {
         if (samples.isEmpty()) return samples
@@ -167,9 +167,6 @@ object CloneAudio {
             else -> null
         }
     }
-
-    /** ZipVoice: steps for the 快 / 像 switch. */
-    fun steps(fidelity: Int, fast: Int, fine: Int): Int = if (fidelity == 1) fine.coerceIn(6, 32) else fast.coerceIn(2, 8)
 }
 
 /** Mono float PCM → a 16-bit PCM WAV file's bytes. Pure (unit-tested). */

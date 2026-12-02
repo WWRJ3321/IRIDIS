@@ -108,9 +108,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val packs by vm.voicePacks.collectAsStateWithLifecycle()
     val customList by vm.customTts.collectAsStateWithLifecycle()
-    // whether a cloned voice is really in force (saved voice exists + ZipVoice installed).
     val cloneList by vm.cloneVoices.collectAsStateWithLifecycle()
-    val cloneOn = VoiceChoice.cloneActive(s.cloneVoiceId, cloneList.map { it.id }, packs[VoicePack.CLONE_ZIPVOICE] == PackState.Installed)
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
 
     SubpageScaffold(I18n.s(R.string.settings_b9a753), onBack) {
@@ -143,12 +141,12 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
                 val customVoice = remember(s.ttsPack, customList) { vm.activeCustomTts() }
                 // 3.2.0 ZONOS3：27 个预设音色 + 用克隆音色说话，单独一行选。
-                val zonosOn = !sys && customVoice == null && ttsActive == VoicePack.TTS_ZONOS3 && !cloneOn
+                val zonosOn = !sys && customVoice == null && ttsActive == VoicePack.TTS_ZONOS3
                 Fold(zonosOn) { androidx.compose.foundation.layout.Column {
                     ZonosVoiceRow(vm, s, cloneList)
                     Divider()
                 } }
-                Fold(!sys && customVoice == null && ttsActive?.singleSpeaker == false && ttsActive != VoicePack.TTS_ZONOS3 && !cloneOn) { androidx.compose.foundation.layout.Column {
+                Fold(!sys && customVoice == null && ttsActive?.singleSpeaker == false && ttsActive != VoicePack.TTS_ZONOS3) { androidx.compose.foundation.layout.Column {
                     val female = s.ttsSpeakerId in 3..57
                     val male = s.ttsSpeakerId >= 58
                     SettingsRow(
@@ -209,10 +207,10 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 val customSel = remember(s.ttsPack, customList) { vm.activeCustomTts() }
                 val customOn = kind == VoiceKind.TTS && customSel != null
                 SettingsGroup {
-                    VoicePack.entries.filter { it.kind == kind && (!it.delisted || packs[it] == PackState.Installed) }.forEachIndexed { i, pack ->
+                    VoicePack.entries.filter { it.kind == kind }.forEachIndexed { i, pack ->
                         if (i > 0) Divider()
                         PackRow(
-                            pack, packs[pack] ?: PackState.NotInstalled, vm.packBytes(pack), selected = pack == active && !customOn && !(kind == VoiceKind.TTS && cloneOn),
+                            pack, packs[pack] ?: PackState.NotInstalled, vm.packBytes(pack), selected = pack == active && !customOn,
                             onUse = { vm.usePack(pack) },
                             onDownload = { vm.download(pack) }, onCancel = { vm.cancelDownload(pack) }, onDelete = { vm.deletePack(pack) },
                         )
@@ -227,7 +225,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
                 val customAdv = remember(s.ttsPack, customList) { vm.activeCustomTts() }
                 // an imported multi-voice model (Kokoro, multi-speaker VITS) uses the same 音色编号 (clamped to its voices).
-                if (((customAdv == null && ttsActive?.singleSpeaker == false && ttsActive.genderOnly == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA)) && !cloneOn) {
+                if (((customAdv == null && ttsActive?.singleSpeaker == false && ttsActive.genderOnly == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA))) {
                     GroupGap()
                     SettingsGroup {
                         SliderRow(I18n.s(R.string.settings_966b10), s.ttsSpeakerId.toFloat(), 0f..102f, "#${s.ttsSpeakerId}") { v -> vm.update { it.copy(ttsSpeakerId = v.toInt()) } }
@@ -265,14 +263,6 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
         }
     }
 }
-
-/** model-license note for a voice pack (null = permissive). 2.5.3: no longer shown in the pack row subtitle. */
-internal val VoicePack.licenseTag: String?
-    get() = when (this) {
-        VoicePack.CLONE_ZIPVOICE, VoicePack.TTS_MATCHA_BAKER -> I18n.s(R.string.settings_855f7b)
-        VoicePack.TTS_PIPER_XIAOYA -> I18n.s(R.string.settings_7e41cf)
-        else -> null
-    }
 
 @Composable
 internal fun PackRow(
@@ -518,8 +508,7 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
 }
 
 /**
- * 3.2.0 ZONOS3 音色：一行显示当前音色，点开底部面板选——「我的克隆音色」（录的那几段，ZONOS3 直接模仿，
- * 不需要 ZipVoice）在上，27 个预设音色在下（中文两个排最前）。
+ * 3.2.0 ZONOS3 音色：一行显示当前音色，点开底部面板选——「我的克隆音色」（录的那几段，ZONOS3 直接模仿）在上，27 个预设音色在下（中文两个排最前）。
  */
 @Composable
 private fun ZonosVoiceRow(vm: SettingsViewModel, s: com.iris.localai.data.AppSettings, clones: List<com.iris.localai.voice.ClonedVoice>) {

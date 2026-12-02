@@ -713,6 +713,7 @@ fun AboutPage(onBack: () -> Unit, onDeveloper: () -> Unit = {}, onOpenLicenses: 
         ScrollBody {
             // 3.0：关于卡片——背景是放大并模糊的标志，上层居中字标、下面版本号（参考 ColorOS / HyperOS 关于本机）。
             AboutHeroCard()
+            AboutUpdateSection() // 3.2.3 vc330：检查更新
             AboutCommunity()
             SectionTitle(I18n.s(R.string.models_20a284))
             SettingsGroup {
@@ -989,9 +990,6 @@ internal val OPEN_SOURCE = listOf(
     "SenseVoice" to I18n.s(R.string.settings_cecfaa),
     "Kokoro" to I18n.s(R.string.settings_d45d0c),
     "Zipformer CTC" to I18n.s(R.string.settings_a358bf),
-    "ZipVoice" to I18n.s(R.string.settings_f6afeb),
-    "Matcha baker" to I18n.s(R.string.settings_8e93fd),
-    "Piper xiao_ya" to I18n.s(R.string.settings_392cd5),
     "three.js" to I18n.s(R.string.settings_152596),
     "RhineLabUI" to I18n.s(R.string.settings_f0f2f2),
 )

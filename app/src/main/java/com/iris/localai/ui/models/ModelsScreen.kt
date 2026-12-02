@@ -303,7 +303,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     fun useVoice(p: VoicePack) = c.settings.update {
         if (p.kind == VoiceKind.ASR) it.copy(asrPack = p.id) else it.copy(ttsPack = p.id)
     }
-    fun voiceInUse(p: VoicePack): Boolean = p.kind != VoiceKind.CLONE &&
+    fun voiceInUse(p: VoicePack): Boolean =
         c.voiceStore.active(p.kind, if (p.kind == VoiceKind.ASR) c.settings.current.asrPack else c.settings.current.ttsPack) == p
 
     // ---- 2.2.17 C: recommended chat / 特色 models ----

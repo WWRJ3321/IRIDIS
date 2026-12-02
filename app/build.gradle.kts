@@ -39,7 +39,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 329
+        versionCode = 330
         versionName = "3.2.3"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -194,7 +194,7 @@ dependencies {
     // into one library (≈3 MB smaller than the shared build, one less .so to load).
     implementation(files("libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar"))
 
-    // .tar.bz2 unpacking for voice packs published only as sherpa-onnx GitHub release archives (ZipVoice).
+    // .tar.bz2 unpacking (imported sherpa-onnx voice model archives, archive-style voice pack manifests).
     implementation(libs.commons.compress)
     // 3.1: PDF text layer for chat attachments and the knowledge base (PdfBox-Android, Apache-2.0).
     implementation(libs.pdfbox.android)

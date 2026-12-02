@@ -6,6 +6,10 @@
 
 - 修复：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0）时，系统提示 KV 落盘读回后模型一直输出同一个字（如 hhh）。原因：ggml-opencl 的 set_tensor 把整块量化 KV 当权重转成 SoA 布局并按整块大小读数据。现在这种组合不落盘（KvPrefixCache.supported）；缓存标签另加入原生库版本与激活专家数，App 升级后旧缓存自动作废。
 - 修复：主页布局编辑页左右两组按钮放满时贴在一起（LayoutPage.EditRow 改为与主页 LayoutRow 相同：左组 weight、两组间固定 8dp）。
+- 检查更新（vc330）：关于页新增「检查更新」（GitHub releases/latest，8 秒超时，tag 去掉 v、版本名去掉 -full/-compat 后按数字比较）与「自动检查更新」开关（默认开，启动时每 24 小时最多一次，后台、失败不提示）；发现新版本弹窗：去下载 / 忽略此版本 / 稍后。逻辑在 data/UpdateCheck.kt（V330Test）。隐私说明补上「检查更新时联网」（7 种语言）。
+- 侧边栏（vc330）：去掉「模型」按钮（顶部模型菜单的「管理」仍可进入模型页）；剩下 5 个入口改成等宽圆形浅底图标 + 小字，新对话与历史列表之间加细分隔线，选中的对话圆角更大。新手引导侧栏说明同步去掉「模型」（7 种语言）。
+- 修复（vc330）：简约风格下设置子页（关于页最明显）往下滑时，文字从状态栏、返回键和标题胶囊周围露出来。共用顶栏 IrisTopBar 在简约下改为页面底色的实心顶栏（底边短渐隐），撤销 3.0.1 r4 的「简约不画遮罩」。
+- 许可清理（vc330）：彻底移除三个非商用语音包 Piper 小雅（vits-piper-zh_CN-xiao_ya-medium）、Matcha 标贝（matcha-icefall-zh-baker）、ZipVoice（zipvoice-distill-int8-zh-en）：枚举、清单、加载代码、「快 / 像」步数设置、关于页致谢与 THIRD_PARTY_NOTICES 条目一并删除；VoiceKind.CLONE、VoicePack.delisted 删除。旧版装过的文件夹启动时静默删除（VoiceModelStore.purgeRemoved）。克隆音色只由 ZONOS3 模仿：旧的 cloneVoiceId 启动时迁到 zonosClone（装了 ZONOS3 且音色还在）或清空，朗读回到所选模型；角色卡绑定的克隆音色在装了 ZONOS3 时由 ZONOS3 模仿，否则忽略。设置里存的旧包 id 按 id 查找不到时回退到第一个已装模型，不崩溃。
 
 ## 3.2.2
 

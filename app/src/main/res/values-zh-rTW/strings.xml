@@ -562,9 +562,6 @@
     <string name="settings_cecfaa">FunASR Model License · 語音辨識模型</string>
     <string name="settings_d45d0c">Apache-2.0 · 語音合成模型</string>
     <string name="settings_a358bf">Apache-2.0 · 中文語音辨識模型</string>
-    <string name="settings_f6afeb">程式碼 Apache-2.0 · 模型基於 Emilia（CC BY-NC 4.0，僅限非商業）· 音色克隆</string>
-    <string name="settings_8e93fd">標貝資料，僅限非商業 · 語音合成模型</string>
-    <string name="settings_392cd5">見模型許可 · 語音合成模型</string>
     <string name="settings_152596">MIT · r170 · HTML 預覽內建 3D 庫（three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils）</string>
     <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · 設計靈感：「檔案」檔案模式（未使用其程式碼）</string>
     <string name="settings_001963">%1$s。執行 NPU 專用模型（檔名帶晶片型號，如 _sm8750）所需；約 71 MB 下載，安裝後佔用約 113 MB</string>
@@ -1113,14 +1110,6 @@
     <string name="settings_f4a352">試聽</string>
     <string name="settings_fc271e">新建克隆音色</string>
     <string name="settings_4d9193">錄 5–15 秒或選音訊檔</string>
-    <string name="settings_3cc941">克隆音色：快 / 像</string>
-    <string name="settings_ba3c48">生成方式</string>
-    <string name="settings_8fcedb">快</string>
-    <string name="settings_2774eb">像</string>
-    <string name="settings_39508e">快：開口快，略不像</string>
-    <string name="settings_184e71">像：更像，但開口慢 2–3 倍</string>
-    <string name="settings_64acf2">預設 4</string>
-    <string name="settings_cd53ff">預設 12</string>
     <string name="settings_77062e">刪除音色「%1$s」？</string>
     <string name="settings_61763a">參考錄音會一起刪除。</string>
     <string name="settings_e8ba81">儲存並使用</string>
@@ -1272,7 +1261,6 @@
     <string name="settings_bc44bd">GGUF 模型不生成快取；LiteRT / MNN 首次載入後才會有</string>
     <string name="settings_ecdf9c">%1$s 個音色 · %2$s</string>
     <string name="settings_72eff8">辨識</string>
-    <string name="settings_25fe25">克隆</string>
     <string name="settings_2d455c">下載中</string>
     <string name="settings_5d44a3">未下載完成</string>
     <string name="settings_b6a94c">沒有下載語音模型</string>
@@ -1388,8 +1376,6 @@
     <string name="settings_959016">更易打斷（回覆按通話播放）</string>
     <string name="settings_02fac3">更靈敏，但走通話音量、音質略差</string>
     <string name="settings_4a492f">模型、生圖、翻譯和語音下載都用這裡</string>
-    <string name="settings_855f7b">僅限非商業</string>
-    <string name="settings_7e41cf">見模型許可</string>
     <string name="settings_46ffe3">譯成</string>
     <string name="settings_009e7a">自動：中文譯英，其他譯中</string>
     <string name="settings_51fc23">翻譯引擎</string>
@@ -1584,12 +1570,6 @@
     <string name="voice_4645e0">103 種音色 · 全精度，更自然</string>
     <string name="voice_03ace1">MeloTTS 中英混讀</string>
     <string name="voice_b0fd88">女聲 · 中英混讀最順</string>
-    <string name="voice_c3ab69">Piper 小雅 · 極速</string>
-    <string name="voice_e027fa">中文女聲 · 開口快、省電</string>
-    <string name="voice_522e83">Matcha 標貝 · 極速</string>
-    <string name="voice_39a7d1">中文女聲 · 快，語調自然</string>
-    <string name="voice_c767d0">ZipVoice 音色克隆</string>
-    <string name="voice_c92641">中英 · 用你的聲音說話</string>
     <string name="voice_f59128">解壓後缺少檔案：%1$s</string>
     <string name="voice_077027">%1$s 校驗失敗，請重試下載</string>
     <string name="agent_2b9315">模型 %1$s 秒還沒開始輸出（看圖太慢或卡住），已停止。可換更小的識圖模型，或匯出日誌給我看</string>
@@ -1663,7 +1643,6 @@
     <string name="data_9026cb">通用寫實風格，512×512</string>
     <string name="data_479b48">動漫風格，驍龍 8 Gen 3 及以上</string>
     <string name="data_7c306e">語音辨識</string>
-    <string name="data_8bc980">音色克隆</string>
     <string name="data_8df05e">離線翻譯 %1$s</string>
     <string name="data_4b65d4">%1$s · 沒載入模型時也能翻譯</string>
     <string name="data_10091e">需要登入</string>
@@ -2011,7 +1990,7 @@
     <string name="tour253_voice_t">語音鍵</string>
     <string name="tour253_voice_b">點按語音通話，按住說話轉文字；有內容時變成傳送。</string>
     <string name="tour253_drawer_t">快捷入口</string>
-    <string name="tour253_drawer_b">模型、生圖、工具箱（懸浮窗、語音、找檔案）、檔案、本機 API 和設定。</string>
+    <string name="tour253_drawer_b">生圖、工具箱（懸浮窗、語音、找檔案）、檔案、本機 API 和設定。</string>
     <string name="tour253_download_t">下載模型</string>
     <string name="tour253_download_b">依手機記憶體挑選模型，一鍵下載。</string>
     <string name="tour253_import_t">匯入模型</string>
@@ -2069,7 +2048,7 @@
     <string name="think_lv_low">低</string>
     <string name="think_lv_mid">中</string>
     <string name="think_lv_high">高</string>
-    <string name="about262_privacy">對話、推論和語音都在本機完成。僅在下載模型、智慧體連網搜尋或開啟本機 API 時連網。</string>
+    <string name="about262_privacy">對話、推論和語音都在本機完成。僅在下載模型、智慧體連網搜尋、開啟本機 API 或檢查更新時連網。</string>
     <string name="about262_bergamot">MPL-2.0 · 離線翻譯 · main@9271618</string>
     <string name="kb262_embed_tap_dl">未下載 · 點擊去下載</string>
     <string name="img262_edit">編輯</string>
@@ -2546,4 +2525,21 @@
     <string name="b322_n1">克隆音色不再依賴 ZipVoice：裝了 ZONOS3 就能錄、能選、能試聽克隆音色，ZipVoice 刪了也不會讓「克隆音色」整欄消失。</string>
     <string name="b323_n1">修復：GPU 加 KV 壓縮時，模型偶爾一直重複輸出同一個字（例如 hhh）。</string>
     <string name="b323_n2">修復：主頁佈局頁裡，兩邊按鈕擠的時候黏在一起。</string>
+    <string name="u330_check">檢查更新</string>
+    <string name="u330_check_sub">看看有沒有新版本</string>
+    <string name="u330_checking">正在檢查…</string>
+    <string name="u330_latest">已是最新版本</string>
+    <string name="u330_new">發現新版本 %1$s</string>
+    <string name="u330_new_sub">發現新版本 %1$s，點此下載</string>
+    <string name="u330_failed">檢查失敗，請稍後再試</string>
+    <string name="u330_auto">自動檢查更新</string>
+    <string name="u330_auto_sub">開啟應用時每天最多查一次</string>
+    <string name="u330_dialog_body">可以到 GitHub 發布頁下載安裝。</string>
+    <string name="u330_download">去下載</string>
+    <string name="u330_skip">忽略此版本</string>
+    <string name="u330_later">稍後</string>
+    <string name="b323_n3">新增檢查更新：在「關於」裡手動檢查，也可以每天自動看一次，有新版本會提醒你。</string>
+    <string name="b323_n4">側邊欄更整齊：拿掉「模型」按鈕（點頂部模型名裡的「管理」進入），其餘按鈕排列更均勻。</string>
+    <string name="b323_n5">修復：「關於」等設定頁往下滑時，文字會從頂部返回鍵和標題旁邊露出來。</string>
+    <string name="b323_n6">移除三個只能非商用的舊語音（小雅、標貝、ZipVoice），已下載的會自動清理；克隆音色改由 ZONOS3 來讀。</string>
 </resources>

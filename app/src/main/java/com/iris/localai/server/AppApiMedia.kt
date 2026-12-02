@@ -65,12 +65,11 @@ class AppApiMedia(private val context: android.content.Context, private val c: A
 
     private val asrLock = kotlinx.coroutines.sync.Mutex()
 
-    /** The voice /v1/audio/speech speaks with right now (system TTS, a cloned voice, an imported or a built-in model). */
+    /** The voice /v1/audio/speech speaks with right now (system TTS, an imported or a built-in model). */
     private fun activeTtsId(): String? = runCatching {
         val syn = c.synthesizer
         when {
             syn.systemSelected() -> SYSTEM_TTS_ID
-            syn.activeClone() != null -> VoicePack.CLONE_ZIPVOICE.id
             else -> syn.activeCustom()?.packId ?: syn.activePack()?.id
         }
     }.getOrNull()
