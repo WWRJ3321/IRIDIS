@@ -276,6 +276,8 @@ class SpeechSynthesizer(
     /** 3.2.0: ZONOS3 (llama.cpp, [ZonosNative]) handle while [VoicePack.TTS_ZONOS3] is loaded, else 0. */
     @Volatile private var zonos = 0L
     private var zonosRate = 44_100
+    /** 试听时临时模仿的克隆音色（只在这次 prepare 有效）。 */
+    @Volatile private var zonosRef: ClonedVoice? = null
     private var zonosVoices: List<String> = emptyList()
 
     /** Frees ZONOS3 (TTS worker). */
@@ -343,6 +345,12 @@ class SpeechSynthesizer(
             return@withContext
         }
         system?.release() // no-op unless the system engine was in use
+        // 3.2.1：试听克隆音色时，没装 ZipVoice（或正在用 ZONOS3）就让 ZONOS3 模仿它。
+        zonosRef = null
+        if (override != null && store.isInstalled(VoicePack.TTS_ZONOS3) &&
+            (!store.isInstalled(VoicePack.CLONE_ZIPVOICE) || (activeClone() == null && activePack() == VoicePack.TTS_ZONOS3))) {
+            loadedCustom = null; prepareZonos(); zonosRef = override; return@withContext
+        }
         val wantClone = override ?: activeClone()
         if (wantClone != null) { loadedCustom = null; releaseZonos(); prepareClone(wantClone); return@withContext }
         activeCustom()?.let { releaseZonos(); prepareCustom(it); return@withContext }
@@ -572,7 +580,7 @@ class SpeechSynthesizer(
                 try {
                     // 3.2.0：选了克隆音色就模仿它（参考音频另存成 WAV），否则用选的预设音色。
                     val st = settings.current
-                    val ref = st.zonosClone.takeIf { it.isNotEmpty() && activeOverride == null }?.let { id -> clones.get(id) }
+                    val ref = zonosRef ?: st.zonosClone.takeIf { it.isNotEmpty() && activeOverride == null }?.let { id -> clones.get(id) }
                     val wav = ref?.let { v -> runCatching { clones.wav(v).absolutePath }.getOrNull() }.orEmpty()
                     val preset = if (activeOverride == null) st.zonosVoice else ""
                     ZonosNative.speak(zonos, text, ZonosVoices.index(zonosVoices, preset, speakerId), speed, ZONOS_SEED, ZonosChunk(onAudio), wav)

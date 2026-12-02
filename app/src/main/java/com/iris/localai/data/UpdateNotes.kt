@@ -21,6 +21,9 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.2.2", listOf(
+            b(R.string.b322_n1, "克隆音色不再依赖 ZipVoice：装了 ZONOS3 就能录、能选、能试听克隆音色，ZipVoice 删了也不会让「克隆音色」整栏消失。"),
+        )),
         Release("3.2.1", listOf(
             f(R.string.b320_n7, "ZONOS3 可以换音色了：27 个预设音色任选，也能直接用你录的克隆音色说话（设置 › 语音 › 音色）。"),
         )),

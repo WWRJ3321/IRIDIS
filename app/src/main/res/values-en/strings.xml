@@ -2543,4 +2543,5 @@
     <string name="v320_zv_clone_sub">Speak in this voice</string>
     <string name="v320_zv_presets">Preset voices</string>
     <string name="b320_n7">ZONOS3 voices: pick from 27 presets, or speak in a voice you cloned (Settings › Voice › Voice).</string>
+    <string name="b322_n1">Cloned voices no longer need ZipVoice: with ZONOS3 installed you can record, pick and preview them, and the section stays even after deleting ZipVoice.</string>
 </resources>

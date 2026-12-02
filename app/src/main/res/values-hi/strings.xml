@@ -2543,4 +2543,5 @@
     <string name="v320_zv_clone_sub">इस आवाज़ में बोलें</string>
     <string name="v320_zv_presets">पहले से तय आवाज़ें</string>
     <string name="b320_n7">ZONOS3 आवाज़ें: 27 में से चुनें या अपनी क्लोन आवाज़ में बोलें (सेटिंग्स › वॉइस › आवाज़)।</string>
+    <string name="b322_n1">क्लोन आवाज़ों को अब ZipVoice नहीं चाहिए: ZONOS3 से रिकॉर्ड, चुनें और सुनें; ZipVoice हटाने पर भी यह हिस्सा रहता है।</string>
 </resources>

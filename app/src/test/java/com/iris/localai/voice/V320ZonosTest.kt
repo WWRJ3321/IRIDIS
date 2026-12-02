@@ -46,7 +46,7 @@ class V320ZonosTest {
 
     @Test fun release() {
         val r = UpdateNotes.RELEASES.first()
-        assertTrue(r.version == "3.2.0" || r.version == "3.2.1")
+        assertTrue(r.version.startsWith("3.2."))
         assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         val cl = root("CHANGELOG.md").readText()
         assertTrue(cl.indexOf("## 3.2.0") in 0 until cl.indexOf("## 3.1.6"))

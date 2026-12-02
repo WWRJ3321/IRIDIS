@@ -6,6 +6,7 @@ import com.iris.localai.data.AppSettings
 import com.iris.localai.ui.components.IrisRadio
 import com.iris.localai.ui.theme.IrisSpace
 import com.iris.localai.voice.TTS_ENGINE_LOCAL
+import com.iris.localai.voice.TTS_ENGINE_SYSTEM
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,6 +83,18 @@ object VoiceChoice {
         s.copy(ttsPack = packId, cloneVoiceId = "", ttsEngine = TTS_ENGINE_LOCAL)
 
     fun pickCustom(s: AppSettings, packId: String): AppSettings = pickPack(s, packId)
+
+    /**
+     * 3.2.1：点一个克隆音色。装了 ZONOS3 且当前没在用 ZipVoice → 用 ZONOS3 模仿它；
+     * 否则照旧交给 ZipVoice。ZipVoice 已下架，没装也能用克隆音色。
+     */
+    fun pickCloneVoice(s: AppSettings, id: String, zipInUse: Boolean, zonosInstalled: Boolean): AppSettings =
+        if (zonosInstalled && !zipInUse) s.copy(ttsPack = VoicePack.TTS_ZONOS3.id, zonosClone = id, cloneVoiceId = "", ttsEngine = TTS_ENGINE_LOCAL)
+        else pickClone(s, id)
+
+    /** ZONOS3 正在模仿 [s].zonosClone（选的是 ZONOS3、克隆音色还在、没被 ZipVoice 占用）。 */
+    fun zonosCloneActive(s: AppSettings, voiceIds: Collection<String>, zonosActive: Boolean, zipInUse: Boolean): Boolean =
+        zonosActive && !zipInUse && s.ttsEngine != TTS_ENGINE_SYSTEM && s.zonosClone.isNotEmpty() && s.zonosClone in voiceIds
 }
 
 /**
@@ -99,31 +112,37 @@ internal fun CloneVoiceSection(vm: SettingsViewModel) {
     val pack = VoicePack.CLONE_ZIPVOICE
     val state = packs[pack] ?: PackState.NotInstalled
     val installed = state == PackState.Installed
-    if (pack.delisted && !installed) return
+    // 3.2.1：ZONOS3 也能用克隆音色，ZipVoice（已下架）删了也不能让整个分区消失。
+    val zonosInstalled = packs[VoicePack.TTS_ZONOS3] == PackState.Installed
+    if (pack.delisted && !installed && !zonosInstalled) return
+    val usable = installed || zonosInstalled
     var creating by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ClonedVoice?>(null) }
     // selected = the voice the synthesizer really uses (a deleted voice id no longer shows as chosen).
     val cloneOn = VoiceChoice.cloneActive(s.cloneVoiceId, voices.map { it.id }, installed)
+    val customOn = remember(s.ttsPack) { vm.activeCustomTts() } != null
+    val zonosActive = !customOn && remember(packs, s.ttsPack) { vm.activePack(com.iris.localai.voice.VoiceKind.TTS) } == VoicePack.TTS_ZONOS3
+    val zonosClone = VoiceChoice.zonosCloneActive(s, voices.map { it.id }, zonosActive, cloneOn)
 
     SectionTitle(I18n.s(R.string.settings_2c548f))
     SettingsGroup {
-        PackRow(
+        if (installed || !pack.delisted) PackRow(
             pack, state, vm.packBytes(pack), selected = cloneOn,
             // one radio group with the voices above — tapping ZipVoice picks the first saved voice (none yet → 新建).
             onUse = { voices.firstOrNull()?.let { vm.useClone(it.id) } ?: run { creating = true } }, onDownload = { vm.download(pack) }, onCancel = { vm.cancelDownload(pack) }, onDelete = { vm.deletePack(pack) },
         )
-        if (installed) {
+        if (usable) {
             // no 「不用克隆音色」 row — picking a model above turns the cloned voice off (VoiceChoice.pickPack).
-            voices.forEach { v ->
-                Divider()
+            voices.forEachIndexed { i, v ->
+                if (i > 0 || installed || !pack.delisted) Divider()
                 val playing = previewTarget == v.id && preview != SettingsViewModel.Preview.Idle && preview !is SettingsViewModel.Preview.Failed
                 VoiceChoiceRow(
                     title = v.name,
                     subtitle = if (previewTarget == v.id && preview is SettingsViewModel.Preview.Failed)
                         (preview as SettingsViewModel.Preview.Failed).message
                     else String.format(Locale.US, I18n.s(R.string.settings_56de7d), v.durationMs / 1000f) + v.text,
-                    selected = cloneOn && s.cloneVoiceId == v.id,
-                    onSelect = { vm.useClone(v.id) },
+                    selected = (cloneOn && s.cloneVoiceId == v.id) || (zonosClone && s.zonosClone == v.id),
+                    onSelect = { vm.useCloneVoice(v.id) },
                 ) {
                     if (playing && preview == SettingsViewModel.Preview.Loading) TypingDots(Modifier.padding(horizontal = IrisDimens.space8))
                     else PressableIcon(
@@ -133,7 +152,7 @@ internal fun CloneVoiceSection(vm: SettingsViewModel) {
                     PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.space20, tint = c.textSecondary) { deleting = v }
                 }
             }
-            Divider()
+            if (voices.isNotEmpty() || installed || !pack.delisted) Divider()
             SettingsRow(I18n.s(R.string.settings_fc271e), subtitle = I18n.s(R.string.settings_4d9193), titleColor = c.accent, onClick = { creating = true })
         }
     }

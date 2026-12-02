@@ -2,6 +2,10 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.2
+
+- 修复：ZipVoice（已下架）删除后「克隆音色」整栏消失。现在装了 ZONOS3 就显示该栏：克隆音色可录、可选（VoiceChoice.pickCloneVoice → ZONOS3 zonosClone）、可试听（SpeechSynthesizer.prepare 对 override 走 ZONOS3）；ZipVoice 行只在已安装时出现。
+
 ## 3.2.1
 
 - ZONOS3 音色：设置 › 语音 › 音色 打开面板，可选 27 个预设音色（中文两个在前），或「我的克隆音色」——ZONOS3 直接拿录好的参考音频模仿（另存 ref.wav 传给原生 speaker_wav，不需要 ZipVoice）。原生库不用重编。

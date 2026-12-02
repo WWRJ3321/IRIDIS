@@ -392,7 +392,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         stopDraftPlayback()
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val v = c.cloneVoices.save(name, text, d.samples, d.sampleRate)
-            update { VoiceChoice.pickClone(it, v.id) }
+            useCloneVoice(v.id)
             _draft.value = CloneDraft.Idle
         }
     }
@@ -405,8 +405,15 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun useClone(id: String) = update { VoiceChoice.pickClone(it, id) }
+    /** 3.2.1：点克隆音色——ZONOS3 装了且没在用 ZipVoice 就用 ZONOS3 模仿（VoiceChoice.pickCloneVoice）。 */
+    fun useCloneVoice(id: String) = update { s ->
+        val st = voicePacks.value
+        val zipInUse = VoiceChoice.cloneActive(s.cloneVoiceId, cloneVoices.value.map { it.id }, st[VoicePack.CLONE_ZIPVOICE] == com.iris.localai.voice.PackState.Installed)
+        VoiceChoice.pickCloneVoice(s, id, zipInUse, st[VoicePack.TTS_ZONOS3] == com.iris.localai.voice.PackState.Installed)
+    }
     fun deleteClone(id: String) {
         if (settings.value.cloneVoiceId == id) update { it.copy(cloneVoiceId = "") }
+        if (settings.value.zonosClone == id) update { it.copy(zonosClone = "") }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { c.cloneVoices.delete(id) }
     }
 
