@@ -2530,4 +2530,12 @@
     <string name="b320_n1">朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。</string>
     <string name="b320_n2">聊天页底部小白条不再挡住内容，回复能一直滑到屏幕最底下。</string>
     <string name="b320_n3">主页输入框重新对齐：边距和按钮大小统一；速度改成和思考一样，点一下换档、长按滑动选档，颜色越蓝越快。</string>
+    <string name="v320_vc_style">语音聊天样式</string>
+    <string name="v320_vc_full">全屏</string>
+    <string name="v320_vc_bar">对话条</string>
+    <string name="v320_vc_full_sub">大光球，专心说话</string>
+    <string name="v320_vc_bar_sub">边说边看聊天记录</string>
+    <string name="b320_n4">应用图标修好：浅色图标和夜色图标不再跟着系统深浅色一起变。</string>
+    <string name="b320_n5">语音聊天新增「对话条」样式：边说边看聊天记录，在 设置 › 语音 里切换。</string>
+    <string name="b320_n6">更多彩蛋：节日当天首页换成节日问候，等待时的碎碎念更多了，还有一个新彩蛋等你找。</string>
 </resources>

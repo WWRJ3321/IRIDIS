@@ -33,30 +33,36 @@ object IdleQuips {
         Scene.IMAGE to listOf(
             "正在从噪点里把画捞出来…", "颜料还没干，别催～", "先画轮廓，再上颜色", "每一步都在少一点模糊",
             "像素们正在排队就位", "这一笔有点难，稍等", "GPU 在认真加班", "构图已定，正在打光",
+            "给画面加一点点光", "细节正在一颗颗长出来", "去噪中，越来越清楚了", "手机有点热？它在努力画", "快好了，先别锁屏",
         ),
         Scene.LOAD to listOf(
             "把几十亿个参数搬进内存…", "模型正在伸懒腰", "第一次加载会慢一点，下次就快了", "正在给权重找座位",
             "内存腾地方中", "热身一下，马上开聊",
+            "一页页翻开它的记忆", "正在唤醒神经元", "数据在内存里排好队了吗", "离线也能聊，就是要先加载一下",
         ),
         Scene.THINK to listOf(
             "让它多想一会儿", "正在把思路理顺", "草稿纸写满了一页", "换个角度再想想", "快想通了",
+            "先打个草稿", "在心里默算一遍", "这题有点意思", "把线索串起来", "再检查一下有没有漏掉",
         ),
     )
     private val TW = mapOf(
-        Scene.IMAGE to listOf("正在從雜訊裡把畫撈出來…", "顏料還沒乾，別催～", "先畫輪廓，再上顏色", "像素們正在排隊就位", "GPU 在認真加班"),
-        Scene.LOAD to listOf("把幾十億個參數搬進記憶體…", "模型正在伸懶腰", "第一次載入會慢一點", "熱身一下，馬上開聊"),
-        Scene.THINK to listOf("讓它多想一會兒", "正在把思路理順", "快想通了"),
+        Scene.IMAGE to listOf("正在從雜訊裡把畫撈出來…", "顏料還沒乾，別催～", "先畫輪廓，再上顏色", "像素們正在排隊就位", "GPU 在認真加班", "細節正在一顆顆長出來", "快好了，先別鎖屏"),
+        Scene.LOAD to listOf("把幾十億個參數搬進記憶體…", "模型正在伸懶腰", "第一次載入會慢一點", "熱身一下，馬上開聊", "正在喚醒神經元"),
+        Scene.THINK to listOf("讓它多想一會兒", "正在把思路理順", "快想通了", "先打個草稿", "把線索串起來"),
     )
     private val EN = mapOf(
-        Scene.IMAGE to listOf("Pulling a picture out of the noise…", "Paint's still wet", "Outline first, colour next", "Pixels are lining up", "The GPU is working overtime"),
-        Scene.LOAD to listOf("Moving billions of weights into memory…", "The model is stretching", "First load is slow, next time is quick", "Warming up"),
-        Scene.THINK to listOf("Letting it think a little longer", "Untangling the idea", "Almost there"),
+        Scene.IMAGE to listOf("Pulling a picture out of the noise…", "Paint's still wet", "Outline first, colour next", "Pixels are lining up", "The GPU is working overtime", "Details are growing in", "Almost done, keep the screen on"),
+        Scene.LOAD to listOf("Moving billions of weights into memory…", "The model is stretching", "First load is slow, next time is quick", "Warming up", "Waking up the neurons"),
+        Scene.THINK to listOf("Letting it think a little longer", "Untangling the idea", "Almost there", "Sketching a draft", "Connecting the dots"),
     )
     /** 深夜（0–5 点）偶尔插一句。 */
-    private val NIGHT_ZH = listOf("这么晚还在折腾，注意休息", "夜深了，屏幕调暗一点吧")
+    private val NIGHT_ZH = listOf("这么晚还在折腾，注意休息", "夜深了，屏幕调暗一点吧", "熬夜伤身，早点睡哦")
+    /** 3.2.0 清晨（6–8 点）偶尔插一句。 */
+    private val MORNING_ZH = listOf("早上好，今天也加油", "先喝口水再开始吧")
+    private val MORNING_EN = listOf("Good morning!", "Grab some water first")
     private val NIGHT_EN = listOf("It's late — remember to rest", "Late night? Dim the screen a bit")
 
-    fun lines(scene: Scene, lang: String = I18n.uiLang(), hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)): List<String> {
+    fun lines(scene: Scene, lang: String = I18n.uiLang(), hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), today: java.time.LocalDate = java.time.LocalDate.now()): List<String> {
         val zh = lang.startsWith("zh")
         val base = when {
             lang == "zh-TW" -> TW
@@ -64,7 +70,24 @@ object IdleQuips {
             else -> EN
         }[scene].orEmpty()
         val night = if (hour in 0..4) (if (zh) NIGHT_ZH else NIGHT_EN) else emptyList()
-        return base + night
+        val morning = if (hour in 6..8) (if (zh) MORNING_ZH else MORNING_EN) else emptyList()
+        // 3.2.0 节日彩蛋：节日当天插一句节日问候。
+        val holiday = listOfNotNull(Holidays.greeting(today, lang))
+        return base + night + morning + holiday
+    }
+
+    /** 3.2.0 碎碎念：空对话页连点标志 7 下时冒出来的一句（彩蛋）。 */
+    private val MURMUR_ZH = listOf(
+        "别戳啦，我在呢", "你发现了一个彩蛋！", "我住在你手机里，不联网也能聊", "今天也要好好吃饭",
+        "转晕了…", "偷偷告诉你：长按思考可以调档位", "再点就要收费了（骗你的）", "IRIDIS 是虹膜的意思",
+    )
+    private val MURMUR_TW = listOf("別戳啦，我在呢", "你發現了一個彩蛋！", "我住在你手機裡，不聯網也能聊", "轉暈了…", "再點就要收費了（騙你的）")
+    private val MURMUR_EN = listOf("Stop poking, I'm here", "You found an easter egg!", "I live on your phone, no internet needed", "So dizzy…", "One more tap costs extra (kidding)")
+
+    fun murmurs(lang: String = I18n.uiLang()): List<String> = when {
+        lang == "zh-TW" -> MURMUR_TW
+        lang.startsWith("zh") -> MURMUR_ZH
+        else -> MURMUR_EN
     }
 
     /** 第 [tick] 次轮换显示哪一句（同一 [seed] 顺序固定，不连续重复）。 */

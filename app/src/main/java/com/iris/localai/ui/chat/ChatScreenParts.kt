@@ -163,16 +163,41 @@ internal fun ChatEmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         // the mark is decorative again (tap-to-load removed); it still breathes while a model loads.
+        // 3.2.0 彩蛋：连点 7 下，标志转一圈，问候换成一句碎碎念（记进「找到的彩蛋」）。
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val spin = remember { Animatable(0f) }
+        var taps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var lastTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+        var murmur by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
         Icon(
             painterResource(R.drawable.ic_iris_mark), null,
             tint = c.text,
             modifier = Modifier
                 .padding(IrisSpace.XS)
                 .size(44.dp)
+                .graphicsLayer { rotationZ = spin.value }
+                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
+                    val now = System.currentTimeMillis()
+                    taps = if (now - lastTap < 600) taps + 1 else 1
+                    lastTap = now
+                    if (taps >= 7) {
+                        taps = 0
+                        murmur = com.iris.localai.ui.quips.IdleQuips.murmurs().random()
+                        runCatching { (ctx.applicationContext as com.iris.localai.IrisApp).container.settings }.getOrNull()
+                            ?.update { st -> if ("home-spin" in st.eggsFound) st else st.copy(eggsFound = st.eggsFound + "home-spin") }
+                        scope.launch {
+                            if (!reduce) { spin.snapTo(0f); spin.animateTo(360f, IrisMotion.Gentle.float()) }
+                            kotlinx.coroutines.delay(4000); murmur = null
+                        }
+                    }
+                }
                 .pulse(engine is EngineState.Loading, min = 0.35f, periodMs = 1100),
         )
         Spacer(Modifier.height(IrisDimens.space20))
-        Text(I18n.s(R.string.chat_61295b), style = IrisType.display, color = c.text, textAlign = TextAlign.Center)
+        // 3.2.0 节日彩蛋：节日当天换成节日问候。
+        val greet = remember { com.iris.localai.ui.quips.Holidays.greeting(java.time.LocalDate.now(), I18n.uiLang()) ?: I18n.s(R.string.chat_61295b) }
+        Text(murmur ?: greet, style = IrisType.display, color = c.text, textAlign = TextAlign.Center)
         GetStartedCard(engine)
     }
 }

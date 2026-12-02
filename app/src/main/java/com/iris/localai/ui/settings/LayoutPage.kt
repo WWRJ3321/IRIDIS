@@ -196,8 +196,8 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                         }
                     },
             ) {
-                Column(Modifier.fillMaxWidth().padding(IrisDimens.space8)) {
-                    EditRow(shown, HomeLayout.Row.TOP, dragging, Modifier.height(48.dp), rowRects, itemRects)
+                Column(Modifier.fillMaxWidth().padding(IrisDimens.space12)) { // 3.2.0 栅格：与主页同一套 4/8/12/16
+                    EditRow(shown, HomeLayout.Row.TOP, dragging, Modifier.height(40.dp), rowRects, itemRects)
                     Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                         Text(I18n.s(R.string.b6_layout_chat), style = IrisType.secondary, color = c.textTertiary)
                     }
@@ -206,14 +206,14 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                             .clip(IrisRadius.composerShape)
                             .background(c.surface)
                             .border(1.dp, c.outline.copy(alpha = 0.6f), IrisRadius.composerShape)
-                            .padding(IrisDimens.space8),
+                            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
                     ) {
-                        EditRow(shown, HomeLayout.Row.UPPER, dragging, Modifier.height(44.dp), rowRects, itemRects)
+                        EditRow(shown, HomeLayout.Row.UPPER, dragging, Modifier.height(40.dp), rowRects, itemRects)
                         Text(
                             I18n.s(R.string.b6_layout_input), style = IrisType.body, color = c.textTertiary,
-                            modifier = Modifier.padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space8),
+                            modifier = Modifier.padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space8),
                         )
-                        EditRow(shown, HomeLayout.Row.LOWER, dragging, Modifier.height(44.dp), rowRects, itemRects)
+                        EditRow(shown, HomeLayout.Row.LOWER, dragging, Modifier.height(40.dp), rowRects, itemRects)
                     }
                 }
                 // the button under the finger, floating above everything
@@ -251,7 +251,7 @@ private fun EditRow(
             .clip(RoundedCornerShape(12.dp))
             .background(if (dragging != null && dragging.group == row.group) c.surfaceVariant.copy(alpha = 0.35f) else Color.Transparent)
             .onGloballyPositioned { rowRects[row] = it.boundsInRoot() }
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val one: @Composable (HomeItem) -> Unit = { item ->
@@ -263,11 +263,11 @@ private fun EditRow(
                 ) { MiniButton(item, lifted = false) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
             layout.start(row).forEach { one(it) }
         }
         Spacer(Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
             layout.end(row).forEach { one(it) }
         }
     }
@@ -284,12 +284,12 @@ private fun MiniButton(item: HomeItem, lifted: Boolean) {
     val shape = CircleShape
     Box(
         Modifier
-            .height(34.dp)
-            .then(if (round) Modifier.width(34.dp) else if (accent) Modifier.width(64.dp) else Modifier)
+            .height(32.dp)
+            .then(if (round) Modifier.width(32.dp) else if (accent) Modifier.width(56.dp) else Modifier)
             .clip(shape)
             .background(bg)
             .then(if (lifted) Modifier.border(1.5.dp, c.accent, shape) else Modifier)
-            .padding(horizontal = if (round || accent) 0.dp else 10.dp),
+            .padding(horizontal = if (round || accent) 0.dp else 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -299,7 +299,7 @@ private fun MiniButton(item: HomeItem, lifted: Boolean) {
             }
             if (!iconOnly) {
                 Text(LayoutText.label(item), color = fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Clip)
-                if (item == HomeItem.MODEL || item == HomeItem.CHARACTER || item == HomeItem.SPEED) {
+                if (item == HomeItem.MODEL || item == HomeItem.CHARACTER) { // 3.2.0：速度不再有箭头
                     Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(14.dp))
                 }
             }

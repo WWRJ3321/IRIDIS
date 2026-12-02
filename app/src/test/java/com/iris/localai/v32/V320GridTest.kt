@@ -38,3 +38,46 @@ class V320GridTest {
         assertTrue(src("res/values/strings.xml").contains("交给 IRIDIS 智能体（可调用工具）"))
     }
 }
+
+class V320ExtrasTest {
+    private fun src(p: String): String = listOf(java.io.File("app/src/main/$p"), java.io.File("src/main/$p")).first { it.exists() }.readText()
+
+    @Test fun iconsDoNotFollowSystemTheme() {
+        val night = listOf(java.io.File("app/src/main/res/drawable-night"), java.io.File("src/main/res/drawable-night")).first { it.parentFile.exists() }
+        assertFalse(java.io.File(night, "ic_launcher_background.xml").exists())
+        assertFalse(java.io.File(night, "ic_launcher_foreground.xml").exists())
+        assertTrue(src("res/mipmap-anydpi-v26/ic_launcher_night.xml").contains("@drawable/ic_launcher_foreground_night"))
+    }
+
+    @Test fun holidays() {
+        val H = com.iris.localai.ui.quips.Holidays
+        assertEquals(com.iris.localai.ui.quips.Holidays.Day.SPRING, H.of(java.time.LocalDate.of(2027, 2, 6)))
+        assertEquals(com.iris.localai.ui.quips.Holidays.Day.NEW_YEARS_EVE_LUNAR, H.of(java.time.LocalDate.of(2027, 2, 5)))
+        assertEquals(com.iris.localai.ui.quips.Holidays.Day.LANTERN, H.of(java.time.LocalDate.of(2027, 2, 20)))
+        assertEquals(com.iris.localai.ui.quips.Holidays.Day.MID_AUTUMN, H.of(java.time.LocalDate.of(2026, 9, 25)))
+        assertEquals(com.iris.localai.ui.quips.Holidays.Day.CHRISTMAS, H.of(java.time.LocalDate.of(2031, 12, 25)))
+        assertEquals(null, H.of(java.time.LocalDate.of(2026, 12, 2)))
+        for (d in com.iris.localai.ui.quips.Holidays.Day.entries) {
+            val date = (0..2000).map { java.time.LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }.first { H.of(it) == d }
+            assertTrue(H.greeting(date, "zh-CN")!!.isNotBlank()); assertTrue(H.greeting(date, "zh-TW")!!.isNotBlank()); assertTrue(H.greeting(date, "en")!!.isNotBlank())
+            assertEquals(null, H.greeting(date, "ja"))
+        }
+        val q = com.iris.localai.ui.quips.IdleQuips.lines(com.iris.localai.ui.quips.IdleQuips.Scene.THINK, "zh-CN", 12, java.time.LocalDate.of(2026, 12, 25))
+        assertTrue(q.any { it.contains("圣诞") })
+        assertTrue(com.iris.localai.ui.quips.IdleQuips.murmurs("zh-CN").size >= 5)
+    }
+
+    @Test fun voiceBarStyle() {
+        for (v in listOf(VoiceBarLayoutRef.orb, VoiceBarLayoutRef.button, VoiceBarLayoutRef.gap, VoiceBarLayoutRef.pad)) assertTrue(v % 4 == 0)
+        assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("if (!(voiceMode && settings.voiceCallBar))"))
+        assertTrue(src("java/com/iris/localai/data/Models.kt").contains("val voiceCallBar: Boolean = false"))
+        assertFalse(src("java/com/iris/localai/ui/settings/LayoutPage.kt").contains("item == HomeItem.SPEED) {"))
+    }
+}
+
+private object VoiceBarLayoutRef {
+    val orb = com.iris.localai.ui.chat.VoiceBarLayout.ORB_DP
+    val button = com.iris.localai.ui.chat.VoiceBarLayout.BUTTON_DP
+    val gap = com.iris.localai.ui.chat.VoiceBarLayout.GAP_DP
+    val pad = com.iris.localai.ui.chat.VoiceBarLayout.PAD_DP
+}

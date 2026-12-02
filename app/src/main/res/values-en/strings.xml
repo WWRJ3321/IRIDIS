@@ -2529,4 +2529,12 @@
     <string name="b320_n1">New ZONOS3 voice for read-aloud (download in Settings › Voice): more lifelike, reads Chinese and English, female or male voice, plays while it generates.</string>
     <string name="b320_n2">The gesture bar at the bottom of the chat no longer covers the text; replies scroll all the way to the bottom edge.</string>
     <string name="b320_n3">Home input box realigned: consistent margins and button sizes. Speed now works like Thinking: tap to switch, long-press and slide to pick; the bluer, the faster.</string>
+    <string name="v320_vc_style">Voice chat style</string>
+    <string name="v320_vc_full">Full screen</string>
+    <string name="v320_vc_bar">Chat bar</string>
+    <string name="v320_vc_full_sub">Big orb, just talk</string>
+    <string name="v320_vc_bar_sub">Talk and see the chat</string>
+    <string name="b320_n4">App icon fixed: the light and night icons no longer both change with the system theme.</string>
+    <string name="b320_n5">Voice chat has a new Chat bar style: talk while seeing the chat. Switch it in Settings › Voice.</string>
+    <string name="b320_n6">More easter eggs: holiday greetings on the home page, more waiting quips, and a new hidden egg to find.</string>
 </resources>

@@ -774,6 +774,8 @@ private fun ChatScreenContent(
                         if (showMeter) ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)))
                     }
                 }
+                // 3.2.0 对话条式语音聊天：语音条占住输入框的位置，输入框先收起。
+                if (!(voiceMode && settings.voiceCallBar)) {
                 Composer(
                     focusRequester = inputFocus,
                     state = ComposerState(
@@ -885,12 +887,14 @@ private fun ChatScreenContent(
                     onVoiceBounds = { voiceThrow.button = it },
                     voiceAlpha = { if (voiceThrow.flying) 0f else 1f },
                 )
+                }
             }
 
             // 3.1.3：从语音按钮进入时按钮「抛出」落成光球（VoiceThrow）；快捷方式进入 / 减少动效照旧。
-            val throwing by remember(reduce) { androidx.compose.runtime.derivedStateOf { voiceThrow.flying && VoiceThrow.shouldFly(reduce, voiceThrow.button != null) } }
+            val voiceBar = settings.voiceCallBar
+            val throwing by remember(reduce, voiceBar) { androidx.compose.runtime.derivedStateOf { !voiceBar && voiceThrow.flying && VoiceThrow.shouldFly(reduce, voiceThrow.button != null) } }
             LaunchedEffect(voiceMode) {
-                if (voiceMode && voiceThrow.pending && VoiceThrow.shouldFly(reduce, voiceThrow.button != null)) voiceThrow.fly()
+                if (voiceMode && !voiceBar && voiceThrow.pending && VoiceThrow.shouldFly(reduce, voiceThrow.button != null)) voiceThrow.fly()
                 voiceThrow.pending = false
                 if (!voiceMode) { voiceThrow.orb = null; voiceThrow.progress.snapTo(1f) } // 飞到一半关掉：按钮立即复原
             }
@@ -904,7 +908,7 @@ private fun ChatScreenContent(
                 exit = if (reduce) fadeOut(snap()) else fadeOut(IrisMotion.exit()) + scaleOut(IrisMotion.exit(), targetScale = 0.97f),
             ) {
                 VoiceOverlay(
-                    vm = vm, onClose = { voiceMode = false },
+                    vm = vm, onClose = { voiceMode = false }, bar = voiceBar,
                     landing = if (throwing) ({ voiceThrow.landing }) else ({ 1f }),
                     onOrbBounds = { voiceThrow.orb = it },
                 )

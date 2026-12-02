@@ -53,7 +53,7 @@ class V313Test {
         val chat = src("ui/chat/ChatScreen.kt")
         assertTrue(chat.contains("voiceThrow.pending = true; voiceMode = true"))
         assertTrue(chat.contains("VoiceThrowLayer(voiceThrow"))
-        assertTrue(chat.contains("derivedStateOf { voiceThrow.flying"))
+        assertTrue(chat.contains("derivedStateOf { !voiceBar && voiceThrow.flying")) // 3.2.0：对话条样式不抛
         assertTrue(chat.contains("onOrbBounds = { voiceThrow.orb = it }"))
         val composer = src("ui/chat/Composer.kt")
         assertTrue(composer.contains("onVoiceBounds(it.boundsInRoot())"))

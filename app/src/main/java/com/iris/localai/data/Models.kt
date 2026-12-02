@@ -453,6 +453,10 @@ data class AppSettings(
     val agentDefaultModelFile: String = "",
     /** 「思考默认折叠」：思考块一出现就是收起的。默认关。 */
     val foldThinkingByDefault: Boolean = false,
+
+    // ---- 3.2.0 ----
+    /** 语音聊天样式：false = 全屏（默认）；true = 对话条（聊天记录留在屏幕上，底部一条语音条）。 */
+    val voiceCallBar: Boolean = false,
 )
 
 /** How a conversation's history is fitted into the model's context window. */

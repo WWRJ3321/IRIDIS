@@ -2529,4 +2529,12 @@
     <string name="b320_n1">読み上げに ZONOS3 音声を追加（設定 › 音声 でダウンロード）：より自然な声、中国語と英語に対応、女声・男声を選択、生成しながら再生。</string>
     <string name="b320_n2">チャット画面下部のジェスチャーバーが本文を隠さなくなり、返信が画面の一番下までスクロールできます。</string>
     <string name="b320_n3">ホームの入力欄を整列：余白とボタンのサイズを統一。速度は思考と同じく、タップで切替、長押ししてスライドで選択。青いほど速い。</string>
+    <string name="v320_vc_style">音声チャットの表示</string>
+    <string name="v320_vc_full">全画面</string>
+    <string name="v320_vc_bar">会話バー</string>
+    <string name="v320_vc_full_sub">大きな光球で会話に集中</string>
+    <string name="v320_vc_bar_sub">話しながら履歴を見る</string>
+    <string name="b320_n4">アプリアイコンを修正：ライトとナイトのアイコンがシステムの明暗に合わせて両方変わらなくなりました。</string>
+    <string name="b320_n5">音声チャットに「会話バー」表示を追加：話しながら履歴を見られます。設定 › 音声 で切替。</string>
+    <string name="b320_n6">イースターエッグ追加：祝日はホームにあいさつ、待ち時間のひとことも増え、新しい隠し要素も。</string>
 </resources>

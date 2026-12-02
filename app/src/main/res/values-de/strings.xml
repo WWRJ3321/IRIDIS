@@ -2529,4 +2529,12 @@
     <string name="b320_n1">Neue ZONOS3-Stimme zum Vorlesen (Download unter Einstellungen › Sprache): natürlicher, liest Chinesisch und Englisch, weibliche oder männliche Stimme, spielt schon während der Erzeugung.</string>
     <string name="b320_n2">Die Gestenleiste unten im Chat verdeckt keinen Text mehr; Antworten scrollen bis an den unteren Rand.</string>
     <string name="b320_n3">Eingabefeld neu ausgerichtet: einheitliche Abstände und Knopfgrößen. Tempo funktioniert jetzt wie Denken: Tippen wechselt, lange drücken und wischen wählt; je blauer, desto schneller.</string>
+    <string name="v320_vc_style">Sprachchat-Ansicht</string>
+    <string name="v320_vc_full">Vollbild</string>
+    <string name="v320_vc_bar">Chatleiste</string>
+    <string name="v320_vc_full_sub">Große Kugel, einfach reden</string>
+    <string name="v320_vc_bar_sub">Reden und Chat sehen</string>
+    <string name="b320_n4">App-Symbol behoben: helles und Nacht-Symbol wechseln nicht mehr beide mit dem Systemdesign.</string>
+    <string name="b320_n5">Sprachchat hat jetzt die Chatleiste: reden und den Chat sehen. Umschalten unter Einstellungen › Sprache.</string>
+    <string name="b320_n6">Mehr Easter Eggs: Feiertagsgrüße auf der Startseite, mehr Wartesprüche und ein neues verstecktes Ei.</string>
 </resources>
