@@ -1,5 +1,9 @@
 package com.iris.localai.ui.settings
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.animation.core.animateFloatAsState
 import com.iris.localai.ui.theme.glyph
 import androidx.compose.foundation.background
@@ -263,13 +267,35 @@ private fun EditRow(
                 ) { MiniButton(item, lifted = false) }
             }
         }
-        // 3.2.3：和主页 Composer.LayoutRow 一样——左组占剩余宽度、两组之间固定留 8dp，挤的时候不再贴在一起
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
-            layout.start(row).forEach { one(it) }
-        }
-        if (layout.end(row).isNotEmpty()) Spacer(Modifier.width(IrisDimens.space8))
-        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
-            layout.end(row).forEach { one(it) }
+        // 3.2.3：左组、右组按原尺寸排；放不下时整行等比缩小（不再把中间的按钮压扁成「速」），两组之间固定留 8dp
+        FitRow(
+            start = { Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) { layout.start(row).forEach { one(it) } } },
+            end = { Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) { layout.end(row).forEach { one(it) } } },
+            hasEnd = layout.end(row).isNotEmpty(),
+        )
+    }
+}
+
+/** left run + right run at natural size; right run pushed to the edge; if both don't fit, scale the whole row down. */
+@Composable
+private fun RowScope.FitRow(start: @Composable () -> Unit, end: @Composable () -> Unit, hasEnd: Boolean) {
+    val gapPx = with(LocalDensity.current) { IrisDimens.space8.roundToPx() }
+    Layout(contents = listOf(start, end), modifier = Modifier.weight(1f)) { (s, e), c ->
+        val free = c.copy(minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0)
+        val ps = s.first().measure(free)
+        val pe = e.first().measure(free)
+        val gap = if (hasEnd) gapPx else 0
+        val need = ps.width + gap + pe.width
+        val max = c.maxWidth
+        val k = if (need > max) max.toFloat() / need else 1f
+        val h = maxOf(ps.height, pe.height)
+        val outH = (h * k).roundToInt().coerceAtLeast(c.minHeight)
+        layout(max, outH) {
+            val cy = outH / 2
+            val origin = TransformOrigin(0f, 0.5f)
+            ps.placeWithLayer(0, cy - ps.height / 2) { scaleX = k; scaleY = k; transformOrigin = origin }
+            val ex = if (k < 1f) ((ps.width + gap) * k).roundToInt() else max - pe.width
+            pe.placeWithLayer(ex, cy - pe.height / 2) { scaleX = k; scaleY = k; transformOrigin = origin }
         }
     }
 }
