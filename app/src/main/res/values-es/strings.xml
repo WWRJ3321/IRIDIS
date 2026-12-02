@@ -2537,4 +2537,10 @@
     <string name="b320_n4">Icono de la app corregido: los iconos claro y nocturno ya no cambian juntos con el tema del sistema.</string>
     <string name="b320_n5">El chat de voz tiene el estilo Barra de chat: habla mientras ves el chat. Cámbialo en Ajustes › Voz.</string>
     <string name="b320_n6">Más easter eggs: saludos de fiestas en la portada, más frases de espera y un nuevo huevo escondido.</string>
+    <string name="v320_zv_clone_of">Imita a «%1$s»</string>
+    <string name="v320_zv_mine">Mis voces clonadas</string>
+    <string name="v320_zv_none">Aún no hay. Graba una en Nueva voz clonada</string>
+    <string name="v320_zv_clone_sub">Hablar con esta voz</string>
+    <string name="v320_zv_presets">Voces predefinidas</string>
+    <string name="b320_n7">Voces de ZONOS3: elige entre 27 o habla con tu voz clonada (Ajustes › Voz › Voz).</string>
 </resources>

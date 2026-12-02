@@ -21,6 +21,9 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.2.1", listOf(
+            f(R.string.b320_n7, "ZONOS3 可以换音色了：27 个预设音色任选，也能直接用你录的克隆音色说话（设置 › 语音 › 音色）。"),
+        )),
         Release("3.2.0", listOf(
             f(R.string.b320_n1, "朗读新增 ZONOS3 语音（设置 › 语音 下载）：声音更像真人，中英都能读，可选女声或男声，边生成边播放。"),
             b(R.string.b320_n2, "聊天页底部小白条不再挡住内容，回复能一直滑到屏幕最底下。"),

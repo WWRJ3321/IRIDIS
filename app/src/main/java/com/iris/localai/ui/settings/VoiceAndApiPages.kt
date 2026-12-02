@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.StopCircle
@@ -141,7 +142,13 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 } }
                 val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
                 val customVoice = remember(s.ttsPack, customList) { vm.activeCustomTts() }
-                Fold(!sys && customVoice == null && ttsActive?.singleSpeaker == false && !cloneOn) { androidx.compose.foundation.layout.Column {
+                // 3.2.0 ZONOS3：27 个预设音色 + 用克隆音色说话，单独一行选。
+                val zonosOn = !sys && customVoice == null && ttsActive == VoicePack.TTS_ZONOS3 && !cloneOn
+                Fold(zonosOn) { androidx.compose.foundation.layout.Column {
+                    ZonosVoiceRow(vm, s, cloneList)
+                    Divider()
+                } }
+                Fold(!sys && customVoice == null && ttsActive?.singleSpeaker == false && ttsActive != VoicePack.TTS_ZONOS3 && !cloneOn) { androidx.compose.foundation.layout.Column {
                     val female = s.ttsSpeakerId in 3..57
                     val male = s.ttsSpeakerId >= 58
                     SettingsRow(
@@ -507,5 +514,70 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * 3.2.0 ZONOS3 音色：一行显示当前音色，点开底部面板选——「我的克隆音色」（录的那几段，ZONOS3 直接模仿，
+ * 不需要 ZipVoice）在上，27 个预设音色在下（中文两个排最前）。
+ */
+@Composable
+private fun ZonosVoiceRow(vm: SettingsViewModel, s: com.iris.localai.data.AppSettings, clones: List<com.iris.localai.voice.ClonedVoice>) {
+    val c = Iris.colors
+    val zh = I18n.uiLang().startsWith("zh")
+    var open by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val clone = clones.firstOrNull { it.id == s.zonosClone }
+    val current = when {
+        clone != null -> I18n.s(R.string.v320_zv_clone_of, clone.name)
+        s.zonosVoice.isNotEmpty() -> com.iris.localai.voice.ZonosVoices.label(s.zonosVoice, zh)
+        else -> com.iris.localai.voice.ZonosVoices.label(if (s.ttsSpeakerId >= 58) com.iris.localai.voice.ZonosVoices.MALE else com.iris.localai.voice.ZonosVoices.FEMALE, zh)
+    }
+    SettingsRow(I18n.s(R.string.settings_d09e4a), subtitle = current, onClick = { open = true }, trailing = { Chevron() })
+    if (open) {
+        com.iris.localai.ui.components.IrisSheet(onDismiss = { open = false }) {
+            com.iris.localai.ui.components.SheetHeader(I18n.s(R.string.settings_d09e4a))
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
+                item { SectionTitle(I18n.s(R.string.v320_zv_mine)) }
+                if (clones.isEmpty()) item {
+                    Text(
+                        I18n.s(R.string.v320_zv_none), style = IrisType.secondary, color = c.textSecondary,
+                        modifier = Modifier.padding(horizontal = IrisDimens.pageGutter, vertical = IrisDimens.space8),
+                    )
+                }
+                items(clones.size) { i ->
+                    val v = clones[i]
+                    ZonosPick(v.name, I18n.s(R.string.v320_zv_clone_sub), selected = v.id == s.zonosClone) {
+                        vm.update { it.copy(zonosClone = v.id) }; open = false
+                    }
+                }
+                item { SectionTitle(I18n.s(R.string.v320_zv_presets)) }
+                val names = com.iris.localai.voice.ZonosVoices.ALL
+                items(names.size) { i ->
+                    val n = names[i]
+                    val label = com.iris.localai.voice.ZonosVoices.label(n, zh)
+                    val chosen = s.zonosClone.isEmpty() && (s.zonosVoice == n ||
+                        (s.zonosVoice.isEmpty() && n == (if (s.ttsSpeakerId >= 58) com.iris.localai.voice.ZonosVoices.MALE else com.iris.localai.voice.ZonosVoices.FEMALE)))
+                    ZonosPick(label.substringBefore(" · "), label.substringAfter(" · ", ""), selected = chosen) {
+                        vm.update { it.copy(zonosVoice = n, zonosClone = "") }; open = false
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZonosPick(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
+    val c = Iris.colors
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .padding(horizontal = IrisDimens.pageGutter, vertical = IrisDimens.space12),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(title, style = IrisType.body, color = c.text)
+            if (sub.isNotEmpty()) Text(sub, style = IrisType.secondary, color = c.textSecondary)
+        }
+        if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
     }
 }

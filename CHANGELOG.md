@@ -2,6 +2,10 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.1
+
+- ZONOS3 音色：设置 › 语音 › 音色 打开面板，可选 27 个预设音色（中文两个在前），或「我的克隆音色」——ZONOS3 直接拿录好的参考音频模仿（另存 ref.wav 传给原生 speaker_wav，不需要 ZipVoice）。原生库不用重编。
+
 ## 3.2.0
 
 - 朗读新增 ZONOS3 语音（设置 › 语音 › 朗读模型）：ZONOS3-Mini（Apache-2.0），Q8_0 主模型约 855 MB + 音频头约 476 MB。声音更自然，中英混读，女声 / 男声对应模型自带的两个中文音色，语速滑块可用，边生成边播放。走内置 llama.cpp v1.1.0（zonos3 + mtmd），只用 CPU；不支持 i8mm 的旧 CPU（兼容版原生库）不能用。

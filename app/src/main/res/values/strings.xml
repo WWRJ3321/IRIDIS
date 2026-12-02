@@ -2538,4 +2538,10 @@
     <string name="b320_n4">应用图标修好：浅色图标和夜色图标不再跟着系统深浅色一起变。</string>
     <string name="b320_n5">语音聊天新增「对话条」样式：边说边看聊天记录，在 设置 › 语音 里切换。</string>
     <string name="b320_n6">更多彩蛋：节日当天首页换成节日问候，等待时的碎碎念更多了，还有一个新彩蛋等你找。</string>
+    <string name="v320_zv_clone_of">模仿「%1$s」</string>
+    <string name="v320_zv_mine">我的克隆音色</string>
+    <string name="v320_zv_none">还没有，在下方「新建克隆音色」录一段</string>
+    <string name="v320_zv_clone_sub">用这段声音说话</string>
+    <string name="v320_zv_presets">预设音色</string>
+    <string name="b320_n7">ZONOS3 可以换音色了：27 个预设音色任选，也能直接用你录的克隆音色说话（设置 › 语音 › 音色）。</string>
 </resources>

@@ -457,6 +457,10 @@ data class AppSettings(
     // ---- 3.2.0 ----
     /** 语音聊天样式：false = 全屏（默认）；true = 对话条（聊天记录留在屏幕上，底部一条语音条）。 */
     val voiceCallBar: Boolean = false,
+    /** ZONOS3 预设音色名（[com.iris.localai.voice.ZonosVoices.ALL]）；"" = 按女 / 男声。 */
+    val zonosVoice: String = "",
+    /** ZONOS3 模仿的克隆音色 id（[com.iris.localai.voice.ClonedVoice.id]）；"" = 不克隆，用预设音色。 */
+    val zonosClone: String = "",
 )
 
 /** How a conversation's history is fitted into the model's context window. */

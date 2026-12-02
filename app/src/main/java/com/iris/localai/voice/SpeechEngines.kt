@@ -570,7 +570,12 @@ class SpeechSynthesizer(
             if (zonos != 0L && loadedPack == VoicePack.TTS_ZONOS3) {
                 CrashReporter.breadcrumb("语音合成 ${VoicePack.TTS_ZONOS3.id}：${text.take(40)}")
                 try {
-                    ZonosNative.speak(zonos, text, ZonosVoices.index(zonosVoices, speakerId), speed, ZONOS_SEED, ZonosChunk(onAudio))
+                    // 3.2.0：选了克隆音色就模仿它（参考音频另存成 WAV），否则用选的预设音色。
+                    val st = settings.current
+                    val ref = st.zonosClone.takeIf { it.isNotEmpty() && activeOverride == null }?.let { id -> clones.get(id) }
+                    val wav = ref?.let { v -> runCatching { clones.wav(v).absolutePath }.getOrNull() }.orEmpty()
+                    val preset = if (activeOverride == null) st.zonosVoice else ""
+                    ZonosNative.speak(zonos, text, ZonosVoices.index(zonosVoices, preset, speakerId), speed, ZONOS_SEED, ZonosChunk(onAudio), wav)
                 } finally {
                     CrashReporter.breadcrumb(null)
                 }

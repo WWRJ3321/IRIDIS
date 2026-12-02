@@ -81,3 +81,26 @@ private object VoiceBarLayoutRef {
     val gap = com.iris.localai.ui.chat.VoiceBarLayout.GAP_DP
     val pad = com.iris.localai.ui.chat.VoiceBarLayout.PAD_DP
 }
+
+class V320ZonosVoiceTest {
+    @Test fun presetsAndLabels() {
+        val Z = com.iris.localai.voice.ZonosVoices
+        assertEquals(27, Z.ALL.size); assertEquals(27, Z.ALL.toSet().size)
+        assertEquals(Z.FEMALE, Z.ALL[0])
+        assertEquals("Meilin · 中文女声 · 活力", Z.label(Z.FEMALE, true))
+        assertEquals("Gaspard · 法语男声", Z.label("Gaspard_fr_M_1", true))
+        assertEquals("Willow · English female · whisper", Z.label("Willow_en-asrm_F_1", false))
+        val names = listOf("A_en_F_1", Z.MALE, Z.FEMALE)
+        assertEquals(0, Z.index(names, "A_en_F_1", 3))
+        assertEquals(1, Z.index(names, "", 60))
+        assertEquals(2, Z.index(names, "missing", 3))
+    }
+
+    @Test fun wavHeader() {
+        val b = com.iris.localai.voice.WavBytes.pcm16(floatArrayOf(0f, 1f, -1f), 16000)
+        assertEquals(50, b.size)
+        assertEquals("RIFF", String(b, 0, 4)); assertEquals("WAVE", String(b, 8, 4)); assertEquals("data", String(b, 36, 4))
+        val bb = java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        assertEquals(16000, bb.getInt(24)); assertEquals(6, bb.getInt(40)); assertEquals(32767.toShort(), bb.getShort(46))
+    }
+}

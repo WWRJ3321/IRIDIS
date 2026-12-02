@@ -62,6 +62,18 @@ class CloneVoiceStore(context: Context) {
 
     fun audio(v: ClonedVoice): FloatArray = readFloats(File(File(root, v.id), AUDIO))
 
+    /** 3.2.0：ZONOS3 克隆要一个音频文件——参考音频另存一份 16 位 WAV（只写一次）。 */
+    @Synchronized
+    fun wav(v: ClonedVoice): File {
+        val f = File(File(root, v.id), WAV)
+        if (!f.exists() || f.length() <= 44) {
+            val tmp = File(f.path + ".tmp")
+            tmp.writeBytes(WavBytes.pcm16(audio(v), v.sampleRate))
+            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        }
+        return f
+    }
+
     private fun readAll(): List<ClonedVoice> = (root.listFiles() ?: emptyArray())
         .mapNotNull { d ->
             val meta = File(d, META)
@@ -73,6 +85,7 @@ class CloneVoiceStore(context: Context) {
     private companion object {
         const val META = "voice.json"
         const val AUDIO = "ref.f32"
+        const val WAV = "ref.wav"
 
         fun writeFloats(f: File, a: FloatArray) {
             val bb = ByteBuffer.allocate(a.size * 4).order(ByteOrder.LITTLE_ENDIAN)
@@ -157,4 +170,18 @@ object CloneAudio {
 
     /** ZipVoice: steps for the 快 / 像 switch. */
     fun steps(fidelity: Int, fast: Int, fine: Int): Int = if (fidelity == 1) fine.coerceIn(6, 32) else fast.coerceIn(2, 8)
+}
+
+/** Mono float PCM → a 16-bit PCM WAV file's bytes. Pure (unit-tested). */
+object WavBytes {
+    fun pcm16(samples: FloatArray, sampleRate: Int): ByteArray {
+        val data = samples.size * 2
+        val bb = ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN)
+        bb.put("RIFF".toByteArray()); bb.putInt(36 + data); bb.put("WAVE".toByteArray())
+        bb.put("fmt ".toByteArray()); bb.putInt(16); bb.putShort(1); bb.putShort(1)
+        bb.putInt(sampleRate); bb.putInt(sampleRate * 2); bb.putShort(2); bb.putShort(16)
+        bb.put("data".toByteArray()); bb.putInt(data)
+        for (x in samples) bb.putShort((x.coerceIn(-1f, 1f) * 32767f).toInt().toShort())
+        return bb.array()
+    }
 }

@@ -2537,4 +2537,10 @@
     <string name="b320_n4">App icon fixed: the light and night icons no longer both change with the system theme.</string>
     <string name="b320_n5">Voice chat has a new Chat bar style: talk while seeing the chat. Switch it in Settings › Voice.</string>
     <string name="b320_n6">More easter eggs: holiday greetings on the home page, more waiting quips, and a new hidden egg to find.</string>
+    <string name="v320_zv_clone_of">Sounds like “%1$s”</string>
+    <string name="v320_zv_mine">My cloned voices</string>
+    <string name="v320_zv_none">None yet. Record one under New cloned voice</string>
+    <string name="v320_zv_clone_sub">Speak in this voice</string>
+    <string name="v320_zv_presets">Preset voices</string>
+    <string name="b320_n7">ZONOS3 voices: pick from 27 presets, or speak in a voice you cloned (Settings › Voice › Voice).</string>
 </resources>

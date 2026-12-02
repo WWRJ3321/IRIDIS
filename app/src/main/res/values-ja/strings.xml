@@ -2537,4 +2537,10 @@
     <string name="b320_n4">アプリアイコンを修正：ライトとナイトのアイコンがシステムの明暗に合わせて両方変わらなくなりました。</string>
     <string name="b320_n5">音声チャットに「会話バー」表示を追加：話しながら履歴を見られます。設定 › 音声 で切替。</string>
     <string name="b320_n6">イースターエッグ追加：祝日はホームにあいさつ、待ち時間のひとことも増え、新しい隠し要素も。</string>
+    <string name="v320_zv_clone_of">「%1$s」の声</string>
+    <string name="v320_zv_mine">クローン音声</string>
+    <string name="v320_zv_none">まだありません。下の「新しいクローン音声」で録音</string>
+    <string name="v320_zv_clone_sub">この声で話す</string>
+    <string name="v320_zv_presets">プリセット音声</string>
+    <string name="b320_n7">ZONOS3 の声を選べるように：27 のプリセット、または録音したクローン音声で話せます（設定 › 音声 › 声）。</string>
 </resources>
