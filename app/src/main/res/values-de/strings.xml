@@ -2545,4 +2545,5 @@
     <string name="b320_n7">ZONOS3-Stimmen: 27 Vorgaben oder ein eigener Stimmklon (Einstellungen › Sprache › Stimme).</string>
     <string name="b322_n1">Stimmklone brauchen kein ZipVoice mehr: Mit ZONOS3 aufnehmen, wählen und anhören; der Bereich bleibt auch ohne ZipVoice.</string>
     <string name="b323_n1">Behoben: Mit GPU und KV-Kompression wiederholte das Modell manchmal ein Zeichen (z. B. hhh).</string>
+    <string name="b323_n2">Behoben: Im Startseiten-Layout berührten sich die Knöpfe beider Seiten bei voller Zeile.</string>
 </resources>

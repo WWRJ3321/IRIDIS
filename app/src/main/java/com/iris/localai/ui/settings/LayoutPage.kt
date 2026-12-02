@@ -263,10 +263,11 @@ private fun EditRow(
                 ) { MiniButton(item, lifted = false) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
+        // 3.2.3：和主页 Composer.LayoutRow 一样——左组占剩余宽度、两组之间固定留 8dp，挤的时候不再贴在一起
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
             layout.start(row).forEach { one(it) }
         }
-        Spacer(Modifier.weight(1f))
+        if (layout.end(row).isNotEmpty()) Spacer(Modifier.width(IrisDimens.space8))
         Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
             layout.end(row).forEach { one(it) }
         }

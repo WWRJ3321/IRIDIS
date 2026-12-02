@@ -5,6 +5,7 @@
 ## 3.2.3
 
 - 修复：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0）时，系统提示 KV 落盘读回后模型一直输出同一个字（如 hhh）。原因：ggml-opencl 的 set_tensor 把整块量化 KV 当权重转成 SoA 布局并按整块大小读数据。现在这种组合不落盘（KvPrefixCache.supported）；缓存标签另加入原生库版本与激活专家数，App 升级后旧缓存自动作废。
+- 修复：主页布局编辑页左右两组按钮放满时贴在一起（LayoutPage.EditRow 改为与主页 LayoutRow 相同：左组 weight、两组间固定 8dp）。
 
 ## 3.2.2
 

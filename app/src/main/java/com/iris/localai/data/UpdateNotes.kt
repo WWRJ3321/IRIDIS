@@ -23,6 +23,7 @@ object UpdateNotes {
     val RELEASES: List<Release> = listOf(
         Release("3.2.3", listOf(
             b(R.string.b323_n1, "修复：GPU 加 KV 压缩时，模型偶尔一直重复输出同一个字（比如 hhh）。"),
+            b(R.string.b323_n2, "修复：主页布局页里，两边按钮挤的时候贴在一起。"),
         )),
         Release("3.2.2", listOf(
             b(R.string.b322_n1, "克隆音色不再依赖 ZipVoice：装了 ZONOS3 就能录、能选、能试听克隆音色，ZipVoice 删了也不会让「克隆音色」整栏消失。"),

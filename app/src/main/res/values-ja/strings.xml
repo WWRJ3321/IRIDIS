@@ -2545,4 +2545,5 @@
     <string name="b320_n7">ZONOS3 の声を選べるように：27 のプリセット、または録音したクローン音声で話せます（設定 › 音声 › 声）。</string>
     <string name="b322_n1">クローン音声は ZipVoice 不要に：ZONOS3 があれば録音・選択・試聴でき、ZipVoice を削除しても欄が消えません。</string>
     <string name="b323_n1">修正：GPU と KV 圧縮の併用時、モデルが同じ文字（hhh など）を繰り返すことがある問題。</string>
+    <string name="b323_n2">修正：ホームレイアウトで、行がいっぱいの時に左右のボタンがくっつく問題。</string>
 </resources>
