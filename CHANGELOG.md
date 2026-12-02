@@ -2,6 +2,10 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.3
+
+- 修复：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0）时，系统提示 KV 落盘读回后模型一直输出同一个字（如 hhh）。原因：ggml-opencl 的 set_tensor 把整块量化 KV 当权重转成 SoA 布局并按整块大小读数据。现在这种组合不落盘（KvPrefixCache.supported）；缓存标签另加入原生库版本与激活专家数，App 升级后旧缓存自动作废。
+
 ## 3.2.2
 
 - 修复：ZipVoice（已下架）删除后「克隆音色」整栏消失。现在装了 ZONOS3 就显示该栏：克隆音色可录、可选（VoiceChoice.pickCloneVoice → ZONOS3 zonosClone）、可试听（SpeechSynthesizer.prepare 对 override 走 ZONOS3）；ZipVoice 行只在已安装时出现。

@@ -15,8 +15,17 @@ object KvPrefixCache {
     fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
 
     /** 模型文件 + KV 设置；任何一项变了就是另一份缓存。纯函数。 */
-    fun tag(path: String, sizeAndTime: Pair<Long, Long>, kvType: Int, flash: Boolean, gpu: Boolean, mtp: Int): String =
-        "$path|${sizeAndTime.first}|${sizeAndTime.second}|kv$kvType|fa${if (flash) 1 else 0}|${if (gpu) "gpu" else "cpu"}|mtp$mtp"
+    fun tag(path: String, sizeAndTime: Pair<Long, Long>, kvType: Int, flash: Boolean, gpu: Boolean, mtp: Int,
+            expertUsed: Int = 0, build: String = ""): String =
+        "$path|${sizeAndTime.first}|${sizeAndTime.second}|kv$kvType|fa${if (flash) 1 else 0}|${if (gpu) "gpu" else "cpu"}|mtp$mtp" +
+            (if (expertUsed > 0) "|e$expertUsed" else "") + (if (build.isNotEmpty()) "|b$build" else "")
+
+    /**
+     * 3.2.3：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0，需闪电注意力）时不落盘。ggml-opencl 的 set_tensor
+     * 把整块量化 KV 当权重转成 SoA 布局（还按整块大小读数据），从盘里读回的 KV 因此全乱，
+     * 模型就会一直吐「hhh」之类同一个字；清缓存删掉 .kvc 后第一次正常、下一次命中又坏。
+     */
+    fun supported(gpu: Boolean, flash: Boolean, kvType: Int): Boolean = !(gpu && flash && kvType > 0)
 
     /** 删半截的 .tmp，再按最近使用保留到 [max]（.kvc 与它的 .d 一起算、一起删）。 */
     fun prune(dir: File, max: Long = MAX_BYTES) {

@@ -2545,4 +2545,5 @@
     <string name="v320_zv_presets">预设音色</string>
     <string name="b320_n7">ZONOS3 可以换音色了：27 个预设音色任选，也能直接用你录的克隆音色说话（设置 › 语音 › 音色）。</string>
     <string name="b322_n1">克隆音色不再依赖 ZipVoice：装了 ZONOS3 就能录、能选、能试听克隆音色，ZipVoice 删了也不会让「克隆音色」整栏消失。</string>
+    <string name="b323_n1">修复：GPU 加 KV 压缩时，模型偶尔一直重复输出同一个字（比如 hhh）。</string>
 </resources>

@@ -118,3 +118,17 @@ class V322CloneTest {
         assertEquals("abc", V.pickCloneVoice(s0, "abc", zipInUse = false, zonosInstalled = false).cloneVoiceId)
     }
 }
+
+class V323KvDiskTest {
+    @Test fun gpuQuantKvSkipsDisk() {
+        val K = com.iris.localai.engine.KvPrefixCache
+        assertFalse(K.supported(gpu = true, flash = true, kvType = 1))
+        assertFalse(K.supported(gpu = true, flash = true, kvType = 2))
+        assertTrue(K.supported(gpu = true, flash = true, kvType = 0))
+        assertTrue(K.supported(gpu = false, flash = true, kvType = 1))
+        assertTrue(K.supported(gpu = true, flash = false, kvType = 1))
+        val a = K.tag("/m", 1L to 2L, 0, true, false, 0, build = "326-iris_llama")
+        assertFalse(a == K.tag("/m", 1L to 2L, 0, true, false, 0, build = "327-iris_llama"))
+        assertFalse(a == K.tag("/m", 1L to 2L, 0, true, false, 0, expertUsed = 4, build = "326-iris_llama"))
+    }
+}

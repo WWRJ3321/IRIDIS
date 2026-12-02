@@ -2544,4 +2544,5 @@
     <string name="v320_zv_presets">Voces predefinidas</string>
     <string name="b320_n7">Voces de ZONOS3: elige entre 27 o habla con tu voz clonada (Ajustes › Voz › Voz).</string>
     <string name="b322_n1">Las voces clonadas ya no necesitan ZipVoice: con ZONOS3 puedes grabarlas, elegirlas y escucharlas, y la sección no desaparece al borrar ZipVoice.</string>
+    <string name="b323_n1">Corregido: con GPU y compresión KV, el modelo a veces repetía un mismo carácter (como hhh).</string>
 </resources>
