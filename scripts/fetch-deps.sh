@@ -11,7 +11,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 LLAMA_REPO="https://github.com/ggml-org/llama.cpp"
-LLAMA_COMMIT="171527522610996f5f0acf12334e185156ca8f44"  # v1.1.0 (tag), 2026-11-26 (ggml 1.1.1, Hexagon 2.0, Adreno coopmat GEMM; old llama_batch API deprecated, still built)
+LLAMA_COMMIT="0df40737cdbfc607aab2f21a5b75eec6d36be656"  # b12939 (tag), 2026-12-02 (3.2.5: MiniCPM5 MoE / minicpm5_moe from b12847; v1.1.0 = 1715275 before)
 
 SHERPA_VERSION="1.13.8"
 SHERPA_SHA256="b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471"

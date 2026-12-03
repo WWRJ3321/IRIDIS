@@ -4,7 +4,8 @@
 |---|---|
 | IRIDIS / Iris | 应用名；代码包 com.iris.localai |
 | LES | 前瞻专家调度（Lookahead Expert Scheduling）：MoE 模型在 CPU 上提前预取下一层专家，llama.cpp 分支 iris-v1 |
-| iris-v1 | 自维护的 llama.cpp 分支（v1.0.0 + LES + mmap 预取），产物 libiris_llama.so |
+| iris-v1 | 自维护的 llama.cpp 分支（上游 b12939 + LES + mmap 预取，3.2.5 起；此前 v1.1.0），产物 libiris_llama.so；Hexagon 版 libiris_lhtp.so 与官方 b12939 Hexagon 运行库同一提交 |
+| minicpm5_moe | MiniCPM5-15B-A2.5B 的 GGUF 架构名（llama.cpp b12847 起支持，3.2.5 起可用；不走 LES，compat 库不支持） |
 | compat / legacy | libiris_llama_compat.so，给无 i8mm 的老芯片；自 2.5.3 未重编，普通版出包时剥离 |
 | Edge0 | Edge0-35B 实验引擎（独立 libiris_edge0.so，专家从存储流式读取），资产在 HF WWRJ-2025/Edge0-35B-IRIDIS |
 | GenieX | 高通 NPU 上跑 GGUF 的运行时（可下载） |

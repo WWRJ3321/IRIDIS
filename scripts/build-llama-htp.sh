@@ -3,15 +3,16 @@
 #  - libiris_lhtp.so: our JNI + llama.cpp (third_party/llama.cpp, see fetch-deps.sh) built with the NDK, CPU only,
 #    ggml-base exported.
 #  - libiris-hexagon.so + libiris-htp-v73..v85.so: ggml-hexagon host + HTP skels from the official
-#    llama.cpp release b12099 (bee2332; 2.3.6). Still pinned at b12099 although fetch-deps.sh moved to v1.1.0 (3.1.5), built by
-#    upstream CI with the Hexagon SDK. Renamed so they never collide with GenieX's older copies:
+#    llama.cpp release b12939 (0df4073; 3.2.5), the same commit as fetch-deps.sh, built by
+#    upstream CI with the Hexagon SDK (b12099 / bee2332 from 2.3.6 to 3.2.4). Renamed so they never collide with GenieX's older copies:
 #    host soname libggml-hexagon.so -> libiris-hexagon.so, NEEDED libggml-base.so -> libiris_lhtp.so,
-#    skel URI/soname libggml-htp-vNN.so -> libiris-htp-vNN.so (same length, in-place).
+#    skel URI/soname libggml-htp-vNN.so -> libiris-htp-vNN.so (same length, in-place; since b12939 the host
+#    builds the URI from the prefix "libggml-htp-v", older hosts had "file:///libggml-htp-v%u.so").
 # Usage: NDK=/path/to/android-ndk sh scripts/build-llama-htp.sh   (needs patchelf, curl)
 set -eu
 cd "$(dirname "$0")/.."
 NDK="${NDK:?set NDK=/path/to/android-ndk}"
-REL=b12099
+REL=b12939
 BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
 B=build-native-htp; rm -rf "$B"
 cmake -G Ninja -S app/src/main/cpp -B "$B" \
@@ -35,12 +36,20 @@ def sub(data, a, b):
     if n == 0: print("note: not found", a)
     return data.replace(a, b), n
 p = os.path.join(out, 'libiris-hexagon.so')
-d, n = sub(open(p, 'rb').read(), b'file:///libggml-htp-v%u.so', b'file:///libiris-htp-v%u.so'); open(p, 'wb').write(d)
+d, n = sub(open(p, 'rb').read(), b'file:///libggml-htp-v%u.so', b'file:///libiris-htp-v%u.so')
+d, n2 = sub(d, b'\x00libggml-htp-v\x00', b'\x00libiris-htp-v\x00')
+assert n + n2 > 0, 'skel name not found in libggml-hexagon.so'
+open(p, 'wb').write(d)
 for v in (73, 75, 79, 81, 85):
     s = open(os.path.join(lib, f'libggml-htp-v{v}.so'), 'rb').read()
     s, _ = sub(s, f'libggml-htp-v{v}.so'.encode(), f'libiris-htp-v{v}.so'.encode())
     open(os.path.join(out, f'libiris-htp-v{v}.so'), 'wb').write(s)
 PY
+# every ggml symbol the host needs must be exported by libiris_lhtp.so (same commit)
+"$BIN/llvm-nm" -D --undefined-only "$OUT/libiris-hexagon.so" | awk '{print $2}' | grep '^ggml_' | sort -u > "$T/und"
+"$BIN/llvm-nm" -D --defined-only "$OUT/libiris_lhtp.so" | awk '{print $3}' | sort -u > "$T/def"
+missing=$(comm -23 "$T/und" "$T/def")
+[ -z "$missing" ] || { echo "libiris_lhtp.so lacks: $missing" >&2; exit 1; }
 echo "$REL" > "$OUT/VERSION"
 rm -rf "$T"
 ls -la "$OUT"
