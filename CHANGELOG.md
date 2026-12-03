@@ -2,6 +2,14 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.5
+
+- 支持 MiniCPM5-15B-A2.5B（vc332）：内置 llama.cpp 从 v1.1.0（1715275）升到 b12939（0df4073，2026-12-02），含 b12847 起的 minicpm5_moe 架构。native-patches 随之 rebase：llama-mmap-prefetch.patch 不变；llama-les.patch 与上游新增的 get_yarn_attn_factor、FP8/NVFP4 权重 scale 检查合并（检查跳过 LES 合成的槽位视图），A2 拆分条件改用 get_weight_scale()。LES 仍只用于 qwen35moe，MiniCPM5 按普通 MoE 加载（可开专家按需加载）。兼容版原生库（libiris_llama_compat.so）未重编，不能加载 MiniCPM5。
+- Hexagon NPU 版 GGUF 引擎（libiris_lhtp.so + libiris-hexagon.so + libiris-htp-v73…v85.so）改为与主引擎同一提交：官方 b12939 snapdragon 包，整套替换（此前运行库停在 b12099）。b12939 起 ggml-hexagon 用前缀「libggml-htp-v」拼 skel 名，build-llama-htp.sh 同步改名并在打包时核对 libiris_lhtp.so 导出了运行库需要的全部 ggml 符号。
+- 推荐「对话」新增两项：MiniCPM5 15B-A2.5B Q4_K_M（官方 openbmb/MiniCPM5-15B-A2.5B-GGUF，9.12 GB，魔搭 OpenBMB 同名仓库可下）与 Q3_K_M（bartowski/MiniCPM5-15B-A2.5B-GGUF，7.51 GB），Apache-2.0。GGUF 自带模板是 ChatML + <think>，思考开关沿用现有 enable_thinking 处理（开：预填 <think>；关：空思考块）。
+- 智能体：读懂 MiniCPM5 自带的工具调用 `<function name="…"><param name="…">…</param></function>`（含 CDATA 多行值），流式时在 </function> 处停下并隐藏调用文本。
+- 简约顶栏：设置子页顶部去掉 vc330 加的实心底与渐隐遮罩，只留返回键与标题胶囊浮在内容上。
+
 ## 3.2.4
 
 - 省电（vc331）：GGUF 在 CPU 上推理时，llama 上下文以前不挂 ggml 线程池（GGML_OPENMP 关），ggml-cpu 每次图计算（每出一个 token）都新建再 join 一组工作线程。现在纯 CPU 加载时 iris_engine 在解码线程上用 ggml_threadpool_new 建一个常驻线程池，llama_attach_threadpool 同时用于解码与预填充（MTP 草稿上下文共用）。线程仍从解码线程创建，继承资源档的核心与 nice；线程数变多（降温回升）或核心 / nice 变了（换档、实时切档）时改用匹配的池或新建（每次加载最多 4 个，之后退回每图新建）。轮询保持 ggml 默认，token 之间暂停线程池（ggml_threadpool_pause），工作线程在两次解码之间睡眠，和以前线程不存在时一样不空转。GPU / NPU 加载不变。卸载时先释放上下文再释放线程池。兼容版原生库（libiris_llama_compat.so）未重编，保持原样。

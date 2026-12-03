@@ -117,6 +117,19 @@ object RecommendedCatalog {
     const val CODER_DEMO = "用 Three.js 写一个单文件 HTML：星空中漂浮着一颗缓慢自转的彩色立方体，周围环绕几个发光小球，" +
         "有柔和灯光和阴影，可以用鼠标或手指拖动旋转视角。直接输出完整代码。"
 
+    /**
+     * 3.2.5：MiniCPM5-15B-A2.5B（OpenBMB，minicpm5_moe，160 专家激活 16 + 1 共享，会思考，Apache-2.0；内置 llama.cpp b12939 起能加载，
+     * 兼容版原生库不支持）。Q4_K_M 用官方 openbmb 仓库（HF 修订 9f0e57b2c67d789c4d746ea10090653fa37886c9，9,115,883,936 B，
+     * sha256 658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523；魔搭 OpenBMB 同名仓库同一文件）。官方没有 Q3，
+     * Q3_K_M 取 bartowski imatrix 量化（HF 修订 8af4eab0f09d09d81cfcaaa5b6e6b85be3ee128a，7,511,274,784 B，
+     * sha256 3ae35f53222c822a3f4bb982b7da1ac2ec549d1d80fdca3045672ec5b6f65bca；魔搭无副本）。不用 OpenBMB 的 -LCO 重打包（标准 llama.cpp 读不了）。
+     * 两个 GGUF 都带官方 jinja 模板（ChatML + <think>，enable_thinking 开关；工具调用是 <function name=…><param name=…> XML）。HF API 2026-12-03。
+     */
+    const val MINICPM5_REPO = "openbmb/MiniCPM5-15B-A2.5B-GGUF"
+    const val MINICPM5_Q3_REPO = "bartowski/MiniCPM5-15B-A2.5B-GGUF"
+    const val MINICPM5_Q4_BYTES = 9_115_883_936L
+    const val MINICPM5_Q3_BYTES = 7_511_274_784L
+
     const val HYMT3_REPO = "Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF"
     const val HYMT3_FILE = "Hy-MT3-1.8B-Q4_0.gguf"
     const val HYMT3_BYTES = 1_079_996_704L
@@ -181,6 +194,17 @@ object RecommendedCatalog {
         lms3("8B", 5_027_783_968L, I18n.s(R.string.data_0ca462)),
         // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix，HF tree API 2026-11-14。
         gguf("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf", 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
+        // 3.2.5：MiniCPM5 15B-A2.5B（用户 2026-12-03 同意加入推荐）。Q4 约 16 GB 内存，Q3 约 12 GB 内存。
+        Item(
+            MINICPM5_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B", I18n.s(R.string.b325_minicpm5_purpose),
+            MINICPM5_Q4_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_REPO, "MiniCPM5-15B-A2.5B-Q4_K_M.gguf", MINICPM5_Q4_BYTES),
+            quant = "Q4_K_M", licence = APACHE,
+        ),
+        Item(
+            MINICPM5_Q3_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B（Q3）", I18n.s(R.string.b325_minicpm5_q3_purpose),
+            MINICPM5_Q3_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_Q3_REPO, "MiniCPM5-15B-A2.5B-Q3_K_M.gguf", MINICPM5_Q3_BYTES),
+            quant = "Q3_K_M", licence = APACHE,
+        ),
         // r4：推荐里的 MoE 只留 Edge0-35B（用户 2026-11-22）；REAP / LFM2.5 去掉，仍可在线搜索下载。
         // 实验: Edge0-35B（Qwen3.6-35B-A3B 底座 + LoRA + prerouter，SSD 流式专家，仅 CPU / i8mm）。
         // 资产由我们用官方 make_assets.py 从 Edge0/Edge0-35B-A3B-preview 转换，托管在 HF（hf-mirror 同步）。

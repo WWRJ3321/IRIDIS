@@ -2543,4 +2543,9 @@
     <string name="b323_n5">修復：「關於」等設定頁往下滑時，文字會從頂部返回鍵和標題旁邊露出來。</string>
     <string name="b323_n6">移除三個只能非商用的舊語音（小雅、標貝、ZipVoice），已下載的會自動清理；克隆音色改由 ZONOS3 來讀。</string>
     <string name="b324_n1">用 CPU 跑本機模型時更省電：出字時重複使用運算執行緒，不再每個字都重新建立。</string>
+    <string name="b325_minicpm5_purpose">面壁 MoE，啟用 2.5B，會思考，需要 16 GB 記憶體</string>
+    <string name="b325_minicpm5_q3_purpose">更小的 Q3 版，需要 12 GB 記憶體</string>
+    <string name="b325_n1">支援 MiniCPM5-15B-A2.5B（面壁 MoE，會思考），推薦裡可直接下載：Q4 適合 16 GB 記憶體，Q3 適合 12 GB。</string>
+    <string name="b325_n2">推理引擎（llama.cpp）更新，NPU 執行庫一起更新；智慧體能讀懂 MiniCPM5 內建的工具呼叫格式。</string>
+    <string name="b325_n3">設定頁頂部不再有白色遮罩。</string>
 </resources>

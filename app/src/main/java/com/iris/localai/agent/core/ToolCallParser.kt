@@ -164,7 +164,7 @@ object ToolCallParser {
     private val GLM_NAME_TAIL = Regex("(?s)<?\\s*[\"']?([A-Za-z_][A-Za-z0-9_.\\-]*)[\"']?\\s*>?\\s*:?\\s*$")
     private val NOT_NAMES = setOf("tool_call", "arg_key", "arg_value", "function", "parameter")
     /** markup that only ever appears in a tool call; never left as the visible answer. */
-    private val CALL_MARKUP = Regex("(?i)</?arg_key>|</?arg_value>|</?tool_call>|<function\\s*=|<parameter\\s*=")
+    private val CALL_MARKUP = Regex("(?i)</?arg_key>|</?arg_value>|</?tool_call>|<function\\s*=|<parameter\\s*=|<function\\s+name\\s*=")
 
     internal fun glmArgs(s: String): JsonObject = buildJsonObject {
         ARG_PAIR.findAll(s).forEach { m ->
@@ -365,7 +365,28 @@ object ToolCallParser {
     private val K2_ARG_TYPE = Regex("(?s)<ifm\\|arg_type>.*?</ifm\\|arg_type>\\s*")
     private val K2_THINK = Regex("<(/?)ifm\\|think(?:_fast|_faster)?>")
 
-    internal fun k2Normalize(s: String): String {
+    /**
+     * 3.2.5: MiniCPM5 native call `<function name="x"><param name="k">v</param></function>` (multi-line
+     * values in `<![CDATA[…]]>`) → `<tool_call><function=x><parameter=k>v</parameter></function></tool_call>`,
+     * the qwen3_coder form read below.
+     */
+    private val MCPM_FN = Regex("(?is)<function\\s+name\\s*=\\s*[\"']([A-Za-z_][A-Za-z0-9_.\\-]*)[\"']\\s*>(.*?)(?:</function>|$)")
+    private val MCPM_PARAM = Regex("(?is)<param\\s+name\\s*=\\s*[\"']([A-Za-z_][A-Za-z0-9_\\-]*)[\"']\\s*>(?:\\s*<!\\[CDATA\\[(.*?)]]>\\s*|(.*?))(?:</param>|(?=<param\\s)|$)")
+    private val MCPM_OPEN = Regex("(?i)<function\\s+name\\s*=")
+
+    internal fun minicpmNormalize(s: String): String {
+        if (!MCPM_OPEN.containsMatchIn(s)) return s
+        return MCPM_FN.replace(s) { m ->
+            val params = MCPM_PARAM.findAll(m.groupValues[2]).joinToString("") { p ->
+                val v = p.groups[2]?.value ?: p.groupValues[3]
+                "<parameter=${p.groupValues[1]}>$v</parameter>"
+            }
+            "<tool_call>\n<function=${m.groupValues[1]}>$params</function>\n</tool_call>"
+        }
+    }
+
+    internal fun k2Normalize(raw: String): String {
+        val s = minicpmNormalize(raw)
         if (!s.contains("ifm|")) return s
         var t = K2_ARG_TYPE.replace(s, "").replace("<ifm|tool_calls>", "").replace("</ifm|tool_calls>", "")
         for (x in listOf("tool_call", "arg_key", "arg_value")) t = t.replace("<ifm|$x>", "<$x>").replace("</ifm|$x>", "</$x>")
@@ -579,6 +600,11 @@ object ToolCallParser {
                 val close = s.indexOf(K2_CALL_CLOSE, k + K2_CALL_OPEN.length)
                 return if (close >= 0) close + K2_CALL_CLOSE.length else null
             }
+        }
+        // 3.2.5: MiniCPM5 `<function name="…">…</function>` ends at its own close tag.
+        MCPM_OPEN.find(s, noThinkStart)?.let { m ->
+            val close = s.indexOf("</function>", m.range.last + 1, ignoreCase = true)
+            return if (close >= 0) close + "</function>".length else null
         }
         // inside unfinished thinking the model often *mentions* "<tool_response>" while
         // reading the results ("the <tool_response> shows…"); cutting there ended the turn with

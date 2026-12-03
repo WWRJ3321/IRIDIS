@@ -2543,4 +2543,9 @@
     <string name="b323_n5">Behoben: Beim Scrollen in „Über“ und anderen Einstellungsseiten schien oben Text um Zurück-Knopf und Titel durch.</string>
     <string name="b323_n6">Drei alte, nur nicht-kommerziell nutzbare Stimmen entfernt (Xiaoya, Biaobei, ZipVoice); geladene Dateien werden aufgeräumt. Geklonte Stimmen spricht jetzt ZONOS3.</string>
     <string name="b324_n1">Weniger Stromverbrauch bei lokalen Modellen auf der CPU: Antworten nutzen dieselben Rechen-Threads weiter, statt für jedes Wort neue zu starten.</string>
+    <string name="b325_minicpm5_purpose">MoE, 2,5B aktiv, denkt; 16 GB RAM</string>
+    <string name="b325_minicpm5_q3_purpose">Kleinere Q3-Version; 12 GB RAM</string>
+    <string name="b325_n1">MiniCPM5-15B-A2.5B (OpenBMB-MoE, denkt mit) wird unterstützt und ist unter Empfohlen: Q4 für 16 GB RAM, Q3 für 12 GB.</string>
+    <string name="b325_n2">Inferenz-Engine (llama.cpp) und NPU-Laufzeit aktualisiert; der Agent versteht das eigene Tool-Aufruf-Format von MiniCPM5.</string>
+    <string name="b325_n3">Kein weißer Balken mehr oben auf den Einstellungsseiten.</string>
 </resources>

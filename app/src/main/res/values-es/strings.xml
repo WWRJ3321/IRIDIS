@@ -2543,4 +2543,9 @@
     <string name="b323_n5">Corregido: al desplazar Acerca de y otros ajustes, el texto ya no asoma junto al botón Atrás y el título.</string>
     <string name="b323_n6">Se quitaron tres voces antiguas solo para uso no comercial (Xiaoya, Biaobei, ZipVoice); las descargadas se limpian solas. Las voces clonadas ahora las lee ZONOS3.</string>
     <string name="b324_n1">Menos consumo al usar modelos locales en la CPU: las respuestas reutilizan los mismos hilos de cálculo en lugar de crear unos nuevos para cada palabra.</string>
+    <string name="b325_minicpm5_purpose">MoE, 2,5B activos, razona; 16 GB de RAM</string>
+    <string name="b325_minicpm5_q3_purpose">Versión Q3 más ligera; 12 GB de RAM</string>
+    <string name="b325_n1">Compatible con MiniCPM5-15B-A2.5B (MoE de OpenBMB, con razonamiento), disponible en Recomendados: Q4 para 16 GB de RAM, Q3 para 12 GB.</string>
+    <string name="b325_n2">Motor de inferencia (llama.cpp) actualizado junto con el runtime de NPU; el agente entiende el formato de llamadas a herramientas de MiniCPM5.</string>
+    <string name="b325_n3">Ya no aparece una franja blanca arriba en los ajustes.</string>
 </resources>
