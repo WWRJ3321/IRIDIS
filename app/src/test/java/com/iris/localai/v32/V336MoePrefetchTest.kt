@@ -43,7 +43,7 @@ class V336MoePrefetchTest {
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
-        assertEquals("336", Regex("versionCode = (\\d+)").find(g)!!.groupValues[1])
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 336)
         assertTrue(g.contains("versionName = \"3.2.5\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.2.5", r.version)

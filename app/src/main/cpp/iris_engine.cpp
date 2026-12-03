@@ -384,6 +384,43 @@ std::string Engine::spec_status() const {
     return spec_status_;
 }
 
+
+// vc337: MiniCPM5 marks its call markup (`<function`, `</function>`, `<param`, `</param>`,
+// `<tool_call>` …) as special tokens; detokenizing with special=false dropped them, so the reply
+// read `name="web_search">{…}` and the agent could neither find nor hide the call. Only control
+// tokens whose whole text is one of these tags are rendered; end-of-generation tokens never are.
+void Engine::init_show_special() {
+    show_special_.clear();
+    if (!vocab_) return;
+    static const char *const kTags[] = {
+        "<function", "</function>", "<param", "</param>",
+        "<tool_call>", "</tool_call>", "<tool_response>", "</tool_response>",
+        "<arg_key>", "</arg_key>", "<arg_value>", "</arg_value>",
+    };
+    const int32_t n = llama_vocab_n_tokens(vocab_);
+    if (n <= 0) return;
+    int32_t shown = 0;
+    for (int32_t t = 0; t < n; ++t) {
+        if (!(llama_vocab_get_attr(vocab_, t) & LLAMA_TOKEN_ATTR_CONTROL)) continue;
+        if (llama_vocab_is_eog(vocab_, t)) continue;
+        const char *text = llama_vocab_get_text(vocab_, t);
+        if (!text || text[0] != '<') continue;
+        for (const char *tag : kTags) {
+            if (std::strcmp(text, tag) == 0) {
+                if (show_special_.empty()) show_special_.assign((size_t) n, false);
+                show_special_[(size_t) t] = true;
+                ++shown;
+                break;
+            }
+        }
+    }
+#if defined(__ANDROID__)
+    if (shown > 0) __android_log_print(ANDROID_LOG_INFO, "IrisNative", "call markup tokens rendered: %d", shown);
+#else
+    (void) shown;
+#endif
+}
+
 void Engine::free_all() {
     free_spec();
     spec_status_ = "off";
@@ -403,6 +440,7 @@ void Engine::free_all() {
     ctx_ = nullptr;
     model_ = nullptr;
     vocab_ = nullptr;
+    show_special_.clear();
     template_.clear();
     kv_tokens_.clear();
     n_ctx_ = 0;
@@ -671,6 +709,7 @@ bool Engine::load(const std::string &path, const LoadParams &params,
         return false;
     }
     vocab_ = llama_model_get_vocab(model_);
+    init_show_special();
 
     const int32_t n_train = llama_model_n_ctx_train(model_);
     int32_t n_ctx = params.n_ctx > 0 ? params.n_ctx : 4096;
@@ -1590,10 +1629,11 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
         if (llama_vocab_is_eog(vocab_, tok)) { st.stop = StopReason::EndOfGeneration; break; }
         st.generated_tokens++;
 
-        int32_t n = llama_token_to_piece(vocab_, tok, piece.data(), (int32_t) piece.size(), 0, false);
+        const bool show = tok >= 0 && (size_t) tok < show_special_.size() && show_special_[(size_t) tok];
+        int32_t n = llama_token_to_piece(vocab_, tok, piece.data(), (int32_t) piece.size(), 0, show);
         if (n < 0) {
             piece.resize((size_t) -n);
-            n = llama_token_to_piece(vocab_, tok, piece.data(), (int32_t) piece.size(), 0, false);
+            n = llama_token_to_piece(vocab_, tok, piece.data(), (int32_t) piece.size(), 0, show);
         }
         if (n > 0) pending.append(piece.data(), (size_t) n);
 

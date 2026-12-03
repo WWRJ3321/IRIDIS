@@ -257,6 +257,11 @@ private:
     llama_model *model_ = nullptr;
     llama_context *ctx_ = nullptr;
     const llama_vocab *vocab_ = nullptr;
+    // vc337: control tokens whose text is tool-call markup (MiniCPM5 `<function` / `</function>` /
+    // `<param` / `</param>`, `<tool_call>` …). They are rendered in the reply so the agent's parser
+    // sees the call; every other control token stays hidden as before.
+    std::vector<bool> show_special_;
+    void init_show_special();
     std::string template_;           // raw jinja template from GGUF metadata (may be empty)
     bool use_chatml_fallback_ = false;
     std::string gpu_name_;

@@ -373,16 +373,77 @@ object ToolCallParser {
     private val MCPM_FN = Regex("(?is)<function\\s+name\\s*=\\s*[\"']([A-Za-z_][A-Za-z0-9_.\\-]*)[\"']\\s*>(.*?)(?:</function>|$)")
     private val MCPM_PARAM = Regex("(?is)<param\\s+name\\s*=\\s*[\"']([A-Za-z_][A-Za-z0-9_\\-]*)[\"']\\s*>(?:\\s*<!\\[CDATA\\[(.*?)]]>\\s*|(.*?))(?:</param>|(?=<param\\s)|$)")
     private val MCPM_OPEN = Regex("(?i)<function\\s+name\\s*=")
+    /** vc337: `<function` (one token for MiniCPM5) still waiting for ` name=` at the end of the stream. */
+    private val MCPM_TAIL = Regex("<f(?:u(?:n(?:c(?:t(?:i(?:o(?:n(?:\\s+(?:n(?:a(?:m(?:e\\s*)?)?)?)?)?)?)?)?)?)?)?)?")
 
-    internal fun minicpmNormalize(s: String): String {
+    internal fun minicpmNormalize(raw: String): String {
+        val s = restoreMcpm(raw)
         if (!MCPM_OPEN.containsMatchIn(s)) return s
         return MCPM_FN.replace(s) { m ->
-            val params = MCPM_PARAM.findAll(m.groupValues[2]).joinToString("") { p ->
+            val name = m.groupValues[1]
+            val body = m.groupValues[2]
+            val params = MCPM_PARAM.findAll(body).joinToString("") { p ->
                 val v = p.groups[2]?.value ?: p.groupValues[3]
                 "<parameter=${p.groupValues[1]}>$v</parameter>"
             }
-            "<tool_call>\n<function=${m.groupValues[1]}>$params</function>\n</tool_call>"
+            // vc337: MiniCPM5 also writes the arguments as one JSON object: `<function name="x">{"k": "v"}</function>`.
+            val lead = body.indexOf('{')
+            if (params.isEmpty() && lead >= 0 && body.substring(0, lead).isBlank()) {
+                val obj = JsonRepair.extractObject(body, lead)
+                val rest = if (body.startsWith(obj, lead)) body.substring(lead + obj.length).trim() else ""
+                val nameJson = JsonPrimitive(name).toString()
+                "<tool_call>\n{\"name\": $nameJson, \"arguments\": $obj}\n</tool_call>" + (if (rest.isNotEmpty()) "\n$rest" else "")
+            } else "<tool_call>\n<function=$name>$params</function>\n</tool_call>"
         }
+    }
+
+    /**
+     * vc337: MiniCPM5's `<function`, `</function>`, `<param` and `</param>` are special tokens. An engine
+     * that drops special tokens when detokenizing (the native library before vc337) leaves
+     * `name="web_search">{"query": "…"}` or `name="web_search"> name="query">…`. Only a registered tool's
+     * name in exactly that shape, followed by a JSON object or a parameter, is read back as the call.
+     */
+    private val MCPM_BARE = Regex("(?<![A-Za-z0-9_\"'=<.\\-])name\\s*=\\s*\"([A-Za-z_][A-Za-z0-9_.\\-]*)\"\\s*>(?=\\s*(?:\\{|name\\s*=\\s*\"))")
+    private val MCPM_BARE_PARAM = Regex("(?<![A-Za-z0-9_\"'=<.\\-])name\\s*=\\s*\"([A-Za-z_][A-Za-z0-9_\\-]*)\"\\s*>")
+
+    /** Start of a call whose `<function` token was dropped (see [MCPM_BARE]), from [from]; -1 when none. */
+    internal fun bareMcpmStart(s: String, from: Int = 0): Int {
+        if (s.indexOf("name", from) < 0) return -1
+        val names = known()
+        // never inside reasoning: only after the last </think>, and before a <think> still open.
+        val open = openThinkAt(s)
+        var m = MCPM_BARE.find(s, maxOf(from, thinkEnd(s)))
+        while (m != null && (open < 0 || m.range.first < open)) {
+            val head = s.substring(maxOf(0, m.range.first - 16), m.range.first).trimEnd().lowercase()
+            if (m.groupValues[1] in names && !head.endsWith("<function") && !head.endsWith("<param")) return m.range.first
+            m = m.next()
+        }
+        return -1
+    }
+
+    /** `name="x">…` left by a dropped `<function` token → `<function name="x">…</function>`. */
+    internal fun restoreMcpm(s: String): String {
+        val start = bareMcpmStart(s)
+        if (start < 0) return s
+        val m = MCPM_BARE.find(s, start)!!
+        val body = s.substring(m.range.last + 1)
+        val lead = body.indexOf('{')
+        val out = StringBuilder(s.length + 32).append(s, 0, start).append("<function name=\"").append(m.groupValues[1]).append("\">")
+        if (lead >= 0 && body.substring(0, lead).isBlank()) {
+            val obj = JsonRepair.extractObject(body, lead)
+            val closed = body.startsWith(obj, lead)
+            out.append(obj).append("</function>")
+            if (closed) out.append(body, lead + obj.length, body.length)
+        } else {
+            // ` name="k">v` pairs: each value runs to the next pair (their `</param>` was dropped too).
+            val ps = MCPM_BARE_PARAM.findAll(body).toList()
+            ps.forEachIndexed { i, p ->
+                val end = if (i + 1 < ps.size) ps[i + 1].range.first else body.length
+                out.append("<param name=\"").append(p.groupValues[1]).append("\">").append(body.substring(p.range.last + 1, end).trim()).append("</param>")
+            }
+            out.append("</function>")
+        }
+        return out.toString()
     }
 
     internal fun k2Normalize(raw: String): String {
@@ -606,6 +667,16 @@ object ToolCallParser {
             val close = s.indexOf("</function>", m.range.last + 1, ignoreCase = true)
             return if (close >= 0) close + "</function>".length else null
         }
+        // vc337: the same call with its special tokens dropped ends once its JSON object closes.
+        bareMcpmStart(s, noThinkStart).let { b ->
+            if (b >= 0) {
+                val m = MCPM_BARE.find(s, b)!!
+                val lead = s.indexOf('{', m.range.last + 1)
+                if (lead < 0 || s.substring(m.range.last + 1, lead).isNotBlank()) return null
+                val obj = JsonRepair.extractObject(s, lead)
+                return if (s.startsWith(obj, lead)) lead + obj.length else null
+            }
+        }
         // inside unfinished thinking the model often *mentions* "<tool_response>" while
         // reading the results ("the <tool_response> shows…"); cutting there ended the turn with
         // an empty answer. Only a complete call ends a turn while thinking is still open.
@@ -659,6 +730,7 @@ object ToolCallParser {
         // GLM / stray call markup (no open tag) is hidden from where the call starts.
         glmStart(streamed, from)?.let { cut = minOf(cut, it.first) }
         CALL_MARKUP.find(streamed, from)?.let { cut = minOf(cut, it.range.first) }
+        bareMcpmStart(streamed, from).let { if (it >= 0) cut = minOf(cut, it) }
         streamed.indexOf("<|tool_call>", from).let { if (it >= 0) cut = minOf(cut, it) }
         for (m in FENCE_OPEN.findAll(streamed, from)) {
             if (m.groupValues[1].lowercase() in TOOL_FENCE_LANGS) { cut = minOf(cut, m.range.first); break }
@@ -673,7 +745,7 @@ object ToolCallParser {
             }
         }
         val tag = streamed.lastIndexOf('<')
-        if (tag >= from && streamed.substring(tag).lowercase().let { "<tool_call>".startsWith(it) || "<|tool_call>".startsWith(it) }) cut = minOf(cut, tag)
+        if (tag >= from && streamed.substring(tag).lowercase().let { "<tool_call>".startsWith(it) || "<|tool_call>".startsWith(it) || MCPM_TAIL.matches(it) }) cut = minOf(cut, tag)
         return ToolRollup.stripEcho(stripCalls(streamed.substring(0, cut), streaming = true).trimEnd())
     }
 
