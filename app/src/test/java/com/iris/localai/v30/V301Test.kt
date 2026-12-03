@@ -51,9 +51,10 @@ class V301Test {
     }
 
     @Test fun softBarNoBand() {
-        // 3.2.3 vc330 简约: a solid page-colour bar again (scrolled text no longer shows around the pills)
+        // 3.2.5 简约: no mask at all behind the bar again (vc330's solid bar + fade removed, user request)
         val k = src("ui/components/Kit.kt")
-        assertTrue(k.contains("if (softStyle()) Box(\n            Modifier.matchParentSize().background("))
+        assertTrue(k.contains("if (softStyle()) Unit"))
+        assertTrue(!k.contains("if (softStyle()) Box("))
         assertTrue(!k.contains("LocalSolidBackground.current || softStyle()"))
     }
 
