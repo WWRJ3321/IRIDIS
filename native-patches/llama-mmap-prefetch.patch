@@ -81,10 +81,10 @@ index 56943f0..9ba38f1 100644
  
      // reset current_chunk
 diff --git a/include/llama.h b/include/llama.h
-index b8cfa81..1855af2 100644
+index b8cfa81..54f7e78 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -579,6 +579,19 @@ extern "C" {
+@@ -579,6 +579,30 @@ extern "C" {
      LLAMA_API size_t llama_max_parallel_sequences(void);
      LLAMA_API size_t llama_max_tensor_buft_overrides(void);
  
@@ -101,22 +101,125 @@ index b8cfa81..1855af2 100644
 +#define LLAMA_HAS_MMAP_EXPERTS 1
 +    LLAMA_API void llama_set_mmap_experts(bool on);
 +
++    // IRIDIS patch: MoE expert read-ahead for experts left in the file mapping (default false).
++    // true: graphs built from now on queue madvise(WILLNEED) for the experts each MoE layer selected
++    // (all of its expert tensors, before the first expert matmul) and for the experts the next layer's
++    // router predicts from this layer's input; a background thread issues the calls. Outputs unchanged.
++#define LLAMA_HAS_MOE_PREFETCH 1
++#define LLAMA_MOE_PREFETCH_N_STATS 5
++    LLAMA_API void llama_set_moe_prefetch(bool on);
++    // single-token layers since the last reset: [0] layers with a prediction, [1] experts used there,
++    // [2] of those predicted, [3] bytes queued (all), [4] predicted ranges dropped (queue full)
++    LLAMA_API void llama_moe_prefetch_stats(uint64_t * out, int n, bool reset);
++
      LLAMA_API bool llama_supports_mmap       (void);
      LLAMA_API bool llama_supports_mlock      (void);
      LLAMA_API bool llama_supports_gpu_offload(void);
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 6980c57..a86653e 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -5,6 +5,7 @@
+ #include "llama-moe-cache.h"
+ #include "llama-batch.h"
+ #include "llama-cparams.h"
++#include "llama-mmap.h" // IRIDIS patch: MoE expert read-ahead
+ #include "llama-moe-slot.h"
+ #include "llama-sampler.h"
+ 
+@@ -2607,6 +2608,62 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     const llama_moe_cache_lookup cache = (moe_cache == nullptr || selected_experts_mm != nullptr) ? llama_moe_cache_lookup{} :
+         moe_cache->build_lookup(*this, { il, up_exps, gate_exps, down_exps, gate_up_exps, weight_before_ffn }, selected_experts);
+ 
++    // IRIDIS patch: MoE expert read-ahead (llama_set_moe_prefetch), for experts read from host memory (file mapping).
++    // 1) all expert tensors of the experts this layer selected are queued before its first expert matmul;
++    // 2) the next MoE layer's router is applied to this layer's FFN input (re-scaled by the next layer's FFN norm)
++    //    and its top-k experts are queued too, so their reads overlap this layer's FFN and the next attention.
++    // The added nodes only read; nothing consumes their outputs, so the model's results do not change.
++    if (llama_moe_prefetch_get() && selected_experts_mm == nullptr && moe_cache == nullptr &&
++            arch != LLM_ARCH_GROVEMOE && arch != LLM_ARCH_LLAMA4 &&
++            down_exps && down_exps->buffer && ggml_backend_buffer_is_host(down_exps->buffer)) {
++        auto build_pf = [&](ggml_tensor * ids, int layer, bool predicted, ggml_tensor * a, ggml_tensor * b, ggml_tensor * c) {
++            ggml_tensor * args[4] = { ids, nullptr, nullptr, nullptr };
++            int n_args = 1;
++            for (ggml_tensor * w : { a, b, c }) {
++                if (w) { args[n_args++] = w; }
++            }
++            if (n_args < 2) {
++                return;
++            }
++            ggml_tensor * pf = ggml_custom_4d(ctx0, GGML_TYPE_I32, 1, 1, 1, 1, args, n_args, llama_moe_prefetch_op, 1,
++                    (void *) (((intptr_t) layer << 1) | (predicted ? 1 : 0)));
++            cb(pf, predicted ? "ffn_moe_prefetch_next" : "ffn_moe_prefetch", il);
++            ggml_build_forward_expand(gf, pf);
++        };
++
++        build_pf(selected_experts, il, false, gate_up_exps ? gate_up_exps : gate_exps, up_exps, down_exps);
++
++        const int il_next = il + 1;
++        if (il_next < (int) n_layer && (size_t) il_next < model.layers.size()) {
++            const llama_layer & ln = model.layers[il_next];
++            ggml_tensor * gexp = ln.ffn_gate_up_exps ? ln.ffn_gate_up_exps : ln.ffn_gate_exps;
++            if (ln.ffn_gate_inp && ln.ffn_down_exps && gexp &&
++                    ln.ffn_gate_inp->ne[0] == n_embd && ln.ffn_gate_inp->ne[1] == ln.ffn_down_exps->ne[2] &&
++                    ln.ffn_gate_inp->ne[1] >= n_expert_used &&
++                    ln.ffn_down_exps->buffer && ggml_backend_buffer_is_host(ln.ffn_down_exps->buffer)) {
++                ggml_tensor * x = cur;
++                const ggml_tensor * g0 = model.layers[il].ffn_norm;
++                const ggml_tensor * g1 = ln.ffn_norm;
++                if (g0 && g1 && g0->type == GGML_TYPE_F32 && g1->type == GGML_TYPE_F32 &&
++                        ggml_nelements(g0) == n_embd && ggml_nelements(g1) == n_embd) {
++                    x = ggml_div(ctx0, ggml_mul(ctx0, x, ln.ffn_norm), model.layers[il].ffn_norm);
++                }
++                ggml_tensor * sel = ggml_mul_mat(ctx0, ln.ffn_gate_inp, x); // [n_expert_next, n_tokens]
++                if (ln.ffn_exp_probs_b && ggml_nelements(ln.ffn_exp_probs_b) == ln.ffn_gate_inp->ne[1]) {
++                    if (gating_op == LLAMA_EXPERT_GATING_FUNC_TYPE_SIGMOID) {
++                        sel = ggml_sigmoid(ctx0, sel);
++                    } else if (gating_op == LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX) {
++                        sel = ggml_soft_max(ctx0, sel);
++                    }
++                    sel = ggml_add(ctx0, sel, ln.ffn_exp_probs_b);
++                }
++                cb(sel, "ffn_moe_prefetch_logits", il);
++                ggml_tensor * ids_next = ggml_argsort_top_k(ctx0, sel, n_expert_used);
++                build_pf(ids_next, il_next, true, gexp, ln.ffn_up_exps, ln.ffn_down_exps);
++            }
++        }
++    }
++
+     cur = ggml_reshape_3d(ctx0, cur, n_embd, 1, n_tokens);
+ 
+     // ── A2：把 MoE 拆成两段，让「已驻留专家」的计算盖住「缺失专家」的读取 ──
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index 02e4ede..a9cb5c9 100644
+index 02e4ede..c98f97e 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
-@@ -9,6 +9,7 @@
+@@ -1,6 +1,7 @@
+ #include "llama-mmap.h"
+ 
+ #include "llama-impl.h"
++#include "llama.h" // IRIDIS patch: LLAMA_MOE_PREFETCH_N_STATS
+ 
+ #include "ggml.h"
+ 
+@@ -9,6 +10,16 @@
  #include <stdexcept>
  #include <cerrno>
  #include <algorithm>
 +#include <atomic>
++#include <condition_variable>
++#include <deque>
++#include <iterator>
++#include <mutex>
++#include <thread>
++#include <vector>
++#if defined(__linux__)
++#include <pthread.h>
++#endif
  
  #ifdef __has_include
      #if __has_include(<unistd.h>)
-@@ -711,7 +712,16 @@ struct llama_mmap::impl {
+@@ -711,7 +722,16 @@ struct llama_mmap::impl {
          int flags = MAP_SHARED;
          if (numa) { prefetch = 0; }
  #ifdef __linux__
@@ -134,7 +237,7 @@ index 02e4ede..a9cb5c9 100644
              LLAMA_LOG_WARN("warning: posix_fadvise(.., POSIX_FADV_SEQUENTIAL) failed: %s\n",
                      strerror(errno));
          }
-@@ -744,7 +754,7 @@ struct llama_mmap::impl {
+@@ -744,7 +764,7 @@ struct llama_mmap::impl {
          for (const auto & range : lazy_ranges) {
              advise(range.first, range.second, POSIX_MADV_RANDOM, "POSIX_MADV_RANDOM");
          }
@@ -143,7 +246,7 @@ index 02e4ede..a9cb5c9 100644
              if (posix_madvise(addr, file->size(), POSIX_MADV_RANDOM)) {
                  LLAMA_LOG_WARN("warning: posix_madvise(.., POSIX_MADV_RANDOM) failed: %s\n",
                          strerror(errno));
-@@ -1060,6 +1070,14 @@ const bool llama_mlock::SUPPORTED = true;
+@@ -1060,6 +1080,202 @@ const bool llama_mlock::SUPPORTED = true;
  const bool llama_mlock::SUPPORTED = false;
  #endif
  
@@ -155,14 +258,202 @@ index 02e4ede..a9cb5c9 100644
 +void llama_mmap_set_experts(bool on) { g_llama_mmap_experts.store(on); }
 +bool llama_mmap_get_experts() { return g_llama_mmap_experts.load(); }
 +
++// IRIDIS patch: MoE expert read-ahead (see llama_set_moe_prefetch in llama.h).
++// Graph ops (llama_moe_prefetch_op) only queue page ranges; one worker thread issues the
++// madvise(MADV_WILLNEED) calls, so a busy flash queue never stalls the compute threads.
++namespace {
++
++struct moe_pf_range {
++    uintptr_t beg;
++    size_t    len;
++    int       layer;
++};
++
++struct moe_pf_state {
++    std::mutex                 mu;
++    std::condition_variable    cv;
++    std::deque<moe_pf_range>   hi;     // experts the current layer selected (exact)
++    std::deque<moe_pf_range>   lo;     // experts predicted for the next layer
++    bool                       worker = false;
++    int                        last_il = -1; // layer of the last exact request (a smaller one = next graph)
++    std::vector<std::vector<uint64_t>> pred; // [layer] last single-token prediction (empty = none)
++    uint64_t st[LLAMA_MOE_PREFETCH_N_STATS] = {};
++};
++
++moe_pf_state & moe_pf() {
++    static moe_pf_state * s = new moe_pf_state(); // never destroyed: the worker may outlive static destructors
++    return *s;
++}
++
++std::atomic<bool> g_llama_moe_prefetch{false};
++
++constexpr size_t MOE_PF_CHUNK   = 1u << 20; // split large ranges so exact requests can cut in
++constexpr size_t MOE_PF_MAX_LO  = 4096;
++constexpr int    MOE_PF_MAX_EXP = 1024;
++
++[[noreturn]] void moe_pf_worker() {
++#if defined(__linux__)
++    pthread_setname_np(pthread_self(), "iris-moe-pf");
++#endif
++    auto & s = moe_pf();
++    std::unique_lock<std::mutex> lk(s.mu);
++    for (;;) {
++        s.cv.wait(lk, [&] { return !s.hi.empty() || !s.lo.empty(); });
++        moe_pf_range r;
++        if (!s.hi.empty()) { r = s.hi.front(); s.hi.pop_front(); }
++        else               { r = s.lo.front(); s.lo.pop_front(); }
++        lk.unlock();
++#if defined(_POSIX_MAPPED_FILES) && defined(MADV_WILLNEED)
++        (void) madvise((void *) r.beg, r.len, MADV_WILLNEED); // advisory: errors are ignored
++#endif
++        lk.lock();
++    }
++}
++
++int moe_pf_popcount(const uint64_t * a, const uint64_t * b, size_t n) {
++    int c = 0;
++    for (size_t i = 0; i < n; ++i) {
++        c += __builtin_popcountll(b ? (a[i] & b[i]) : a[i]);
++    }
++    return c;
++}
++
++} // namespace
++
++void llama_moe_prefetch_set(bool on) {
++    g_llama_moe_prefetch.store(on);
++    auto & s = moe_pf();
++    std::lock_guard<std::mutex> lk(s.mu);
++    s.hi.clear();
++    s.lo.clear();
++    s.pred.clear();
++    s.last_il = -1;
++    if (on && !s.worker) {
++        try {
++            std::thread(moe_pf_worker).detach();
++            s.worker = true;
++        } catch (...) {
++            g_llama_moe_prefetch.store(false);
++        }
++    }
++}
++
++bool llama_moe_prefetch_get() { return g_llama_moe_prefetch.load(std::memory_order_relaxed); }
++
++void llama_moe_prefetch_get_stats(uint64_t * out, int n, bool reset) {
++    auto & s = moe_pf();
++    std::lock_guard<std::mutex> lk(s.mu);
++    for (int i = 0; i < n && i < LLAMA_MOE_PREFETCH_N_STATS; ++i) {
++        out[i] = s.st[i];
++    }
++    if (reset) {
++        std::fill(std::begin(s.st), std::end(s.st), 0);
++    }
++}
++
++// dst->src[0]: expert ids (I32, [n_used, n_tokens], may be a view); dst->src[1..]: expert weights of that layer.
++// userdata: (layer << 1) | predicted. Reads only; dst is a dummy.
++void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * userdata) {
++    GGML_UNUSED(nth);
++    if (ith != 0 || !llama_moe_prefetch_get()) {
++        return;
++    }
++    const intptr_t u    = (intptr_t) userdata;
++    const int      il   = (int) (u >> 1);
++    const bool     pred = (u & 1) != 0;
++
++    const ggml_tensor * ids = dst->src[0];
++    const ggml_tensor * w0  = dst->src[1];
++    if (ids == nullptr || w0 == nullptr || ids->data == nullptr || ids->type != GGML_TYPE_I32) {
++        return;
++    }
++    const int64_t n_as = w0->ne[2];
++    if (n_as <= 0 || n_as > MOE_PF_MAX_EXP) {
++        return;
++    }
++    const size_t nw = (size_t) (n_as + 63) / 64;
++    uint64_t bits[MOE_PF_MAX_EXP / 64] = {};
++    for (int64_t t = 0; t < ids->ne[1]; ++t) {
++        for (int64_t k = 0; k < ids->ne[0]; ++k) {
++            const int32_t e = *(const int32_t *) ((const char *) ids->data + k*ids->nb[0] + t*ids->nb[1]);
++            if (e >= 0 && e < n_as) {
++                bits[e >> 6] |= 1ull << (e & 63);
++            }
++        }
++    }
++    const bool one_token = ids->ne[1] == 1;
++
++    long ps = 4096;
++#if defined(_SC_PAGESIZE)
++    ps = sysconf(_SC_PAGESIZE);
++    if (ps <= 0) { ps = 4096; }
++#endif
++    const uintptr_t mask = ~((uintptr_t) ps - 1);
++
++    auto & s = moe_pf();
++    {
++        std::lock_guard<std::mutex> lk(s.mu);
++        auto & q = pred ? s.lo : s.hi;
++        if (!pred) {
++            // this layer has started: older requests are stale (a prediction for it is replaced by the exact set)
++            if (il <= s.last_il) {
++                s.hi.clear();
++                s.lo.clear();
++            } else {
++                s.lo.erase(std::remove_if(s.lo.begin(), s.lo.end(), [&](const moe_pf_range & r) { return r.layer <= il; }), s.lo.end());
++                s.hi.erase(std::remove_if(s.hi.begin(), s.hi.end(), [&](const moe_pf_range & r) { return r.layer <  il; }), s.hi.end());
++            }
++            s.last_il = il;
++            if (one_token && (size_t) il < s.pred.size() && s.pred[il].size() == nw) {
++                s.st[0] += 1;
++                s.st[1] += moe_pf_popcount(bits, nullptr, nw);
++                s.st[2] += moe_pf_popcount(bits, s.pred[il].data(), nw);
++            }
++            if ((size_t) il < s.pred.size()) {
++                s.pred[il].clear();
++            }
++        } else if (one_token) {
++            if (s.pred.size() <= (size_t) il) {
++                s.pred.resize(il + 1);
++            }
++            s.pred[il].assign(bits, bits + nw);
++        }
++        for (int i = 1; i < GGML_MAX_SRC && dst->src[i] != nullptr; ++i) {
++            const ggml_tensor * w = dst->src[i];
++            if (w->data == nullptr || w->ne[2] != n_as) {
++                continue;
++            }
++            for (int64_t e = 0; e < n_as; ) {
++                if (!(bits[e >> 6] >> (e & 63) & 1)) { ++e; continue; }
++                int64_t e1 = e + 1;
++                while (e1 < n_as && (bits[e1 >> 6] >> (e1 & 63) & 1)) { ++e1; }
++                uintptr_t beg = ((uintptr_t) w->data + (uintptr_t) e*w->nb[2]) & mask;
++                const uintptr_t end = (uintptr_t) w->data + (uintptr_t) e1*w->nb[2];
++                while (beg < end) {
++                    const size_t len = std::min<size_t>(end - beg, MOE_PF_CHUNK);
++                    q.push_back({ beg, len, il });
++                    s.st[3] += len;
++                    beg += len;
++                }
++                e = e1;
++            }
++        }
++        while (s.lo.size() > MOE_PF_MAX_LO) {
++            s.lo.pop_front();
++            s.st[4] += 1;
++        }
++    }
++    s.cv.notify_one();
++}
++
  void llama_prefetch(llama_memory_ranges mr) {
  #if defined(__linux__) || defined(__APPLE__) || (defined(_WIN32) && _WIN32_WINNT >= 0x602)
      if (mr.empty()) {
 diff --git a/src/llama-mmap.h b/src/llama-mmap.h
-index 39715bf..b3da9ad 100644
+index 39715bf..c5829f0 100644
 --- a/src/llama-mmap.h
 +++ b/src/llama-mmap.h
-@@ -88,3 +88,11 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
+@@ -88,3 +88,18 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
  
  // Prefetch the host pages covering these memory ranges.
  void llama_prefetch(llama_memory_ranges mr);
@@ -174,6 +465,13 @@ index 39715bf..b3da9ad 100644
 +// IRIDIS patch: state behind llama_set_mmap_experts() (default false)
 +void llama_mmap_set_experts(bool on);
 +bool llama_mmap_get_experts();
++
++// IRIDIS patch: state behind llama_set_moe_prefetch() (default false) and its graph op
++void llama_moe_prefetch_set(bool on);
++bool llama_moe_prefetch_get();
++struct ggml_tensor;
++void llama_moe_prefetch_get_stats(uint64_t * out, int n, bool reset);
++void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * userdata);
 diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
 index c00f92f..3662037 100644
 --- a/src/llama-model-loader.cpp
@@ -204,10 +502,10 @@ index 64d8bd5..aed5009 100644
  
      // create the backend buffers
 diff --git a/src/llama.cpp b/src/llama.cpp
-index cee6a7d..49e9b14 100644
+index cee6a7d..7608f64 100644
 --- a/src/llama.cpp
 +++ b/src/llama.cpp
-@@ -87,6 +87,14 @@ size_t llama_max_devices(void) {
+@@ -87,6 +87,22 @@ size_t llama_max_devices(void) {
      return 16;
  }
  
@@ -217,6 +515,14 @@ index cee6a7d..49e9b14 100644
 +
 +void llama_set_mmap_experts(bool on) { // IRIDIS patch
 +    llama_mmap_set_experts(on);
++}
++
++void llama_set_moe_prefetch(bool on) { // IRIDIS patch
++    llama_moe_prefetch_set(on);
++}
++
++void llama_moe_prefetch_stats(uint64_t * out, int n, bool reset) { // IRIDIS patch
++    llama_moe_prefetch_get_stats(out, n, reset);
 +}
 +
  size_t llama_max_tensor_buft_overrides() {

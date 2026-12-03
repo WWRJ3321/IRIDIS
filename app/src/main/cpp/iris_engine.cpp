@@ -396,6 +396,9 @@ void Engine::free_all() {
     ctx_ = nullptr;
     free_pool();   // 3.2.4: after the contexts; joins the (sleeping) workers
     pool_allowed_ = false;
+#if defined(LLAMA_HAS_MOE_PREFETCH)
+    if (model_) llama_set_moe_prefetch(false);  // vc336: drop queued expert reads before the mapping goes
+#endif
     if (model_) llama_model_free(model_);
     ctx_ = nullptr;
     model_ = nullptr;
@@ -634,6 +637,11 @@ bool Engine::load(const std::string &path, const LoadParams &params,
 #if defined(GGML_CPU_HAS_MOE_WILLNEED)
     ggml_cpu_set_moe_willneed(moe_mid);
 #endif
+#if defined(LLAMA_HAS_MOE_PREFETCH)
+    // 3.2.5 vc336: 中间模式下再提前读：本层选中专家的 gate/up/down 在第一个专家矩阵乘之前一起排队，
+    // 并用下一层的路由器对本层输入预测下一层专家、提前读（后台线程发 WILLNEED，计算不等；结果不变）。
+    llama_set_moe_prefetch(moe_mid);
+#endif
     resource_log("load: moe_cpu=%d%s expert_used=%lld no_prefetch=%d extra_bufts=%d les=%d",
                  moe_cpu ? 1 : 0, (moe_cpu && devices[0]) ? "(exps->CPU)" : (moe_mid ? "(mid:exps mmap, rest repacked)" : ""),
                  (long long) expert_used, no_prefetch ? 1 : 0, mp.use_extra_bufts ? 1 : 0, les_state_.load());
@@ -654,6 +662,9 @@ bool Engine::load(const std::string &path, const LoadParams &params,
     if (!model_) {
 #if defined(GGML_CPU_HAS_MOE_WILLNEED)
         ggml_cpu_set_moe_willneed(false);
+#endif
+#if defined(LLAMA_HAS_MOE_PREFETCH)
+        llama_set_moe_prefetch(false);
 #endif
         gpu_name_.clear();
         error = "无法加载模型文件（文件损坏、格式不受支持或内存不足）";
@@ -1438,6 +1449,9 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
         return st;
     }
     if (!sp.honor_prior_cancel) cancelled_.store(false, std::memory_order_release);
+#if defined(LLAMA_HAS_MOE_PREFETCH)
+    llama_moe_prefetch_stats(nullptr, 0, true);  // vc336: per-reply expert read-ahead stats
+#endif
     apply_pending_threads();
     ensure_pool(true);
 
@@ -1710,6 +1724,18 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
     emit(utf8_complete_prefix(pending));
     st.generate_us = us_since(t_gen);
     st.kv_used = (int32_t) kv_tokens_.size();
+#if defined(LLAMA_HAS_MOE_PREFETCH)
+    {
+        uint64_t pf[LLAMA_MOE_PREFETCH_N_STATS] = {};
+        llama_moe_prefetch_stats(pf, LLAMA_MOE_PREFETCH_N_STATS, true);
+        if (pf[1] > 0) {
+            resource_log("moe prefetch: predicted %llu/%llu experts (%.1f%%) over %llu layer-steps, queued %.1f MB, dropped %llu, tokens=%d in %.2fs",
+                         (unsigned long long) pf[2], (unsigned long long) pf[1], 100.0 * (double) pf[2] / (double) pf[1],
+                         (unsigned long long) pf[0], (double) pf[3] / 1e6, (unsigned long long) pf[4],
+                         st.generated_tokens, st.generate_us / 1e6);
+        }
+    }
+#endif
     if (st.drafted_tokens > 0) {
         resource_log("MTP reply: drafted=%d accepted=%d (%.1f%%) tokens=%d in %.2fs",
                      st.drafted_tokens, st.accepted_tokens, 100.0 * st.accepted_tokens / st.drafted_tokens,

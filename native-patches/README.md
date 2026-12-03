@@ -7,4 +7,6 @@
 
 - 3.1.5 rebase 到 v1.1.0：上游删除了 `cparams.warmup` / `llama_set_warmup`、`llama_path_max`，build_moe_ffn 改为 `build_experts(cur, ids, mm_ids, cached)` 并自带 MoE cache、权重 scale 改由 `model.get_w_scale()` 自动套用。LES 随之调整：LES 层用槽位 id 作 `mm_ids`（bias / scale 仍按专家 id），跳过上游 MoE cache；A2 拆分条件里的 per-expert scale 改查 `get_w_scale`；`n_expert_used` 运行时覆盖保留（去掉 warmup 分支）；qwen35moe 不再传 scale 参数。
 
+- `llama-mmap-prefetch.patch`（3.2.5 vc335 / vc336 扩充）：`llama_set_mmap_experts(bool)`（专家张量经 CPU buft override 留在文件映射、不 repack）、`ggml_cpu_set_moe_willneed(bool)`（MUL_MAT_ID 分组后对选中专家 madvise WILLNEED）；vc336 加 `llama_set_moe_prefetch(bool)` / `llama_moe_prefetch_stats()`：build_moe_ffn 在专家矩阵乘之前插入只读的 GGML_OP_CUSTOM 节点（llama_moe_prefetch_op，src/llama-mmap.cpp），把本层选中专家的全部专家张量、以及用下一层路由器预测的下一层 top-k 专家排进队列，由后台线程 madvise(WILLNEED)。三者默认关，只在 iris_engine 的中间模式开。
+
 - 3.2.5 rebase 到 b12939（0df4073，含 b12847 的 MiniCPM5 MoE）：`llama-mmap-prefetch.patch` 原样可用；`llama-les.patch` 三处冲突按「两边都留」合并——`llama_model` 新增的 `get_yarn_attn_factor` 与 LES 成员并存；`done_getting_tensors` 先跑上游新加的「FP8 / NVFP4 权重必须有 .scale」检查（跳过 LES 合成的槽位视图），再扣除合成张量计数。上游删了 `llama_model::get_w_scale`，A2 拆分条件改用 `llm_graph_context::get_weight_scale()`。LES 仍只对 qwen35moe 生效（minicpm5_moe 按普通 MoE 加载）。
