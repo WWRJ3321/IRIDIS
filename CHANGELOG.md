@@ -8,6 +8,7 @@
 - Hexagon NPU 版 GGUF 引擎（libiris_lhtp.so + libiris-hexagon.so + libiris-htp-v73…v85.so）改为与主引擎同一提交：官方 b12939 snapdragon 包，整套替换（此前运行库停在 b12099）。b12939 起 ggml-hexagon 用前缀「libggml-htp-v」拼 skel 名，build-llama-htp.sh 同步改名并在打包时核对 libiris_lhtp.so 导出了运行库需要的全部 ggml 符号。
 - 推荐「对话」新增两项：MiniCPM5 15B-A2.5B Q4_K_M（官方 openbmb/MiniCPM5-15B-A2.5B-GGUF，9.12 GB，魔搭 OpenBMB 同名仓库可下）与 Q3_K_M（bartowski/MiniCPM5-15B-A2.5B-GGUF，7.51 GB），Apache-2.0。GGUF 自带模板是 ChatML + <think>，思考开关沿用现有 enable_thinking 处理（开：预填 <think>；关：空思考块）。
 - 智能体：读懂 MiniCPM5 自带的工具调用 `<function name="…"><param name="…">…</param></function>`（含 CDATA 多行值），流式时在 </function> 处停下并隐藏调用文本。
+- 修复（vc333）：MiniCPM5-15B-A2.5B Q4_K_M（9.1 GB）在 16 GB 手机（Redmi K90 / 8 Elite）上 CPU 约 1 tok/s、GPU 约 0.7 tok/s，CPU 占用约 8%、常驻内存约 3 GB。原因是内存预检把它判成「偏紧」，自动打开了专家按需加载：KV 按文件大小估成 228 KB/token（8k 上下文 1.9 GB；实际 2 个 KV 头 × 28 层只有 28 KB/token、0.23 GB），GPU 还要再加一份权重；按需加载时整文件 MADV_RANDOM、不预读，每个 token 约 0.8 GB 专家按 4 KB 页从闪存读。现在 GgufQuant 从 GGUF 头读 block_count / head_count_kv / key_length / value_length 算 KV（MoE 模型用于预检）；自动判定改为「整模型常驻所需（权重一份 + 1/16 余量 + KV + 300 MB）≤ 此刻空闲 × 1.25，或 ≤ 总内存 70%」才算放得下，放得下就整模型常驻（CPU 预读 + repack，GPU 全部 offload），这个模型加载崩过则仍按需加载。12 GB 手机上的 MiniCPM5 Q4 仍按需加载（Q3 视机型总内存，处在边界上）。只改 Kotlin，原生库不变。
 - 简约顶栏：设置子页顶部去掉 vc330 加的实心底与渐隐遮罩，只留返回键与标题胶囊浮在内容上。
 
 ## 3.2.4

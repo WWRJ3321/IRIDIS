@@ -227,10 +227,24 @@ class EngineManager(
         appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
         // the vision projector (mmproj) is loaded too — count it.
         val proj = if (model.format == ModelFormat.GGUF) mmprojFor(model, cfg.mmproj)?.let { java.io.File(it).length() } ?: 0L else 0L
-        val plain = MemoryPreflight.check(mi.availMem, model.sizeBytes + proj, cfg.contextLength, gpu)
         val info = if (model.format == ModelFormat.GGUF) GgufQuant.of(java.io.File(model.path)) else null
-        if (!MoeLoad.active(cfg.moeCpu, info, plain.level) || info == null) return plain to false
-        val need = MemoryPreflight.needMoe(MoeLoad.nonExpertBytes(info, model.sizeBytes), info.expsBytes, proj, cfg.contextLength, gpu)
+        // 3.2.5：MoE 的 KV 按 GGUF 头真实算（按文件大小估对 MoE 偏大数倍）；稠密模型照旧
+        val kv = if (info?.moe == true) info.kvBytesPerToken else 0L
+        val bytes = model.sizeBytes + proj
+        val plain = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, gpu,
+            needOverride = if (kv > 0) MemoryPreflight.need(bytes, cfg.contextLength, gpu, kv) else 0L)
+        // 自动「专家按需加载」只在整模型放不下时开；这个模型上次加载就崩过则仍按需加载（保守）
+        val resident = MemoryPreflight.residentNeed(bytes, cfg.contextLength, kv)
+        val fits = MemoryPreflight.fitsResident(resident, mi.availMem, mi.totalMem) && crashMemory.crashed(model.id).isEmpty()
+        if (info?.moe == true) Log.i(LoadTelemetry.TAG, "moe fit: resident=${MemoryPreflight.gb(resident)} " +
+            "avail=${MemoryPreflight.gb(mi.availMem)} total=${MemoryPreflight.gb(mi.totalMem)} kv/token=$kv fits=$fits")
+        if (info?.moe == true && fits && cfg.moeCpu != true) {
+            // 判定放得下就整模型常驻：提示按常驻需求算（GPU 不再算两份）；只因总内存才放得下时不弹「可能不够」
+            val v = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, gpu, needOverride = resident)
+            return (if (v.level == MemoryPreflight.Level.SHORT) v.copy(level = MemoryPreflight.Level.TIGHT, message = null) else v) to false
+        }
+        if (!MoeLoad.active(cfg.moeCpu, info, fits) || info == null) return plain to false
+        val need = MemoryPreflight.needMoe(MoeLoad.nonExpertBytes(info, model.sizeBytes), info.expsBytes, proj, cfg.contextLength, gpu, kv)
         return MemoryPreflight.check(mi.availMem, model.sizeBytes + proj, cfg.contextLength, gpu, needOverride = need) to true
     }
 

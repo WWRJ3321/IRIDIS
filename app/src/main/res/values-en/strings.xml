@@ -2548,4 +2548,5 @@
     <string name="b325_n1">MiniCPM5-15B-A2.5B (OpenBMB MoE, thinking) is supported and in Recommended: Q4 for 16 GB RAM, Q3 for 12 GB.</string>
     <string name="b325_n2">Inference engine (llama.cpp) updated together with the NPU runtime; the agent understands MiniCPM5\'s own tool-call format.</string>
     <string name="b325_n3">No more white band at the top of settings pages.</string>
+    <string name="b325_n4">Fixed: MoE models such as MiniCPM5 ran at about 1 token/s on 16 GB phones. When the whole model fits in RAM it now stays there instead of reading experts from storage for every token.</string>
 </resources>

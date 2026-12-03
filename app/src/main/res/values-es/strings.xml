@@ -2548,4 +2548,5 @@
     <string name="b325_n1">Compatible con MiniCPM5-15B-A2.5B (MoE de OpenBMB, con razonamiento), disponible en Recomendados: Q4 para 16 GB de RAM, Q3 para 12 GB.</string>
     <string name="b325_n2">Motor de inferencia (llama.cpp) actualizado junto con el runtime de NPU; el agente entiende el formato de llamadas a herramientas de MiniCPM5.</string>
     <string name="b325_n3">Ya no aparece una franja blanca arriba en los ajustes.</string>
+    <string name="b325_n4">Corregido: modelos MoE como MiniCPM5 iban a ~1 token/s en móviles de 16 GB. Si el modelo entero cabe en la RAM, ahora se queda ahí en vez de leer los expertos del almacenamiento en cada token.</string>
 </resources>

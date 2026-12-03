@@ -34,6 +34,11 @@ object GgufQuant {
         val expertCount: Int = 0, val expertUsed: Int = 0,
         /** 名字含 `_exps` 的张量字节数与全部张量字节数（按偏移差估算；未知为 0）。 */
         val expsBytes: Long = 0, val tensorBytes: Long = 0,
+        /**
+         * 3.2.5：f16 KV 每 token 字节的上界 = Σ层 head_count_kv ×（key_length + value_length）× 2；
+         * 读不到所需键为 0（调用方回退到按文件大小估算）。SWA / 线性注意力 / MLA 只会让真实值更小。
+         */
+        val kvBytesPerToken: Long = 0,
     ) {
         val mtp: Boolean get() = nextn > 0
         /** MoE 模型（多于 1 个专家）。 */
@@ -86,6 +91,9 @@ object GgufQuant {
         val expertsByArch = HashMap<String, Int>()      // 2.5.1
         val expertUsedByArch = HashMap<String, Int>()   // 2.5.1
         var alignment = 32L
+        // 3.2.5：KV 估算用的超参（按架构前缀存，最后取 general.architecture 那组）
+        val hp = HashMap<String, Long>()          // "<arch>.<key>" → 标量
+        val kvArr = HashMap<String, Long>()       // "<arch>" → Σ head_count_kv（逐层数组时）
         for (i in 0 until kvs) {
             val keyLen = u64()
             if (keyLen !in 1..256) { skipN(keyLen); skip(u32()); continue }
@@ -109,6 +117,21 @@ object GgufQuant {
                 key == "general.alignment" && type in 0L..12L && type != 8L && type != 9L -> {
                     alignment = int(type).takeIf { it > 0 } ?: 32L
                 }
+                KV_KEYS.any { key.endsWith(it) } && type in 0L..12L && type != 6L && type != 8L && type != 9L && type != 12L -> {
+                    hp[key] = int(type)
+                }
+                // 逐层 head_count_kv（如 Gemma 3n、部分混合模型）：只要整数数组，求和
+                key.endsWith(".attention.head_count_kv") && type == 9L -> {
+                    val t = u32().toInt(); val n = u64()
+                    if (t in listOf(0, 1, 2, 3, 4, 5, 10, 11) && n in 1..4096) {
+                        var sum = 0L
+                        for (k in 0 until n) sum += int(t.toLong()).coerceIn(0, 1024)
+                        kvArr[key.removeSuffix(".attention.head_count_kv")] = sum
+                    } else {
+                        val w = when (t) { 0, 1, 7 -> 1L; 2, 3 -> 2L; 4, 5, 6 -> 4L; 10, 11, 12 -> 8L; else -> 0L }
+                        if (w > 0) skipN(w * n) else for (k in 0 until n) skip(t.toLong())
+                    }
+                }
                 else -> skip(type)
             }
         }
@@ -130,7 +153,25 @@ object GgufQuant {
             types, arch, nextnByArch[arch] ?: 0,
             expertCount = expertsByArch[arch] ?: 0, expertUsed = expertUsedByArch[arch] ?: 0,
             expsBytes = sizes.first, tensorBytes = sizes.second,
+            kvBytesPerToken = kvPerToken(arch, hp, kvArr[arch]),
         )
+    }
+
+    private val KV_KEYS = listOf(".block_count", ".embedding_length", ".attention.head_count",
+        ".attention.head_count_kv", ".attention.key_length", ".attention.value_length")
+
+    /** f16 KV 每 token 字节上界；缺键返回 0。[kvSum] = 逐层 head_count_kv 之和（数组形式时）。 */
+    fun kvPerToken(arch: String, hp: Map<String, Long>, kvSum: Long?): Long {
+        if (arch.isEmpty()) return 0
+        val layers = hp["$arch.block_count"] ?: 0L
+        val heads = hp["$arch.attention.head_count"] ?: 0L
+        val embd = hp["$arch.embedding_length"] ?: 0L
+        val headDim = if (heads > 0 && embd > 0) embd / heads else 0L
+        val kLen = hp["$arch.attention.key_length"] ?: headDim
+        val vLen = hp["$arch.attention.value_length"] ?: kLen
+        val kvHeads = kvSum ?: (hp["$arch.attention.head_count_kv"] ?: heads).let { it * layers }
+        if (layers !in 1..1024 || kvHeads <= 0 || kLen !in 1..4096 || vLen !in 1..4096) return 0
+        return kvHeads * (kLen + vLen) * 2
     }
 
     /** (专家张量字节, 全部张量字节)；[dataBytes] < 0 时最后一个张量记 0。 */

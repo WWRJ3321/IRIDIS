@@ -21,18 +21,39 @@ object MemoryPreflight {
     /** Rough KV bytes per token, scaled with model size (1B ≈ 16 KB, 7B ≈ 100 KB at f16). */
     fun kvPerToken(modelBytes: Long): Long = maxOf(16 * 1024L, modelBytes / 40_000)
 
-    fun need(modelBytes: Long, contextLength: Int, gpu: Boolean): Long =
-        modelBytes + modelBytes / 8 + kvPerToken(modelBytes) * contextLength.coerceAtLeast(512) + OVERHEAD +
+    /** 3.2.5：GGUF 头算得的 KV 字节/token（[GgufQuant.Info.kvBytesPerToken]）优先，读不到才按文件大小估。 */
+    fun kvPerToken(modelBytes: Long, knownKv: Long): Long = if (knownKv > 0) knownKv else kvPerToken(modelBytes)
+
+    fun need(modelBytes: Long, contextLength: Int, gpu: Boolean, knownKv: Long = 0L): Long =
+        modelBytes + modelBytes / 8 + kvPerToken(modelBytes, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD +
             (if (gpu) modelBytes else 0L)
+
+    /**
+     * 3.2.5：整模型常驻所需（MoE「专家按需加载」自动判定用）。权重只算一份：CPU 上是 mmap / repack，
+     * GPU（Adreno 与 CPU 共用内存）上权重进 GPU 缓冲后 mmap 页即可回收，不是两份常驻。
+     */
+    fun residentNeed(modelBytes: Long, contextLength: Int, knownKv: Long): Long =
+        modelBytes + modelBytes / 16 + kvPerToken(modelBytes, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD
+
+    /** 总内存里留给一个模型的上限：其余是系统、界面与本 App；后台缓存进程由系统回收。 */
+    const val RESIDENT_TOTAL_PCT = 70
+
+    /**
+     * 3.2.5：能否整模型常驻。availMem 只是此刻空闲（不含可杀的后台），所以「此刻放得下（宽 25%，同 [check]）」
+     * 或「不超过总内存 [RESIDENT_TOTAL_PCT]%」都算放得下。16 GB 手机上 9 GB 的 MoE 由此常驻，12 GB 手机仍按需加载。
+     */
+    fun fitsResident(needBytes: Long, availBytes: Long, totalBytes: Long): Boolean =
+        needBytes > 0 && ((availBytes > 0 && needBytes <= availBytes + availBytes / 4) ||
+            (totalBytes > 0 && needBytes <= totalBytes / 100 * RESIDENT_TOTAL_PCT))
 
     /**
      * 专家按需加载（MoE）时的内存需求：非专家张量 + 专家张量的 25%（常驻热点页）+ KV；
      * GPU 只额外拷贝非专家部分。[extraBytes] 为 mmproj 等其它文件。
      */
-    fun needMoe(nonExpertBytes: Long, expertBytes: Long, extraBytes: Long, contextLength: Int, gpu: Boolean): Long {
+    fun needMoe(nonExpertBytes: Long, expertBytes: Long, extraBytes: Long, contextLength: Int, gpu: Boolean, knownKv: Long = 0L): Long {
         val resident = nonExpertBytes + expertBytes / 4 + extraBytes
         val total = nonExpertBytes + expertBytes + extraBytes
-        return resident + resident / 8 + kvPerToken(total) * contextLength.coerceAtLeast(512) + OVERHEAD +
+        return resident + resident / 8 + kvPerToken(total, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD +
             (if (gpu) nonExpertBytes + extraBytes else 0L)
     }
 

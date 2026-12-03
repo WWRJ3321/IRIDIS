@@ -2548,4 +2548,5 @@
     <string name="b325_n1">支援 MiniCPM5-15B-A2.5B（面壁 MoE，會思考），推薦裡可直接下載：Q4 適合 16 GB 記憶體，Q3 適合 12 GB。</string>
     <string name="b325_n2">推理引擎（llama.cpp）更新，NPU 執行庫一起更新；智慧體能讀懂 MiniCPM5 內建的工具呼叫格式。</string>
     <string name="b325_n3">設定頁頂部不再有白色遮罩。</string>
+    <string name="b325_n4">修復：16 GB 手機上 MiniCPM5 等 MoE 模型只有約每秒 1 字。記憶體放得下時整個模型留在記憶體裡，不再每個字都從儲存空間讀取專家。</string>
 </resources>

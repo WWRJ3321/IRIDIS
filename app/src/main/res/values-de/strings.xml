@@ -2548,4 +2548,5 @@
     <string name="b325_n1">MiniCPM5-15B-A2.5B (OpenBMB-MoE, denkt mit) wird unterstützt und ist unter Empfohlen: Q4 für 16 GB RAM, Q3 für 12 GB.</string>
     <string name="b325_n2">Inferenz-Engine (llama.cpp) und NPU-Laufzeit aktualisiert; der Agent versteht das eigene Tool-Aufruf-Format von MiniCPM5.</string>
     <string name="b325_n3">Kein weißer Balken mehr oben auf den Einstellungsseiten.</string>
+    <string name="b325_n4">Behoben: MoE-Modelle wie MiniCPM5 liefen auf 16-GB-Handys mit etwa 1 Token/s. Passt das ganze Modell in den RAM, bleibt es jetzt dort, statt die Experten für jedes Token vom Speicher zu lesen.</string>
 </resources>

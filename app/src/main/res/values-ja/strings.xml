@@ -2548,4 +2548,5 @@
     <string name="b325_n1">MiniCPM5-15B-A2.5B（OpenBMB の MoE、思考対応）に対応し、おすすめから直接ダウンロードできます。Q4 は RAM 16 GB、Q3 は 12 GB 向け。</string>
     <string name="b325_n2">推論エンジン（llama.cpp）を更新し、NPU ランタイムも合わせて更新。エージェントは MiniCPM5 独自のツール呼び出し形式を読めます。</string>
     <string name="b325_n3">設定ページ上部の白い帯がなくなりました。</string>
+    <string name="b325_n4">修正：16 GB の端末で MiniCPM5 などの MoE モデルが約 1 トークン/秒しか出なかった問題。メモリに収まる場合はモデル全体をメモリに置き、トークンごとにストレージからエキスパートを読まなくなりました。</string>
 </resources>

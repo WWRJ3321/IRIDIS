@@ -25,6 +25,7 @@ object UpdateNotes {
             f(R.string.b325_n1, "支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考），推荐里可直接下载：Q4 适合 16 GB 内存，Q3 适合 12 GB。"),
             f(R.string.b325_n2, "推理引擎（llama.cpp）更新，NPU 运行库一起更新；智能体能读懂 MiniCPM5 自带的工具调用格式。"),
             b(R.string.b325_n3, "设置页顶部不再有白色遮罩。"),
+            b(R.string.b325_n4, "修复：16 GB 手机上 MiniCPM5 等 MoE 模型只有约 1 字/秒。内存放得下时整个模型留在内存里，不再每个字都从存储读取专家。"),
         )),
         Release("3.2.4", listOf(
             f(R.string.b324_n1, "用 CPU 跑本地模型时更省电：出字时复用计算线程，不再每个字都重新创建。"),
