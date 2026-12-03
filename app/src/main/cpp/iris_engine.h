@@ -18,6 +18,7 @@ struct llama_context;
 struct llama_vocab;
 struct mtmd_context;
 struct common_speculative;
+struct ggml_threadpool;
 
 namespace iris {
 
@@ -204,8 +205,8 @@ public:
     /// decides). Never blocks and never touches llama state: it only records the request. The
     /// decoding thread applies it *between* two llama_decode calls (generate()/prefill loop):
     /// llama_set_n_threads + sched_setaffinity(0) + setpriority(gettid()) on itself. ggml (no
-    /// OpenMP, no attached threadpool) creates a fresh worker pool from that thread for every
-    /// graph, so the next token's workers use the new count, cores and nice value.
+    /// OpenMP) runs on a worker pool created from that thread (3.2.4: kept across tokens and
+    /// rebuilt right after a switch), so the next token's workers use the new count, cores and nice value.
     /// `cpus` empty = all cores. Each applied switch is logged (tag IrisResource) with values
     /// read back from the kernel / llama.cpp.
     void request_live_policy(int32_t n_threads, const std::vector<int32_t> &cpus, int32_t nice);
@@ -238,6 +239,12 @@ private:
     void resync_after_failure();
     void apply_pending_threads();
     bool apply_pending_policy(int32_t token_index);
+    // 3.2.4: persistent ggml CPU thread pool (CPU-only loads). Callers hold mu_; ensure_pool()
+    // runs on the decoding thread only (the workers inherit its affinity and nice). free_pool()
+    // only after ctx_ / ctx_dft_ are freed.
+    void ensure_pool(bool check_attrs);
+    void idle_pool();
+    void free_pool();
     bool shift_context(int32_t n_keep, GenerateStats &st);
     bool create_context(const LoadParams &params, int32_t n_ctx, int32_t threads, int32_t kv_type);
     static bool abort_cb(void *data);
@@ -264,6 +271,20 @@ private:
     std::atomic<int32_t> pending_threads_{0}; // set_threads() request not yet applied (0 = none)
     struct LivePolicy { int32_t threads = 0; std::vector<int32_t> cpus; int32_t nice = 0; };
     std::atomic<bool> policy_pending_{false};  // fast check on the decode path
+    // 3.2.4: ggml CPU worker pools of this load. Each keeps the cores / nice of the thread that
+    // created it. A pool is only freed with the contexts (free_all): ggml-cpu's backend keeps a
+    // pointer to the last pool it ran on and pauses it when switching, so a pool that was used
+    // must outlive the contexts. At most kMaxPools per load; past that ggml's per-graph pool is used.
+    struct Pool {
+        ggml_threadpool *tp = nullptr;
+        int32_t threads = 0;                   // worker count incl. the calling thread
+        std::string cpus;                      // affinity of the creating thread ("0-5")
+        int nice = 0;                          // nice of the creating thread
+    };
+    static constexpr size_t kMaxPools = 4;
+    std::vector<Pool> pools_;
+    ggml_threadpool *pool_ = nullptr;          // the one attached to ctx_ / ctx_dft_ (nullptr = none)
+    bool pool_allowed_ = false;                // CPU-only load (no GPU / NPU device)
     std::mutex policy_mu_;                     // guards pending_policy_ only (never held across decode)
     LivePolicy pending_policy_;
     // 2.5.0-beta9 MTP (IRIS_SPEC builds): draft context on the same model + common_speculative.

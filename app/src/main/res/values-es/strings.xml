@@ -2542,4 +2542,5 @@
     <string name="b323_n4">Menú lateral más ordenado: se quitó el botón Modelos (ábrelo desde Gestionar en el menú del modelo arriba) y los demás botones quedan parejos.</string>
     <string name="b323_n5">Corregido: al desplazar Acerca de y otros ajustes, el texto ya no asoma junto al botón Atrás y el título.</string>
     <string name="b323_n6">Se quitaron tres voces antiguas solo para uso no comercial (Xiaoya, Biaobei, ZipVoice); las descargadas se limpian solas. Las voces clonadas ahora las lee ZONOS3.</string>
+    <string name="b324_n1">Menos consumo al usar modelos locales en la CPU: las respuestas reutilizan los mismos hilos de cálculo en lugar de crear unos nuevos para cada palabra.</string>
 </resources>

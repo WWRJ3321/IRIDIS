@@ -9,6 +9,7 @@
 #include <thread>
 
 #include "ggml-backend.h"
+#include "ggml-cpu.h"
 #ifdef IRIS_HTP
 #include <dlfcn.h>
 #include <android/log.h>
@@ -360,7 +361,10 @@ void Engine::free_spec() {
     if (spec_) common_speculative_free(spec_);
 #endif
     spec_ = nullptr;
-    if (ctx_dft_) llama_free(ctx_dft_);
+    if (ctx_dft_) {
+        llama_detach_threadpool(ctx_dft_);
+        llama_free(ctx_dft_);
+    }
     ctx_dft_ = nullptr;
     spec_n_ = 0;
     spec_sync_ = false;
@@ -385,7 +389,13 @@ void Engine::free_all() {
     spec_status_ = "off";
     free_mmproj();
     mmproj_path_.clear();
-    if (ctx_) llama_free(ctx_);
+    if (ctx_) {
+        llama_detach_threadpool(ctx_);
+        llama_free(ctx_);
+    }
+    ctx_ = nullptr;
+    free_pool();   // 3.2.4: after the contexts; joins the (sleeping) workers
+    pool_allowed_ = false;
     if (model_) llama_model_free(model_);
     ctx_ = nullptr;
     model_ = nullptr;
@@ -650,6 +660,10 @@ bool Engine::load(const std::string &path, const LoadParams &params,
     }
     n_ctx_ = (int32_t) llama_n_ctx(ctx_);
     init_spec(params);
+    // 3.2.4: CPU-only loads keep one ggml worker pool across decodes (created on the decoding
+    // thread at the first generate). GPU / NPU loads keep ggml's per-graph pool as before: their
+    // small CPU parts would otherwise leave the workers polling while the accelerator runs.
+    pool_allowed_ = devices[0] == nullptr;
 
     const char *tmpl = llama_model_chat_template(model_, nullptr);
     template_ = tmpl ? tmpl : "";
@@ -863,11 +877,74 @@ bool Engine::apply_pending_policy(int32_t token_index) {
     resource_log("live switch APPLIED at token %d: tid=%d llama_n_threads=%d cpus=%s%s nice=%d%s",
                  token_index, (int) tid, n_now, cores.c_str(), aff_ok ? "" : " (setaffinity failed)",
                  nice_now, prio_ok ? "" : " (setpriority failed)");
+    ensure_pool(true);  // 3.2.4: new workers from this thread carry the new cores / nice
 #else
     resource_log("live switch APPLIED at token %d: llama_n_threads=%d (affinity/priority unsupported here)",
                  token_index, n_now);
 #endif
     return true;
+}
+
+// 3.2.4: without an attached threadpool ggml-cpu creates and joins a fresh pool for every graph,
+// i.e. for every decoded token. On CPU-only loads a pool is kept instead. Its workers are created
+// from the decoding thread, so they inherit that thread's cores and nice exactly like the
+// per-graph workers did. When the thread count grows past it or (check_attrs) the calling
+// thread's cores / nice differ, a matching pool of this load is reattached or a new one created.
+// Polling stays at ggml's default; the pool is paused between tokens (idle_pool) so the workers
+// sleep there instead of spinning, as before when they did not exist between tokens.
+void Engine::ensure_pool(bool check_attrs) {
+    if (!ctx_ || !pool_allowed_) return;
+    int32_t need = std::max(llama_n_threads(ctx_), llama_n_threads_batch(ctx_));
+    if (ctx_dft_) need = std::max({need, llama_n_threads(ctx_dft_), llama_n_threads_batch(ctx_dft_)});
+    if (need <= 0) return;
+    const Pool *cur = nullptr;
+    for (const Pool &p : pools_) if (p.tp == pool_) cur = &p;
+    if (cur && need <= cur->threads && !check_attrs) return;
+    std::string cpus = "-";
+    int nice = 0;
+#if defined(__linux__)
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    cpus = sched_getaffinity(0, sizeof(set), &set) == 0 ? cpuset_to_string(set) : "?";
+    errno = 0;
+    nice = getpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid));
+    if (nice == -1 && errno != 0) nice = 0;
+#endif
+    if (cur && need <= cur->threads && cur->cpus == cpus && cur->nice == nice) return;
+    ggml_threadpool *tp = nullptr;
+    for (const Pool &p : pools_)
+        if (need <= p.threads && p.cpus == cpus && p.nice == nice) { tp = p.tp; break; }
+    if (!tp && pools_.size() < kMaxPools) {
+        ggml_threadpool_params tpp = ggml_threadpool_params_default(need);
+        tpp.paused = true;  // workers sleep until the first graph (its kickoff resumes the pool)
+        tp = ggml_threadpool_new(&tpp);
+        if (tp) {
+            pools_.push_back({tp, need, cpus, nice});
+            resource_log("thread pool: %d threads cpus=%s nice=%d", (int) need, cpus.c_str(), nice);
+        }
+    }
+    if (pool_ && pool_ != tp) ggml_threadpool_pause(pool_);
+    pool_ = tp;
+    // nullptr (pool limit reached) detaches: ggml's per-graph pool, as before 3.2.4
+    if (tp) {
+        llama_attach_threadpool(ctx_, tp, tp);
+        if (ctx_dft_) llama_attach_threadpool(ctx_dft_, tp, tp);
+    } else {
+        llama_detach_threadpool(ctx_);
+        if (ctx_dft_) llama_detach_threadpool(ctx_dft_);
+    }
+}
+
+// Between tokens (sampling, the UI callback) the workers sleep, as the per-graph pool's did.
+void Engine::idle_pool() {
+    if (pool_) ggml_threadpool_pause(pool_);
+}
+
+// Callers free ctx_ / ctx_dft_ first (their CPU backend may still point at a pool).
+void Engine::free_pool() {
+    for (Pool &p : pools_) ggml_threadpool_free(p.tp);
+    pools_.clear();
+    pool_ = nullptr;
 }
 
 bool Engine::init_mmproj(bool use_gpu, std::string &error) {
@@ -1312,14 +1389,18 @@ bool Engine::prefill_media(const std::string &prompt, const std::vector<std::str
 GenerateStats Engine::generate(const std::vector<ChatMessage> &input,
                                const SamplingParams &sp, const PieceCallback &on_piece) {
     std::lock_guard<std::mutex> lk(mu_);
-    return generate_impl(input, sp, on_piece, nullptr, -1);
+    GenerateStats st = generate_impl(input, sp, on_piece, nullptr, -1);
+    idle_pool();
+    return st;
 }
 
 GenerateStats Engine::generate_vision(const std::vector<ChatMessage> &input, const SamplingParams &sp,
                                       const PieceCallback &on_piece, const std::vector<std::string> &images,
                                       int32_t image_msg) {
     std::lock_guard<std::mutex> lk(mu_);
-    return generate_impl(input, sp, on_piece, images.empty() ? nullptr : &images, image_msg);
+    GenerateStats st = generate_impl(input, sp, on_piece, images.empty() ? nullptr : &images, image_msg);
+    idle_pool();
+    return st;
 }
 
 GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const SamplingParams &sp,
@@ -1333,6 +1414,7 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
     }
     if (!sp.honor_prior_cancel) cancelled_.store(false, std::memory_order_release);
     apply_pending_threads();
+    ensure_pool(true);
 
     // ---- 1. Format & fit into the context window (drop oldest turns, keep system prompt) ----
     const int32_t reserve = std::clamp(sp.max_new_tokens, 64, n_ctx_ / 2);
@@ -1455,6 +1537,7 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
     std::vector<llama_token> queue;
     size_t queue_pos = 0, queue_kv = 0;
     for (int32_t i = 0; i < max_new; ++i) {
+        idle_pool();  // 3.2.4: the previous decode is done; workers sleep until the next one
         if (cancelled_.load(std::memory_order_acquire)) { st.stop = StopReason::Cancelled; break; }
 
         bool in_kv = false;
@@ -1496,6 +1579,7 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
         }
         apply_pending_threads();
         if (apply_pending_policy(i + 1)) st.live_switches++;
+        ensure_pool(false);  // a thermal step-up past the pool's size rebuilds it here
 #ifdef IRIS_SPEC
         if (spec_ && spec_sync_) {
             // ---- MTP step: draft → decode [tok, drafts…] on the target → keep the agreeing prefix ----

@@ -2,6 +2,10 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.2.4
+
+- 省电（vc331）：GGUF 在 CPU 上推理时，llama 上下文以前不挂 ggml 线程池（GGML_OPENMP 关），ggml-cpu 每次图计算（每出一个 token）都新建再 join 一组工作线程。现在纯 CPU 加载时 iris_engine 在解码线程上用 ggml_threadpool_new 建一个常驻线程池，llama_attach_threadpool 同时用于解码与预填充（MTP 草稿上下文共用）。线程仍从解码线程创建，继承资源档的核心与 nice；线程数变多（降温回升）或核心 / nice 变了（换档、实时切档）时改用匹配的池或新建（每次加载最多 4 个，之后退回每图新建）。轮询保持 ggml 默认，token 之间暂停线程池（ggml_threadpool_pause），工作线程在两次解码之间睡眠，和以前线程不存在时一样不空转。GPU / NPU 加载不变。卸载时先释放上下文再释放线程池。兼容版原生库（libiris_llama_compat.so）未重编，保持原样。
+
 ## 3.2.3
 
 - 修复：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0）时，系统提示 KV 落盘读回后模型一直输出同一个字（如 hhh）。原因：ggml-opencl 的 set_tensor 把整块量化 KV 当权重转成 SoA 布局并按整块大小读数据。现在这种组合不落盘（KvPrefixCache.supported）；缓存标签另加入原生库版本与激活专家数，App 升级后旧缓存自动作废。

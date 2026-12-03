@@ -2542,4 +2542,5 @@
     <string name="b323_n4">Aufgeräumtes Seitenmenü: Der Modelle-Knopf ist weg (über „Verwalten“ im Modellmenü oben erreichbar), die übrigen Knöpfe sind gleichmäßig verteilt.</string>
     <string name="b323_n5">Behoben: Beim Scrollen in „Über“ und anderen Einstellungsseiten schien oben Text um Zurück-Knopf und Titel durch.</string>
     <string name="b323_n6">Drei alte, nur nicht-kommerziell nutzbare Stimmen entfernt (Xiaoya, Biaobei, ZipVoice); geladene Dateien werden aufgeräumt. Geklonte Stimmen spricht jetzt ZONOS3.</string>
+    <string name="b324_n1">Weniger Stromverbrauch bei lokalen Modellen auf der CPU: Antworten nutzen dieselben Rechen-Threads weiter, statt für jedes Wort neue zu starten.</string>
 </resources>
