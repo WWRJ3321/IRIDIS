@@ -281,7 +281,45 @@ class BackendCrashMemory(context: Context) {
         }
         openClDisabled = prefs.getBoolean(KEY_NO_OPENCL, false)
         if (openClDisabled) runCatching { android.system.Os.setenv("IRIS_NO_OPENCL", "1", true) }
+        // 3.2.5 vc335：常驻 MoE 用着时进程因内存不足被杀 → 记下这个模型，下次不再整模型常驻
+        prefs.getString(KEY_RESIDENT_MOE, null)?.let { id ->
+            val generating = prefs.getBoolean(KEY_RESIDENT_MOE_GEN, false)
+            val since = prefs.getLong(KEY_RESIDENT_MOE_AT, 0L)
+            val e = prefs.edit().remove(KEY_RESIDENT_MOE).remove(KEY_RESIDENT_MOE_GEN).remove(KEY_RESIDENT_MOE_AT)
+            val killed = runCatching { lastMainExitLowMemory(context, since, generating) }.getOrDefault(false)
+            android.util.Log.i("IrisLoad", "resident moe marker at start: generating=$generating lowMemoryKill=$killed")
+            if (killed) e.putBoolean(LOWMEM_PREFIX + id, true)
+            e.commit()
+        }
     }
+
+    private fun lastMainExitLowMemory(context: Context, since: Long, generating: Boolean): Boolean {
+        val am = context.getSystemService(android.app.ActivityManager::class.java)
+        val last = am.getHistoricalProcessExitReasons(context.packageName, 0, 8)
+            .firstOrNull { it.processName == context.packageName } ?: return false
+        if (since > 0 && last.timestamp < since) return false
+        return MoeLowMemoryKill.lowMemoryKill(last.reason, last.status, last.importance, last.description, generating)
+    }
+
+    /** 常驻 MoE（CPU）开始加载 / 已加载：写标记（加载与生成全程保留，卸载或换模型时清掉）。 */
+    fun markResidentMoe(modelId: String) {
+        prefs.edit().putString(KEY_RESIDENT_MOE, modelId).putLong(KEY_RESIDENT_MOE_AT, System.currentTimeMillis())
+            .remove(KEY_RESIDENT_MOE_GEN).commit()
+    }
+
+    fun clearResidentMoe() {
+        if (prefs.contains(KEY_RESIDENT_MOE) || prefs.contains(KEY_RESIDENT_MOE_GEN))
+            prefs.edit().remove(KEY_RESIDENT_MOE).remove(KEY_RESIDENT_MOE_GEN).remove(KEY_RESIDENT_MOE_AT).commit()
+    }
+
+    /** 常驻 MoE 生成中（只在标记存在时写）。 */
+    fun residentMoeGenerating(on: Boolean) {
+        if (!prefs.contains(KEY_RESIDENT_MOE)) return
+        prefs.edit().putBoolean(KEY_RESIDENT_MOE_GEN, on).commit()
+    }
+
+    /** 这个模型常驻时被低内存杀过：自动设置下不再整模型常驻（手动关「专家按需加载」仍常驻）。 */
+    fun lowMemoryKilled(modelId: String): Boolean = prefs.getBoolean(LOWMEM_PREFIX + modelId, false)
 
     /** true once after a load crashed the app; that next load runs on CPU only. */
     fun takeSafeMode(): Boolean {
@@ -342,6 +380,7 @@ class BackendCrashMemory(context: Context) {
     fun forget(modelId: String) {
         val e = prefs.edit().remove(KEY_NO_OPENCL).remove(KEY_CL_HUNG).remove(KEY_CL_HANG_DETAIL)
         Backend.entries.forEach { e.remove(BAD_PREFIX + key(modelId, it)) }
+        e.remove(LOWMEM_PREFIX + modelId)
         e.apply()
     }
 
@@ -358,6 +397,10 @@ class BackendCrashMemory(context: Context) {
         private const val KEY_CL_HANG_DETAIL = "opencl_hang_detail"
         private const val KEY_PENDING_CPU = "pending_cpu_reload"
         private const val BAD_PREFIX = "bad:"
+        private const val KEY_RESIDENT_MOE = "resident_moe"
+        private const val KEY_RESIDENT_MOE_AT = "resident_moe_at"
+        private const val KEY_RESIDENT_MOE_GEN = "resident_moe_gen"
+        private const val LOWMEM_PREFIX = "lowmem:"
     }
 }
 

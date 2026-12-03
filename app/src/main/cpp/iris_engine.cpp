@@ -567,9 +567,18 @@ bool Engine::load(const std::string &path, const LoadParams &params,
     // CPU-only 时专家本就 mmap，无需 override。
     const bool moe_cpu = params.moe_cpu;
     if (moe_cpu && devices[0]) mp.tensor_buft_overrides = moe_cpu_overrides();
+    // 3.2.5 vc335: CPU-only + mmap 时用「中间模式」：只把专家张量（*_exps）override 到普通 CPU buffer，
+    // 留在文件映射里（可回收的页缓存，不 repack）；注意力 / 共享专家 / 输出等其余张量照常 repack 常驻
+    // （use_extra_bufts 保持开）。文件不再整体 RANDOM（正常预读、无 POPULATE），MUL_MAT_ID 对选中的专家
+    // 区段发 WILLNEED 并行读。LES 另走自己的路径，这里不管。
+    bool moe_mid = false;
+#if defined(LLAMA_HAS_MMAP_EXPERTS)
+    moe_mid = moe_cpu && !devices[0] && params.use_mmap;
+    if (moe_mid) mp.tensor_buft_overrides = moe_cpu_overrides();
+#endif
     // 2.5.1: CPU 额外 buffer（Q4_0 等 aarch64 repack / KleidiAI）会把权重复制到匿名内存，专家就不再按需从 mmap 读；
-    // 专家按需加载时关闭（代价：CPU 上这些量化的矩阵乘略慢）。
-    if (moe_cpu) mp.use_extra_bufts = false;
+    // 专家按需加载时关闭（代价：CPU 上这些量化的矩阵乘略慢）。中间模式下专家已由 override 留在映射里，不关。
+    if (moe_cpu && !moe_mid) mp.use_extra_bufts = false;
     // 2.5.1: 激活专家数覆盖（kv_overrides 数组以 key[0]=0 结尾）
     llama_model_kv_override kvo[2];
     std::memset(kvo, 0, sizeof(kvo));
@@ -610,13 +619,23 @@ bool Engine::load(const std::string &path, const LoadParams &params,
         gpu_name_.clear();
         mp.n_gpu_layers = 0;
         mp.tensor_buft_overrides = nullptr;
+        if (moe_mid) {  // LES 接管专家：退回原来的按需加载设置
+            moe_mid = false;
+            mp.use_extra_bufts = false;
+        }
     }
     const bool no_prefetch = moe_cpu || params.no_prefetch || !les_manifest.empty();
 #ifdef LLAMA_HAS_MMAP_PREFETCH
     llama_set_mmap_prefetch(!no_prefetch);
 #endif
+#if defined(LLAMA_HAS_MMAP_EXPERTS)
+    llama_set_mmap_experts(moe_mid);
+#endif
+#if defined(GGML_CPU_HAS_MOE_WILLNEED)
+    ggml_cpu_set_moe_willneed(moe_mid);
+#endif
     resource_log("load: moe_cpu=%d%s expert_used=%lld no_prefetch=%d extra_bufts=%d les=%d",
-                 moe_cpu ? 1 : 0, (moe_cpu && devices[0]) ? "(exps->CPU)" : "",
+                 moe_cpu ? 1 : 0, (moe_cpu && devices[0]) ? "(exps->CPU)" : (moe_mid ? "(mid:exps mmap, rest repacked)" : ""),
                  (long long) expert_used, no_prefetch ? 1 : 0, mp.use_extra_bufts ? 1 : 0, les_state_.load());
 #ifdef IRIS_SPEC
     // 2.5.0-beta9: the NextN / MTP tensors are skipped unless asked for; only then can a draft
@@ -629,7 +648,13 @@ bool Engine::load(const std::string &path, const LoadParams &params,
 #ifdef LLAMA_HAS_MMAP_PREFETCH
     llama_set_mmap_prefetch(true);  // 全局开关复位，不影响后续其它模型加载
 #endif
+#if defined(LLAMA_HAS_MMAP_EXPERTS)
+    llama_set_mmap_experts(false);  // 同上（专家预读开关 WILLNEED 跟随本模型，下次 load 重设）
+#endif
     if (!model_) {
+#if defined(GGML_CPU_HAS_MOE_WILLNEED)
+        ggml_cpu_set_moe_willneed(false);
+#endif
         gpu_name_.clear();
         error = "无法加载模型文件（文件损坏、格式不受支持或内存不足）";
         return false;

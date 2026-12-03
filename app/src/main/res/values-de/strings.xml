@@ -2550,4 +2550,5 @@
     <string name="b325_n3">Kein weißer Balken mehr oben auf den Einstellungsseiten.</string>
     <string name="b325_n4">Behoben: MoE-Modelle wie MiniCPM5 Q3 liefen auf 16-GB-Handys mit etwa 1 Token/s. Passt das ganze Modell in den RAM, bleibt es jetzt dort, statt die Experten für jedes Token vom Speicher zu lesen.</string>
     <string name="b325_n5">Behoben: MiniCPM5 Q4 stürzte auf 16-GB-Handys mitten in der Antwort ab (RAM voll, das System schloss die App). Auf diesen Handys wird Q4 nicht mehr ganz in den RAM geladen und ist daher langsamer; Q3 wird empfohlen. Die Leistungsanzeige zeigt jetzt den echten Speicherverbrauch.</string>
+    <string name="b325_n6">MoE-Modelle, die nicht in den RAM passen (z. B. MiniCPM5 Q4 auf 16-GB-Handys), laden jetzt schneller nach Bedarf: Der Kern des Modells bleibt im Speicher, Experten werden bei Bedarf in größeren Blöcken gelesen. Wird ein vollständig geladenes Modell wegen Speichermangel vom System beendet, wechselt der nächste Ladevorgang automatisch in diesen Modus.</string>
 </resources>

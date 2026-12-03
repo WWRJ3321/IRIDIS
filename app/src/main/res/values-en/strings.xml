@@ -2550,4 +2550,5 @@
     <string name="b325_n3">No more white band at the top of settings pages.</string>
     <string name="b325_n4">Fixed: MoE models such as MiniCPM5 Q3 ran at about 1 token/s on 16 GB phones. When the whole model fits in RAM it now stays there instead of reading experts from storage for every token.</string>
     <string name="b325_n5">Fixed: MiniCPM5 Q4 crashed mid-reply on 16 GB phones (RAM ran out and the system closed the app). On these phones Q4 no longer loads fully into RAM, so it is slower; Q3 is recommended. The performance overlay now shows the real memory use.</string>
+    <string name="b325_n6">MoE models that don\'t fit in RAM (e.g. MiniCPM5 Q4 on 16 GB phones) now use faster on-demand loading: the core of the model stays in memory and experts are read in larger chunks when needed. If a fully loaded model gets closed by the system for lack of memory, the next load switches to this mode automatically.</string>
 </resources>

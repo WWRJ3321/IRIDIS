@@ -1,8 +1,90 @@
+diff --git a/ggml/include/ggml-cpu.h b/ggml/include/ggml-cpu.h
+index dc6453c..5c4c40a 100644
+--- a/ggml/include/ggml-cpu.h
++++ b/ggml/include/ggml-cpu.h
+@@ -140,6 +140,12 @@ extern "C" {
+ 
+     GGML_BACKEND_API ggml_backend_reg_t ggml_backend_cpu_reg(void);
+ 
++    // IRIDIS patch: MUL_MAT_ID starts the kernel's readahead (madvise WILLNEED) of the selected
++    // experts' weights before using them, so experts left in a file mapping are read in parallel
++    // instead of one page fault at a time. Default off.
++#define GGML_CPU_HAS_MOE_WILLNEED 1
++    GGML_BACKEND_API void ggml_cpu_set_moe_willneed(bool on);
++
+     GGML_BACKEND_API void ggml_cpu_fp32_to_fp32(const float *,       float *, int64_t);
+     GGML_BACKEND_API void ggml_cpu_fp32_to_i32 (const float *,     int32_t *, int64_t);
+     GGML_BACKEND_API void ggml_cpu_fp32_to_fp16(const float *, ggml_fp16_t *, int64_t);
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index 56943f0..9ba38f1 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -204,6 +204,10 @@ typedef void * thread_ret_t;
+ 
+ #endif
+ 
++#if defined(__linux__)
++#include <sys/mman.h> // IRIDIS patch: MoE expert readahead
++#endif
++
+ typedef pthread_t ggml_thread_t;
+ 
+ #define GGML_THREADPOOL_N_THREADS_MASK (0xffffU)
+@@ -1690,6 +1694,40 @@ static void ggml_compute_forward_mul_mat_id_scale(
+     }
+ }
+ 
++// IRIDIS patch: see ggml_cpu_set_moe_willneed in ggml-cpu.h
++static atomic_int g_ggml_cpu_moe_willneed = 0;
++
++void ggml_cpu_set_moe_willneed(bool on) {
++    atomic_store(&g_ggml_cpu_moe_willneed, on ? 1 : 0);
++}
++
++static void ggml_cpu_moe_willneed(const struct ggml_tensor * src0, const int64_t * counts, int n_as) {
++#if defined(__linux__)
++    if (!atomic_load_explicit(&g_ggml_cpu_moe_willneed, memory_order_relaxed) || src0->data == NULL) {
++        return;
++    }
++    const long ps = sysconf(_SC_PAGESIZE);
++    if (ps <= 0) {
++        return;
++    }
++    const uintptr_t mask = ~((uintptr_t) ps - 1);
++    for (int a = 0; a < n_as; ++a) {
++        if (counts[a] == 0) {
++            continue;
++        }
++        const uintptr_t beg = ((uintptr_t) src0->data + (uintptr_t) a*src0->nb[2]) & mask;
++        const uintptr_t end =  (uintptr_t) src0->data + (uintptr_t) (a + 1)*src0->nb[2];
++        if (end > beg) {
++            (void) madvise((void *) beg, end - beg, MADV_WILLNEED); // advisory: errors are ignored
++        }
++    }
++#else
++    GGML_UNUSED(src0);
++    GGML_UNUSED(counts);
++    GGML_UNUSED(n_as);
++#endif
++}
++
+ static void ggml_compute_forward_mul_mat_id(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1809,6 +1847,8 @@ static void ggml_compute_forward_mul_mat_id(
+                 matrix_row_counts[i02] += 1;
+             }
+         }
++
++        ggml_cpu_moe_willneed(src0, matrix_row_counts, n_as); // IRIDIS patch
+     }
+ 
+     // reset current_chunk
 diff --git a/include/llama.h b/include/llama.h
-index b8cfa81..0158c6f 100644
+index b8cfa81..1855af2 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -579,6 +579,12 @@ extern "C" {
+@@ -579,6 +579,19 @@ extern "C" {
      LLAMA_API size_t llama_max_parallel_sequences(void);
      LLAMA_API size_t llama_max_tensor_buft_overrides(void);
  
@@ -12,11 +94,18 @@ index b8cfa81..0158c6f 100644
 +#define LLAMA_HAS_MMAP_PREFETCH 1
 +    LLAMA_API void llama_set_mmap_prefetch(bool on);
 +
++    // IRIDIS patch: MoE experts kept in the file mapping (default false).
++    // true: tensors whose tensor_buft_overrides entry is the CPU buffer type stay in the plain CPU
++    // buffer (mmap-backed, never repacked) even with use_extra_bufts on, so every other weight is
++    // still repacked; with prefetch off the file keeps normal readahead (not advised RANDOM).
++#define LLAMA_HAS_MMAP_EXPERTS 1
++    LLAMA_API void llama_set_mmap_experts(bool on);
++
      LLAMA_API bool llama_supports_mmap       (void);
      LLAMA_API bool llama_supports_mlock      (void);
      LLAMA_API bool llama_supports_gpu_offload(void);
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index 02e4ede..b52e2e7 100644
+index 02e4ede..a9cb5c9 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
 @@ -9,6 +9,7 @@
@@ -27,12 +116,14 @@ index 02e4ede..b52e2e7 100644
  
  #ifdef __has_include
      #if __has_include(<unistd.h>)
-@@ -711,7 +712,14 @@ struct llama_mmap::impl {
+@@ -711,7 +712,16 @@ struct llama_mmap::impl {
          int flags = MAP_SHARED;
          if (numa) { prefetch = 0; }
  #ifdef __linux__
 -        if (posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL)) {
-+        const bool random_access = !llama_mmap_get_prefetch(); // IRIDIS patch
++        // IRIDIS patch: prefetch off = RANDOM, unless the experts stay mapped (normal readahead, no populate)
++        const bool random_access = !llama_mmap_get_prefetch() && !llama_mmap_get_experts();
++        if (!llama_mmap_get_prefetch()) { prefetch = 0; }
 +        if (random_access) {
 +            prefetch = 0;
 +            if (posix_fadvise(fd, 0, 0, POSIX_FADV_RANDOM)) {
@@ -43,16 +134,16 @@ index 02e4ede..b52e2e7 100644
              LLAMA_LOG_WARN("warning: posix_fadvise(.., POSIX_FADV_SEQUENTIAL) failed: %s\n",
                      strerror(errno));
          }
-@@ -744,7 +752,7 @@ struct llama_mmap::impl {
+@@ -744,7 +754,7 @@ struct llama_mmap::impl {
          for (const auto & range : lazy_ranges) {
              advise(range.first, range.second, POSIX_MADV_RANDOM, "POSIX_MADV_RANDOM");
          }
 -        if (numa) {
-+        if (numa || !llama_mmap_get_prefetch()) { // IRIDIS patch: whole file RANDOM when prefetch is off
++        if (numa || random_access) { // IRIDIS patch: whole file RANDOM when prefetch is off (experts mode excepted)
              if (posix_madvise(addr, file->size(), POSIX_MADV_RANDOM)) {
                  LLAMA_LOG_WARN("warning: posix_madvise(.., POSIX_MADV_RANDOM) failed: %s\n",
                          strerror(errno));
-@@ -1060,6 +1068,11 @@ const bool llama_mlock::SUPPORTED = true;
+@@ -1060,6 +1070,14 @@ const bool llama_mlock::SUPPORTED = true;
  const bool llama_mlock::SUPPORTED = false;
  #endif
  
@@ -60,15 +151,18 @@ index 02e4ede..b52e2e7 100644
 +static std::atomic<bool> g_llama_mmap_prefetch{true};
 +void llama_mmap_set_prefetch(bool on) { g_llama_mmap_prefetch.store(on); }
 +bool llama_mmap_get_prefetch() { return g_llama_mmap_prefetch.load(); }
++static std::atomic<bool> g_llama_mmap_experts{false};
++void llama_mmap_set_experts(bool on) { g_llama_mmap_experts.store(on); }
++bool llama_mmap_get_experts() { return g_llama_mmap_experts.load(); }
 +
  void llama_prefetch(llama_memory_ranges mr) {
  #if defined(__linux__) || defined(__APPLE__) || (defined(_WIN32) && _WIN32_WINNT >= 0x602)
      if (mr.empty()) {
 diff --git a/src/llama-mmap.h b/src/llama-mmap.h
-index 39715bf..51a3a77 100644
+index 39715bf..b3da9ad 100644
 --- a/src/llama-mmap.h
 +++ b/src/llama-mmap.h
-@@ -88,3 +88,7 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
+@@ -88,3 +88,11 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
  
  // Prefetch the host pages covering these memory ranges.
  void llama_prefetch(llama_memory_ranges mr);
@@ -76,11 +170,31 @@ index 39715bf..51a3a77 100644
 +// IRIDIS patch: state behind llama_set_mmap_prefetch() (default true)
 +void llama_mmap_set_prefetch(bool on);
 +bool llama_mmap_get_prefetch();
++
++// IRIDIS patch: state behind llama_set_mmap_experts() (default false)
++void llama_mmap_set_experts(bool on);
++bool llama_mmap_get_experts();
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index c00f92f..3662037 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1398,7 +1398,10 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+             for (const auto * overrides = tensor_buft_overrides; overrides->pattern != nullptr; ++overrides) {
+                 std::regex pattern(overrides->pattern);
+                 if (std::regex_search(tensor_name, pattern)) {
+-                    if (overrides->buft == ggml_backend_cpu_buffer_type()) {
++                    if (overrides->buft == ggml_backend_cpu_buffer_type() && use_mmap && llama_mmap_get_experts()) {
++                        // IRIDIS patch: experts mode - the plain CPU buffer, i.e. left in the file mapping, no repack
++                        buft = overrides->buft;
++                    } else if (overrides->buft == ggml_backend_cpu_buffer_type()) {
+                         // when overriding to a CPU buffer, consider the extra buffer types
+                         buft = select_weight_buft(hparams, t_meta, scale_meta, op, buft_list_cpu);
+                         if (use_mmap) {
 diff --git a/src/llama-model.cpp b/src/llama-model.cpp
-index e8bb3d4..9e20c31 100644
+index 64d8bd5..aed5009 100644
 --- a/src/llama-model.cpp
 +++ b/src/llama-model.cpp
-@@ -2259,7 +2259,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+@@ -2089,7 +2089,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
  
      load_prec_policy(ml);
  
@@ -90,15 +204,19 @@ index e8bb3d4..9e20c31 100644
  
      // create the backend buffers
 diff --git a/src/llama.cpp b/src/llama.cpp
-index cee6a7d..d59787e 100644
+index cee6a7d..49e9b14 100644
 --- a/src/llama.cpp
 +++ b/src/llama.cpp
-@@ -87,6 +87,10 @@ size_t llama_max_devices(void) {
+@@ -87,6 +87,14 @@ size_t llama_max_devices(void) {
      return 16;
  }
  
 +void llama_set_mmap_prefetch(bool on) { // IRIDIS patch
 +    llama_mmap_set_prefetch(on);
++}
++
++void llama_set_mmap_experts(bool on) { // IRIDIS patch
++    llama_mmap_set_experts(on);
 +}
 +
  size_t llama_max_tensor_buft_overrides() {

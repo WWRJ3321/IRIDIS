@@ -235,9 +235,11 @@ class EngineManager(
             needOverride = if (kv > 0) MemoryPreflight.need(bytes, cfg.contextLength, gpu, kv) else 0L)
         // 自动「专家按需加载」只在整模型放不下时开；这个模型上次加载就崩过则仍按需加载（保守）
         val resident = MemoryPreflight.residentNeed(bytes, cfg.contextLength, kv)
-        val fits = MemoryPreflight.fitsResident(resident, mi.availMem, mi.totalMem) && crashMemory.crashed(model.id).isEmpty()
+        // 3.2.5 vc335：常驻时被低内存杀过的模型也不再常驻（CPU 上改走中间模式：专家留映射，其余常驻）
+        val lowMemKilled = info?.moe == true && crashMemory.lowMemoryKilled(model.id)
+        val fits = MemoryPreflight.fitsResident(resident, mi.availMem, mi.totalMem) && crashMemory.crashed(model.id).isEmpty() && !lowMemKilled
         if (info?.moe == true) Log.i(LoadTelemetry.TAG, "moe fit: resident=${MemoryPreflight.gb(resident)} " +
-            "avail=${MemoryPreflight.gb(mi.availMem)} total=${MemoryPreflight.gb(mi.totalMem)} kv/token=$kv fits=$fits")
+            "avail=${MemoryPreflight.gb(mi.availMem)} total=${MemoryPreflight.gb(mi.totalMem)} kv/token=$kv lowMemKilled=$lowMemKilled fits=$fits")
         if (info?.moe == true && fits && cfg.moeCpu != true) {
             // 判定放得下就整模型常驻：提示按常驻需求算（GPU 不再算两份）；只因总内存才放得下时不弹「可能不够」
             val v = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, gpu, needOverride = resident)
@@ -460,6 +462,7 @@ class EngineManager(
         generation.withLock {
             engine?.unload()
             engine = null
+            crashMemory.clearResidentMoe()
             loadedPlan = null
             loadedPreferred = null
             val since = System.currentTimeMillis()
@@ -522,6 +525,10 @@ class EngineManager(
                     plan = threadPolicy.plan(useTier, cfg.threads, backend)
                     e = EngineFactory.create(appContext, model.format, engineId)
                     crashMemory.arm(model.id, backend)
+                    // 3.2.5 vc335：整模型常驻的 MoE 走 CPU → 标记（被低内存杀后下次改中间模式）
+                    if (model.format == ModelFormat.GGUF && MoeLowMemoryKill.shouldMark(quant?.moe == true, moeCpu, backend == Backend.CPU))
+                        crashMemory.markResidentMoe(model.id)
+                    else crashMemory.clearResidentMoe()
                     if (!abandoned()) _state.value = EngineState.Loading(model, (_state.value as? EngineState.Loading)?.progress ?: 0f, since, applyingTier, backend)
                     val loadStart = System.currentTimeMillis()
                     // GPU compile-cache guards — a load that never finished last time, too little space.
@@ -572,6 +579,7 @@ class EngineManager(
                     } catch (t: Throwable) {
                         watchdog?.cancel()
                         crashMemory.disarm()
+                        crashMemory.clearResidentMoe()
                         marker?.let { runCatching { it.delete() } }
                         if (t !is CancellationException) recordLoad(model, backend, System.currentTimeMillis() - loadStart, null, ok = false, reason = reason)
                         withContext(NonCancellable) { runCatching { e?.unload() } }
@@ -585,6 +593,7 @@ class EngineManager(
                     // the user cancelled while the native call ran — release what it built.
                     Log.i(LoadTelemetry.TAG, "cancelled load returned after ${(System.currentTimeMillis() - since) / 1000}s: released")
                     withContext(NonCancellable) { runCatching { e?.unload() } }
+                    crashMemory.clearResidentMoe()
                     guardFirstGeneration = null
                     if (_state.value is EngineState.Idle) _notices.tryEmit(LoadCancel.RELEASED)
                     return@withLock false
@@ -621,6 +630,7 @@ class EngineManager(
             } catch (t: Throwable) {
                 Log.w(TAG, "load failed", t)
                 withContext(NonCancellable) { runCatching { e?.unload() } }
+                crashMemory.clearResidentMoe()
                 if (t is CancellationException) {
                     _state.value = EngineState.Idle
                     throw t
@@ -732,6 +742,7 @@ class EngineManager(
         generation.withLock {
             engine?.unload()
             engine = null
+            crashMemory.clearResidentMoe()
             loadedPlan = null
             loadedPreferred = null
             idleJob?.cancel()
@@ -906,6 +917,7 @@ class EngineManager(
         _busy.value = requester
         val guard = guardFirstGeneration
         if (guard != null) crashMemory.arm(guard.first, guard.second)
+        crashMemory.residentMoeGenerating(true)
         // power / CPU evidence for this reply (logcat only).
         val plan = params.resources
         if (plan != null) telemetry.begin(plan.tier.short) { e.resourceThreadIds() }
@@ -975,6 +987,7 @@ class EngineManager(
                 reason = done?.reason, tokens = tokens, tokPerSec = tokPerSec, gpuHint = readyDetails?.gpuHint,
             ))
             if (guard != null) { crashMemory.disarm(); guardFirstGeneration = null }
+            crashMemory.residentMoeGenerating(false)
             _busy.value = null
             scheduleIdleUnload()
             tierReload.onGenerationFinished() // a deferred tier reload runs now
