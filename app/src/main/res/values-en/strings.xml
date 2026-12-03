@@ -2543,10 +2543,11 @@
     <string name="b323_n5">Fix: when scrolling About and other settings pages, text no longer shows around the back button and title at the top.</string>
     <string name="b323_n6">Removed three old voices that were for non-commercial use only (Xiaoya, Biaobei, ZipVoice); downloaded copies are cleaned up. Cloned voices are now spoken by ZONOS3.</string>
     <string name="b324_n1">Lower power use when running local models on the CPU: replies reuse the same worker threads instead of creating new ones for every word.</string>
-    <string name="b325_minicpm5_purpose">MoE, 2.5B active, thinks; 16 GB RAM</string>
-    <string name="b325_minicpm5_q3_purpose">Smaller Q3 build; needs 12 GB RAM</string>
-    <string name="b325_n1">MiniCPM5-15B-A2.5B (OpenBMB MoE, thinking) is supported and in Recommended: Q4 for 16 GB RAM, Q3 for 12 GB.</string>
+    <string name="b325_minicpm5_purpose">MoE, 2.5B active, thinks; 24 GB RAM</string>
+    <string name="b325_minicpm5_q3_purpose">Smaller Q3 build; needs 16 GB RAM</string>
+    <string name="b325_n1">MiniCPM5-15B-A2.5B (OpenBMB MoE, thinking) is supported and in Recommended: Q4 for 24 GB RAM, Q3 for 16 GB.</string>
     <string name="b325_n2">Inference engine (llama.cpp) updated together with the NPU runtime; the agent understands MiniCPM5\'s own tool-call format.</string>
     <string name="b325_n3">No more white band at the top of settings pages.</string>
-    <string name="b325_n4">Fixed: MoE models such as MiniCPM5 ran at about 1 token/s on 16 GB phones. When the whole model fits in RAM it now stays there instead of reading experts from storage for every token.</string>
+    <string name="b325_n4">Fixed: MoE models such as MiniCPM5 Q3 ran at about 1 token/s on 16 GB phones. When the whole model fits in RAM it now stays there instead of reading experts from storage for every token.</string>
+    <string name="b325_n5">Fixed: MiniCPM5 Q4 crashed mid-reply on 16 GB phones (RAM ran out and the system closed the app). On these phones Q4 no longer loads fully into RAM, so it is slower; Q3 is recommended. The performance overlay now shows the real memory use.</string>
 </resources>

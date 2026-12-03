@@ -56,7 +56,11 @@ fun PerfOverlay(vm: ChatViewModel, generating: Boolean, modifier: Modifier = Mod
             delay(250)
             rate.add(android.os.SystemClock.elapsedRealtime(), vm.liveTimer?.chars ?: 0)
             speed = rate.perSecond()
-            if (++tick % 4 == 0) reading = withContext(Dispatchers.IO) { sampler.sample() }
+            if (++tick % 4 == 0) reading = withContext(Dispatchers.IO) { sampler.sample() }.also { r ->
+                // 3.2.5 vc334：每 10 秒把内存分项写进 logcat（IrisResource），界面只显示合计
+                if (tick % 40 == 0) android.util.Log.i("IrisResource", "perf mem: total=${r.rssBytes?.let(Format::bytes)} " +
+                    "anon=${r.anonBytes?.let(Format::bytes)} file=${r.fileBytes?.let(Format::bytes)} swap=${r.swapBytes?.let(Format::bytes)}")
+            }
         }
     }
     val r = reading

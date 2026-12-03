@@ -2543,10 +2543,11 @@
     <string name="b323_n5">修正：「情報」などの設定ページをスクロールすると、上部の戻るボタンやタイトルの周りに文字が見えていた問題。</string>
     <string name="b323_n6">非商用限定の旧音声3つ（Xiaoya・Biaobei・ZipVoice）を削除し、ダウンロード済みのものは自動で片付けます。クローン音声は ZONOS3 が読み上げます。</string>
     <string name="b324_n1">CPU でローカルモデルを動かすときの消費電力を削減：文字ごとに作り直さず、計算スレッドを使い回します。</string>
-    <string name="b325_minicpm5_purpose">MoE・有効 2.5B・思考あり、RAM 16 GB</string>
-    <string name="b325_minicpm5_q3_purpose">小さめの Q3 版、RAM 12 GB</string>
-    <string name="b325_n1">MiniCPM5-15B-A2.5B（OpenBMB の MoE、思考対応）に対応し、おすすめから直接ダウンロードできます。Q4 は RAM 16 GB、Q3 は 12 GB 向け。</string>
+    <string name="b325_minicpm5_purpose">MoE・有効 2.5B・思考あり、RAM 24 GB</string>
+    <string name="b325_minicpm5_q3_purpose">小さめの Q3 版、RAM 16 GB</string>
+    <string name="b325_n1">MiniCPM5-15B-A2.5B（OpenBMB の MoE、思考対応）に対応し、おすすめから直接ダウンロードできます。Q4 は RAM 24 GB、Q3 は 16 GB 向け。</string>
     <string name="b325_n2">推論エンジン（llama.cpp）を更新し、NPU ランタイムも合わせて更新。エージェントは MiniCPM5 独自のツール呼び出し形式を読めます。</string>
     <string name="b325_n3">設定ページ上部の白い帯がなくなりました。</string>
-    <string name="b325_n4">修正：16 GB の端末で MiniCPM5 などの MoE モデルが約 1 トークン/秒しか出なかった問題。メモリに収まる場合はモデル全体をメモリに置き、トークンごとにストレージからエキスパートを読まなくなりました。</string>
+    <string name="b325_n4">修正：16 GB の端末で MiniCPM5 Q3 などの MoE モデルが約 1 トークン/秒しか出なかった問題。メモリに収まる場合はモデル全体をメモリに置き、トークンごとにストレージからエキスパートを読まなくなりました。</string>
+    <string name="b325_n5">修正：16 GB の端末で MiniCPM5 Q4 が回答の途中で落ちる問題（メモリ不足でシステムがアプリを終了）。この端末では Q4 をメモリに全部載せなくなったため遅くなります。Q3 がおすすめです。パフォーマンス表示のメモリは実際の使用量を表示します。</string>
 </resources>

@@ -11,13 +11,25 @@ import java.io.File
  * /proc files, which every app may read. GPU load is device-wide and only available where the
  * kernel exposes kgsl to apps; when it is not readable the value is null and the overlay hides it
  * (never a guess). NPU load is not readable at all and is not shown.
+ *
+ * 3.2.5 vc334：内存 = VmRSS + VmSwap。推理引擎就在本进程（llama.cpp 经 JNI），但内存吃紧时
+ * HyperOS「内存扩展」/ zram 会把模型权重（匿名内存）换出，VmRSS 就只剩几百 MB（实测 9 GB 模型显示 237 MB）；
+ * 换出的部分仍是这个模型占着的内存，算进去才是真实占用。分项（匿名 / 文件 / 换出）只写 logcat。
  */
 class PerfSampler(
     private val cores: Int = Runtime.getRuntime().availableProcessors(),
     private val cpuTimeMs: () -> Long = { android.os.Process.getElapsedCpuTime() },
     private val readText: (String) -> String? = { p -> runCatching { File(p).readText() }.getOrNull() },
 ) {
-    data class Reading(val cpuPercent: Float?, val rssBytes: Long?, val gpuPercent: Int?)
+    data class Reading(
+        val cpuPercent: Float?,
+        /** 进程内存占用：VmRSS + VmSwap（overlay 显示的数）。 */
+        val rssBytes: Long?,
+        val gpuPercent: Int?,
+        val anonBytes: Long? = null,
+        val fileBytes: Long? = null,
+        val swapBytes: Long? = null,
+    )
 
     private var lastCpu = -1L
     private var lastWall = 0L
@@ -27,7 +39,13 @@ class PerfSampler(
         val cpu = cpuTimeMs()
         val pct = if (lastCpu >= 0 && nowMs > lastWall) cpuPercent(cpu - lastCpu, nowMs - lastWall, cores) else null
         lastCpu = cpu; lastWall = nowMs
-        return Reading(pct, readText("/proc/self/status")?.let(::parseVmRss), gpu())
+        val st = readText("/proc/self/status")
+        return Reading(
+            pct, st?.let(::parseFootprint), gpu(),
+            anonBytes = st?.let { parseStatusBytes(it, "RssAnon:") },
+            fileBytes = st?.let { parseStatusBytes(it, "RssFile:") },
+            swapBytes = st?.let { parseStatusBytes(it, "VmSwap:") },
+        )
     }
 
     private fun gpu(): Int? {
@@ -48,10 +66,17 @@ class PerfSampler(
         }
 
         /** "VmRSS:   123456 kB" → bytes. */
-        fun parseVmRss(status: String): Long? = status.lineSequence()
-            .firstOrNull { it.startsWith("VmRSS:") }
-            ?.let { Regex("(\\d+)").find(it)?.value?.toLongOrNull() }
+        fun parseVmRss(status: String): Long? = parseStatusBytes(status, "VmRSS:")
+
+        /** 任一 /proc/…/status 的 kB 行 → bytes；没有这一行返回 null。 */
+        fun parseStatusBytes(status: String, key: String): Long? = status.lineSequence()
+            .firstOrNull { it.startsWith(key) }
+            ?.let { Regex("(\\d+)").find(it.substring(key.length))?.value?.toLongOrNull() }
             ?.times(1024)
+
+        /** 3.2.5 vc334：进程真实内存占用 = VmRSS + VmSwap（没有 VmSwap 行按 0）；没有 VmRSS 返回 null。 */
+        fun parseFootprint(status: String): Long? =
+            parseVmRss(status)?.let { it + (parseStatusBytes(status, "VmSwap:") ?: 0L) }
 
         /** "37 %" or "37" → 37. */
         fun parseGpuPercent(text: String): Int? =

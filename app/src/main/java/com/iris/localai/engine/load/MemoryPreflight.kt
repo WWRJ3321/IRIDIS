@@ -35,16 +35,22 @@ object MemoryPreflight {
     fun residentNeed(modelBytes: Long, contextLength: Int, knownKv: Long): Long =
         modelBytes + modelBytes / 16 + kvPerToken(modelBytes, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD
 
-    /** 总内存里留给一个模型的上限：其余是系统、界面与本 App；后台缓存进程由系统回收。 */
-    const val RESIDENT_TOTAL_PCT = 70
+    /**
+     * 总内存里留给一个整模型常驻的上限。3.2.5 vc334：70% → 60%。CPU 常驻的权重是 repack 后的匿名内存，
+     * 系统不能像文件页那样随手回收，只能换出（「内存扩展」）或杀进程：16 GB 手机（MemTotal ≈ 15 GiB）上
+     * MiniCPM5 Q4（常驻约 9.5 GiB）生成到一半被系统杀掉，剩约 1.5 GB。60% ≈ 9 GiB：Q3（约 7.9 GiB）放得下、Q4 不放。
+     */
+    const val RESIDENT_TOTAL_PCT = 60
 
     /**
-     * 3.2.5：能否整模型常驻。availMem 只是此刻空闲（不含可杀的后台），所以「此刻放得下（宽 25%，同 [check]）」
-     * 或「不超过总内存 [RESIDENT_TOTAL_PCT]%」都算放得下。16 GB 手机上 9 GB 的 MoE 由此常驻，12 GB 手机仍按需加载。
+     * 3.2.5：能否整模型常驻（MoE 自动「专家按需加载」用）。vc334 起只看总内存的 [RESIDENT_TOTAL_PCT]%：
+     * 原先「此刻空闲 ×1.25 也算」会在刚开机空闲多时放行同一个 Q4，跑起来照样被杀。总内存读不到时才按此刻空闲（不放宽）。
      */
-    fun fitsResident(needBytes: Long, availBytes: Long, totalBytes: Long): Boolean =
-        needBytes > 0 && ((availBytes > 0 && needBytes <= availBytes + availBytes / 4) ||
-            (totalBytes > 0 && needBytes <= totalBytes / 100 * RESIDENT_TOTAL_PCT))
+    fun fitsResident(needBytes: Long, availBytes: Long, totalBytes: Long): Boolean = when {
+        needBytes <= 0 -> false
+        totalBytes > 0 -> needBytes <= totalBytes / 100 * RESIDENT_TOTAL_PCT
+        else -> availBytes > 0 && needBytes <= availBytes
+    }
 
     /**
      * 专家按需加载（MoE）时的内存需求：非专家张量 + 专家张量的 25%（常驻热点页）+ KV；

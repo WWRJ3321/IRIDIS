@@ -195,6 +195,7 @@ object RecommendedCatalog {
         // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix，HF tree API 2026-11-14。
         gguf("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf", 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
         // 3.2.5：MiniCPM5 15B-A2.5B（用户 2026-12-03 同意加入推荐）。Q4 约 16 GB 内存，Q3 约 12 GB 内存。
+        // vc334：CPU 常驻是匿名内存，16 GB 手机放 Q4 会被系统杀 → 文案改 Q4 需 24 GB、Q3 需 16 GB（MemoryPreflight.RESIDENT_TOTAL_PCT）。
         Item(
             MINICPM5_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B", I18n.s(R.string.b325_minicpm5_purpose),
             MINICPM5_Q4_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_REPO, "MiniCPM5-15B-A2.5B-Q4_K_M.gguf", MINICPM5_Q4_BYTES),

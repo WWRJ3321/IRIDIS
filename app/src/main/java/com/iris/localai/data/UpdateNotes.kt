@@ -22,10 +22,11 @@ object UpdateNotes {
 
     val RELEASES: List<Release> = listOf(
         Release("3.2.5", listOf(
-            f(R.string.b325_n1, "支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考），推荐里可直接下载：Q4 适合 16 GB 内存，Q3 适合 12 GB。"),
+            f(R.string.b325_n1, "支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考），推荐里可直接下载：Q4 适合 24 GB 内存，Q3 适合 16 GB。"),
             f(R.string.b325_n2, "推理引擎（llama.cpp）更新，NPU 运行库一起更新；智能体能读懂 MiniCPM5 自带的工具调用格式。"),
             b(R.string.b325_n3, "设置页顶部不再有白色遮罩。"),
-            b(R.string.b325_n4, "修复：16 GB 手机上 MiniCPM5 等 MoE 模型只有约 1 字/秒。内存放得下时整个模型留在内存里，不再每个字都从存储读取专家。"),
+            b(R.string.b325_n4, "修复：16 GB 手机上 MiniCPM5 Q3 等 MoE 模型只有约 1 字/秒。内存放得下时整个模型留在内存里，不再每个字都从存储读取专家。"),
+            b(R.string.b325_n5, "修复：16 GB 手机用 MiniCPM5 Q4 回答到一半闪退（内存被占满，系统关掉了应用）。这类手机上 Q4 不再整个放进内存，速度会慢，建议用 Q3；性能浮窗里的内存改为显示实际占用。"),
         )),
         Release("3.2.4", listOf(
             f(R.string.b324_n1, "用 CPU 跑本地模型时更省电：出字时复用计算线程，不再每个字都重新创建。"),

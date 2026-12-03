@@ -75,15 +75,17 @@ class V333MoeFitTest {
         val kv = 28L * 2 * 256 * 2
         val need = MemoryPreflight.residentNeed(q4, 8192, kv)
         assertTrue(need < 11L * 1_000_000_000)
-        // 16 GB 手机（MemTotal ≈ 15 GiB），此刻空闲只有 6 GiB：按总内存仍放得下 → 常驻
-        assertTrue(MemoryPreflight.fitsResident(need, 6 * gb, 15 * gb))
+        // 16 GB 手机（MemTotal ≈ 15 GiB），此刻空闲只有 6 GiB：按总内存判定。vc334 起 Q4 不常驻（会被系统杀），Q3 常驻
+        assertFalse(MemoryPreflight.fitsResident(need, 6 * gb, 15 * gb))
+        assertTrue(MemoryPreflight.fitsResident(MemoryPreflight.residentNeed(q3, 8192, kv), 6 * gb, 15 * gb))
         // 旧算法：KV 按文件大小估，同一台手机要空闲 ≥ ~9.3 GiB 才算 OK
         assertTrue(MemoryPreflight.need(q4, 8192, false) > MemoryPreflight.need(q4, 8192, false, kv) + gb)
         // 12 GB 手机（≈ 11 GiB）：Q4 / Q3 都放不下 → 仍按需加载
         assertFalse(MemoryPreflight.fitsResident(need, 5 * gb, 11 * gb))
         assertFalse(MemoryPreflight.fitsResident(MemoryPreflight.residentNeed(q3, 8192, kv), 5 * gb, 11 * gb))
-        // 此刻空闲本身够（宽 25%）也算
-        assertTrue(MemoryPreflight.fitsResident(need, 9 * gb, 0))
+        // 总内存读不到时按此刻空闲（vc334 起不放宽 25%）
+        assertTrue(MemoryPreflight.fitsResident(need, 10 * gb, 0))
+        assertFalse(MemoryPreflight.fitsResident(need, 9 * gb, 0))
         assertFalse(MemoryPreflight.fitsResident(0, 9 * gb, 16 * gb))
     }
 
