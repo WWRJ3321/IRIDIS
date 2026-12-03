@@ -1,6 +1,8 @@
 package com.iris.localai.v32
 
+import com.iris.localai.engine.Backend
 import com.iris.localai.engine.GgufQuant
+import com.iris.localai.engine.KvPrefixCache
 import com.iris.localai.engine.MoeLoad
 import com.iris.localai.engine.load.MemoryPreflight
 import org.junit.Assert.assertEquals
@@ -97,5 +99,24 @@ class V333MoeFitTest {
         assertFalse(MoeLoad.active(null, info, MemoryPreflight.Level.OK))
         // 稠密模型永远不开
         assertFalse(MoeLoad.active(null, GgufQuant.Info(types = emptySet()), fits = false))
+    }
+
+    /** OpenCL MoE 内核跑 MiniCPM5 出「*」：minicpm5_moe 不走 GPU，CPU 兜底；别的架构不受影响。 */
+    @Test fun minicpm5NeverOnGpu() {
+        val info = GgufQuant.scan(gguf(minicpm5).inputStream())!!
+        assertEquals("minicpm5_moe", info.arch)
+        assertEquals(listOf(Backend.CPU), GgufQuant.chainFor(listOf(Backend.GPU, Backend.CPU), info))
+        assertEquals(listOf(Backend.CPU), GgufQuant.chainFor(listOf(Backend.GPU), info))
+        assertEquals(listOf(Backend.NPU, Backend.CPU), GgufQuant.chainFor(listOf(Backend.NPU, Backend.GPU, Backend.CPU), info))
+        val other = GgufQuant.Info(types = emptySet(), arch = "qwen3moe")
+        assertEquals(listOf(Backend.GPU, Backend.CPU), GgufQuant.chainFor(listOf(Backend.GPU, Backend.CPU), other))
+        assertEquals(listOf(Backend.GPU), GgufQuant.chainFor(listOf(Backend.GPU), null))
+    }
+
+    /** 专家按需开 / 关不共用提示缓存。 */
+    @Test fun prefixCacheTagHasMoeCpu() {
+        val a = KvPrefixCache.tag("/m.gguf", 1L to 2L, 0, true, false, 0, 16, "333")
+        assertEquals(a, KvPrefixCache.tag("/m.gguf", 1L to 2L, 0, true, false, 0, 16, "333", moeCpu = false))
+        assertFalse(a == KvPrefixCache.tag("/m.gguf", 1L to 2L, 0, true, false, 0, 16, "333", moeCpu = true))
     }
 }

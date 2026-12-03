@@ -16,9 +16,10 @@ object KvPrefixCache {
 
     /** 模型文件 + KV 设置；任何一项变了就是另一份缓存。纯函数。 */
     fun tag(path: String, sizeAndTime: Pair<Long, Long>, kvType: Int, flash: Boolean, gpu: Boolean, mtp: Int,
-            expertUsed: Int = 0, build: String = ""): String =
+            expertUsed: Int = 0, build: String = "", moeCpu: Boolean = false): String =
         "$path|${sizeAndTime.first}|${sizeAndTime.second}|kv$kvType|fa${if (flash) 1 else 0}|${if (gpu) "gpu" else "cpu"}|mtp$mtp" +
-            (if (expertUsed > 0) "|e$expertUsed" else "") + (if (build.isNotEmpty()) "|b$build" else "")
+            (if (expertUsed > 0) "|e$expertUsed" else "") + (if (build.isNotEmpty()) "|b$build" else "") +
+            (if (moeCpu) "|moecpu" else "")
 
     /**
      * 3.2.3：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0，需闪电注意力）时不落盘。ggml-opencl 的 set_tensor

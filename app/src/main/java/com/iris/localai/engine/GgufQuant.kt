@@ -201,10 +201,15 @@ object GgufQuant {
     fun mtpDraft(enabled: Boolean, info: Info?, backend: Backend): Int =
         if (enabled && info?.mtp == true && mtpBackend(backend)) MTP_DRAFT else 0
 
-    /** The backend chain for a model with [info]: low-bit types never try the NPU (CPU is kept as the floor). */
+    /** 3.2.5 vc333：OpenCL(Adreno) 的 MoE MUL_MAT_ID Q4_K/Q6_K 内核跑 MiniCPM5 输出全是「*」，这类架构不走 GPU。 */
+    val GPU_BROKEN_ARCH = setOf("minicpm5_moe")
+
+    /** The backend chain for a model with [info]: low-bit types never try the NPU, [GPU_BROKEN_ARCH] never the GPU (CPU is kept as the floor). */
     fun chainFor(chain: List<Backend>, info: Info?): List<Backend> {
-        if (info?.lowBit != true) return chain
-        val out = chain.filter { it != Backend.NPU }
+        val noNpu = info?.lowBit == true
+        val noGpu = info?.arch in GPU_BROKEN_ARCH
+        if (!noNpu && !noGpu) return chain
+        val out = chain.filter { !(noNpu && it == Backend.NPU) && !(noGpu && it == Backend.GPU) }
         return if (Backend.CPU in out) out else out + Backend.CPU
     }
 }

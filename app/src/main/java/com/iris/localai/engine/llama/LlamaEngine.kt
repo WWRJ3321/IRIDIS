@@ -126,7 +126,9 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
             jni.setPrefixCache(h, (pcDir ?: "").toByteArray(Charsets.UTF_8),
                 KvPrefixCache.tag(model.path, java.io.File(model.path).let { it.length() to it.lastModified() }, config.kvCacheType, config.flashAttention, gpu, config.mtpDraft,
                     // 换原生库（App 升级换了 llama.cpp）或激活专家数，旧 KV 都不能再用
-                    config.expertUsed, "${com.iris.localai.BuildConfig.VERSION_CODE}-${LlamaNative.loadedLibrary ?: ""}").toByteArray(Charsets.UTF_8))
+                    config.expertUsed, "${com.iris.localai.BuildConfig.VERSION_CODE}-${LlamaNative.loadedLibrary ?: ""}",
+                    // 专家按需加载开 / 关是两种加载方式，不共用提示缓存
+                    moeCpu = config.moeCpu).toByteArray(Charsets.UTF_8))
             pcDir?.let { d -> runCatching { KvPrefixCache.prune(java.io.File(d)) } }
             if (config.les) android.util.Log.i(LOG_TAG, "LES ${model.fileName}: $lesStatus")
             val accel = if (npu) Backend.NPU else Backend.GPU
