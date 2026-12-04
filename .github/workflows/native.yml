@@ -43,6 +43,12 @@ jobs:
         run: sh scripts/build-sd-native.sh
       - name: Hexagon variant
         run: env -u VK_HEADERS sh scripts/build-llama-htp.sh
+      - name: Verify ggml scheduler fix (vc338) is in the binaries
+        run: |
+          # libiris_lhtp.so exports ggml-base, so the marker from native-patches/ggml-sched-host-overlap.patch must be there
+          "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-nm -D --defined-only prebuilt-assets/htp/libiris_lhtp.so | grep -w ggml_iris_sched_overlap_fix
+          grep -c iris-sched-host-overlap-pr33496 prebuilt-assets/htp/libiris_lhtp.so
+          grep -c iris-sched-host-overlap-pr33496 prebuilt-native/arm64-v8a/libiris_llama.so || echo "note: marker not kept in libiris_llama.so (hidden + gc-sections); patch is still compiled in"
       - name: Commit binaries
         run: |
           ls -la prebuilt-native/arm64-v8a prebuilt-assets/htp

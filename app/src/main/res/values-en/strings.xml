@@ -2552,4 +2552,5 @@
     <string name="b325_n5">Fixed: MiniCPM5 Q4 crashed mid-reply on 16 GB phones (RAM ran out and the system closed the app). On these phones Q4 no longer loads fully into RAM, so it is slower; Q3 is recommended. The performance overlay now shows the real memory use.</string>
     <string name="b325_n6">MoE models that don\'t fit in RAM (e.g. MiniCPM5 Q4 on 16 GB phones) now use faster on-demand loading: the core of the model stays in memory and experts are read in larger chunks when needed. If a fully loaded model gets closed by the system for lack of memory, the next load switches to this mode automatically.</string>
     <string name="b325_n7">MoE models loaded on demand (too big for RAM) run faster: while one layer is computing, the experts the next layer will likely need are read ahead.</string>
+    <string name="b325_n8">Fixed: garbled replies when running a MoE model too big for RAM (like MiniCPM5 Q4 on a 16 GB phone) on the NPU.</string>
 </resources>

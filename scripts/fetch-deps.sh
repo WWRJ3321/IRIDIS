@@ -32,7 +32,9 @@ if [ "$actual" != "$LLAMA_COMMIT" ]; then
   exit 1
 fi
 # IRIDIS patches (LES, mmap prefetch switch): iris_engine.cpp needs them since 2.5.4. Order matters; idempotent.
-for p in native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch; do
+# 3.2.5 vc338: ggml-sched-host-overlap.patch = upstream PR #33496 (scheduler prefetch must not overwrite host memory
+# the current split still uses; garbage output with HTP/CPU alternating splits, issue #32994).
+for p in native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch native-patches/ggml-sched-host-overlap.patch; do
   if git -C third_party/llama.cpp apply --reverse --check "$PWD/$p" 2>/dev/null; then
     echo "llama.cpp: $p already applied"
   else
