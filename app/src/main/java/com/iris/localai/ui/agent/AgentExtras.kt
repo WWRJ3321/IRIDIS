@@ -140,8 +140,8 @@ fun AgentExtraSections() {
 }
 
 /**
- * 备份与日志 (导出备份 / 从备份恢复 / 导出日志). Lives on 设置 › 存储空间 since 2.0.x: it is about
- * the app's data, not the agent.
+ * 备份与恢复 (导出备份 / 从备份恢复 / 设置导出导入). Lives on 设置 › 存储空间 since 2.0.x: it is about
+ * the app's data, not the agent. vc339: 导出日志 / 导出完整日志 moved to 设置 › 诊断 ([LogExportRows]).
  */
 @Composable
 fun BackupSection() {
@@ -153,17 +153,14 @@ fun BackupSection() {
     var confirmRestore by remember { mutableStateOf<Pair<android.net.Uri, Backup.Info>?>(null) }
     var askExport by remember { mutableStateOf(false) }
     var includeApiKey by remember { mutableStateOf(false) }
-    // 「导出完整日志」 asks whether to take every chat or only the latest one.
-    var askFullLog by remember { mutableStateOf(false) }
-    var fullLogAll by remember { mutableStateOf(true) }
     // 2.7.2：设置导出 / 导入（JSON）
     var askCfgExport by remember { mutableStateOf(false) }
     var cfgWithKey by remember { mutableStateOf(false) }
     var confirmCfg by remember { mutableStateOf<com.iris.localai.util.io.ConfigTransfer.Parsed?>(null) }
     val container = remember { (context.applicationContext as IrisApp).container }
     val c = Iris.colors
-    // ---- 备份与日志 ----
-    SectionTitle(I18n.s(R.string.agent_b56fbe))
+    // ---- 备份与恢复（vc339：导出日志移到 设置 › 诊断）----
+    SectionTitle(I18n.s(R.string.v339_backup))
     val exportBackup = rememberLauncherForActivityResult(CreateDocumentInConfig("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val withKey = includeApiKey
@@ -183,40 +180,6 @@ fun BackupSection() {
         scope.launch {
             val info = withContext(Dispatchers.IO) { runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.inspect(it) } } }
             info.onSuccess { confirmRestore = uri to it }.onFailure { message = I18n.s(R.string.agent_c2e70a, it.message) }
-        }
-    }
-    val exportLogs = rememberLauncherForActivityResult(CreateDocumentInConfig("text/plain")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            message = withContext(Dispatchers.IO) {
-                runCatching { (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { it.write(LogExport.collect().toByteArray()) } }
-                    .fold({ I18n.s(R.string.agent_af33a3) }, { I18n.s(R.string.agent_e3fdcf, it.message) })
-            }
-        }
-    }
-    // run log + full chats (messages, reasoning, tool calls) as one zip, no API key.
-    val exportFullLog = rememberLauncherForActivityResult(CreateDocumentInConfig("application/zip")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val all = fullLogAll
-        scope.launch {
-            message = withContext(Dispatchers.IO) {
-                runCatching {
-                    val container = (context.applicationContext as IrisApp).container
-                    val repo = container.conversations
-                    val ids = repo.summaries.value.let { list -> if (all) list.sortedByDescending { it.updatedAt } else listOfNotNull(list.maxByOrNull { it.updatedAt }) }
-                    val chats = ids.mapNotNull { repo.load(it.id) }
-                    val engineLine = when (val st = container.engine.state.value) {
-                        is EngineState.Ready -> st.model.fileName + " · " + st.details.backend
-                        else -> "none"
-                    }
-                    val zone = java.time.ZoneId.systemDefault()
-                    val appLine = "IRIDIS ${com.iris.localai.BuildConfig.VERSION_NAME} (${com.iris.localai.BuildConfig.VERSION_CODE}) · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
-                    val header = FullLogExport.header(appLine, engineLine, zone, System.currentTimeMillis(), chats.size, if (all) "all" else "latest only")
-                    val log = runCatching { LogExport.collect() }.getOrElse { "(run log unavailable: ${it.message})" }
-                    (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { FullLogExport.writeZip(it, header, log, chats, zone) }
-                    chats.size
-                }.fold({ I18n.s(R.string.v250_fulllog_done, it) }, { I18n.s(R.string.agent_e3fdcf, it.message) })
-            }
         }
     }
     val exportCfg = rememberLauncherForActivityResult(CreateDocumentInConfig("application/json")) { uri ->
@@ -249,29 +212,6 @@ fun BackupSection() {
         SettingsRow(I18n.s(R.string.v272_cfg_export), subtitle = I18n.s(R.string.v272_cfg_export_sub), onClick = { cfgWithKey = false; askCfgExport = true })
         Divider()
         SettingsRow(I18n.s(R.string.v272_cfg_import), subtitle = I18n.s(R.string.v272_cfg_import_sub), onClick = { pickCfg.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })
-        Divider()
-        SettingsRow(I18n.s(R.string.agent_609e15), subtitle = I18n.s(R.string.agent_ad19c0), onClick = {
-            exportLogs.launch("IRIS-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date()) + ".txt")
-        })
-        Divider()
-        SettingsRow(I18n.s(R.string.v250_fulllog_title), subtitle = I18n.s(R.string.v250_fulllog_sub), onClick = { fullLogAll = true; askFullLog = true })
-    }
-
-    if (askFullLog) {
-        IrisDialog(
-            onDismiss = { askFullLog = false }, title = I18n.s(R.string.v250_fulllog_title),
-            confirmText = I18n.s(R.string.agent_b08bb8),
-            onConfirm = {
-                askFullLog = false
-                exportFullLog.launch("IRIDIS-full-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date()) + ".zip")
-            },
-        ) {
-            Column {
-                Text(I18n.s(R.string.v250_fulllog_desc), style = IrisType.secondary, color = c.textSecondary)
-                SwitchRow(I18n.s(R.string.v250_fulllog_all), checked = fullLogAll,
-                    subtitle = I18n.s(R.string.v250_fulllog_all_sub)) { fullLogAll = it }
-            }
-        }
     }
 
     if (askCfgExport) {
@@ -379,4 +319,84 @@ class CreateDocumentInConfig(mime: String) : ActivityResultContracts.CreateDocum
             putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri(
                 WorkspaceResolver.EXTERNAL_STORAGE_AUTHORITY, StorageLayout.docId(StorageLayout.CONFIG)))
         }
+}
+
+/**
+ * vc339 设置 › 诊断: 导出日志 (txt) and 导出完整日志 (zip), moved off 设置 › 存储空间 › 备份与日志.
+ * Rows only, for the caller's SettingsGroup.
+ */
+@Composable
+fun LogExportRows() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var message by remember { mutableStateOf<String?>(null) }
+    // 「导出完整日志」 asks whether to take every chat or only the latest one.
+    var askFullLog by remember { mutableStateOf(false) }
+    var fullLogAll by remember { mutableStateOf(true) }
+    val c = Iris.colors
+    val exportLogs = rememberLauncherForActivityResult(CreateDocumentInConfig("text/plain")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            message = withContext(Dispatchers.IO) {
+                runCatching { (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { it.write(LogExport.collect().toByteArray()) } }
+                    .fold({ I18n.s(R.string.agent_af33a3) }, { I18n.s(R.string.agent_e3fdcf, it.message) })
+            }
+        }
+    }
+    // run log + full chats (messages, reasoning, tool calls) as one zip, no API key.
+    val exportFullLog = rememberLauncherForActivityResult(CreateDocumentInConfig("application/zip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val all = fullLogAll
+        scope.launch {
+            message = withContext(Dispatchers.IO) {
+                runCatching {
+                    val container = (context.applicationContext as IrisApp).container
+                    val repo = container.conversations
+                    val ids = repo.summaries.value.let { list -> if (all) list.sortedByDescending { it.updatedAt } else listOfNotNull(list.maxByOrNull { it.updatedAt }) }
+                    val chats = ids.mapNotNull { repo.load(it.id) }
+                    val engineLine = when (val st = container.engine.state.value) {
+                        is EngineState.Ready -> st.model.fileName + " · " + st.details.backend
+                        else -> "none"
+                    }
+                    val zone = java.time.ZoneId.systemDefault()
+                    val appLine = "IRIDIS ${com.iris.localai.BuildConfig.VERSION_NAME} (${com.iris.localai.BuildConfig.VERSION_CODE}) · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+                    val header = FullLogExport.header(appLine, engineLine, zone, System.currentTimeMillis(), chats.size, if (all) "all" else "latest only")
+                    val log = runCatching { LogExport.collect() }.getOrElse { "(run log unavailable: ${it.message})" }
+                    (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { FullLogExport.writeZip(it, header, log, chats, zone) }
+                    chats.size
+                }.fold({ I18n.s(R.string.v250_fulllog_done, it) }, { I18n.s(R.string.agent_e3fdcf, it.message) })
+            }
+        }
+    }
+    SettingsRow(I18n.s(R.string.agent_609e15), subtitle = I18n.s(R.string.agent_ad19c0), onClick = {
+        exportLogs.launch("IRIS-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date()) + ".txt")
+    })
+    Divider()
+    SettingsRow(I18n.s(R.string.v250_fulllog_title), subtitle = I18n.s(R.string.v250_fulllog_sub), onClick = { fullLogAll = true; askFullLog = true })
+    if (askFullLog) {
+        IrisDialog(
+            onDismiss = { askFullLog = false }, title = I18n.s(R.string.v250_fulllog_title),
+            confirmText = I18n.s(R.string.agent_b08bb8),
+            onConfirm = {
+                askFullLog = false
+                exportFullLog.launch("IRIDIS-full-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date()) + ".zip")
+            },
+        ) {
+            Column {
+                Text(I18n.s(R.string.v250_fulllog_desc), style = IrisType.secondary, color = c.textSecondary)
+                SwitchRow(I18n.s(R.string.v250_fulllog_all), checked = fullLogAll,
+                    subtitle = I18n.s(R.string.v250_fulllog_all_sub)) { fullLogAll = it }
+            }
+        }
+    }
+
+    message?.let { m ->
+        // 首行当标题，全文放正文（可滚动、可复制）
+        val head = m.lineSequence().first().take(40)
+        IrisDialog(onDismiss = { message = null }, title = head, confirmText = I18n.s(R.string.settings_ac2c8f), onConfirm = { message = null }, dismissText = null) {
+            if (m != head) Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+                SelectionContainer { Text(m, style = IrisType.secondary, color = Iris.colors.textSecondary) }
+            }
+        }
+    }
 }

@@ -268,6 +268,25 @@ object QairtBundle {
         else -> null
     }
 
+    const val TOOL_VERSIONS = "tool-versions.yaml"
+
+    /**
+     * vc339: an AI Hub 「Genie」 runtime export (genie_config.json + context binaries, no metadata.json).
+     * GenieX's QAIRT plugin builds its pipeline from metadata.json, so such a package always fails with a bare
+     * "Model loading failed"; refuse it at import / load with [legacyMessage] instead. Pure.
+     */
+    fun isLegacyGenie(names: Set<String>): Boolean =
+        names.any { it.lowercase().endsWith(".bin") } && GENIE_CONFIG in names && METADATA !in names
+
+    private val TOOL_QAIRT = Regex("(?m)^\\s*[\"']?qairt[\"']?\\s*:\\s*[\"']?v?(\\d+)\\.(\\d+)")
+
+    /** "2.45" from tool-versions.yaml's `qairt: 2.45.0.260326154327`, or null. */
+    fun toolVersionsQairt(yaml: String?): String? = yaml?.let { TOOL_QAIRT.find(it)?.let { m -> m.groupValues[1] + "." + m.groupValues[2] } }
+
+    /** 「这是旧版 Genie 模型包，缺少 metadata.json…」 plus the QAIRT version it was packaged with when known. */
+    fun legacyMessage(qairt: String?): String =
+        I18n.s(R.string.v339_genie_old) + (qairt?.let { I18n.s(R.string.v339_genie_old_ver, it) } ?: "")
+
     /** The plugin only uses the parent directory of model_path; point it at genie_config.json. */
     fun modelPathName(names: Set<String>): String =
         if (GENIE_CONFIG in names) GENIE_CONFIG else names.filter { it.lowercase().endsWith(".bin") }.minOrNull() ?: GENIE_CONFIG

@@ -20,6 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 
 /**
  * 3.1.3 进入语音模式：输入框右下角的语音按钮被「抛出」——沿一条向上的弧线飞到语音页光球的位置，
@@ -107,6 +113,32 @@ fun VoiceThrowLayer(state: VoiceThrowState, color: Color, modifier: Modifier = M
                 center = Offset(cx - w * 0.17f, cy - h * 0.2f), radius = maxOf(w, h) * 0.8f,
             ),
             topLeft = topLeft, size = Size(w, h), cornerRadius = CornerRadius(h / 2f, h / 2f),
+        )
+    }
+}
+
+/**
+ * vc339: an invisible target over where the voice capsule was ([button], root coordinates) while the
+ * conversation bar has just opened; a press there calls [onPress] (switch to 全屏). Touches elsewhere pass through.
+ */
+@Composable
+fun VoiceSecondTapCatcher(button: androidx.compose.ui.geometry.Rect, onPress: () -> Unit) {
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val press by androidx.compose.runtime.rememberUpdatedState(onPress)
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .offset { androidx.compose.ui.unit.IntOffset((button.left - origin.x).toInt(), (button.top - origin.y).toInt()) }
+                .size(with(density) { button.width.toDp() }, with(density) { button.height.toDp() })
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
+                        press()
+                        waitForUpOrCancellation()?.consume()
+                    }
+                },
         )
     }
 }

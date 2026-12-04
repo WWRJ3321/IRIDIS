@@ -87,6 +87,10 @@ class GenieXEngine(context: Context) : InferenceEngine {
                 if (backend != Backend.NPU) throw EngineException("AI Hub QAIRT 包只能在 NPU 上运行")
                 val dir = File(model.path)
                 val names = dir.list().orEmpty().toSet()
+                if (QairtBundle.isLegacyGenie(names)) {
+                    val yaml = runCatching { File(dir, QairtBundle.TOOL_VERSIONS).takeIf { it.isFile && it.length() < 64L * 1024 }?.readText() }.getOrNull()
+                    throw EngineException(QairtBundle.legacyMessage(QairtBundle.toolVersionsQairt(yaml)))
+                }
                 QairtBundle.missing(names)?.let { throw EngineException("QAIRT 模型文件夹不完整：$it（请完整解压 AI Hub 下载的 Genie 包）") }
                 // a bundle built for another Hexagon generation or a newer QAIRT fails with a bare
                 // "Model loading failed"; say why before trying.

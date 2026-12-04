@@ -51,7 +51,8 @@ class V313Test {
 
     @Test fun throwWiredAsOverlayNotDialog() {
         val chat = src("ui/chat/ChatScreen.kt")
-        assertTrue(chat.contains("voiceThrow.pending = true; voiceMode = true"))
+        // vc339：单击语音按钮进对话条（对话条不抛），双击再切全屏
+        assertTrue(chat.contains("voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)"))
         assertTrue(chat.contains("VoiceThrowLayer(voiceThrow"))
         assertTrue(chat.contains("derivedStateOf { !voiceBar && voiceThrow.flying")) // 3.2.0：对话条样式不抛
         assertTrue(chat.contains("onOrbBounds = { voiceThrow.orb = it }"))

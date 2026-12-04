@@ -162,7 +162,7 @@ object SettingsText {
     val GENERATION: String get() = I18n.s(R.string.settings_28a1cc)
     val CONTEXT: String get() = I18n.s(R.string.settings_0f3195)
     /** 关于 IRIDIS › 开发者选项. */
-    val DEVELOPER: String get() = I18n.s(R.string.settings_d6e5b3)
+    val DEVELOPER: String get() = I18n.s(R.string.v339_dev_sub)
     val PERFORMANCE: String get() = I18n.s(R.string.settings_3969dc)
     val VOICE: String get() = I18n.s(R.string.settings_078b04)
     val API_OFF: String get() = I18n.s(R.string.settings_21d98a)
@@ -188,7 +188,7 @@ object SettingsText {
         I18n.s(R.string.settings_6f492c) to listOf(I18n.s(R.string.settings_b9a753), I18n.s(R.string.settings_2a59e7)),
         I18n.s(R.string.settings_379b88) to listOf(I18n.s(R.string.settings_afcde2)),
         I18n.s(R.string.settings_0d8307) to listOf(I18n.s(R.string.settings_5b7998), I18n.s(R.string.settings_12ecbe)),
-        I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.settings_699379)), // 资源诊断 moved to 关于 IRIDIS › 开发者选项
+        I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.v339_diag), I18n.s(R.string.settings_699379)), // vc339 诊断 back on the home page
     )
 }
 
@@ -202,24 +202,54 @@ private fun NavItem(title: String, subtitle: String, icon: androidx.compose.ui.g
  * load-stage log and a filtered logcat snapshot to the Download folder
  * (iris_tombstone.bin / iris_crash.txt / iris_mnn_load.log / iris_logcat.txt).
  */
+/** The subtitle a finished export shows: "<note>：<file> (<n> KB)、…". */
+internal fun crashResultText(r: CrashDump.Result): String =
+    r.note + I18n.s(R.string.settings_dec892) + r.items.joinToString(I18n.s(R.string.settings_c4530d)) { it.name + if (it.bytes > 0) " (${it.bytes / 1024} KB)" else I18n.s(R.string.settings_ac85da) + (it.note?.let { n -> I18n.s(R.string.settings_67f810, n) } ?: "") }
+
+/** One 设置 › 诊断 export row: runs [export] on IO and shows where the files went. */
 @Composable
-internal fun CrashDumpRow() {
+internal fun DumpExportRow(title: String, idle: String, export: (android.content.Context) -> CrashDump.Result) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<CrashDump.Result?>(null) }
     SettingsRow(
-        I18n.s(R.string.settings_e45c28), icon = Icons.Outlined.BugReport,
-        subtitle = if (busy) I18n.s(R.string.settings_0b6cea) else result?.let { r ->
-            r.note + I18n.s(R.string.settings_dec892) + r.items.joinToString(I18n.s(R.string.settings_c4530d)) { it.name + if (it.bytes > 0) " (${it.bytes / 1024} KB)" else I18n.s(R.string.settings_ac85da) + (it.note?.let { n -> I18n.s(R.string.settings_67f810, n) } ?: "") }
-        } ?: I18n.s(R.string.settings_1ca943),
+        title,
+        subtitle = if (busy) I18n.s(R.string.settings_0b6cea) else result?.let(::crashResultText) ?: idle,
         subtitleMaxLines = 6,
         enabled = !busy,
         onClick = {
             busy = true
             scope.launch {
-                result = withContext(Dispatchers.IO) { CrashDump.export(context) }
+                result = withContext(Dispatchers.IO) { export(context) }
                 busy = false
+            }
+        },
+    )
+}
+
+/** 导出上次崩溃日志 (tombstone + crash summary + MNN load log + filtered logcat → Download). */
+@Composable
+internal fun CrashDumpRow() = DumpExportRow(I18n.s(R.string.settings_e45c28), I18n.s(R.string.settings_1ca943)) { CrashDump.export(it) }
+
+/** vc339 导出 NPU 日志 (iris_npu_log.txt → Download). */
+@Composable
+internal fun NpuLogRow() = DumpExportRow(I18n.s(R.string.v339_npu_log), I18n.s(R.string.v339_npu_log_sub)) { CrashDump.exportNpu(it) }
+
+/** vc339 复制生图日志 (the same text as the 生图 page's button). */
+@Composable
+internal fun SdLogRow() {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var done by remember { mutableStateOf(false) }
+    SettingsRow(
+        I18n.s(R.string.v30_copy_sd_log),
+        subtitle = if (done) I18n.s(R.string.v339_sd_log_done) else I18n.s(R.string.v339_sd_log_sub),
+        onClick = {
+            scope.launch {
+                val text = withContext(Dispatchers.IO) { com.iris.localai.imagegen.SdLog.recent() }
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+                done = true
             }
         },
     )
@@ -297,7 +327,9 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
 
             SectionTitle(I18n.s(R.string.settings_78944f))
             SettingsGroup {
-                // 资源诊断 (with 故障排查) moved to 关于 IRIDIS › 开发者选项.
+                // 3.2.5 vc339：「诊断」回到设置首页，日志导出、崩溃日志、NPU / 生图日志和资源诊断集中在一页。
+                NavItem(I18n.s(R.string.v339_diag), I18n.s(R.string.v339_diag_sub), IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
+                Divider()
                 NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
                 Divider()
                 // 新手引导: replay the spotlight tour (MainActivity runs it while tour253Done is false).
@@ -811,7 +843,7 @@ private fun AboutHeroCard() {
         Modifier
             .padding(horizontal = IrisDimens.groupGutter, vertical = IrisDimens.space8)
             .fillMaxWidth()
-            .aspectRatio(1.18f)
+            .aspectRatio(1.475f)
             // Beta2：卡片边界跟页面底色分开——轻阴影 + 发丝描边，混色也铺满到边
             .shadow(6.dp, shape, ambientColor = Color(0xFF3A4BD8).copy(alpha = 0.18f), spotColor = Color(0xFF3A4BD8).copy(alpha = 0.22f))
             .clip(shape)
@@ -1437,8 +1469,7 @@ fun DeveloperPage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPa
             SectionTitle(I18n.s(R.string.settings_eee83a))
             SettingsGroup {
                 NavItem(I18n.s(R.string.settings_6eba78), SettingsText.TIER_PROFILES, IrisIcons.Bolt) { onOpen(SettingsPage.TIER_PROFILES) }
-                Divider()
-                NavItem(I18n.s(R.string.settings_7ea069), SettingsText.DIAGNOSTICS, IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
+                // vc339：资源诊断并入设置首页的「诊断」。
             }
             SectionTitle(I18n.s(R.string.settings_4d775d))
             SettingsGroup {

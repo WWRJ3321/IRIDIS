@@ -327,6 +327,55 @@ class MnnHub(private val repo: ModelRepository) {
     }
 
 
+    /**
+     * vc339「下载视觉投影」: only the projector of an already downloaded GGUF, into the model's own
+     * folder [dir] as [localName] (so MmprojPairing finds it). Same resumable, source-switching fetch.
+     * False = another download is running.
+     */
+    fun startProjector(
+        scope: kotlinx.coroutines.CoroutineScope, hit: GgufSearch.RepoHit, path: String, size: Long, dir: File, localName: String,
+        source: DownloadSource, demote: DownloadSource? = null, onDone: suspend (File) -> Unit,
+    ): Boolean {
+        if (job?.isActive == true) return false
+        retry = { d -> startProjector(scope, hit, path, size, dir, localName, source, d, onDone) }
+        job = scope.launch {
+            try { onDone(downloadProjector(hit, path, size, dir, localName, source, demote)) } catch (_: Throwable) { /* reported through state */ }
+        }
+        return true
+    }
+
+    private suspend fun downloadProjector(
+        hit: GgufSearch.RepoHit, path: String, size: Long, dir: File, localName: String, source: DownloadSource, demote: DownloadSource?,
+    ): File = withContext(Dispatchers.IO) {
+        val out = File(dir, localName)
+        if (out.exists() && (size <= 0 || out.length() == size)) return@withContext out
+        val claimed = localName + ModelRepository.PART_SUFFIX
+        if (!repo.claimPart(claimed)) throw IOException(I18n.s(R.string.data_b3ea5f, hit.id))
+        repo.unholdParts(); curParts = listOf(claimed); curDir = dir
+        _state.value = State(repoId = hit.id, active = true, totalBytes = size, file = localName)
+        try {
+            val have = HttpDownload.partFile(out).takeIf { it.exists() }?.length()?.coerceAtMost(size) ?: 0L
+            val free = StatFs(dir.absolutePath).availableBytes
+            if (free < size - have + 256L * 1024 * 1024) throw IOException(I18n.s(R.string.data_9c1de2, Format.bytes(size - have), Format.bytes(free)))
+            _state.value = _state.value.copy(doneBytes = have)
+            try {
+                val cands = GgufSearch.urls(hit, path, source, demote)
+                DownloadSources.lastSpeed?.takeIf { source == DownloadSource.AUTO && demote == null }?.let { _state.value = _state.value.copy(notice = it) }
+                fetch(cands, out, size) { got -> if (tick()) _state.value = _state.value.copy(doneBytes = got) }
+            } catch (e: DownloadSources.NotFound) {
+                throw IOException(GATED)
+            }
+            lastDone = hit.id; _state.value = State()
+        } catch (t: Throwable) {
+            _state.value = stopped(hit.id, t)
+            throw t
+        } finally {
+            repo.releasePart(claimed)
+        }
+        repo.refresh()
+        out
+    }
+
     /** User 「取消」: stop and clear the card (the .part files stay, a later download of the same model resumes). */
     fun cancel() { pausing = false; job?.cancel(); if (_state.value.paused) { repo.unholdParts(); _state.value = State() } }
 

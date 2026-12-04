@@ -69,7 +69,7 @@ class V320ExtrasTest {
 
     @Test fun voiceBarStyle() {
         for (v in listOf(VoiceBarLayoutRef.orb, VoiceBarLayoutRef.button, VoiceBarLayoutRef.gap, VoiceBarLayoutRef.pad)) assertTrue(v % 4 == 0)
-        assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("if (!(voiceMode && settings.voiceCallBar))"))
+        assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("if (!(voiceMode && voiceBarNow))")) // vc339：样式由语音按钮单击 / 双击决定
         assertTrue(src("java/com/iris/localai/data/Models.kt").contains("val voiceCallBar: Boolean = false"))
         assertFalse(src("java/com/iris/localai/ui/settings/LayoutPage.kt").contains("item == HomeItem.SPEED) {"))
     }

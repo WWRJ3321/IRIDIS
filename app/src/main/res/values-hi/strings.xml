@@ -2553,4 +2553,24 @@
     <string name="b325_n6">जो MoE मॉडल RAM में नहीं आते (जैसे 16 GB फ़ोन पर MiniCPM5 Q4), वे अब तेज़ ऑन-डिमांड लोडिंग इस्तेमाल करते हैं: मॉडल का मुख्य हिस्सा मेमोरी में रहता है और एक्सपर्ट ज़रूरत पड़ने पर बड़े हिस्सों में पढ़े जाते हैं। अगर पूरा लोड किया गया मॉडल कम मेमोरी की वजह से सिस्टम बंद कर दे, तो अगली बार अपने-आप यही तरीका चुना जाएगा।</string>
     <string name="b325_n7">RAM में न आने वाले MoE मॉडल ऑन-डिमांड लोडिंग में अब तेज़ चलते हैं: एक लेयर की गणना के दौरान ही अगली लेयर के लिए संभावित एक्सपर्ट पहले से पढ़ लिए जाते हैं।</string>
     <string name="b325_n8">ठीक किया गया: RAM में न आने वाले MoE मॉडल (जैसे 16 GB फ़ोन पर MiniCPM5 Q4) को NPU पर चलाने पर जवाब बेतुके अक्षरों में आते थे।</string>
+    <string name="v339_diag">निदान</string>
+    <string name="v339_diag_sub">लॉग निर्यात और समस्या निवारण</string>
+    <string name="v339_logs">लॉग</string>
+    <string name="v339_backup">बैकअप और पुनर्स्थापना</string>
+    <string name="v339_npu_log">NPU लॉग निर्यात करें</string>
+    <string name="v339_sd_log_sub">हाल का इमेज लॉग, साझा करने हेतु</string>
+    <string name="v339_sd_log_done">इमेज लॉग कॉपी हो गया</string>
+    <string name="v339_crash_export">लॉग निर्यात करें</string>
+    <string name="v339_exporting">निर्यात हो रहा है…</string>
+    <string name="v339_vision_dl">विज़न प्रोजेक्टर डाउनलोड करें</string>
+    <string name="v339_vision_dl_sub">इस मॉडल को चित्र दिखाने के लिए</string>
+    <string name="v339_vision_finding">प्रोजेक्टर खोजा जा रहा है…</string>
+    <string name="v339_vision_none">इस मॉडल के लिए प्रोजेक्टर नहीं मिला</string>
+    <string name="v339_vision_started">%1$s डाउनलोड हो रहा है</string>
+    <string name="v339_vision_busy">एक और डाउनलोड चल रहा है</string>
+    <string name="v339_genie_old">यह metadata.json के बिना पुराना Genie मॉडल पैकेज है। नया निर्यात किया गया पैकेज या GGUF मॉडल इस्तेमाल करें</string>
+    <string name="v339_genie_old_ver"> (QAIRT %1$s से बना)</string>
+    <string name="b325_n9">सेटिंग्स के मुख्य पेज पर नया «निदान»: ऐप, क्रैश, NPU और इमेज लॉग एक ही जगह से निर्यात करें; क्रैश सूचना से भी लॉग निर्यात कर सकते हैं। वॉइस बटन एक बार टैप = बार वाला वॉइस चैट, दो बार टैप = पूरी स्क्रीन। विज़न वाले मॉडल अब विज़न प्रोजेक्टर भी डिफ़ॉल्ट रूप से डाउनलोड करते हैं, और पहले से मौजूद मॉडल में भी जोड़ सकते हैं। सैंपलिंग बदलने पर अब रीलोड नहीं माँगा जाता; पुराने Genie पैकेज आयात न होने का कारण बताते हैं।</string>
+    <string name="v339_dev_sub">संसाधन प्रोफ़ाइल, डीबग डिस्प्ले</string>
+    <string name="v339_npu_log_sub">NPU लॉग → डाउनलोड</string>
 </resources>

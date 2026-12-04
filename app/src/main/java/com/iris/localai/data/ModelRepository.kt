@@ -434,6 +434,16 @@ class ModelRepository(private val context: Context) {
                     if (qairt) I18n.s(R.string.data_840d31) else "",
             )
         }
+        // vc339：旧版 AI Hub Genie 包（没有 metadata.json）GenieX 加载不了，导入时就说明原因。
+        if (folderFormat == ModelFormat.QAIRT && QairtBundle.isLegacyGenie(topNames)) {
+            val yaml = entries.firstOrNull { it.rel == QairtBundle.TOOL_VERSIONS }?.let { e ->
+                runCatching {
+                    resolver.openInputStream(android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, e.docId))
+                        ?.use { ins -> String(ins.readBytes().let { b -> if (b.size > 65536) b.copyOf(65536) else b }) }
+                }.getOrNull()
+            }
+            throw IOException(QairtBundle.legacyMessage(QairtBundle.toolVersionsQairt(yaml)))
+        }
         val folderName = sanitizeFileName(
             resolver.query(android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, rootId),
                 arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }

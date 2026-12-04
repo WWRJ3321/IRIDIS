@@ -85,6 +85,16 @@ data class ModelOverrides(
     fun loadSignature(): List<Any?> = listOf(backend, contextLength, batchSize, kvCacheType, flashAttention, useMmap, threads, engine, mmproj, mtp, moeCpu, expertUsed, les)
 }
 
+/**
+ * vc339: whether 模型配置 should offer 「重新加载以应用」. Sampling (temperature, top-p/k, penalties,
+ * seed, 最大输出, 思考, 系统提示) is read on every request (EngineManager.samplingFor), so only a
+ * change in [ModelOverrides.loadSignature] since the model was loaded needs a reload. Pure.
+ */
+object ReloadHint {
+    /** [loaded] = signature recorded when the resident model loaded (null = unknown → offer it). */
+    fun needed(loaded: List<Any?>?, current: ModelOverrides): Boolean = loaded == null || loaded != current.loadSignature()
+}
+
 /** Global defaults + one model's overrides, fully resolved. */
 data class EffectiveModelConfig(
     /** null = 自动. */

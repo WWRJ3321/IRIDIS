@@ -118,6 +118,8 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
     // copying a projector takes a while and could fail; both used to be invisible.
     var mmprojBusy by remember { mutableStateOf(false) }
     var mmprojError by remember { mutableStateOf<String?>(null) }
+    var visionBusy by remember { mutableStateOf(false) }
+    var visionNote by remember { mutableStateOf<String?>(null) }
     val mmprojFilePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) container.scope.launch {
             mmprojBusy = true; mmprojError = null
@@ -419,6 +421,39 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                             } + I18n.s(R.string.models_875dd5),
                             onClick = { pickMmproj = true },
                         )
+                        // vc339「下载视觉投影」：没有配对投影时，从模型所在仓库只下载投影（优先 Q8）。
+                        val selfName = java.io.File(model.path).name
+                        val paired = remember(mmprojSiblings, o.mmproj) { MmprojPairing.pick(selfName, mmprojSiblings, o.mmproj) }
+                        if (com.iris.localai.data.VisionProjector.offerDownload(true, selfName, paired, o.mmproj)) {
+                            Divider()
+                            SettingsRow(
+                                I18n.s(R.string.v339_vision_dl),
+                                subtitle = visionNote ?: I18n.s(R.string.v339_vision_dl_sub),
+                                enabled = !visionBusy,
+                                onClick = {
+                                    visionBusy = true
+                                    visionNote = I18n.s(R.string.v339_vision_finding)
+                                    container.scope.launch {
+                                        val source = settings.downloadSource
+                                        val src = runCatching { com.iris.localai.data.VisionProjector.find(selfName, source) }.getOrNull()
+                                        val dir = java.io.File(model.path).parentFile
+                                        visionNote = if (src == null || dir == null) I18n.s(R.string.v339_vision_none) else {
+                                            val local = com.iris.localai.data.GgufSearch.projectorLocalName(selfName, src.name)
+                                            val started = container.mnnHub.startProjector(
+                                                container.scope, com.iris.localai.data.GgufSearch.RepoHit(src.repoId, src.site),
+                                                src.path, src.size, dir, local, source,
+                                            ) { _ ->
+                                                repo.update(model.id) { it.copy(mmproj = local) }
+                                                mmprojTick++
+                                            }
+                                            if (started) I18n.s(R.string.v339_vision_started, local + (if (src.size > 0) " · " + com.iris.localai.data.Format.bytes(src.size) else ""))
+                                            else I18n.s(R.string.v339_vision_busy)
+                                        }
+                                        visionBusy = false
+                                    }
+                                },
+                            )
+                        }
                     }
                     if (hasMtp) {
                         Divider()
@@ -465,7 +500,8 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
 
             }
 
-            if (loaded != null) {
+            // vc339：只有加载相关的参数（上下文、后端、批大小、KV、线程、投影…）变了才需要重载；采样参数每次请求现读。
+            if (loaded != null && com.iris.localai.data.ReloadHint.needed(engine.loadedSignature, o)) {
                 Spacer(Modifier.height(IrisDimens.space12))
                 IrisButton(
                     I18n.s(R.string.models_466ae2), { scope.launch { engine.reload() } }, icon = IrisIcons.Reload,

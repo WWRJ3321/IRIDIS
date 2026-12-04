@@ -2553,4 +2553,24 @@
     <string name="b325_n6">記憶體放不下的 MoE 模型（如 16 GB 手機上的 MiniCPM5 Q4）改用更快的按需載入：模型主體留在記憶體，專家按需成塊讀取。整個模型放進記憶體後如果因記憶體不足被系統關閉，下次會自動改用這種方式。</string>
     <string name="b325_n7">記憶體放不下的 MoE 模型按需載入時更快：一邊算目前這一層，一邊提前讀下一層大概率要用的專家。</string>
     <string name="b325_n8">修正：用 NPU 執行記憶體放不下的 MoE 模型（如 16 GB 手機上的 MiniCPM5 Q4）時，回覆是亂碼。</string>
+    <string name="v339_diag">診斷</string>
+    <string name="v339_diag_sub">匯出日誌與故障排查</string>
+    <string name="v339_logs">日誌</string>
+    <string name="v339_backup">備份與還原</string>
+    <string name="v339_npu_log">匯出 NPU 日誌</string>
+    <string name="v339_sd_log_sub">最近的生圖紀錄，複製後可傳送</string>
+    <string name="v339_sd_log_done">已複製生圖日誌</string>
+    <string name="v339_crash_export">匯出日誌</string>
+    <string name="v339_exporting">正在匯出…</string>
+    <string name="v339_vision_dl">下載視覺投影</string>
+    <string name="v339_vision_dl_sub">讓這個模型能看圖</string>
+    <string name="v339_vision_finding">正在尋找投影檔…</string>
+    <string name="v339_vision_none">沒找到這個模型的投影檔</string>
+    <string name="v339_vision_started">開始下載 %1$s</string>
+    <string name="v339_vision_busy">已有下載進行中，請稍後再試</string>
+    <string name="v339_genie_old">這是舊版 Genie 模型包，缺少 metadata.json，請換新版匯出的包或改用 GGUF</string>
+    <string name="v339_genie_old_ver">（打包用的 QAIRT 版本 %1$s）</string>
+    <string name="b325_n9">設定首頁新增「診斷」：匯出日誌、當機日誌、NPU 日誌和生圖日誌都集中在這裡；閃退後的提示裡也能直接匯出日誌。語音按鈕單擊進入對話條式語音聊天，快速點兩下進入全螢幕；下載帶視覺的模型時預設一起下載視覺投影，已下載的模型也能補下。改取樣參數不再提示重新載入；舊版 Genie 模型包匯入時會說明原因。</string>
+    <string name="v339_dev_sub">資源檔配置與偵錯顯示</string>
+    <string name="v339_npu_log_sub">NPU 紀錄 → 下載資料夾</string>
 </resources>

@@ -285,6 +285,12 @@ class EngineManager(
 
     /** the plan / starting backend the resident model was loaded with (null = none loaded). */
     @Volatile private var loadedPlan: ResourcePlan? = null
+    /**
+     * vc339: [com.iris.localai.data.ModelOverrides.loadSignature] of the resident model as it was
+     * loaded; 模型配置 shows 「重新加载以应用」 only when the current one differs ([com.iris.localai.data.ReloadHint]).
+     */
+    @Volatile var loadedSignature: List<Any?>? = null
+        private set
     @Volatile private var loadedPreferred: Backend? = null
 
     /**
@@ -470,6 +476,7 @@ class EngineManager(
             fun abandoned() = abandonedLoad == since
             _state.value = EngineState.Loading(model, 0f, since, applyingTier)
             val cfg = effective(model)
+            val sigAtLoad = modelConfigs.get(model.id).loadSignature()
             val useTier = tierOverride ?: tier
             // CPU and GPU/NPU have separate profiles; the plan follows the backend being tried.
             var plan = threadPolicy.plan(useTier, cfg.threads, Backend.CPU)
@@ -620,6 +627,7 @@ class EngineManager(
                 lostByReload = null
                 loadedPlan = plan
                 loadedPreferred = preferred
+                loadedSignature = sigAtLoad
                 lastAppliedTier = plan.tier
                 if (applyingTier == null) _tierApply.value = null   // a fresh model: no stale status
                 _state.value = EngineState.Ready(model, d.copy(fallbackNote = listOfNotNull(note, d.fallbackNote).joinToString(I18n.s(R.string.settings_c4530d)).ifEmpty { null }))

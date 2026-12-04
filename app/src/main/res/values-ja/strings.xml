@@ -2553,4 +2553,24 @@
     <string name="b325_n6">メモリに収まらない MoE モデル（16 GB 端末の MiniCPM5 Q4 など）は、より速いオンデマンド読み込みになりました。モデル本体はメモリに置き、エキスパートは必要なときにまとめて読み込みます。モデル全体を読み込んだ後にメモリ不足でシステムに終了された場合、次回は自動でこの方式に切り替わります。</string>
     <string name="b325_n7">メモリに収まらない MoE モデルのオンデマンド読み込みが速くなりました。いまの層を計算している間に、次の層で使われそうなエキスパートを先に読み込みます。</string>
     <string name="b325_n8">修正：メモリに収まらない MoE モデル（16 GB スマホでの MiniCPM5 Q4 など）を NPU で動かすと、返答が文字化けしていました。</string>
+    <string name="v339_diag">診断</string>
+    <string name="v339_diag_sub">ログ書き出しとトラブル対応</string>
+    <string name="v339_logs">ログ</string>
+    <string name="v339_backup">バックアップと復元</string>
+    <string name="v339_npu_log">NPU ログを書き出す</string>
+    <string name="v339_sd_log_sub">最近の画像生成ログをコピー</string>
+    <string name="v339_sd_log_done">画像生成ログをコピーしました</string>
+    <string name="v339_crash_export">ログを書き出す</string>
+    <string name="v339_exporting">書き出し中…</string>
+    <string name="v339_vision_dl">ビジョン投影を取得</string>
+    <string name="v339_vision_dl_sub">このモデルで画像を読む</string>
+    <string name="v339_vision_finding">投影ファイルを検索中…</string>
+    <string name="v339_vision_none">このモデルの投影ファイルが見つかりません</string>
+    <string name="v339_vision_started">%1$s をダウンロード中</string>
+    <string name="v339_vision_busy">別のダウンロードが進行中です</string>
+    <string name="v339_genie_old">これは metadata.json のない旧形式の Genie モデルパッケージです。新しく書き出したパッケージか GGUF を使ってください</string>
+    <string name="v339_genie_old_ver">（QAIRT %1$s で作成）</string>
+    <string name="b325_n9">設定のトップに「診断」を追加：アプリ・クラッシュ・NPU・画像生成のログをここでまとめて書き出せます。クラッシュ通知からもログを書き出せます。音声ボタンはタップでバー形式の音声チャット、2 回タップで全画面。画像対応モデルはビジョン投影も既定で一緒にダウンロードし、既存のモデルにも追加できます。サンプリング設定の変更で再読み込みを求めなくなりました。旧形式の Genie パッケージは理由を表示します。</string>
+    <string name="v339_dev_sub">リソース設定とデバッグ表示</string>
+    <string name="v339_npu_log_sub">NPU 記録 → ダウンロード</string>
 </resources>

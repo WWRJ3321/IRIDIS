@@ -66,14 +66,25 @@ object DiagnosticsText {
 }
 
 /**
- * 设置 › 资源诊断: the last reply split by resource tier, from ResourceTelemetry (the same
+ * 设置 › 诊断 (vc339 hub: log exports first, then 资源诊断): the last reply split by resource tier, from ResourceTelemetry (the same
  * numbers it logs under IrisResource), so the tiers can be compared without adb.
  */
 @Composable
 fun ResourceDiagnosticsPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val report by vm.telemetryReport.collectAsStateWithLifecycle()
-    SubpageScaffold(I18n.s(R.string.settings_7ea069), onBack) {
+    SubpageScaffold(I18n.s(R.string.v339_diag), onBack) {
         ScrollBody {
+            // vc339：日志导出集中在这里（原 存储空间 › 备份与日志、资源诊断、生图页）。
+            SectionTitle(I18n.s(R.string.v339_logs))
+            SettingsGroup {
+                com.iris.localai.ui.agent.LogExportRows()
+                Divider()
+                CrashDumpRow()
+                Divider()
+                NpuLogRow()
+                Divider()
+                SdLogRow()
+            }
             val r = report
             if (r == null) {
                 SectionTitle(I18n.s(R.string.settings_ef2768))
@@ -102,8 +113,6 @@ fun ResourceDiagnosticsPage(vm: SettingsViewModel, onBack: () -> Unit) {
                 SwitchRow(I18n.s(R.string.settings_b100d8), st.mnnNoVisual, subtitle = I18n.s(R.string.settings_38669a)) { on -> vm.update { it.copy(mnnNoVisual = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.settings_c75698), st.mnnForceNoMmap, subtitle = I18n.s(R.string.settings_d0cdb4)) { on -> vm.update { it.copy(mnnForceNoMmap = on) } }
-                Divider()
-                CrashDumpRow()
             }
         }
     }

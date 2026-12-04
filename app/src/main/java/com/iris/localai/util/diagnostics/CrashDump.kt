@@ -100,6 +100,33 @@ object CrashDump {
     }
 
     /**
+     * vc339 设置 › 诊断 ›「导出 NPU 日志」: logcat lines of the NPU path (QNN / HTP / LiteRT dispatch /
+     * FastRPC / MediaTek Neuron, see [com.iris.localai.engine.NpuLog.keep]) plus our own tags, as
+     * iris_npu_log.txt in Download. Runs IO; call from a background thread.
+     */
+    fun exportNpu(context: Context): Result {
+        val kept = StringBuilder()
+        kept.append("IRIDIS ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(") · ")
+            .append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+            .append(" · SoC ").append(if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else Build.HARDWARE)
+            .append(" · Android ").append(Build.VERSION.RELEASE).append('\n')
+            .append("collected: ").append(java.util.Date()).append("\n\n")
+        val run = runCatching {
+            val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "threadtime", "-b", "main", "-b", "crash", "-b", "system"))
+            p.inputStream.bufferedReader().use { r ->
+                while (true) {
+                    val line = r.readLine() ?: break
+                    if (com.iris.localai.engine.NpuLog.keep(line)) kept.append(line).append('\n')
+                }
+            }
+            p.waitFor()
+        }
+        val item = if (run.isSuccess) publish(context, "iris_npu_log.txt", kept.toString().toByteArray())
+        else Item("iris_npu_log.txt", 0, "-", "logcat 读取失败: ${run.exceptionOrNull()?.message}")
+        return Result(listOf(item), if (item.where == "Download") "已写入 Download（1 个文件）" else "Download 写入失败，副本在 App 目录")
+    }
+
+    /**
      * Lines that matter for a loader crash: MNN, our tags (IrisLoad / IrisResource / IrisGen …), the
      * crash debugger, libc, tombstoned. 2.0: plus the NPU path — LiteRT / TFLite, QNN, and the
      * FastRPC / ADSP / CDSP layer the Hexagon runtime talks through — so NPU errors reach iris_logcat.txt.

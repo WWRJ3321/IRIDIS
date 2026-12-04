@@ -63,6 +63,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -110,6 +112,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.theme.systemAnimationsDisabled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 
 /** Top-level destinations. A tiny back stack is enough for this app's shallow navigation. */
@@ -260,9 +263,35 @@ private fun CrashDialog(report: String, onNeverAgain: () -> Unit, onClose: () ->
                 Spacer(Modifier.height(IrisDimens.space8))
                 SelectionContainer { Text(report, style = IrisType.monoSmall.copy(fontSize = IrisType.micro.fontSize, lineHeight = IrisType.micro.lineHeight), color = c.text) }
             }
+            // vc339：直接导出上次崩溃日志（与 设置 › 诊断 ›「导出上次崩溃日志」相同内容）
+            CrashExportButton()
             com.iris.localai.ui.components.SwitchRow(I18n.s(R.string.v272_crash_never), checked = never, subtitle = I18n.s(R.string.v272_crash_never_sub)) { never = it }
         }
     }
+}
+
+@Composable
+private fun CrashExportButton() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var busy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var result by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    Spacer(Modifier.height(IrisDimens.space8))
+    com.iris.localai.ui.components.IrisButton(
+        if (busy) I18n.s(R.string.v339_exporting) else I18n.s(R.string.v339_crash_export),
+        {
+            busy = true
+            scope.launch {
+                val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.iris.localai.util.diagnostics.CrashDump.export(context) }
+                result = com.iris.localai.ui.settings.crashResultText(r)
+                busy = false
+            }
+        },
+        style = com.iris.localai.ui.components.IrisButtonStyle.Tonal,
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    result?.let { Text(it, style = IrisType.caption, color = Iris.colors.textSecondary, modifier = Modifier.padding(top = IrisDimens.space6)) }
 }
 
 @Composable

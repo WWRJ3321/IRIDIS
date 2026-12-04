@@ -2553,4 +2553,24 @@
     <string name="b325_n6">MoE-Modelle, die nicht in den RAM passen (z. B. MiniCPM5 Q4 auf 16-GB-Handys), laden jetzt schneller nach Bedarf: Der Kern des Modells bleibt im Speicher, Experten werden bei Bedarf in größeren Blöcken gelesen. Wird ein vollständig geladenes Modell wegen Speichermangel vom System beendet, wechselt der nächste Ladevorgang automatisch in diesen Modus.</string>
     <string name="b325_n7">MoE-Modelle, die nach Bedarf geladen werden (zu groß für den RAM), laufen schneller: Während eine Schicht rechnet, werden die Experten, die die nächste Schicht wahrscheinlich braucht, schon vorab gelesen.</string>
     <string name="b325_n8">Behoben: Unsinnige Antworten, wenn ein MoE-Modell, das nicht in den RAM passt (z. B. MiniCPM5 Q4 auf einem 16-GB-Handy), auf der NPU lief.</string>
+    <string name="v339_diag">Diagnose</string>
+    <string name="v339_diag_sub">Logs exportieren, Fehlersuche</string>
+    <string name="v339_logs">Logs</string>
+    <string name="v339_backup">Sichern &amp; Wiederherstellen</string>
+    <string name="v339_npu_log">NPU-Log exportieren</string>
+    <string name="v339_sd_log_sub">Letztes Bild-Log zum Teilen</string>
+    <string name="v339_sd_log_done">Bild-Log kopiert</string>
+    <string name="v339_crash_export">Log exportieren</string>
+    <string name="v339_exporting">Wird exportiert…</string>
+    <string name="v339_vision_dl">Vision-Projektor laden</string>
+    <string name="v339_vision_dl_sub">Damit das Modell Bilder sieht</string>
+    <string name="v339_vision_finding">Projektor wird gesucht…</string>
+    <string name="v339_vision_none">Kein Projektor für dieses Modell gefunden</string>
+    <string name="v339_vision_started">%1$s wird geladen</string>
+    <string name="v339_vision_busy">Ein anderer Download läuft</string>
+    <string name="v339_genie_old">Dies ist ein altes Genie-Modellpaket ohne metadata.json. Bitte ein neueres Paket oder ein GGUF-Modell verwenden</string>
+    <string name="v339_genie_old_ver"> (erstellt mit QAIRT %1$s)</string>
+    <string name="b325_n9">Neuer Eintrag „Diagnose“ in den Einstellungen: App-, Absturz-, NPU- und Bild-Logs an einem Ort exportieren; auch der Absturzhinweis kann das Log exportieren. Sprachtaste antippen = Sprachchat in der Leiste, zweimal tippen = Vollbild. Modelle mit Bildverständnis laden den Vision-Projektor standardmäßig mit, auch für vorhandene Modelle nachladbar. Sampling-Änderungen verlangen kein Neuladen mehr; alte Genie-Pakete erklären beim Import, warum sie nicht gehen.</string>
+    <string name="v339_dev_sub">Ressourcenprofile, Debug-Anzeige</string>
+    <string name="v339_npu_log_sub">NPU-Protokoll → Downloads</string>
 </resources>

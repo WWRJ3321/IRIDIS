@@ -233,15 +233,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 }
                 SectionTitle(I18n.s(R.string.settings_8d7696))
                 SettingsGroup {
-                    // 3.2.0 语音聊天样式：全屏 / 对话条
-                    SegmentedRow(
-                        I18n.s(R.string.v320_vc_style),
-                        options = listOf(I18n.s(R.string.v320_vc_full), I18n.s(R.string.v320_vc_bar)),
-                        selectedIndex = if (s.voiceCallBar) 1 else 0,
-                        onSelect = { i -> vm.update { it.copy(voiceCallBar = i == 1) } },
-                        subtitle = I18n.s(if (s.voiceCallBar) R.string.v320_vc_bar_sub else R.string.v320_vc_full_sub),
-                    )
-                    Divider()
+                    // vc339：语音聊天样式改由语音按钮决定（单击 = 对话条，双击 = 全屏），这里不再设置。
                     SegmentedRow(
                         I18n.s(R.string.settings_3a1c52),
                         options = listOf(I18n.s(R.string.settings_19ac67), I18n.s(R.string.settings_aed1df), I18n.s(R.string.settings_4296d7)),

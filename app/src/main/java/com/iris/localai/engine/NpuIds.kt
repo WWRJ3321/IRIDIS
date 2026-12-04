@@ -155,7 +155,7 @@ object FirstReplyFallback {
     /** "NPU 上首次生成失败：<native reason>" (the engine's own "推理失败：" prefix is dropped). */
     fun npuMessage(error: String?): String {
         val reason = error.orEmpty().trim().removePrefix("推理失败：").removePrefix("推理失败:").trim()
-        return "NPU 上首次生成失败：" + reason.ifEmpty { "未知错误（详见 设置 › 诊断 导出的 iris_logcat.txt）" }
+        return "NPU 上首次生成失败：" + reason.ifEmpty { "未知错误（详见 设置 › 诊断 ›「导出 NPU 日志」导出的 iris_npu_log.txt）" }
     }
 }
 
@@ -174,6 +174,12 @@ object NpuLog {
         "neuron", "apusys", "apu", "mdla",
     )
     private val LEVEL = Regex("^[EWF]/")
+
+    /** vc339「导出 NPU 日志」: any level, NPU-path keys or our own Iris* tags. */
+    fun keep(line: String): Boolean {
+        val low = line.lowercase()
+        return "iris" in low || KEYS.any { it in low }
+    }
 
     fun relevant(lines: List<String>, max: Int): String =
         lines.filter { l -> val low = l.lowercase(); KEYS.any { it in low } && (LEVEL.containsMatchIn(l) || "error" in low || "fail" in low) }

@@ -2553,4 +2553,24 @@
     <string name="b325_n6">Los modelos MoE que no caben en la RAM (p. ej. MiniCPM5 Q4 en móviles de 16 GB) usan ahora una carga bajo demanda más rápida: el núcleo del modelo se queda en memoria y los expertos se leen en bloques más grandes cuando hacen falta. Si el sistema cierra un modelo cargado entero por falta de memoria, la próxima carga pasa a este modo automáticamente.</string>
     <string name="b325_n7">Los modelos MoE cargados bajo demanda (demasiado grandes para la RAM) van más rápido: mientras se calcula una capa, se leen por adelantado los expertos que probablemente necesitará la siguiente.</string>
     <string name="b325_n8">Corregido: respuestas sin sentido al ejecutar en la NPU un modelo MoE que no cabe en la RAM (como MiniCPM5 Q4 en un móvil de 16 GB).</string>
+    <string name="v339_diag">Diagnóstico</string>
+    <string name="v339_diag_sub">Exportar registros y diagnosticar</string>
+    <string name="v339_logs">Registros</string>
+    <string name="v339_backup">Copia y restauración</string>
+    <string name="v339_npu_log">Exportar registro de NPU</string>
+    <string name="v339_sd_log_sub">Registro reciente de imágenes</string>
+    <string name="v339_sd_log_done">Registro de imágenes copiado</string>
+    <string name="v339_crash_export">Exportar registro</string>
+    <string name="v339_exporting">Exportando…</string>
+    <string name="v339_vision_dl">Descargar proyector de visión</string>
+    <string name="v339_vision_dl_sub">Para que el modelo vea imágenes</string>
+    <string name="v339_vision_finding">Buscando el proyector…</string>
+    <string name="v339_vision_none">No se encontró proyector para este modelo</string>
+    <string name="v339_vision_started">Descargando %1$s</string>
+    <string name="v339_vision_busy">Ya hay otra descarga en curso</string>
+    <string name="v339_genie_old">Este es un paquete de modelo Genie antiguo sin metadata.json. Usa una exportación más reciente o un modelo GGUF</string>
+    <string name="v339_genie_old_ver"> (creado con QAIRT %1$s)</string>
+    <string name="b325_n9">Nueva entrada «Diagnóstico» en los ajustes: registros de la app, cierres, NPU e imágenes se exportan desde un solo sitio, y el aviso de cierre también puede exportar el registro. Toca el botón de voz para el chat de voz en barra y tócalo dos veces para pantalla completa. Los modelos con visión descargan su proyector por defecto, y puedes añadirlo a modelos ya descargados. Cambiar el muestreo ya no pide recargar; los paquetes Genie antiguos explican por qué no se importan.</string>
+    <string name="v339_dev_sub">Perfiles de recursos y depuración</string>
+    <string name="v339_npu_log_sub">Registro de NPU → Descargas</string>
 </resources>

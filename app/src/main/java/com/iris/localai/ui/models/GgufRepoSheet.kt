@@ -92,8 +92,9 @@ internal fun GgufRepoSheet(vm: ModelsViewModel, hubActive: Boolean) {
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
     IrisSheet(onDismiss = vm::closeRepo) {
         SheetHeader(repo.id.substringAfter('/'))
-        var withVision by remember(repo.id) { mutableStateOf(false) }
-        val visionFile = st.files?.projectors?.let { ps -> ps.firstOrNull { "f16" in it.name.lowercase() } ?: ps.firstOrNull() }
+        // vc339：仓库里有投影时默认勾上，优先 Q8（其次 F16）。
+        val visionFile = st.files?.projectors?.let { com.iris.localai.data.VisionProjector.preferred(it) }
+        var withVision by remember(repo.id, visionFile != null) { mutableStateOf(com.iris.localai.data.VisionProjector.defaultChecked(visionFile != null)) }
         Column(Modifier.padding(horizontal = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
             Text(
                 listOf(repo.id.substringBefore('/'), if (repo.site == GgufSearch.Site.MS) I18n.s(R.string.models_76bc06) else I18n.s(R.string.models_f4bd50), SearchText.stats(repo)).joinToString(" · "),

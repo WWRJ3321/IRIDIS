@@ -520,7 +520,7 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
 }
 
 @Composable
-private fun PrimaryButton(item: RecommendedCatalog.Item, s: RecStatus, actions: RecActions, modifier: Modifier = Modifier, compact: Boolean = true, withVision: Boolean = false) {
+private fun PrimaryButton(item: RecommendedCatalog.Item, s: RecStatus, actions: RecActions, modifier: Modifier = Modifier, compact: Boolean = true, withVision: Boolean = com.iris.localai.data.VisionProjector.catalogDefault(item)) {
     val label = RecStatus.primaryLabel(s, item.section)
     val style = when (s) {
         RecStatus.Idle, RecStatus.Blocked, is RecStatus.Paused -> IrisButtonStyle.Primary
@@ -624,7 +624,8 @@ private fun RecDetailSheet(
     onTry: (() -> Unit)?, onDismiss: () -> Unit, mtpPath: String? = null,
 ) {
     val c = Iris.colors
-    var withVision by rememberSaveable(item.id) { mutableStateOf(false) }
+    // vc339：有投影的默认勾上视觉
+    var withVision by rememberSaveable(item.id) { mutableStateOf(com.iris.localai.data.VisionProjector.catalogDefault(item)) }
     IrisSheet(onDismiss = onDismiss) {
         SheetHeader(item.name)
         Column(Modifier.padding(horizontal = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
