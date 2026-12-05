@@ -13,9 +13,15 @@
 //       writes the in-place experts manifest iris_engine.cpp writes for qwen35moe (same format).
 //   les_lco_host_test runq <model> <manifest|-> <bank> <window> <depth> <out.bin> [n_gen] [threads]
 //       like run, with an experts manifest (qwen35moe in-place LES) or none ("-").
+// vc341 env for run: LCO_TEST_TOPK=n sets the runtime top-k on the context (llama_set_n_expert_used,
+// what iris_engine does for 激活专家数 on an LCO file); LCO_TEST_KVTOPK=n overrides <arch>.expert_used_count
+// at load (what iris_engine does for an ordinary GGUF); LCO_TEST_WILLNEED=1 turns on the expert WILLNEED and
+// read-ahead (中间模式 / LCO mapped in place). Decode speed goes to stderr ("decode: x tok/s").
 #include "llama.h"
 #include "gguf.h"
 #include "ggml.h"
+#include "ggml-cpu.h"
+#include <chrono>
 
 #include <cctype>
 #include <cstdio>
@@ -49,6 +55,9 @@ static int generate(llama_model * m, const char * out, int n_gen, int threads, c
         fprintf(stderr, "context failed\n");
         return 3;
     }
+    if (getenv("LCO_TEST_TOPK")) {
+        llama_set_n_expert_used(c, atoi(getenv("LCO_TEST_TOPK")));
+    }
     const llama_vocab * v = llama_model_get_vocab(m);
     const int nv = llama_vocab_n_tokens(v);
     std::vector<llama_token> toks(prompt.size() + 16);
@@ -67,6 +76,7 @@ static int generate(llama_model * m, const char * out, int n_gen, int threads, c
         rc = 6;
     }
     std::string text;
+    const auto t0 = std::chrono::steady_clock::now();
     for (int i = 0; rc == 0 && i < n_gen; ++i) {
         const float * lg = llama_get_logits_ith(c, -1);
         fwrite(lg, sizeof(float), nv, f);
@@ -87,6 +97,14 @@ static int generate(llama_model * m, const char * out, int n_gen, int threads, c
         }
     }
     fclose(f);
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    fprintf(stderr, "decode: %d tokens in %.2f s = %.2f tok/s\n", n_gen, secs, secs > 0 ? n_gen / secs : 0.0);
+    if (getenv("LCO_TEST_WILLNEED")) {
+        uint64_t st[LLAMA_MOE_PREFETCH_N_STATS] = {};
+        llama_moe_prefetch_stats(st, LLAMA_MOE_PREFETCH_N_STATS, true);
+        fprintf(stderr, "prefetch: predicted %llu/%llu over %llu layer-steps, queued %.1f MB\n",
+                (unsigned long long) st[2], (unsigned long long) st[1], (unsigned long long) st[0], st[3] / 1e6);
+    }
     printf("gen[%d]: %s\n", rc, text.c_str());
     llama_free(c);
     return rc;
@@ -238,6 +256,26 @@ int main(int argc, char ** argv) {
     }
 
     if (mode == "run" && argc >= 8) {
+        llama_model_kv_override kvo[2];
+        memset(kvo, 0, sizeof(kvo));
+        if (getenv("LCO_TEST_KVTOPK")) {
+            gguf_init_params gp{true, nullptr};
+            gguf_context * g = gguf_init_from_file(path, gp);
+            if (g) {
+                const int64_t ka = gguf_find_key(g, "general.architecture");
+                if (ka >= 0) {
+                    snprintf(kvo[0].key, sizeof(kvo[0].key), "%s.expert_used_count", gguf_get_val_str(g, ka));
+                    kvo[0].tag = LLAMA_KV_OVERRIDE_TYPE_INT;
+                    kvo[0].val_i64 = atoi(getenv("LCO_TEST_KVTOPK"));
+                    mp.kv_overrides = kvo;
+                }
+                gguf_free(g);
+            }
+        }
+        if (getenv("LCO_TEST_WILLNEED")) {
+            ggml_cpu_set_moe_willneed(true);
+            llama_set_moe_prefetch(true);
+        }
         mp.moe_slot_bank = atoi(argv[3]);
         mp.moe_expert_predictor = atoi(argv[4]) != 0;
         set_les_env(atoi(argv[5]), atoi(argv[6]));

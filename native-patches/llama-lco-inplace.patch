@@ -1,0 +1,50 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index 9ba38f1..3036890 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1711,12 +1711,18 @@ static void ggml_cpu_moe_willneed(const struct ggml_tensor * src0, const int64_t
+         return;
+     }
+     const uintptr_t mask = ~((uintptr_t) ps - 1);
++    // IRIDIS LCO: one expert's own bytes; smaller than nb[2] for a family view into a packed carrier
++    // (gate/up/down of an expert interleaved by expert stride), so the read stops at this family
++    size_t per = src0->nb[1]*(size_t) src0->ne[1];
++    if (per == 0 || per > src0->nb[2]) {
++        per = src0->nb[2];
++    }
+     for (int a = 0; a < n_as; ++a) {
+         if (counts[a] == 0) {
+             continue;
+         }
+         const uintptr_t beg = ((uintptr_t) src0->data + (uintptr_t) a*src0->nb[2]) & mask;
+-        const uintptr_t end =  (uintptr_t) src0->data + (uintptr_t) (a + 1)*src0->nb[2];
++        const uintptr_t end =  (uintptr_t) src0->data + (uintptr_t) a*src0->nb[2] + per;
+         if (end > beg) {
+             (void) madvise((void *) beg, end - beg, MADV_WILLNEED); // advisory: errors are ignored
+         }
+diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
+index ec20f7f..6d6a9d0 100644
+--- a/src/llama-mmap.cpp
++++ b/src/llama-mmap.cpp
+@@ -1256,12 +1256,19 @@ void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * us
+             if (w->data == nullptr || w->ne[2] != n_as) {
+                 continue;
+             }
++            // IRIDIS LCO: a family view into a packed carrier has nb[2] = expert stride > its own bytes;
++            // then each expert is its own range (runs are merged only when experts are back to back)
++            size_t per = w->nb[1]*(size_t) w->ne[1];
++            if (per == 0 || per > w->nb[2]) {
++                per = w->nb[2];
++            }
++            const bool dense = per == w->nb[2];
+             for (int64_t e = 0; e < n_as; ) {
+                 if (!(bits[e >> 6] >> (e & 63) & 1)) { ++e; continue; }
+                 int64_t e1 = e + 1;
+-                while (e1 < n_as && (bits[e1 >> 6] >> (e1 & 63) & 1)) { ++e1; }
++                while (dense && e1 < n_as && (bits[e1 >> 6] >> (e1 & 63) & 1)) { ++e1; }
+                 uintptr_t beg = ((uintptr_t) w->data + (uintptr_t) e*w->nb[2]) & mask;
+-                const uintptr_t end = (uintptr_t) w->data + (uintptr_t) e1*w->nb[2];
++                const uintptr_t end = (uintptr_t) w->data + (uintptr_t) (e1 - 1)*w->nb[2] + per;
+                 while (beg < end) {
+                     const size_t len = std::min<size_t>(end - beg, MOE_PF_CHUNK);
+                     q.push_back({ beg, len, il });

@@ -304,6 +304,7 @@ private:
     std::string les_dir_cfg_;
     std::string les_note_;
     std::atomic<int> les_state_{0};
+    int32_t lco_topk_ = 0;                     // vc341: runtime top-k for an LCO file (0 = the file's own)
     std::string les_arch_tmp_;
     std::atomic<int32_t> expert_used_cfg_{0};  // 2.5.1
     bool spec_sync_ = false;         // draft context has seen every target decode since the last clear

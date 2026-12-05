@@ -58,6 +58,20 @@ same b0_t4.bin s_t4.bin "LCO bank 32 + predictor == bank 0 (4 threads)"
 LCO_TEST_UBATCH=4 run lco.gguf 0 0 0 0 b0_ub4.bin 16 2; run lco.gguf 16 1 8 4 s16.bin 16 2
 same b0_ub4.bin s16.bin "LCO bank 16 < 32 experts (n_ubatch capped to 4) == bank 0 ubatch 4"
 
+# vc341: LCO mapped in place + expert WILLNEED / read-ahead (中间模式 path) == bank 0; runtime top-k (激活专家数)
+LCO_TEST_WILLNEED=1 run lco.gguf 0 0 0 0 b0_wn.bin 16 2
+same b0.bin b0_wn.bin "LCO bank 0 + WILLNEED / read-ahead == bank 0"
+LCO_TEST_KVTOPK=2 run plain.gguf 0 0 0 0 plain_k2.bin 16 2
+LCO_TEST_TOPK=2 run lco.gguf 0 0 0 0 b0_k2.bin 16 2
+LCO_TEST_TOPK=2 LCO_TEST_WILLNEED=1 run lco.gguf 0 0 0 0 b0_k2wn.bin 16 2
+LCO_TEST_TOPK=2 run lco.gguf 32 1 8 2 s_k2.bin 16 2
+LCO_TEST_TOPK=2 run lco.gguf 32 0 0 2 s_k2w0.bin 16 2
+if cmp -s b0.bin b0_k2.bin; then bad "top-k 2 changed nothing"; else ok "top-k 2 differs from the file's top-4"; fi
+same plain_k2.bin b0_k2.bin "LCO top-k 2 (runtime) == ordinary GGUF top-k 2 (load override)"
+same b0_k2.bin b0_k2wn.bin "LCO top-k 2 bank 0 + WILLNEED == bank 0"
+same b0_k2.bin s_k2.bin "LCO top-k 2 bank 32 + predictor window 8 K 2 == bank 0"
+same b0_k2.bin s_k2w0.bin "LCO top-k 2 bank 32 window 0 == bank 0"
+
 # load / cancel / unload / reload: no leaked fds or threads
 for b in 32 0; do
   if "$T" cycle lco.gguf "$b" "$([ $b -gt 0 ] && echo 1 || echo 0)" 4 > cycle.txt 2>/dev/null; then ok "load/cancel/unload x4 (bank $b): $(tail -1 cycle.txt)"; else bad "cycle bank $b: $(tail -2 cycle.txt | tr '\n' ' ')"; fi
@@ -93,6 +107,12 @@ if [ -n "$REAL" ]; then
   "$T" run "$REAL" 160 0 16 16 real_snp.bin  8 2 "$P" 2>/dev/null | tee real_snp.txt
   same real_b0.bin real_s.bin  "real LCO bank 160 + trained predictor == bank 0"
   same real_b0.bin real_snp.bin "real LCO bank 160 predictor off == bank 0"
+  # vc341: mapped in place + WILLNEED (the path when the file fits in memory), and 激活专家数 8
+  LCO_TEST_WILLNEED=1 "$T" run "$REAL" 0 0 0 0 real_b0wn.bin 8 2 "$P" | tee real_b0wn.txt
+  same real_b0.bin real_b0wn.bin "real LCO bank 0 + WILLNEED == bank 0"
+  LCO_TEST_TOPK=8 "$T" run "$REAL" 0 0 0 0 real_k8.bin 8 2 "$P" | tee real_k8.txt
+  LCO_TEST_TOPK=8 "$T" run "$REAL" 160 1 16 8 real_k8s.bin 8 2 "$P" 2>/dev/null | tee real_k8s.txt
+  same real_k8.bin real_k8s.bin "real LCO top-k 8: bank 160 + predictor == bank 0"
 fi
 
 echo "les-lco host tests: $PASS passed, $FAILN failed"

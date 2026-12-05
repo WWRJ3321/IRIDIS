@@ -34,11 +34,12 @@ fi
 # IRIDIS patches (LES, mmap prefetch switch): iris_engine.cpp needs them since 2.5.4. Order matters; idempotent.
 # 3.2.5 vc338: ggml-sched-host-overlap.patch = upstream PR #33496 (scheduler prefetch must not overwrite host memory
 # the current split still uses; garbage output with HTP/CPU alternating splits, issue #32994).
-# 3.2.5 vc340: llama-les-lco.patch = MiniCPM5 LCO (LES packed experts, omni c4ae744), last.
+# 3.2.5 vc340: llama-les-lco.patch = MiniCPM5 LCO (LES packed experts, omni c4ae744).
+# 3.2.5 vc341: llama-lco-inplace.patch = exact expert WILLNEED / read-ahead ranges for packed (strided) expert views, last.
 # Later patches touch files of earlier ones, so a per-patch "reverse-applies" check is wrong on a patched
 # tree. Instead: find the longest prefix k of the stack such that the tracked files equal
 # <pinned commit> + patches 1..k (built in a scratch index, compared by content), then apply k+1..N.
-PATCHES="native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch native-patches/ggml-sched-host-overlap.patch native-patches/llama-les-lco.patch"
+PATCHES="native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch native-patches/ggml-sched-host-overlap.patch native-patches/llama-les-lco.patch native-patches/llama-lco-inplace.patch"
 L=third_party/llama.cpp
 TMPIDX="$(cd "$L" && cd "$(git rev-parse --git-dir)" && pwd)/iris-patch-index"
 stack_state() {  # prints k, or "none" when the tree matches no prefix of the stack

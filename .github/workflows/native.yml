@@ -56,6 +56,7 @@ jobs:
           for f in prebuilt-native/arm64-v8a/libiris_llama.so prebuilt-assets/htp/libiris_lhtp.so; do
             "$NM" -D --defined-only "$f" | grep -w iris_les_lco_support || { echo "::error::$f lacks iris_les_lco_support"; exit 1; }
             grep -c iris-les-lco-omni-c4ae744 "$f" || { echo "::error::$f lacks the LCO marker string"; exit 1; }
+            "$NM" -D --defined-only "$f" | grep -w iris_lco_inplace_support || { echo "::error::$f lacks iris_lco_inplace_support (vc341)"; exit 1; }
           done
           # ggml_iris_les_lco (llama-les-lco.patch) is exported by libiris_lhtp.so; libiris_llama.so hides it (--exclude-libs)
           "$NM" -D --defined-only prebuilt-assets/htp/libiris_lhtp.so | grep -w ggml_iris_les_lco || echo "note: ggml_iris_les_lco not exported by libiris_lhtp.so"
