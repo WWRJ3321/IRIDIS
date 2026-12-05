@@ -2580,4 +2580,9 @@
     <string name="b325_n1b">支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考）。</string>
     <string name="b325_n10">推荐里的 MiniCPM5 换成官方 Q3_gud LCO 版（约 6.8 GB）：在 CPU 上把专家从存储按需读进内存，不用把整个模型放进内存，速度取决于手机存储。下载完会校验文件，不完整不会加入模型列表。之前下载的 MiniCPM5 照常可用。</string>
     <string name="v340_minicpm5_lco_purpose2">15B 总参、2.5B 激活；CPU 按需读专家，速度看存储，不支持 NPU</string>
+    <string name="v341_minicpm5_lco_purpose">实验：官方 LCO 版，仅 CPU，不支持 NPU</string>
+    <string name="v341_les_lco_auto">自动：内存放不下时开启</string>
+    <string name="v341_les_lco_sub">专家按需从存储读，仅 CPU</string>
+    <string name="b325_n11">推荐里重新加回普通版 MiniCPM5（Q4、Q3），官方 LCO 版保留在后面，标为实验。LCO 版在内存放得下时改用和普通版一样的加载方式，放不下才从存储按需读；LCO 版也可以调「激活专家数」了。</string>
+    <string name="b325_n12">打开应用时，开屏图标会有一段不到 1 秒的小动画。</string>
 </resources>

@@ -32,13 +32,13 @@ class V336MoePrefetchTest {
 
     @Test fun engineOnlyInMiddleMode() {
         val eng = root("app/src/main/cpp/iris_engine.cpp")
-        assertTrue(eng.contains("llama_set_moe_prefetch(moe_mid);"))
+        assertTrue(eng.contains("llama_set_moe_prefetch(moe_mid || lco_inplace);"))
         // 加载失败、卸载时关
         assertTrue(Regex("llama_set_moe_prefetch\\(false\\)").findAll(eng).count() >= 2)
         assertTrue(eng.contains("llama_moe_prefetch_stats(nullptr, 0, true);"))
         assertTrue(eng.contains("moe prefetch: predicted"))
         // 开关在 moe_mid 最终确定（LES 退回）之后
-        assertTrue(eng.indexOf("llama_set_moe_prefetch(moe_mid);") > eng.indexOf("moe_mid = false;"))
+        assertTrue(eng.indexOf("llama_set_moe_prefetch(moe_mid || lco_inplace);") > eng.indexOf("moe_mid = false;"))
     }
 
     @Test fun release() {

@@ -2579,4 +2579,9 @@
     <string name="b325_n1b">MiniCPM5-15B-A2.5B（OpenBMB の MoE、思考対応）に対応。</string>
     <string name="b325_n10">おすすめの MiniCPM5 を公式 Q3_gud LCO 版（約 6.8 GB）に変更：CPU がエキスパートを必要な分だけストレージから読み込むので、モデル全体をメモリに置かずに動きます。速度はスマホのストレージ次第です。ダウンロード後にファイルを検証し、壊れていればモデル一覧に追加しません。以前ダウンロードした MiniCPM5 もそのまま使えます。</string>
     <string name="v340_minicpm5_lco_purpose2">総 15B・有効 2.5B；CPU がエキスパートを逐次読込、速度はストレージ次第、NPU 非対応</string>
+    <string name="v341_minicpm5_lco_purpose">実験版：公式 LCO、CPU のみ、NPU 非対応</string>
+    <string name="v341_les_lco_auto">自動：メモリに収まらない時オン</string>
+    <string name="v341_les_lco_sub">エキスパートを随時読込、CPU のみ</string>
+    <string name="b325_n11">おすすめに通常版 MiniCPM5（Q4、Q3）を戻し、公式 LCO 版は実験版として後ろに残しました。LCO 版はメモリに収まる場合、通常版と同じ読み込み方になり、収まらない時だけストレージから随時読み込みます。LCO 版でも「有効なエキスパート数」を変更できます。</string>
+    <string name="b325_n12">アプリ起動時、スプラッシュのアイコンが 1 秒未満の短いアニメーションを再生します。</string>
 </resources>

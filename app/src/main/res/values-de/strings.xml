@@ -2579,4 +2579,9 @@
     <string name="b325_n1b">Unterstützung für MiniCPM5-15B-A2.5B (OpenBMB-MoE mit Denkmodus).</string>
     <string name="b325_n10">Das empfohlene MiniCPM5 ist jetzt die offizielle Q3_gud-LCO-Version (ca. 6,8 GB): Die CPU liest Experten bei Bedarf vom Speicher, statt das ganze Modell im RAM zu halten; das Tempo hängt vom Telefonspeicher ab. Die Datei wird nach dem Download geprüft und nur vollständig übernommen. Früher geladene MiniCPM5-Dateien funktionieren weiter.</string>
     <string name="v340_minicpm5_lco_purpose2">15B gesamt, 2,5B aktiv; CPU streamt Experten, Tempo je nach Speicher, keine NPU</string>
+    <string name="v341_minicpm5_lco_purpose">Experimentell: offizielles LCO, nur CPU, no NPU</string>
+    <string name="v341_les_lco_auto">Auto: an, wenn RAM nicht reicht</string>
+    <string name="v341_les_lco_sub">Experten bei Bedarf laden, nur CPU</string>
+    <string name="b325_n11">Das normale MiniCPM5 (Q4, Q3) ist zurück in den Empfehlungen, das offizielle LCO folgt danach als experimentell. Passt es in den Speicher, lädt LCO jetzt wie die normale Version und liest nur sonst bei Bedarf vom Speicher. Die Zahl aktiver Experten lässt sich nun auch für LCO einstellen.</string>
+    <string name="b325_n12">Beim Start spielt das Symbol auf dem Startbildschirm eine kurze Animation (unter einer Sekunde).</string>
 </resources>

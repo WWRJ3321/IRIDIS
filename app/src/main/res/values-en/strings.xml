@@ -2579,4 +2579,9 @@
     <string name="b325_n1b">Support for MiniCPM5-15B-A2.5B (OpenBMB MoE with thinking).</string>
     <string name="b325_n10">The recommended MiniCPM5 is now the official Q3_gud LCO build (about 6.8 GB): the CPU reads experts from storage as needed instead of keeping the whole model in memory, so speed depends on the phone\'s storage. The file is checked after download and only added when it is intact. MiniCPM5 files you downloaded before still work.</string>
     <string name="v340_minicpm5_lco_purpose2">15B total, 2.5B active; CPU streams experts, speed depends on storage, no NPU</string>
+    <string name="v341_minicpm5_lco_purpose">Experimental official LCO build, CPU only, no NPU</string>
+    <string name="v341_les_lco_auto">Auto: on when it won\'t fit in RAM</string>
+    <string name="v341_les_lco_sub">Reads experts from storage, CPU only</string>
+    <string name="b325_n11">The regular MiniCPM5 (Q4, Q3) is back in the recommended list, with the official LCO build kept after it as experimental. When it fits in memory, the LCO build now loads the same way as the regular one and only reads from storage on demand when it doesn\'t fit. You can now also set the number of active experts for LCO files.</string>
+    <string name="b325_n12">The launch screen icon now plays a short animation (under a second) when the app opens.</string>
 </resources>

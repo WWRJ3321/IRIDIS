@@ -71,7 +71,7 @@ class V335MoeMidTest {
         assertTrue(eng.contains("moe_mid = moe_cpu && !devices[0] && params.use_mmap;"))
         assertTrue(eng.contains("if (moe_cpu && !moe_mid) mp.use_extra_bufts = false;"))
         assertTrue(eng.contains("llama_set_mmap_experts(moe_mid);"))
-        assertTrue(eng.contains("ggml_cpu_set_moe_willneed(moe_mid);"))
+        assertTrue(eng.contains("ggml_cpu_set_moe_willneed(moe_mid || lco_inplace);"))
         assertTrue(eng.contains("llama_set_mmap_experts(false);"))
         val patch = root("native-patches/llama-mmap-prefetch.patch")
         for (s in listOf("LLAMA_HAS_MMAP_EXPERTS", "llama_set_mmap_experts", "llama_mmap_get_experts()",

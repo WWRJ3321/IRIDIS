@@ -123,10 +123,16 @@ object RecommendedCatalog {
      * 3.2.5 vc340：MiniCPM5-15B-A2.5B 只推荐官方 Q3_gud LCO（OpenBMB，minicpm5_moe，160 专家激活 16 + 1 共享，会思考，Apache-2.0）。
      * LCO = 专家按 expert-major 重排进 blk.N.moe_exps_packed.weight 并带训练好的专家预测器（les.moe.*），标准 llama.cpp 读不了，
      * 靠 native-patches/llama-les-lco.patch（omni c4ae744）在 CPU 上按需读专家。HF 与魔搭 OpenBMB 同名仓库同一文件，
-     * 6,819,610,624 B，sha256 eaf2ebe8…0e17（魔搭 API 2026-12-05）。原先的 Q4_K_M（openbmb）/ Q3_K_M（bartowski）两项移除，
-     * 已下载的旧文件照常可用。
+     * 6,819,610,624 B，sha256 eaf2ebe8…0e17（魔搭 API 2026-12-05）。
+     * vc341：用户 K90 实测普通 Q4 比 LCO 快 → 普通版 Q4_K_M（openbmb，HF 修订 9f0e57b2…，sha256 658e7b69…）与
+     * Q3_K_M（bartowski，HF 修订 8af4eab0…，sha256 3ae35f53…，魔搭无副本）恢复；LCO 改名「MiniCPM5 LCO …（实验）」自成系列，排在普通版后面。
      */
+    const val MINICPM5_REPO = "openbmb/MiniCPM5-15B-A2.5B-GGUF"
+    const val MINICPM5_Q3_REPO = "bartowski/MiniCPM5-15B-A2.5B-GGUF"
+    const val MINICPM5_Q4_BYTES = 9_115_883_936L
+    const val MINICPM5_Q3_BYTES = 7_511_274_784L
     const val MINICPM5_LCO_REPO = "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"
+    const val MINICPM5_LCO_NAME = "MiniCPM5 LCO 15B-A2.5B（实验）"
     const val MINICPM5_LCO_FILE = "MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf"
     const val MINICPM5_LCO_BYTES = 6_819_610_624L
     const val MINICPM5_LCO_SHA256 = "eaf2ebe86871055a18785b2dc2ab57879db6da36bf6d01bf0a5742aef5870e17"
@@ -196,8 +202,19 @@ object RecommendedCatalog {
         // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix，HF tree API 2026-11-14。
         gguf("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf", 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
         // 3.2.5 vc340：MiniCPM5 15B-A2.5B 换成官方 Q3_gud LCO 一项（用户 2026-12-05）：CPU 专家流式，速度看手机存储。
+        // vc341：普通版恢复（排前面，同系列按大小 Q3 → Q4）；LCO 名字带「LCO」自成系列，排在普通版之后，标「实验」。
         Item(
-            MINICPM5_LCO_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B", I18n.s(R.string.v340_minicpm5_lco_purpose2),
+            MINICPM5_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B", I18n.s(R.string.b325_minicpm5_purpose),
+            MINICPM5_Q4_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_REPO, "MiniCPM5-15B-A2.5B-Q4_K_M.gguf", MINICPM5_Q4_BYTES),
+            quant = "Q4_K_M", licence = APACHE,
+        ),
+        Item(
+            MINICPM5_Q3_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B（Q3）", I18n.s(R.string.b325_minicpm5_q3_purpose),
+            MINICPM5_Q3_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_Q3_REPO, "MiniCPM5-15B-A2.5B-Q3_K_M.gguf", MINICPM5_Q3_BYTES),
+            quant = "Q3_K_M", licence = APACHE,
+        ),
+        Item(
+            MINICPM5_LCO_REPO, Section.CHAT, MINICPM5_LCO_NAME, I18n.s(R.string.v341_minicpm5_lco_purpose),
             MINICPM5_LCO_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_LCO_REPO, MINICPM5_LCO_FILE, MINICPM5_LCO_BYTES, sha256 = MINICPM5_LCO_SHA256),
             quant = "Q3_gud LCO", licence = APACHE,
         ),

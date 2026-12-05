@@ -93,8 +93,10 @@ class V340LcoTest {
         val lco = scan(gguf(moe("minicpm5_moe", listOf("les.moe.layout" to layout)), lcoTensors))!!
         val q35 = scan(gguf(moe("qwen35moe")))!!
         val plain = scan(gguf(moe("minicpm5_moe")))!!
-        // LCO: auto = on (even when not memory-short, even if GPU was picked); the user can turn it off
-        assertTrue(MoeLoad.lesActive(null, lco, moeActive = false, gpu = true))
+        // vc341 LCO: auto = stream only when the file does not fit (moeActive); the user can force either way
+        assertTrue(MoeLoad.lesActive(null, lco, moeActive = true, gpu = true))
+        assertFalse(MoeLoad.lesActive(null, lco, moeActive = false))
+        assertTrue(MoeLoad.lesActive(true, lco, moeActive = false))
         assertFalse(MoeLoad.lesActive(false, lco, moeActive = true))
         // qwen35moe unchanged; plain MiniCPM5 never
         assertTrue(MoeLoad.lesActive(null, q35, moeActive = true))
@@ -134,8 +136,9 @@ class V340LcoTest {
         assertTrue(em.contains("GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU)"))
         assertTrue(em.contains("mtpDraft = if (safeMode || lco ||"))
         assertTrue(em.contains("prefixCacheDir = if (safeMode || lco ||"))
-        assertTrue(em.contains("model.format == ModelFormat.GGUF && !lco) MoeLoad.expertUsed"))
-        assertTrue(em.contains("MoeLoad.lcoNeed(info, model.sizeBytes, proj, cfg.contextLength)"))
+        // vc341: LCO 也用激活专家数；预检按实际 top-k
+        assertTrue(em.contains("expertUsed = if (model.format == ModelFormat.GGUF) MoeLoad.expertUsed(cfg.expertUsed, quant)"))
+        assertTrue(em.contains("MoeLoad.lcoNeed(info, model.sizeBytes, proj, cfg.contextLength, topK)"))
         // no new settings: the config sheet reuses the LES switch
         val sheet = src("java/com/iris/localai/ui/models/ModelConfigSheet.kt")
         assertTrue(sheet.contains("val lco = MoeLoad.lco(mi)"))
@@ -143,12 +146,13 @@ class V340LcoTest {
     }
 
     @Test fun catalogEntry() {
+        // vc341：普通版两项恢复，LCO 一项保留（名字带 LCO，标实验）
         val items = RecommendedCatalog.ITEMS.filter { it.name.startsWith("MiniCPM5") }
-        assertEquals(1, items.size)
-        val it = items.single()
+        assertEquals(3, items.size)
+        val it = items.single { it.repoId == RecommendedCatalog.MINICPM5_LCO_REPO }
         assertTrue(it.id.contains("Q3_gud-LCO"))
         assertEquals("openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", it.repoId)
-        assertEquals("MiniCPM5 15B-A2.5B", it.name)
+        assertEquals("MiniCPM5 LCO 15B-A2.5B（实验）", it.name)
         assertEquals(RecommendedCatalog.Engine.GGUF, it.engine)
         assertEquals("Q3_gud LCO", it.quant)
         assertEquals("Apache-2.0", it.licence)
@@ -161,8 +165,6 @@ class V340LcoTest {
         assertNull(k.mmproj)
         assertFalse(it.purpose.contains("NPU") && !it.purpose.contains("不支持 NPU") && !it.purpose.contains("no NPU"))
         assertFalse(it.purpose.contains("30 tok"))
-        assertNull(RecommendedCatalog.byRepo("openbmb/MiniCPM5-15B-A2.5B-GGUF"))
-        assertNull(RecommendedCatalog.byRepo("bartowski/MiniCPM5-15B-A2.5B-GGUF"))
         assertEquals("OpenBMB/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", DownloadSources.modelScopeFor(it.repoId!!)!!.id)
         // the pinned hash is checked before the file is renamed into place
         assertTrue(src("java/com/iris/localai/util/io/ParallelDownload.kt").contains("val sha = pinnedSha ?: probeSha"))
@@ -179,7 +181,7 @@ class V340LcoTest {
         for (s in listOf("LLAMA_HAS_LES_LCO", "ggml_iris_les_lco", "iris-les-lco-omni-c4ae744", "moe_exps_packed", "les.moe.layout"))
             assertTrue(s, patch.contains(s))
         val fd = root("scripts/fetch-deps.sh")
-        assertTrue(fd.contains("native-patches/ggml-sched-host-overlap.patch native-patches/llama-les-lco.patch\""))
+        assertTrue(fd.contains("native-patches/ggml-sched-host-overlap.patch native-patches/llama-les-lco.patch"))
         assertTrue(fd.contains("stack_state"))
         val yml = root(".github/workflows/native.yml")
         assertTrue(yml.contains("grep -w iris_les_lco_support"))
@@ -189,11 +191,11 @@ class V340LcoTest {
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
-        assertEquals(340, Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt())
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 340)
         assertTrue(g.contains("versionName = \"3.2.5\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.2.5", r.version)
-        assertTrue(r.items.any { it.res == R.string.b325_n10 })
+        assertTrue(r.items.any { it.res == R.string.b325_n10 || it.res == R.string.b325_n11 }) // vc341 换成 n11
         assertFalse(r.items.any { it.res == R.string.b325_n1 })
         val cl = root("CHANGELOG.md")
         assertTrue(cl.contains("vc340"))

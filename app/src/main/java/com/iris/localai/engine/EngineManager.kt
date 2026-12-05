@@ -233,12 +233,19 @@ class EngineManager(
         val bytes = model.sizeBytes + proj
         val plain = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, gpu,
             needOverride = if (kv > 0) MemoryPreflight.need(bytes, cfg.contextLength, gpu, kv) else 0L)
-        // 3.2.5 vc340：MiniCPM5 LCO 只走 CPU 专家流式：需求 = 常驻权重 + 槽位 + KV + 开销（LES 关时按整文件映射的中间模式算）
+        // 3.2.5 vc340：MiniCPM5 LCO 只走 CPU。vc341：与普通 MoE 同一常驻判定（总内存 60%）——放得下就整文件映射
+        // + 专家 WILLNEED / 预读（中间模式同款，第二个返回值 false），放不下才槽位流式（LES，返回 true）。
         if (info != null && MoeLoad.lco(info)) {
-            val need = if (MoeLoad.lesActive(cfg.les, info, moeActive = true)) MoeLoad.lcoNeed(info, model.sizeBytes, proj, cfg.contextLength)
-                else MemoryPreflight.needMoe(MoeLoad.nonExpertBytes(info, model.sizeBytes), info.expsBytes, proj, cfg.contextLength, false, kv)
-            Log.i(LoadTelemetry.TAG, "lco plan: need=${MemoryPreflight.gb(need)} avail=${MemoryPreflight.gb(mi.availMem)} layers=${info.lesLayers} experts=${info.expertCount}/${info.expertUsed}")
-            return MemoryPreflight.check(mi.availMem, model.sizeBytes + proj, cfg.contextLength, false, needOverride = need) to true
+            val resident = MemoryPreflight.residentNeed(bytes, cfg.contextLength, kv)
+            val lowMemKilled = crashMemory.lowMemoryKilled(model.id)
+            val fits = MemoryPreflight.fitsResident(resident, mi.availMem, mi.totalMem) && crashMemory.crashed(model.id).isEmpty() && !lowMemKilled
+            val stream = MoeLoad.lesActive(cfg.les, info, moeActive = !fits)
+            val topK = MoeLoad.expertUsed(cfg.expertUsed, info).takeIf { it > 0 } ?: info.expertUsed
+            val need = if (stream) MoeLoad.lcoNeed(info, model.sizeBytes, proj, cfg.contextLength, topK) else resident
+            Log.i(LoadTelemetry.TAG, "lco plan: ${if (stream) "streamed" else "mapped"} fits=$fits lowMemKilled=$lowMemKilled need=${MemoryPreflight.gb(need)} " +
+                "avail=${MemoryPreflight.gb(mi.availMem)} total=${MemoryPreflight.gb(mi.totalMem)} layers=${info.lesLayers} experts=${info.expertCount}/$topK (file ${info.expertUsed})")
+            val v = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, false, needOverride = need)
+            return (if (!stream && fits && v.level == MemoryPreflight.Level.SHORT) v.copy(level = MemoryPreflight.Level.TIGHT, message = null) else v) to stream
         }
         // 自动「专家按需加载」只在整模型放不下时开；这个模型上次加载就崩过则仍按需加载（保守）
         val resident = MemoryPreflight.residentNeed(bytes, cfg.contextLength, kv)
@@ -573,7 +580,8 @@ class EngineManager(
                                 litertMtp = LiteRtMtp.enabled(cfg.mtp, safeMode, model.format == ModelFormat.LITERT, backend),
                                 // MoE 专家按需加载 / 激活专家数（只对 GGUF MoE 生效）
                                 moeCpu = moeCpu && model.format == ModelFormat.GGUF,
-                                expertUsed = if (model.format == ModelFormat.GGUF && !lco) MoeLoad.expertUsed(cfg.expertUsed, quant) else 0,
+                                // vc341：LCO 也用激活专家数（1..模型自带值，原生在上下文上设置）
+                                expertUsed = if (model.format == ModelFormat.GGUF) MoeLoad.expertUsed(cfg.expertUsed, quant) else 0,
                                 // LES 前瞻专家调度（安全模式不开）
                                 les = !safeMode && model.format == ModelFormat.GGUF && MoeLoad.lesActive(cfg.les, quant, moeCpu, gpu = backend == Backend.GPU),
                                 // 3.1：系统提示 KV 落盘（安全模式、NPU 不开）

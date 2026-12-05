@@ -107,10 +107,10 @@ if [ -n "$REAL" ]; then
   "$T" run "$REAL" 160 0 16 16 real_snp.bin  8 2 "$P" 2>/dev/null | tee real_snp.txt
   same real_b0.bin real_s.bin  "real LCO bank 160 + trained predictor == bank 0"
   same real_b0.bin real_snp.bin "real LCO bank 160 predictor off == bank 0"
-  # vc341: mapped in place + WILLNEED (the path when the file fits in memory), and 激活专家数 8
-  LCO_TEST_WILLNEED=1 "$T" run "$REAL" 0 0 0 0 real_b0wn.bin 8 2 "$P" | tee real_b0wn.txt
-  same real_b0.bin real_b0wn.bin "real LCO bank 0 + WILLNEED == bank 0"
-  LCO_TEST_TOPK=8 "$T" run "$REAL" 0 0 0 0 real_k8.bin 8 2 "$P" | tee real_k8.txt
+  # vc341: 激活专家数 8, mapped in place + WILLNEED / read-ahead (the path when the file fits in memory) vs streamed.
+  # (top-k 16 + WILLNEED needs the file to fit in RAM: on a 7 GB host with the file on a FUSE mount it died with
+  # SIGBUS / BUS_ADRERR at a different file offset each run, i.e. a failed page read, so it is not run here)
+  LCO_TEST_TOPK=8 LCO_TEST_WILLNEED=1 "$T" run "$REAL" 0 0 0 0 real_k8.bin 8 2 "$P" | tee real_k8.txt
   LCO_TEST_TOPK=8 "$T" run "$REAL" 160 1 16 8 real_k8s.bin 8 2 "$P" 2>/dev/null | tee real_k8s.txt
   same real_k8.bin real_k8s.bin "real LCO top-k 8: bank 160 + predictor == bank 0"
 fi

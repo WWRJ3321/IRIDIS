@@ -2579,4 +2579,9 @@
     <string name="b325_n1b">Compatibilidad con MiniCPM5-15B-A2.5B (MoE de OpenBMB con razonamiento).</string>
     <string name="b325_n10">El MiniCPM5 recomendado ahora es la versión oficial Q3_gud LCO (unos 6,8 GB): la CPU lee los expertos del almacenamiento según se necesitan, sin cargar todo el modelo en memoria; la velocidad depende del almacenamiento del móvil. El archivo se comprueba tras la descarga y solo se añade si está completo. Los MiniCPM5 descargados antes siguen funcionando.</string>
     <string name="v340_minicpm5_lco_purpose2">15B en total, 2,5B activos; la CPU lee expertos al vuelo, velocidad según almacenamiento, sin NPU</string>
+    <string name="v341_minicpm5_lco_purpose">Experimental: LCO oficial, solo CPU, no NPU</string>
+    <string name="v341_les_lco_auto">Auto: activo si no cabe en RAM</string>
+    <string name="v341_les_lco_sub">Lee expertos bajo demanda, solo CPU</string>
+    <string name="b325_n11">El MiniCPM5 normal (Q4, Q3) vuelve a los recomendados; el LCO oficial queda después como experimental. Si cabe en memoria, el LCO ahora se carga igual que el normal y solo lee del almacenamiento bajo demanda si no cabe. Ahora también se puede ajustar el número de expertos activos en archivos LCO.</string>
+    <string name="b325_n12">Al abrir la app, el icono de la pantalla de inicio muestra una animación breve (menos de un segundo).</string>
 </resources>

@@ -24,8 +24,15 @@ object MoeLoad {
 
     fun expertUsed(setting: Int, info: GgufQuant.Info?): Int {
         if (info?.moe != true || setting <= 0) return 0
-        return setting.coerceIn(1, minOf(MAX_EXPERTS_UI, info.expertCount))
+        return setting.coerceIn(1, maxExperts(info))
     }
+
+    /**
+     * 激活专家数上限。普通 MoE：min(32, 专家数)；vc341 LCO：模型自带的 top-k（文件布局按它校验，
+     * 原生在上下文上用 llama_set_n_expert_used 调小，只能 1..模型值）。
+     */
+    fun maxExperts(info: GgufQuant.Info): Int =
+        (if (lco(info) && info.expertUsed > 0) minOf(MAX_EXPERTS_UI, info.expertUsed) else minOf(MAX_EXPERTS_UI, info.expertCount)).coerceAtLeast(1)
 
     /** LES 原地 manifest 路径：qwen35moe（MiniCPM-V 4.7 / Qwen3.5 MoE 架构）。 */
     const val LES_ARCH = "qwen35moe"
@@ -53,11 +60,12 @@ object MoeLoad {
     /**
      * LES 设置 null = 自动：专家按需加载生效时开；true/false = 用户指定（架构不符一律不开）。
      * 自动时后端是 GPU 就不开（LES 只走 CPU，会让 GPU 失效）；用户手动打开仍照开。
-     * LCO 自动 = 开（关时整文件映射，只作对照用）。
+     * vc341 LCO 自动 = [moeActive]（= 整模型放不下，按总内存 60% 规则）才流式；放得下时整文件映射 + 专家 WILLNEED / 预读，
+     * 与普通 GGUF 的中间模式一致（vc340 自动 = 一直开，K90 上比普通 Q4 中间模式慢）。
      */
     fun lesActive(setting: Boolean?, info: GgufQuant.Info?, moeActive: Boolean, gpu: Boolean = false): Boolean = when (lesKind(info)) {
         LesKind.NONE -> false
-        LesKind.LCO -> setting ?: true
+        LesKind.LCO -> setting ?: moeActive
         LesKind.MANIFEST -> setting ?: (moeActive && !gpu)
     }
 
@@ -69,12 +77,12 @@ object MoeLoad {
      * + KV + [extraBytes]（投影等）+ 运行开销 700 MB（与原生 lco_window_slots 同口径；跨 token 缓存窗口按剩余内存另算，不计入）。
      * 不是文件大小，也不是固定 3 GB。
      */
-    fun lcoNeed(info: GgufQuant.Info, fileBytes: Long, extraBytes: Long, contextLength: Int): Long {
+    fun lcoNeed(info: GgufQuant.Info, fileBytes: Long, extraBytes: Long, contextLength: Int, topK: Int = info.expertUsed): Long {
         val resident = nonExpertBytes(info, fileBytes)
         val exps = info.expsBytes.coerceAtLeast(0)
         val perExpert = if (info.expertCount > 0) exps / info.expertCount else 0L          // 一个专家，所有层
         val bank = if (info.expertCount > 0) exps / lcoLayers(info) else 0L                 // 一层的全部专家
-        val slots = perExpert * info.expertUsed.coerceAtLeast(1)
+        val slots = perExpert * topK.coerceAtLeast(1)
         val kv = (if (info.kvBytesPerToken > 0) info.kvBytesPerToken else 30L * 1024) * contextLength.coerceAtLeast(512)
         return resident + bank + slots + kv + extraBytes + 700L * 1024 * 1024
     }
