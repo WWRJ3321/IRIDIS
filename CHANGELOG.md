@@ -2,7 +2,19 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
-## 3.2.5
+## 3.3.0
+
+- 支持 MiniCPM5-15B-A2.5B（面壁的 MoE 模型，会思考）：推荐里有 Q4、Q3 两个版本，官方 LCO 版也能下载（标为实验），LCO 版可以调「激活专家数」。
+- 内存不够的手机上，大的 MoE 模型会自动改用「按需读取」的方式加载，减少被系统关掉的情况；性能浮窗里的内存改为显示实际占用。
+- 推理引擎和 NPU 运行库更新；智能体能读懂 MiniCPM5 自带的工具调用格式，回复里不再露出调用文字。
+- 设置首页新增「诊断」：导出日志、崩溃日志、NPU 日志和生图日志都集中在这里；闪退后的提示里也能直接导出日志。
+- 语音按钮单击进入对话条式语音聊天，快速点两下进入全屏；下载带视觉的模型时默认一起下载视觉投影，已下载的模型也能补下。
+- 改温度等采样参数不再提示重新加载；导入旧版 Genie 模型包时会说明原因；设置页顶部不再有白色遮罩；关于页顶部卡片更矮一些。
+- 打开应用时，开屏图标会有一段不到 1 秒的小动画。
+
+3.3.0（vc342）合并了 3.2.5 开发期间（vc332–vc341，未公开发布）的全部改动，技术细节见下方「3.3.0 开发记录」。
+
+### 3.3.0 开发记录（vc332–vc341）
 
 - 支持 MiniCPM5-15B-A2.5B（vc332）：内置 llama.cpp 从 v1.1.0（1715275）升到 b12939（0df4073，2026-12-02），含 b12847 起的 minicpm5_moe 架构。native-patches 随之 rebase：llama-mmap-prefetch.patch 不变；llama-les.patch 与上游新增的 get_yarn_attn_factor、FP8/NVFP4 权重 scale 检查合并（检查跳过 LES 合成的槽位视图），A2 拆分条件改用 get_weight_scale()。LES 仍只用于 qwen35moe，MiniCPM5 按普通 MoE 加载（可开专家按需加载）。兼容版原生库（libiris_llama_compat.so）未重编，不能加载 MiniCPM5。
 - Hexagon NPU 版 GGUF 引擎（libiris_lhtp.so + libiris-hexagon.so + libiris-htp-v73…v85.so）改为与主引擎同一提交：官方 b12939 snapdragon 包，整套替换（此前运行库停在 b12099）。b12939 起 ggml-hexagon 用前缀「libggml-htp-v」拼 skel 名，build-llama-htp.sh 同步改名并在打包时核对 libiris_lhtp.so 导出了运行库需要的全部 ggml 符号。

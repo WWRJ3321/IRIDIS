@@ -2584,4 +2584,11 @@
     <string name="v341_les_lco_sub">Reads experts from storage, CPU only</string>
     <string name="b325_n11">The regular MiniCPM5 (Q4, Q3) is back in the recommended list, with the official LCO build kept after it as experimental. When it fits in memory, the LCO build now loads the same way as the regular one and only reads from storage on demand when it doesn\'t fit. You can now also set the number of active experts for LCO files.</string>
     <string name="b325_n12">The launch screen icon now plays a short animation (under a second) when the app opens.</string>
+    <string name="b330_n1">Added MiniCPM5-15B-A2.5B (a MoE model from ModelBest that can think): Q4 and Q3 are in Recommended, and the official LCO version is available too (marked experimental), with an adjustable number of active experts.</string>
+    <string name="b330_n2">On phones without enough memory, large MoE models now load in an on-demand mode automatically, so the system is less likely to close the app; the performance overlay now shows actual memory use.</string>
+    <string name="b330_n3">Updated the inference engine and NPU runtime; the agent understands MiniCPM5\'s own tool-call format, and call text no longer shows up in replies.</string>
+    <string name="b330_n4">New Diagnostics page in Settings: export logs, crash logs, NPU logs and image-generation logs all in one place; you can also export logs right from the crash prompt.</string>
+    <string name="b330_n5">Tap the voice button once for the chat-bar voice mode, double-tap for full screen; vision models now download their projector by default, and already-downloaded models can fetch it later.</string>
+    <string name="b330_n6">Changing sampling settings like temperature no longer asks you to reload; importing an old Genie model package now explains why it can\'t be used; no more white mask at the top of Settings; the About card is a bit shorter.</string>
+    <string name="b330_n7">The launch screen icon now plays a short animation (under a second) when the app opens.</string>
 </resources>

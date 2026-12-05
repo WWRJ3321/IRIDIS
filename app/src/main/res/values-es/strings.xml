@@ -2584,4 +2584,11 @@
     <string name="v341_les_lco_sub">Lee expertos bajo demanda, solo CPU</string>
     <string name="b325_n11">El MiniCPM5 normal (Q4, Q3) vuelve a los recomendados; el LCO oficial queda después como experimental. Si cabe en memoria, el LCO ahora se carga igual que el normal y solo lee del almacenamiento bajo demanda si no cabe. Ahora también se puede ajustar el número de expertos activos en archivos LCO.</string>
     <string name="b325_n12">Al abrir la app, el icono de la pantalla de inicio muestra una animación breve (menos de un segundo).</string>
+    <string name="b330_n1">Compatibilidad con MiniCPM5-15B-A2.5B (un modelo MoE de ModelBest que puede pensar): Q4 y Q3 en Recomendados, y también la versión oficial LCO (experimental), con número de expertos activos ajustable.</string>
+    <string name="b330_n2">En teléfonos con poca memoria, los modelos MoE grandes se cargan automáticamente bajo demanda, así el sistema cierra la app con menos frecuencia; el panel de rendimiento muestra el uso real de memoria.</string>
+    <string name="b330_n3">Motor de inferencia y entorno NPU actualizados; el agente entiende el formato de llamadas a herramientas de MiniCPM5 y el texto de la llamada ya no aparece en las respuestas.</string>
+    <string name="b330_n4">Nueva página Diagnóstico en Ajustes: exporta registros, registros de fallos, de NPU y de generación de imágenes en un solo lugar; también desde el aviso tras un cierre inesperado.</string>
+    <string name="b330_n5">Un toque en el botón de voz abre el modo de barra de conversación, dos toques rápidos abren pantalla completa; los modelos con visión descargan su proyector por defecto y los ya descargados pueden añadirlo después.</string>
+    <string name="b330_n6">Cambiar parámetros de muestreo como la temperatura ya no pide recargar; al importar un paquete Genie antiguo se explica el motivo; sin máscara blanca arriba en Ajustes; la tarjeta de Acerca de es algo más baja.</string>
+    <string name="b330_n7">Al abrir la app, el icono de la pantalla de inicio muestra una animación breve (menos de un segundo).</string>
 </resources>

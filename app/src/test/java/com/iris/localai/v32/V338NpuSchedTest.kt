@@ -42,10 +42,10 @@ class V338NpuSchedTest {
     @Test fun release() {
         val g = root("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 338)
-        assertTrue(g.contains("versionName = \"3.2.5\""))
+        assertTrue(g.contains("versionName = \"3.3.0\""))
         val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.2.5", r.version)
-        assertTrue(r.items.any { it.res == R.string.b325_n8 })
+        assertEquals("3.3.0", r.version)
+        assertTrue(r.items.any { it.res == R.string.b330_n3 })
         assertTrue(root("CHANGELOG.md").contains("vc338"))
     }
 }

@@ -2584,4 +2584,11 @@
     <string name="v341_les_lco_sub">Experten bei Bedarf laden, nur CPU</string>
     <string name="b325_n11">Das normale MiniCPM5 (Q4, Q3) ist zurück in den Empfehlungen, das offizielle LCO folgt danach als experimentell. Passt es in den Speicher, lädt LCO jetzt wie die normale Version und liest nur sonst bei Bedarf vom Speicher. Die Zahl aktiver Experten lässt sich nun auch für LCO einstellen.</string>
     <string name="b325_n12">Beim Start spielt das Symbol auf dem Startbildschirm eine kurze Animation (unter einer Sekunde).</string>
+    <string name="b330_n1">Unterstützung für MiniCPM5-15B-A2.5B (ein MoE-Modell von ModelBest, das denken kann): Q4 und Q3 unter Empfohlen, die offizielle LCO-Version ist ebenfalls verfügbar (experimentell) und erlaubt eine einstellbare Anzahl aktiver Experten.</string>
+    <string name="b330_n2">Auf Handys mit zu wenig Speicher laden große MoE-Modelle jetzt automatisch bei Bedarf, sodass das System die App seltener schließt; das Leistungs-Overlay zeigt den tatsächlichen Speicherverbrauch.</string>
+    <string name="b330_n3">Inferenz-Engine und NPU-Laufzeit aktualisiert; der Agent versteht das eigene Tool-Aufruf-Format von MiniCPM5, und Aufruftext erscheint nicht mehr in Antworten.</string>
+    <string name="b330_n4">Neue Seite „Diagnose“ in den Einstellungen: Protokolle, Absturzprotokolle, NPU- und Bildgenerierungs-Protokolle an einem Ort exportieren; auch direkt aus dem Absturzhinweis.</string>
+    <string name="b330_n5">Sprachtaste einmal tippen für den Gesprächsleisten-Modus, zweimal schnell für Vollbild; Bildmodelle laden den Projektor standardmäßig mit, bereits geladene Modelle können ihn nachladen.</string>
+    <string name="b330_n6">Änderungen an Sampling-Werten wie der Temperatur verlangen kein Neuladen mehr; beim Import alter Genie-Modellpakete wird der Grund erklärt; keine weiße Maske mehr oben in den Einstellungen; die Karte unter „Über“ ist etwas niedriger.</string>
+    <string name="b330_n7">Beim Start spielt das Symbol auf dem Startbildschirm eine kurze Animation (unter einer Sekunde).</string>
 </resources>
