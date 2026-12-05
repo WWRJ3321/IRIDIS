@@ -34,11 +34,39 @@ fi
 # IRIDIS patches (LES, mmap prefetch switch): iris_engine.cpp needs them since 2.5.4. Order matters; idempotent.
 # 3.2.5 vc338: ggml-sched-host-overlap.patch = upstream PR #33496 (scheduler prefetch must not overwrite host memory
 # the current split still uses; garbage output with HTP/CPU alternating splits, issue #32994).
-for p in native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch native-patches/ggml-sched-host-overlap.patch; do
-  if git -C third_party/llama.cpp apply --reverse --check "$PWD/$p" 2>/dev/null; then
+# 3.2.5 vc340: llama-les-lco.patch = MiniCPM5 LCO (LES packed experts, omni c4ae744), last.
+# Later patches touch files of earlier ones, so a per-patch "reverse-applies" check is wrong on a patched
+# tree. Instead: find the longest prefix k of the stack such that the tracked files equal
+# <pinned commit> + patches 1..k (built in a scratch index, compared by content), then apply k+1..N.
+PATCHES="native-patches/llama-les.patch native-patches/llama-mmap-prefetch.patch native-patches/ggml-sched-host-overlap.patch native-patches/llama-les-lco.patch"
+L=third_party/llama.cpp
+TMPIDX="$(cd "$L" && cd "$(git rev-parse --git-dir)" && pwd)/iris-patch-index"
+stack_state() {  # prints k, or "none" when the tree matches no prefix of the stack
+  n=0; best=none
+  rm -f "$TMPIDX"
+  GIT_INDEX_FILE="$TMPIDX" git -C "$L" read-tree HEAD
+  GIT_INDEX_FILE="$TMPIDX" git -C "$L" diff --quiet 2>/dev/null && best=0
+  for p in $PATCHES; do
+    n=$((n+1))
+    GIT_INDEX_FILE="$TMPIDX" git -C "$L" apply --cached "$PWD/$p" 2>/dev/null || break
+    GIT_INDEX_FILE="$TMPIDX" git -C "$L" diff --quiet 2>/dev/null && best=$n
+  done
+  rm -f "$TMPIDX"
+  echo "$best"
+}
+k=$(stack_state)
+if [ "$k" = none ]; then
+  echo "llama.cpp: tree has local changes that are not a prefix of the IRIDIS patch stack; reset it with" >&2
+  echo "  git -C $L checkout -- . && git -C $L clean -fd   (or delete $L) and re-run" >&2
+  exit 1
+fi
+n=0
+for p in $PATCHES; do
+  n=$((n+1))
+  if [ "$n" -le "$k" ]; then
     echo "llama.cpp: $p already applied"
   else
-    git -C third_party/llama.cpp apply "$PWD/$p" || { echo "llama.cpp: cannot apply $p" >&2; exit 1; }
+    git -C "$L" apply "$PWD/$p" || { echo "llama.cpp: cannot apply $p" >&2; exit 1; }
     echo "llama.cpp: applied $p"
   fi
 done

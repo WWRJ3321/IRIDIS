@@ -571,6 +571,48 @@ static std::string les_write_manifest(const std::string &path, const std::string
     return out;
 }
 
+#if defined(LLAMA_HAS_LES_LCO)
+// 3.2.5 vc340: exported marker for MiniCPM5 LCO support (CI checks it with llvm-nm -D).
+extern "C" __attribute__((visibility("default"), used)) const char iris_les_lco_support[] =
+        "iris-les-lco-omni-c4ae744";
+
+static int64_t meminfo_kb(const char *key) {
+    FILE *f = std::fopen("/proc/meminfo", "r");
+    if (!f) return -1;
+    char line[256];
+    int64_t v = -1;
+    const size_t kl = std::strlen(key);
+    while (std::fgets(line, sizeof(line), f)) {
+        if (std::strncmp(line, key, kl) == 0 && line[kl] == ':') {
+            v = std::strtoll(line + kl + 1, nullptr, 10);
+            break;
+        }
+    }
+    std::fclose(f);
+    return v;
+}
+
+// Decode-cache slots per routed layer for an LCO file, after the official LComni sizing
+// (omni c4ae744 LlamaEngine.decodeWindowSlots): what is left of the memory budget after the
+// resident weights, the prefill slot bank, KV and a fixed overhead, in whole steps of 8, at most 64,
+// 0 when fewer than 16 fit (experts still stream, just without a cross-token cache).
+static int32_t lco_window_slots(const llama_moe_experts_geometry &g, int64_t file_bytes, int32_t n_ctx) {
+    const int64_t avail = meminfo_kb("MemAvailable");
+    const int64_t total = meminfo_kb("MemTotal");
+    if (avail <= 0 || total <= 0 || g.bytes_per_slot == 0 || g.n_layer <= 0) return 0;
+    const double headroom = std::min((double) avail * 1024.0, (double) total * 1024.0 * 0.6);
+    const double resident = std::max(0.0, (double) file_bytes - (double) g.bytes_experts);
+    const double bank = (double) g.bytes_per_slot / g.n_layer * g.n_expert;  // shared prefill bank
+    const double kv = (double) std::max(n_ctx, 512) * 30.0 * 1024.0;          // ~28 KiB/token (f16), rounded up
+    const double reserved = resident + bank + kv + 700.0 * 1024 * 1024;
+    const double budget = headroom - reserved;
+    if (budget <= 0) return 0;
+    const int64_t slots = (int64_t) (budget / (double) g.bytes_per_slot) - g.n_expert_used;
+    if (slots < 16) return 0;
+    return (int32_t) std::min<int64_t>(64, slots / 8 * 8);
+}
+#endif
+
 bool Engine::load(const std::string &path, const LoadParams &params,
                   const ProgressCallback &progress, std::string &error) {
     std::lock_guard<std::mutex> lk(mu_);
@@ -636,10 +678,58 @@ bool Engine::load(const std::string &path, const LoadParams &params,
             mp.kv_overrides = kvo;
         }
     }
-    // 2.5.4: LES. Eligible models only (qwen35moe, one-file GGUF); everything else loads as before.
+    // 3.2.5 vc340: MiniCPM5 LCO (file declares les.moe.layout). CPU only, the model's own top-k, no
+    // manifest: a slot bank streams the packed experts (LES on), no bank maps them in place (LES off).
+    bool lco = false;
     les_state_.store(0);
+    {
+        std::lock_guard<std::mutex> lk2(les_mu_);
+        les_note_.clear();
+    }
+#if defined(LLAMA_HAS_LES_LCO)
+    llama_moe_experts_geometry lco_geo{};
+    {
+        char why[256] = {0};
+        const int32_t rc = llama_moe_experts_geometry_from_file(path.c_str(), &lco_geo, why, sizeof(why));
+        if (rc == -3) {
+            resource_log("load: LCO layout rejected: %s", why);
+            error = std::string("模型文件的专家布局无效或不受支持：") + why;
+            return false;
+        }
+        lco = rc == 0;
+    }
+    if (lco) {
+        devices[0] = nullptr;
+        gpu_name_.clear();
+        mp.n_gpu_layers = 0;
+        mp.tensor_buft_overrides = nullptr;
+        mp.kv_overrides = nullptr;   // the layout is checked against the file's own top-k
+        mp.load_mode = LLAMA_LOAD_MODE_MMAP;  // never read the expert region into memory
+        expert_used = 0;
+        moe_mid = false;
+        mp.use_extra_bufts = true;
+        int32_t window = 0, depth = 0;
+        if (params.les) {
+            int64_t fsize = 0;
+            struct stat st{};
+            if (::stat(path.c_str(), &st) == 0) fsize = (int64_t) st.st_size;
+            window = lco_window_slots(lco_geo, fsize, params.n_ctx > 0 ? params.n_ctx : 4096);
+            depth = std::clamp(lco_geo.n_expert_used, 1, 16);
+            mp.moe_slot_bank = lco_geo.n_expert;
+            mp.moe_expert_predictor = lco_geo.has_predictor != 0;
+            les_state_.store(1);
+        }
+        setenv("LLAMA_MOE_DECODE_WINDOW", std::to_string(window).c_str(), 1);
+        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH", depth > 0 ? "1" : "0", 1);
+        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH_DEPTH", std::to_string(depth).c_str(), 1);
+        resource_log("load: LCO %s marker=%s layers=%d experts=%d top-k=%d slot=%.1f MB bank=%d window=%d K=%d predictor=%d",
+                     params.les ? "streamed" : "mapped in place", llama_iris_les_lco_marker(),
+                     lco_geo.n_layer, lco_geo.n_expert, lco_geo.n_expert_used, lco_geo.bytes_per_slot / 1e6,
+                     mp.moe_slot_bank, window, depth, mp.moe_expert_predictor ? 1 : 0);
+    }
+#endif
     std::string les_manifest;
-    if (params.les && !params.les_dir.empty()) {
+    if (!lco && params.les && !params.les_dir.empty()) {
         std::string why;
         les_manifest = les_write_manifest(path, params.les_dir, expert_used, why);
         {
@@ -649,10 +739,10 @@ bool Engine::load(const std::string &path, const LoadParams &params,
         les_state_.store(les_manifest.empty() ? -1 : 1);
     }
     if (!les_manifest.empty()) {
-        // read by the slot runtime once per process (static); same values every load
-        setenv("LLAMA_MOE_DECODE_WINDOW", "auto", 0);
-        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH", "1", 0);
-        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH_DEPTH", "8", 0);
+        // read by the model / slot runtime at every load (an LCO load may have changed them)
+        setenv("LLAMA_MOE_DECODE_WINDOW", "auto", 1);
+        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH", "1", 1);
+        setenv("LLAMA_MOE_LOOKAHEAD_PREFETCH_DEPTH", "8", 1);
         mp.moe_experts_path = les_manifest.c_str();
         mp.moe_slot_bank = (int32_t) std::max<int64_t>(1, gguf_expert_count(path, les_arch_tmp_));
         // CPU only: the slots must be CPU-addressable, and the expert reads replace the GPU path
@@ -665,7 +755,8 @@ bool Engine::load(const std::string &path, const LoadParams &params,
             mp.use_extra_bufts = false;
         }
     }
-    const bool no_prefetch = moe_cpu || params.no_prefetch || !les_manifest.empty();
+    // LCO: the loader itself stops the read-ahead at the first expert carrier (resident prefix only)
+    const bool no_prefetch = !lco && (moe_cpu || params.no_prefetch || !les_manifest.empty());
 #ifdef LLAMA_HAS_MMAP_PREFETCH
     llama_set_mmap_prefetch(!no_prefetch);
 #endif
@@ -686,8 +777,8 @@ bool Engine::load(const std::string &path, const LoadParams &params,
 #ifdef IRIS_SPEC
     // 2.5.0-beta9: the NextN / MTP tensors are skipped unless asked for; only then can a draft
     // context be built on this model. Off (the default) loads exactly as before.
-    spec_req_ = params.spec_draft;
-    mp.load_mtp = params.spec_draft > 0;
+    spec_req_ = lco ? 0 : params.spec_draft;   // vc340: no MTP / draft on LCO
+    mp.load_mtp = spec_req_ > 0;
 #endif
 
     model_ = llama_model_load_from_file(path.c_str(), mp);

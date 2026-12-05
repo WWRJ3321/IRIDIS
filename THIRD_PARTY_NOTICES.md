@@ -7,6 +7,8 @@
 |---|---|---|---|
 | llama.cpp / ggml (ggml-org) | master @ 785322d (2026-11-01) | MIT | 保留版权声明与许可证全文 |
 | LES 前瞻专家调度（OpenBMB/llama.cpp-omni：llama-moe-slot、llama-moe-experts、tools/moe） | a64932e (2026-10-19)，移植进 libiris_llama（native-patches/llama-les.patch） | MIT | 保留版权声明与许可证全文 |
+| MiniCPM5 LCO 单文件 LES（tc-mb/llama.cpp-omni：les.moe.layout 解析、packed carrier、训练专家预测器、minicpm5-moe 图） | c4ae744b9a2ce86639185d6a2bf3edac4118a534，移植进 libiris_llama / libiris_lhtp（native-patches/llama-les-lco.patch，本地差异见 native-patches/README.md） | MIT | 保留版权声明与许可证全文 |
+| MiniCPM5-15B-A2.5B Q3_gud LCO 模型（openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF，推荐列表，用户自行下载，不随 APK 分发） | MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf，6,819,610,624 字节，SHA-256 eaf2ebe86871055a18785b2dc2ab57879db6da36bf6d01bf0a5742aef5870e17 | Apache-2.0 | 下载页注明来源与许可证 |
 | nlohmann/json, cpp-httplib 等 llama.cpp vendor 库 | 随 llama.cpp | MIT | 同上（见 third_party/llama.cpp/licenses） |
 | MNN (alibaba) | master @ 9f097c5，经 scripts/mnn-port-patch.py 修改 | Apache-2.0 | 附许可证；按 Apache-2.0 第 4(b) 条，补丁脚本在每个被修改的文件首行写入 `// Modified by IRIDIS: <改动说明>`（涉及 OpenCLRuntime.cpp、llm.hpp、llm.cpp、omni.cpp、MoEModule.cpp、PipelineModule.cpp） |
 | LiteRT-LM (Google) | 0.18.0 (Maven) | Apache-2.0 | 附许可证与 NOTICE |
