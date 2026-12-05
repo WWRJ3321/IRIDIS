@@ -2591,4 +2591,10 @@
     <string name="b330_n5">Un toque en el botón de voz abre el modo de barra de conversación, dos toques rápidos abren pantalla completa; los modelos con visión descargan su proyector por defecto y los ya descargados pueden añadirlo después.</string>
     <string name="b330_n6">Cambiar parámetros de muestreo como la temperatura ya no pide recargar; al importar un paquete Genie antiguo se explica el motivo; sin máscara blanca arriba en Ajustes; la tarjeta de Acerca de es algo más baja.</string>
     <string name="b330_n7">Al abrir la app, el icono de la pantalla de inicio muestra una animación breve (menos de un segundo).</string>
+    <string name="v331_dl_hidden">%1$d modelos ocultos (solicitud, voz, imagen)</string>
+    <string name="v331_dl_all_on">Mostrando todos los modelos</string>
+    <string name="v331_dl_show_all">Ver todo</string>
+    <string name="b331_n1">En el chat, la cápsula de progreso se reduce a un punto pequeño y ya no tapa los mensajes; tócalo para abrirla. Ahora aparece y se recoge desde la esquina.</string>
+    <string name="b331_n2">Al buscar modelos en línea, por defecto solo se muestran modelos de chat que puedes descargar directamente; los que requieren solicitud, de voz y de imagen aparecen al tocar Ver todo.</string>
+    <string name="b331_n3">Recargar tras cambiar ajustes es más fiable: cerrar el panel ya no interrumpe la carga y, tras descargar el modelo anterior, se espera a que se libere memoria antes de cargar.</string>
 </resources>

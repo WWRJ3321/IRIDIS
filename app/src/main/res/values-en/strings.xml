@@ -2591,4 +2591,10 @@
     <string name="b330_n5">Tap the voice button once for the chat-bar voice mode, double-tap for full screen; vision models now download their projector by default, and already-downloaded models can fetch it later.</string>
     <string name="b330_n6">Changing sampling settings like temperature no longer asks you to reload; importing an old Genie model package now explains why it can\'t be used; no more white mask at the top of Settings; the About card is a bit shorter.</string>
     <string name="b330_n7">The launch screen icon now plays a short animation (under a second) when the app opens.</string>
+    <string name="v331_dl_hidden">%1$d gated, voice or image models hidden</string>
+    <string name="v331_dl_all_on">Showing all models</string>
+    <string name="v331_dl_show_all">Show all</string>
+    <string name="b331_n1">On the chat page the progress pill shrinks to a small dot so it no longer covers messages; tap it to expand. It now grows out of and shrinks back into the corner.</string>
+    <string name="b331_n2">When browsing models online, only chat models you can download directly are shown by default; gated, voice and image models are hidden until you tap Show all.</string>
+    <string name="b331_n3">Reloading after changing settings is more reliable: closing the settings panel no longer interrupts the load, and the app waits for memory to free up after unloading before loading again.</string>
 </resources>

@@ -14,16 +14,14 @@ class V342Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertEquals(342, Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt())
-        assertTrue(g.contains("versionName = \"3.3.0\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 342) // 3.3.1 起见 V343Test
     }
 
     @Test fun notes() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.3.0", r.version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertEquals("3.3.0", UpdateNotes.find("3.3.0-full")?.version)
         assertTrue(UpdateNotes.RELEASES.none { it.version == "3.2.5" })
-        assertEquals("3.2.4", UpdateNotes.RELEASES[1].version)
+        assertEquals("3.2.4", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOf(r) + 1].version)
         val want = listOf(R.string.b330_n1, R.string.b330_n2, R.string.b330_n3, R.string.b330_n4, R.string.b330_n5, R.string.b330_n6, R.string.b330_n7)
         assertEquals(want, r.items.map { it.res })
         val all = r.items.joinToString("\n") { it.text }

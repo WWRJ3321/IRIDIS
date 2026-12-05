@@ -60,6 +60,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -188,6 +189,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
         }
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var showAll by rememberSaveable { mutableStateOf(false) } // 3.3.1：在线列表默认藏需申请 / 语音 / 生图
     var query by rememberSaveable { mutableStateOf(search.query) }
     var expanded by remember { mutableStateOf(emptySet<Section>()) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -416,9 +418,14 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         Text(SearchText.modeHint(search.mode, search.query), style = IrisType.caption, color = c.textTertiary)
                         search.errors.forEach { Text(RecommendedCatalog.shortReason(it), style = IrisType.caption, color = c.danger) }
                         if (search.searched && !search.loading && search.hits.isEmpty()) Text(SearchText.EMPTY, style = IrisType.caption, color = c.textTertiary)
+                        val hidden = search.hits.count { !GgufSearch.listed(it, false) }
+                        if (hidden > 0 || showAll) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = IrisDimens.space4)) {
+                            Text(if (showAll) I18n.s(R.string.v331_dl_all_on) else I18n.s(R.string.v331_dl_hidden, hidden), style = IrisType.caption, color = c.textTertiary, modifier = Modifier.weight(1f))
+                            com.iris.localai.ui.components.ToggleChip(I18n.s(R.string.v331_dl_show_all), Icons.Outlined.FilterList, showAll) { showAll = !showAll }
+                        }
                     }
                 }
-                items(search.hits, key = { "hit-" + it.site.name + it.id }, contentType = { "hit" }) { h -> androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { OnlineCard(h, ram) { vm.openRepo(h) } } }
+                items(search.hits.filter { GgufSearch.listed(it, showAll) }, key = { "hit-" + it.site.name + it.id }, contentType = { "hit" }) { h -> androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { OnlineCard(h, ram) { vm.openRepo(h) } } }
                 item(key = "more-online", contentType = "hint") {
                     Text(
                         when { search.loading -> I18n.s(R.string.models_25878e); search.hasMore && search.hits.isNotEmpty() -> I18n.s(R.string.models_9248b2); search.hits.isNotEmpty() -> I18n.s(R.string.models_1fe900); else -> "" },

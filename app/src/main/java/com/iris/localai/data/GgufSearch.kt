@@ -44,10 +44,35 @@ object GgufSearch {
         val arch: String? = null,
         /** 3.1.1: an MNN model repo (whole folder → MNN model directory), not a GGUF one. */
         val mnn: Boolean = false,
+        /** 3.3.1：对话 / 语音 / 生图（按站点标签与名字判断）。 */
+        val kind: HitKind = HitKind.TEXT,
     ) {
         /** Rough file sizes of the usual quants: Q4 ≈ 0.57 byte/param … Q8 ≈ 1.07. */
         val sizeRange: LongRange? get() = if (params > 0) (params * 57 / 100)..(params * 107 / 100) else null
     }
+
+    /** 3.3.1：在线列表默认只显示能直接下载的对话模型。 */
+    enum class HitKind { TEXT, VOICE, IMAGE }
+
+    private val VOICE_TAGS = setOf("text-to-speech", "automatic-speech-recognition", "text-to-audio", "audio-to-audio", "audio-classification", "voice-activity-detection")
+    private val IMAGE_TAGS = setOf("text-to-image", "image-to-image", "text-to-video", "image-to-video", "unconditional-image-generation", "diffusers", "video-to-video")
+    private val VOICE_NAME = Regex("(?i)(whisper|[-_]tts|tts[-_]|^tts|text-to-speech|[-_]asr|asr[-_]|outetts|orpheus|kokoro|parler|sensevoice|paraformer|vibevoice|moshi|csm-1b|speech|[-_]audio|voxtral|piper|cosyvoice|f5-tts|chatterbox|dia-1\\.6b)")
+    private val IMAGE_NAME = Regex("(?i)(flux|stable-diffusion|sdxl|sd3|sd-?1\\.5|sd-?turbo|sd-?2\\.1|qwen-image|z-image|wan2|wan-2|hunyuan-?video|hunyuan-?image|ltx-?video|hidream|chroma|lumina|kolors|pixart|playground-v|cogvideo|mochi-1|omnigen|stable-cascade)")
+    private val IMAGE_ARCH = setOf("flux", "sd1", "sd2", "sdxl", "sd3", "wan", "ltxv", "hyvid", "lumina2", "qwen_image", "chroma", "hidream", "cosmos", "cogvideox")
+
+    /** 名字、站点标签（含 pipeline）与 GGUF 架构 → 种类。拿不准一律算对话（不误藏）。Pure. */
+    fun kindOf(id: String, tags: Collection<String>? = null, arch: String? = null): HitKind {
+        val t = tags.orEmpty().map { it.lowercase() }
+        val name = id.substringAfter('/')
+        return when {
+            t.any { it in IMAGE_TAGS } || arch?.lowercase() in IMAGE_ARCH || IMAGE_NAME.containsMatchIn(name) -> HitKind.IMAGE
+            t.any { it in VOICE_TAGS } || VOICE_NAME.containsMatchIn(name) -> HitKind.VOICE
+            else -> HitKind.TEXT
+        }
+    }
+
+    /** 默认藏掉：需申请、语音、生图（[showAll] = 全部显示）。Pure. */
+    fun listed(hit: RepoHit, showAll: Boolean): Boolean = showAll || (!hit.gated && hit.kind == HitKind.TEXT)
 
     /** browse tabs (shown when the page opens; search uses 热门 order). */
     enum class Browse(val label: String) { HOT("热门"), NEW("最新"), FIT("适合本机") }
@@ -108,9 +133,11 @@ object GgufSearch {
         if (tags != null && "gguf" !in tags) return@mapNotNull null
         if (!looksGguf(id)) return@mapNotNull null
         val g = o["gguf"] as? JsonObject
+        val arch = g?.get("architecture").str()
         RepoHit(
             id, Site.HF, o["downloads"].num(), o["likes"].num(), date(o["lastModified"].str()), licenseOf(o), gatedOf(o["gated"]),
-            g?.get("total").num().takeIf { it > 0 } ?: paramsFromName(id), g?.get("architecture").str(),
+            g?.get("total").num().takeIf { it > 0 } ?: paramsFromName(id), arch,
+            kind = kindOf(id, (tags.orEmpty() + listOfNotNull(o["pipeline_tag"].str())), arch),
         )
     }
 
@@ -174,6 +201,7 @@ object GgufSearch {
                 o["License"].str()?.takeIf { it.isNotBlank() },
                 o["ApprovalMode"].num() != 0L || (o["IsAccessible"] != null && o["IsAccessible"].num() == 0L),
                 paramsFromName(name),
+                kind = kindOf("$path/$name", (o["Tasks"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.get("Name").str() ?: it.str() }),
             )
         }
     }

@@ -167,7 +167,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun resetLoadOptions() = c.settings.resetLoadOptions()
     fun resetLoadTuning() = c.settings.resetLoadTuning()
     fun resetContext() = c.settings.resetContext()
-    fun reloadModel() = viewModelScope.launch { c.engine.reload() }
+    fun reloadModel() = c.scope.launch { c.engine.reload() }
 
     /** 「默认模型」: installed models for the picker; "" = 上次使用的模型. */
     val installedModels = c.models.models

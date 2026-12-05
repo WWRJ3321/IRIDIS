@@ -781,7 +781,24 @@ class EngineManager(
     suspend fun reload() {
         val m = readyModel ?: return
         unload(I18n.s(R.string.engine_64ca9b))
+        awaitMemorySettled()
         load(m, reason = I18n.s(R.string.engine_64ca9b))
+    }
+
+    /** 3.3.1：重载时卸载后先等系统把内存还回来（最多约 3 秒），再按新参数做内存预检与加载。 */
+    private suspend fun awaitMemorySettled() {
+        val am = appContext.getSystemService(android.app.ActivityManager::class.java) ?: return
+        var prev = -1L
+        repeat(ReloadSettle.MAX_POLLS) {
+            delay(ReloadSettle.STEP_MS)
+            val mi = android.app.ActivityManager.MemoryInfo()
+            runCatching { am.getMemoryInfo(mi) }.onFailure { return }
+            if (ReloadSettle.settled(prev, mi.availMem)) {
+                Log.i(LoadTelemetry.TAG, "reload: memory settled avail=${MemoryPreflight.gb(mi.availMem)}")
+                return
+            }
+            prev = mi.availMem
+        }
     }
 
     /** Loads the last used model if nothing is loaded (used by auto-load and the API). */

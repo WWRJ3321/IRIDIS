@@ -2592,4 +2592,10 @@
     <string name="b330_n5">语音按钮单击进入对话条式语音聊天，快速点两下进入全屏；下载带视觉的模型时默认一起下载视觉投影，已下载的模型也能补下。</string>
     <string name="b330_n6">改温度等采样参数不再提示重新加载；导入旧版 Genie 模型包时会说明原因；设置页顶部不再有白色遮罩；关于页顶部卡片更矮一些。</string>
     <string name="b330_n7">打开应用时，开屏图标会有一段不到 1 秒的小动画。</string>
+    <string name="v331_dl_hidden">已隐藏 %1$d 个需申请、语音或生图模型</string>
+    <string name="v331_dl_all_on">正在显示全部模型</string>
+    <string name="v331_dl_show_all">显示全部</string>
+    <string name="b331_n1">对话页的进度胶囊缩成一个小圆点，不再挡住消息，点一下展开；出现和收起改成从角落长出来、缩回去。</string>
+    <string name="b331_n2">在线找模型时默认只显示能直接下载的对话模型，需要申请、语音和生图的先藏起来，点「显示全部」就能看到。</string>
+    <string name="b331_n3">改完参数重新加载更稳：关掉设置面板不会再打断加载，卸下旧模型后会等内存腾出来再加载。</string>
 </resources>

@@ -181,9 +181,8 @@ class V339Test {
     @Test fun release() {
         val g = root("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 339)
-        assertTrue(g.contains("versionName = \"3.3.0\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.3.0", r.version)
+        assertTrue(Regex("versionName = \"3\\.3\\.\\d+\"").containsMatchIn(g)) // 3.3.x
+        val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertTrue(r.items.any { it.res == R.string.b330_n4 })
         assertTrue(root("CHANGELOG.md").contains("vc339"))
     }

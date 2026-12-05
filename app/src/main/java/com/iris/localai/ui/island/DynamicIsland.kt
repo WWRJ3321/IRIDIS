@@ -77,6 +77,10 @@ object IslandLogic {
     /** 3.0.0：大图模式要显示的图；空 / null（任务已换）时返回 null。 */
     fun bigShot(result: String?): String? = result?.takeIf { it.isNotBlank() }
     const val OPEN_RADIUS_DP = 28f
+    /** 3.3.1：进出场从多大开始长（左下角为原点）。 */
+    const val GROW_FROM = 0.35f
+    /** 3.3.1：对话页收起时只显示圆点；结束后的「完成 / 失败」仍是圆点（颜色区分），生图完成大图照常。 */
+    fun dot(compact: Boolean, t: TaskProgress.Task): Boolean = compact && !(t.kind == TaskProgress.Kind.IMAGE_GEN && t.phase == TaskProgress.Phase.DONE && !t.result.isNullOrBlank())
     /** r5：进退场、尺寸、圆角共用的一条弹簧（getter，测试里不加载 Compose）。 */
     val SPRING get() = IrisMotion.Snappy
 
@@ -138,6 +142,8 @@ fun DynamicIsland(
     onOpen: (TaskProgress.Task) -> Unit,
     modifier: Modifier = Modifier,
     bottomPad: Float = 16f,
+    /** 3.3.1：对话页只显示一个小进度圆点（不挡消息），点开才展开。 */
+    compact: Boolean = false,
 ) {
     val active by TaskProgress.active.collectAsStateWithLifecycle()
     var lingering by remember { mutableStateOf<TaskProgress.Task?>(null) }
@@ -171,11 +177,12 @@ fun DynamicIsland(
         // r5：进场 / 退场 / 尺寸 / 圆角同一条弹簧（IslandLogic.SPRING），不再一段 Bouncy、一段 Snappy、一段 Gentle。
         AnimatedVisibility(
             visible = enabled && task != null,
-            enter = if (reduce) fadeIn() else fadeIn(IslandLogic.SPRING.float()) + slideInVertically(IslandLogic.SPRING.offset()) { it },
-            exit = if (reduce) fadeOut() else fadeOut(IslandLogic.SPRING.float()) + slideOutVertically(IslandLogic.SPRING.offset()) { it },
+            // 3.3.1：从左下角的小点长出来 / 缩回去（不再整块从底下滑上来）
+            enter = if (reduce) fadeIn() else fadeIn(IslandLogic.SPRING.float()) + scaleIn(IslandLogic.SPRING.float(), initialScale = IslandLogic.GROW_FROM, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)),
+            exit = if (reduce) fadeOut() else fadeOut(IrisMotion.Quick.float()) + scaleOut(IslandLogic.SPRING.float(), targetScale = IslandLogic.GROW_FROM, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f)),
         ) {
             val t = task ?: shown ?: return@AnimatedVisibility
-            IslandPill(t, expanded && task != null, pillH, 0f, reduce, onTap = { if (bigDone(t)) onOpen(t) else expanded = !expanded }, onOpen = { expanded = false; onOpen(t) })
+            IslandPill(t, expanded && task != null, pillH, 0f, reduce, compact = IslandLogic.dot(compact, t), onTap = { if (bigDone(t)) onOpen(t) else expanded = !expanded }, onOpen = { expanded = false; onOpen(t) })
         }
     }
 }
@@ -185,7 +192,7 @@ private fun bigDone(t: TaskProgress.Task?): Boolean =
     t != null && t.kind == TaskProgress.Kind.IMAGE_GEN && t.phase == TaskProgress.Phase.DONE && !t.result.isNullOrBlank()
 
 @Composable
-private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, gap: Float, reduce: Boolean, onTap: () -> Unit, onOpen: () -> Unit) {
+private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, gap: Float, reduce: Boolean, compact: Boolean = false, onTap: () -> Unit, onOpen: () -> Unit) {
     val c = Iris.colors
     val ink = Color(0xFF0E0F13)
     val accent = when (t.phase) {
@@ -250,7 +257,9 @@ private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, ga
                     IslandButton(I18n.s(R.string.v30_island_open), Color.White.copy(alpha = 0.16f), onOpen)
                 }
             }
-            IslandLogic.Mode.PILL -> Box(Modifier.height(pillH.dp)) {
+            IslandLogic.Mode.PILL -> if (compact) Box(Modifier.size(pillH.dp), contentAlignment = Alignment.Center) {
+                DotRing(t, accent, pillH)
+            } else Box(Modifier.height(pillH.dp)) {
                 Row(Modifier.fillMaxHeight().padding(start = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Lead(t, accent, (pillH - 10f).dp)
                     Spacer(Modifier.size(8.dp))
@@ -298,6 +307,29 @@ private fun Trail(t: TaskProgress.Task, accent: Color) {
         }
         if (!t.finished && t.percent < 0) { Spacer(Modifier.size(6.dp)); ProgressRing(t.percent, accent) }
     }
+}
+
+/** 3.3.1 对话页小圆点：图标外一圈进度（不定进度时转圈），完成 / 失败换成符号。 */
+@Composable
+private fun DotRing(t: TaskProgress.Task, accent: Color, sizeDp: Float) {
+    val reduce = LocalReduceMotion.current
+    val spin = if (!t.finished && t.percent < 0 && !reduce) {
+        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "dotSpin")
+        tr.animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(IrisMotion.linearLoop(1100)), label = "dspin")
+    } else null
+    Canvas(Modifier.size((sizeDp - 6f).dp)) {
+        val w = 2.5.dp.toPx()
+        val sz = Size(size.width - w, size.height - w)
+        val o = Offset(w / 2, w / 2)
+        drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, o, sz, style = Stroke(w))
+        when {
+            t.finished -> drawArc(accent, 0f, 360f, false, o, sz, style = Stroke(w))
+            t.percent >= 0 -> drawArc(accent, -90f, 3.6f * t.percent.coerceIn(0, 100), false, o, sz, style = Stroke(w, cap = StrokeCap.Round))
+            else -> drawArc(accent, (spin?.value ?: 0f) - 90f, 90f, false, o, sz, style = Stroke(w, cap = StrokeCap.Round))
+        }
+    }
+    if (t.finished) Text(IslandLogic.trailing(t), style = IrisType.labelSmall, color = accent)
+    else Icon(iconOf(t.kind), null, tint = accent, modifier = Modifier.size(14.dp))
 }
 
 @Composable

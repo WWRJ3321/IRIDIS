@@ -2591,4 +2591,10 @@
     <string name="b330_n5">Sprachtaste einmal tippen für den Gesprächsleisten-Modus, zweimal schnell für Vollbild; Bildmodelle laden den Projektor standardmäßig mit, bereits geladene Modelle können ihn nachladen.</string>
     <string name="b330_n6">Änderungen an Sampling-Werten wie der Temperatur verlangen kein Neuladen mehr; beim Import alter Genie-Modellpakete wird der Grund erklärt; keine weiße Maske mehr oben in den Einstellungen; die Karte unter „Über“ ist etwas niedriger.</string>
     <string name="b330_n7">Beim Start spielt das Symbol auf dem Startbildschirm eine kurze Animation (unter einer Sekunde).</string>
+    <string name="v331_dl_hidden">%1$d Modelle ausgeblendet (Antrag, Sprache, Bild)</string>
+    <string name="v331_dl_all_on">Alle Modelle werden angezeigt</string>
+    <string name="v331_dl_show_all">Alle zeigen</string>
+    <string name="b331_n1">Auf der Chat-Seite schrumpft die Fortschrittskapsel zu einem kleinen Punkt und verdeckt keine Nachrichten mehr; antippen zum Aufklappen. Sie wächst jetzt aus der Ecke heraus und zieht sich dorthin zurück.</string>
+    <string name="b331_n2">Bei der Online-Suche werden standardmäßig nur direkt ladbare Chat-Modelle gezeigt; Modelle mit Antrag, Sprach- und Bildmodelle erscheinen über „Alle zeigen“.</string>
+    <string name="b331_n3">Neu laden nach Einstellungsänderungen ist zuverlässiger: Schließen des Einstellungsfensters bricht das Laden nicht mehr ab, und nach dem Entladen wird gewartet, bis Speicher frei ist.</string>
 </resources>

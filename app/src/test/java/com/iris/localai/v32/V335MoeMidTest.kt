@@ -82,8 +82,7 @@ class V335MoeMidTest {
     }
 
     @Test fun releaseNotes() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.3.0", r.version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertTrue(r.items.any { it.res == R.string.b330_n2 })
         assertTrue(root("CHANGELOG.md").contains("vc335"))
     }

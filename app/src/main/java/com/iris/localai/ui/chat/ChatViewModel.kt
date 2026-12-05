@@ -1334,7 +1334,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         val st = c.engine.state.value as? EngineState.Ready ?: return
         c.modelConfigs.update(st.model.id) { it.copy(contextLength = n) }
         notice.value = I18n.s(R.string.v256_ctx_len_reload, shortTokens(n))
-        viewModelScope.launch { c.engine.reload() }
+        c.scope.launch { c.engine.reload() }
     }
 
     fun switchLoadingModelToCpu() {

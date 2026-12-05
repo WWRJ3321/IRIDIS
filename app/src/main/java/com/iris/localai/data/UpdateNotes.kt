@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.3.1", listOf(
+            f(R.string.b331_n1, "对话页的进度胶囊缩成一个小圆点，不再挡住消息，点一下展开；出现和收起改成从角落长出来、缩回去。"),
+            f(R.string.b331_n2, "在线找模型时默认只显示能直接下载的对话模型，需要申请、语音和生图的先藏起来，点「显示全部」就能看到。"),
+            b(R.string.b331_n3, "改完参数重新加载更稳：关掉设置面板不会再打断加载，卸下旧模型后会等内存腾出来再加载。"),
+        )),
         Release("3.3.0", listOf(
             f(R.string.b330_n1, "支持 MiniCPM5-15B-A2.5B（面壁的 MoE 模型，会思考）：推荐里有 Q4、Q3 两个版本，官方 LCO 版也能下载（标为实验），LCO 版可以调「激活专家数」。"),
             f(R.string.b330_n2, "内存不够的手机上，大的 MoE 模型会自动改用「按需读取」的方式加载，减少被系统关掉的情况；性能浮窗里的内存改为显示实际占用。"),

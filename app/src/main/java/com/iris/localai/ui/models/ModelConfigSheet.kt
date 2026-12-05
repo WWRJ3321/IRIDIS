@@ -513,7 +513,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
             if (loaded != null && com.iris.localai.data.ReloadHint.needed(engine.loadedSignature, o)) {
                 Spacer(Modifier.height(IrisDimens.space12))
                 IrisButton(
-                    I18n.s(R.string.models_466ae2), { scope.launch { engine.reload() } }, icon = IrisIcons.Reload,
+                    I18n.s(R.string.models_466ae2), { container.scope.launch { engine.reload() } } /* 3.3.1：不随面板关闭而取消 */, icon = IrisIcons.Reload,
                     style = IrisButtonStyle.Tonal,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter),
                 )

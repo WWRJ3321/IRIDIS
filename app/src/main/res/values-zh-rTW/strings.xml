@@ -2591,4 +2591,10 @@
     <string name="b330_n5">語音按鈕單擊進入對話條式語音聊天，快速點兩下進入全螢幕；下載帶視覺的模型時預設一起下載視覺投影，已下載的模型也能補下。</string>
     <string name="b330_n6">改溫度等取樣參數不再提示重新載入；匯入舊版 Genie 模型包時會說明原因；設定頁頂部不再有白色遮罩；關於頁頂部卡片更矮一些。</string>
     <string name="b330_n7">開啟應用時，開屏圖示會有一段不到 1 秒的小動畫。</string>
+    <string name="v331_dl_hidden">已隱藏 %1$d 個需申請、語音或生圖模型</string>
+    <string name="v331_dl_all_on">正在顯示全部模型</string>
+    <string name="v331_dl_show_all">顯示全部</string>
+    <string name="b331_n1">對話頁的進度膠囊縮成一個小圓點，不再擋住訊息，點一下展開；出現和收起改成從角落長出來、縮回去。</string>
+    <string name="b331_n2">線上找模型時預設只顯示能直接下載的對話模型，需要申請、語音和生圖的先藏起來，點「顯示全部」就能看到。</string>
+    <string name="b331_n3">改完參數重新載入更穩：關掉設定面板不會再打斷載入，卸下舊模型後會等記憶體騰出來再載入。</string>
 </resources>
