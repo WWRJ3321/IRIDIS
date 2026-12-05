@@ -22,7 +22,7 @@ object UpdateNotes {
 
     val RELEASES: List<Release> = listOf(
         Release("3.2.5", listOf(
-            f(R.string.b325_n1, "支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考），推荐里可直接下载：Q4 适合 24 GB 内存，Q3 适合 16 GB。"),
+            f(R.string.b325_n1b, "支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考）。"),
             f(R.string.b325_n2, "推理引擎（llama.cpp）更新，NPU 运行库一起更新；智能体能读懂 MiniCPM5 自带的工具调用格式。"),
             b(R.string.b325_n3, "设置页顶部不再有白色遮罩。"),
             b(R.string.b325_n4, "修复：16 GB 手机上 MiniCPM5 Q3 等 MoE 模型只有约 1 字/秒。内存放得下时整个模型留在内存里，不再每个字都从存储读取专家。"),
@@ -31,6 +31,7 @@ object UpdateNotes {
             f(R.string.b325_n7, "内存放不下的 MoE 模型按需加载时更快：边算当前这一层，边提前读下一层大概率要用的专家。"),
             b(R.string.b325_n8, "修复：用 NPU 运行内存放不下的 MoE 模型（如 16 GB 手机上的 MiniCPM5 Q4）时，回复是乱码。"),
             f(R.string.b325_n9, "设置首页新增「诊断」：导出日志、崩溃日志、NPU 日志和生图日志都集中在这里；闪退后的提示里也能直接导出日志。语音按钮单击进入对话条式语音聊天，快速点两下进入全屏；下载带视觉的模型时默认一起下载视觉投影，已下载的模型也能补下。改采样参数不再提示重新加载；旧版 Genie 模型包导入时会说明原因。"),
+            f(R.string.b325_n10, "推荐里的 MiniCPM5 换成官方 Q3_gud LCO 版（约 6.8 GB）：在 CPU 上把专家从存储按需读进内存，不用把整个模型放进内存，速度取决于手机存储。下载完会校验文件，不完整不会加入模型列表。之前下载的 MiniCPM5 照常可用。"),
         )),
         Release("3.2.4", listOf(
             f(R.string.b324_n1, "用 CPU 跑本地模型时更省电：出字时复用计算线程，不再每个字都重新创建。"),

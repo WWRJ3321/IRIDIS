@@ -6,6 +6,7 @@ import com.iris.localai.engine.Backend
 import com.iris.localai.engine.ChannelThink
 import com.iris.localai.engine.LengthRule
 import com.iris.localai.engine.KvPrefixCache
+import com.iris.localai.engine.LesNote
 import com.iris.localai.engine.resources.LiveApply
 import com.iris.localai.engine.resources.LiveResourcePolicy
 import com.iris.localai.engine.resources.NativeThreadPolicy
@@ -171,12 +172,13 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
                 thinkAlways = ThinkSwitch.alwaysThinks(template, m.supportsThinking, m.thinkingPrefilled, m.thinkEffort),
                 hasChatTemplate = m.hasChatTemplate,
                 supportsVision = vision && vm.vision,
-                fallbackNote = visionNote,
+                // vc340：LES 请求了但没启用 → 让用户看到原因（不只写 logcat）
+                fallbackNote = listOfNotNull(visionNote, LesNote.skipNote(config.les && !npu, lesStatus)).joinToString("\n").ifEmpty { null },
                 backend = when {
                     m.gpu.isBlank() -> "CPU · llama.cpp"
                     npu -> "NPU · ${m.gpu} · llama.cpp Hexagon"
                     else -> "GPU · ${m.gpu} · OpenCL"
-                } + (if (mtpActive) " · MTP" else "") + if (vision && vm.vision) I18n.s(R.string.engine_fba350) + (if (vm.visionGpu) "GPU" else "CPU") else "",
+                } + (if (lesOn) " · LES" else "") + (if (mtpActive) " · MTP" else "") + if (vision && vm.vision) I18n.s(R.string.engine_fba350) + (if (vm.visionGpu) "GPU" else "CPU") else "",
                 activeBackend = if (m.gpu.isNotBlank()) accel else Backend.CPU,
             )
         }

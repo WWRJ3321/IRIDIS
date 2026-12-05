@@ -300,11 +300,18 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                 // 流式按需加载从「高级」折叠里移出，单独成组。
                 SectionTitle(I18n.s(R.string.v255_moe_section))
                 SettingsGroup {
+                    // vc340：MiniCPM5 LCO 专家总是按需读（原生强制 CPU + 映射），只留 LES 开关，不显示按需加载 / 激活专家数
+                    val lco = MoeLoad.lco(mi)
+                    if (lco) {
+                        OvSwitch(I18n.s(R.string.v254_les), eff.les ?: true, o.les == null,
+                            subtitle = I18n.s(R.string.v340_les_lco_sub),
+                            onChange = { on -> set { it.copy(les = on) } }, onReset = { set { it.copy(les = null) } })
+                    } else {
                     // 专家按需加载（MoE）：默认 = 自动（内存不足时开），开关 + 「恢复默认」，不新增分段控件。
                     OvSwitch(I18n.s(R.string.v251_moe_cpu), eff.moeCpu ?: false, o.moeCpu == null,
                         subtitle = I18n.s(if (o.moeCpu == null) R.string.v251_moe_cpu_auto else R.string.v251_moe_cpu_sub),
                         onChange = { on -> set { it.copy(moeCpu = on) } }, onReset = { set { it.copy(moeCpu = null) } })
-                    // LES 前瞻专家调度（只 qwen35moe）
+                    // LES 前瞻专家调度（qwen35moe 原地 manifest）
                     if (MoeLoad.lesSupported(mi)) {
                         Divider()
                         // 手动选了 GPU 时，自动不开 LES
@@ -322,6 +329,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                         subtitle = I18n.s(R.string.v251_experts_sub), steps = (maxExp - 1).coerceAtLeast(0),
                         onChange = { v -> set { it.copy(expertUsed = v.toInt()) } }, onReset = { set { it.copy(expertUsed = null) } },
                     )
+                    }
                 }
             }
 

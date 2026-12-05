@@ -328,7 +328,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
                 val files = listOf(Triple(k.file, k.size, mainLocal)) + listOfNotNull(k.mmproj?.takeIf { withVision }?.let {
                     Triple(k.mmprojPath ?: it, k.mmprojSize, GgufSearch.projectorLocalName(mainLocal, it))
                 })
-                c.mnnHub.startGguf(c.scope, hit, files, c.settings.current.downloadSource) { m ->
+                c.mnnHub.startGguf(c.scope, hit, files, c.settings.current.downloadSource, sha256 = k.sha256) { m ->
                     if (KbEmbedModels.isEmbedFile(m.fileName)) c.agent.knowledge.semantic?.indexChanged() // 2.5.1
                     else if (c.engine.state.value !is EngineState.Ready) c.engine.load(m)
                 }

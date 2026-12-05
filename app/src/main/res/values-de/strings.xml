@@ -2573,4 +2573,10 @@
     <string name="b325_n9">Neuer Eintrag „Diagnose“ in den Einstellungen: App-, Absturz-, NPU- und Bild-Logs an einem Ort exportieren; auch der Absturzhinweis kann das Log exportieren. Sprachtaste antippen = Sprachchat in der Leiste, zweimal tippen = Vollbild. Modelle mit Bildverständnis laden den Vision-Projektor standardmäßig mit, auch für vorhandene Modelle nachladbar. Sampling-Änderungen verlangen kein Neuladen mehr; alte Genie-Pakete erklären beim Import, warum sie nicht gehen.</string>
     <string name="v339_dev_sub">Ressourcenprofile, Debug-Anzeige</string>
     <string name="v339_npu_log_sub">NPU-Protokoll → Downloads</string>
+    <string name="v340_les_skip">Experten-Streaming (LES) nicht aktiv: %1$s</string>
+    <string name="v340_les_lco_sub">MiniCPM5 LCO: Experten werden bei Bedarf vom Speicher in den RAM gelesen, nur CPU. Aus: die ganze Datei wird eingeblendet (nur zum Vergleich).</string>
+    <string name="v340_minicpm5_lco_purpose">OpenBMB-MoE mit Denkmodus. 15B gesamt, 2,5B aktiv pro Token; offizielle Q3_gud-LCO-Version, die Experten auf der CPU bei Bedarf vom Speicher liest, statt das ganze Modell im RAM zu halten. Tempo hängt vom Telefonspeicher ab; keine NPU.</string>
+    <string name="b325_n1b">Unterstützung für MiniCPM5-15B-A2.5B (OpenBMB-MoE mit Denkmodus).</string>
+    <string name="b325_n10">Das empfohlene MiniCPM5 ist jetzt die offizielle Q3_gud-LCO-Version (ca. 6,8 GB): Die CPU liest Experten bei Bedarf vom Speicher, statt das ganze Modell im RAM zu halten; das Tempo hängt vom Telefonspeicher ab. Die Datei wird nach dem Download geprüft und nur vollständig übernommen. Früher geladene MiniCPM5-Dateien funktionieren weiter.</string>
+    <string name="v340_minicpm5_lco_purpose2">15B gesamt, 2,5B aktiv; CPU streamt Experten, Tempo je nach Speicher, keine NPU</string>
 </resources>

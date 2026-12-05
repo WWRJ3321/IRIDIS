@@ -29,7 +29,7 @@ class V338NpuSchedTest {
 
     @Test fun appliedAfterOtherPatchesAndVerifiedInCi() {
         val deps = root("scripts/fetch-deps.sh")
-        val loop = deps.lines().first { it.startsWith("for p in native-patches/") }
+        val loop = deps.lines().first { it.startsWith("PATCHES=\"native-patches/") }   // vc340: patch stack list (fetch-deps)
         assertTrue(loop.indexOf("ggml-sched-host-overlap.patch") > loop.indexOf("llama-mmap-prefetch.patch"))
         assertTrue(loop.indexOf("llama-mmap-prefetch.patch") > loop.indexOf("llama-les.patch"))
         val ci = root(".github/workflows/native.yml")

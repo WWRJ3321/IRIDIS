@@ -17,7 +17,7 @@ import java.io.File
 class DownloadPageV2217Test {
     @Test fun sectionsAndFeaturedCoder() {
         assertEquals(listOf("对话", "特色模型", "生图", "语音", "翻译", "知识库嵌入模型"), Section.entries.map { it.title })
-        assertEquals(31, RecommendedCatalog.section(Section.CHAT).size) // 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B; 2.6.5: +Edge0-35B; 3.2.5: +MiniCPM5 Q4/Q3
+        assertEquals(30, RecommendedCatalog.section(Section.CHAT).size) // 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 LCO; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B; 2.6.5: +Edge0-35B; 3.2.5: +MiniCPM5 Q4/Q3
         val coder = RecommendedCatalog.section(Section.FEATURED).first { it.repoId == "ccore/Qwen3.5-4B-3D-Coder" } // 3.1.3：Hy-MT3 按名字排在前面
         assertEquals("ccore/Qwen3.5-4B-3D-Coder", coder.repoId)
         assertEquals("Apache-2.0", coder.licence)
@@ -30,7 +30,7 @@ class DownloadPageV2217Test {
         assertTrue(RecommendedCatalog.section(Section.SPEECH).isNotEmpty())
         // folded: 6 top chat models, expand shows all
         assertEquals(6, RecommendedCatalog.visible(Section.CHAT, false).size)
-        assertEquals(31, RecommendedCatalog.visible(Section.CHAT, true).size) // 2.5.1: +2 REAP; 2.6.5: +Edge0; 3.2.5: +MiniCPM5×2
+        assertEquals(30, RecommendedCatalog.visible(Section.CHAT, true).size) // vc340: MiniCPM5×2 → LCO×1; 2.5.1: +2 REAP; 2.6.5: +Edge0; 3.2.5: +MiniCPM5×2
         assertEquals(1, RecommendedCatalog.visible(Section.FEATURED, false).size)
         // plain purposes, no jargon walls
         RecommendedCatalog.ITEMS.forEach { assertTrue(it.name, it.purpose.isNotBlank() && it.purpose.length <= 40) }

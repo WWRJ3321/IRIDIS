@@ -39,6 +39,11 @@ object GgufQuant {
          * 读不到所需键为 0（调用方回退到按文件大小估算）。SWA / 线性注意力 / MLA 只会让真实值更小。
          */
         val kvBytesPerToken: Long = 0,
+        /**
+         * 3.2.5 vc340：文件声明了 `les.moe.layout`（MiniCPM5 LCO：专家按 expert-major 重排进
+         * `blk.N.moe_exps_packed.weight`）。Kotlin 只看键在不在，完整校验在原生层。[lesLayers] = 这类 carrier 张量个数。
+         */
+        val lesPacked: Boolean = false, val lesLayers: Int = 0,
     ) {
         val mtp: Boolean get() = nextn > 0
         /** MoE 模型（多于 1 个专家）。 */
@@ -91,6 +96,7 @@ object GgufQuant {
         val expertsByArch = HashMap<String, Int>()      // 2.5.1
         val expertUsedByArch = HashMap<String, Int>()   // 2.5.1
         var alignment = 32L
+        var lesPacked = false
         // 3.2.5：KV 估算用的超参（按架构前缀存，最后取 general.architecture 那组）
         val hp = HashMap<String, Long>()          // "<arch>.<key>" → 标量
         val kvArr = HashMap<String, Long>()       // "<arch>" → Σ head_count_kv（逐层数组时）
@@ -114,6 +120,7 @@ object GgufQuant {
                 key.endsWith(".expert_used_count") && type in 0L..12L && type != 8L && type != 9L -> {
                     expertUsedByArch[key.removeSuffix(".expert_used_count")] = int(type).coerceIn(0, 4096).toInt()
                 }
+                key == "les.moe.layout" -> { lesPacked = true; skip(type) }
                 key == "general.alignment" && type in 0L..12L && type != 8L && type != 9L -> {
                     alignment = int(type).takeIf { it > 0 } ?: 32L
                 }
@@ -138,10 +145,13 @@ object GgufQuant {
         val types = HashSet<Int>()
         // (偏移, 是否专家张量)，按偏移差估算每个张量大小
         val offsets = ArrayList<Pair<Long, Boolean>>()
+        var lesLayers = 0
         for (i in 0 until tensors) {
             val nameLen = u64()        // name
-            val exps = if (nameLen in 1..512) ByteArray(nameLen.toInt()).also { inp.readFully(it) }.toString(Charsets.UTF_8).contains("_exps")
-                else { skipN(nameLen); false }
+            val name = if (nameLen in 1..512) ByteArray(nameLen.toInt()).also { inp.readFully(it) }.toString(Charsets.UTF_8)
+                else { skipN(nameLen); "" }
+            val exps = name.contains("_exps")
+            if (name.contains("moe_exps_packed")) lesLayers++
             val dims = u32()
             skipN(8 * dims)            // shape
             types += u32().toInt()     // ggml type
@@ -154,6 +164,7 @@ object GgufQuant {
             expertCount = expertsByArch[arch] ?: 0, expertUsed = expertUsedByArch[arch] ?: 0,
             expsBytes = sizes.first, tensorBytes = sizes.second,
             kvBytesPerToken = kvPerToken(arch, hp, kvArr[arch]),
+            lesPacked = lesPacked, lesLayers = lesLayers,
         )
     }
 

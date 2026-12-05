@@ -232,10 +232,10 @@ class MnnHub(private val repo: ModelRepository) {
         }
     }
 
-    private suspend fun fetch(cands: List<SourceUrl>, target: File, expected: Long, onBytes: (Long) -> Unit) {
+    private suspend fun fetch(cands: List<SourceUrl>, target: File, expected: Long, sha256: String? = null, onBytes: (Long) -> Unit) {
         DownloadSources.fetchAny(
             cands, target, expected, onBytes,
-            fetch = { u, t, e, b -> ParallelDownload.fetch(u, t, e, b) }, // 多线程分块 + sha256
+            fetch = { u, t, e, b -> ParallelDownload.fetch(u, t, e, b, pinnedSha = sha256) }, // 多线程分块 + sha256
             onSource = { c -> _state.value = _state.value.copy(source = c.label) },
             onSwitch = { msg -> _state.value = _state.value.copy(notice = msg) },
         )
@@ -268,16 +268,19 @@ class MnnHub(private val repo: ModelRepository) {
      */
     fun startGguf(
         scope: kotlinx.coroutines.CoroutineScope, hit: GgufSearch.RepoHit, files: List<Triple<String, Long, String>>,
-        source: DownloadSource, demote: DownloadSource? = null, onDone: suspend (LocalModel) -> Unit,
+        source: DownloadSource, demote: DownloadSource? = null,
+        /** 3.2.5 vc340：主模型文件的固定 sha256（推荐列表给出时）；不符则不入列表（.part 删掉重下 / 报错）。 */
+        sha256: String? = null,
+        onDone: suspend (LocalModel) -> Unit,
     ) {
         if (job?.isActive == true) return
-        retry = { d -> startGguf(scope, hit, files, source, d, onDone) }
+        retry = { d -> startGguf(scope, hit, files, source, d, sha256, onDone) }
         job = scope.launch {
-            try { onDone(downloadGguf(hit, files, source, demote)) } catch (_: Throwable) { /* reported through state */ }
+            try { onDone(downloadGguf(hit, files, source, demote, sha256)) } catch (_: Throwable) { /* reported through state */ }
         }
     }
 
-    private suspend fun downloadGguf(hit: GgufSearch.RepoHit, files: List<Triple<String, Long, String>>, source: DownloadSource, demote: DownloadSource?): LocalModel = withContext(Dispatchers.IO) {
+    private suspend fun downloadGguf(hit: GgufSearch.RepoHit, files: List<Triple<String, Long, String>>, source: DownloadSource, demote: DownloadSource?, sha256: String? = null): LocalModel = withContext(Dispatchers.IO) {
         if (hit.gated) throw IOException(GATED)
         val mainName = files.first().third
         // every GGUF download (main + shards + mmproj) goes into models/<name>/
@@ -308,7 +311,7 @@ class MnnHub(private val repo: ModelRepository) {
                 try {
                     val cands = GgufSearch.urls(hit, path, source, demote)
                     DownloadSources.lastSpeed?.takeIf { source == DownloadSource.AUTO && demote == null }?.let { _state.value = _state.value.copy(notice = it) }
-                    fetch(cands, out, size) { got -> done = before + got; if (tick()) _state.value = _state.value.copy(doneBytes = done) }
+                    fetch(cands, out, size, sha256.takeIf { name == mainName }) { got -> done = before + got; if (tick()) _state.value = _state.value.copy(doneBytes = done) }
                 } catch (e: DownloadSources.NotFound) {
                     throw IOException(GATED)
                 }

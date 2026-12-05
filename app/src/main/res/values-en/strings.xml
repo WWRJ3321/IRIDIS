@@ -2573,4 +2573,10 @@
     <string name="b325_n9">New Diagnostics entry on the main settings page: app, crash, NPU and image logs are all exported from one place, and the crash notice can export the log directly. Tap the voice button for voice chat in the bar, double-tap for full screen. Models with vision now download their vision projector by default, and you can add it to models you already have. Changing sampling settings no longer asks for a reload; old Genie packages now explain why they can\'t be imported.</string>
     <string name="v339_dev_sub">Resource profiles, debug display</string>
     <string name="v339_npu_log_sub">NPU log → Downloads</string>
+    <string name="v340_les_skip">Expert streaming (LES) not enabled: %1$s</string>
+    <string name="v340_les_lco_sub">MiniCPM5 LCO: experts are read from storage into memory as needed, CPU only. Off maps the whole file into memory (for comparison only).</string>
+    <string name="v340_minicpm5_lco_purpose">OpenBMB MoE with thinking. 15B total, 2.5B active per token; official Q3_gud LCO build that streams experts from storage on the CPU instead of keeping the whole model in memory. Speed depends on the phone\'s storage; no NPU.</string>
+    <string name="b325_n1b">Support for MiniCPM5-15B-A2.5B (OpenBMB MoE with thinking).</string>
+    <string name="b325_n10">The recommended MiniCPM5 is now the official Q3_gud LCO build (about 6.8 GB): the CPU reads experts from storage as needed instead of keeping the whole model in memory, so speed depends on the phone\'s storage. The file is checked after download and only added when it is intact. MiniCPM5 files you downloaded before still work.</string>
+    <string name="v340_minicpm5_lco_purpose2">15B total, 2.5B active; CPU streams experts, speed depends on storage, no NPU</string>
 </resources>

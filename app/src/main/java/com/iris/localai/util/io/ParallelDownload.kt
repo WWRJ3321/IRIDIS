@@ -54,12 +54,15 @@ object ParallelDownload {
     suspend fun fetch(
         url0: String, target: File, expected: Long, onBytes: (Long) -> Unit,
         threads: Int = THREADS, chunk: Long = CHUNK, minSize: Long = MIN_SIZE,
+        /** 3.2.5 vc340：固定的 sha256（小写 hex，如推荐列表里的 MiniCPM5 LCO）；优先于源给的 X-Linked-Etag，源不给也照样校验。 */
+        pinnedSha: String? = null,
     ) {
         if (HttpDownload.splitRange(url0) != null || expected < minSize || threads <= 1 || expected <= 0) {
-            HttpDownload.fetchOnce(url0, target, expected, onBytes); return
+            HttpDownload.fetchOnce(url0, target, expected, pinnedSha, onBytes); return
         }
         // 探测：1 字节 Range，拿到总大小、是否支持分段和 sha256
-        val (probe, sha) = HttpDownload.openMeta(url0, 0, 0)
+        val (probe, probeSha) = HttpDownload.openMeta(url0, 0, 0)
+        val sha = pinnedSha ?: probeSha
         val ranged: Boolean
         try {
             val code = probe.responseCode

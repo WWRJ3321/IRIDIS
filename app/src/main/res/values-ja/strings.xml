@@ -2573,4 +2573,10 @@
     <string name="b325_n9">設定のトップに「診断」を追加：アプリ・クラッシュ・NPU・画像生成のログをここでまとめて書き出せます。クラッシュ通知からもログを書き出せます。音声ボタンはタップでバー形式の音声チャット、2 回タップで全画面。画像対応モデルはビジョン投影も既定で一緒にダウンロードし、既存のモデルにも追加できます。サンプリング設定の変更で再読み込みを求めなくなりました。旧形式の Genie パッケージは理由を表示します。</string>
     <string name="v339_dev_sub">リソース設定とデバッグ表示</string>
     <string name="v339_npu_log_sub">NPU 記録 → ダウンロード</string>
+    <string name="v340_les_skip">エキスパートストリーミング（LES）は無効：%1$s</string>
+    <string name="v340_les_lco_sub">MiniCPM5 LCO：エキスパートを必要な分だけストレージからメモリに読み込みます（CPU のみ）。オフにするとファイル全体をメモリにマップします（比較用）。</string>
+    <string name="v340_minicpm5_lco_purpose">OpenBMB の MoE、思考対応。総パラメータ 15B、1 トークンあたり 2.5B だけ使用。公式 Q3_gud LCO 版で、CPU がエキスパートを必要な分だけストレージから読み込むため、モデル全体をメモリに置く必要はありません。速度はスマホのストレージ次第、NPU 非対応。</string>
+    <string name="b325_n1b">MiniCPM5-15B-A2.5B（OpenBMB の MoE、思考対応）に対応。</string>
+    <string name="b325_n10">おすすめの MiniCPM5 を公式 Q3_gud LCO 版（約 6.8 GB）に変更：CPU がエキスパートを必要な分だけストレージから読み込むので、モデル全体をメモリに置かずに動きます。速度はスマホのストレージ次第です。ダウンロード後にファイルを検証し、壊れていればモデル一覧に追加しません。以前ダウンロードした MiniCPM5 もそのまま使えます。</string>
+    <string name="v340_minicpm5_lco_purpose2">総 15B・有効 2.5B；CPU がエキスパートを逐次読込、速度はストレージ次第、NPU 非対応</string>
 </resources>

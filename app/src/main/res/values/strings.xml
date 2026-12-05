@@ -2574,4 +2574,10 @@
     <string name="b325_n9">设置首页新增「诊断」：导出日志、崩溃日志、NPU 日志和生图日志都集中在这里；闪退后的提示里也能直接导出日志。语音按钮单击进入对话条式语音聊天，快速点两下进入全屏；下载带视觉的模型时默认一起下载视觉投影，已下载的模型也能补下。改采样参数不再提示重新加载；旧版 Genie 模型包导入时会说明原因。</string>
     <string name="v339_dev_sub">资源档配置与调试显示</string>
     <string name="v339_npu_log_sub">NPU 记录 → 下载文件夹</string>
+    <string name="v340_les_skip">专家流式（LES）未启用：%1$s</string>
+    <string name="v340_les_lco_sub">MiniCPM5 LCO：专家从存储按需读进内存，只用 CPU。关掉后整个文件映射进内存（只作对照）。</string>
+    <string name="v340_minicpm5_lco_purpose">面壁 MoE，会思考。总参数 15B、每个字只激活 2.5B；官方 Q3_gud LCO 版，在 CPU 上把专家从存储按需读进内存，不必整个放进内存。速度取决于手机存储，不支持 NPU。</string>
+    <string name="b325_n1b">支持 MiniCPM5-15B-A2.5B（面壁 MoE，会思考）。</string>
+    <string name="b325_n10">推荐里的 MiniCPM5 换成官方 Q3_gud LCO 版（约 6.8 GB）：在 CPU 上把专家从存储按需读进内存，不用把整个模型放进内存，速度取决于手机存储。下载完会校验文件，不完整不会加入模型列表。之前下载的 MiniCPM5 照常可用。</string>
+    <string name="v340_minicpm5_lco_purpose2">15B 总参、2.5B 激活；CPU 按需读专家，速度看存储，不支持 NPU</string>
 </resources>

@@ -59,18 +59,11 @@ class V332Test {
     }
 
     @Test fun minicpm5Catalog() {
-        val q4 = RecommendedCatalog.byId(RecommendedCatalog.MINICPM5_REPO)!!
-        val q3 = RecommendedCatalog.byId(RecommendedCatalog.MINICPM5_Q3_REPO)!!
-        assertEquals("openbmb/MiniCPM5-15B-A2.5B-GGUF", q4.repoId)
-        assertEquals(9_115_883_936L, q4.sizeBytes)
-        assertEquals(7_511_274_784L, q3.sizeBytes)
-        assertEquals("MiniCPM5-15B-A2.5B-Q4_K_M.gguf", (q4.kind as RecommendedCatalog.Kind.Gguf).file)
-        assertEquals("MiniCPM5-15B-A2.5B-Q3_K_M.gguf", (q3.kind as RecommendedCatalog.Kind.Gguf).file)
-        assertEquals("Apache-2.0", q4.licence); assertEquals("Apache-2.0", q3.licence)
-        assertFalse(RecommendedCatalog.ITEMS.any { it.repoId.orEmpty().contains("LCO", ignoreCase = true) })
-        assertEquals("OpenBMB/MiniCPM5-15B-A2.5B-GGUF", DownloadSources.modelScopeFor(RecommendedCatalog.MINICPM5_REPO)!!.id)
-        assertNull(DownloadSources.modelScopeFor(RecommendedCatalog.MINICPM5_Q3_REPO))
-        val chat = RecommendedCatalog.section(RecommendedCatalog.Section.CHAT)
-        assertTrue(chat.indexOf(q3) + 1 == chat.indexOf(q4)) // same series, smaller first
+        // 3.2.5 vc340：Q4_K_M（openbmb）/ Q3_K_M（bartowski）两项换成官方 Q3_gud LCO 一项（V340LcoTest 细查）
+        assertNull(RecommendedCatalog.byRepo("openbmb/MiniCPM5-15B-A2.5B-GGUF"))
+        assertNull(RecommendedCatalog.byRepo("bartowski/MiniCPM5-15B-A2.5B-GGUF"))
+        assertEquals(1, RecommendedCatalog.ITEMS.count { it.name.startsWith("MiniCPM5") })
+        assertEquals("OpenBMB/MiniCPM5-15B-A2.5B-GGUF", DownloadSources.modelScopeFor("openbmb/MiniCPM5-15B-A2.5B-GGUF")!!.id)
     }
+
 }

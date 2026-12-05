@@ -27,17 +27,57 @@ object MoeLoad {
         return setting.coerceIn(1, minOf(MAX_EXPERTS_UI, info.expertCount))
     }
 
-    /** LES 只支持 qwen35moe（MiniCPM-V 4.7 / Qwen3.5 MoE 架构）。 */
+    /** LES 原地 manifest 路径：qwen35moe（MiniCPM-V 4.7 / Qwen3.5 MoE 架构）。 */
     const val LES_ARCH = "qwen35moe"
+    /** 3.2.5 vc340：MiniCPM5 MoE；只有 LCO 文件（GGUF 头有 `les.moe.layout`）才走专家流式。 */
+    const val LCO_ARCH = "minicpm5_moe"
 
-    fun lesSupported(info: GgufQuant.Info?): Boolean = info?.moe == true && info.arch == LES_ARCH
+    /**
+     * LES 能力：NONE = 不适用；MANIFEST = qwen35moe 普通 GGUF（原地 manifest）；
+     * LCO = MiniCPM5 LCO 单文件（专家 packed，CPU / llama.cpp 专用）。按 GGUF 头判断，不看文件名。
+     */
+    enum class LesKind { NONE, MANIFEST, LCO }
+
+    fun lesKind(info: GgufQuant.Info?): LesKind = when {
+        info == null || !info.moe -> LesKind.NONE
+        info.arch == LES_ARCH -> LesKind.MANIFEST
+        info.arch == LCO_ARCH && info.lesPacked -> LesKind.LCO
+        else -> LesKind.NONE
+    }
+
+    /** MiniCPM5 LCO：只走 CPU / llama.cpp（不试 NPU / GPU）、不开 MTP、不用系统提示 KV 落盘。 */
+    fun lco(info: GgufQuant.Info?): Boolean = lesKind(info) == LesKind.LCO
+
+    fun lesSupported(info: GgufQuant.Info?): Boolean = lesKind(info) != LesKind.NONE
 
     /**
      * LES 设置 null = 自动：专家按需加载生效时开；true/false = 用户指定（架构不符一律不开）。
      * 自动时后端是 GPU 就不开（LES 只走 CPU，会让 GPU 失效）；用户手动打开仍照开。
+     * LCO 自动 = 开（关时整文件映射，只作对照用）。
      */
-    fun lesActive(setting: Boolean?, info: GgufQuant.Info?, moeActive: Boolean, gpu: Boolean = false): Boolean =
-        lesSupported(info) && (setting ?: (moeActive && !gpu))
+    fun lesActive(setting: Boolean?, info: GgufQuant.Info?, moeActive: Boolean, gpu: Boolean = false): Boolean = when (lesKind(info)) {
+        LesKind.NONE -> false
+        LesKind.LCO -> setting ?: true
+        LesKind.MANIFEST -> setting ?: (moeActive && !gpu)
+    }
+
+    /** LCO 的专家 carrier 层数（读不到时按 1 层算，偏保守）。 */
+    private fun lcoLayers(info: GgufQuant.Info): Int = info.lesLayers.takeIf { it > 0 } ?: 1
+
+    /**
+     * LCO + LES 的内存需求：常驻权重（非专家）+ 一层全部专家的预取槽位 + top-k 解码槽位（每槽含所有层）
+     * + KV + [extraBytes]（投影等）+ 运行开销 700 MB（与原生 lco_window_slots 同口径；跨 token 缓存窗口按剩余内存另算，不计入）。
+     * 不是文件大小，也不是固定 3 GB。
+     */
+    fun lcoNeed(info: GgufQuant.Info, fileBytes: Long, extraBytes: Long, contextLength: Int): Long {
+        val resident = nonExpertBytes(info, fileBytes)
+        val exps = info.expsBytes.coerceAtLeast(0)
+        val perExpert = if (info.expertCount > 0) exps / info.expertCount else 0L          // 一个专家，所有层
+        val bank = if (info.expertCount > 0) exps / lcoLayers(info) else 0L                 // 一层的全部专家
+        val slots = perExpert * info.expertUsed.coerceAtLeast(1)
+        val kv = (if (info.kvBytesPerToken > 0) info.kvBytesPerToken else 30L * 1024) * contextLength.coerceAtLeast(512)
+        return resident + bank + slots + kv + extraBytes + 700L * 1024 * 1024
+    }
 
     /** 非专家张量字节（总张量未知时用文件大小近似）。 */
     fun nonExpertBytes(info: GgufQuant.Info, fileBytes: Long): Long =

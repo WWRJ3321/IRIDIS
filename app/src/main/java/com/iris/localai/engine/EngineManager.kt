@@ -233,6 +233,13 @@ class EngineManager(
         val bytes = model.sizeBytes + proj
         val plain = MemoryPreflight.check(mi.availMem, bytes, cfg.contextLength, gpu,
             needOverride = if (kv > 0) MemoryPreflight.need(bytes, cfg.contextLength, gpu, kv) else 0L)
+        // 3.2.5 vc340：MiniCPM5 LCO 只走 CPU 专家流式：需求 = 常驻权重 + 槽位 + KV + 开销（LES 关时按整文件映射的中间模式算）
+        if (info != null && MoeLoad.lco(info)) {
+            val need = if (MoeLoad.lesActive(cfg.les, info, moeActive = true)) MoeLoad.lcoNeed(info, model.sizeBytes, proj, cfg.contextLength)
+                else MemoryPreflight.needMoe(MoeLoad.nonExpertBytes(info, model.sizeBytes), info.expsBytes, proj, cfg.contextLength, false, kv)
+            Log.i(LoadTelemetry.TAG, "lco plan: need=${MemoryPreflight.gb(need)} avail=${MemoryPreflight.gb(mi.availMem)} layers=${info.lesLayers} experts=${info.expertCount}/${info.expertUsed}")
+            return MemoryPreflight.check(mi.availMem, model.sizeBytes + proj, cfg.contextLength, false, needOverride = need) to true
+        }
         // 自动「专家按需加载」只在整模型放不下时开；这个模型上次加载就崩过则仍按需加载（保守）
         val resident = MemoryPreflight.residentNeed(bytes, cfg.contextLength, kv)
         // 3.2.5 vc335：常驻时被低内存杀过的模型也不再常驻（CPU 上改走中间模式：专家留映射，其余常驻）
@@ -486,7 +493,12 @@ class EngineManager(
             if (safeMode) _preloadSkipNotice.value = SAFE_MODE_NOTICE
             // OpenCL hung on this device before → GGUF starts on CPU (retry in model settings).
             val clHung = model.format == ModelFormat.GGUF && crashMemory.openClHung
-            val preferred = if (cpuOnly || safeMode) Backend.CPU
+            // Bonsai: Q1_0 / Q2_0 GGUF never go to the NPU; unknown types (PrismML PQ2_0 / PTQ1_0) are refused below.
+            val quant = if (model.format == ModelFormat.GGUF) withContext(kotlinx.coroutines.Dispatchers.IO) { GgufQuant.of(java.io.File(model.path)) } else null
+            // 3.2.5 vc340：MiniCPM5 LCO 直接 CPU / llama.cpp（不先试 GenieX / HTP / GPU）
+            val lco = model.format == ModelFormat.GGUF && MoeLoad.lco(quant)
+            if (lco) Log.i(LoadTelemetry.TAG, "MiniCPM5 LCO: CPU / llama.cpp only (setting ${cfg.backend})")
+            val preferred = if (cpuOnly || safeMode || lco) Backend.CPU
                 else preferredBackend(model, cfg, useTier).let { if (clHung && it == Backend.GPU) Backend.CPU else it }
             // free RAM vs. model + context; warn (never block) before a likely OOM crash.
             // file reads (mmproj lookup, GGUF header) run on IO, never on the main thread.
@@ -500,9 +512,7 @@ class EngineManager(
                 if (v.level == MemoryPreflight.Level.SHORT) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
             }
             val crashed = crashMemory.crashed(model.id)
-            // Bonsai: Q1_0 / Q2_0 GGUF never go to the NPU; unknown types (PrismML PQ2_0 / PTQ1_0) are refused below.
-            val quant = if (model.format == ModelFormat.GGUF) withContext(kotlinx.coroutines.Dispatchers.IO) { GgufQuant.of(java.io.File(model.path)) } else null
-            val chain = GgufQuant.chainFor(if (safeMode) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant)
+            val chain = GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant)
             val errors = StringBuilder()
             options.firstOrNull { it.backend == preferred && !it.available }?.let {
                 errors.append("[${preferred.label}] ${it.reason}\n")
@@ -558,16 +568,17 @@ class EngineManager(
                                 mmprojPath = if (model.format == ModelFormat.GGUF) mmprojFor(model, cfg.mmproj) else null,
                                 mmprojGpu = settings.current.visionGpu,
                                 // never after a crash (safe mode). 2.5.0-beta10: CPU and GPU (experimental), not NPU.
-                                mtpDraft = if (safeMode || model.format != ModelFormat.GGUF) 0 else GgufQuant.mtpDraft(cfg.mtp, quant, backend),
+                                mtpDraft = if (safeMode || lco || model.format != ModelFormat.GGUF) 0 else GgufQuant.mtpDraft(cfg.mtp, quant, backend),
                                 // LiteRT-LM speculative decoding (built-in drafter), same switch.
                                 litertMtp = LiteRtMtp.enabled(cfg.mtp, safeMode, model.format == ModelFormat.LITERT, backend),
                                 // MoE 专家按需加载 / 激活专家数（只对 GGUF MoE 生效）
                                 moeCpu = moeCpu && model.format == ModelFormat.GGUF,
-                                expertUsed = if (model.format == ModelFormat.GGUF) MoeLoad.expertUsed(cfg.expertUsed, quant) else 0,
+                                expertUsed = if (model.format == ModelFormat.GGUF && !lco) MoeLoad.expertUsed(cfg.expertUsed, quant) else 0,
                                 // LES 前瞻专家调度（安全模式不开）
                                 les = !safeMode && model.format == ModelFormat.GGUF && MoeLoad.lesActive(cfg.les, quant, moeCpu, gpu = backend == Backend.GPU),
                                 // 3.1：系统提示 KV 落盘（安全模式、NPU 不开）
-                                prefixCacheDir = if (safeMode || model.format != ModelFormat.GGUF || backend == Backend.NPU || !settings.current.kvDiskCache) null
+                                // vc340：MiniCPM5 LCO 暂不落盘
+                                prefixCacheDir = if (safeMode || lco || model.format != ModelFormat.GGUF || backend == Backend.NPU || !settings.current.kvDiskCache) null
                                     else KvPrefixCache.dir(appContext).path,
                             ),
                         ) { p ->
