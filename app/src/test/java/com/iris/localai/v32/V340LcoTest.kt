@@ -192,7 +192,7 @@ class V340LcoTest {
     @Test fun release() {
         val g = root("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 340)
-        assertTrue(Regex("versionName = \"3\\.3\\.\\d+\"").containsMatchIn(g)) // 3.3.x
+        assertTrue(Regex("versionName = \"3\\.[34]\\.\\d+\"").containsMatchIn(g)) // 3.3.x
         val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertTrue(r.items.any { it.res == R.string.b325_n10 || it.res == R.string.b330_n1 }) // vc341 换成 n11
         assertFalse(r.items.any { it.res == R.string.b325_n1 })

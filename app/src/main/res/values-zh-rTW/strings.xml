@@ -2602,4 +2602,25 @@
     <string name="b331_n5">記憶體放不下整個模型的 MoE 模型不再走 NPU，避免回覆變成亂碼。</string>
     <string name="b331_n6">修好幾處少見的小毛病：從很舊的版本升級時檔案搬移更穩，本機服務出錯時不再反覆空轉。</string>
     <string name="b331_n7">設定裡幾處說明小字和下面的卡片擠在一起，現在留出了間距；NPU 那句說明改得更好懂。</string>
+    <string name="v340_dl_tab_fav">收藏</string>
+    <string name="v340_fav_title">收藏</string>
+    <string name="v340_hist_title">下載過</string>
+    <string name="v340_fav_empty">打開模型點星標即可收藏</string>
+    <string name="v340_hist_empty">下載完成的模型會記在這裡</string>
+    <string name="v340_hist_clear">清空記錄</string>
+    <string name="v340_fav_add">收藏</string>
+    <string name="v340_fav_remove">取消收藏</string>
+    <string name="v340_link_title">直接使用原檔案？</string>
+    <string name="v340_link_body">%1$s 不再複製一份，省空間。原檔案移走或刪掉後要重新加入。</string>
+    <string name="v340_link_use">直接使用</string>
+    <string name="v340_link_copy">複製一份</string>
+    <string name="v340_link_remove">移除</string>
+    <string name="v340_link_remove_msg">只從列表移除 %1$s，原檔案保留。</string>
+    <string name="v340_linked_tag">原檔案</string>
+    <string name="engine_b340_kills">上次連續被系統關掉，這次沒有自動載入模型。</string>
+    <string name="b340_n1">下載模型頁新增「收藏」：打開模型點星標就能收藏，下載過的模型也會記下來，以後一點就能再找到。</string>
+    <string name="b340_n2">開了「全部檔案存取」時，匯入手機裡已有的模型可以直接使用原檔案，不用再複製一份；移除時只從列表拿掉，不刪檔案。</string>
+    <string name="b340_n3">修復：生圖時加了參考圖，有時一點生成應用就閃退。</string>
+    <string name="b340_n4">記憶體不夠被系統連續關掉時，不再每次打開都彈錯誤，也不會一打開又自動載入模型。</string>
+    <string name="b340_n5">下載、生成、生圖時的背景通知更穩，很快結束的任務不會再讓應用閃退。</string>
 </resources>

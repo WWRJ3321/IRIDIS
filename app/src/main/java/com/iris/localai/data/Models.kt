@@ -185,6 +185,8 @@ data class LocalModel(
     val format: ModelFormat,
     /** 用户起的显示名（[ModelAliases]），null = 按文件名。 */
     val alias: String? = null,
+    /** 3.4.0：直接使用的原文件（[ModelLinks]），不在模型文件夹里；移除时不删文件。 */
+    val linked: Boolean = false,
 ) {
     val id: String get() = fileName
     val displayName: String get() = alias ?: fileDisplayName

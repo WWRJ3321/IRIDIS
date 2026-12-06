@@ -46,11 +46,11 @@ class V320ZonosTest {
 
     @Test fun release() {
         val r = UpdateNotes.RELEASES.first()
-        assertTrue(r.version.startsWith("3.2.") || r.version.startsWith("3.3."))
+        assertTrue(r.version.startsWith("3.2.") || r.version.startsWith("3.3.") || r.version.startsWith("3.4."))
         assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         val cl = root("CHANGELOG.md").readText()
         assertTrue(cl.indexOf("## 3.2.0") in 0 until cl.indexOf("## 3.1.6"))
         val g = root("app/build.gradle.kts").readText()
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 321 && Regex("versionName = \"3\\.[23]\\.[0-9]\"").containsMatchIn(g))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 321 && Regex("versionName = \"3\\.[234]\\.[0-9]\"").containsMatchIn(g))
     }
 }

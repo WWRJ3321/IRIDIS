@@ -170,7 +170,7 @@ object ReloadRules {
 }
 
 /** background preload of the last-used model at app start. */
-enum class PreloadDecision { LOAD, DISABLED, NO_LAST_MODEL, MODEL_MISSING, ALREADY_LOADING_OR_LOADED, SKIP_AFTER_NATIVE_CRASH, SKIP_LOW_MEMORY }
+enum class PreloadDecision { LOAD, DISABLED, NO_LAST_MODEL, MODEL_MISSING, ALREADY_LOADING_OR_LOADED, SKIP_AFTER_NATIVE_CRASH, SKIP_LOW_MEMORY, SKIP_REPEATED_KILLS }
 
 object PreloadPolicy {
     fun decide(

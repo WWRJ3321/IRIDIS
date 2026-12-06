@@ -2603,4 +2603,25 @@
     <string name="b331_n5">内存放不下整个模型的 MoE 模型不再走 NPU，避免回复变成乱码。</string>
     <string name="b331_n6">修好几处少见的小毛病：从很老的版本升级时文件搬家更稳，本地服务出错时不再反复空转。</string>
     <string name="b331_n7">设置里几处说明小字和下面的卡片挤在一起，现在留出了间距；NPU 那句说明改得更好懂。</string>
+    <string name="v340_dl_tab_fav">收藏</string>
+    <string name="v340_fav_title">收藏</string>
+    <string name="v340_hist_title">下载过</string>
+    <string name="v340_fav_empty">打开模型点星标即可收藏</string>
+    <string name="v340_hist_empty">下载完成的模型会记在这里</string>
+    <string name="v340_hist_clear">清空记录</string>
+    <string name="v340_fav_add">收藏</string>
+    <string name="v340_fav_remove">取消收藏</string>
+    <string name="v340_link_title">直接使用原文件？</string>
+    <string name="v340_link_body">%1$s 不再复制一份，省空间。原文件移走或删掉后要重新添加。</string>
+    <string name="v340_link_use">直接使用</string>
+    <string name="v340_link_copy">复制一份</string>
+    <string name="v340_link_remove">移除</string>
+    <string name="v340_link_remove_msg">只从列表移除 %1$s，原文件保留。</string>
+    <string name="v340_linked_tag">原文件</string>
+    <string name="engine_b340_kills">上次连续被系统关掉，这次没有自动加载模型。</string>
+    <string name="b340_n1">下载模型页新增「收藏」：打开模型点星标就能收藏，下载过的模型也会记下来，以后一点就能再找到。</string>
+    <string name="b340_n2">开了「全部文件访问」时，导入手机里已有的模型可以直接使用原文件，不用再复制一份；移除时只从列表去掉，不删文件。</string>
+    <string name="b340_n3">修复：生图时加了参考图，有时一点生成应用就闪退。</string>
+    <string name="b340_n4">内存不够被系统连续关掉时，不再每次打开都弹错误，也不会一打开又自动加载模型。</string>
+    <string name="b340_n5">下载、生成、生图时的后台通知更稳，很快结束的任务不会再让应用闪退。</string>
 </resources>

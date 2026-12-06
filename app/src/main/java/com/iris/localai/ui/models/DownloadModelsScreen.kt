@@ -45,6 +45,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -108,7 +110,7 @@ import com.iris.localai.voice.VoicePack
 /** C 下载模型 page texts and small pure helpers (unit-tested). */
 object DownloadText {
     val TITLE: String get() = I18n.s(R.string.models_329255)
-    val TABS get() = listOf(I18n.s(R.string.models_3f9810), I18n.s(R.string.models_2b62ab), I18n.s(R.string.models_8818d4), I18n.s(R.string.models_726731))
+    val TABS get() = listOf(I18n.s(R.string.models_3f9810), I18n.s(R.string.models_2b62ab), I18n.s(R.string.models_8818d4), I18n.s(R.string.models_726731), I18n.s(R.string.v340_dl_tab_fav))
     val ONE_AT_A_TIME: String get() = I18n.s(R.string.models_d7c432)
     val PAUSE: String get() = I18n.s(R.string.models_8d63ef)
     val CANCEL: String get() = I18n.s(R.string.chat_625fb2)
@@ -119,6 +121,10 @@ object DownloadText {
     val TRY_HINT: String get() = I18n.s(R.string.models_6ebc23)
 
     /** Tab index → online list (null = 推荐). */
+    /** 3.4.0：第 5 个标签「收藏」（收藏 + 下载过）。 */
+    const val TAB_FAV = 4
+    fun isOnline(tab: Int): Boolean = modeOf(tab) != null
+
     fun modeOf(tab: Int): GgufSearch.Browse? = when (tab) { 1 -> GgufSearch.Browse.HOT; 2 -> GgufSearch.Browse.NEW; 3 -> GgufSearch.Browse.FIT; else -> null }
     fun tabOf(mode: GgufSearch.Browse): Int = when (mode) { GgufSearch.Browse.HOT -> 1; GgufSearch.Browse.NEW -> 2; GgufSearch.Browse.FIT -> 3 }
 
@@ -193,6 +199,8 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
     var query by rememberSaveable { mutableStateOf(search.query) }
     var expanded by remember { mutableStateOf(emptySet<Section>()) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    val favorites by vm.bookmarks.favorites.collectAsStateWithLifecycle()
+    val history by vm.bookmarks.history.collectAsStateWithLifecycle()
     // opened from elsewhere for one catalog card (知识库 › 嵌入模型 not downloaded).
     androidx.compose.runtime.LaunchedEffect(Unit) { DownloadNav.take()?.let { detailId = it } }
 
@@ -293,7 +301,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
             val last = list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
             last >= list.layoutInfo.totalItemsCount - 3
         } }
-        LaunchedEffect(nearEnd, search.hits.size, tab) { if (tab > 0 && nearEnd && search.hits.isNotEmpty()) vm.loadMore() }
+        LaunchedEffect(nearEnd, search.hits.size, tab) { if (DownloadText.isOnline(tab) && nearEnd && search.hits.isNotEmpty()) vm.loadMore() }
         var fmtPick by androidx.compose.runtime.remember { mutableStateOf(mapOf<String, String>()) }
         LazyColumn(
             state = list, modifier = Modifier.fillMaxSize(),
@@ -315,7 +323,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         placeholder = { Text(SearchText.HINT, style = IrisType.body, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium)) },
                         trailingIcon = if (query.isNotEmpty()) ({
-                            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_288f0c)) { query = ""; if (tab > 0) vm.browse(DownloadText.modeOf(tab)!!, "") }
+                            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_288f0c)) { query = ""; DownloadText.modeOf(tab)?.let { vm.browse(it, "") } }
                         }) else null,
                         shape = IrisRadius.pillShape,
                         colors = com.iris.localai.ui.components.irisTextFieldColors(),
@@ -412,6 +420,11 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         Text(SourceText.AUTO_SWITCH, style = IrisType.caption, color = c.textTertiary)
                     }
                 }
+            } else if (tab == DownloadText.TAB_FAV) {
+                favoritesTab(favorites, history, onOpen = { e ->
+                    val item = RecommendedCatalog.byRepo(e.repoId)
+                    if (item != null) detailId = item.id else vm.openBookmark(e)
+                }, onUnstar = { e -> vm.toggleFavorite(e.repoId) }, onClearHistory = vm::clearHistory)
             } else {
                 item(key = "mode-hint", contentType = "hint") {
                     Column(Modifier.padding(horizontal = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space4)) {
@@ -441,6 +454,8 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
         val l = local(item)
         RecDetailSheet(
             item, status(item), size(item), ramHint(item), actions, mtpPath = ggufPath(item),
+            starred = item.repoId?.let { com.iris.localai.data.ModelBookmarks.has(favorites, it) },
+            onStar = { item.repoId?.let { r -> vm.toggleFavorite(r, mnn = item.kind is RecommendedCatalog.Kind.Hub) } },
             onTry = item.demoPrompt?.takeIf { l != null }?.let { p -> {
                 if (l != null && l.path != loadedPath) vm.load(l)
                 detailId = null
@@ -629,12 +644,14 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
 private fun RecDetailSheet(
     item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions,
     onTry: (() -> Unit)?, onDismiss: () -> Unit, mtpPath: String? = null,
+    /** null = 没有仓库（生图 / 语音 / 翻译包），不显示星标。 */
+    starred: Boolean? = null, onStar: () -> Unit = {},
 ) {
     val c = Iris.colors
     // vc339：有投影的默认勾上视觉
     var withVision by rememberSaveable(item.id) { mutableStateOf(com.iris.localai.data.VisionProjector.catalogDefault(item)) }
     IrisSheet(onDismiss = onDismiss) {
-        SheetHeader(item.name)
+        SheetHeader(item.name, trailing = starred?.let { on -> { StarButton(on, onStar) } })
         Column(Modifier.padding(horizontal = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
             Text(item.purpose, style = IrisType.body, color = c.textSecondary)
             Badges(item, size, ramHint, mtpPath)
@@ -684,3 +701,55 @@ private fun RecDetailSheet(
     }
 }
 
+
+
+/** 3.4.0 收藏星标（详情面板、仓库面板标题右侧）。 */
+@Composable
+internal fun StarButton(on: Boolean, onClick: () -> Unit) {
+    PressableIcon(
+        if (on) Icons.Filled.Star else Icons.Outlined.StarBorder,
+        if (on) I18n.s(R.string.v340_fav_remove) else I18n.s(R.string.v340_fav_add),
+        tint = if (on) Iris.colors.accent else Iris.colors.textSecondary,
+        onClick = onClick,
+    )
+}
+
+/** 3.4.0「收藏」标签：收藏的仓库，然后是下载过的（最新在前）。 */
+private fun androidx.compose.foundation.lazy.LazyListScope.favoritesTab(
+    favorites: List<com.iris.localai.data.ModelBookmarks.Entry>,
+    history: List<com.iris.localai.data.ModelBookmarks.Entry>,
+    onOpen: (com.iris.localai.data.ModelBookmarks.Entry) -> Unit,
+    onUnstar: (com.iris.localai.data.ModelBookmarks.Entry) -> Unit,
+    onClearHistory: () -> Unit,
+) {
+    item(key = "fav-title", contentType = "title") { SectionTitle(I18n.s(R.string.v340_fav_title)) }
+    if (favorites.isEmpty()) item(key = "fav-empty", contentType = "hint") { GroupFootnote(I18n.s(R.string.v340_fav_empty)) }
+    items(favorites, key = { "fav-" + it.repoId }, contentType = { "bm" }) { e ->
+        BookmarkRow(e, starred = true, onOpen = { onOpen(e) }, onStar = { onUnstar(e) })
+    }
+    item(key = "hist-title", contentType = "title") { SectionTitle(I18n.s(R.string.v340_hist_title)) }
+    if (history.isEmpty()) item(key = "hist-empty", contentType = "hint") { GroupFootnote(I18n.s(R.string.v340_hist_empty)) }
+    items(history, key = { "hist-" + it.repoId }, contentType = { "bm" }) { e ->
+        BookmarkRow(e, starred = null, onOpen = { onOpen(e) }, onStar = {})
+    }
+    if (history.isNotEmpty()) item(key = "hist-clear", contentType = "more") {
+        IrisButton(I18n.s(R.string.v340_hist_clear), onClearHistory, style = IrisButtonStyle.Text, compact = true, modifier = Modifier.padding(horizontal = IrisDimens.space8))
+    }
+}
+
+@Composable
+private fun BookmarkRow(e: com.iris.localai.data.ModelBookmarks.Entry, starred: Boolean?, onOpen: () -> Unit, onStar: () -> Unit) {
+    val c = Iris.colors
+    CardShell(onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(DownloadText.displayName(e.repoId), style = IrisType.rowStrong, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOfNotNull(e.repoId.substringBefore('/'), if (e.site == "MS") I18n.s(R.string.models_76bc06) else null, if (e.mnn) "MNN" else null).joinToString(" · "),
+                    style = IrisType.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (starred != null) StarButton(starred, onStar)
+        }
+    }
+}

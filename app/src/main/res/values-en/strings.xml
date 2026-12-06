@@ -2602,4 +2602,25 @@
     <string name="b331_n5">MoE models too big to fit in memory no longer use the NPU, which avoids garbled replies.</string>
     <string name="b331_n6">Fixed a few rare issues: moving files when upgrading from very old versions is steadier, and the local service no longer spins on errors.</string>
     <string name="b331_n7">A few notes in Settings no longer crowd the card below them, and the NPU note is easier to read.</string>
+    <string name="v340_dl_tab_fav">Saved</string>
+    <string name="v340_fav_title">Saved</string>
+    <string name="v340_hist_title">Downloaded before</string>
+    <string name="v340_fav_empty">Tap the star on a model to save it</string>
+    <string name="v340_hist_empty">Finished downloads show up here</string>
+    <string name="v340_hist_clear">Clear history</string>
+    <string name="v340_fav_add">Save</string>
+    <string name="v340_fav_remove">Remove from saved</string>
+    <string name="v340_link_title">Use the file in place?</string>
+    <string name="v340_link_body">%1$s won\'t be copied, saving space. If you move or delete the file, add it again.</string>
+    <string name="v340_link_use">Use in place</string>
+    <string name="v340_link_copy">Copy it</string>
+    <string name="v340_link_remove">Remove</string>
+    <string name="v340_link_remove_msg">%1$s will be removed from the list. The file itself stays.</string>
+    <string name="v340_linked_tag">In place</string>
+    <string name="engine_b340_kills">The app was closed by the system twice in a row, so the model wasn\'t loaded automatically this time.</string>
+    <string name="b340_n1">New Saved tab on the download page: tap the star to save a model, and models you\'ve downloaded are listed too, so you can find them again in one tap.</string>
+    <string name="b340_n2">With all-files access on, a model already on your phone can be used in place instead of copied. Removing it only takes it off the list; the file stays.</string>
+    <string name="b340_n3">Fixed: adding a reference image to image generation could crash the app as soon as you tapped Generate.</string>
+    <string name="b340_n4">When the system keeps closing the app for lack of memory, the error no longer pops up on every launch, and the model isn\'t reloaded automatically right away.</string>
+    <string name="b340_n5">Background notifications for downloads, replies and image generation are steadier; tasks that end very quickly no longer crash the app.</string>
 </resources>

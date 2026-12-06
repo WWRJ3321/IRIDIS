@@ -2602,4 +2602,25 @@
     <string name="b331_n5">MoE-Modelle, die nicht ganz in den Speicher passen, nutzen die NPU nicht mehr – keine unlesbaren Antworten.</string>
     <string name="b331_n6">Einige seltene Fehler behoben: Das Verschieben von Dateien beim Update von sehr alten Versionen ist stabiler, und der lokale Dienst dreht bei Fehlern nicht mehr durch.</string>
     <string name="b331_n7">Einige Hinweise in den Einstellungen kleben nicht mehr an der Karte darunter, und der NPU-Hinweis ist verständlicher.</string>
+    <string name="v340_dl_tab_fav">Gemerkt</string>
+    <string name="v340_fav_title">Gemerkt</string>
+    <string name="v340_hist_title">Bereits geladen</string>
+    <string name="v340_fav_empty">Stern am Modell tippen zum Merken</string>
+    <string name="v340_hist_empty">Fertige Downloads erscheinen hier</string>
+    <string name="v340_hist_clear">Verlauf leeren</string>
+    <string name="v340_fav_add">Merken</string>
+    <string name="v340_fav_remove">Nicht mehr merken</string>
+    <string name="v340_link_title">Datei direkt verwenden?</string>
+    <string name="v340_link_body">%1$s wird nicht kopiert, das spart Platz. Wird die Datei verschoben oder gelöscht, erneut hinzufügen.</string>
+    <string name="v340_link_use">Direkt verwenden</string>
+    <string name="v340_link_copy">Kopieren</string>
+    <string name="v340_link_remove">Entfernen</string>
+    <string name="v340_link_remove_msg">%1$s wird nur aus der Liste entfernt, die Datei bleibt.</string>
+    <string name="v340_linked_tag">Original</string>
+    <string name="engine_b340_kills">Die App wurde zweimal hintereinander vom System beendet, daher wurde das Modell diesmal nicht automatisch geladen.</string>
+    <string name="b340_n1">Neuer Tab „Gemerkt“ auf der Download-Seite: Stern tippen zum Merken; bereits geladene Modelle werden ebenfalls aufgelistet.</string>
+    <string name="b340_n2">Mit Zugriff auf alle Dateien lassen sich Modelle auf dem Handy direkt verwenden statt kopieren. Entfernen nimmt sie nur aus der Liste.</string>
+    <string name="b340_n3">Behoben: Mit Referenzbild konnte die App beim Tippen auf „Generieren“ abstürzen.</string>
+    <string name="b340_n4">Wird die App wegen Speichermangels wiederholt beendet, erscheint der Fehler nicht mehr bei jedem Start und das Modell lädt nicht sofort neu.</string>
+    <string name="b340_n5">Hintergrund-Benachrichtigungen für Downloads, Antworten und Bilder sind stabiler; sehr kurze Aufgaben bringen die App nicht mehr zum Absturz.</string>
 </resources>

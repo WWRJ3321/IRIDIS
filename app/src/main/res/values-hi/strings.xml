@@ -2602,4 +2602,25 @@
     <string name="b331_n5">जो MoE मॉडल पूरी तरह मेमोरी में नहीं आते, वे अब NPU नहीं इस्तेमाल करते, ताकि जवाब गड़बड़ न हों।</string>
     <string name="b331_n6">कुछ दुर्लभ समस्याएँ ठीक कीं: बहुत पुराने संस्करण से अपडेट करते समय फ़ाइलें ले जाना अधिक स्थिर है, और त्रुटि पर स्थानीय सेवा बार-बार खाली नहीं घूमती।</string>
     <string name="b331_n7">सेटिंग्स में कुछ नोट अब नीचे वाले कार्ड से सटे नहीं रहते, और NPU वाला नोट समझना आसान है।</string>
+    <string name="v340_dl_tab_fav">सहेजे</string>
+    <string name="v340_fav_title">सहेजे गए</string>
+    <string name="v340_hist_title">पहले डाउनलोड किए</string>
+    <string name="v340_fav_empty">सहेजने के लिए मॉडल पर स्टार दबाएँ</string>
+    <string name="v340_hist_empty">पूरे डाउनलोड यहाँ दिखेंगे</string>
+    <string name="v340_hist_clear">इतिहास मिटाएँ</string>
+    <string name="v340_fav_add">सहेजें</string>
+    <string name="v340_fav_remove">सहेजे से हटाएँ</string>
+    <string name="v340_link_title">फ़ाइल को सीधे इस्तेमाल करें?</string>
+    <string name="v340_link_body">%1$s कॉपी नहीं होगी, जगह बचेगी। फ़ाइल हटाने या खिसकाने पर फिर से जोड़ें।</string>
+    <string name="v340_link_use">सीधे इस्तेमाल करें</string>
+    <string name="v340_link_copy">कॉपी करें</string>
+    <string name="v340_link_remove">हटाएँ</string>
+    <string name="v340_link_remove_msg">%1$s सिर्फ़ सूची से हटेगी, फ़ाइल बनी रहेगी।</string>
+    <string name="v340_linked_tag">मूल फ़ाइल</string>
+    <string name="engine_b340_kills">सिस्टम ने ऐप को लगातार बंद किया, इसलिए इस बार मॉडल अपने आप लोड नहीं हुआ।</string>
+    <string name="b340_n1">डाउनलोड पेज पर नया «सहेजे» टैब: स्टार दबाकर मॉडल सहेजें, पहले डाउनलोड किए मॉडल भी यहाँ दिखते हैं।</string>
+    <string name="b340_n2">«सभी फ़ाइलों की पहुँच» चालू हो तो फ़ोन में पहले से मौजूद मॉडल को कॉपी किए बिना सीधे इस्तेमाल करें। हटाने पर फ़ाइल बनी रहती है।</string>
+    <string name="b340_n3">ठीक किया: संदर्भ चित्र जोड़कर बनाने पर ऐप कभी-कभी तुरंत बंद हो जाता था।</string>
+    <string name="b340_n4">मेमोरी कम होने से बार-बार बंद होने पर अब हर बार त्रुटि नहीं दिखती, और मॉडल तुरंत फिर से लोड नहीं होता।</string>
+    <string name="b340_n5">डाउनलोड, जवाब और चित्र बनाने की सूचनाएँ ज़्यादा स्थिर; जल्दी खत्म होने वाले काम अब ऐप बंद नहीं करते।</string>
 </resources>

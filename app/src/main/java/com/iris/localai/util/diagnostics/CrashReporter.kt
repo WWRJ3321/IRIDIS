@@ -119,6 +119,14 @@ object CrashReporter {
      * 2.7.2：只有 [CrashGate.show] 认为值得弹的退出才返回（前台 / 可见时被杀，或崩溃 / ANR）；[popup] = 设置「崩溃后显示报告」，
      * 关掉时一律不弹。不弹的退出只记一行到 [EXIT_LOG]（和日志）。
      */
+    /** 最近连续「前台被系统结束」的次数（见 [CrashGate.killStreak]）；读不到时为 0。 */
+    fun killStreak(context: Context): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return 0
+        val am = context.getSystemService(ActivityManager::class.java) ?: return 0
+        val list = runCatching { am.getHistoricalProcessExitReasons(null, 0, 4) }.getOrNull() ?: return 0
+        return CrashGate.killStreak(list.map { CrashGate.Exit(it.reason, it.importance) })
+    }
+
     fun takeReport(context: Context, popup: Boolean = true): String? {
         val f = File(context.filesDir, FILE)
         if (f.exists()) {
@@ -134,7 +142,10 @@ object CrashReporter {
         val info = runCatching { am.getHistoricalProcessExitReasons(null, 0, 1) }.getOrNull()?.firstOrNull() ?: return null
         if (info.timestamp <= seen) return null
         prefs.edit().putLong(SEEN, info.timestamp).apply()
-        val verdict = CrashGate.decide(info.reason, info.importance, info.status, info.pss, info.rss, popup)
+        val verdict = CrashGate.foldRepeat(
+            CrashGate.decide(info.reason, info.importance, info.status, info.pss, info.rss, popup),
+            if (CrashGate.isKill(info.reason)) killStreak(context) else 0,
+        )
         if (verdict != CrashGate.Verdict.SHOW) {
             if (verdict == CrashGate.Verdict.LOG) logExit(context, "${stamp(info.timestamp)} reason=${info.reason} status=${info.status} importance=${info.importance} pss=${info.pss} rss=${info.rss} ${info.description ?: ""}")
             return null
@@ -219,6 +230,20 @@ object CrashGate {
 
     /** ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE（数值越小越靠前台）。 */
     const val IMPORTANCE_VISIBLE = 200
+
+    /** 一次退出的要点（[killStreak] 用；最新的在前）。 */
+    data class Exit(val reason: Int, val importance: Int)
+
+    fun isKill(reason: Int): Boolean = reason == ApplicationExitInfo.REASON_SIGNALED || reason == ApplicationExitInfo.REASON_LOW_MEMORY
+
+    /**
+     * 3.4.0：最近连续几次是「在前台 / 可见时被系统结束」（多半内存不足）。其他任何退出都会打断。
+     * ≥2 时：报告不再每次弹（只记日志），启动也不再自动加载上次的模型，免得每次打开都被杀、都弹窗。
+     */
+    fun killStreak(exits: List<Exit>): Int = exits.takeWhile { isKill(it.reason) && it.importance in 1..IMPORTANCE_VISIBLE }.size
+
+    /** 连续被杀时第二次起不弹。 */
+    fun foldRepeat(v: Verdict, streak: Int): Verdict = if (v == Verdict.SHOW && streak >= 2) Verdict.LOG else v
 
     fun decide(reason: Int, importance: Int, status: Int, pss: Long, rss: Long, popup: Boolean): Verdict {
         val crash = reason == ApplicationExitInfo.REASON_CRASH || reason == ApplicationExitInfo.REASON_CRASH_NATIVE || reason == ApplicationExitInfo.REASON_ANR

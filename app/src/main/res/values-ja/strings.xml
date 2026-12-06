@@ -2602,4 +2602,25 @@
     <string name="b331_n5">メモリに収まらない MoE モデルは NPU を使わなくなり、文字化けを防ぎます。</string>
     <string name="b331_n6">まれな不具合をいくつか修正：かなり古いバージョンからの更新時のファイル移動が安定し、ローカルサービスがエラー時に空回りしなくなりました。</string>
     <string name="b331_n7">設定の一部で説明文が下のカードに詰まっていたのを修正し、NPU の説明もわかりやすくしました。</string>
+    <string name="v340_dl_tab_fav">保存</string>
+    <string name="v340_fav_title">保存済み</string>
+    <string name="v340_hist_title">ダウンロード履歴</string>
+    <string name="v340_fav_empty">モデルの星をタップで保存</string>
+    <string name="v340_hist_empty">完了したダウンロードがここに表示されます</string>
+    <string name="v340_hist_clear">履歴を消去</string>
+    <string name="v340_fav_add">保存</string>
+    <string name="v340_fav_remove">保存を解除</string>
+    <string name="v340_link_title">元のファイルをそのまま使う？</string>
+    <string name="v340_link_body">%1$s はコピーせず、容量を節約します。元のファイルを移動・削除したら追加し直してください。</string>
+    <string name="v340_link_use">そのまま使う</string>
+    <string name="v340_link_copy">コピーする</string>
+    <string name="v340_link_remove">削除</string>
+    <string name="v340_link_remove_msg">%1$s を一覧から外します。ファイルは残ります。</string>
+    <string name="v340_linked_tag">元ファイル</string>
+    <string name="engine_b340_kills">システムに連続で終了されたため、今回はモデルを自動で読み込みませんでした。</string>
+    <string name="b340_n1">ダウンロード画面に「保存」タブを追加。星をタップで保存でき、ダウンロードしたモデルも記録されるので、すぐに見つけ直せます。</string>
+    <string name="b340_n2">「すべてのファイルへのアクセス」がオンなら、端末内のモデルをコピーせずそのまま使えます。削除しても一覧から外すだけでファイルは残ります。</string>
+    <string name="b340_n3">修正：画像生成で参照画像を追加すると、生成をタップした瞬間に落ちることがありました。</string>
+    <string name="b340_n4">メモリ不足で連続して終了されたとき、毎回エラーが出たり、起動直後にまたモデルを読み込んだりしなくなりました。</string>
+    <string name="b340_n5">ダウンロード・生成・画像生成の通知が安定し、すぐ終わる処理で落ちなくなりました。</string>
 </resources>

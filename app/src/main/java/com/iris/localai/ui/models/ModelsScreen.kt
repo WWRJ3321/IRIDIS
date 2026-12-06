@@ -205,7 +205,34 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         c.models.delete(m)
     }
 
+    // 3.4.0：手机存储里的单个 GGUF 先问「直接使用 / 复制一份」
+    private val _linkOffer = MutableStateFlow<Pair<Uri, java.io.File>?>(null)
+    val linkOffer = _linkOffer.asStateFlow()
+    fun dismissLinkOffer() { _linkOffer.value = null }
+    fun copyInstead() { val o = _linkOffer.value ?: return; _linkOffer.value = null; copyImport(o.first) }
+    fun useInPlace() {
+        val o = _linkOffer.value ?: return
+        _linkOffer.value = null
+        viewModelScope.launch {
+            try {
+                val m = c.models.link(o.second)
+                if (c.engine.mmprojFor(m, c.modelConfigs.get(m.id).mmproj) == null) _mmprojOffer.value = m
+                if (engine.value !is EngineState.Ready) c.engine.load(m)
+            } catch (t: Throwable) {
+                _import.value = ImportState(error = t.message)
+            }
+        }
+    }
+
     fun import(uri: Uri) {
+        if (importJob?.isActive == true) return
+        viewModelScope.launch {
+            val f = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.models.linkCandidate(uri) }
+            if (f != null) _linkOffer.value = uri to f else copyImport(uri)
+        }
+    }
+
+    private fun copyImport(uri: Uri) {
         if (importJob?.isActive == true) return
         importJob = viewModelScope.launch {
             _import.value = ImportState(fileName = uri.lastPathSegment.orEmpty(), active = true)
@@ -255,8 +282,21 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---- 3.4.0 收藏 / 下载过 ----
+    val bookmarks = com.iris.localai.data.ModelBookmarkStore.get(app)
+    fun toggleFavorite(repoId: String, site: GgufSearch.Site = GgufSearch.Site.HF, mnn: Boolean = false) =
+        bookmarks.toggleFavorite(com.iris.localai.data.ModelBookmarks.Entry(repoId, site.name, mnn))
+    private fun recordDownload(repoId: String, site: GgufSearch.Site = GgufSearch.Site.HF, mnn: Boolean = false) =
+        runCatching { bookmarks.recordDownload(com.iris.localai.data.ModelBookmarks.Entry(repoId, site.name, mnn)) }
+    /** 收藏 / 下载过里的一条：不在推荐里的打开仓库文件列表（推荐里的由页面打开详情）。 */
+    fun openBookmark(e: com.iris.localai.data.ModelBookmarks.Entry) =
+        openRepo(GgufSearch.RepoHit(e.repoId, runCatching { GgufSearch.Site.valueOf(e.site) }.getOrDefault(GgufSearch.Site.HF), mnn = e.mnn))
+    fun clearHistory() = bookmarks.clearHistory()
+
     fun downloadMnn(repoId: String, file: String? = null) {
+        val site = _search.value.repo?.takeIf { it.id == repoId }?.site ?: GgufSearch.Site.HF
         c.mnnHub.start(c.scope, repoId, c.settings.current.downloadSource, file = file) { m ->
+            recordDownload(repoId, site, mnn = true)
             if (c.engine.state.value !is EngineState.Ready) c.engine.load(m)
         }
     }
@@ -329,6 +369,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
                     Triple(k.mmprojPath ?: it, k.mmprojSize, GgufSearch.projectorLocalName(mainLocal, it))
                 })
                 c.mnnHub.startGguf(c.scope, hit, files, c.settings.current.downloadSource, sha256 = k.sha256) { m ->
+                    recordDownload(k.repoId)
                     if (KbEmbedModels.isEmbedFile(m.fileName)) c.agent.knowledge.semantic?.indexChanged() // 2.5.1
                     else if (c.engine.state.value !is EngineState.Ready) c.engine.load(m)
                 }
@@ -443,6 +484,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         val files = choice.parts.map { Triple(it.path, it.size, ModelFiles.sanitizeFileName(it.name)) } +
             listOfNotNull(projector?.let { Triple(it.path, it.size, GgufSearch.projectorLocalName(mainLocal, it.name)) })
         c.mnnHub.startGguf(c.scope, hit, files, c.settings.current.downloadSource) { m ->
+            recordDownload(hit.id, hit.site)
             if (c.engine.state.value !is EngineState.Ready) c.engine.load(m)
         }
     }
@@ -472,6 +514,14 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(vm::importFolder) }
     val mmprojOffer by vm.mmprojOffer.collectAsStateWithLifecycle()
     val mmprojPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> val m = mmprojOffer; if (uri != null && m != null) vm.attachMmproj(m, uri) else vm.dismissMmprojOffer() }
+    val linkOffer by vm.linkOffer.collectAsStateWithLifecycle()
+    linkOffer?.let { (_, f) ->
+        IrisDialog(
+            onDismiss = { vm.dismissLinkOffer() }, title = I18n.s(R.string.v340_link_title),
+            confirmText = I18n.s(R.string.v340_link_use), onConfirm = { vm.useInPlace() },
+            dismissText = I18n.s(R.string.v340_link_copy), onDismissClick = { vm.copyInstead() },
+        ) { Text(I18n.s(R.string.v340_link_body, f.name), style = IrisType.body, color = Iris.colors.textSecondary) }
+    }
     mmprojOffer?.let { m ->
         IrisDialog(
             onDismiss = { vm.dismissMmprojOffer() }, title = I18n.s(R.string.mm235_attach),
@@ -746,8 +796,8 @@ internal fun MemoryLoadDialog(m: LocalModel, message: String, onConfirm: () -> U
 internal fun ModelDeleteDialog(m: LocalModel, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
         title = I18n.s(R.string.models_ce618f),
-        message = I18n.s(R.string.models_704d32, m.fileName, Format.bytes(m.sizeBytes)),
-        confirmText = I18n.s(R.string.chat_2f4aad),
+        message = if (m.linked) I18n.s(R.string.v340_link_remove_msg, m.fileName) else I18n.s(R.string.models_704d32, m.fileName, Format.bytes(m.sizeBytes)),
+        confirmText = if (m.linked) I18n.s(R.string.v340_link_remove) else I18n.s(R.string.chat_2f4aad),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
@@ -755,7 +805,7 @@ internal fun ModelDeleteDialog(m: LocalModel, onConfirm: () -> Unit, onDismiss: 
 
 
 /** "GGUF · Q4_K_M · 2.3 GB"; 2.2.0: 「GenieX · NPU · Q4_0 · 2.3 GB」 when GenieX runs it ([engineTag]). */
-internal fun LocalModel.metaLine(engineTag: String? = null): String = listOfNotNull(engineTag ?: format.label, quantization, Format.bytes(sizeBytes)).joinToString(" · ")
+internal fun LocalModel.metaLine(engineTag: String? = null): String = listOfNotNull(engineTag ?: format.label, quantization, Format.bytes(sizeBytes), if (linked) I18n.s(R.string.v340_linked_tag) else null).joinToString(" · ")
 
 @Composable
 private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, busy: Boolean, onLoad: () -> Unit, onDelete: () -> Unit, onSettings: () -> Unit, onCancelLoad: () -> Unit = {}, dragHandle: Modifier = Modifier) {

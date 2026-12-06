@@ -87,10 +87,10 @@ class GenerationService : LifecycleService() {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "iris:generation")
             .apply { setReferenceCounted(false); acquire(MAX_WAKE_MS) }
-        lifecycleScope.launch {
-            GenerationMonitor.job.collect { j -> onJob(j) }
-        }
     }
+
+    /** 3.4.0：订阅放到 startForeground 之后，避免先 stopSelf 再前台导致系统强杀（同生图服务）。 */
+    private var watching = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -105,8 +105,12 @@ class GenerationService : LifecycleService() {
             // Not allowed right now (started from the background, FGS quota…): generate without it.
             Log.w(TAG, "startForeground failed", t)
             stopSelf()
+            return START_NOT_STICKY
         }
-        if (j == null || j.finished) onJob(j)
+        if (!watching) {
+            watching = true
+            lifecycleScope.launch { GenerationMonitor.job.collect { j -> onJob(j) } }
+        }
         return START_NOT_STICKY
     }
 

@@ -96,7 +96,7 @@ class V337McpmLeakTest {
         assertFalse(eng.contains("llama_token_to_piece(vocab_, tok, piece.data(), (int32_t) piece.size(), 0, false)"))
         val g = root("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 337)
-        assertTrue(Regex("versionName = \"3\\.3\\.\\d+\"").containsMatchIn(g)) // 3.3.x
+        assertTrue(Regex("versionName = \"3\\.[34]\\.\\d+\"").containsMatchIn(g)) // 3.3.x
         assertTrue(root("CHANGELOG.md").contains("vc337"))
     }
 }

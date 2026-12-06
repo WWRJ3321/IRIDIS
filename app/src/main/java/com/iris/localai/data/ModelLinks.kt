@@ -1,0 +1,49 @@
+package com.iris.localai.data
+
+import java.io.File
+
+/**
+ * 3.4.0「直接使用原文件」：开了全部文件访问时，手机存储里（如 Download）的单个 GGUF 不再复制一份到
+ * 模型文件夹，而是记下它的路径直接加载。移除时只从列表去掉，**绝不删原文件**。
+ * 纯 java.io（V340Test 覆盖）；ModelRepository 负责 SharedPreferences 与系统选择器的 Uri。
+ */
+object ModelLinks {
+    const val EXTERNAL_AUTHORITY = "com.android.externalstorage.documents"
+    const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
+
+    /**
+     * 系统文件选择器的文档 id → 真实路径（拿不准返回 null，就照旧复制）。
+     * 外部存储：`primary:Download/a.gguf` → `<primaryRoot>/Download/a.gguf`；
+     * 下载提供者：`raw:/storage/emulated/0/Download/a.gguf` → 原样。其他（msf:123、SD 卡卷）不处理。
+     */
+    fun pathFromDocId(authority: String?, docId: String?, primaryRoot: String = "/storage/emulated/0"): String? {
+        if (authority == null || docId.isNullOrBlank()) return null
+        return when (authority) {
+            EXTERNAL_AUTHORITY -> {
+                val vol = docId.substringBefore(':', "")
+                val rel = docId.substringAfter(':', "")
+                if (vol == "primary" && rel.isNotBlank() && ".." !in rel.split('/')) "$primaryRoot/${rel.trimStart('/')}" else null
+            }
+            DOWNLOADS_AUTHORITY -> docId.removePrefix("raw:").takeIf { docId.startsWith("raw:") && it.startsWith("/") && "/../" !in it }
+            else -> null
+        }
+    }
+
+    /**
+     * 能直接用：单个 GGUF（不是分片的后几片、不是视觉投影），文件可读，且不在模型文件夹里（那里本来就会列出）。
+     */
+    fun canLink(file: File, modelDirs: List<File>): Boolean {
+        val n = file.name
+        if (!GgufFolder.isGguf(n) || isSplitTail(n) || isProjectorFile(n)) return false
+        if (!file.isFile || file.length() <= 0 || !file.canRead()) return false
+        val p = file.absolutePath
+        return modelDirs.none { d -> p == d.absolutePath || p.startsWith(d.absolutePath.trimEnd('/') + "/") }
+    }
+
+    fun encode(paths: Collection<String>): String = paths.filter { it.startsWith("/") && '\n' !in it }.distinct().joinToString("\n")
+    fun decode(s: String?): List<String> = s.orEmpty().split('\n').map { it.trim() }.filter { it.startsWith("/") }.distinct()
+
+    /** GGUF 文件头 "GGUF"。 */
+    fun isGgufHeader(head: ByteArray, n: Int = head.size): Boolean =
+        n >= 4 && head[0] == 'G'.code.toByte() && head[1] == 'G'.code.toByte() && head[2] == 'U'.code.toByte() && head[3] == 'F'.code.toByte()
+}

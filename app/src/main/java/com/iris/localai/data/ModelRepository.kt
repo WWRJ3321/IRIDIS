@@ -66,7 +66,9 @@ class ModelRepository(private val context: Context) {
                 .filterNot { isSplitTail(it.fileName) }
                 .filterNot { KbEmbedModels.isEmbedFile(it.fileName) } // 知识库嵌入模型 are not chat models
         }
-        val list = ModelOrder.apply(ModelDirs.merge(listings) { it.fileName }.map { it.copy(alias = ModelAliases.of(it.fileName)) }.sortedBy { it.displayName.lowercase() }, savedOrder())
+        // 3.4.0：直接使用的原文件（文件还在才列出；路径记录保留，SD 卡 / 权限暂时不在时不丢）
+        val linkedList = linkedPaths().mapNotNull { p -> File(p).takeIf { it.isFile && it.length() > 0 }?.let { f -> entryOf(f, mnn)?.copy(linked = true) } }
+        val list = ModelOrder.apply(ModelDirs.merge(listings + listOf(linkedList)) { it.fileName }.map { it.copy(alias = ModelAliases.of(it.fileName)) }.sortedBy { it.displayName.lowercase() }, savedOrder())
         _models.value = list
         list
     }
@@ -189,6 +191,8 @@ class ModelRepository(private val context: Context) {
     fun find(fileName: String?): LocalModel? = fileName?.let { n -> _models.value.firstOrNull { it.fileName == n } }
 
     suspend fun delete(model: LocalModel) = withContext(Dispatchers.IO) {
+        // 3.4.0：直接使用的原文件只从列表移除，绝不删文件
+        if (model.linked || model.path in linkedPaths()) { saveLinks(linkedPaths() - model.path); refresh(); return@withContext }
         val f = File(model.path)
         // a GGUF model in its own folder → the whole folder (main + mmproj + shards) goes,
         // unless the folder is a models root or still holds another main model.
@@ -276,6 +280,32 @@ class ModelRepository(private val context: Context) {
     }
 
     private fun sanitizeFileName(name: String): String = ModelFiles.sanitizeFileName(name)
+
+    // ---- 3.4.0 直接使用原文件（[ModelLinks]） ----
+    private val linkPrefs by lazy { context.getSharedPreferences("iris_model_links", Context.MODE_PRIVATE) }
+    fun linkedPaths(): List<String> = ModelLinks.decode(linkPrefs.getString("paths", null))
+    private fun saveLinks(paths: Collection<String>) { linkPrefs.edit().putString("paths", ModelLinks.encode(paths)).apply() }
+
+    /** 选择器选中的文件能直接用就返回它（需全部文件访问、单个 GGUF、不在模型文件夹里），否则 null（照旧复制）。 */
+    fun linkCandidate(uri: Uri): File? = runCatching {
+        if (ModelFormat.GGUF !in EngineFactory.supportedFormats) return null
+        if (!runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false)) return null
+        if (!android.provider.DocumentsContract.isDocumentUri(context, uri)) return null
+        val root = android.os.Environment.getExternalStorageDirectory()?.absolutePath ?: return null
+        val path = ModelLinks.pathFromDocId(uri.authority, android.provider.DocumentsContract.getDocumentId(uri), root) ?: return null
+        File(path).takeIf { ModelLinks.canLink(it, location().listDirs + modelsDir) }
+    }.getOrNull()
+
+    /** 记下 [file] 的路径并列出（不复制）。重名、不是 GGUF 时抛出带说明的 IOException。 */
+    suspend fun link(file: File): LocalModel = withContext(Dispatchers.IO) {
+        if (find(file.name) != null) throw IOException(I18n.s(R.string.data_f95dbe, file.name))
+        val head = ByteArray(4)
+        val n = runCatching { file.inputStream().use { it.read(head) } }.getOrDefault(-1)
+        if (!ModelLinks.isGgufHeader(head, n)) throw IOException(I18n.s(R.string.data_0f2c7d))
+        saveLinks(linkedPaths() + file.absolutePath)
+        refresh()
+        find(file.name) ?: LocalModel(file.name, file.absolutePath, file.length(), ModelFormat.GGUF, linked = true)
+    }
 
     /**
      * copy a user-picked mmproj GGUF next to [model]; returns its file name (always contains "mmproj").

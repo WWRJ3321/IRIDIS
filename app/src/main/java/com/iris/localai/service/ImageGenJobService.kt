@@ -152,8 +152,11 @@ class ImageGenJobService : LifecycleService() {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "iris:imagegen")
             .apply { setReferenceCounted(false); acquire(MAX_WAKE_MS) }
-        lifecycleScope.launch { TaskProgress.slot(ImageGenMonitor.ID).collect { onTask(it) } }
     }
+
+    /** 3.4.0：进度订阅放到 startForeground 之后。放在 onCreate 里时，任务秒失败（如 Klein + 参考图）会在
+     *  startForeground 之前 stopSelf，系统抛 ForegroundServiceDidNotStartInTimeException 让整个应用崩掉。 */
+    private var watching = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -168,8 +171,12 @@ class ImageGenJobService : LifecycleService() {
             // 此刻不允许（后台启动、配额…）：照常生成，只是没有前台保活。
             Log.w(TAG, "startForeground failed", t)
             stopSelf()
+            return START_NOT_STICKY
         }
-        if (j == null || j.finished) onTask(j)
+        if (!watching) {
+            watching = true
+            lifecycleScope.launch { TaskProgress.slot(ImageGenMonitor.ID).collect { onTask(it) } }
+        }
         return START_NOT_STICKY
     }
 

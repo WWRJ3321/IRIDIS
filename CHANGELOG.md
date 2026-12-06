@@ -2,6 +2,22 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.0
+
+- 下载模型页新增「收藏」：打开模型点星标就能收藏，下载过的模型也会记下来，以后一点就能再找到。
+- 开了「全部文件访问」时，导入手机里已有的模型可以直接使用原文件，不用再复制一份；移除时只从列表去掉，不删文件。
+- 修复：生图时加了参考图，有时一点生成应用就闪退。
+- 内存不够被系统连续关掉时，不再每次打开都弹错误，也不会一打开又自动加载模型。
+- 下载、生成、生图时的后台通知更稳，很快结束的任务不会再让应用闪退。
+
+### 3.4.0 开发记录（3040001）
+
+- 生图闪退（问卷反馈，FLUX.2 Klein + 参考图）：ImageGenJobService 在 onCreate 里订阅任务进度，任务秒失败时会在 startForeground 之前 stopSelf，系统抛 ForegroundServiceDidNotStartInTimeException。订阅移到 startForeground 之后；GenerationService 同样处理；DownloadService 在 startForeground 前收到 stop 时先记下、进前台后再停，空任务也先进前台再停。
+- 连续被杀：CrashGate.killStreak 统计最近连续「前台 / 可见时被系统结束」的次数（getHistoricalProcessExitReasons 最近 4 条），≥2 时报告只记日志不弹窗（foldRepeat），启动预加载跳过并提示（PreloadDecision.SKIP_REPEATED_KILLS）。
+- 收藏 / 下载过：ModelBookmarks（纯函数）+ ModelBookmarkStore（SharedPreferences iris_model_bookmarks），下载模型页第 5 个标签；推荐详情和在线仓库面板标题右侧星标；下载完成（MNN 仓库、推荐 GGUF、在线 GGUF）记入下载过，最多 30 条。
+- 直接使用原文件：ModelLinks（文档 id → 路径、能否直接用）；开全部文件访问、单个 GGUF、不在模型文件夹时弹「直接使用 / 复制一份」；路径存 iris_model_links，refresh 时列出（LocalModel.linked），删除只移出列表。
+- 版本：3.4.0 / 3040001。
+
 ## 3.3.1
 
 - 对话页的进度胶囊缩成一个小圆点，不再挡住消息，点一下展开；出现和收起改成从角落长出来、缩回去。

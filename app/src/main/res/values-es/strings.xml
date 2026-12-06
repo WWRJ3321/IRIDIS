@@ -2602,4 +2602,25 @@
     <string name="b331_n5">Los modelos MoE que no caben en memoria ya no usan la NPU, evitando respuestas ilegibles.</string>
     <string name="b331_n6">Se corrigieron algunos fallos poco comunes: mover archivos al actualizar desde versiones muy antiguas es más estable y el servicio local ya no gira en vacío ante errores.</string>
     <string name="b331_n7">Algunas notas de Ajustes ya no quedan pegadas a la tarjeta de abajo, y la nota de NPU es más clara.</string>
+    <string name="v340_dl_tab_fav">Guardados</string>
+    <string name="v340_fav_title">Guardados</string>
+    <string name="v340_hist_title">Descargados antes</string>
+    <string name="v340_fav_empty">Toca la estrella de un modelo para guardarlo</string>
+    <string name="v340_hist_empty">Las descargas terminadas aparecen aquí</string>
+    <string name="v340_hist_clear">Borrar historial</string>
+    <string name="v340_fav_add">Guardar</string>
+    <string name="v340_fav_remove">Quitar de guardados</string>
+    <string name="v340_link_title">¿Usar el archivo tal cual?</string>
+    <string name="v340_link_body">%1$s no se copiará, así ahorras espacio. Si mueves o borras el archivo, vuelve a añadirlo.</string>
+    <string name="v340_link_use">Usar tal cual</string>
+    <string name="v340_link_copy">Copiar</string>
+    <string name="v340_link_remove">Quitar</string>
+    <string name="v340_link_remove_msg">%1$s solo se quitará de la lista; el archivo se queda.</string>
+    <string name="v340_linked_tag">Original</string>
+    <string name="engine_b340_kills">El sistema cerró la app dos veces seguidas, así que esta vez no se cargó el modelo automáticamente.</string>
+    <string name="b340_n1">Nueva pestaña Guardados en la página de descargas: toca la estrella para guardar un modelo; los que ya descargaste también aparecen.</string>
+    <string name="b340_n2">Con acceso a todos los archivos, un modelo que ya está en el teléfono se puede usar tal cual, sin copiarlo. Al quitarlo solo sale de la lista.</string>
+    <string name="b340_n3">Corregido: al añadir una imagen de referencia, la app podía cerrarse al tocar Generar.</string>
+    <string name="b340_n4">Si el sistema cierra la app varias veces por falta de memoria, el error ya no aparece en cada inicio ni el modelo se vuelve a cargar solo.</string>
+    <string name="b340_n5">Las notificaciones en segundo plano de descargas, respuestas e imágenes son más estables; las tareas muy cortas ya no cierran la app.</string>
 </resources>

@@ -88,10 +88,13 @@ object SearchText {
 internal fun GgufRepoSheet(vm: ModelsViewModel, hubActive: Boolean) {
     val c = Iris.colors
     val st by vm.search.collectAsStateWithLifecycle()
+    val favs by vm.bookmarks.favorites.collectAsStateWithLifecycle()
     val repo = st.repo ?: return
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
     IrisSheet(onDismiss = vm::closeRepo) {
-        SheetHeader(repo.id.substringAfter('/'))
+        SheetHeader(repo.id.substringAfter('/'), trailing = {
+            StarButton(com.iris.localai.data.ModelBookmarks.has(favs, repo.id)) { vm.toggleFavorite(repo.id, repo.site, repo.mnn) }
+        })
         // vc339：仓库里有投影时默认勾上，优先 Q8（其次 F16）。
         val visionFile = st.files?.projectors?.let { com.iris.localai.data.VisionProjector.preferred(it) }
         var withVision by remember(repo.id, visionFile != null) { mutableStateOf(com.iris.localai.data.VisionProjector.defaultChecked(visionFile != null)) }
