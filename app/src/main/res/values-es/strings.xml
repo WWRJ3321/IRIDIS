@@ -2597,4 +2597,7 @@
     <string name="b331_n1">En el chat, la cápsula de progreso se reduce a un punto pequeño y ya no tapa los mensajes; tócalo para abrirla. Ahora aparece y se recoge desde la esquina.</string>
     <string name="b331_n2">Al buscar modelos en línea, por defecto solo se muestran modelos de chat que puedes descargar directamente; los que requieren solicitud, de voz y de imagen aparecen al tocar Ver todo.</string>
     <string name="b331_n3">Recargar tras cambiar ajustes es más fiable: cerrar el panel ya no interrumpe la carga y, tras descargar el modelo anterior, se espera a que se libere memoria antes de cargar.</string>
+    <string name="v344_minicpm5_apex_purpose">Ligero y rápido; ideal con 16 GB</string>
+    <string name="b331_n4">MiniCPM5 ahora recomienda la versión APEX, más pequeña y rápida, en lugar de Q3.</string>
+    <string name="b331_n5">Los modelos MoE que no caben en memoria ya no usan la NPU, evitando respuestas ilegibles.</string>
 </resources>

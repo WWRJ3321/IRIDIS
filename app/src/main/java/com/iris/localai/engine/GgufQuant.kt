@@ -216,8 +216,12 @@ object GgufQuant {
     val GPU_BROKEN_ARCH = setOf("minicpm5_moe")
 
     /** The backend chain for a model with [info]: low-bit types never try the NPU, [GPU_BROKEN_ARCH] never the GPU (CPU is kept as the floor). */
-    fun chainFor(chain: List<Backend>, info: Info?): List<Backend> {
-        val noNpu = info?.lowBit == true
+    /**
+     * vc344：[moeCpu]（专家按需加载生效）时不走 NPU —— 专家留 CPU、其余在 HTP 会每层交替，
+     * 上游调度器在交替时会写坏输入（MiniCPM5 等出乱码）。整模型能常驻时不受影响。
+     */
+    fun chainFor(chain: List<Backend>, info: Info?, moeCpu: Boolean = false): List<Backend> {
+        val noNpu = info?.lowBit == true || (moeCpu && info?.moe == true)
         val noGpu = info?.arch in GPU_BROKEN_ARCH
         if (!noNpu && !noGpu) return chain
         val out = chain.filter { !(noNpu && it == Backend.NPU) && !(noGpu && it == Backend.GPU) }

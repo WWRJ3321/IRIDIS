@@ -81,6 +81,8 @@ object DownloadSources {
         put("openbmb/MiniCPM5-15B-A2.5B-GGUF", MsRepo("OpenBMB/MiniCPM5-15B-A2.5B-GGUF"))
         // 3.2.5 vc340：官方 Q3_gud LCO，魔搭 OpenBMB 同名仓库同一文件（sha256 eaf2ebe8…，2026-12-05 查 API）
         put("openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", MsRepo("OpenBMB/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"))
+        // vc344：魔搭 mudler 同名仓库，I-Compact 同大小同 sha256（API 2026-12-06）
+        put("mudler/MiniCPM5-15B-A2.5B-APEX-GGUF", MsRepo("mudler/MiniCPM5-15B-A2.5B-APEX-GGUF"))
         put("taobao-mnn/stable-diffusion-v1-5-mnn-general", MsRepo("MNN/stable-diffusion-v1-5-mnn", "general/"))
         put("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03", MsRepo("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03"))
     }

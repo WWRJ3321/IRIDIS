@@ -128,9 +128,12 @@ object RecommendedCatalog {
      * Q3_K_M（bartowski，HF 修订 8af4eab0…，sha256 3ae35f53…，魔搭无副本）恢复；LCO 改名「MiniCPM5 LCO …（实验）」自成系列，排在普通版后面。
      */
     const val MINICPM5_REPO = "openbmb/MiniCPM5-15B-A2.5B-GGUF"
-    const val MINICPM5_Q3_REPO = "bartowski/MiniCPM5-15B-A2.5B-GGUF"
     const val MINICPM5_Q4_BYTES = 9_115_883_936L
-    const val MINICPM5_Q3_BYTES = 7_511_274_784L
+    /** vc344：APEX-I-Compact（mudler，imatrix，HF 修订 b958ebf5…，2026-12-06 tree API），RJ 实测体积小速度快，替掉 bartowski Q3_K_M。 */
+    const val MINICPM5_APEX_REPO = "mudler/MiniCPM5-15B-A2.5B-APEX-GGUF"
+    const val MINICPM5_APEX_FILE = "MiniCPM5-15B-A2.5B-APEX-I-Compact.gguf"
+    const val MINICPM5_APEX_BYTES = 7_375_484_160L
+    const val MINICPM5_APEX_SHA256 = "ce9b7b52bdbc232a71cc9b58b72d6d05cc70a879d584d624d331bb5162c75b21"
     const val MINICPM5_LCO_REPO = "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"
     const val MINICPM5_LCO_NAME = "MiniCPM5 LCO 15B-A2.5B（实验）"
     const val MINICPM5_LCO_FILE = "MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf"
@@ -209,9 +212,9 @@ object RecommendedCatalog {
             quant = "Q4_K_M", licence = APACHE,
         ),
         Item(
-            MINICPM5_Q3_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B（Q3）", I18n.s(R.string.b325_minicpm5_q3_purpose),
-            MINICPM5_Q3_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_Q3_REPO, "MiniCPM5-15B-A2.5B-Q3_K_M.gguf", MINICPM5_Q3_BYTES),
-            quant = "Q3_K_M", licence = APACHE,
+            MINICPM5_APEX_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B（APEX）", I18n.s(R.string.v344_minicpm5_apex_purpose),
+            MINICPM5_APEX_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_APEX_REPO, MINICPM5_APEX_FILE, MINICPM5_APEX_BYTES, sha256 = MINICPM5_APEX_SHA256),
+            quant = "APEX-I-Compact", licence = APACHE,
         ),
         Item(
             MINICPM5_LCO_REPO, Section.CHAT, MINICPM5_LCO_NAME, I18n.s(R.string.v341_minicpm5_lco_purpose),

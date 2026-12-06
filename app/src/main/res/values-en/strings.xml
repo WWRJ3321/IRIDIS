@@ -2597,4 +2597,7 @@
     <string name="b331_n1">On the chat page the progress pill shrinks to a small dot so it no longer covers messages; tap it to expand. It now grows out of and shrinks back into the corner.</string>
     <string name="b331_n2">When browsing models online, only chat models you can download directly are shown by default; gated, voice and image models are hidden until you tap Show all.</string>
     <string name="b331_n3">Reloading after changing settings is more reliable: closing the settings panel no longer interrupts the load, and the app waits for memory to free up after unloading before loading again.</string>
+    <string name="v344_minicpm5_apex_purpose">Small and fast; best on 16 GB</string>
+    <string name="b331_n4">MiniCPM5 now recommends the smaller, faster APEX build instead of Q3.</string>
+    <string name="b331_n5">MoE models too big to fit in memory no longer use the NPU, which avoids garbled replies.</string>
 </resources>

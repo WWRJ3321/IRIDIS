@@ -2597,4 +2597,7 @@
     <string name="b331_n1">Auf der Chat-Seite schrumpft die Fortschrittskapsel zu einem kleinen Punkt und verdeckt keine Nachrichten mehr; antippen zum Aufklappen. Sie wächst jetzt aus der Ecke heraus und zieht sich dorthin zurück.</string>
     <string name="b331_n2">Bei der Online-Suche werden standardmäßig nur direkt ladbare Chat-Modelle gezeigt; Modelle mit Antrag, Sprach- und Bildmodelle erscheinen über „Alle zeigen“.</string>
     <string name="b331_n3">Neu laden nach Einstellungsänderungen ist zuverlässiger: Schließen des Einstellungsfensters bricht das Laden nicht mehr ab, und nach dem Entladen wird gewartet, bis Speicher frei ist.</string>
+    <string name="v344_minicpm5_apex_purpose">Klein und schnell, ideal ab 16 GB</string>
+    <string name="b331_n4">MiniCPM5: Empfohlen wird jetzt die kleinere, schnellere APEX-Version statt Q3.</string>
+    <string name="b331_n5">MoE-Modelle, die nicht ganz in den Speicher passen, nutzen die NPU nicht mehr – keine unlesbaren Antworten.</string>
 </resources>

@@ -148,7 +148,7 @@ class V340LcoTest {
     @Test fun catalogEntry() {
         // vc341：普通版两项恢复，LCO 一项保留（名字带 LCO，标实验）
         val items = RecommendedCatalog.ITEMS.filter { it.name.startsWith("MiniCPM5") }
-        assertEquals(3, items.size)
+        assertEquals(3, items.size) // vc344 Q3 → APEX
         val it = items.single { it.repoId == RecommendedCatalog.MINICPM5_LCO_REPO }
         assertTrue(it.id.contains("Q3_gud-LCO"))
         assertEquals("openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", it.repoId)

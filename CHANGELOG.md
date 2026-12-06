@@ -7,12 +7,15 @@
 - 对话页的进度胶囊缩成一个小圆点，不再挡住消息，点一下展开；出现和收起改成从角落长出来、缩回去。
 - 在线找模型时默认只显示能直接下载的对话模型，需要申请、语音和生图的先藏起来，点「显示全部」就能看到。
 - 改完参数重新加载更稳：关掉设置面板不会再打断加载，卸下旧模型后会等内存腾出来再加载。
+- MiniCPM5 推荐换成更小更快的 APEX 版，替掉原来的 Q3 版。
+- 内存放不下整个模型的 MoE 模型不再走 NPU，避免回复变成乱码。
 
-### 3.3.1 开发记录（vc343）
+### 3.3.1 开发记录（vc343–vc344）
 
 - 灵动岛：DynamicIsland 新增 compact（MainActivity 在对话页传 true），收起态 PILL 改为 34 dp 圆点（DotRing：图标外圈进度 / 不定进度转圈 / 完成失败符号），点开仍展开成卡片；生图完成大图不受影响（IslandLogic.dot）。进出场由 slideInVertically 改为以左下角为原点的 scaleIn / scaleOut（IslandLogic.GROW_FROM = 0.35）+ 淡入淡出，同一条弹簧。
 - 下载模型在线列表：GgufSearch.HitKind（TEXT / VOICE / IMAGE），HF 按 tags + pipeline_tag + GGUF 架构 + 名字判断，魔搭按 Tasks + 名字；拿不准算对话。默认只列 `!gated && kind == TEXT`（GgufSearch.listed），提示行显示隐藏数量，「显示全部」开关（rememberSaveable）。
 - 重新加载：ModelConfigSheet 的「重新加载以应用」改用 AppContainer.scope（以前用面板的 rememberCoroutineScope，关面板会取消正在进行的加载，导致加载失败）；设置页与对话页上下文长度的重载同样改用 AppContainer.scope。EngineManager.reload() 在 unload 与 load 之间等内存回收（ReloadSettle：每 250 ms 读 availMem，两次涨幅 < 64 MB 或满 3 秒即继续）。只改 Kotlin，原生库不变。
+- vc344：GgufQuant.chainFor 新增 moeCpu 参数，MoE 且专家按需加载（moe_cpu）时链里去掉 NPU（专家留 CPU、其余在 HTP 会每层交替，MiniCPM5 乱码），EngineManager 传入并记日志 `moe_cpu: NPU skipped`；整模型常驻的 MoE 仍可用 NPU。推荐里 MiniCPM5 Q3_K_M（bartowski）换成 APEX-I-Compact（mudler/MiniCPM5-15B-A2.5B-APEX-GGUF，7,375,484,160 B，sha256 ce9b7b52…，魔搭同名仓库同文件）。
 
 ## 3.3.0
 

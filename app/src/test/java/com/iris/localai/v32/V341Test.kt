@@ -67,7 +67,7 @@ class V341Test {
 
     @Test fun catalogOrder() {
         val chat = RecommendedCatalog.section(RecommendedCatalog.Section.CHAT)
-        val q3 = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_Q3_REPO }
+        val q3 = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_APEX_REPO }
         val q4 = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_REPO }
         val lco = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_LCO_REPO }
         assertTrue("$q3 $q4 $lco", q3 >= 0 && q4 > q3 && lco > q4)

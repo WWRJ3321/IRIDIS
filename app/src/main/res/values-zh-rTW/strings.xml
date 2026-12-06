@@ -2597,4 +2597,7 @@
     <string name="b331_n1">對話頁的進度膠囊縮成一個小圓點，不再擋住訊息，點一下展開；出現和收起改成從角落長出來、縮回去。</string>
     <string name="b331_n2">線上找模型時預設只顯示能直接下載的對話模型，需要申請、語音和生圖的先藏起來，點「顯示全部」就能看到。</string>
     <string name="b331_n3">改完參數重新載入更穩：關掉設定面板不會再打斷載入，卸下舊模型後會等記憶體騰出來再載入。</string>
+    <string name="v344_minicpm5_apex_purpose">體積小速度快，16 GB 推薦</string>
+    <string name="b331_n4">MiniCPM5 推薦換成更小更快的 APEX 版，替掉原來的 Q3 版。</string>
+    <string name="b331_n5">記憶體放不下整個模型的 MoE 模型不再走 NPU，避免回覆變成亂碼。</string>
 </resources>

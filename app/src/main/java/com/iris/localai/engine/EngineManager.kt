@@ -519,7 +519,8 @@ class EngineManager(
                 if (v.level == MemoryPreflight.Level.SHORT) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
             }
             val crashed = crashMemory.crashed(model.id)
-            val chain = GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant)
+            val chain = GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant, moeCpu)
+            if (moeCpu && preferred == Backend.NPU && Backend.NPU !in chain) Log.i(LoadTelemetry.TAG, "moe_cpu: NPU skipped (CPU/HTP split)")
             val errors = StringBuilder()
             options.firstOrNull { it.backend == preferred && !it.available }?.let {
                 errors.append("[${preferred.label}] ${it.reason}\n")
