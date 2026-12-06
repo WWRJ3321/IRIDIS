@@ -121,7 +121,7 @@ object DownloadText {
     val TRY_HINT: String get() = I18n.s(R.string.models_6ebc23)
 
     /** Tab index → online list (null = 推荐). */
-    /** 3.4.0：第 5 个标签「收藏」（收藏 + 下载过）。 */
+    /** 3.3.2：第 5 个标签「收藏」（收藏 + 下载过）。 */
     const val TAB_FAV = 4
     fun isOnline(tab: Int): Boolean = modeOf(tab) != null
 
@@ -703,7 +703,7 @@ private fun RecDetailSheet(
 
 
 
-/** 3.4.0 收藏星标（详情面板、仓库面板标题右侧）。 */
+/** 3.3.2 收藏星标（详情面板、仓库面板标题右侧）。 */
 @Composable
 internal fun StarButton(on: Boolean, onClick: () -> Unit) {
     PressableIcon(
@@ -714,7 +714,7 @@ internal fun StarButton(on: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** 3.4.0「收藏」标签：收藏的仓库，然后是下载过的（最新在前）。 */
+/** 3.3.2「收藏」标签：收藏的仓库，然后是下载过的（最新在前）。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.favoritesTab(
     favorites: List<com.iris.localai.data.ModelBookmarks.Entry>,
     history: List<com.iris.localai.data.ModelBookmarks.Entry>,

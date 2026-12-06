@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 3.4.0「下载模型 › 收藏」：收藏的模型仓库和下载过的仓库，方便以后再找。
+ * 3.3.2「下载模型 › 收藏」：收藏的模型仓库和下载过的仓库，方便以后再找。
  * 纯函数（编码、去重、上限）单元测试覆盖；[ModelBookmarkStore] 只负责存 SharedPreferences。
  */
 object ModelBookmarks {

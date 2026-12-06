@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 3.4.0：前台服务先进前台再停、连续被杀不反复弹窗、收藏 / 下载过、直接使用原文件。 */
+/** 3.3.2：前台服务先进前台再停、连续被杀不反复弹窗、收藏 / 下载过、直接使用原文件。 */
 class V340Test {
     private fun file(p: String) = File(p).let { if (it.exists()) it else File("../$p") }
     private fun src(p: String) = file("app/src/main/java/com/iris/localai/$p").readText()
@@ -93,17 +93,17 @@ class V340Test {
 
     @Test fun release() {
         val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.4.0", r.version)
+        assertEquals("3.3.2", r.version)
         assertEquals("3.3.1", UpdateNotes.RELEASES[1].version)
         assertEquals(listOf(R.string.b340_n1, R.string.b340_n2, R.string.b340_n3, R.string.b340_n4, R.string.b340_n5), r.items.map { it.res })
         val all = r.items.joinToString("\n") { it.text }
         for (w in listOf("未测试", "未真机", "Foreground", "GGUF", "SharedPreferences")) assertFalse(w, all.contains(w))
         val cl = file("CHANGELOG.md").readText()
-        assertTrue(cl.indexOf("## 3.4.0") in 0 until cl.indexOf("## 3.3.1"))
-        val top = cl.substringAfter("## 3.4.0").substringBefore("### 3.4.0 开发记录")
+        assertTrue(cl.indexOf("## 3.3.2") in 0 until cl.indexOf("## 3.3.1"))
+        val top = cl.substringAfter("## 3.3.2").substringBefore("### 3.3.2 开发记录")
         assertTrue(r.items.all { top.contains(it.text) })
         val g = file("app/build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 3040001") && g.contains("versionName = \"3.4.0\""))
+        assertTrue(g.contains("versionCode = 3030201") && g.contains("versionName = \"3.3.2\""))
     }
 
     @Test fun strings() {

@@ -446,7 +446,7 @@ class EngineManager(
         Log.i(LoadTelemetry.TAG, "preload at start: $d${s.lastModelFile?.let { " ($it)" } ?: ""}")
         if (d == PreloadDecision.SKIP_AFTER_NATIVE_CRASH) _preloadSkipNotice.value = startupGuard.skipNotice()
         if (d == PreloadDecision.LOAD && m != null && CrashReporter.killStreak(appContext) >= 2) {
-            // 3.4.0：连续两次以上在前台被系统结束 → 这次不自动加载，等用户手动加载。
+            // 3.3.2：连续两次以上在前台被系统结束 → 这次不自动加载，等用户手动加载。
             Log.i(LoadTelemetry.TAG, "preload at start: skipped (repeated kills)")
             _preloadSkipNotice.value = I18n.s(R.string.engine_b340_kills)
             return PreloadDecision.SKIP_REPEATED_KILLS

@@ -205,7 +205,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         c.models.delete(m)
     }
 
-    // 3.4.0：手机存储里的单个 GGUF 先问「直接使用 / 复制一份」
+    // 3.3.2：手机存储里的单个 GGUF 先问「直接使用 / 复制一份」
     private val _linkOffer = MutableStateFlow<Pair<Uri, java.io.File>?>(null)
     val linkOffer = _linkOffer.asStateFlow()
     fun dismissLinkOffer() { _linkOffer.value = null }
@@ -282,7 +282,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- 3.4.0 收藏 / 下载过 ----
+    // ---- 3.3.2 收藏 / 下载过 ----
     val bookmarks = com.iris.localai.data.ModelBookmarkStore.get(app)
     fun toggleFavorite(repoId: String, site: GgufSearch.Site = GgufSearch.Site.HF, mnn: Boolean = false) =
         bookmarks.toggleFavorite(com.iris.localai.data.ModelBookmarks.Entry(repoId, site.name, mnn))

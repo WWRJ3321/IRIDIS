@@ -154,7 +154,7 @@ class ImageGenJobService : LifecycleService() {
             .apply { setReferenceCounted(false); acquire(MAX_WAKE_MS) }
     }
 
-    /** 3.4.0：进度订阅放到 startForeground 之后。放在 onCreate 里时，任务秒失败（如 Klein + 参考图）会在
+    /** 3.3.2：进度订阅放到 startForeground 之后。放在 onCreate 里时，任务秒失败（如 Klein + 参考图）会在
      *  startForeground 之前 stopSelf，系统抛 ForegroundServiceDidNotStartInTimeException 让整个应用崩掉。 */
     private var watching = false
 

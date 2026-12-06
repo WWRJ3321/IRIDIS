@@ -3,7 +3,7 @@ package com.iris.localai.data
 import java.io.File
 
 /**
- * 3.4.0「直接使用原文件」：开了全部文件访问时，手机存储里（如 Download）的单个 GGUF 不再复制一份到
+ * 3.3.2「直接使用原文件」：开了全部文件访问时，手机存储里（如 Download）的单个 GGUF 不再复制一份到
  * 模型文件夹，而是记下它的路径直接加载。移除时只从列表去掉，**绝不删原文件**。
  * 纯 java.io（V340Test 覆盖）；ModelRepository 负责 SharedPreferences 与系统选择器的 Uri。
  */

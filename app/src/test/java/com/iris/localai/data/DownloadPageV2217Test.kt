@@ -70,7 +70,7 @@ class DownloadPageV2217Test {
     }
 
     @Test fun tabsAndStatusLine() {
-        assertEquals(listOf("推荐", "热门", "最新", "适合本机"), DownloadText.TABS)
+        assertEquals(listOf("推荐", "热门", "最新", "适合本机", "收藏"), DownloadText.TABS)
         assertNull(DownloadText.modeOf(0))
         GgufSearch.Browse.entries.forEach { assertEquals(it, DownloadText.modeOf(DownloadText.tabOf(it))) }
         assertEquals(GgufSearch.Browse.HOT, DownloadText.searchMode(0))

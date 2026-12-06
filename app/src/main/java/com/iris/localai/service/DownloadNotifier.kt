@@ -193,7 +193,7 @@ class DownloadService : android.app.Service() {
     override fun onCreate() { super.onCreate(); instance = this }
     override fun onDestroy() { if (instance === this) instance = null; super.onDestroy() }
 
-    /** 3.4.0：startForegroundService 之后必须先进前台再停，否则系统强杀整个应用（下载秒完成 / 秒失败时会撞上）。 */
+    /** 3.3.2：startForegroundService 之后必须先进前台再停，否则系统强杀整个应用（下载秒完成 / 秒失败时会撞上）。 */
     @Volatile private var foreground = false
     @Volatile private var stopPending = false
 

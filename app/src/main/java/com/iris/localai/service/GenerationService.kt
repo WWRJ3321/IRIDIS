@@ -89,7 +89,7 @@ class GenerationService : LifecycleService() {
             .apply { setReferenceCounted(false); acquire(MAX_WAKE_MS) }
     }
 
-    /** 3.4.0：订阅放到 startForeground 之后，避免先 stopSelf 再前台导致系统强杀（同生图服务）。 */
+    /** 3.3.2：订阅放到 startForeground 之后，避免先 stopSelf 再前台导致系统强杀（同生图服务）。 */
     private var watching = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

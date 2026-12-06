@@ -66,7 +66,7 @@ class ModelRepository(private val context: Context) {
                 .filterNot { isSplitTail(it.fileName) }
                 .filterNot { KbEmbedModels.isEmbedFile(it.fileName) } // 知识库嵌入模型 are not chat models
         }
-        // 3.4.0：直接使用的原文件（文件还在才列出；路径记录保留，SD 卡 / 权限暂时不在时不丢）
+        // 3.3.2：直接使用的原文件（文件还在才列出；路径记录保留，SD 卡 / 权限暂时不在时不丢）
         val linkedList = linkedPaths().mapNotNull { p -> File(p).takeIf { it.isFile && it.length() > 0 }?.let { f -> entryOf(f, mnn)?.copy(linked = true) } }
         val list = ModelOrder.apply(ModelDirs.merge(listings + listOf(linkedList)) { it.fileName }.map { it.copy(alias = ModelAliases.of(it.fileName)) }.sortedBy { it.displayName.lowercase() }, savedOrder())
         _models.value = list
@@ -191,7 +191,7 @@ class ModelRepository(private val context: Context) {
     fun find(fileName: String?): LocalModel? = fileName?.let { n -> _models.value.firstOrNull { it.fileName == n } }
 
     suspend fun delete(model: LocalModel) = withContext(Dispatchers.IO) {
-        // 3.4.0：直接使用的原文件只从列表移除，绝不删文件
+        // 3.3.2：直接使用的原文件只从列表移除，绝不删文件
         if (model.linked || model.path in linkedPaths()) { saveLinks(linkedPaths() - model.path); refresh(); return@withContext }
         val f = File(model.path)
         // a GGUF model in its own folder → the whole folder (main + mmproj + shards) goes,
@@ -281,7 +281,7 @@ class ModelRepository(private val context: Context) {
 
     private fun sanitizeFileName(name: String): String = ModelFiles.sanitizeFileName(name)
 
-    // ---- 3.4.0 直接使用原文件（[ModelLinks]） ----
+    // ---- 3.3.2 直接使用原文件（[ModelLinks]） ----
     private val linkPrefs by lazy { context.getSharedPreferences("iris_model_links", Context.MODE_PRIVATE) }
     fun linkedPaths(): List<String> = ModelLinks.decode(linkPrefs.getString("paths", null))
     private fun saveLinks(paths: Collection<String>) { linkPrefs.edit().putString("paths", ModelLinks.encode(paths)).apply() }

@@ -237,7 +237,7 @@ object CrashGate {
     fun isKill(reason: Int): Boolean = reason == ApplicationExitInfo.REASON_SIGNALED || reason == ApplicationExitInfo.REASON_LOW_MEMORY
 
     /**
-     * 3.4.0：最近连续几次是「在前台 / 可见时被系统结束」（多半内存不足）。其他任何退出都会打断。
+     * 3.3.2：最近连续几次是「在前台 / 可见时被系统结束」（多半内存不足）。其他任何退出都会打断。
      * ≥2 时：报告不再每次弹（只记日志），启动也不再自动加载上次的模型，免得每次打开都被杀、都弹窗。
      */
     fun killStreak(exits: List<Exit>): Int = exits.takeWhile { isKill(it.reason) && it.importance in 1..IMPORTANCE_VISIBLE }.size
