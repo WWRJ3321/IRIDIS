@@ -2600,4 +2600,5 @@
     <string name="v344_minicpm5_apex_purpose">小さく高速、16 GB 向け</string>
     <string name="b331_n4">MiniCPM5 のおすすめを、より小さく速い APEX 版に変更しました（Q3 版の代わり）。</string>
     <string name="b331_n5">メモリに収まらない MoE モデルは NPU を使わなくなり、文字化けを防ぎます。</string>
+    <string name="b331_n6">まれな不具合をいくつか修正：かなり古いバージョンからの更新時のファイル移動が安定し、ローカルサービスがエラー時に空回りしなくなりました。</string>
 </resources>

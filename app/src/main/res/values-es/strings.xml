@@ -2600,4 +2600,5 @@
     <string name="v344_minicpm5_apex_purpose">Ligero y rápido; ideal con 16 GB</string>
     <string name="b331_n4">MiniCPM5 ahora recomienda la versión APEX, más pequeña y rápida, en lugar de Q3.</string>
     <string name="b331_n5">Los modelos MoE que no caben en memoria ya no usan la NPU, evitando respuestas ilegibles.</string>
+    <string name="b331_n6">Se corrigieron algunos fallos poco comunes: mover archivos al actualizar desde versiones muy antiguas es más estable y el servicio local ya no gira en vacío ante errores.</string>
 </resources>

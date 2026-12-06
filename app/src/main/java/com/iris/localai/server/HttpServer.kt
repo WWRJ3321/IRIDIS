@@ -53,13 +53,15 @@ class HttpServer(
         ss.bind(InetSocketAddress(bindAddress, port), 32)
         socket = ss
         acceptJob = scope.launch {
+            var fails = 0
             while (isActive) {
                 val client = try {
-                    ss.accept()
+                    ss.accept().also { fails = 0 }
                 } catch (e: IOException) {
                     if (ss.isClosed) break // closed by stop()
-                    Log.w(TAG, "accept failed", e) // e.g. EMFILE: back off instead of spinning or dying
-                    delay(100)
+                    fails++
+                    if (fails == 1 || fails % 20 == 0) Log.w(TAG, "accept failed ($fails)", e) // e.g. EMFILE
+                    delay(acceptBackoffMs(fails)) // back off instead of spinning or dying
                     continue
                 }
                 clients += client
@@ -363,3 +365,7 @@ class HttpResponder(private val out: OutputStream, private val cors: Boolean = t
         const val DEFAULT_ALLOW_HEADERS = "Authorization, Content-Type"
     }
 }
+
+
+/** Wait before retrying a failed accept: 100 ms doubling up to 5 s. */
+internal fun acceptBackoffMs(fails: Int): Long = (100L shl (fails - 1).coerceIn(0, 6)).coerceAtMost(5_000L)

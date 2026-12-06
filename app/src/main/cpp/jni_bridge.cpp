@@ -111,7 +111,7 @@ IRIS_JNI(nativeGpuTicks)(JNIEnv *, jclass) {
 
 JNIEXPORT jstring JNICALL
 IRIS_JNI(nativeGpuLastLog)(JNIEnv *env, jclass) {
-    return env->NewStringUTF(iris::gpu_last_log().c_str());
+    return utf8_to_jstring(env, iris::gpu_last_log());
 }
 
 JNIEXPORT jlong JNICALL

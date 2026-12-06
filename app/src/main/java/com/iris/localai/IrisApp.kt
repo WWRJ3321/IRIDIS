@@ -236,9 +236,8 @@ class IrisApp : Application() {
                     if (r.ok) "已把 ${r.copied + r.skipped} 个工作区文件迁移到 ${container.agent.workspace.value.root.path}" + (if (r.renamed > 0) "（${r.renamed} 个重名文件加了「（私有目录）」后缀）" else "")
                     else "工作区迁移未完成：${r.failed} 个文件复制失败，原文件仍保留在应用私有目录，下次启动会再试"
             }
-        }
-        // package com.iridis — move Download/IRISLocalAI to Download/IRIDIS once, drop a stale SAF grant.
-        container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            // (same coroutine, in order: the moves below touch the folder the copy above writes into)
+            // package com.iridis — move Download/IRISLocalAI to Download/IRIDIS once, drop a stale SAF grant.
             runCatching { container.agent.clearStaleTreeGrant() }.onFailure { android.util.Log.w("IrisWorkspace", "tree grant cleanup failed", it) }
             runCatching { container.agent.migrateLegacyFolder() }.onFailure { android.util.Log.w("IrisWorkspace", "legacy folder migration failed", it) }.getOrNull()?.let { r ->
                 if (r.copied + r.skipped > 0) container.agent.workspaceNote.value =

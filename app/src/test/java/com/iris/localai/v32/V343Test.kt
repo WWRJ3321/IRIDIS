@@ -27,7 +27,7 @@ class V343Test {
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.3.1", r.version)
         assertEquals("3.3.0", UpdateNotes.RELEASES[1].version)
-        assertEquals(listOf(R.string.b331_n1, R.string.b331_n2, R.string.b331_n3, R.string.b331_n4, R.string.b331_n5), r.items.map { it.res })
+        assertEquals(listOf(R.string.b331_n1, R.string.b331_n2, R.string.b331_n3, R.string.b331_n4, R.string.b331_n5, R.string.b331_n6), r.items.map { it.res })
         val all = r.items.joinToString("\n") { it.text }
         for (w in listOf("未测试", "未真机", "vc3", "GGUF", "scope", "availMem")) assertFalse(w, all.contains(w))
         val cl = root("CHANGELOG.md")

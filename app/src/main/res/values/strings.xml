@@ -2601,4 +2601,5 @@
     <string name="v344_minicpm5_apex_purpose">体积小速度快，16 GB 推荐</string>
     <string name="b331_n4">MiniCPM5 推荐换成更小更快的 APEX 版，替掉原来的 Q3 版。</string>
     <string name="b331_n5">内存放不下整个模型的 MoE 模型不再走 NPU，避免回复变成乱码。</string>
+    <string name="b331_n6">修好几处少见的小毛病：从很老的版本升级时文件搬家更稳，本地服务出错时不再反复空转。</string>
 </resources>
