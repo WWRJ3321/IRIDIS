@@ -1144,7 +1144,7 @@
     <string name="settings_fc69cd">KV 平移</string>
     <string name="settings_6649d1">KV 上下文平移</string>
     <string name="settings_0ab786">GenieX（高通）</string>
-    <string name="settings_9a3ae4">GGUF 选 NPU 时由 GenieX 运行；QAIRT 模型文件夹可直接导入。</string>
+    <string name="settings_9a3ae4">选 NPU 时用这里的运行库；高通的模型文件夹也能直接导入。</string>
     <string name="settings_dc39b3">%1$s。GenieX 引擎所需；约 %2$s MB 下载，只保留本机用到的库，安装后约 %3$s MB</string>
     <string name="settings_cd84be">（本机不支持 QAIRT 包，仅 GGUF）</string>
     <string name="settings_d58a87">%1$s · 已安装（GenieX %2$s）</string>
@@ -2602,4 +2602,5 @@
     <string name="b331_n4">MiniCPM5 推荐换成更小更快的 APEX 版，替掉原来的 Q3 版。</string>
     <string name="b331_n5">内存放不下整个模型的 MoE 模型不再走 NPU，避免回复变成乱码。</string>
     <string name="b331_n6">修好几处少见的小毛病：从很老的版本升级时文件搬家更稳，本地服务出错时不再反复空转。</string>
+    <string name="b331_n7">设置里几处说明小字和下面的卡片挤在一起，现在留出了间距；NPU 那句说明改得更好懂。</string>
 </resources>

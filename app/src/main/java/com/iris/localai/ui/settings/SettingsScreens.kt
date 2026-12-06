@@ -417,6 +417,7 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                     vm.geniex?.let { gx -> GenieXRuntimeRow(gx, onInstall = vm::installGeniex, onCancel = vm::cancelGeniex, onDelete = vm::deleteGeniex) }
                 }
                 if (vm.geniex != null) GroupFootnote(I18n.s(R.string.settings_9a3ae4))
+                Spacer(Modifier.height(IrisDimens.space16)) // the 识图 card below has no title: keep it off the note
             }
 
             // 识图（mmproj）：GGUF 视觉投影器跑 CPU 还是 GPU；GPU = 原「识图用 GPU」开关打开（沿用 visionGpu，不迁移）。

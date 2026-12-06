@@ -1143,7 +1143,7 @@
     <string name="settings_fc69cd">KV शिफ़्ट</string>
     <string name="settings_6649d1">KV संदर्भ शिफ़्ट</string>
     <string name="settings_0ab786">GenieX (Qualcomm)</string>
-    <string name="settings_9a3ae4">NPU पर GGUF, GenieX से चलता है; QAIRT मॉडल फ़ोल्डर सीधे इम्पोर्ट हो सकते हैं।</string>
+    <string name="settings_9a3ae4">NPU चुनने पर इनका उपयोग होता है। Qualcomm के मॉडल फ़ोल्डर सीधे इम्पोर्ट किए जा सकते हैं।</string>
     <string name="settings_dc39b3">%1$s। GenieX इंजन के लिए ज़रूरी; लगभग %2$s MB डाउनलोड, केवल इस डिवाइस में उपयोग होने वाली लाइब्रेरी रखी जाती हैं, इंस्टॉल के बाद लगभग %3$s MB</string>
     <string name="settings_cd84be">(इस डिवाइस पर QAIRT पैकेज समर्थित नहीं, केवल GGUF)</string>
     <string name="settings_d58a87">%1$s · इंस्टॉल है (GenieX %2$s)</string>
@@ -2601,4 +2601,5 @@
     <string name="b331_n4">MiniCPM5 के लिए अब Q3 की जगह छोटा और तेज़ APEX संस्करण सुझाया जाता है।</string>
     <string name="b331_n5">जो MoE मॉडल पूरी तरह मेमोरी में नहीं आते, वे अब NPU नहीं इस्तेमाल करते, ताकि जवाब गड़बड़ न हों।</string>
     <string name="b331_n6">कुछ दुर्लभ समस्याएँ ठीक कीं: बहुत पुराने संस्करण से अपडेट करते समय फ़ाइलें ले जाना अधिक स्थिर है, और त्रुटि पर स्थानीय सेवा बार-बार खाली नहीं घूमती।</string>
+    <string name="b331_n7">सेटिंग्स में कुछ नोट अब नीचे वाले कार्ड से सटे नहीं रहते, और NPU वाला नोट समझना आसान है।</string>
 </resources>

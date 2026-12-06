@@ -1143,7 +1143,7 @@
     <string name="settings_fc69cd">KV-Verschiebung</string>
     <string name="settings_6649d1">KV-Kontextverschiebung</string>
     <string name="settings_0ab786">GenieX (Qualcomm)</string>
-    <string name="settings_9a3ae4">GGUF auf der NPU läuft über GenieX; QAIRT-Modellordner lassen sich direkt importieren.</string>
+    <string name="settings_9a3ae4">Wird verwendet, wenn du NPU wählst. Qualcomm-Modellordner lassen sich direkt importieren.</string>
     <string name="settings_dc39b3">%1$s. Für die GenieX-Engine nötig; ca. %2$s MB Download, nur die für dieses Gerät nötigen Bibliotheken bleiben, installiert ca. %3$s MB</string>
     <string name="settings_cd84be">(QAIRT-Pakete auf diesem Gerät nicht unterstützt, nur GGUF)</string>
     <string name="settings_d58a87">%1$s · Installiert (GenieX %2$s)</string>
@@ -2601,4 +2601,5 @@
     <string name="b331_n4">MiniCPM5: Empfohlen wird jetzt die kleinere, schnellere APEX-Version statt Q3.</string>
     <string name="b331_n5">MoE-Modelle, die nicht ganz in den Speicher passen, nutzen die NPU nicht mehr – keine unlesbaren Antworten.</string>
     <string name="b331_n6">Einige seltene Fehler behoben: Das Verschieben von Dateien beim Update von sehr alten Versionen ist stabiler, und der lokale Dienst dreht bei Fehlern nicht mehr durch.</string>
+    <string name="b331_n7">Einige Hinweise in den Einstellungen kleben nicht mehr an der Karte darunter, und der NPU-Hinweis ist verständlicher.</string>
 </resources>

@@ -28,6 +28,7 @@ object UpdateNotes {
             f(R.string.b331_n4, "MiniCPM5 推荐换成更小更快的 APEX 版，替掉原来的 Q3 版。"),
             b(R.string.b331_n5, "内存放不下整个模型的 MoE 模型不再走 NPU，避免回复变成乱码。"),
             b(R.string.b331_n6, "修好几处少见的小毛病：从很老的版本升级时文件搬家更稳，本地服务出错时不再反复空转。"),
+            b(R.string.b331_n7, "设置里几处说明小字和下面的卡片挤在一起，现在留出了间距；NPU 那句说明改得更好懂。"),
         )),
         Release("3.3.0", listOf(
             f(R.string.b330_n1, "支持 MiniCPM5-15B-A2.5B（面壁的 MoE 模型，会思考）：推荐里有 Q4、Q3 两个版本，官方 LCO 版也能下载（标为实验），LCO 版可以调「激活专家数」。"),

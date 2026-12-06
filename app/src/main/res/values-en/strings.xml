@@ -1143,7 +1143,7 @@
     <string name="settings_fc69cd">KV shift</string>
     <string name="settings_6649d1">KV context shift</string>
     <string name="settings_0ab786">GenieX (Qualcomm)</string>
-    <string name="settings_9a3ae4">GGUF on NPU runs via GenieX; QAIRT model folders can be imported directly.</string>
+    <string name="settings_9a3ae4">Used when you pick NPU. Qualcomm model folders can be imported directly.</string>
     <string name="settings_dc39b3">%1$s. Required by the GenieX engine; about %2$s MB download, keeps only the libraries this device uses, about %3$s MB installed</string>
     <string name="settings_cd84be">(QAIRT packages not supported on this device, GGUF only)</string>
     <string name="settings_d58a87">%1$s · Installed (GenieX %2$s)</string>
@@ -2601,4 +2601,5 @@
     <string name="b331_n4">MiniCPM5 now recommends the smaller, faster APEX build instead of Q3.</string>
     <string name="b331_n5">MoE models too big to fit in memory no longer use the NPU, which avoids garbled replies.</string>
     <string name="b331_n6">Fixed a few rare issues: moving files when upgrading from very old versions is steadier, and the local service no longer spins on errors.</string>
+    <string name="b331_n7">A few notes in Settings no longer crowd the card below them, and the NPU note is easier to read.</string>
 </resources>

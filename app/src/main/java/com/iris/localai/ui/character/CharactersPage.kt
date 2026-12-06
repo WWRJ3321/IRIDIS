@@ -402,7 +402,7 @@ private fun CharacterEditor(entry: CharacterStore.Entry?, onClose: () -> Unit, o
                 HairlineDivider()
                 Field(I18n.s(R.string.ch232_bind_style), imageStyle, { imageStyle = it }, single = true)
             }
-
+            Spacer(Modifier.height(IrisDimens.space16))
             SettingsGroup {
                 SettingsRow(I18n.s(R.string.ch232_advanced), onClick = { advanced = !advanced },
                     trailing = { Text(if (advanced) "−" else "+", style = IrisType.body, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8)) })

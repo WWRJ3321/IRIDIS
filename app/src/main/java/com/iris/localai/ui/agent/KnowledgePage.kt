@@ -330,6 +330,7 @@ fun KnowledgePage(
                 KbEmbedRow(agent.knowledge, inGroup = true) // 语义检索：嵌入模型；2.6.1 并入同一张卡片
             }
             GroupFootnote(KnowledgeText.NOTE)
+            Spacer(Modifier.height(IrisDimens.space16))
             // 回收站 — deleted files and folders, kept 30 days.
             SettingsGroup {
                 SettingsRow(

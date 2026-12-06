@@ -1143,7 +1143,7 @@
     <string name="settings_fc69cd">Desplazamiento KV</string>
     <string name="settings_6649d1">Desplazamiento de contexto KV</string>
     <string name="settings_0ab786">GenieX (Qualcomm)</string>
-    <string name="settings_9a3ae4">GGUF en NPU usa GenieX; las carpetas de modelos QAIRT se importan directamente.</string>
+    <string name="settings_9a3ae4">Se usan al elegir NPU. Las carpetas de modelos de Qualcomm se pueden importar directamente.</string>
     <string name="settings_dc39b3">%1$s. Necesario para el motor GenieX; descarga de unos %2$s MB, solo se conservan las bibliotecas que usa este dispositivo, unos %3$s MB instalado</string>
     <string name="settings_cd84be">(Este dispositivo no admite paquetes QAIRT, solo GGUF)</string>
     <string name="settings_d58a87">%1$s · Instalado (GenieX %2$s)</string>
@@ -2601,4 +2601,5 @@
     <string name="b331_n4">MiniCPM5 ahora recomienda la versión APEX, más pequeña y rápida, en lugar de Q3.</string>
     <string name="b331_n5">Los modelos MoE que no caben en memoria ya no usan la NPU, evitando respuestas ilegibles.</string>
     <string name="b331_n6">Se corrigieron algunos fallos poco comunes: mover archivos al actualizar desde versiones muy antiguas es más estable y el servicio local ya no gira en vacío ante errores.</string>
+    <string name="b331_n7">Algunas notas de Ajustes ya no quedan pegadas a la tarjeta de abajo, y la nota de NPU es más clara.</string>
 </resources>

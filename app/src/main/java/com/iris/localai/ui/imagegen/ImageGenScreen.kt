@@ -590,6 +590,7 @@ internal fun Thumb(path: String, modifier: Modifier, maxSide: Int = 320, fit: Bo
 private fun SelfCheckCard(report: String?, onRun: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    Spacer(Modifier.height(IrisDimens.space12)) // opens right under the fold's own card
     SettingsGroup {
         Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space12)) {
             Text(I18n.s(R.string.imagegen_82fc22), style = IrisType.secondary, color = Iris.colors.textSecondary)

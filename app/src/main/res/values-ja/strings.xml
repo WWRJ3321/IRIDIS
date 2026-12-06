@@ -1143,7 +1143,7 @@
     <string name="settings_fc69cd">KVシフト</string>
     <string name="settings_6649d1">KVコンテキストシフト</string>
     <string name="settings_0ab786">GenieX（Qualcomm）</string>
-    <string name="settings_9a3ae4">GGUF を NPU で使うと GenieX で動作。QAIRT モデルフォルダーはそのまま読み込めます。</string>
+    <string name="settings_9a3ae4">NPU を選ぶとこのランタイムを使います。Qualcomm のモデルフォルダーもそのまま読み込めます。</string>
     <string name="settings_dc39b3">%1$s。GenieXエンジンに必要です。約%2$s MBをダウンロードし、この端末で使うライブラリだけを残します。インストール後は約%3$s MB</string>
     <string name="settings_cd84be">（この端末はQAIRTパッケージ非対応、GGUFのみ）</string>
     <string name="settings_d58a87">%1$s · インストール済み（GenieX %2$s）</string>
@@ -2601,4 +2601,5 @@
     <string name="b331_n4">MiniCPM5 のおすすめを、より小さく速い APEX 版に変更しました（Q3 版の代わり）。</string>
     <string name="b331_n5">メモリに収まらない MoE モデルは NPU を使わなくなり、文字化けを防ぎます。</string>
     <string name="b331_n6">まれな不具合をいくつか修正：かなり古いバージョンからの更新時のファイル移動が安定し、ローカルサービスがエラー時に空回りしなくなりました。</string>
+    <string name="b331_n7">設定の一部で説明文が下のカードに詰まっていたのを修正し、NPU の説明もわかりやすくしました。</string>
 </resources>
