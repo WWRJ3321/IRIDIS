@@ -196,7 +196,11 @@ class ModelConfigRepository(context: Context) {
             // an old per-model 「推理引擎」 is read once and folded into the backend.
             .mapValues { GgufEngineRule.migrate(it.value.sanitized()) }
             .filterValues { !it.isEmpty }
-    }.getOrDefault(emptyMap())
+    }.getOrElse {
+        // 3.3.4：解码失败先把原文件改名为 .bad 保留，再用空配置，避免下次写入覆盖。
+        runCatching { if (file.isFile) file.renameTo(File(file.path + ".bad")) }
+        emptyMap()
+    }
 
     private fun write(map: Map<String, ModelOverrides>) {
         runCatching {

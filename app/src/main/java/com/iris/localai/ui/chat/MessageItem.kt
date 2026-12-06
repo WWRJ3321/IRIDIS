@@ -139,8 +139,8 @@ fun UserMessage(
         }
         if (message.content.isNotBlank()) Box(
             Modifier
-                .clip(IrisRadius.bubbleShape)
-                .background(c.surfaceVariant)
+                // 3.3.4：不用 clip（连续圆角 Outline.Generic 的命中测试在长列表远处会失灵），背景直接按气泡形状画。
+                .background(c.surfaceVariant, IrisRadius.bubbleShape)
                 .combinedClickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, // r4：长按不再留大圆水波影子
                     onClick = {}, onLongClick = {

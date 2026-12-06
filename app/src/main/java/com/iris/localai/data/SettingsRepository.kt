@@ -22,7 +22,8 @@ import kotlinx.serialization.json.Json
 /** Settings persisted as one JSON blob in SharedPreferences; unknown/old keys are tolerated. */
 class SettingsRepository(context: Context) {
     private val prefs = context.getSharedPreferences("iris_settings_v2", Context.MODE_PRIVATE)
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    // 3.3.4：coerceInputValues 让类型不符/非法枚举的字段退回默认值，而不是整份设置解码失败。
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     private val lock = Any()
 
     private val _settings = MutableStateFlow(read())
@@ -88,7 +89,12 @@ class SettingsRepository(context: Context) {
     }
 
     private fun read(): AppSettings = prefs.getString(KEY, null)
-        ?.let { runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull() }
+        ?.let { raw ->
+            runCatching { json.decodeFromString(AppSettings.serializer(), raw) }
+                // 3.3.4：解码失败先把原文备份到 "${KEY}_bad"，再退回默认值，避免下次写入时覆盖丢失。
+                .onFailure { runCatching { prefs.edit().putString("${KEY}_bad", raw).apply() } }
+                .getOrNull()
+        }
         ?.migrated()
         ?.sanitized()
         ?: AppSettings().migrated()

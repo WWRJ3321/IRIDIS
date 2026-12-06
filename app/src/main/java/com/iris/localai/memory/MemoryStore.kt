@@ -123,7 +123,8 @@ class MemoryStore(private val dir: File) {
         const val MAX_ITEMS = 200
         const val ITEM_MAX = 300
         const val MAX_PENDING = 30
-        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        // 3.3.4：coerceInputValues 让个别坏字段退回默认值，而不是整份记忆解码失败。
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     }
 
     private val lock = Any()
@@ -138,7 +139,11 @@ class MemoryStore(private val dir: File) {
 
     private fun load(): MemoryFile {
         val f = File(dir, FILE)
-        if (f.isFile) return runCatching { json.decodeFromString(MemoryFile.serializer(), f.readText(Charsets.UTF_8)) }.getOrElse { MemoryFile() }
+        if (f.isFile) return runCatching { json.decodeFromString(MemoryFile.serializer(), f.readText(Charsets.UTF_8)) }.getOrElse {
+            // 3.3.4：解码失败先把原文件改名为 "$FILE.bad-<时间戳>" 保留，再用空记忆，避免下次保存覆盖。
+            runCatching { f.renameTo(File(dir, "$FILE.bad-${System.currentTimeMillis()}")) }
+            MemoryFile()
+        }
         val user = File(dir, MemoryTarget.USER.fileName)
         val mem = File(dir, MemoryTarget.MEMORY.fileName)
         if (!user.isFile && !mem.isFile) return MemoryFile()

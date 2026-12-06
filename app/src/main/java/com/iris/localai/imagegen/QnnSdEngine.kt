@@ -313,8 +313,8 @@ class QnnSdEngine(
 
     override suspend fun generate(req: ImageRequest, model: ImageModel, onProgress: (step: Int, total: Int) -> Unit): Result<ByteArray> =
         runCatching {
-            cancelled.set(false)
             val pixels = synchronized(lock) {
+                cancelled.set(false) // 3.3.4：取到锁后才复位，避免排队中的新请求把正在跑的上一次的取消冲掉。
                 val (p, tok) = ensureLoaded(model)
                 if (cancelled.get()) throw SdPipeline.CancelledException()
                 // HTP to max clocks for the denoising loop only; back to DCVS right after (also on failure/cancel).

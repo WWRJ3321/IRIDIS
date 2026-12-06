@@ -119,23 +119,28 @@ class Translator(
     private var loadedPack: TranslatePack? = null
     private var handle = 0L
 
-    private suspend fun handleFor(pack: TranslatePack): Long = nativeLock.withLock {
+    // 3.3.4：加载逻辑拆成不加锁的 loadLocked，调用方必须已持有 nativeLock，翻译与释放互斥。
+    private fun loadLocked(pack: TranslatePack): Long {
         if (loadedPack == pack && handle != 0L) return handle
         if (handle != 0L) { BergamotNative.nativeFree(handle); handle = 0L; loadedPack = null }
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
         val h = BergamotNative.nativeLoad(BergamotConfig.yaml(pack, packs.dir(pack), threads))
         if (h == 0L) throw IllegalStateException(I18n.s(R.string.translate_50b9cf))
         handle = h; loadedPack = pack
-        h
+        return h
     }
 
     private fun viaOffline(text: String, source: TransLang, target: TransLang): Flow<String> = flow {
         val pack = TranslatePack.of(source, target) ?: throw IllegalStateException(EngineSelect.needPack(source, target))
-        val h = handleFor(pack)
         val out = StringBuilder()
         Paragraphs.split(text).forEachIndexed { i, p ->
             if (i > 0) out.append('\n')
-            out.append(if (Paragraphs.passThrough(p)) p else BergamotNative.nativeTranslate(h, p.toByteArray()) ?: throw IllegalStateException(I18n.s(R.string.translate_c65060)))
+            // 3.3.4：每段在 nativeLock 内取句柄并翻译，防止 release() 中途释放句柄或多段并发用同一句柄。
+            val piece = if (Paragraphs.passThrough(p)) p else nativeLock.withLock {
+                val h = loadLocked(pack)
+                BergamotNative.nativeTranslate(h, p.toByteArray())
+            } ?: throw IllegalStateException(I18n.s(R.string.translate_c65060))
+            out.append(piece)
             emit(out.toString().trimEnd())
         }
     }.flowOn(Dispatchers.IO)

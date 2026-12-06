@@ -167,7 +167,13 @@ fun FilesPage(onBack: () -> Unit) {
                             if (cur.moveToFirst()) cur.getString(0) else null
                         } ?: "file"
                         val name = FilesOps.unique(dir, raw.replace('/', '_'))
-                        (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { input -> File(dir, name).outputStream().use { input.copyTo(it) } }
+                        val target = File(dir, name)
+                        try {
+                            (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { input -> target.outputStream().use { input.copyTo(it) } }
+                        } catch (t: Throwable) {
+                            target.delete() // 3.3.4：复制中途失败时删掉半截文件（name 由 unique 取得，不会误删已有文件）。
+                            throw t
+                        }
                     }.isSuccess
                 }
             }

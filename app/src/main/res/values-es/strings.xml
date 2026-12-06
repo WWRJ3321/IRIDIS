@@ -2628,4 +2628,8 @@
     <string name="b333_n1">Recomendados reorganizados: una tarjeta por modelo, cambia entre Q4_0, Q4_K_M, MNN o la versión oficial; nuevo Qwen3-VL, que razona con imágenes.</string>
     <string name="b333_n2">Los modelos MoE cargan expertos bajo demanda por defecto, con 8 expertos activos, para ahorrar memoria.</string>
     <string name="b333_n3">La sección de modelos destacados se oculta por ahora.</string>
+    <string name="b334_n1">Corregido: la Isla Dinámica mostraba un bloque negro cuadrado al abrirse y texto sobrante al cerrarse.</string>
+    <string name="b334_n2">Corregido: el texto y los adjuntos se borraban si el mensaje no se podía enviar, y los adjuntos elegidos desaparecían al volver de otra página.</string>
+    <string name="b334_n3">Corregido: la traducción sin conexión podía cerrarse al pasar la app a segundo plano, y descargar dos modelos de imagen a la vez podía dañar un archivo compartido.</string>
+    <string name="b334_n4">Corregido: cancelar la carga a veces no funcionaba, el progreso de descarga aparecía en la tarjeta equivocada y muchos otros problemas de estabilidad.</string>
 </resources>

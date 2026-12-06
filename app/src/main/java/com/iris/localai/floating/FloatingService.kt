@@ -235,7 +235,8 @@ class FloatingService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WindowManager::class.java)
-        startForegroundCompat()
+        // 3.3.4：前台启动失败（如后台启动受限）时停服返回，不再继续建悬浮球
+        if (!startForegroundCompat()) { stopSelf(); return }
         // 3.0.0：「显示在其他应用上层」被收回后 sticky 重启时不再 addView 闪退
         if (!canDraw(this)) { stopSelf(); return }
         showBubble()
@@ -245,6 +246,8 @@ class FloatingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP || !canDraw(this)) { stopSelf(); return START_NOT_STICKY }
+        // 3.3.4：onCreate 未能建立悬浮球（前台启动或 addView 失败）时不以 sticky 方式反复重启
+        if (bubble == null) { stopSelf(); return START_NOT_STICKY }
         return START_STICKY
     }
 
@@ -945,7 +948,8 @@ class FloatingService : Service() {
 
     // ---------------------------------------------------------------- foreground
 
-    private fun startForegroundCompat() {
+    /** 3.3.4：返回是否成功进入前台；失败只记日志，不再用同一参数重复调用一次。 */
+    private fun startForegroundCompat(): Boolean = try {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, I18n.s(R.string.v30_floating), NotificationManager.IMPORTANCE_MIN))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).putExtra(QuickNav.EXTRA, QuickNav.TOOLBOX).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -959,7 +963,11 @@ class FloatingService : Service() {
             .setOngoing(true)
             .build()
         val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        runCatching { startForeground(NOTIF_ID, n, type) }.onFailure { startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) }
+        startForeground(NOTIF_ID, n, type)
+        true
+    } catch (t: Throwable) {
+        Log.w(TAG, "startForeground failed", t)
+        false
     }
 
     companion object {

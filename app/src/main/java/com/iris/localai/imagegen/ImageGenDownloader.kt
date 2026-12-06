@@ -116,22 +116,28 @@ object ZipSlice {
             if (method != 0 && method != 8) throw IOException(I18n.s(R.string.imagegen_0777c1, method, slice.name))
             raf.seek(30L + u16(26) + u16(28))
             val raw = java.io.BufferedInputStream(java.io.FileInputStream(raf.fd), 256 * 1024)
-            val ins = if (method == 8) java.util.zip.InflaterInputStream(raw, java.util.zip.Inflater(true), 256 * 1024) else raw
-            val sum = java.util.zip.CRC32()
-            var done = 0L; var last = 0L
-            val buf = ByteArray(256 * 1024)
-            onProgress(0, size)
-            part.outputStream().use { os ->
-                while (done < size) {
-                    currentCoroutineContext().ensureActive()
-                    val n = ins.read(buf, 0, minOf(buf.size.toLong(), size - done).toInt())
-                    if (n < 0) break
-                    os.write(buf, 0, n); sum.update(buf, 0, n); done += n
-                    if (done - last >= (4L shl 20)) { last = done; onProgress(done, size) }
+            // 3.3.4：自建的 Inflater 不会随流关闭释放 native 内存，用完在 finally 里 end()。
+            val inflater = if (method == 8) java.util.zip.Inflater(true) else null
+            try {
+                val ins = if (method == 8) java.util.zip.InflaterInputStream(raw, inflater!!, 256 * 1024) else raw
+                val sum = java.util.zip.CRC32()
+                var done = 0L; var last = 0L
+                val buf = ByteArray(256 * 1024)
+                onProgress(0, size)
+                part.outputStream().use { os ->
+                    while (done < size) {
+                        currentCoroutineContext().ensureActive()
+                        val n = ins.read(buf, 0, minOf(buf.size.toLong(), size - done).toInt())
+                        if (n < 0) break
+                        os.write(buf, 0, n); sum.update(buf, 0, n); done += n
+                        if (done - last >= (4L shl 20)) { last = done; onProgress(done, size) }
+                    }
                 }
+                if (done != size) { part.delete(); throw IOException(I18n.s(R.string.imagegen_1d5bf5, done, size, out.name)) }
+                if (crc >= 0 && sum.value != crc) { part.delete(); throw IOException(I18n.s(R.string.imagegen_65c161, out.name)) }
+            } finally {
+                inflater?.end()
             }
-            if (done != size) { part.delete(); throw IOException(I18n.s(R.string.imagegen_1d5bf5, done, size, out.name)) }
-            if (crc >= 0 && sum.value != crc) { part.delete(); throw IOException(I18n.s(R.string.imagegen_65c161, out.name)) }
         }
         out.delete()
         if (!part.renameTo(out)) throw IOException(I18n.s(R.string.util_310b87, out.name))

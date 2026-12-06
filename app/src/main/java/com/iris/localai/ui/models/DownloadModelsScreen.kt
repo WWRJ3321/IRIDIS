@@ -340,7 +340,8 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                 )
             }
             // a download started from the online lists (not a recommended card): its progress here
-            if (hub.repoId.isNotEmpty() && RecommendedCatalog.byRepo(hub.repoId) == null && (hub.active || hub.paused || hub.error != null)) {
+            // 3.3.4：在线下载的仓库即使也在推荐里，也用这张卡显示进度。
+            if (hub.repoId.isNotEmpty() && (RecommendedCatalog.byRepo(hub.repoId) == null || RecommendedCatalog.lastStarted?.startsWith("online:") == true) && (hub.active || hub.paused || hub.error != null)) {
                 item(key = "other-download", contentType = "download") {
                     val s = RecStatus.forHub(hub.repoId, hub, installed = false, loaded = false)
                     CardShell(onClick = null) {
@@ -464,7 +465,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
             onDismiss = { detailId = null },
         )
     }
-    if (search.repo != null) GgufRepoSheet(vm, hub.active)
+    if (search.repo != null) GgufRepoSheet(vm, hub.active || hub.paused) // 3.3.4：暂停中的下载也占着 MnnHub。
 }
 
 /**

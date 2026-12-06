@@ -2628,4 +2628,8 @@
     <string name="b333_n1">Empfehlungen neu geordnet: eine Karte pro Modell, umschaltbar zwischen Q4_0, Q4_K_M, MNN oder offizieller Version; neu: Qwen3-VL, das über Bilder nachdenkt.</string>
     <string name="b333_n2">MoE-Modelle laden Experten jetzt standardmäßig bei Bedarf, mit 8 aktiven Experten – spart Speicher.</string>
     <string name="b333_n3">Der Bereich „Besondere Modelle“ ist vorerst ausgeblendet.</string>
+    <string name="b334_n1">Behoben: Die Dynamic Island zeigte beim Öffnen einen eckigen schwarzen Block und beim Schließen überstehenden Text.</string>
+    <string name="b334_n2">Behoben: Eingegebener Text und Anhänge wurden gelöscht, wenn eine Nachricht nicht gesendet werden konnte, und ausgewählte Anhänge verschwanden nach dem Wechsel auf eine andere Seite.</string>
+    <string name="b334_n3">Behoben: Die Offline-Übersetzung konnte abstürzen, wenn die App in den Hintergrund ging, und das gleichzeitige Laden zweier Bildmodelle konnte eine gemeinsame Datei beschädigen.</string>
+    <string name="b334_n4">Behoben: Das Abbrechen des Ladens funktionierte manchmal nicht, der Download-Fortschritt erschien auf der falschen Karte, und viele weitere Stabilitätsprobleme.</string>
 </resources>

@@ -148,7 +148,6 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun applyThreads(n: Int) { update { it.copy(threads = n) }; dismissBenchmark() }
 
-    private val downloads = HashMap<VoicePack, Job>()
     private var previewJob: Job? = null
     @Volatile private var previewPlayer: PcmPlayer? = null
 
@@ -181,12 +180,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     // ---- voice packs ----
     fun packBytes(pack: VoicePack) = c.voiceStore.totalBytes(pack)
 
-    fun download(pack: VoicePack) {
-        if (downloads[pack]?.isActive == true) return
-        downloads[pack] = c.scope.launch { runCatching { c.voiceStore.download(pack, c.settings.current.downloadSource) } }
-    }
+    fun download(pack: VoicePack) = c.voiceStore.start(c.scope, pack, c.settings.current.downloadSource) // 3.3.4：Job 交给 VoiceModelStore 单例，与模型页共用。
 
-    fun cancelDownload(pack: VoicePack) { downloads.remove(pack)?.cancel() }
+    fun cancelDownload(pack: VoicePack) = c.voiceStore.cancel(pack)
 
     // ---- 2.4.5: imported sherpa-onnx TTS models ----
     val customTts get() = c.customTts.models
@@ -220,12 +216,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- 2.3.0 ③ offline translation packs ----
     val translatePacks get() = c.translator.packs.states
-    private val trDownloads = HashMap<TranslatePack, Job>()
-    fun downloadTranslate(pack: TranslatePack) {
-        if (trDownloads[pack]?.isActive == true) return
-        trDownloads[pack] = c.scope.launch { runCatching { c.translator.packs.download(pack, c.settings.current.downloadSource) } }
-    }
-    fun cancelTranslate(pack: TranslatePack) { trDownloads.remove(pack)?.cancel() }
+    fun downloadTranslate(pack: TranslatePack) = c.translator.packs.start(c.scope, pack, c.settings.current.downloadSource) // 3.3.4：Job 交给 TranslatePackStore 单例，与模型页共用。
+    fun cancelTranslate(pack: TranslatePack) = c.translator.packs.cancel(pack)
     fun deleteTranslate(pack: TranslatePack) { c.translator.release(); c.translator.packs.delete(pack) }
     val offlineEngineAvailable: Boolean get() = BergamotNative.available
 
@@ -276,8 +268,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 player?.release()
                 if (previewPlayer === player) previewPlayer = null
-                c.synthesizer.globalOnly = false
-                c.synthesizer.unclaim(this@SettingsViewModel)
+                // 3.3.4：被新一次试听顶替时（previewJob 已是新 Job）不释放，免得把新试听的 globalOnly / 占用清掉；停止后为 null 照常释放。
+                val self = kotlin.coroutines.coroutineContext[Job]
+                if (previewJob == null || previewJob === self) {
+                    c.synthesizer.globalOnly = false
+                    c.synthesizer.unclaim(this@SettingsViewModel)
+                }
             }
         }
     }

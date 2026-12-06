@@ -176,7 +176,8 @@ class KbSemantic(
         val ks = keysOf(all)
         val idx = all.indices.filter { (all[it].file to all[it].index) !in exclude }
         val chunks = idx.map { all[it] }
-        val cos = DoubleArray(idx.size) { j -> s[ks[idx[j]]]?.let { KbVectors.cosine(qv, it) } ?: Double.NaN }
+        // 3.3.4：读向量 map 放进 vLock，避免与后台补算/retain 并发修改同一个 map。
+        val cos = synchronized(vLock) { DoubleArray(idx.size) { j -> s[ks[idx[j]]]?.let { KbVectors.cosine(qv, it) } ?: Double.NaN } }
         val bm = kb.search(query, KbVectors.TOP_EACH + exclude.size, boostFiles).filter { (it.file to it.chunkIndex) !in exclude }
             .sortedByDescending { it.score } // RRF 用纯分数名次（search 的结果是按文件分散过的顺序）
         if (cos.any { it.isNaN() }) indexChanged()

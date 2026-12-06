@@ -50,7 +50,15 @@ class ApiService : LifecycleService() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForegroundCompat()
+        // 3.3.4：前台启动被系统拒绝（后台启动限制、FGS 类型不符等）时不崩溃，记录错误并停服
+        try {
+            startForegroundCompat()
+        } catch (t: Throwable) {
+            Log.w(TAG, "startForeground failed", t)
+            _status.value = ApiStatus(running = false, error = "无法启动 API 服务：${t.message}")
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (server == null) startServer()
         return START_STICKY
     }
@@ -67,7 +75,8 @@ class ApiService : LifecycleService() {
         // Not reference counted: with a timed acquire per request, the timeout's own release could
         // drop another request's count and the next release() threw "WakeLock under-locked".
         val srv = HttpServer(bind, s.apiPort) { req, res ->
-            synchronized(inFlight) { if (inFlight.getAndIncrement() == 0) wakeLock.acquire(10 * 60_000L) }
+            // 3.3.4：每个请求开始都重新 acquire（锁不计数，等于续期），避免首个请求的 10 分钟超时在长请求中途放掉唤醒锁
+            synchronized(inFlight) { inFlight.getAndIncrement(); wakeLock.acquire(60 * 60_000L) }
             try {
                 routes.handle(req, res)
             } finally {
@@ -75,6 +84,8 @@ class ApiService : LifecycleService() {
             }
         }
         srv.cors = { c.settings.current.apiKey.isNotBlank() }
+        // 3.3.4：读请求体前先鉴权，与 ApiRoutes.authorize 使用同一检查（路由内鉴权保留）
+        srv.authorize = { r -> ApiAuth.check(c.settings.current.apiKey, r.headers) }
         try {
             srv.start()
             server = srv

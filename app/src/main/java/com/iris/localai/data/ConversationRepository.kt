@@ -58,7 +58,9 @@ class ConversationRepository(
             val fromIndex = runCatching {
                 json.decodeFromString<List<ConversationSummary>>(indexFile.readFully().decodeToString())
             }.getOrNull()
-            val list = fromIndex ?: rebuildIndexLocked()
+            // 3.3.4：磁盘上的对话 json 数（不含 index.json/order.json）与索引条数不一致时重建索引，找回漏记的对话。
+            val onDisk = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name != "index.json" && f.name != "order.json" }?.size ?: 0
+            val list = fromIndex?.takeIf { it.size == onDisk } ?: rebuildIndexLocked()
             order = runCatching { json.decodeFromString<List<String>>(orderFile.readFully().decodeToString()) }.getOrDefault(emptyList())
             _customOrder.value = order.isNotEmpty()
             _summaries.value = sorted(list.filter { isSafeId(it.id) && fileOf(it.id).exists() })
@@ -165,7 +167,19 @@ class ConversationRepository(
         if (!isSafeId(id)) return
         val src = fileOf(id)
         val conv = loadLocked(id)
-        if (conv == null) { AtomicFile(src).delete(); return }
+        if (conv == null) {
+            // 3.3.4：解析失败的对话文件原样移进回收站（照常 30 天后清除），不再直接删除。
+            if (src.exists()) {
+                trashDir.mkdirs()
+                val dst = trashFile(id)
+                AtomicFile(dst).delete()
+                if (!src.renameTo(dst)) runCatching { src.copyTo(dst, overwrite = true) }
+                if (!dst.exists()) return // 移动失败就保留原文件
+                _trashPending += TrashEntry(id, _summaries.value.firstOrNull { it.id == id }?.title ?: id, now)
+            }
+            AtomicFile(src).delete()
+            return
+        }
         trashDir.mkdirs()
         writeAtomic(trashFile(id), json.encodeToString(Conversation.serializer(), conv))
         AtomicFile(src).delete()
@@ -198,11 +212,20 @@ class ConversationRepository(
             if (permanent) {
                 _trash.value.forEach { AtomicFile(trashFile(it.id)).delete() }
                 publishTrashLocked(emptyList())
+                dir.listFiles()?.forEach { if (it.isFile) it.delete() }
             } else {
                 _summaries.value.forEach { moveToTrashLocked(it.id, now) }
+                // 3.3.4：非永久模式原意是全部移进回收站：索引外的对话文件也移过去，只删索引 index.json / order.json，不再清空整个目录丢数据。
+                dir.listFiles()?.map { it.name }.orEmpty()
+                    .filter { it.endsWith(".json") || it.endsWith(".json.bak") }
+                    .map { it.removeSuffix(".bak").removeSuffix(".json") }
+                    .filter { it != "index" && it != "order" && isSafeId(it) }
+                    .distinct()
+                    .forEach { moveToTrashLocked(it, now) }
                 flushTrashLocked()
+                AtomicFile(File(dir, "index.json")).delete()
+                AtomicFile(File(dir, "order.json")).delete()
             }
-            dir.listFiles()?.forEach { if (it.isFile) it.delete() }
             publishLocked(emptyList())
         }
         notify { onDeletedAll() }
@@ -213,9 +236,11 @@ class ConversationRepository(
         val conv = mutex.withLock {
             if (!isSafeId(id)) return@withLock null
             val c = runCatching { json.decodeFromString<Conversation>(AtomicFile(trashFile(id)).readFully().decodeToString()) }.getOrNull()
-            if (c != null) saveLocked(c)
-            AtomicFile(trashFile(id)).delete()
-            publishTrashLocked(_trash.value.filterNot { it.id == id })
+            if (c != null) {
+                saveLocked(c)
+                AtomicFile(trashFile(id)).delete()
+                publishTrashLocked(_trash.value.filterNot { it.id == id })
+            } // 3.3.4：解析失败的条目留在回收站（不删文件），避免「恢复」反而把原文件删掉。
             c
         }
         conv?.let { notify { onSaved(it) } }

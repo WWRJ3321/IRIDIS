@@ -201,6 +201,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     fun unload() = viewModelScope.launch { c.engine.unload() }
 
     fun delete(m: LocalModel) = viewModelScope.launch {
+        if ((engine.value as? EngineState.Loading)?.model?.path == m.path) return@launch // 3.3.4：正在加载的模型不删，免得引擎读到一半文件没了。
         if ((engine.value as? EngineState.Ready)?.model?.path == m.path) c.engine.unload()
         c.models.delete(m)
     }
@@ -323,23 +324,18 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- 2.3.0 ③: offline translation packs from the 推荐 › 翻译 section ----
     val translateStates = c.translator.packs.states
-    private val translateJobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
+    // 3.3.4：下载 Job 交给 TranslatePackStore 单例管理，与设置页共用。
     fun downloadTranslate(id: String) {
         val p = TranslatePack.entries.firstOrNull { it.id == id } ?: return
-        if (translateJobs[id]?.isActive == true) return
-        translateJobs[id] = c.scope.launch { runCatching { c.translator.packs.download(p, c.settings.current.downloadSource) } }
+        c.translator.packs.start(c.scope, p, c.settings.current.downloadSource)
     }
-    fun cancelTranslate(id: String) { translateJobs.remove(id)?.cancel() }
+    fun cancelTranslate(id: String) { TranslatePack.entries.firstOrNull { it.id == id }?.let(c.translator.packs::cancel) }
 
     // ---- 2.2.17 C: voice packs from the 推荐 › 语音 section (same store as the 语音 page) ----
     val voiceStates = c.voiceStore.states
-    private val voiceJobs = java.util.concurrent.ConcurrentHashMap<VoicePack, Job>()
     fun voiceBytes(p: VoicePack): Long = runCatching { c.voiceStore.totalBytes(p) }.getOrDefault(0L)
-    fun downloadVoice(p: VoicePack) {
-        if (voiceJobs[p]?.isActive == true) return
-        voiceJobs[p] = c.scope.launch { runCatching { c.voiceStore.download(p, c.settings.current.downloadSource) } }
-    }
-    fun cancelVoice(p: VoicePack) { voiceJobs.remove(p)?.cancel() }
+    fun downloadVoice(p: VoicePack) = c.voiceStore.start(c.scope, p, c.settings.current.downloadSource) // 3.3.4：Job 交给 VoiceModelStore 单例，与设置页共用。
+    fun cancelVoice(p: VoicePack) = c.voiceStore.cancel(p)
     fun useVoice(p: VoicePack) = c.settings.update {
         if (p.kind == VoiceKind.ASR) it.copy(asrPack = p.id) else it.copy(ttsPack = p.id)
     }
@@ -358,10 +354,11 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun downloadCatalog(item: RecommendedCatalog.Item, withVision: Boolean = false) {
-        RecommendedCatalog.lastStarted = item.id
         when (val k = item.kind) {
-            is RecommendedCatalog.Kind.Hub -> downloadMnn(k.repoId, k.file)
+            // 3.3.4：只有走 MnnHub 的 Hub / GGUF 卡才记录认领者，生图/语音/翻译不改它。
+            is RecommendedCatalog.Kind.Hub -> { RecommendedCatalog.lastStarted = item.id; downloadMnn(k.repoId, k.file) }
             is RecommendedCatalog.Kind.Gguf -> {
+                RecommendedCatalog.lastStarted = item.id // 3.3.4：同上，GGUF 卡认领 MnnHub 下载状态。
                 val hit = GgufSearch.RepoHit(k.repoId, GgufSearch.Site.HF, license = item.licence)
                 // saved under k.localFile (a renamed file keeps the repo path for the URL)
                 val mainLocal = ModelFiles.sanitizeFileName(k.localFile)
@@ -456,6 +453,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         searchJob = viewModelScope.launch {
             val r = runCatching { GgufSearch.files(hit, c.settings.current.downloadSource) }
             _search.value = _search.value.copy(
+                loading = false, // 3.3.4：打断了列表翻页时清掉 loading，否则之后 loadMore 永远不再触发。
                 filesLoading = false, files = r.getOrNull(),
                 filesError = r.exceptionOrNull()?.let { I18n.s(R.string.models_58665d) + DownloadSources.describe(it) },
             )
@@ -473,7 +471,9 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     /** 3.1.1: an MNN search hit → the whole repo into the MNN model folder (same as the recommended MNN models). */
     fun downloadMnnHit() {
         val hit = _search.value.repo ?: return
-        if (hit.mnn) downloadMnn(hit.id)
+        if (!hit.mnn) return
+        if (!c.mnnHub.state.value.active) RecommendedCatalog.lastStarted = "online:" + hit.id // 3.3.4：在线下载不算到同仓库的推荐卡上。
+        downloadMnn(hit.id)
     }
 
     fun downloadGguf(choice: GgufSearch.Choice, projector: GgufSearch.GgufFile?) {
@@ -484,6 +484,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
         val mainLocal = ModelFiles.sanitizeFileName(choice.main.name)
         val files = choice.parts.map { Triple(it.path, it.size, ModelFiles.sanitizeFileName(it.name)) } +
             listOfNotNull(projector?.let { Triple(it.path, it.size, GgufSearch.projectorLocalName(mainLocal, it.name)) })
+        if (!c.mnnHub.state.value.active) RecommendedCatalog.lastStarted = "online:" + hit.id // 3.3.4：在线下载不算到同仓库的推荐卡上。
         c.mnnHub.startGguf(c.scope, hit, files, c.settings.current.downloadSource) { m ->
             recordDownload(hit.id, hit.site)
             if (c.engine.state.value !is EngineState.Ready) c.engine.load(m)

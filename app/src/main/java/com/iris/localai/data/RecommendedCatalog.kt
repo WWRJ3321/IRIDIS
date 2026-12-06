@@ -135,7 +135,9 @@ object RecommendedCatalog {
     fun ownsHub(item: Item): Boolean {
         val last = lastStarted ?: return true
         if (last == item.id) return true
-        return ITEMS.none { it.id == last && it.repoId == item.repoId && it.id != item.id }
+        // 3.3.4：在线下载（"online:" 前缀）查不到条目：仓库只有这一张卡才认领，同仓库多卡都不认领（由「其他下载」卡显示）。
+        val li = ITEMS.firstOrNull { it.id == last } ?: return ITEMS.none { it.repoId == item.repoId && it.id != item.id }
+        return li.repoId != item.repoId
     }
 
     /**
@@ -405,7 +407,7 @@ sealed interface RecStatus {
             hub.repoId == repoId && hub.paused -> Paused(hub.doneBytes, hub.totalBytes)
             hub.repoId == repoId && hub.error != null -> Failed(RecommendedCatalog.shortReason(hub.error))
             installed -> Installed(loaded)
-            hub.active -> Blocked
+            hub.active || hub.paused -> Blocked // 3.3.4：别的下载暂停中也占着 MnnHub，不能再开新的。
             else -> Idle
         }
 

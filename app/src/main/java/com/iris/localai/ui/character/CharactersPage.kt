@@ -313,6 +313,7 @@ private fun CharacterEditor(entry: CharacterStore.Entry?, onClose: () -> Unit, o
     var cloneVoice by remember { mutableStateOf(base.bindCloneVoice) }
     var imageStyle by remember { mutableStateOf(base.bindImageStyle) }
     var avatar by remember { mutableStateOf<ByteArray?>(null) }
+    var saving by remember { mutableStateOf(false) } // 3.3.4：保存按钮防连点。
     // imported cards that use the split fields open 高级 so nothing is hidden
     var advanced by remember { mutableStateOf(base.personality.isNotBlank() || base.scenario.isNotBlank() || base.alternateGreetings.isNotEmpty()) }
     var modelMenu by remember { mutableStateOf(false) }
@@ -349,11 +350,13 @@ private fun CharacterEditor(entry: CharacterStore.Entry?, onClose: () -> Unit, o
         scrollUnder = false,
         actions = {
             IrisButton(I18n.s(R.string.settings_be5fbb), {
+                if (saving) return@IrisButton // 3.3.4：保存进行中再点不重复写（防连点存出两张卡）。
+                saving = true
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { runCatching { container.characters.save(build(), entry?.id, avatar) }.isSuccess }
-                    if (ok) onSaved() else Toast.makeText(context, I18n.s(R.string.kb232_failed), Toast.LENGTH_SHORT).show()
+                    if (ok) onSaved() else { saving = false; Toast.makeText(context, I18n.s(R.string.kb232_failed), Toast.LENGTH_SHORT).show() }
                 }
-            }, enabled = name.isNotBlank())
+            }, enabled = name.isNotBlank() && !saving)
         },
     ) {
         ScrollBody {

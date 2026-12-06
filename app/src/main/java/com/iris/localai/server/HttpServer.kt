@@ -40,6 +40,8 @@ class HttpServer(
     private val connections = Semaphore(MAX_CONNECTIONS)
     /** Whether responses carry `Access-Control-Allow-Origin: *` (only useful when an API key is set). */
     @Volatile var cors: () -> Boolean = { true }
+    /** 3.3.4：在取连接许可、读请求体之前先做鉴权，未授权客户端无法占用连接名额或让服务器分配 16MB 请求体；null = 放行。 */
+    @Volatile var authorize: (HttpRequest) -> HttpError? = { null }
     @Volatile private var socket: ServerSocket? = null
     @Volatile private var acceptJob: Job? = null
     private val clients: MutableSet<Socket> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -62,6 +64,11 @@ class HttpServer(
                     fails++
                     if (fails == 1 || fails % 20 == 0) Log.w(TAG, "accept failed ($fails)", e) // e.g. EMFILE
                     delay(acceptBackoffMs(fails)) // back off instead of spinning or dying
+                    continue
+                }
+                // 3.3.4：同时打开的连接数封顶，超出直接关闭新连接，防止大量空闲连接耗尽文件描述符
+                if (clients.size >= MAX_CLIENTS) {
+                    runCatching { client.close() }
                     continue
                 }
                 clients += client
@@ -88,7 +95,7 @@ class HttpServer(
     fun stop() {
         runCatching { socket?.close() }
         socket = null
-        acceptJob?.cancel()
+        acceptJob?.cancel(null)
         scope.cancel()
         // Blocking socket reads/writes ignore coroutine cancellation; closing the sockets is what
         // actually ends in-flight requests (and with them their generations).
@@ -115,6 +122,15 @@ class HttpServer(
             } catch (e: RuntimeException) { // e.g. malformed percent-encoding in the query
                 runCatching { responder.json(400, errorJson("malformed request")) }
                 return
+            }
+            // 3.3.4：预检与健康检查之外的请求先鉴权，失败直接回错误（与路由内鉴权结果一致，路由内鉴权仍保留）
+            val req0 = head.first
+            if (req0.method != "OPTIONS" && req0.path != "/" && req0.path != "/health") {
+                val denied = try { authorize(req0) } catch (t: Throwable) { HttpError(500, t.message ?: "internal error") }
+                if (denied != null) {
+                    runCatching { responder.json(denied.status, errorBody(req0.path, denied.status, denied.message ?: "unauthorized")) }
+                    return
+                }
             }
             s.soTimeout = READ_TIMEOUT_MS
             connections.withPermit {
@@ -146,7 +162,7 @@ class HttpServer(
                     Log.w(TAG, "handler crashed", t)
                     if (!responder.committed) runCatching { responder.json(500, errorBody(request.path, 500, t.message ?: "internal error")) }
                 } finally {
-                    watcher.cancel() // its blocking read ends when client.use closes the socket
+                    watcher.cancel(null) // its blocking read ends when client.use closes the socket
                 }
             }
         }
@@ -187,10 +203,13 @@ class HttpServer(
             out.flush()
         }
         var read = 0
+        // 3.3.4：请求体整体限时，防止客户端以极慢速度逐字节发送长期占住连接许可
+        val deadline = System.nanoTime() + BODY_TIMEOUT_MS * 1_000_000L
         while (read < body.size) {
             val n = input.read(body, read, body.size - read)
             if (n < 0) throw IOException("truncated body")
             read += n
+            if (read < body.size && System.nanoTime() - deadline > 0) throw SocketTimeoutException("request body too slow")
         }
         return head.copy(body = body)
     }
@@ -226,6 +245,10 @@ class HttpServer(
 
         private const val TAG = "HttpServer"
         private const val MAX_CONNECTIONS = 8
+        /** 3.3.4：同时保持的套接字上限（含尚在读请求头的），超出即关闭新连接。 */
+        private const val MAX_CLIENTS = 24
+        /** 3.3.4：整个请求体须在此时间内收完。 */
+        private const val BODY_TIMEOUT_MS = 120_000L
         private const val MAX_HEAD = 16 * 1024
         private const val MAX_BODY = 16L * 1024 * 1024 // 8 → 16 MB for base64 images
         private const val READ_TIMEOUT_MS = 30_000

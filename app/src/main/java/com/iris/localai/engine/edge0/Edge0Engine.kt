@@ -51,8 +51,9 @@ class Edge0Engine : InferenceEngine {
             } catch (e: Throwable) {
                 throw EngineException(I18n.s(R.string.e265_load_failed, e.message ?: e.javaClass.simpleName), e)
             }
-            val d = Json.parseToJsonElement(desc).jsonObject
+            // 3.3.4：原生加载成功即标记已加载，避免描述 JSON 解析失败时 loaded=false 导致 unload 不释放原生模型
             loaded = true
+            val d = Json.parseToJsonElement(desc).jsonObject
             onProgress(1f)
             val ctx = d.long("context").toInt().takeIf { it > 0 } ?: config.contextLength
             ModelDetails(
@@ -110,7 +111,8 @@ class Edge0Engine : InferenceEngine {
             }
             close()
         }
-        awaitClose { if (job.isActive) this@Edge0Engine.cancel() }
+        // 3.3.4：用 !isCompleted 判断，job 尚未开始（New 状态）或正在收尾时收集方取消也能通知原生停止
+        awaitClose { if (!job.isCompleted) this@Edge0Engine.cancel() }
     }
 
     override fun cancel() { native?.let { Edge0Native.nativeCancel(it) } }

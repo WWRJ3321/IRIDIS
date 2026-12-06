@@ -374,6 +374,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal var speakPlayer: PcmPlayer? = null
     internal var speakToken: Any? = null
 
+    // 3.3.4：回收站清除钩子存成字段，删附件走应用级 scope（ViewModel 销毁后仍能删完），onCleared 时只摘自己的钩子。
+    private val purge: (Conversation) -> Unit = { conv ->
+        val list = MessageVersions.allAttachments(conv.messages)
+        c.scope.launch(kotlinx.coroutines.Dispatchers.IO) { Attachments.delete(list) }
+    }
+
     init {
         // reload failures / GPU→CPU fallbacks from the engine are shown, never swallowed.
         viewModelScope.launch { c.engine.notices.collect { notice.value = it } }
@@ -438,7 +444,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
                 scheduleWarmUp()
             }
         }
-        c.conversations.purgeHook = { conv -> discardAttachments(MessageVersions.allAttachments(conv.messages)) }
+        c.conversations.purgeHook = purge
         viewModelScope.launch {
             c.conversations.init()
             c.models.refresh()
@@ -524,18 +530,22 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
     }
 
+    /** 3.3.4：快速连点侧栏时只保留最后一次 open 的加载，避免旧会话晚到覆盖新会话。 */
+    internal var openJob: Job? = null
+
     fun open(id: String) {
         if (runningInBackground()) {
             if (id == conversation.value.id) { viewing.value = null; return }
             if (id == viewing.value?.id) return
-            viewModelScope.launch {
-                c.conversations.load(id)?.let { if (runningInBackground()) { viewing.value = it; noteBackground() } else { conversation.value = it; viewing.value = null; scheduleWarmUp() } }
+            openJob?.cancel(); openJob = viewModelScope.launch { // 3.3.4：取消上一次未完成的加载
+                c.conversations.load(id)?.let { if (runningInBackground()) { viewing.value = it; noteBackground() } else { conversation.value = it; viewing.value = null; scheduleWarmUp(); drainQueue() } }
             }
             return
         }
         if (id == conversation.value.id && viewing.value == null) return
-        viewModelScope.launch {
-            c.conversations.load(id)?.let { conversation.value = it; viewing.value = null; scheduleWarmUp() }
+        openJob?.cancel(); openJob = viewModelScope.launch { // 3.3.4：取消上一次未完成的加载
+            // 3.3.4：切回有排队消息的会话后接着发（drainQueue 只发当前会话的）。
+            c.conversations.load(id)?.let { conversation.value = it; viewing.value = null; scheduleWarmUp(); drainQueue() }
         }
     }
 
@@ -558,6 +568,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun emptyTrash() = viewModelScope.launch { c.conversations.emptyTrash() }
 
     fun delete(id: String) = viewModelScope.launch {
+        // 3.3.4：删掉的会话，其排队消息一并移除（放在等回复结束之前，免得回复结束时 drainQueue 把它发出去）。
+        sendQueue.all.filter { it.convId == id }.forEach { sendQueue.cancel(it.id) }
+        _queued.value = sendQueue.all
         if (viewing.value?.id == id) viewing.value = Conversation()
         if (conversation.value.id == id) {
             // wait for the reply to end, or its last save would bring the chat back.
@@ -787,23 +800,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         refs: List<TurnRef> = emptyList(),
         /** 「打断并发送」 — stop the running reply and answer this instead. */
         interrupt: Boolean = false,
-    ) {
+    ): Boolean { // 3.3.4：返回是否收下（false = 被拒收，调用方保留输入框/附件/引用）
         val trimmed = text.trim()
-        if (trimmed.isEmpty() && attachments.isEmpty()) return
-        if (viewingOther()) return
+        if (trimmed.isEmpty() && attachments.isEmpty()) return false
+        if (viewingOther()) return false
         // sending while a reply runs used to be dropped silently — now 「停/等等/不对…」 (or
         // 「打断并发送」) stops it and starts a new turn; anything else is a queued 补充.
-        if (busy()) { sendWhileBusy(trimmed, attachments, refs, interrupt); return }
+        if (busy()) { sendWhileBusy(trimmed, attachments, refs, interrupt); return true }
         // 2.2 「技能」: a picked skill / tool needs the agent — turn 智能体 on for it.
         if (TurnRefs.needsAgent(refs, c.agent.settings.current.agentMode)) { setAgentMode(true); notice.value = ComposerText.AGENT_FOR_REF }
         // 2.0.x: 「记住：…」 / "remember: …" is saved to MEMORY.md directly (both modes, no model call).
         if (attachments.isEmpty() && refs.isEmpty()) MemoryCommand.parse(trimmed)?.let { fact ->
             rememberCommand(trimmed, fact)
-            return
+            return true
         }
         // 「打开微信」 only → the phone tool's open_app right away (no model, no screen loop).
         if (attachments.isEmpty() && refs.isEmpty()) LaunchIntent.appName(trimmed)?.let { app ->
-            if (launchCommand(trimmed, app)) return
+            if (launchCommand(trimmed, app)) return true
         }
         // Beta3「打开手电筒 / 亮度调到最高 / 静音」→ 系统接口直接做（不叫模型、不走无障碍）。
         // r4：手电筒/亮度/音量交给模型调用 phone 工具。r5：只在这一轮带 phone 工具走一次智能体，不再永久打开智能体模式。
@@ -823,9 +836,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
         append(ChatMessage(role = Role.USER, content = trimmed, attachments = attachments, refs = refs.distinct()))
         startReply(Requester.CHAT)
+        return true
     }
 
     // ------------------------------------------------------------------ 2.1.7 send while busy
+
+    // 3.3.4：待发附件/引用放在 ViewModel，界面重建（旋转、切后台回收 Composition）不丢。
+    internal val pendingState = androidx.compose.runtime.mutableStateOf<List<Attachment>>(emptyList())
+    internal val refsState = androidx.compose.runtime.mutableStateOf<List<TurnRef>>(emptyList())
 
     internal val sendQueue = SendQueue()
     internal val _queued = MutableStateFlow<List<QueuedMessage>>(emptyList())
@@ -860,7 +878,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal fun drainQueue() {
         if (busy() || viewingOther()) return
         val convId = conversation.value.id
-        _queued.value = sendQueue.retainOnly(convId)
+        // 3.3.4：不再丢弃其他会话的排队消息，回到那个会话时（open）再发；next() 只取当前会话的。
         val next = sendQueue.next(convId) ?: return
         _queued.value = sendQueue.all
         send(next.text)
@@ -930,24 +948,26 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
      * 2.0.x: editing a user message makes a new version of it (the old text and the conversation
      * that followed stay as the previous version, reachable with ‹ ›), then answers the new text.
      */
-    fun editAndResend(messageId: String, newText: String) {
-        if (viewingOther()) return
-        if (busy() || newText.isBlank()) return
+    fun editAndResend(messageId: String, newText: String): Boolean { // 3.3.4：返回是否收下，拒收时调用方不清空编辑状态
+        if (viewingOther()) return false
+        if (busy() || newText.isBlank()) return false
         val msgs = conversation.value.messages
-        val next = MessageVersions.editUser(msgs, messageId, newText) ?: return
+        val next = MessageVersions.editUser(msgs, messageId, newText) ?: return false
         conversation.update { it.copy(messages = next, updatedAt = System.currentTimeMillis()) }
         measured.update { it - conversation.value.id }
         startReply(Requester.CHAT)
+        return true
     }
 
     /** 2.0.x: edits an assistant reply in place (no regeneration); the old text stays as a version. */
-    fun editAssistant(messageId: String, newText: String) {
-        if (viewingOther()) return
-        if (busy() || newText.isBlank()) return
-        val next = MessageVersions.editAssistant(conversation.value.messages, messageId, newText) ?: return
+    fun editAssistant(messageId: String, newText: String): Boolean { // 3.3.4：返回是否收下，拒收时调用方不清空编辑状态
+        if (viewingOther()) return false
+        if (busy() || newText.isBlank()) return false
+        val next = MessageVersions.editAssistant(conversation.value.messages, messageId, newText) ?: return false
         conversation.update { it.copy(messages = next, updatedAt = System.currentTimeMillis()) }
         measured.update { it - conversation.value.id }
         persist()
+        return true
     }
 
     /** long-press / ⋯ 「删除」 on any message, user or assistant. Refused while a reply is generating. */
@@ -1512,6 +1532,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
 
     override fun onCleared() {
         if (c.gui.onUserStop === guiStopHook) c.gui.onUserStop = null
+        if (c.conversations.purgeHook === purge) c.conversations.purgeHook = null // 3.3.4：不留指向已销毁 ViewModel 的钩子
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.removeObserver(awayObserver)
         voice.stop()
         dictation.cancel()

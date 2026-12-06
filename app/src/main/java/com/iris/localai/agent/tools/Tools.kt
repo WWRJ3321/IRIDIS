@@ -176,6 +176,8 @@ fun capTokens(text: String, tokens: Int): String {
 
 private const val MAX_FILE_BYTES = 1_000_000L
 private const val MAX_WRITE_CHARS = 200_000
+/** 3.3.4：write_file 覆盖/追加时允许备份的原文件上限（20MB）。 */
+internal const val MAX_UNDO_BYTES = 20L * 1024 * 1024
 
 private fun requirePath(args: JsonObject): String =
     Args.str(args, "path", "file", "file_path", "filename") ?: throw IllegalArgumentException("缺少参数 path")
@@ -240,6 +242,8 @@ object WriteFileTool : AgentTool {
         if (content.length > MAX_WRITE_CHARS) return ToolResult(false, "Error: content too long", "内容过长")
         val f = env.sandbox.resolve(path)
         if (f == env.sandbox.root || f.isDirectory) return ToolResult(false, "Error: $path is a directory", "是文件夹")
+        // 3.3.4：覆盖前的撤销备份会整份复制原文件，超大文件会撑满存储，直接拒绝
+        if (f.isFile && f.length() > MAX_UNDO_BYTES) return ToolResult(false, "Error: existing file too large to overwrite (${f.length()} bytes)", "文件过大")
         val rel = env.sandbox.relative(f)
         val n = content.toByteArray(Charsets.UTF_8).size
         // a file another app created is not writable through File; use the SAF grant.

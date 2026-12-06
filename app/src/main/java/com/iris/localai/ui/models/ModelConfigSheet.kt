@@ -455,6 +455,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                                                 repo.update(model.id) { it.copy(mmproj = local) }
                                                 mmprojTick++
                                             }
+                                            if (started) com.iris.localai.data.RecommendedCatalog.lastStarted = "online:" + src.repoId // 3.3.4：投影下载不算到同仓库的推荐卡上。
                                             if (started) I18n.s(R.string.v339_vision_started, local + (if (src.size > 0) " · " + com.iris.localai.data.Format.bytes(src.size) else ""))
                                             else I18n.s(R.string.v339_vision_busy)
                                         }

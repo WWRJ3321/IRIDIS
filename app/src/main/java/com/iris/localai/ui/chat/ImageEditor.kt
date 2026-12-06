@@ -63,6 +63,15 @@ import kotlin.math.roundToInt
 object ImageEditMath {
     enum class Handle { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, MOVE }
 
+    /** 3.3.4：撤销历史最多留几张位图（含 0 号原图），防止反复编辑大图把内存吃光。 */
+    const val HISTORY_MAX = 6
+
+    /** 3.3.4：压入一步编辑；超过 [HISTORY_MAX] 时丢最早的一步（下标 1），原图（下标 0）永远保留。 */
+    fun <T> pushHistory(history: MutableList<T>, next: T) {
+        history.add(next)
+        while (history.size > HISTORY_MAX) history.removeAt(1)
+    }
+
     /** Where a [bw]×[bh] picture sits in a [vw]×[vh] view (fit, centred). */
     fun fit(bw: Float, bh: Float, vw: Float, vh: Float): Rect {
         if (bw <= 0f || bh <= 0f || vw <= 0f || vh <= 0f) return Rect.Zero
@@ -216,7 +225,7 @@ internal fun ImageEditor(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
         if (tool == EditTool.CROP) ImageEditMath.pixels(crop, b.width, b.height)?.let { b = ImageEditOps.crop(b, it) }
         return b
     }
-    fun commit(next: Bitmap) { if (next !== cur) history.add(next) }
+    fun commit(next: Bitmap) { if (next !== cur) ImageEditMath.pushHistory(history, next) } // 3.3.4：历史封顶 6 张，保留原图
     fun pick(t: EditTool?) { commit(bake()); tool = if (tool == t) null else t }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {

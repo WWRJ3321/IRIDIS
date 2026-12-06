@@ -286,9 +286,9 @@ private fun ChatScreenContent(
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
     var deletingMsg by remember { mutableStateOf<ChatMessage?>(null) }
     // attachments waiting for the next send (already copied into app storage).
-    var pending by remember { mutableStateOf<List<Attachment>>(emptyList()) }
+    var pending by vm.pendingState // 3.3.4：状态移到 ViewModel，界面重建不丢待发附件
     /** 2.2 「技能」: references picked for the next message. */
-    var refs by remember { mutableStateOf<List<TurnRef>>(emptyList()) }
+    var refs by vm.refsState // 3.3.4：同上，引用也放到 ViewModel
     fun addPicked(uris: List<android.net.Uri>) {
         if (uris.isNotEmpty()) scope.launch {
             val room = Attachments.MAX_PER_MESSAGE - pending.size
@@ -842,20 +842,26 @@ private fun ChatScreenContent(
                         val id = editingId
                         // 2.0.x: editing a reply saves an edited version; editing a user message re-sends it.
                         val editingReply = id != null && ui.conversation.messages.firstOrNull { it.id == id }?.role == Role.ASSISTANT
-                        if (id != null) { if (editingReply) vm.editAssistant(id, input) else vm.editAndResend(id, input) }
-                        else { vm.send(input, pending, refs); pending = emptyList(); refs = emptyList() }
-                        feedback.perform(FeedbackEvent.SEND)
-                        hideKeyboard()
-                        draftJob?.cancel(); draftJob = null; draftOriginal = null
-                        input = ""
-                        editingId = null
+                        // 3.3.4：被拒收（看别的会话、正在生成、消息已不在等）时保留输入框、附件、引用和编辑状态。
+                        val ok = if (id != null) { if (editingReply) vm.editAssistant(id, input) else vm.editAndResend(id, input) }
+                        else vm.send(input, pending, refs).also { if (it) { pending = emptyList(); refs = emptyList() } }
+                        if (ok) {
+                            feedback.perform(FeedbackEvent.SEND)
+                            hideKeyboard()
+                            draftJob?.cancel(); draftJob = null; draftOriginal = null
+                            input = ""
+                            editingId = null
+                        }
                     },
                     onStop = vm::stop,
                     // long-press 发送 while generating → stop the reply, this is a new turn.
                     onInterruptSend = {
-                        vm.send(input, pending, refs, interrupt = true); pending = emptyList(); refs = emptyList()
-                        feedback.perform(FeedbackEvent.SEND)
-                        hideKeyboard(); input = ""; editingId = null
+                        // 3.3.4：拒收时不清空输入框/附件/引用/编辑状态。
+                        if (vm.send(input, pending, refs, interrupt = true)) {
+                            pending = emptyList(); refs = emptyList()
+                            feedback.perform(FeedbackEvent.SEND)
+                            hideKeyboard(); input = ""; editingId = null
+                        }
                     },
                     onCancelEdit = { editingId = null; input = "" },
                     onToggleThinking = { vm.toggleThinking(!vm.state.value.deepThinking) },

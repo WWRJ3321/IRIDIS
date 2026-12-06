@@ -94,6 +94,7 @@ class VoiceController(
         echoText.clear()
         synthesizer.claim(this) { stop() }
         session = scope.launch {
+            val me = coroutineContext[Job]
             try {
                 runSession()
             } catch (e: CancellationException) {
@@ -102,10 +103,12 @@ class VoiceController(
                 Log.w(TAG, "voice session failed", t)
                 _state.update { it.copy(phase = VoicePhase.ERROR, error = t.message ?: "语音会话出错") }
             } finally {
-                interruptReply()
-                player?.release()
-                player = null
-                synthesizer.unclaim(this@VoiceController)
+                // 3.3.4：stop() 后马上 start() 时，旧会话的收尾不能打断/释放新会话；播放器改由 runSession 自己释放。
+                val cur = session
+                if (cur == null || cur === me || !cur.isActive) {
+                    interruptReply()
+                    synthesizer.unclaim(this@VoiceController)
+                }
             }
         }
     }
@@ -168,126 +171,134 @@ class VoiceController(
             probe?.release()
             throw t
         }
-        val utterances = Channel<FloatArray>(capacity = 4)
-        sink = utterances
-        _state.update { it.copy(phase = VoicePhase.LISTENING) }
+        // 3.3.4：本会话的播放器用 try/finally 释放（等子协程全部结束后），只清掉仍指向它的 player 字段。
+        try {
+            coroutineScope {
+                val utterances = Channel<FloatArray>(capacity = 4)
+                sink = utterances
+                _state.update { it.copy(phase = VoicePhase.LISTENING) }
 
-        // Microphone → VAD. Runs for the whole session; costs one small ONNX call per 32 ms — off the main thread.
-        launch(Dispatchers.Default) {
-            val detector = BargeInDetector(s.bargeInSensitivity)
-            val preroll = FrameRing(PREROLL_FRAMES)  // the start of what the user says over the reply
-            var prefix: FloatArray? = null            // pre-roll kept for the utterance after a barge-in
-            var outPeak = 0f          // decaying peak of our own playback level
-            val gate = HalfDuplexGate() // mic closed while our voice is on the loudspeaker (+ tail)
-            val preOpen = PreOpenBuffer() // echo-free audio from the tail, replayed when the gate opens
-            var lastAction = MicAction.LISTEN
-            try {
-                Microphone.frames().collect { frame ->
-                    if (muted) {
-                        _state.update { it.copy(micLevel = 0f) }
-                        return@collect
-                    }
-                    if (pushToTalk) {
-                        // 按住说话：不走 VAD / 打断检测，按住期间的帧原样收下（上限 [PttAudio.MAX_FRAMES]）。
-                        if (holding) synchronized(held) { if (held.size < PttAudio.MAX_FRAMES) held.add(frame.copyOf()) }
-                        _state.update { it.copy(micLevel = if (holding) Microphone.rms(frame) else 0f, outputLevel = out.level) }
-                        vad.clear()
-                        return@collect
-                    }
-                    val phase = _state.value.phase
-                    val mic = Microphone.rms(frame)
-                    val outLevel = out.level
-                    outPeak = maxOf(outLevel, outPeak * 0.9f)
-                    _state.update { it.copy(micLevel = mic, outputLevel = outLevel) }
-                    val replying = phase == VoicePhase.SPEAKING || phase == VoicePhase.THINKING
-                    val audible = phase == VoicePhase.SPEAKING || outLevel > 0f
-                    val now = System.currentTimeMillis()
-                    if (audible) echoText.touch(now)
-                    val action = gate.decide(
-                        nowMs = now, replying = replying, audible = audible,
-                        route = if (audible) out.route() else OutputRoute.LOUDSPEAKER,
-                        residualMs = if (audible) 0L else out.queuedMs(),
-                    )
-                    val prev = lastAction
-                    lastAction = action
-                    if (action == MicAction.MUTED) {
-                        // Half-duplex: nothing of what the mic hears now reaches VAD / ASR / barge-in.
-                        if (prev != MicAction.MUTED) { vad.clear(); detector.reset(); preroll.clear(); prefix = null; preOpen.clear() }
-                        // keep the last ~300 ms heard after playback ended (never TTS itself).
-                        preOpen.onMutedFrame(frame, echoFree = !audible && gate.echoFree(now))
-                        return@collect
-                    }
-                    if (prev == MicAction.MUTED) {
-                        // the gate opens. Instead of starting from nothing, replay what the
-                        // user may already have said inside the tail, then the live frame.
-                        vad.clear()
-                        for (f in preOpen.drain()) { vad.acceptWaveform(f); preroll.add(f) }
-                    }
-                    vad.acceptWaveform(frame)
-                    preroll.add(frame)
-                    val talking = vad.isSpeechDetected()
+                // Microphone → VAD. Runs for the whole session; costs one small ONNX call per 32 ms — off the main thread.
+                launch(Dispatchers.Default) {
+                    val detector = BargeInDetector(s.bargeInSensitivity)
+                    val preroll = FrameRing(PREROLL_FRAMES)  // the start of what the user says over the reply
+                    var prefix: FloatArray? = null            // pre-roll kept for the utterance after a barge-in
+                    var outPeak = 0f          // decaying peak of our own playback level
+                    val gate = HalfDuplexGate() // mic closed while our voice is on the loudspeaker (+ tail)
+                    val preOpen = PreOpenBuffer() // echo-free audio from the tail, replayed when the gate opens
+                    var lastAction = MicAction.LISTEN
+                    try {
+                        Microphone.frames().collect { frame ->
+                            if (muted) {
+                                _state.update { it.copy(micLevel = 0f) }
+                                return@collect
+                            }
+                            if (pushToTalk) {
+                                // 按住说话：不走 VAD / 打断检测，按住期间的帧原样收下（上限 [PttAudio.MAX_FRAMES]）。
+                                if (holding) synchronized(held) { if (held.size < PttAudio.MAX_FRAMES) held.add(frame.copyOf()) }
+                                _state.update { it.copy(micLevel = if (holding) Microphone.rms(frame) else 0f, outputLevel = out.level) }
+                                vad.clear()
+                                return@collect
+                            }
+                            val phase = _state.value.phase
+                            val mic = Microphone.rms(frame)
+                            val outLevel = out.level
+                            outPeak = maxOf(outLevel, outPeak * 0.9f)
+                            _state.update { it.copy(micLevel = mic, outputLevel = outLevel) }
+                            val replying = phase == VoicePhase.SPEAKING || phase == VoicePhase.THINKING
+                            val audible = phase == VoicePhase.SPEAKING || outLevel > 0f
+                            val now = System.currentTimeMillis()
+                            if (audible) echoText.touch(now)
+                            val action = gate.decide(
+                                nowMs = now, replying = replying, audible = audible,
+                                route = if (audible) out.route() else OutputRoute.LOUDSPEAKER,
+                                residualMs = if (audible) 0L else out.queuedMs(),
+                            )
+                            val prev = lastAction
+                            lastAction = action
+                            if (action == MicAction.MUTED) {
+                                // Half-duplex: nothing of what the mic hears now reaches VAD / ASR / barge-in.
+                                if (prev != MicAction.MUTED) { vad.clear(); detector.reset(); preroll.clear(); prefix = null; preOpen.clear() }
+                                // keep the last ~300 ms heard after playback ended (never TTS itself).
+                                preOpen.onMutedFrame(frame, echoFree = !audible && gate.echoFree(now))
+                                return@collect
+                            }
+                            if (prev == MicAction.MUTED) {
+                                // the gate opens. Instead of starting from nothing, replay what the
+                                // user may already have said inside the tail, then the live frame.
+                                vad.clear()
+                                for (f in preOpen.drain()) { vad.acceptWaveform(f); preroll.add(f) }
+                            }
+                            vad.acceptWaveform(frame)
+                            preroll.add(frame)
+                            val talking = vad.isSpeechDetected()
 
-                    if (action == MicAction.BARGE_IN_ONLY) {
-                        val prob = probe?.let { runCatching { it.compute(frame) }.getOrNull() } ?: if (talking) 1f else 0f
-                        if (detector.onFrame(mic, outPeak, prob)) {
-                            Log.i(TAG, "barge-in (coupling=${detector.coupling})")
-                            // Stop speaking and generating at once, then listen. Keep what was said
-                            // so far: the VAD restarts its segment now, so the first ~0.6 s is
-                            // carried over as a prefix instead of being lost.
-                            interruptReply()
-                            prefix = preroll.snapshot()
-                            vad.clear()
-                            _state.update { it.copy(phase = VoicePhase.LISTENING, awaitingAudio = false, bargeIns = it.bargeIns + 1) }
-                        } else {
-                            if (!talking) vad.clear() // drop finished (echo) segments, keep a live one
-                            return@collect
+                            if (action == MicAction.BARGE_IN_ONLY) {
+                                val prob = probe?.let { runCatching { it.compute(frame) }.getOrNull() } ?: if (talking) 1f else 0f
+                                if (detector.onFrame(mic, outPeak, prob)) {
+                                    Log.i(TAG, "barge-in (coupling=${detector.coupling})")
+                                    // Stop speaking and generating at once, then listen. Keep what was said
+                                    // so far: the VAD restarts its segment now, so the first ~0.6 s is
+                                    // carried over as a prefix instead of being lost.
+                                    interruptReply()
+                                    prefix = preroll.snapshot()
+                                    vad.clear()
+                                    _state.update { it.copy(phase = VoicePhase.LISTENING, awaitingAudio = false, bargeIns = it.bargeIns + 1) }
+                                } else {
+                                    if (!talking) vad.clear() // drop finished (echo) segments, keep a live one
+                                    return@collect
+                                }
+                            } else {
+                                detector.reset()
+                            }
+                            while (!vad.empty()) {
+                                val seg = vad.front().samples
+                                val p = prefix
+                                prefix = null
+                                utterances.trySend(if (p != null) p + seg else seg)
+                                vad.pop()
+                            }
                         }
-                    } else {
-                        detector.reset()
-                    }
-                    while (!vad.empty()) {
-                        val seg = vad.front().samples
-                        val p = prefix
-                        prefix = null
-                        utterances.trySend(if (p != null) p + seg else seg)
-                        vad.pop()
+                    } finally {
+                        sink = null
+                        vad.release()
+                        probe?.release()
+                        utterances.close()
                     }
                 }
-            } finally {
-                sink = null
-                vad.release()
-                probe?.release()
-                utterances.close()
-            }
-        }
 
-        for (audio in utterances) {
-            if (audio.size < ASR_SAMPLE_RATE / 4) continue // < 250 ms: noise
-            _state.update { it.copy(phase = VoicePhase.RECOGNIZING) }
-            // A failed recognition (native ASR error on an odd clip) skips that utterance; before
-            // it ended the whole voice session with an error screen.
-            val text = try {
-                recognizer.transcribe(audio)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (t: Throwable) {
-                Log.w(TAG, "transcribe failed", t)
-                ""
+                for (audio in utterances) {
+                    if (audio.size < ASR_SAMPLE_RATE / 4) continue // < 250 ms: noise
+                    _state.update { it.copy(phase = VoicePhase.RECOGNIZING) }
+                    // A failed recognition (native ASR error on an odd clip) skips that utterance; before
+                    // it ended the whole voice session with an error screen.
+                    val text = try {
+                        recognizer.transcribe(audio)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "transcribe failed", t)
+                        ""
+                    }
+                    if (text.isBlank()) {
+                        _state.update { it.copy(phase = VoicePhase.LISTENING) }
+                        continue
+                    }
+                    // Second layer: the recogniser heard (a near copy of) what we just said → it is our echo.
+                    if (echoText.isEcho(text, System.currentTimeMillis())) {
+                        Log.i(TAG, "dropped echo of own reply: $text")
+                        _state.update { it.copy(phase = VoicePhase.LISTENING) }
+                        continue
+                    }
+                    interruptReply()
+                    _state.update { it.copy(lastHeard = text, reply = "", phase = VoicePhase.THINKING) }
+                    out.reset()
+                    replyJob = launch { reply(text, out) }
+                }
             }
-            if (text.isBlank()) {
-                _state.update { it.copy(phase = VoicePhase.LISTENING) }
-                continue
-            }
-            // Second layer: the recogniser heard (a near copy of) what we just said → it is our echo.
-            if (echoText.isEcho(text, System.currentTimeMillis())) {
-                Log.i(TAG, "dropped echo of own reply: $text")
-                _state.update { it.copy(phase = VoicePhase.LISTENING) }
-                continue
-            }
-            interruptReply()
-            _state.update { it.copy(lastHeard = text, reply = "", phase = VoicePhase.THINKING) }
-            out.reset()
-            replyJob = launch { reply(text, out) }
+        } finally {
+            out.release()
+            if (player === out) player = null
         }
     }
 

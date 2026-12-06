@@ -184,7 +184,8 @@ object LlamaHtpRuntime {
             null
         } catch (t: Throwable) {
             Log.w(TAG, "load failed", t)
-            ("无法加载内置 NPU 运行库：${t.message ?: t.javaClass.simpleName}").also { loadedReason = it }
+            // 3.3.4：IO 失败（如存储暂满、解压中断）可能是暂时的，不缓存，下次仍可重试；其它错误照旧缓存
+            ("无法加载内置 NPU 运行库：${t.message ?: t.javaClass.simpleName}").also { if (t !is java.io.IOException) loadedReason = it }
         }
     }
 }

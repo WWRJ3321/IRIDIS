@@ -78,12 +78,19 @@ class SseParser {
         private set
     private var lastWasCr = false
 
+    private companion object {
+        /** 3.3.4：单行 / 单事件 data 的最大字符数。 */
+        const val MAX_BUFFER_CHARS = 4_000_000
+    }
+
     fun feed(chunk: String): List<Event> {
         val out = ArrayList<Event>()
         for (ch in chunk) {
             if (ch == '\n' && lastWasCr) { lastWasCr = false; continue }
             lastWasCr = ch == '\r'
             if (ch == '\n' || ch == '\r') { processLine(line.toString(), out); line.setLength(0) } else line.append(ch)
+            // 3.3.4：服务器一直不发换行时单行缓冲无上限增长，超限即按读失败处理
+            if (line.length > MAX_BUFFER_CHARS) throw java.io.IOException("SSE line too long")
         }
         return out
     }
@@ -108,7 +115,11 @@ class SseParser {
         var value = if (colon < 0) "" else l.substring(colon + 1)
         if (value.startsWith(" ")) value = value.substring(1)
         when (field) {
-            "data" -> { if (hasData) data.append('\n'); data.append(value); hasData = true }
+            "data" -> {
+                if (hasData) data.append('\n'); data.append(value); hasData = true
+                // 3.3.4：一直不发空行分隔事件时 data 累积无上限，超限即按读失败处理
+                if (data.length > MAX_BUFFER_CHARS) throw java.io.IOException("SSE event too large")
+            }
             "event" -> event = value
             "id" -> if ('\u0000' !in value) lastId = value
         }

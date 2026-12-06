@@ -2628,4 +2628,8 @@
     <string name="b333_n1">下載推薦重新整理：每個模型一張卡，可以切換 Q4_0、Q4_K_M、MNN 或官方版；新增能看圖推理的 Qwen3-VL。</string>
     <string name="b333_n2">MoE 模型預設開啟「專家按需載入」，啟用專家數預設 8，更省記憶體。</string>
     <string name="b333_n3">特色模型欄先收起。</string>
+    <string name="b334_n1">修復：動態島展開時出現直角黑塊、收起時漏字。</string>
+    <string name="b334_n2">修復：傳送沒成功時，輸入的文字和附件被清空；選好附件後去別的頁面再回來，附件不見了。</string>
+    <string name="b334_n3">修復：離線翻譯途中切到背景可能閃退；兩個生圖模型同時下載可能把共用檔案下壞。</string>
+    <string name="b334_n4">修復：取消載入有時不生效、下載進度顯示到別的卡片上，以及一批其他穩定性問題。</string>
 </resources>

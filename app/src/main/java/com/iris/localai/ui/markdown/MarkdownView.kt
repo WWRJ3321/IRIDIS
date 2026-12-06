@@ -67,6 +67,7 @@ import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.LocalChatTextScale
 import com.iris.localai.ui.theme.chatScaled
+import com.iris.localai.ui.theme.clipDraw
 import kotlinx.coroutines.delay
 
 /**
@@ -231,7 +232,8 @@ private fun CodeBlock(block: MdBlock.Code, c: IrisColors) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(1500); copied = false } }
     val shape = IrisRadius.mediumShape
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.codeBackground).border(IrisDimens.hairline, c.outline, shape)) {
+    // 3.3.4：clip 换成 clipDraw，只裁绘制不裁命中测试（长内容远处也能点）。
+    Column(Modifier.fillMaxWidth().clipDraw(shape).background(c.codeBackground).border(IrisDimens.hairline, c.outline, shape)) {
         Row(
             Modifier.fillMaxWidth().padding(start = IrisSpace.M, end = IrisDimens.space4),
             verticalAlignment = Alignment.CenterVertically,
@@ -293,7 +295,8 @@ private fun TableBlock(block: MdBlock.Table, c: IrisColors) {
     val cols = maxOf(block.header.size, block.rows.maxOfOrNull { it.size } ?: 0)
     val rows = listOf(block.header) + block.rows
     val shape = IrisRadius.mediumShape
-    Box(Modifier.fillMaxWidth().clip(shape).border(IrisDimens.hairline, c.outline, shape).horizontalScroll(rememberScrollState())) {
+    // 3.3.4：clip 换成 clipDraw，只裁绘制不裁命中测试（长内容远处也能点）。
+    Box(Modifier.fillMaxWidth().clipDraw(shape).border(IrisDimens.hairline, c.outline, shape).horizontalScroll(rememberScrollState())) {
         GridLayout(columns = cols, headerColor = c.surfaceVariant, lineColor = c.outline) {
             rows.forEachIndexed { r, row ->
                 for (col in 0 until cols) {

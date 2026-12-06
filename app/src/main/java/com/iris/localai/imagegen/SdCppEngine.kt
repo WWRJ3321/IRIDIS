@@ -166,7 +166,6 @@ class SdCppEngine(
         if (req.initImagePath != null) return Result.failure(IllegalStateException(I18n.s(R.string.imagegen_sd240_noimg2img)))
         val files = model.sdFiles ?: return Result.failure(IllegalStateException("no sd.cpp files for ${model.id}"))
         val root = rootOf(model) ?: return Result.failure(IllegalStateException(I18n.s(R.string.imagegen_28f942)))
-        cancelled = false
         // 低内存模式：VAE 也放 CPU（mmap），生成完立即释放。
         val order = if (model.sdq) listOf(SdRules.htpBackend(totalMb())) else SdRules.backends(gpuCrashedBefore, preferCpu()).map { ImageLowMem.backend(it, req.lowMem) }
         // check free RAM before starting (a GPU run that does not fit froze the phone / got killed).
@@ -188,6 +187,7 @@ class SdCppEngine(
         }
         return try {
             synchronized(lock) {
+                cancelled = false // 3.3.4：取到锁后才复位，避免排队中的新请求把正在跑的上一次的取消冲掉。
                 val want = if (model.sdq) SdApi.Qualcomm else SdApi.Upstream
                 if (want !== api) { freeLocked(); api = want }
                 var lastErr: String? = null

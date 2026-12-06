@@ -15,6 +15,7 @@ import com.iris.localai.voice.PackState
 import com.iris.localai.voice.VoiceDirs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,6 +81,16 @@ object BergamotConfig {
 }
 
 class TranslatePackStore(private val context: Context) {
+
+    // 3.3.4：下载 Job 放在单例里，模型页和翻译设置页共用，两处同时点不会重复下载或取消不到。
+    private val jobs = java.util.concurrent.ConcurrentHashMap<TranslatePack, kotlinx.coroutines.Job>()
+    fun start(scope: kotlinx.coroutines.CoroutineScope, p: TranslatePack, source: DownloadSource) {
+        synchronized(jobs) {
+            if (jobs[p]?.isActive == true) return
+            jobs[p] = scope.launch { runCatching { download(p, source) } }
+        }
+    }
+    fun cancel(p: TranslatePack) { jobs.remove(p)?.cancel() }
     private val privateRoot: File = File(context.getExternalFilesDir(null) ?: context.filesDir, SUB).apply { mkdirs() }
 
     private fun location(): ModelDirs.Location = ModelStorage.location(privateRoot, StorageLayout.VOICE + "/" + SUB)

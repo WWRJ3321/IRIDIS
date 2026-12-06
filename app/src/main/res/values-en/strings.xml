@@ -2628,4 +2628,8 @@
     <string name="b333_n1">Recommended downloads reorganized: one card per model, switch between Q4_0, Q4_K_M, MNN or the official build; added Qwen3-VL, which reasons over images.</string>
     <string name="b333_n2">MoE models now load experts on demand by default, with 8 active experts, to save memory.</string>
     <string name="b333_n3">The Featured models section is hidden for now.</string>
+    <string name="b334_n1">Fixed: the Dynamic Island showed a square black block when opening and leaked text when closing.</string>
+    <string name="b334_n2">Fixed: typed text and attachments were cleared when a message couldn\'t be sent, and picked attachments vanished after visiting another page.</string>
+    <string name="b334_n3">Fixed: offline translation could crash when the app went to the background, and downloading two image models at once could corrupt a shared file.</string>
+    <string name="b334_n4">Fixed: cancelling a load sometimes didn\'t work, download progress showed on the wrong card, and many other stability issues.</string>
 </resources>

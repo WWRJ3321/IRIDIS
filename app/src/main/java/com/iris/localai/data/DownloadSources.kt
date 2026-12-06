@@ -8,9 +8,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
@@ -292,6 +295,28 @@ object DownloadSources {
         maxAttemptsPerSource: Int = MAX_ATTEMPTS_PER_SOURCE,
     ) {
         if (cands.isEmpty()) throw IOException(I18n.s(R.string.data_cde279))
+        // 3.3.4：同一目标文件按绝对路径串行下载，后到者若发现文件已完整就直接返回，避免两路写同一个 .part。
+        targetLocks.computeIfAbsent(target.absolutePath) { Mutex() }.withLock {
+            if (expected > 0 && target.isFile && target.length() == expected) { onBytes(expected); return }
+            fetchAnyLocked(cands, target, expected, onBytes, fetch, onSource, onSwitch, retryDelayMs, attemptsPerSource, maxAttemptsPerSource)
+        }
+    }
+
+    // 3.3.4：按目标绝对路径的下载锁。
+    private val targetLocks = ConcurrentHashMap<String, Mutex>()
+
+    private suspend fun fetchAnyLocked(
+        cands: List<SourceUrl>,
+        target: File,
+        expected: Long,
+        onBytes: (Long) -> Unit,
+        fetch: suspend (String, File, Long, (Long) -> Unit) -> Unit,
+        onSource: (SourceUrl) -> Unit,
+        onSwitch: (String) -> Unit,
+        retryDelayMs: Long,
+        attemptsPerSource: Int,
+        maxAttemptsPerSource: Int,
+    ) {
         val errors = ArrayList<String>()
         val part = HttpDownload.partFile(target)
         for ((i, c) in cands.withIndex()) {

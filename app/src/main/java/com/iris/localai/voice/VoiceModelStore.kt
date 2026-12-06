@@ -13,6 +13,7 @@ import com.iris.localai.data.Format
 import com.iris.localai.util.io.HttpDownload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -110,6 +111,16 @@ sealed interface PackState {
  * an installed pack is found in either ([VoiceDirs]).
  */
 class VoiceModelStore(private val context: Context) {
+
+    // 3.3.4：下载 Job 放在单例里，模型页和语音设置页共用，离开页面/两处同时点不会重复下载或取消不到。
+    private val jobs = java.util.concurrent.ConcurrentHashMap<VoicePack, kotlinx.coroutines.Job>()
+    fun start(scope: kotlinx.coroutines.CoroutineScope, p: VoicePack, source: DownloadSource) {
+        synchronized(jobs) {
+            if (jobs[p]?.isActive == true) return
+            jobs[p] = scope.launch { runCatching { download(p, source) } }
+        }
+    }
+    fun cancel(p: VoicePack) { jobs.remove(p)?.cancel() }
 
     private val json = Json { ignoreUnknownKeys = true }
     /** App-specific folder (pre-2.1.1 location, and the fallback without 全部文件访问). */

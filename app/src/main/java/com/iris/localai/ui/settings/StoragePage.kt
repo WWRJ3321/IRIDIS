@@ -178,7 +178,9 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
     private fun freed(bytes: Long, what: String) { _note.value = I18n.s(R.string.settings_4de0d0, what, Format.bytes(bytes)) }
 
     private fun io(block: suspend () -> Unit) = viewModelScope.launch {
-        runCatching { withContext(Dispatchers.IO) { block() } }.onFailure { _note.value = I18n.s(R.string.settings_48dd00, it.message ?: it.javaClass.simpleName) }
+        runCatching { withContext(Dispatchers.IO) { block() } }.onFailure {
+            if (it is kotlinx.coroutines.CancellationException) throw it // 3.3.4：取消不当失败提示，照常向上传播。
+            _note.value = I18n.s(R.string.settings_48dd00, it.message ?: it.javaClass.simpleName) }
         refresh()
     }
 

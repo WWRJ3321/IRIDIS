@@ -2629,4 +2629,8 @@
     <string name="b333_n1">下载推荐重新整理：每个模型一张卡，可以切换 Q4_0、Q4_K_M、MNN 或官方版；新增能看图推理的 Qwen3-VL。</string>
     <string name="b333_n2">MoE 模型默认打开「专家按需加载」，激活专家数默认 8，更省内存。</string>
     <string name="b333_n3">特色模型栏先收起。</string>
+    <string name="b334_n1">修复：灵动岛展开时出现直角黑块、收起时漏字。</string>
+    <string name="b334_n2">修复：发送没成功时，输入的文字和附件被清空；选好附件后去别的页面再回来，附件不见了。</string>
+    <string name="b334_n3">修复：离线翻译途中切到后台可能闪退；两个生图模型同时下载可能把共用文件下坏。</string>
+    <string name="b334_n4">修复：取消加载有时不生效、下载进度显示到别的卡片上，以及一批其他稳定性问题。</string>
 </resources>

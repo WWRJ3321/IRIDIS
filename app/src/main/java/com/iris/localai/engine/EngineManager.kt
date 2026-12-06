@@ -409,12 +409,16 @@ class EngineManager(
             // stopped reply) to end. Show the new model as loading at once, and say why it waits.
             val prev = state.value
             val old = engine
-            _state.value = EngineState.Loading(model, 0f)
+            val waiting = EngineState.Loading(model, 0f)
+            _state.value = waiting
             if (generation.isLocked || old?.busyNative == true) {
                 _notices.tryEmit("正在等待上一个任务停下，随后切换到 ${model.displayName}")
             }
             try {
-                loadLocked(model, applyingTier = null, reason = reason)
+                // 3.3.4：排队等锁时被「取消加载」的，拿到锁后不再加载
+                val ok = loadLocked(model, applyingTier = null, reason = reason, queuedSince = waiting.since)
+                if (!ok && engine != null && engine === old && _state.value is EngineState.Idle) _state.value = prev
+                ok
             } catch (c: kotlinx.coroutines.CancellationException) {
                 // cancelled before the old engine was released: it is still loaded, show it again
                 if (engine != null && engine === old && _state.value is EngineState.Loading) _state.value = prev
@@ -484,8 +488,11 @@ class EngineManager(
         cpuOnly: Boolean = false,
         /** why this load happens (IrisLoad log). */
         reason: String = if (applyingTier != null) I18n.s(R.string.engine_883f2e) else I18n.s(R.string.models_4793ea),
+        /** 3.3.4：load() 排队时的 Loading.since；拿到锁前已被取消则直接返回 false。 */
+        queuedSince: Long = 0L,
     ): Boolean =
         generation.withLock {
+            if (queuedSince != 0L && abandonedLoad == queuedSince) return@withLock false
             engine?.unload()
             engine = null
             crashMemory.clearResidentMoe()
@@ -649,6 +656,13 @@ class EngineManager(
                         _notices.tryEmit(WarmUpGuard.timeoutNotice(model.displayName))
                     }
                 }
+                if (abandoned()) {
+                    // 3.3.4：预热期间被取消，释放后不再变成 Ready
+                    withContext(NonCancellable) { runCatching { e?.unload() } }
+                    crashMemory.clearResidentMoe()
+                    guardFirstGeneration = null
+                    return@withLock false
+                }
                 engine = e
                 lostByReload = null
                 loadedPlan = plan
@@ -787,9 +801,12 @@ class EngineManager(
     /** Reloads the current model, e.g. after changing context length or threads. */
     suspend fun reload() {
         val m = readyModel ?: return
-        unload(I18n.s(R.string.engine_64ca9b))
-        awaitMemorySettled()
-        load(m, reason = I18n.s(R.string.engine_64ca9b))
+        // 3.3.4：卸载→等内存→加载 整段登记为加载中，期间发消息会等它，不会先加载别的模型
+        inFlight.run(m.path) {
+            unload(I18n.s(R.string.engine_64ca9b))
+            awaitMemorySettled()
+            load(m, reason = I18n.s(R.string.engine_64ca9b))
+        }
     }
 
     /** 3.3.1：重载时卸载后先等系统把内存还回来（最多约 3 秒），再按新参数做内存预检与加载。 */
@@ -1086,7 +1103,7 @@ class EngineManager(
         Log.i(LoadTelemetry.TAG, "load cancelled by user: ${st.model.fileName} after ${(System.currentTimeMillis() - st.since) / 1000}s")
         _state.value = EngineState.Idle
         // a message waiting for this load is released now (not when the native call returns).
-        inFlight.current()?.let { inFlight.end(it, false) }
+        inFlight.current()?.takeIf { it.key == st.model.path }?.let { inFlight.end(it, false) }
         _notices.tryEmit(LoadCancel.NOTICE)
         return true
     }

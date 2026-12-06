@@ -50,6 +50,8 @@ import java.util.UUID
  *   POST /v1/audio/transcriptions (语音识别, 3.1.5)
  */
 private const val GEN_TAG = "IrisGen"
+/** 3.3.4：image_url 远程拉图的总时限。 */
+private const val IMAGE_FETCH_TIMEOUT_MS = 30_000L
 
 
 class ApiRoutes(
@@ -460,6 +462,8 @@ class ApiRoutes(
 
     /** http(s) image, at most [ApiImages.MAX_BYTES], 15 s per read. */
     private fun fetchImage(url: String): ByteArray {
+        // 3.3.4：整次拉图（连接+读取）限 30 秒，防止对方慢速滴灌让请求长时间挂住
+        val deadline = System.nanoTime() + IMAGE_FETCH_TIMEOUT_MS * 1_000_000L
         val conn = try {
             (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
                 connectTimeout = 15_000; readTimeout = 15_000; instanceFollowRedirects = true
@@ -471,6 +475,7 @@ class ApiRoutes(
         try {
             val code = runCatching { conn.responseCode }.getOrElse { throw HttpError(502, "could not fetch image: ${it.message}") }
             if (code !in 200..299) throw HttpError(502, "could not fetch image: HTTP $code")
+            if (System.nanoTime() - deadline > 0) throw HttpError(504, "image fetch timed out")
             if (conn.contentLengthLong > ApiImages.MAX_BYTES) throw HttpError(413, "image larger than ${ApiImages.MAX_BYTES / (1024 * 1024)} MB")
             val buf = java.io.ByteArrayOutputStream()
             conn.inputStream.use { input ->
@@ -480,6 +485,7 @@ class ApiRoutes(
                     if (n < 0) break
                     buf.write(chunk, 0, n)
                     if (buf.size() > ApiImages.MAX_BYTES) throw HttpError(413, "image larger than ${ApiImages.MAX_BYTES / (1024 * 1024)} MB")
+                    if (System.nanoTime() - deadline > 0) throw HttpError(504, "image fetch timed out")
                 }
             }
             return buf.toByteArray().also(ApiImages::check)

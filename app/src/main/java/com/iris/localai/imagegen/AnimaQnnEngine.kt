@@ -144,8 +144,8 @@ class AnimaQnnEngine(
 
     override suspend fun generate(req: ImageRequest, model: ImageModel, onProgress: (step: Int, total: Int) -> Unit): Result<ByteArray> =
         runCatching {
-            cancelled.set(false)
             synchronized(lock) {
+                cancelled.set(false) // 3.3.4：取到锁后才复位，避免排队中的新请求把正在跑的上一次的取消冲掉。
                 val d = modelDir(model) ?: error(QnnSdEngine.NOT_DOWNLOADED)
                 if (AnimaQnnFiles(d).ld) {
                     if (dir != null) releaseLocked(keepTables = false)

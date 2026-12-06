@@ -265,6 +265,8 @@ class ModelRepository(private val context: Context) {
                             onProgress((copied.toDouble() / size).toFloat().coerceIn(0f, 1f))
                         }
                     }
+                    // 3.3.4：已知大小时核对复制字节数，不符说明源文件读到一半断了，不改名（catch 里删临时文件）。
+                    if (!ModelFiles.copyComplete(copied, size)) throw IOException(I18n.s(R.string.mm245_incomplete, fileName))
                 }
             }
             target.parentFile?.mkdirs(); if (!part.renameTo(target)) throw IOException(I18n.s(R.string.data_04dd9d))
@@ -429,16 +431,19 @@ class ModelRepository(private val context: Context) {
                     val uri = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, e.docId)
                     (resolver.openInputStream(uri) ?: throw IOException(I18n.s(R.string.data_31f711, e.rel))).use { ins ->
                         part.outputStream().buffered(1 shl 20).use { os ->
+                            var got = 0L // 3.3.4：本文件已复制字节数
                             while (true) {
                                 coroutineContext.ensureActive()
                                 val n = ins.read(buf)
                                 if (n < 0) break
-                                os.write(buf, 0, n); copied += n
+                                os.write(buf, 0, n); copied += n; got += n
                                 if (total > 0 && copied - lastReport > 8L * 1024 * 1024) {
                                     lastReport = copied
                                     onProgress((copied.toDouble() / total).toFloat().coerceIn(0f, 1f))
                                 }
                             }
+                            // 3.3.4：已知大小时核对本文件字节数，不符就不改名（catch 里删临时文件）。
+                            if (!ModelFiles.copyComplete(got, e.size)) throw IOException(I18n.s(R.string.mm245_incomplete, e.rel))
                         }
                     }
                     if (!part.renameTo(File(modelsDir, targetName))) throw IOException(I18n.s(R.string.data_04dd9d))
@@ -500,17 +505,20 @@ class ModelRepository(private val context: Context) {
                 val uri = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, e.docId)
                 (resolver.openInputStream(uri) ?: throw IOException(I18n.s(R.string.data_31f711, e.rel))).use { ins ->
                     out.outputStream().buffered(1 shl 20).use { os ->
+                        var got = 0L // 3.3.4：本文件已复制字节数
                         while (true) {
                             coroutineContext.ensureActive()
                             val n = ins.read(buf)
                             if (n < 0) break
                             os.write(buf, 0, n)
-                            copied += n
+                            copied += n; got += n
                             if (total > 0 && copied - lastReport > 8L * 1024 * 1024) {
                                 lastReport = copied
                                 onProgress((copied.toDouble() / total).toFloat().coerceIn(0f, 1f))
                             }
                         }
+                        // 3.3.4：已知大小时核对本文件字节数，不符就不改名（catch 里删整个临时文件夹）。
+                        if (!ModelFiles.copyComplete(got, e.size)) throw IOException(I18n.s(R.string.mm245_incomplete, e.rel))
                     }
                 }
             }
@@ -577,6 +585,9 @@ object MnnModels {
 
 /** Pure helpers (unit-tested). */
 object ModelFiles {
+    /** 3.3.4：复制完整性判断：已知大小（>0）时复制字节数必须相等；大小未知（≤0）不核对。 */
+    fun copyComplete(copied: Long, known: Long): Boolean = known <= 0 || copied == known
+
     private val ILLEGAL = Regex("[\\\\/:*?\"<>|\\x00-\\x1F]")
     private const val MAX_LEN = 180
 

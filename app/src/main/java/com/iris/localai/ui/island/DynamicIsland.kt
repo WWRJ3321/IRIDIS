@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
@@ -148,8 +149,9 @@ fun DynamicIsland(
     val active by TaskProgress.active.collectAsStateWithLifecycle()
     var lingering by remember { mutableStateOf<TaskProgress.Task?>(null) }
     var expanded by remember { mutableStateOf(false) }
+    val hiddenNow by rememberUpdatedState(hidden) // 3.3.4：闭包只建一次，用最新的 hidden，避免页面切换后还按旧集合判断
     DisposableEffect(Unit) {
-        val s = TaskProgress.TaskSurface { t -> if (t.finished && t.kind !in hidden) lingering = t }
+        val s = TaskProgress.TaskSurface { t -> if (t.finished && t.kind !in hiddenNow) lingering = t }
         TaskProgress.addSurface(s)
         onDispose { TaskProgress.removeSurface(s) }
     }
@@ -212,12 +214,13 @@ private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, ga
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(radius)
     Box(
         Modifier
-            // 尺寸只由这一处动画驱动（外层量动画、里层夹宽度、再裁剪）；内容切换只做淡入淡出，不再自己跳尺寸。
-            .animateContentSize(if (reduce) androidx.compose.animation.core.snap() else IslandLogic.SPRING.size())
-            .widthIn(min = if (open) 300.dp else 0.dp, max = if (open) 360.dp else 260.dp)
+            // 3.3.4：裁剪和底色放在尺寸动画外层，按动画中的实时尺寸画——
+            // 以前放在里层按目标尺寸画，展开时被矩形裁成直角黑块、收起时文字漏出圆角外。
             .clip(shape)
             .background(ink)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap),
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)
+            .animateContentSize(if (reduce) androidx.compose.animation.core.snap() else IslandLogic.SPRING.size())
+            .widthIn(min = if (open) 300.dp else 0.dp, max = if (open) 360.dp else 260.dp),
     ) {
       AnimatedContent(
         mode,

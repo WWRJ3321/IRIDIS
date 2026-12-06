@@ -1608,7 +1608,8 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
     std::vector<ChatMessage> messages = input;
 #ifdef IRIS_MTMD
     // 2.2.17: one media marker per picture in front of the user's text (mtmd splits on it).
-    const bool vision = images && mtmd_ && image_msg >= 0 && image_msg < (int32_t) messages.size();
+    // 3.3.4：去掉 const，裁剪上下文后若带图消息被丢弃需改走纯文本路径
+    bool vision = images && mtmd_ && image_msg >= 0 && image_msg < (int32_t) messages.size();
     if (vision) {
         std::string pre;
         for (size_t k = 0; k < images->size(); ++k) pre += std::string(mtmd_default_marker()) + "\n";
@@ -1644,6 +1645,10 @@ GenerateStats Engine::generate_impl(const std::vector<ChatMessage> &input, const
             st.dropped_messages++;
         }
     }
+#ifdef IRIS_MTMD
+    // 3.3.4：带图的那条消息被裁掉后提示词里已无媒体标记，继续走 mtmd 会因图片数与标记数不符而失败
+    if (vision && prompt.find(mtmd_default_marker()) == std::string::npos) vision = false;
+#endif
     if (tokens.empty()) {
         st.stop = StopReason::Error;
         st.error = "提示词分词失败";
