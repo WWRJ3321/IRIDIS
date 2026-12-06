@@ -92,9 +92,8 @@ class V340Test {
     }
 
     @Test fun release() {
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.3.2", r.version)
-        assertEquals("3.3.1", UpdateNotes.RELEASES[1].version)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.3.2" }
+        assertEquals("3.3.1", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOf(r) + 1].version)
         assertEquals(listOf(R.string.b340_n1, R.string.b340_n2, R.string.b340_n3, R.string.b340_n4, R.string.b340_n5), r.items.map { it.res })
         val all = r.items.joinToString("\n") { it.text }
         for (w in listOf("未测试", "未真机", "Foreground", "GGUF", "SharedPreferences")) assertFalse(w, all.contains(w))
@@ -103,7 +102,7 @@ class V340Test {
         val top = cl.substringAfter("## 3.3.2").substringBefore("### 3.3.2 开发记录")
         assertTrue(r.items.all { top.contains(it.text) })
         val g = file("app/build.gradle.kts").readText()
-        assertTrue(g.contains("versionCode = 3030201") && g.contains("versionName = \"3.3.2\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3030201)
     }
 
     @Test fun strings() {

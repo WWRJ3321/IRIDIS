@@ -137,10 +137,10 @@ class DownloadSourcesV2216Test {
 
     @Test fun everyRecommendedChatModelHasModelScope() {
         val chat = com.iris.localai.data.RecommendedCatalog.section(com.iris.localai.data.RecommendedCatalog.Section.CHAT)
-        assertEquals(32, chat.size) // vc344: Q3（bartowski）→ APEX（mudler，魔搭同文件）; vc341: 普通 MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）恢复; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 Q3_gud LCO（魔搭 OpenBMB 同文件）; 3.2.5: +MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）; r4 -REAP×2 -LFM; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B（魔搭无副本）; 2.6.5: +Edge0-35B（HF/hf-mirror）
+        assertEquals(46, chat.size) // 3.3.3：每卡 Q4_0 / Q4_K_M / MNN / LiteRT; vc344: Q3（bartowski）→ APEX（mudler，魔搭同文件）; vc341: 普通 MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）恢复; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 Q3_gud LCO（魔搭 OpenBMB 同文件）; 3.2.5: +MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）; r4 -REAP×2 -LFM; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B（魔搭无副本）; 2.6.5: +Edge0-35B（HF/hf-mirror）
         // 2.5.1: REAP（mradermacher）魔搭无副本（2026-11-12 查 API：record not found），只走 hf-mirror / HF
         val noMs = setOf(com.iris.localai.data.RecommendedCatalog.REAP_IQ3, com.iris.localai.data.RecommendedCatalog.REAP_Q4, com.iris.localai.data.RecommendedCatalog.LFM_REPO, com.iris.localai.engine.edge0.Edge0Assets.REPO)
-        chat.filter { it.id !in noMs }.forEach { assertTrue(it.id, DownloadSources.MODELSCOPE.containsKey(it.id)) }
+        chat.filter { it.id !in noMs }.forEach { assertTrue(it.id, DownloadSources.modelScopeFor(it.repoId!!) != null) } // 3.3.3：id 带 #量化，按仓库查
         noMs.forEach { assertNull(it, DownloadSources.modelScopeFor(com.iris.localai.data.RecommendedCatalog.REAP_REPO)) }
         // generic taobao-mnn → official MNN org; others none
         assertEquals("MNN/Foo-MNN", DownloadSources.modelScopeFor("taobao-mnn/Foo-MNN")!!.id)

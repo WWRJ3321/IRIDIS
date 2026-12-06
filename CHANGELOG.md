@@ -2,6 +2,20 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.3.3
+
+- 下载推荐重新整理：每个模型一张卡，可以切换 Q4_0、Q4_K_M、MNN 或官方版；新增能看图推理的 Qwen3-VL。
+- MoE 模型默认打开「专家按需加载」，激活专家数默认 8，更省内存。
+- 特色模型栏先收起。
+
+### 3.3.3 开发记录（3030301）
+
+- 推荐列表按 RJ 12-06 清单重排：Gemma 4 E2B/E4B/12B（GGUF + LiteRT）、Qwen3.5 0.8/2/4/9B、Qwen3 0.6/1.7B、Qwen3-VL 2/4/8B Thinking（GGUF + MNN）、Spark X2.6 1.7/4B、Nanbeige 4.2 3B、MiniCPM5（Q4_0 / APEX / LCO）、Edge0-35B。去掉 Opus 蒸馏、Qwen3 4B/8B、MiniCPM5 Q4_K_M。
+- GGUF 源：unsloth（Qwen / Gemma / Qwen3-VL，mmproj-BF16）、bartowski（Spark、MiniCPM5 Q4_0、Nanbeige），HF 与魔搭同名仓库同大小同 sha256（2026-12-06）。
+- Item.variant + FormatPairs 排序/默认 Q4_0；同仓库两量化用 RecommendedCatalog.lastStarted/ownsHub 区分下载状态。特色模型栏不显示（SHOWN）。
+- MoE：EffectiveModelConfig.moeCpu 默认 true；MoeLoad.expertUsed 设置 0 时用 min(8, 模型值)。
+- 版本：3.3.3 / 3030301。
+
 ## 3.3.2
 
 - 下载模型页新增「收藏」：打开模型点星标就能收藏，下载过的模型也会记下来，以后一点就能再找到。

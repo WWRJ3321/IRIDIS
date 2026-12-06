@@ -31,7 +31,7 @@ class V341Test {
         assertEquals(8, MoeLoad.expertUsed(8, lco))
         assertEquals(16, MoeLoad.expertUsed(30, lco))
         assertEquals(1, MoeLoad.expertUsed(1, lco))
-        assertEquals(0, MoeLoad.expertUsed(0, lco))
+        assertEquals(8, MoeLoad.expertUsed(0, lco)) // 3.3.3：默认 8（模型 16）
         // ordinary MoE unchanged: min(32, experts)
         assertEquals(32, MoeLoad.maxExperts(plainInfo()))
         assertEquals(30, MoeLoad.expertUsed(30, plainInfo()))
@@ -66,15 +66,13 @@ class V341Test {
     }
 
     @Test fun catalogOrder() {
+        // 3.3.3：MiniCPM5 合成一张卡（Q4_0 / APEX / LCO 切换）
         val chat = RecommendedCatalog.section(RecommendedCatalog.Section.CHAT)
-        val q3 = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_APEX_REPO }
-        val q4 = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_REPO }
-        val lco = chat.indexOfFirst { it.repoId == RecommendedCatalog.MINICPM5_LCO_REPO }
-        assertTrue("$q3 $q4 $lco", q3 >= 0 && q4 > q3 && lco > q4)
-        val item = chat[lco]
-        assertTrue(item.name.contains("实验"))
-        assertTrue(item.purpose.contains("实验") || item.purpose.contains("Experimental", true))
-        for (w in listOf("快", "faster")) assertFalse(item.purpose.contains(w))
+        val ids = listOf("${RecommendedCatalog.MINICPM5_Q40_REPO}#Q4_0", RecommendedCatalog.MINICPM5_APEX_REPO, RecommendedCatalog.MINICPM5_LCO_REPO)
+        val items = ids.map { id -> chat.single { it.id == id } }
+        assertTrue(items.all { it.name == RecommendedCatalog.MINICPM5_NAME })
+        assertEquals(listOf("Q4_0", "APEX", "LCO"), items.map { it.variant })
+        for (w in listOf("快", "faster")) assertFalse(items.last().purpose.contains(w))
     }
 
     @Test fun nativeSide() {

@@ -2623,4 +2623,9 @@
     <string name="b340_n3">Corregido: al añadir una imagen de referencia, la app podía cerrarse al tocar Generar.</string>
     <string name="b340_n4">Si el sistema cierra la app varias veces por falta de memoria, el error ya no aparece en cada inicio ni el modelo se vuelve a cargar solo.</string>
     <string name="b340_n5">Las notificaciones en segundo plano de descargas, respuestas e imágenes son más estables; las tareas muy cortas ya no cierran la app.</string>
+    <string name="v333_vl_purpose">Ve imágenes, piensa antes</string>
+    <string name="v333_moe_cpu_default">Activado, ahorra memoria</string>
+    <string name="b333_n1">Recomendados reorganizados: una tarjeta por modelo, cambia entre Q4_0, Q4_K_M, MNN o la versión oficial; nuevo Qwen3-VL, que razona con imágenes.</string>
+    <string name="b333_n2">Los modelos MoE cargan expertos bajo demanda por defecto, con 8 expertos activos, para ahorrar memoria.</string>
+    <string name="b333_n3">La sección de modelos destacados se oculta por ahora.</string>
 </resources>

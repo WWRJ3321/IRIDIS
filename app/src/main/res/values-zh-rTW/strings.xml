@@ -2623,4 +2623,9 @@
     <string name="b340_n3">修復：生圖時加了參考圖，有時一點生成應用就閃退。</string>
     <string name="b340_n4">記憶體不夠被系統連續關掉時，不再每次打開都彈錯誤，也不會一打開又自動載入模型。</string>
     <string name="b340_n5">下載、生成、生圖時的背景通知更穩，很快結束的任務不會再讓應用閃退。</string>
+    <string name="v333_vl_purpose">能看圖，先想再答</string>
+    <string name="v333_moe_cpu_default">預設開啟，省記憶體</string>
+    <string name="b333_n1">下載推薦重新整理：每個模型一張卡，可以切換 Q4_0、Q4_K_M、MNN 或官方版；新增能看圖推理的 Qwen3-VL。</string>
+    <string name="b333_n2">MoE 模型預設開啟「專家按需載入」，啟用專家數預設 8，更省記憶體。</string>
+    <string name="b333_n3">特色模型欄先收起。</string>
 </resources>

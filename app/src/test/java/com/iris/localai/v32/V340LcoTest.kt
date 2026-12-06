@@ -152,7 +152,7 @@ class V340LcoTest {
         val it = items.single { it.repoId == RecommendedCatalog.MINICPM5_LCO_REPO }
         assertTrue(it.id.contains("Q3_gud-LCO"))
         assertEquals("openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", it.repoId)
-        assertEquals("MiniCPM5 LCO 15B-A2.5B（实验）", it.name)
+        assertEquals(RecommendedCatalog.MINICPM5_NAME, it.name) // 3.3.3 合成一张卡
         assertEquals(RecommendedCatalog.Engine.GGUF, it.engine)
         assertEquals("Q3_gud LCO", it.quant)
         assertEquals("Apache-2.0", it.licence)

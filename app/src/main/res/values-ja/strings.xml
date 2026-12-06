@@ -2623,4 +2623,9 @@
     <string name="b340_n3">修正：画像生成で参照画像を追加すると、生成をタップした瞬間に落ちることがありました。</string>
     <string name="b340_n4">メモリ不足で連続して終了されたとき、毎回エラーが出たり、起動直後にまたモデルを読み込んだりしなくなりました。</string>
     <string name="b340_n5">ダウンロード・生成・画像生成の通知が安定し、すぐ終わる処理で落ちなくなりました。</string>
+    <string name="v333_vl_purpose">画像対応、考えてから回答</string>
+    <string name="v333_moe_cpu_default">既定でオン、メモリ節約</string>
+    <string name="b333_n1">おすすめを整理：モデルごとに1枚のカードで Q4_0・Q4_K_M・MNN・公式版を切り替え。画像で考える Qwen3-VL を追加。</string>
+    <string name="b333_n2">MoE モデルは既定で「エキスパートを必要時に読み込み」、有効エキスパート数は 8。メモリを節約します。</string>
+    <string name="b333_n3">特集モデル欄はいったん非表示に。</string>
 </resources>

@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.3.3", listOf(
+            f(R.string.b333_n1, "下载推荐重新整理：每个模型一张卡，可以切换 Q4_0、Q4_K_M、MNN 或官方版；新增能看图推理的 Qwen3-VL。"),
+            f(R.string.b333_n2, "MoE 模型默认打开「专家按需加载」，激活专家数默认 8，更省内存。"),
+            f(R.string.b333_n3, "特色模型栏先收起。"),
+        )),
         Release("3.3.2", listOf(
             f(R.string.b340_n1, "下载模型页新增「收藏」：打开模型点星标就能收藏，下载过的模型也会记下来，以后一点就能再找到。"),
             f(R.string.b340_n2, "开了「全部文件访问」时，导入手机里已有的模型可以直接使用原文件，不用再复制一份；移除时只从列表去掉，不删文件。"),

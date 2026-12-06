@@ -12,14 +12,14 @@ class RecommendedV2212Test {
     @Test fun groups() {
         val all = com.iris.localai.data.RecommendedCatalog.ITEMS
         assertEquals(all.size, all.map { it.id }.toSet().size)
-        assertTrue(all.any { it.id == "taobao-mnn/Qwen3.5-4B-Claude-4.6-Opus-Reasoning-Distilled-MNN" })
+        assertTrue(all.any { it.id == "taobao-mnn/Qwen3-VL-4B-Thinking-MNN" }) // 3.3.3：Opus 蒸馏去掉
         assertFalse(all.any { (it.id.contains("LFM", true) && it.id != com.iris.localai.data.RecommendedCatalog.LFM_REPO) || it.id.contains("9B-Claude") }) // 2.5.9: 用户指定加 LFM2.5 24B
         for (r in all) {
             val k = r.kind
             if (k is com.iris.localai.data.RecommendedCatalog.Kind.Image) assertTrue(ImageCatalog.byId(k.modelId) != null)
             r.repoId?.let { assertTrue(it.count { ch -> ch == '/' } == 1) }
         }
-        assertEquals("litert-community/gemma-4-E2B-it-litert-lm", com.iris.localai.data.RecommendedCatalog.visible(com.iris.localai.data.RecommendedCatalog.Section.CHAT, false).first().id) // 2.6.6: 按系列名→大小排序，折叠视图首位仍是 Gemma 4 E2B
+        assertEquals("Gemma 4 E2B", com.iris.localai.data.RecommendedCatalog.visible(com.iris.localai.data.RecommendedCatalog.Section.CHAT, false).first().name) // 2.6.6: 按系列名→大小排序，折叠视图首位仍是 Gemma 4 E2B
     }
 
     @Test fun ggufPick() {

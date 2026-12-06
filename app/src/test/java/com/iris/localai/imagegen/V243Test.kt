@@ -74,19 +74,14 @@ class V243Test {
     // 2.4.3: every MNN chat entry has a GGUF twin (Q4_K_M) right after it; neither claims the other's files.
     @Test fun mnnEntriesHaveGgufTwins() {
         val chat = R.section(R.Section.CHAT)
-        chat.forEachIndexed { i, it ->
-            if (it.engine == R.Engine.MNN) {
-                val twin = chat[i + 1]
-                assertEquals(it.name, twin.name); assertEquals(R.Engine.GGUF, twin.engine); assertEquals("Q4_K_M", twin.quant)
-                assertTrue(twin.kind is R.Kind.Gguf)
-            }
+        // 3.3.3：每个 MNN 条目都有同名 GGUF（Q4_0 / Q4_K_M）在同一张卡里
+        for (it in chat.filter { it.engine == R.Engine.MNN }) {
+            val twins = chat.filter { t -> t.name == it.name && t.engine == R.Engine.GGUF }
+            assertEquals(it.name, listOf("Q4_0", "Q4_K_M"), twins.map { t -> t.quant })
+            assertTrue(twins.all { t -> t.kind is R.Kind.Gguf })
         }
         assertFalse(R.matchesLocal("taobao-mnn/Qwen3.5-4B-MNN", "Qwen3.5-4B-Q4_K_M.gguf"))
         assertTrue(R.matchesLocal("taobao-mnn/Qwen3.5-4B-MNN", "Qwen3.5-4B-MNN"))
-        val opus = R.byId("Jackrong/Qwen3.5-4B-Claude-4.6-Opus-Reasoning-Distilled-GGUF")!!.kind as R.Kind.Gguf
-        assertEquals("Qwen3.5-4B.Q4_K_M.gguf", opus.file)
-        assertEquals("Qwen3.5-4B-Claude-4.6-Opus-Reasoning-Distilled-Q4_K_M.gguf", opus.localFile)
-        assertEquals(5_627_044_256L, R.byId("lmstudio-community/Qwen3.5-9B-GGUF")!!.sizeBytes)
     }
 
     // 2.4.3: NPU memory message names the model and the weights, never a "bigger" size; GPU text has no fixed 768 hint.

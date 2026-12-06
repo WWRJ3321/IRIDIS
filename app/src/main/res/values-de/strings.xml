@@ -2623,4 +2623,9 @@
     <string name="b340_n3">Behoben: Mit Referenzbild konnte die App beim Tippen auf „Generieren“ abstürzen.</string>
     <string name="b340_n4">Wird die App wegen Speichermangels wiederholt beendet, erscheint der Fehler nicht mehr bei jedem Start und das Modell lädt nicht sofort neu.</string>
     <string name="b340_n5">Hintergrund-Benachrichtigungen für Downloads, Antworten und Bilder sind stabiler; sehr kurze Aufgaben bringen die App nicht mehr zum Absturz.</string>
+    <string name="v333_vl_purpose">Versteht Bilder, denkt zuerst</string>
+    <string name="v333_moe_cpu_default">Standardmäßig an, spart RAM</string>
+    <string name="b333_n1">Empfehlungen neu geordnet: eine Karte pro Modell, umschaltbar zwischen Q4_0, Q4_K_M, MNN oder offizieller Version; neu: Qwen3-VL, das über Bilder nachdenkt.</string>
+    <string name="b333_n2">MoE-Modelle laden Experten jetzt standardmäßig bei Bedarf, mit 8 aktiven Experten – spart Speicher.</string>
+    <string name="b333_n3">Der Bereich „Besondere Modelle“ ist vorerst ausgeblendet.</string>
 </resources>

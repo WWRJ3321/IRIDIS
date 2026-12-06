@@ -232,7 +232,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
     fun status(item: RecommendedCatalog.Item): RecStatus = when (val k = item.kind) {
         is RecommendedCatalog.Kind.Hub, is RecommendedCatalog.Kind.Gguf -> {
             val l = local(item)
-            RecStatus.forHub(item.repoId.orEmpty(), hub, l != null || item.repoId in embedDone, l != null && l.path == loadedPath)
+            RecStatus.forHub(item.repoId.orEmpty(), if (RecommendedCatalog.ownsHub(item)) hub else hub.copy(repoId = ""), l != null || item.repoId in embedDone, l != null && l.path == loadedPath)
         }
         is RecommendedCatalog.Kind.Image -> when (val s = imageStates[k.modelId]) {
             is ImageDl.Downloading -> RecStatus.Downloading(s.done, s.total, s.source, pausable = false)
@@ -381,7 +381,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         GroupFootnote(I18n.s(R.string.v250_rec_why, dr.ramGb(total), chipText.ifEmpty { "—" }))
                     }
                 }
-                Section.entries.forEach { sec ->
+                RecommendedCatalog.SHOWN.forEach { sec ->
                     val all = RecommendedCatalog.section(sec)
                     val open = sec in expanded
                     val shown = RecommendedCatalog.visible(sec, open)
@@ -529,7 +529,7 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
             alts.forEach { a ->
                 val on = a.id == item.id
                 Text(
-                    a.engine.label, style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1,
+                    (a.variant ?: a.engine.label), style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1,
                     modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accent else Iris.colors.accent.copy(alpha = 0f)))
                         .clickable(enabled = !on) { onSwitch(a) }
                         .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),

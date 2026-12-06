@@ -6,12 +6,14 @@ package com.iris.localai.data
 object FormatPairs {
     /** 按「名字 + 用途」分组，保持原顺序。 */
     fun groups(run: List<RecommendedCatalog.Item>): List<List<RecommendedCatalog.Item>> =
-        run.groupBy { it.name + "\u0000" + it.purpose }.values.toList()
+        run.groupBy { it.name + "\u0000" + it.purpose }.values.map { g -> g.sortedBy(RecommendedCatalog::variantRank) }
 
-    /** 卡上显示哪一个：用户点过的 → 已下载/下载中的 → GGUF（通常更小）→ 第一个。 */
+    /** 卡上显示哪一个：用户点过的 → 已下载/下载中的 → Q4_0（3.3.3）→ GGUF（通常更小）→ 第一个。 */
     fun pick(group: List<RecommendedCatalog.Item>, chosen: String?, busy: (RecommendedCatalog.Item) -> Boolean): RecommendedCatalog.Item =
         group.firstOrNull { it.id == chosen }
             ?: group.firstOrNull(busy)
+            ?: group.firstOrNull { it.variant == "Q4_0" }
             ?: group.firstOrNull { it.engine == RecommendedCatalog.Engine.GGUF }
             ?: group.first()
 }
+

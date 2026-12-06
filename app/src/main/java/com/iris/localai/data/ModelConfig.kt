@@ -161,7 +161,7 @@ data class EffectiveModelConfig(
                     ?: GenieX.ENGINE_LLAMA,
                 mmproj = m.mmproj,
                 mtp = m.mtp ?: false,
-                moeCpu = m.moeCpu,
+                moeCpu = m.moeCpu ?: MoeLoad.DEFAULT_ON, // 3.3.3：默认开（RJ 12-06）
                 expertUsed = m.expertUsed ?: 0,
                 les = m.les,
             )

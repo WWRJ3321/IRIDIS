@@ -310,7 +310,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                     } else {
                     // 专家按需加载（MoE）：默认 = 自动（内存不足时开），开关 + 「恢复默认」，不新增分段控件。
                     OvSwitch(I18n.s(R.string.v251_moe_cpu), eff.moeCpu ?: false, o.moeCpu == null,
-                        subtitle = I18n.s(if (o.moeCpu == null) R.string.v251_moe_cpu_auto else R.string.v251_moe_cpu_sub),
+                        subtitle = I18n.s(if (o.moeCpu == null) R.string.v333_moe_cpu_default else R.string.v251_moe_cpu_sub),
                         onChange = { on -> set { it.copy(moeCpu = on) } }, onReset = { set { it.copy(moeCpu = null) } })
                     // LES 前瞻专家调度（qwen35moe 原地 manifest）
                     if (MoeLoad.lesSupported(mi)) {
@@ -327,7 +327,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                     val maxExp = MoeLoad.maxExperts(mi)
                     OvSlider(
                         I18n.s(R.string.v251_experts), eff.expertUsed.coerceAtMost(maxExp).toFloat(), o.expertUsed == null, 0f..maxExp.toFloat(),
-                        if (eff.expertUsed == 0) I18n.s(R.string.v251_experts_default, mi.expertUsed) else "${eff.expertUsed.coerceAtMost(maxExp)}",
+                        if (eff.expertUsed == 0) I18n.s(R.string.v251_experts_default, MoeLoad.expertUsed(0, mi).takeIf { it > 0 } ?: mi.expertUsed) else "${eff.expertUsed.coerceAtMost(maxExp)}",
                         subtitle = I18n.s(R.string.v251_experts_sub), steps = (maxExp - 1).coerceAtLeast(0),
                         onChange = { v -> set { it.copy(expertUsed = v.toInt()) } }, onReset = { set { it.copy(expertUsed = null) } },
                     )

@@ -358,6 +358,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun downloadCatalog(item: RecommendedCatalog.Item, withVision: Boolean = false) {
+        RecommendedCatalog.lastStarted = item.id
         when (val k = item.kind) {
             is RecommendedCatalog.Kind.Hub -> downloadMnn(k.repoId, k.file)
             is RecommendedCatalog.Kind.Gguf -> {

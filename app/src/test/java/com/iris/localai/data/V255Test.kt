@@ -36,7 +36,7 @@ class V255Test {
     }
 
     @Test fun nanbeigeRecommended() {
-        val it = com.iris.localai.data.RecommendedCatalog.ITEMS.first { it.id == com.iris.localai.data.RecommendedCatalog.NANBEIGE_REPO }
+        val it = com.iris.localai.data.RecommendedCatalog.ITEMS.first { it.id == com.iris.localai.data.RecommendedCatalog.NANBEIGE_REPO + "#Q4_K_M" } // 3.3.3：+Q4_0
         assertEquals(2_684_023_968L, it.sizeBytes)
     }
 

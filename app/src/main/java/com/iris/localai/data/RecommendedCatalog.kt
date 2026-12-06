@@ -60,6 +60,8 @@ object RecommendedCatalog {
         val demoPrompt: String? = null,
         /** listed only on this chip (base id like "mt6991"); an NPU build runs nowhere else. */
         val onlySoc: String? = null,
+        /** 3.3.3：同一张卡里的切换标签（null = 用引擎名）。 */
+        val variant: String? = null,
     ) {
         /** Repo the MnnHub state names while this downloads (null for 生图 / 语音). */
         val repoId: String? get() = when (kind) { is Kind.Hub -> kind.repoId; is Kind.Gguf -> kind.repoId; else -> null }
@@ -96,6 +98,45 @@ object RecommendedCatalog {
         name, "Jackrong/Qwen3.5-$size$OPUS_GGUF", "Qwen3.5-$size.Q4_K_M.gguf", bytes, purpose, proj, projBytes,
         localName = "Qwen3.5-$size-Claude-4.6-Opus-Reasoning-Distilled-Q4_K_M.gguf",
     )
+
+    /** 3.3.3：卡片上的切换标签（Q4_0 / Q4_K_M / MNN / LiteRT / APEX / LCO）。 */
+    private fun Item.v(label: String) = copy(variant = label)
+
+    /** 3.3.3：同一模型的 Q4_0 + Q4_K_M 两个 GGUF（同仓库，id 带 #量化）。 */
+    private fun pair(
+        name: String, repo: String, stem: String, q40: Long, q4km: Long, purpose: String,
+        mmproj: String? = null, mmprojSize: Long = 0, licence: String? = APACHE, top: Boolean = false,
+    ): Array<Item> = arrayOf("Q4_0" to q40, "Q4_K_M" to q4km).map { (q, b) ->
+        Item("$repo#$q", Section.CHAT, name, purpose, b, Engine.GGUF, Kind.Gguf(repo, "$stem-$q.gguf", b, mmproj, mmprojSize), top, quant = q, licence = licence, variant = q)
+    }.toTypedArray()
+    private fun qwen35(size: String, q40: Long, q4km: Long, proj: Long, purpose: String) =
+        pair("Qwen3.5 $size", "unsloth/Qwen3.5-$size-GGUF", "Qwen3.5-$size", q40, q4km, purpose, "mmproj-BF16.gguf", proj, top = size != "9B")
+    private fun qwen3(size: String, q40: Long, q4km: Long, purpose: String) =
+        pair("Qwen3 $size", "unsloth/Qwen3-$size-GGUF", "Qwen3-$size", q40, q4km, purpose)
+    private fun qwenVl(size: String, q40: Long, q4km: Long, proj: Long) =
+        pair("Qwen3-VL $size Thinking", "unsloth/Qwen3-VL-$size-Thinking-GGUF", "Qwen3-VL-$size-Thinking", q40, q4km, I18n.s(R.string.v333_vl_purpose), "mmproj-BF16.gguf", proj)
+    private fun gemma4(size: String, q40: Long, q4km: Long, proj: Long, purpose: String): Array<Item> {
+        val low = if (size == "12B") "12b" else size
+        return pair("Gemma 4 $size", "unsloth/gemma-4-$low-it-GGUF", "gemma-4-$low-it", q40, q4km, purpose, "mmproj-BF16.gguf", proj, licence = null, top = size != "12B")
+    }
+
+    /** 3.3.3：卡片排序（切换标签的顺序）。 */
+    private val VARIANT_ORDER = listOf("Q4_0", "Q4_K_M", "APEX", "LCO", "MNN", "LiteRT")
+    fun variantRank(i: Item): Int = VARIANT_ORDER.indexOf(i.variant).let { if (it < 0) VARIANT_ORDER.size else it }
+
+    /** 3.3.3：下载页显示的分区（特色模型栏关闭；条目仍在 [ITEMS] 里，按 id 打开详情不受影响）。 */
+    val SHOWN: List<Section> = Section.entries.filter { it != Section.FEATURED }
+
+    /**
+     * 3.3.3：同仓库两个量化（Q4_0 / Q4_K_M）共用一个下载状态（MnnHub 按仓库记）。[lastStarted] = 最近一次从推荐卡开始下载的条目 id；
+     * 它属于同仓库另一条时，这一条不算在下载。
+     */
+    @Volatile var lastStarted: String? = null
+    fun ownsHub(item: Item): Boolean {
+        val last = lastStarted ?: return true
+        if (last == item.id) return true
+        return ITEMS.none { it.id == last && it.repoId == item.repoId && it.id != item.id }
+    }
 
     /**
      * Gemma 4 19B-A4B REAP（第三方专家剪枝 MoE，中文未测），mradermacher i1 量化；投影来自非 i1 仓库。
@@ -134,6 +175,10 @@ object RecommendedCatalog {
     const val MINICPM5_APEX_FILE = "MiniCPM5-15B-A2.5B-APEX-I-Compact.gguf"
     const val MINICPM5_APEX_BYTES = 7_375_484_160L
     const val MINICPM5_APEX_SHA256 = "ce9b7b52bdbc232a71cc9b58b72d6d05cc70a879d584d624d331bb5162c75b21"
+    /** 3.3.3：MiniCPM5 一张卡（Q4_0 / APEX / LCO 切换）。Q4_0 取 bartowski（官方仓库无 Q4_0），魔搭同名同 sha256（2026-12-06）。 */
+    const val MINICPM5_NAME = "MiniCPM5 15B-A2.5B"
+    const val MINICPM5_Q40_REPO = "bartowski/MiniCPM5-15B-A2.5B-GGUF"
+    const val MINICPM5_Q40_BYTES = 8_647_267_616L
     const val MINICPM5_LCO_REPO = "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"
     const val MINICPM5_LCO_NAME = "MiniCPM5 LCO 15B-A2.5B（实验）"
     const val MINICPM5_LCO_FILE = "MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf"
@@ -174,56 +219,52 @@ object RecommendedCatalog {
         mtkGemma("mt6991", 1_033_814_016L),
         mtkGemma("mt6993", 1_020_411_904L),
         mtkQwen3,
-        // ---- 对话 (top = the six shown before 展开全部) ----
-        litert("Gemma 4 E2B", "gemma-4-E2B-it-litert-lm", I18n.s(R.string.data_73508c), 2.6, top = true),
-        mnn("Qwen3.5 4B", "Qwen3.5-4B-MNN", I18n.s(R.string.data_8b23d8), 2.9, top = true),
-        lms35("4B", 2_707_513_696L, 675_568_768L, I18n.s(R.string.data_8b23d8)),
-        mnn(I18n.s(R.string.data_6eff8b), "Qwen3.5-4B$OPUS", I18n.s(R.string.data_2814fe), 2.8, top = true, licence = null),
-        opus(I18n.s(R.string.data_6eff8b), "4B", 2_707_510_080L, "mmproj-BF16.gguf", 675_568_864L, I18n.s(R.string.data_2814fe)),
-        litert("Gemma 4 E4B", "gemma-4-E4B-it-litert-lm", I18n.s(R.string.data_5fd1a5), 3.7, top = true),
-        mnn("Qwen3.5 0.8B", "Qwen3.5-0.8B-MNN", I18n.s(R.string.data_2b93b4), 0.55, top = true),
-        lms35("0.8B", 527_502_816L, 207_345_952L, I18n.s(R.string.data_2b93b4)),
-        spark("Spark X2.6 4B", "Spark-X2.6-4B-GGUF", I18n.s(R.string.data_aca2d5), 3.5, top = true),
-        mnn("Qwen3.5 2B", "Qwen3.5-2B-MNN", I18n.s(R.string.data_63239b), 1.4),
-        lms35("2B", 1_270_808_032L, 671_372_416L, I18n.s(R.string.data_63239b)),
-        mnn("Qwen3.5 9B", "Qwen3.5-9B-MNN", I18n.s(R.string.data_7d4f8f), 7.274875830),
-        lms35("9B", 5_627_044_256L, 921_704_480L, I18n.s(R.string.data_7d4f8f)),
-        mnn(I18n.s(R.string.data_1c3edc), "Qwen3.5-2B$OPUS", I18n.s(R.string.data_36299f), 1.4, licence = null),
-        opus(I18n.s(R.string.data_1c3edc), "2B", 1_270_804_416L, "mmproj-BF16.gguf", 671_372_512L, I18n.s(R.string.data_36299f)),
-        mnn(I18n.s(R.string.data_45dc04), "Qwen3.5-0.8B$OPUS", I18n.s(R.string.data_aafdaf), 0.54, licence = null),
-        opus(I18n.s(R.string.data_45dc04), "0.8B", 527_499_200L, "Qwen3.5-0.8B.BF16-mmproj.gguf", 207_346_048L, I18n.s(R.string.data_aafdaf)),
-        litert("Gemma 4 12B", "gemma-4-12B-it-litert-lm", I18n.s(R.string.data_e0fccf), 6.9),
-        spark("Spark X2.6 1.7B", "Spark-X2.6-1.7B-GGUF", I18n.s(R.string.data_7c8f8e), 1.8),
-        mnn("Qwen3 0.6B", "Qwen3-0.6B-MNN", I18n.s(R.string.data_eec245), 0.45),
-        lms3("0.6B", 484_219_808L, I18n.s(R.string.data_eec245)),
-        mnn("Qwen3 1.7B", "Qwen3-1.7B-MNN", I18n.s(R.string.data_9b89f0), 1.2),
-        lms3("1.7B", 1_282_439_328L, I18n.s(R.string.data_9b89f0)),
-        mnn("Qwen3 4B", "Qwen3-4B-MNN", I18n.s(R.string.data_268c79), 2.7),
-        lms3("4B", 2_497_280_704L, I18n.s(R.string.data_268c79)),
-        mnn("Qwen3 8B", "Qwen3-8B-MNN", I18n.s(R.string.data_0ca462), 5.5),
-        lms3("8B", 5_027_783_968L, I18n.s(R.string.data_0ca462)),
-        // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix，HF tree API 2026-11-14。
-        gguf("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf", 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
-        // 3.2.5 vc340：MiniCPM5 15B-A2.5B 换成官方 Q3_gud LCO 一项（用户 2026-12-05）：CPU 专家流式，速度看手机存储。
-        // vc341：普通版恢复（排前面，同系列按大小 Q3 → Q4）；LCO 名字带「LCO」自成系列，排在普通版之后，标「实验」。
+        // ---- 对话（3.3.3 RJ 12-06 清单）：每张卡可切 Q4_0 / Q4_K_M / MNN / LiteRT；文件大小 HF tree API + 魔搭同名同 sha256 已核 2026-12-06 ----
+        *gemma4("E2B", 3_041_378_400L, 3_106_738_272L, 986_833_728L, I18n.s(R.string.data_73508c)),
+        litert("Gemma 4 E2B", "gemma-4-E2B-it-litert-lm", I18n.s(R.string.data_73508c), 2.6, top = true).v("LiteRT"),
+        *gemma4("E4B", 4_836_002_944L, 4_977_171_584L, 991_552_320L, I18n.s(R.string.data_5fd1a5)),
+        litert("Gemma 4 E4B", "gemma-4-E4B-it-litert-lm", I18n.s(R.string.data_5fd1a5), 3.7, top = true).v("LiteRT"),
+        *gemma4("12B", 6_738_475_840L, 7_121_861_440L, 175_115_840L, I18n.s(R.string.data_e0fccf)),
+        litert("Gemma 4 12B", "gemma-4-12B-it-litert-lm", I18n.s(R.string.data_e0fccf), 6.9).v("LiteRT"),
+        *qwen35("0.8B", 507_154_688L, 532_517_120L, 207_346_528L, I18n.s(R.string.data_2b93b4)),
+        mnn("Qwen3.5 0.8B", "Qwen3.5-0.8B-MNN", I18n.s(R.string.data_2b93b4), 0.55, top = true).v("MNN"),
+        *qwen35("2B", 1_214_873_856L, 1_280_835_840L, 671_372_992L, I18n.s(R.string.data_63239b)),
+        mnn("Qwen3.5 2B", "Qwen3.5-2B-MNN", I18n.s(R.string.data_63239b), 1.4, top = true).v("MNN"),
+        *qwen35("4B", 2_583_221_408L, 2_740_937_888L, 675_569_344L, I18n.s(R.string.data_8b23d8)),
+        mnn("Qwen3.5 4B", "Qwen3.5-4B-MNN", I18n.s(R.string.data_8b23d8), 2.9, top = true).v("MNN"),
+        *qwen35("9B", 5_379_417_312L, 5_680_522_464L, 921_705_024L, I18n.s(R.string.data_7d4f8f)),
+        mnn("Qwen3.5 9B", "Qwen3.5-9B-MNN", I18n.s(R.string.data_7d4f8f), 7.274875830).v("MNN"),
+        *qwen3("0.6B", 382_156_480L, 396_705_472L, I18n.s(R.string.data_eec245)),
+        mnn("Qwen3 0.6B", "Qwen3-0.6B-MNN", I18n.s(R.string.data_eec245), 0.45).v("MNN"),
+        *qwen3("1.7B", 1_056_782_912L, 1_107_409_472L, I18n.s(R.string.data_9b89f0)),
+        mnn("Qwen3 1.7B", "Qwen3-1.7B-MNN", I18n.s(R.string.data_9b89f0), 1.2).v("MNN"),
+        *qwenVl("2B", 1_056_784_544L, 1_107_411_104L, 822_540_960L),
+        mnn("Qwen3-VL 2B Thinking", "Qwen3-VL-2B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 1.475).v("MNN"),
+        *qwenVl("4B", 2_375_774_976L, 2_497_282_816L, 839_326_368L),
+        mnn("Qwen3-VL 4B Thinking", "Qwen3-VL-4B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 2.958).v("MNN"),
+        *qwenVl("8B", 4_787_334_432L, 5_027_786_016L, 1_162_569_280L),
+        mnn("Qwen3-VL 8B Thinking", "Qwen3-VL-8B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 5.454).v("MNN"),
+        *pair("Spark X2.6 1.7B", "bartowski/Spark-X2.6-1.7B-GGUF", "Spark-X2.6-1.7B", 1_038_105_504L, 1_088_465_824L, I18n.s(R.string.data_7c8f8e)),
+        *pair("Spark X2.6 4B", "bartowski/Spark-X2.6-4B-GGUF", "Spark-X2.6-4B", 2_412_137_088L, 2_621_104_768L, I18n.s(R.string.data_aca2d5), top = true),
+        // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix。
+        *pair("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B", 2_540_524_704L, 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
+        // MoE：MiniCPM5 一张卡（Q4_0 bartowski / APEX-I-Compact / 官方 LCO），Edge0-35B 一张卡。
         Item(
-            MINICPM5_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B", I18n.s(R.string.b325_minicpm5_purpose),
-            MINICPM5_Q4_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_REPO, "MiniCPM5-15B-A2.5B-Q4_K_M.gguf", MINICPM5_Q4_BYTES),
-            quant = "Q4_K_M", licence = APACHE,
+            "$MINICPM5_Q40_REPO#Q4_0", Section.CHAT, MINICPM5_NAME, I18n.s(R.string.b325_minicpm5_purpose),
+            MINICPM5_Q40_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_Q40_REPO, "MiniCPM5-15B-A2.5B-Q4_0.gguf", MINICPM5_Q40_BYTES),
+            quant = "Q4_0", licence = APACHE, variant = "Q4_0",
         ),
         Item(
-            MINICPM5_APEX_REPO, Section.CHAT, "MiniCPM5 15B-A2.5B（APEX）", I18n.s(R.string.v344_minicpm5_apex_purpose),
+            MINICPM5_APEX_REPO, Section.CHAT, MINICPM5_NAME, I18n.s(R.string.b325_minicpm5_purpose),
             MINICPM5_APEX_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_APEX_REPO, MINICPM5_APEX_FILE, MINICPM5_APEX_BYTES, sha256 = MINICPM5_APEX_SHA256),
-            quant = "APEX-I-Compact", licence = APACHE,
+            quant = "APEX-I-Compact", licence = APACHE, variant = "APEX",
         ),
         Item(
-            MINICPM5_LCO_REPO, Section.CHAT, MINICPM5_LCO_NAME, I18n.s(R.string.v341_minicpm5_lco_purpose),
+            MINICPM5_LCO_REPO, Section.CHAT, MINICPM5_NAME, I18n.s(R.string.b325_minicpm5_purpose),
             MINICPM5_LCO_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_LCO_REPO, MINICPM5_LCO_FILE, MINICPM5_LCO_BYTES, sha256 = MINICPM5_LCO_SHA256),
-            quant = "Q3_gud LCO", licence = APACHE,
+            quant = "Q3_gud LCO", licence = APACHE, variant = "LCO",
         ),
-        // r4：推荐里的 MoE 只留 Edge0-35B（用户 2026-11-22）；REAP / LFM2.5 去掉，仍可在线搜索下载。
         // 实验: Edge0-35B（Qwen3.6-35B-A3B 底座 + LoRA + prerouter，SSD 流式专家，仅 CPU / i8mm）。
-        // 资产由我们用官方 make_assets.py 从 Edge0/Edge0-35B-A3B-preview 转换，托管在 HF（hf-mirror 同步）。
         Item(
             Edge0Assets.REPO, Section.CHAT, "Edge0-35B（实验）", I18n.s(R.string.e265_purpose),
             EDGE0_BYTES, Engine.EDGE0, Kind.Hub(Edge0Assets.REPO), quant = "int4", licence = APACHE,

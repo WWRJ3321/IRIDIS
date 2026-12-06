@@ -58,10 +58,10 @@ object ModelGuide {
     const val MOE = "moe"; const val SUFFIX = "suffix"; const val PHONE = "phone"; const val GLOSSARY = "glossary"
 
     // Catalog ids the guide links to (checked by V264Test: each must exist).
-    const val L_GGUF = "lmstudio-community/Qwen3.5-4B-GGUF"
+    const val L_GGUF = "unsloth/Qwen3.5-4B-GGUF#Q4_0"
     const val L_MNN = "taobao-mnn/Qwen3.5-4B-MNN"
     const val L_LITERT = "litert-community/gemma-4-E2B-it-litert-lm"
-    const val L_9B = "lmstudio-community/Qwen3.5-9B-GGUF"
+    const val L_9B = "unsloth/Qwen3.5-9B-GGUF#Q4_0"
     const val L_SMALL = "taobao-mnn/Qwen3.5-0.8B-MNN"
     val LINKS: List<String> get() = listOf(L_GGUF, L_MNN, L_LITERT, L_9B, L_SMALL, com.iris.localai.engine.edge0.Edge0Assets.REPO)
 

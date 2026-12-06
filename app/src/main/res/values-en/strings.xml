@@ -2623,4 +2623,9 @@
     <string name="b340_n3">Fixed: adding a reference image to image generation could crash the app as soon as you tapped Generate.</string>
     <string name="b340_n4">When the system keeps closing the app for lack of memory, the error no longer pops up on every launch, and the model isn\'t reloaded automatically right away.</string>
     <string name="b340_n5">Background notifications for downloads, replies and image generation are steadier; tasks that end very quickly no longer crash the app.</string>
+    <string name="v333_vl_purpose">Sees images, thinks first</string>
+    <string name="v333_moe_cpu_default">On by default, saves memory</string>
+    <string name="b333_n1">Recommended downloads reorganized: one card per model, switch between Q4_0, Q4_K_M, MNN or the official build; added Qwen3-VL, which reasons over images.</string>
+    <string name="b333_n2">MoE models now load experts on demand by default, with 8 active experts, to save memory.</string>
+    <string name="b333_n3">The Featured models section is hidden for now.</string>
 </resources>

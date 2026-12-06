@@ -14,6 +14,11 @@ import com.iris.localai.engine.resources.*
  */
 object MoeLoad {
     const val MAX_EXPERTS_UI = 32
+    /** 3.3.3（RJ 12-06）：专家按需加载默认开；激活专家数默认 8（模型自带少于 8 时用模型的）。 */
+    const val DEFAULT_ON = true
+    const val DEFAULT_EXPERTS = 8
+    /** 设置为 0（默认）时实际用的激活专家数；0 = 用模型自带值。 */
+    fun defaultExperts(info: GgufQuant.Info): Int = if (info.expertUsed > DEFAULT_EXPERTS) DEFAULT_EXPERTS else 0
 
     fun active(setting: Boolean?, info: GgufQuant.Info?, plainLevel: MemoryPreflight.Level): Boolean =
         active(setting, info, fits = plainLevel == MemoryPreflight.Level.OK)
@@ -23,7 +28,8 @@ object MoeLoad {
         info?.moe == true && (setting ?: !fits)
 
     fun expertUsed(setting: Int, info: GgufQuant.Info?): Int {
-        if (info?.moe != true || setting <= 0) return 0
+        if (info?.moe != true) return 0
+        if (setting <= 0) return defaultExperts(info).coerceAtMost(maxExperts(info))
         return setting.coerceIn(1, maxExperts(info))
     }
 

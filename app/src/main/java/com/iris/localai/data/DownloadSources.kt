@@ -83,6 +83,10 @@ object DownloadSources {
         put("openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF", MsRepo("OpenBMB/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"))
         // vc344：魔搭 mudler 同名仓库，I-Compact 同大小同 sha256（API 2026-12-06）
         put("mudler/MiniCPM5-15B-A2.5B-APEX-GGUF", MsRepo("mudler/MiniCPM5-15B-A2.5B-APEX-GGUF"))
+        // 3.3.3：推荐列表的 Q4_0 / Q4_K_M 源，魔搭同名仓库，文件同大小同 sha256（HF tree API vs 魔搭 API 2026-12-06）
+        (listOf("Qwen3.5-0.8B", "Qwen3.5-2B", "Qwen3.5-4B", "Qwen3.5-9B", "Qwen3-0.6B", "Qwen3-1.7B", "gemma-4-E2B-it", "gemma-4-E4B-it", "gemma-4-12b-it",
+            "Qwen3-VL-2B-Thinking", "Qwen3-VL-4B-Thinking", "Qwen3-VL-8B-Thinking").map { "unsloth/$it-GGUF" } +
+            listOf("Spark-X2.6-1.7B", "Spark-X2.6-4B", "MiniCPM5-15B-A2.5B").map { "bartowski/$it-GGUF" }).forEach { put(it, MsRepo(it)) }
         put("taobao-mnn/stable-diffusion-v1-5-mnn-general", MsRepo("MNN/stable-diffusion-v1-5-mnn", "general/"))
         put("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03", MsRepo("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03"))
     }
