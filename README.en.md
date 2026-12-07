@@ -114,7 +114,7 @@ The official IRIDIS app is published free only on [GitHub Releases](https://gith
 
 ## License
 
-[Apache-2.0](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The QNN runtime is proprietary Qualcomm software and is not distributed with the source; all code built into the app is under permissive licenses (MIT / Apache-2.0 / BSD / MPL-2.0) with no non-commercial code (Local Dream code was removed in 2.6.12); a few non-commercial voice and image packs offered by earlier versions have been delisted, see the third-party notices. The IRIDIS name and logo are not licensed under Apache-2.0 (see [NOTICE](NOTICE)); forks must not present themselves as the official app.
+[Apache-2.0](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The QNN runtime is proprietary Qualcomm software and is not distributed with the source; all code built into the app is under permissive licenses (MIT / Apache-2.0 / BSD / MPL-2.0) with no non-commercial code (Local Dream code was removed in 2.6.12); a few non-commercial voice and image packs offered by earlier versions have been delisted, and all releases before 2.6.12 have been removed; please use the latest version. See the third-party notices. The IRIDIS name and logo are not licensed under Apache-2.0 (see [NOTICE](NOTICE)); forks must not present themselves as the official app.
 
 > AI output can be wrong; do not rely on it for medical, legal or financial decisions. The agent can go online and change workspace files, and the GUI agent and screen reading can read or operate the screen; enable them only for content you trust.
 
