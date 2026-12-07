@@ -217,7 +217,7 @@ private fun ChatScreenContent(
     val currentPlan by vm.plan.collectAsStateWithLifecycle()
     val summaries by vm.summaries.collectAsStateWithLifecycle()
     val customOrder by vm.customOrder.collectAsStateWithLifecycle()
-    val models by vm.models.collectAsStateWithLifecycle()
+    val models by vm.pickerModels.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val homeLayout = remember(settings.homeLayout) { HomeLayout.parse(settings.homeLayout) }
     val guiSetup by vm.guiSetup.collectAsStateWithLifecycle()

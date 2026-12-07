@@ -36,5 +36,6 @@ object EngineFactory {
         ModelFormat.MNN -> MnnEngine(context)
         ModelFormat.QAIRT -> GenieXEngine(context)
         ModelFormat.EDGE0 -> Edge0Engine()
+        ModelFormat.REMOTE -> com.iris.localai.engine.remote.RemoteEngine(context)
     }
 }

@@ -147,6 +147,7 @@ internal fun engineTag(m: LocalModel): String = when (m.format) {
     ModelFormat.MNN -> "MNN"
     ModelFormat.QAIRT -> "GenieX"
     ModelFormat.EDGE0 -> "Edge0"
+    ModelFormat.REMOTE -> "API"
     ModelFormat.LITERT -> "LiteRT"
 }
 

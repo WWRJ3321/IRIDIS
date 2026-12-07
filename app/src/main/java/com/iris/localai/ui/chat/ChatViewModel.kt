@@ -184,6 +184,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     val settings = c.settings.settings
     val summaries = c.conversations.summaries
     val models = c.models.models
+    /** 3.3.6：模型切换处 = 本地模型 + 外部模型（API）。 */
+    val pickerModels: kotlinx.coroutines.flow.StateFlow<List<com.iris.localai.data.LocalModel>> =
+        kotlinx.coroutines.flow.combine(c.models.models, c.remote.models) { a, b -> a + b }
+            .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, c.models.models.value + c.remote.models.value)
     val engineBusy = c.engine.busy
 
     /** The conversation a reply is written into (also the one shown, unless [viewing] is set). */
@@ -827,7 +831,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
         val ready = c.engine.state.value as? EngineState.Ready
         if (attachments.any { it.kind == AttachmentKind.IMAGE } && ready != null && ready.details.supportsVision != true)
-            notice.value = if (ready.model.format == ModelFormat.GGUF) MmprojPairing.NO_MMPROJ_HINT else ATTACH_NO_VISION
+            notice.value = when (ready.model.format) {
+                ModelFormat.GGUF -> MmprojPairing.NO_MMPROJ_HINT
+                ModelFormat.REMOTE -> I18n.s(R.string.rm336_no_image) // 3.3.6：外部模型本版只发文字
+                else -> ATTACH_NO_VISION
+            }
         // a request that needs the internet while no tool can reach it.
         if (notice.value == null) {
             val ag = c.agent.settings.current

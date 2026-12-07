@@ -188,7 +188,10 @@ class ModelRepository(private val context: Context) {
 
     fun clearMoveError() { if (_move.value?.active == false) _move.value = null }
 
-    fun find(fileName: String?): LocalModel? = fileName?.let { n -> _models.value.firstOrNull { it.fileName == n } }
+    fun find(fileName: String?): LocalModel? = fileName?.let { n -> _models.value.firstOrNull { it.fileName == n } ?: remoteFind(n) }
+
+    /** 3.3.6：外部模型条目（AppContainer 接到 [com.iris.localai.engine.remote.RemoteProviders]）；不进本地模型列表。 */
+    @Volatile var remoteFind: (String) -> LocalModel? = { null }
 
     suspend fun delete(model: LocalModel) = withContext(Dispatchers.IO) {
         // 3.3.2：直接使用的原文件只从列表移除，绝不删文件

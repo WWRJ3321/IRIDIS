@@ -152,7 +152,7 @@ import kotlin.math.roundToInt
  * with rarely used items folded under 「高级」. No storage key or default value changed.
  */
 /** DEVELOPER = 开发者选项 (reached from 关于 IRIDIS); CONTEXT and MEMORY open the same 「记忆与上下文」 page. */
-enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT }
+enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE }
 
 private val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to I18n.s(R.string.settings_71bbc7), ThemeMode.LIGHT to I18n.s(R.string.settings_48d0a0), ThemeMode.DARK to I18n.s(R.string.settings_41e8e8))
 
@@ -267,6 +267,9 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
             SectionTitle(I18n.s(R.string.settings_3dc3df))
             SettingsGroup {
                 NavItem(I18n.s(R.string.chat_035516), SettingsText.MODEL_BACKEND, IrisIcons.Chip) { onOpen(SettingsPage.MODEL_BACKEND) }
+                Divider()
+                // 3.3.6：外部模型（OpenAI 兼容 API）
+                NavItem(I18n.s(R.string.rm336_title), I18n.s(R.string.rm336_nav_sub), IrisIcons.Globe) { onOpen(SettingsPage.REMOTE) }
                 Divider()
                 // one 下载源 for every download (models, 生图, 翻译包, 语音); the per-page pickers are gone.
                 NavItem(SourceText.TITLE, s.downloadSource.label, IrisIcons.Download) { onOpen(SettingsPage.DOWNLOAD_SOURCE) }

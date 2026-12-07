@@ -91,6 +91,8 @@ object TierReloadPolicy {
                 if (backendChanged) changed += I18n.s(R.string.models_e778d6)
             }
             // GenieX QAIRT bundles take no thread / core setting; only a backend change matters.
+            // 3.3.6：外部模型不用本机资源，档位变化不重载
+            ModelFormat.REMOTE -> {}
             ModelFormat.QAIRT, ModelFormat.EDGE0 -> if (backendChanged) changed += I18n.s(R.string.models_e778d6)
         }
         return TierReloadDecision(changed.isNotEmpty(), changed)

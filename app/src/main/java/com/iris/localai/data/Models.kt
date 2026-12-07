@@ -168,7 +168,9 @@ enum class ModelFormat(val label: String, val extensions: Set<String>) {
     /** a Qualcomm AI Hub (QAIRT / Genie) bundle folder: genie_config.json + *.bin + tokenizer.json. Run by GenieX, NPU only. */
     QAIRT("GenieX · QAIRT", emptySet()),
     /** 实验: an Edge0 asset folder (model.json + base/lora/prerouter.gguf + assets.tsv), run by edge0-infer, CPU only. */
-    EDGE0("Edge0", emptySet());
+    EDGE0("Edge0", emptySet()),
+    /** 3.3.6：外部模型（OpenAI 兼容 API），不是文件；条目来自 [com.iris.localai.engine.remote.RemoteProviders]。 */
+    REMOTE("API", emptySet());
 
     companion object {
         fun fromFileName(name: String): ModelFormat? {
@@ -195,9 +197,12 @@ data class LocalModel(
         ModelFormat.MNN -> ModelNames.displayMnn(fileName)
         ModelFormat.QAIRT -> QairtBundle.displayName(fileName)
         ModelFormat.EDGE0 -> if (fileName.startsWith("Edge0-35B", ignoreCase = true)) "Edge0-35B" else fileName
+        ModelFormat.REMOTE -> fileName.substringAfter('/')
         else -> ModelNames.display(fileName)
     }
-    val quantization: String? get() = if (isFolder) null else ModelNames.quantization(fileName)
+    val quantization: String? get() = if (isFolder || format == ModelFormat.REMOTE) null else ModelNames.quantization(fileName)
+    /** 3.3.6：外部模型（API）。 */
+    val isRemote: Boolean get() = format == ModelFormat.REMOTE
     val isFolder: Boolean get() = format == ModelFormat.MNN || format == ModelFormat.QAIRT || format == ModelFormat.EDGE0
 }
 

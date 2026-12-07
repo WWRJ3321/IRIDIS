@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.3.6", listOf(
+            f(R.string.b336_n1, "新增「外部模型」：在设置里填上地址和密钥，就能用 DeepSeek、硅基流动、OpenRouter 等在线模型聊天，和本机模型一起在模型切换处选。"),
+            f(R.string.b336_n2, "在线模型的思考过程同样可以折叠查看，回答途中随时可以停止。"),
+        )),
         Release("3.3.5", listOf(
             b(R.string.b335_n1, "对话里的代码块不再撑出屏幕，长代码在块内左右滑动；消息下面的按钮在小屏上也不再超出。"),
             b(R.string.b335_n2, "思考内容展开、收起更顺更快；输入框的「+」点开后变成「−」。"),

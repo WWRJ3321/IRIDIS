@@ -223,6 +223,8 @@ class EngineManager(
      * （[MemoryPreflight.needMoe]，专家字节按 GGUF 张量名含 `_exps` 统计）。
      */
     private fun memoryPlan(model: LocalModel, cfg: EffectiveModelConfig, gpu: Boolean): Pair<MemoryPreflight.Verdict, Boolean> {
+        // 3.3.6：外部模型不占本机内存
+        if (model.format == ModelFormat.REMOTE) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
         val mi = android.app.ActivityManager.MemoryInfo()
         appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
         // the vision projector (mmproj) is loaded too — count it.
@@ -649,7 +651,8 @@ class EngineManager(
                 }
                 // bounded warm-up (WarmUpGuard): a first generation that never answers no longer
                 // keeps the load in flight forever; its own cancellation propagates (no runCatching).
-                if (cfg.warmup) {
+                // 3.3.6：外部模型不预热（预热会真的发一次请求）
+                if (cfg.warmup && model.format != ModelFormat.REMOTE) {
                     val w = WarmUpGuard.run(onTimeout = { e?.cancel() }) { warmUp(e!!) }
                     if (w == WarmUpGuard.Outcome.TIMED_OUT) {
                         Log.w(TAG, "warm-up timed out after ${WarmUpGuard.TIMEOUT_MS}ms: ${model.fileName}")

@@ -61,6 +61,7 @@ object LiveResourcePolicy {
         ModelFormat.LITERT -> LiveApply.RELOAD
         ModelFormat.QAIRT -> LiveApply.NEXT_REPLY
         ModelFormat.EDGE0 -> LiveApply.RELOAD
+        ModelFormat.REMOTE -> LiveApply.NEXT_REPLY
         null -> LiveApply.NEXT_REPLY
     }
 

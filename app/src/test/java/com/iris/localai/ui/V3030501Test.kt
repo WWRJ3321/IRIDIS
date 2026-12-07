@@ -154,9 +154,8 @@ class V3030501Test {
     }
 
     @Test fun release() {
-        val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3030501")); assertTrue(g.contains("versionName = \"3.3.5\""))
-        val first = com.iris.localai.data.UpdateNotes.RELEASES.first()
+        // 3.3.6 起 3.3.5 不再是首位：只核对它那条更新说明还在
+        val first = com.iris.localai.data.UpdateNotes.RELEASES.first { it.version == "3.3.5" }
         assertEquals("3.3.5", first.version)
         assertTrue(first.items.size >= 6)
         assertTrue(first.items.none { it.text.contains("未测试") || it.text.contains("Compose") || it.text.contains("API") })

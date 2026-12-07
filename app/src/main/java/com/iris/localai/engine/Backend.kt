@@ -166,6 +166,12 @@ object BackendCapabilities {
                 )
             }
             ModelFormat.QAIRT -> GenieXRules.qairtOptions(env)
+            // 3.3.6：外部模型只有一个「后端」（网络），借 CPU 位占位
+            ModelFormat.REMOTE -> listOf(
+                BackendOption(Backend.CPU, true, detail = "API"),
+                BackendOption(Backend.GPU, false, "API"),
+                BackendOption(Backend.NPU, false, "API"),
+            )
             ModelFormat.EDGE0 -> listOf(
                 BackendOption(Backend.CPU, true, detail = "armv8.6-a · i8mm"),
                 BackendOption(Backend.GPU, false, I18n.s(R.string.e265_cpu_only)),
@@ -187,6 +193,7 @@ object BackendCapabilities {
         ModelFormat.MNN -> EngineFeatures(mmap = true)
         ModelFormat.QAIRT -> GenieXRules.QAIRT_FEATURES
         ModelFormat.EDGE0 -> EngineFeatures(minP = false, repeatPenalty = false)
+        ModelFormat.REMOTE -> EngineFeatures(minP = false, repeatPenalty = false, presenceFrequency = true, seed = true)
     }
 
     /** Reason context shift is unavailable for this engine, or null when it is supported. */
@@ -196,6 +203,7 @@ object BackendCapabilities {
         ModelFormat.MNN -> I18n.s(R.string.engine_4d508e)
         ModelFormat.QAIRT -> I18n.s(R.string.engine_c7c233)
         ModelFormat.EDGE0 -> I18n.s(R.string.e265_no_shift)
+        ModelFormat.REMOTE -> null
     }
 
     /**

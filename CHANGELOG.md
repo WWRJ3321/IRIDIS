@@ -2,6 +2,23 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.3.6
+
+- 新增「外部模型」：在设置里填上地址和密钥，就能用 DeepSeek、硅基流动、OpenRouter 等在线模型聊天，和本机模型一起在模型切换处选。
+- 在线模型的思考过程同样可以折叠查看，回答途中随时可以停止。
+
+### 3.3.6 开发记录（3030601）
+
+- 新格式 ModelFormat.REMOTE + RemoteEngine（InferenceEngine 实现）：POST {base}/chat/completions，stream=true，SSE 解析 delta.content；delta.reasoning_content / reasoning 包成 `<think>…</think>` 走现有思考折叠；停止 = 断开连接（Done CANCELLED）；服务端回整段 JSON 也能读。
+- 请求体：历史去掉 `<think>`、连续同角色合并（DeepSeek 推理模型要求）；带 temperature / top_p / presence / frequency / seed；不发 max_tokens（推理模型思考长，交给服务端默认）。
+- 错误归类（RemoteErrors）：401/403 密钥、402 余额、404 地址或模型、429 频率/额度、5xx 服务、网络/超时，7 语言短提示；提示里密钥打码。
+- 供应商存储 RemoteProviders（SharedPreferences）；密钥 RemoteKeys：Android Keystore AES-GCM（与 MCP 令牌同方式），应用本就 allowBackup=false；不写日志。
+- 设置 › 外部模型（RemoteModelsPage）：预设 DeepSeek / 硅基流动 / OpenRouter / 自定义，名称、Base URL、API Key、模型（手填或 GET /models「获取列表」多选）。
+- 模型切换处 = 本地模型 + 外部模型（标「API」）；外部模型不进模型管理列表，ModelRepository.find 兜底查外部模型（上次使用 / 默认模型照常）。
+- 加载：不做内存预检、不预热；只有一个可用后端（CPU 位占位，显示「API · 名称」）；历史预算按 64K；档位变化不重载；选外部模型时附件图片不发送并提示。
+- 本机 API 服务端（server/）未改。
+- 版本：3.3.6 / 3030601；新增 V3030601Test。
+
 ## 3.3.5
 
 - 对话里的代码块不再撑出屏幕，长代码在块内左右滑动；消息下面的按钮在小屏上也不再超出。

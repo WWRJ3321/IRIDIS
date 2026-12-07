@@ -69,6 +69,9 @@ class AppContainer(app: Application) {
     /** per-model backend + parameters (null fields follow the global defaults). */
     val modelConfigs = ModelConfigRepository(app)
     val engine = EngineManager(app, scope, settings, models, modelConfigs)
+    /** 3.3.6：外部模型供应商（OpenAI 兼容 API）。 */
+    val remote = com.iris.localai.engine.remote.RemoteProviders.get(app)
+    init { models.remoteFind = { remote.find(it) } }
     /** 智能体 settings, the app-private workspace (filesDir/workspace) and its undo history. */
     val agent = AgentContainer(app)
     /** model downloads and imports follow the storage location (Download/IRIDIS when 工作区位置 is 下载). */

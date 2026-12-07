@@ -130,7 +130,9 @@ private enum class Route { APPEARANCE, LANGUAGE, CHAT, MODELS, SETTINGS, GENERAT
     /** 3.0：AI 工具箱、自定义提示词。 */
     TOOLBOX, PROMPTS,
     /** 3.0.0 Beta6 主页布局. */
-    LAYOUT }
+    LAYOUT,
+    /** 3.3.6 设置 › 外部模型。 */
+    REMOTE_MODELS }
 
 class MainActivity : ComponentActivity() {
 
@@ -451,6 +453,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.APPEARANCE -> AppearancePage(settingsVm, onBack = pop)
         Route.LANGUAGE -> LanguagePage(onBack = pop)
         Route.DOWNLOAD_SOURCE -> DownloadSourcePage(settingsVm, onBack = pop)
+        Route.REMOTE_MODELS -> com.iris.localai.ui.settings.RemoteModelsPage(onBack = pop)
         Route.SETTINGS -> SettingsHome(
             settingsVm, onBack = pop,
             onOpen = { p -> push(routeOf(p)) },
@@ -518,6 +521,7 @@ private fun routeOf(p: SettingsPage): Route = when (p) {
     SettingsPage.DEVELOPER -> Route.DEVELOPER
     SettingsPage.DEV_CONTEXT -> Route.DEV_CONTEXT
     SettingsPage.DOWNLOAD_SOURCE -> Route.DOWNLOAD_SOURCE
+    SettingsPage.REMOTE -> Route.REMOTE_MODELS
     SettingsPage.PROMPTS -> Route.PROMPTS
     SettingsPage.LAYOUT -> Route.LAYOUT
 }
