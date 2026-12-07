@@ -2680,4 +2680,6 @@
     <string name="v336_live_remote">Los modelos externos solo admiten temperatura y Top-P.</string>
     <string name="b336_n4">Nuevo «Parámetros al instante» en el menú de modelos del chat: la temperatura, la longitud de respuesta y más se aplican desde el siguiente mensaje, sin recargar el modelo.</string>
     <string name="b336_n3">Los botones de la barra lateral solo se resaltan en el propio botón y responden a cada toque rápido; las etiquetas de tamaño y formato en la página de descarga pasan a otra línea en vez de aplastarse.</string>
+    <string name="rm3363_no_vision">Este modelo no puede ver imágenes</string>
+    <string name="b336_n5">Los modelos externos ya pueden ver imágenes: adjunta una foto y los modelos en línea con visión la leerán; los que no, te lo dirán.</string>
 </resources>

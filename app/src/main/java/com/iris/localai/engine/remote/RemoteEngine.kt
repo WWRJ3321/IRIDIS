@@ -42,8 +42,56 @@ object RemoteText {
         return if (tail.isEmpty()) base else "$base（$tail）"
     }
 
+    /** 3.3.6（3030603）：带图请求被拒、像是模型不看图。 */
+    val NO_VISION: String get() = I18n.s(R.string.rm3363_no_vision)
+
     private val DETAIL_KINDS = setOf(RemoteErrors.Kind.BAD_REQUEST, RemoteErrors.Kind.NOT_FOUND, RemoteErrors.Kind.OTHER)
     val NO_PROVIDER: String get() = I18n.s(R.string.rm336_no_provider)
+}
+
+/**
+ * 3.3.6（3030603）：本机图片 → data URL（长边 ≤ 1568、按 EXIF 转正、透明铺白、JPEG 85）。
+ * 失败返回 null（请求里换成「[图片]」），不抛。
+ */
+object RemoteImageCodec {
+    fun encode(path: String): String? {
+        if (RemoteImages.passThrough(path)) return path
+        return runCatching {
+            val f = java.io.File(path)
+            if (!f.isFile) return null
+            val b = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(path, b)
+            if (b.outWidth <= 0 || b.outHeight <= 0) return null
+            val rot = runCatching {
+                when (android.media.ExifInterface(path).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                    6 -> 90; 3 -> 180; 8 -> 270; else -> 0
+                }
+            }.getOrDefault(0)
+            val bmp = android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply {
+                inSampleSize = RemoteImages.sample(b.outWidth, b.outHeight)
+            }) ?: return null
+            val (tw, th) = RemoteImages.target(bmp.width, bmp.height)
+            val m = android.graphics.Matrix().apply {
+                postScale(tw.toFloat() / bmp.width, th.toFloat() / bmp.height)
+                if (rot != 0) postRotate(rot.toFloat())
+            }
+            val scaled = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+            val flat = if (!scaled.hasAlpha()) scaled else android.graphics.Bitmap.createBitmap(scaled.width, scaled.height, android.graphics.Bitmap.Config.ARGB_8888).also { o ->
+                android.graphics.Canvas(o).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(scaled, 0f, 0f, null) }
+            }
+            var q = RemoteImages.QUALITY
+            var bytes: ByteArray
+            while (true) {
+                val bo = java.io.ByteArrayOutputStream()
+                flat.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, bo)
+                bytes = bo.toByteArray()
+                if (bytes.size <= RemoteImages.MAX_BYTES || q <= 55) break
+                q -= 15
+            }
+            listOf(flat, scaled, bmp).distinct().forEach { runCatching { it.recycle() } }
+            RemoteImages.dataUrl(bytes)
+        }.getOrNull()
+    }
 }
 
 /** 网络读写（HttpURLConnection，无新依赖）。 */
@@ -106,6 +154,8 @@ class RemoteEngine(context: Context) : InferenceEngine {
             description = p.name, parameterCount = 0L,
             contextLength = CONTEXT, trainContextLength = CONTEXT,
             supportsThinking = false, hasChatTemplate = true,
+            // 3.3.6（3030603）：外部模型按 OpenAI 多模态格式发图；模型不看图时服务端回 400 → 「这个模型不支持看图」
+            supportsVision = true, visionMaxSide = RemoteImages.MAX_SIDE,
             backend = "API · ${p.name}", activeBackend = Backend.CPU,
         )
     }
@@ -141,6 +191,7 @@ class RemoteEngine(context: Context) : InferenceEngine {
             emit(GenEvent.Piece(t))
         }
         var c: HttpURLConnection? = null
+        val hadImages = RemoteRequest.hasImages(history)
         try {
             c = RemoteHttp.open(RemoteUrls.chat(p.baseUrl), "POST", key).apply {
                 doOutput = true
@@ -148,10 +199,15 @@ class RemoteEngine(context: Context) : InferenceEngine {
             }
             conn = c
             if (stopRequested) return emit(GenEvent.Done(StopReason.CANCELLED, stats()))
-            c.outputStream.use { it.write(RemoteRequest.body(modelName, history, params).toByteArray(Charsets.UTF_8)) }
+            val payload = RemoteRequest.body(modelName, history, params) { RemoteImageCodec.encode(it) }.toByteArray(Charsets.UTF_8)
+            if (stopRequested) return emit(GenEvent.Done(StopReason.CANCELLED, stats()))
+            c.setFixedLengthStreamingMode(payload.size)
+            c.outputStream.use { it.write(payload) }
             val code = c.responseCode
             if (code !in 200..299) {
-                val msg = RemoteText.error(RemoteErrors.ofHttp(code), code, RemoteErrors.detail(RemoteHttp.readLimited(c.errorStream)))
+                val raw = RemoteHttp.readLimited(c.errorStream)
+                if (RemoteErrors.isNoVision(code, raw, hadImages)) return emit(GenEvent.Done(StopReason.ERROR, null, RemoteText.NO_VISION))
+                val msg = RemoteText.error(RemoteErrors.ofHttp(code), code, RemoteErrors.detail(raw))
                 return emit(GenEvent.Done(StopReason.ERROR, null, RemoteErrors.scrub(msg, key)))
             }
             suspend fun handle(evs: List<SseEvent>): Boolean {
@@ -160,7 +216,7 @@ class RemoteEngine(context: Context) : InferenceEngine {
                     is SseEvent.Content -> piece(wrap.content(ev.text))
                     is SseEvent.Finish -> reason = ev.reason
                     is SseEvent.Usage -> usage = ev.completionTokens
-                    is SseEvent.Error -> { error = RemoteErrors.scrub(ev.message, key).take(RemoteErrors.MAX_DETAIL); return false }
+                    is SseEvent.Error -> { error = RemoteErrors.scrub(ev.message, key); return false }
                     SseEvent.Done -> return false
                 }
                 return true
@@ -179,7 +235,8 @@ class RemoteEngine(context: Context) : InferenceEngine {
             }
             piece(wrap.close())
             when {
-                error != null -> emit(GenEvent.Done(StopReason.ERROR, stats(), RemoteText.error(RemoteErrors.Kind.OTHER, 0, error)))
+                error != null && RemoteErrors.isNoVision(0, error, hadImages) -> emit(GenEvent.Done(StopReason.ERROR, stats(), RemoteText.NO_VISION))
+                error != null -> emit(GenEvent.Done(StopReason.ERROR, stats(), RemoteText.error(RemoteErrors.Kind.OTHER, 0, error?.take(RemoteErrors.MAX_DETAIL))))
                 stopRequested -> emit(GenEvent.Done(StopReason.CANCELLED, stats()))
                 else -> emit(GenEvent.Done(reason, stats()))
             }

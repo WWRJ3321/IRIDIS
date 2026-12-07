@@ -2680,4 +2680,6 @@
     <string name="v336_live_remote">External models only support temperature and Top-P.</string>
     <string name="b336_n4">New \"Live parameters\" in the model menu at the top of the chat: changes to temperature, reply length and more apply from the next message, no model reload needed.</string>
     <string name="b336_n3">Sidebar buttons now light up only on the button itself and respond to every quick tap; size and format tags on the model download page wrap to a new line instead of being squeezed.</string>
+    <string name="rm3363_no_vision">This model can\'t read images</string>
+    <string name="b336_n5">External models can now see images: attach a picture and online models that support vision will read it; ones that don\'t will tell you so.</string>
 </resources>

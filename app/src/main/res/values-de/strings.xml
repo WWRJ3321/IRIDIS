@@ -2680,4 +2680,6 @@
     <string name="v336_live_remote">Externe Modelle unterstützen nur Temperatur und Top-P.</string>
     <string name="b336_n4">Neu im Modellmenü oben im Chat: „Live-Parameter“ – Temperatur, Antwortlänge usw. gelten ab der nächsten Nachricht, ohne das Modell neu zu laden.</string>
     <string name="b336_n3">Seitenleisten-Buttons reagieren nur noch auf dem Button selbst und auf jedes schnelle Tippen; Größen- und Format-Tags auf der Modell-Download-Seite brechen um, statt gequetscht zu werden.</string>
+    <string name="rm3363_no_vision">Dieses Modell kann keine Bilder lesen</string>
+    <string name="b336_n5">Externe Modelle können jetzt Bilder sehen: Hänge ein Bild an, und Online-Modelle mit Bildverständnis lesen es; andere sagen dir direkt Bescheid.</string>
 </resources>

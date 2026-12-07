@@ -100,7 +100,7 @@ class V3030602Test {
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3030602")); assertTrue(g.contains("versionName = \"3.3.6\""))
+        assertTrue(Regex("versionCode = 30306\\d\\d").containsMatchIn(g)); assertTrue(g.contains("versionName = \"3.3.6\""))
         val first = com.iris.localai.data.UpdateNotes.RELEASES.first()
         assertEquals("3.3.6", first.version)
         assertTrue(first.items.size >= 4)

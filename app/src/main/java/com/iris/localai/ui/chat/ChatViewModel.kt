@@ -840,7 +840,6 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (attachments.any { it.kind == AttachmentKind.IMAGE } && ready != null && ready.details.supportsVision != true)
             notice.value = when (ready.model.format) {
                 ModelFormat.GGUF -> MmprojPairing.NO_MMPROJ_HINT
-                ModelFormat.REMOTE -> I18n.s(R.string.rm336_no_image) // 3.3.6：外部模型本版只发文字
                 else -> ATTACH_NO_VISION
             }
         // a request that needs the internet while no tool can reach it.

@@ -2681,4 +2681,6 @@
     <string name="v336_live_remote">外部模型只支持温度和 Top-P。</string>
     <string name="b336_n4">对话页顶部的模型菜单里新增「即时参数」：温度、回复长度等改完下一条消息就生效，不用重新加载模型。</string>
     <string name="b336_n3">侧边栏底部按钮按下时只有按钮本身有反馈，连续快点也每次都能打开；下载模型页的大小和格式标签放不下时自动换行，不再挤成一条。</string>
+    <string name="rm3363_no_vision">这个模型不支持看图</string>
+    <string name="b336_n5">外部模型可以看图了：发消息时附上图片，支持看图的在线模型就能读懂；不支持的会直接告诉你。</string>
 </resources>

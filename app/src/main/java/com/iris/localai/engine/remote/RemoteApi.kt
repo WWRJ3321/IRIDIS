@@ -79,29 +79,54 @@ object RemoteIds {
 object RemoteRequest {
     private val THINK = Regex("(?is)<think>.*?(</think>|$)")
 
+    /** 一条发出去的消息：[images] = 已编码好的图片地址（data URL / http(s)）。 */
+    data class Wire(val role: String, val text: String, val images: List<String> = emptyList())
+
     /** 历史 → OpenAI messages：去掉思考内容；连续同角色合并（DeepSeek 推理模型不接受连续同角色）；空消息丢掉。 */
-    fun messages(history: List<PromptMessage>): List<Pair<String, String>> {
-        val out = ArrayList<Pair<String, String>>()
+    fun messages(history: List<PromptMessage>): List<Pair<String, String>> = wire(history).map { it.role to it.text }
+
+    /**
+     * 3.3.6（3030603）：同 [messages]，另带图片。[image] 把 PromptMessage.images 的一项（本机路径）
+     * 变成 data URL；返回 null（读不出 / 太大）→ 该图换成文字占位「[图片]」。
+     * 只有最近一轮用户消息带 images（ChatViewModel.withImages），更早的图在文字里已是「[图片：名称]」。
+     */
+    fun wire(history: List<PromptMessage>, image: (String) -> String? = { null }): List<Wire> {
+        val out = ArrayList<Wire>()
         for (m in history) {
             val role = when (m.role) {
                 PromptMessage.SYSTEM -> "system"
                 PromptMessage.ASSISTANT -> "assistant"
                 else -> "user"
             }
-            val text = (if (role == "assistant") m.content.replace(THINK, "") else m.content).trim()
-            if (text.isEmpty()) continue
+            var text = (if (role == "assistant") m.content.replace(THINK, "") else m.content).trim()
+            val imgs = ArrayList<String>()
+            if (role == "user") for (path in m.images) {
+                val url = runCatching { image(path) }.getOrNull()
+                if (url != null) imgs += url else text = (text + "\n" + IMAGE_PLACEHOLDER).trim()
+            }
+            if (text.isEmpty() && imgs.isEmpty()) continue
             val last = out.lastOrNull()
-            if (last != null && last.first == role) out[out.size - 1] = role to (last.second + "\n\n" + text)
-            else out += role to text
+            if (last != null && last.role == role) out[out.size - 1] = Wire(role, listOf(last.text, text).filter { it.isNotEmpty() }.joinToString("\n\n"), last.images + imgs)
+            else out += Wire(role, text, imgs)
         }
         return out
     }
 
-    fun body(model: String, history: List<PromptMessage>, p: SamplingConfig?): String {
+    /** 纯文本 → content 为字符串（与 3030601 一致）；带图 → OpenAI 多模态数组。 */
+    fun content(w: Wire): JsonElement =
+        if (w.images.isEmpty()) JsonPrimitive(w.text)
+        else buildJsonArray {
+            if (w.text.isNotEmpty()) add(buildJsonObject { put("type", "text"); put("text", w.text) })
+            w.images.forEach { url ->
+                add(buildJsonObject { put("type", "image_url"); put("image_url", buildJsonObject { put("url", url) }) })
+            }
+        }
+
+    fun body(model: String, history: List<PromptMessage>, p: SamplingConfig?, image: (String) -> String? = { null }): String {
         val obj = buildJsonObject {
             put("model", model)
             put("messages", buildJsonArray {
-                messages(history).forEach { (r, t) -> add(buildJsonObject { put("role", r); put("content", t) }) }
+                wire(history, image).forEach { w -> add(buildJsonObject { put("role", w.role); put("content", content(w)) }) }
             })
             put("stream", true)
             if (p != null) {
@@ -114,6 +139,42 @@ object RemoteRequest {
         }
         return obj.toString()
     }
+
+    /** 请求里有没有图（决定 400 时要不要判成「不支持看图」）。 */
+    fun hasImages(history: List<PromptMessage>): Boolean = history.any { it.role != PromptMessage.SYSTEM && it.role != PromptMessage.ASSISTANT && it.images.isNotEmpty() }
+
+    const val IMAGE_PLACEHOLDER = "[图片]"
+}
+
+/** 3.3.6（3030603）：发给外部模型的图片——长边 ≤ [MAX_SIDE]、JPEG 质量 [QUALITY]、base64 data URL。纯逻辑部分。 */
+object RemoteImages {
+    const val MAX_SIDE = 1568
+    const val QUALITY = 85
+    /** 编码后单张上限（base64 前），超了再降一档。 */
+    const val MAX_BYTES = 4 * 1024 * 1024
+
+    fun dataUrl(bytes: ByteArray, mime: String = "image/jpeg"): String =
+        "data:$mime;base64," + java.util.Base64.getEncoder().encodeToString(bytes)
+
+    /** 缩放目标尺寸；已经够小 → 原尺寸。 */
+    fun target(w: Int, h: Int, max: Int = MAX_SIDE): Pair<Int, Int> {
+        if (w <= 0 || h <= 0) return w to h
+        val long = maxOf(w, h)
+        if (long <= max) return w to h
+        val k = max.toDouble() / long
+        return maxOf(1, Math.round(w * k).toInt()) to maxOf(1, Math.round(h * k).toInt())
+    }
+
+    /** 2 的幂次采样，解码不超过目标的 2 倍。 */
+    fun sample(w: Int, h: Int, max: Int = MAX_SIDE): Int {
+        var s = 1
+        while (maxOf(w, h) / (s * 2) >= max) s *= 2
+        return s
+    }
+
+    /** 已经是网址 / data URL 的直接发。 */
+    fun passThrough(path: String): Boolean =
+        path.startsWith("data:image/", true) || path.startsWith("https://", true) || path.startsWith("http://", true)
 }
 
 /** 一条 SSE 的解析结果。 */
@@ -235,6 +296,15 @@ object RemoteErrors {
         }.getOrNull() ?: body.takeIf { !it.trimStart().startsWith("<") }
         return msg?.replace(Regex("\\s+"), " ")?.trim()?.take(MAX_DETAIL)?.takeIf { it.isNotEmpty() }
     }
+
+    private val NO_VISION = Regex("(?i)image|vision|multimodal|multi-modal|multi_modal|图片|图像|视觉|多模态")
+
+    /**
+     * 3.3.6（3030603）：带图请求被拒且像是「模型不支持图片」——400/415/422 且错误信息提到
+     * image / vision / multimodal 等（SSE 中途的 error 事件 [code] 传 0）。
+     */
+    fun isNoVision(code: Int, body: String?, hadImages: Boolean): Boolean =
+        hadImages && (code == 0 || code == 400 || code == 415 || code == 422) && !body.isNullOrBlank() && NO_VISION.containsMatchIn(body)
 
     /** 密钥绝不出现在提示里。 */
     fun scrub(text: String, key: String): String = if (key.length >= 6) text.replace(key, "***") else text

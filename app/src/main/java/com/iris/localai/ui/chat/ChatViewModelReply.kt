@@ -95,7 +95,8 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
     if (originals.isEmpty()) return messages
     // hand the model a scaled copy (2.1.1: per engine; 2.1.7: 「识图清晰度」 384/512/1024, MNN capped at 512).
     val side = VisionPrompt.maxSide(ready.details.visionMaxSide, c.settings.current.visionSide)
-    val imgs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    // 3.3.6（3030603）：外部模型给原图路径，RemoteEngine 自己缩到长边 1568 + JPEG 85（不受「识图清晰度」限制）。
+    val imgs = if (ready.model.isRemote) originals else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         originals.map { Attachments.visionCopy(it, side) }
     }
     val text = TurnRefs.userText(lastUser.content, Attachments.promptBlock(lastUser.attachments, true), lastUser.refs)
