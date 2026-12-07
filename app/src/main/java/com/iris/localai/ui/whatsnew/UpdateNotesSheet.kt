@@ -81,7 +81,7 @@ fun UpdateNotesSheet(current: String, history: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun ReleaseCard(r: UpdateNotes.Release, isCurrent: Boolean, open: Boolean, collapsible: Boolean, onToggle: () -> Unit) {
     val c = Iris.colors
-    val shape = com.iris.localai.ui.theme.smoothShape(20.dp)
+    val shape = com.iris.localai.ui.theme.IrisRadius.largeShape // 3.4.0：圆角统一取令牌
     Column(
         Modifier.fillMaxWidth()
             .clip(shape)

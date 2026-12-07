@@ -107,10 +107,7 @@ internal fun AppIconPicker() {
             Column(
                 Modifier.width(84.dp).clip(IrisRadius.mediumShape)
                     .clickable {
-                        if (!sel && AppIcons.apply(context, v)) {
-                            cur = v
-                            android.widget.Toast.makeText(context, I18n.s(R.string.v311_icon_done), android.widget.Toast.LENGTH_SHORT).show()
-                        }
+                        if (!sel && AppIcons.apply(context, v)) cur = v
                     }
                     .padding(vertical = IrisDimens.space8),
                 horizontalAlignment = Alignment.CenterHorizontally,

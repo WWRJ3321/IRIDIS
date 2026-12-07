@@ -126,7 +126,7 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
     fun copySdLog() = logScope.launch {
         val text = vm.sdLog()
         context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("IRIDIS sd log", text))
-        toast("已复制生图日志，可直接发给开发者")
+        com.iris.localai.ui.feedback.CopyFeedback.toast(context, I18n.s(R.string.v339_sd_log_done))
     }
     var deleting by remember { mutableStateOf<ImageModel?>(null) }
     // 导入 / 改名
@@ -599,7 +599,7 @@ private fun SelfCheckCard(report: String?, onRun: () -> Unit) {
                 IrisButton(ImageGenText.RUN, onClick = onRun, compact = true, style = IrisButtonStyle.Tonal, icon = IrisIcons.Gauge)
                 if (report != null) IrisButton(ImageGenText.COPY, compact = true, style = IrisButtonStyle.Text, icon = IrisIcons.Copy, onClick = {
                     clipboard.setText(AnnotatedString(report))
-                    Toast.makeText(context, I18n.s(R.string.chat_52e6ab), Toast.LENGTH_SHORT).show()
+                    com.iris.localai.ui.feedback.CopyFeedback.toast(context, I18n.s(R.string.chat_52e6ab))
                 })
             }
             if (report != null) {

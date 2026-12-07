@@ -190,7 +190,7 @@ internal fun HistoryViewer(
             val copy: (String) -> Unit = { t ->
                 context.getSystemService(android.content.ClipboardManager::class.java)
                     ?.setPrimaryClip(android.content.ClipData.newPlainText("prompt", t))
-                toast(HistoryText.COPIED)
+                com.iris.localai.ui.feedback.CopyFeedback.toast(context, HistoryText.COPIED)
             }
             androidx.compose.animation.AnimatedVisibility(
                 visibleState = info,
@@ -249,7 +249,7 @@ internal fun HistoryViewer(
                     }
                     Box(Modifier.padding(vertical = IrisDimens.space8).fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.10f)))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        if (p != null) ViewerAction(IrisIcons.Reload, HistoryText.REUSE) { vm.reuse(p); toast(HistoryText.REUSED); onReused() }
+                        if (p != null) ViewerAction(IrisIcons.Reload, HistoryText.REUSE) { vm.reuse(p); onReused() }
                         ViewerAction(IrisIcons.Download, ImageGenText.SAVE) {
                             val ok = runCatching { ChatImageLoader.saveToGallery(context, file.readBytes()) }.getOrDefault(false)
                             toast(if (ok) I18n.s(R.string.imagegen_e8561b) else I18n.s(R.string.imagegen_6de920))
@@ -269,7 +269,7 @@ internal fun HistoryViewer(
                             com.iris.localai.ui.components.IrisMenu(upMenu, { upMenu = false }) {
                                 for (k in listOf(2, 4)) com.iris.localai.ui.components.IrisMenuItem(I18n.s(R.string.b5_upscale_x, k), IrisIcons.Expand) {
                                     upMenu = false
-                                    vm.upscale(path, k) { np -> if (np != null) { toast(I18n.s(R.string.b5_upscale_done)); onIndex(0) } }
+                                    vm.upscale(path, k) { np -> if (np != null) onIndex(0) }
                                 }
                             }
                         }

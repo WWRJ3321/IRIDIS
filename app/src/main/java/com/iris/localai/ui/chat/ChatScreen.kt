@@ -789,6 +789,13 @@ private fun ChatScreenContent(
                         if (showMeter) ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)))
                     }
                 }
+                // 3.4.0 猜你想贴：剪贴板有新文字 / 图片时，输入框上方提示一次。
+                ClipSuggestPill(
+                    input = input,
+                    enabled = editingId == null && !(voiceMode && voiceBarNow),
+                    onText = { t -> input = ClipSuggest.merge(input, t); vm.onUserActivity() },
+                    onImage = { u -> addPicked(listOf(u)) },
+                )
                 // 3.2.0 对话条式语音聊天：语音条占住输入框的位置，输入框先收起。
                 if (!(voiceMode && voiceBarNow)) {
                 Composer(
@@ -829,8 +836,7 @@ private fun ChatScreenContent(
                         val on = !agentSettings.agentMode
                         // skills / tools need the agent — turning it off drops the references.
                         if (!on) refs = emptyList()
-                        vm.toggleAgentMode(on)
-                        vm.showNotice(ComposerText.agentNotice(on))
+                        vm.toggleAgentMode(on) // 3.4.0：不再弹「已切换到…模式」，胶囊本身已显示
                     },
                     onThinkingUnsupported = { vm.showNotice(ComposerText.THINK_UNSUPPORTED) },
                     backdrop = backdrop,

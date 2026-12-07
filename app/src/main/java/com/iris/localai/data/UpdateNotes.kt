@@ -21,6 +21,15 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.0", listOf(
+            f(R.string.b340_n1, "猜你想贴：刚复制了文字或图片，回到对话页时输入框上方会提示一次，点一下就贴进来。"),
+            f(R.string.b340_n2, "去掉了一些多余的提示，比如复制、保存成功后重复弹出的小字。"),
+            f(R.string.b340_n3, "深色模式下卡片和文字更分明，圆角和间距更统一。"),
+            f(R.string.b340_n4, "输入框：长文字时自动变高、超出后可在框内滚动；停止按钮换了颜色，和发送一眼分开。"),
+            f(R.string.b340_n5, "工具箱按「语音」「效率」分组，常用的排在前面。"),
+            f(R.string.b340_n6, "诊断里可以把日志「以文本分享」，直接发到聊天或笔记 App。"),
+            f(R.string.b340_n7, "模型设置里新增「测最快配置」：自动试几种运行方式，告诉你这台手机上哪种最快，一键应用。"),
+        )),
         Release("3.3.6", listOf(
             f(R.string.b336_n1, "新增「外部模型」：在设置里填上地址和密钥，就能用 DeepSeek、硅基流动、OpenRouter 等在线模型聊天，和本机模型一起在模型切换处选。"),
             f(R.string.b336_n2, "在线模型的思考过程同样可以折叠查看，回答途中随时可以停止。"),

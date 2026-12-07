@@ -818,7 +818,7 @@ internal val ABOUT_PRIVACY: String get() = I18n.s(R.string.about262_privacy)
 private fun AboutHeroCard() {
     val c = Iris.colors
     val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val shape = com.iris.localai.ui.theme.smoothShape(28.dp)
+    val shape = com.iris.localai.ui.theme.IrisRadius.dialogShape // 3.4.0：圆角统一取令牌
     // 3.0 彩蛋：连点卡片 7 下，标志转一圈、光斑变色，并记下「找到的彩蛋」
     var taps by remember { mutableStateOf(0) }
     var lastTap by remember { mutableStateOf(0L) }

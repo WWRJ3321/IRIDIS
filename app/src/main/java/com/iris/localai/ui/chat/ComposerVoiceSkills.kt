@@ -148,6 +148,12 @@ object VoiceCapsule {
  * 2.2 voice capsule. One gesture detector for all three states, so a long-press can never also fire
  * a tap: VOICE waits for the long-press timeout (tap = call, hold = dictate), SEND / STOP are taps.
  */
+/** 3.4.0：停止按钮的反色（纯函数）。底 = 正文色，图标 = 页面底色（不透明）。 */
+object ComposerStopStyle {
+    fun background(text: androidx.compose.ui.graphics.Color) = text.copy(alpha = 1f)
+    fun content(page: androidx.compose.ui.graphics.Color) = page.copy(alpha = 1f)
+}
+
 @Composable
 internal fun VoiceCapsuleButton(
     action: ComposerAction,
@@ -194,6 +200,8 @@ internal fun VoiceCapsuleButton(
         when {
             cancelArmed -> c.danger
             action == ComposerAction.SEND && !sendEnabled -> c.accent.copy(alpha = 0.35f)
+            // 3.4.0：停止与发送一眼分开——停止用反色（深色模式白底、浅色模式黑底）
+            action == ComposerAction.STOP -> ComposerStopStyle.background(c.text)
             else -> c.accent
         },
         IrisMotion.Color.spec(), label = "capsuleBg",
@@ -311,7 +319,7 @@ internal fun VoiceCapsuleButton(
         AnimatedContent(targetState = face, transitionSpec = { motion(reduce) { IrisMotion.pop() } }, label = "capsuleFace") { f ->
             when (f) {
                 -1 -> LevelBars(micLevel, bars = 7, color = c.onAccent)
-                ComposerAction.STOP.ordinal -> Icon(IrisIcons.Stop, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
+                ComposerAction.STOP.ordinal -> Icon(IrisIcons.Stop, null, tint = ComposerStopStyle.content(c.background), modifier = Modifier.size(20.dp))
                 ComposerAction.SEND.ordinal -> Icon(IrisIcons.Send, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
                 else -> Icon(IrisIcons.Voice, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
             }

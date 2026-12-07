@@ -372,6 +372,18 @@ fun LogExportRows() {
         exportLogs.launch("IRIS-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.ROOT).format(java.util.Date()) + ".txt")
     })
     Divider()
+    // 3.4.0：以文本分享（ACTION_SEND text/plain），过长只带最近部分并注明
+    SettingsRow(I18n.s(R.string.v340_log_share), subtitle = I18n.s(R.string.v340_log_share_sub), onClick = {
+        scope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching { com.iris.localai.util.io.LogShare.trim(LogExport.collect(), I18n.s(R.string.v340_log_cut)) }.getOrNull()
+            }
+            if (text == null) { message = I18n.s(R.string.agent_e3fdcf, "logcat"); return@launch }
+            runCatching { context.startActivity(com.iris.localai.util.io.LogShare.intent(text, "IRIDIS log").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                .onFailure { message = I18n.s(R.string.agent_e3fdcf, it.message) }
+        }
+    })
+    Divider()
     SettingsRow(I18n.s(R.string.v250_fulllog_title), subtitle = I18n.s(R.string.v250_fulllog_sub), onClick = { fullLogAll = true; askFullLog = true })
     if (askFullLog) {
         IrisDialog(

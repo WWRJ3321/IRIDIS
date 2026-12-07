@@ -252,7 +252,7 @@ private fun EditRow(
     val c = Iris.colors
     Row(
         modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(com.iris.localai.ui.theme.IrisRadius.smallShape)
             .background(if (dragging != null && dragging.group == row.group) c.surfaceVariant.copy(alpha = 0.35f) else Color.Transparent)
             .onGloballyPositioned { rowRects[row] = it.boundsInRoot() }
             .padding(horizontal = IrisDimens.space4),

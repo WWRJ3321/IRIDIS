@@ -222,7 +222,8 @@ fun KnowledgePage(
             busy = false
             tick++
             skipped = skip
-            Toast.makeText(context, if (added == uris.size) I18n.s(R.string.agent_0cf789, added) else I18n.s(R.string.agent_321562, added, uris.size), Toast.LENGTH_SHORT).show()
+            // 3.4.0：全部加上不再提示（列表里已能看到），只在有跳过时说明
+            if (added != uris.size) Toast.makeText(context, I18n.s(R.string.agent_321562, added, uris.size), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -236,7 +237,7 @@ fun KnowledgePage(
             scope.launch {
                 val ok = saveKbText(agent, ed.copy(folder = folder), title, body)
                 tick++
-                if (ok) { editor = null; toast(R.string.kb232_saved) } else toast(R.string.kb232_failed)
+                if (ok) editor = null else toast(R.string.kb232_failed)
             }
         }
         return
@@ -582,10 +583,8 @@ fun KbEditorRoute(onBack: () -> Unit) {
     KbEditorPage(ed, onClose = onBack, handleBack = false) { title, body ->
         scope.launch {
             val ok = saveKbText(agent, ed, title, body)
-            if (ok) {
-                Toast.makeText(context, I18n.s(R.string.kb232_saved), Toast.LENGTH_SHORT).show()
-                onBack()
-            } else Toast.makeText(context, I18n.s(R.string.kb232_failed), Toast.LENGTH_SHORT).show()
+            if (ok) onBack()
+            else Toast.makeText(context, I18n.s(R.string.kb232_failed), Toast.LENGTH_SHORT).show()
         }
     }
 }

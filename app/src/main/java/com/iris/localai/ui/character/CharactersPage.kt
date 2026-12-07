@@ -167,7 +167,7 @@ fun CharactersPage(onBack: () -> Unit, onStartChat: (String) -> Unit) {
         CharacterEditor(
             entry = target as? CharacterStore.Entry,
             onClose = { editing = null; creating = false; if (fromChat != null) onBack() },
-            onSaved = { editing = null; creating = false; tick++; toast(I18n.s(R.string.kb232_saved)); if (fromChat != null) onBack() },
+            onSaved = { editing = null; creating = false; tick++; if (fromChat != null) onBack() },
         )
     } else
     SubpageScaffold(I18n.s(R.string.ch232_title), onBack) {

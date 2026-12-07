@@ -142,7 +142,8 @@ fun IrisCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
             // that probe vanishes in float precision and taps are dropped (MCP tools after #20).
             .background(c.surfaceElevated, IrisRadius.largeShape)
             .clipDraw(IrisRadius.largeShape)
-            .then(if (soft) Modifier.border(MatteGlass.HAIRLINE_DP.dp, MatteGlass.hairline(c.isDark), IrisRadius.largeShape) else Modifier),
+            // 3.4.0：暗色下卡片也描一道细边，和页面底色分得开
+            .then(if (soft || c.isDark) Modifier.border(MatteGlass.HAIRLINE_DP.dp, MatteGlass.hairline(c.isDark), IrisRadius.largeShape) else Modifier),
         content = content,
     )
 }

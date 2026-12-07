@@ -198,9 +198,8 @@ class V3030601Test {
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
-        assertTrue(Regex("versionCode = 30306\\d\\d").containsMatchIn(g)); assertTrue(g.contains("versionName = \"3.3.6\""))
-        val first = com.iris.localai.data.UpdateNotes.RELEASES.first()
-        assertEquals("3.3.6", first.version)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3030601) // 3.4.0：放宽
+        val first = com.iris.localai.data.UpdateNotes.RELEASES.first { it.version == "3.3.6" }
         assertTrue(first.items.size >= 2)
         assertTrue(first.items.none { it.text.contains("未测试") || it.text.contains("SSE") || it.text.contains("API") })
         assertTrue(root("CHANGELOG.md").contains("## 3.3.6"))

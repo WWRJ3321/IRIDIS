@@ -1000,7 +1000,6 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
         measured.update { it - conversation.value.id }
         persist()
-        notice.value = I18n.s(R.string.del244_done)
     }
 
     /** 2.0.x: ‹ › under a message with several versions; a user message brings its own branch back. */

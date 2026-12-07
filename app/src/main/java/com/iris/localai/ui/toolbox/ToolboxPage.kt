@@ -83,6 +83,29 @@ import java.io.File
 /** 3.0 AI 工具箱：功能方块网格（每两格一行）。加新功能 = 在 tools 列表里加一项，需要独立页的再在 when(open) 里接上。 */
 private data class Tool(val id: String, val icon: ImageVector, val title: String, val sub: String)
 
+/**
+ * 3.4.0 工具页：按组排（语音 / 效率），组内最近用过的排前面。「生图」在侧栏已有入口，这里不再重复。
+ * 纯逻辑，单测覆盖。
+ */
+object ToolboxCatalog {
+    enum class Group { VOICE, UTIL }
+    /** 工具 id → 所在组（顺序 = 默认顺序）。 */
+    val TOOLS: List<Pair<String, Group>> = listOf(
+        "tts" to Group.VOICE, "stt" to Group.VOICE,
+        "float" to Group.UTIL, "find" to Group.UTIL,
+    )
+    const val PREFS = "toolbox"
+    const val KEY_RECENT = "recent"
+    /** 组内排序：最近用过的在前（[recent] 最新在前），没用过的按默认顺序。 */
+    fun ordered(group: Group, recent: List<String>): List<String> {
+        val ids = TOOLS.filter { it.second == group }.map { it.first }
+        return ids.sortedBy { id -> recent.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
+    }
+    /** 记一次使用：放到最前，去重。 */
+    fun touch(recent: List<String>, id: String): List<String> = (listOf(id) + recent.filter { it != id }).take(TOOLS.size)
+    fun parse(s: String?): List<String> = s.orEmpty().split(',').map { it.trim() }.filter { id -> id.isNotEmpty() && TOOLS.any { it.first == id } }
+}
+
 @Composable
 fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit, onOpenImageGen: () -> Unit) {
     val ctx = LocalContext.current
@@ -96,23 +119,32 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit, onOpenImageGen: () -> U
         "float" -> SubpageScaffold(I18n.s(R.string.v30_floating), { open = null }) { ScrollBody { FloatSection(chat, floating) } }
         else -> {
             val tools = listOf(
-                Tool("image", IrisIcons.Image, I18n.s(R.string.v30_w_image), I18n.s(R.string.v30_tb_image_sub)),
-                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v30_tb_on) else I18n.s(R.string.v30_tb_float_sub2)),
+                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v340_tb_float_on) else I18n.s(R.string.v30_tb_float_sub2)),
                 Tool("tts", IrisIcons.Sound, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
                 Tool("stt", IrisIcons.Chat, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
                 Tool("find", IrisIcons.Search, I18n.s(R.string.v30_tb_find), I18n.s(R.string.v30_tb_find_sub)),
-            )
-            fun tap(id: String) = when (id) {
-                "image" -> onOpenImageGen()
-                else -> { open = id }
+            ).associateBy { it.id }
+            val prefs = remember { ctx.getSharedPreferences(ToolboxCatalog.PREFS, android.content.Context.MODE_PRIVATE) }
+            var recent by remember { mutableStateOf(ToolboxCatalog.parse(prefs.getString(ToolboxCatalog.KEY_RECENT, null))) }
+            fun tap(id: String) {
+                recent = ToolboxCatalog.touch(recent, id)
+                prefs.edit().putString(ToolboxCatalog.KEY_RECENT, recent.joinToString(",")).apply()
+                open = id
             }
+            val groupTitle = mapOf(
+                ToolboxCatalog.Group.VOICE to I18n.s(R.string.v340_tb_g_voice),
+                ToolboxCatalog.Group.UTIL to I18n.s(R.string.v340_tb_g_util),
+            )
             SubpageScaffold(I18n.s(R.string.v30_toolbox), onBack) {
                 ScrollBody {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter), verticalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                        tools.chunked(2).forEach { row ->
-                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                                row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight()) { tap(t.id) } }
-                                if (row.size == 1) Spacer(Modifier.weight(1f))
+                    ToolboxCatalog.Group.entries.forEach { g ->
+                        SectionTitle(groupTitle.getValue(g))
+                        Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter), verticalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
+                            ToolboxCatalog.ordered(g, recent).mapNotNull { tools[it] }.chunked(2).forEach { row ->
+                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
+                                    row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight()) { tap(t.id) } }
+                                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                                }
                             }
                         }
                     }
@@ -193,7 +225,7 @@ private fun TtsSection(chat: ChatViewModel) {
     val c = Iris.colors
     var text by rememberSaveable { mutableStateOf("") }
     val speaking by chat.speakingMessageId.collectAsStateWithLifecycle()
-    SectionTitle(I18n.s(R.string.v30_tb_tts))
+    Spacer(Modifier.height(IrisDimens.space8)) // 3.4.0：页标题已有名字，不再重复一行小标题
     SettingsGroup {
         Column(Modifier.padding(IrisDimens.space16)) {
             OutlinedTextField(
@@ -233,7 +265,7 @@ private fun SttSection(chat: ChatViewModel) {
         com.iris.localai.voice.VoicePack.entries.filter { it.kind == com.iris.localai.voice.VoiceKind.ASR && packStates[it] == com.iris.localai.voice.PackState.Installed }
     }
     val activeAsr = remember(packStates, st.asrPack) { chat.voiceStore.active(com.iris.localai.voice.VoiceKind.ASR, st.asrPack) }
-    SectionTitle(I18n.s(R.string.v30_tb_stt))
+    Spacer(Modifier.height(IrisDimens.space8)) // 3.4.0：页标题已有名字，不再重复一行小标题
     SettingsGroup {
         Column(Modifier.padding(IrisDimens.space16)) {
             Text(I18n.s(R.string.v30b2_stt_model), style = IrisType.caption, color = c.textSecondary)
@@ -325,7 +357,7 @@ private fun FindSection() {
         owner.lifecycle.addObserver(o)
         onDispose { owner.lifecycle.removeObserver(o); FileFinder.release() }
     }
-    SectionTitle(I18n.s(R.string.v30_tb_find))
+    Spacer(Modifier.height(IrisDimens.space8)) // 3.4.0：页标题已有名字，不再重复一行小标题
     if (!access) {
         SettingsGroup {
             Column(Modifier.padding(IrisDimens.space16)) {
@@ -338,11 +370,11 @@ private fun FindSection() {
     }
     SettingsGroup {
         Column(Modifier.padding(IrisDimens.space16)) {
-            Text(
-                if (FileFinder.semanticAvailable()) I18n.s(R.string.v30_tb_find_sem) else I18n.s(R.string.v30_tb_find_kw),
-                style = IrisType.caption, color = c.textSecondary,
-            )
-            Spacer(Modifier.height(IrisDimens.space8))
+            // 3.4.0：语义搜索已开时不再重复说明，只在没开时告诉怎么开
+            if (!FileFinder.semanticAvailable()) {
+                Text(I18n.s(R.string.v30_tb_find_kw), style = IrisType.caption, color = c.textSecondary)
+                Spacer(Modifier.height(IrisDimens.space8))
+            }
             OutlinedTextField(
                 q, { q = it }, singleLine = true, colors = irisTextFieldColors(), textStyle = IrisType.body.copy(color = c.text),
                 placeholder = { Text(I18n.s(R.string.v30_tb_find_hint), color = c.textTertiary) },

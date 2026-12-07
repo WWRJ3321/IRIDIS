@@ -143,6 +143,8 @@ class EngineManager(
     val modelConfigs: ModelConfigRepository,
 ) {
     private val appContext = context.applicationContext
+    /** 3.4.0 测最快配置读内存状态用。 */
+    val appContextForTune: Context get() = appContext
     val threadPolicy = ThreadPolicy(appContext)
     val crashMemory = BackendCrashMemory(appContext)
     /** Native load deaths are not Java exceptions; this keeps the next start from loading again. */
@@ -1294,6 +1296,33 @@ class EngineManager(
 
     suspend fun resetContext() {
         generation.withLock { engine?.resetContext() }
+    }
+
+    /**
+     * 3.4.0「测最快配置」的一次测量：固定短提示（约 120 token）+ 生成 [newTokens] 个 token，
+     * 空 KV 起步，返回预填 / 生成速度。[threads] = 0 跟随档位。
+     */
+    suspend fun benchOnce(threads: Int, newTokens: Int = SpeedTuneMath.GEN_TOKENS): BenchResult? {
+        val history = listOf(PromptMessage(PromptMessage.USER, SpeedTuneMath.PROMPT))
+        val params = SamplingConfig(
+            temperature = 0f, topP = 1f, topK = 1, minP = 0f, repeatPenalty = 1f,
+            maxNewTokens = newTokens, disableThinking = true, threads = threads,
+        )
+        resetContext()
+        var stats: GenerationStats? = null
+        var err: String? = null
+        generate(history, params, Requester.CHAT, benchOwner).collect { ev ->
+            if (ev is GenEvent.Done) { stats = ev.stats; err = ev.error }
+        }
+        resetContext()
+        err?.let { throw EngineException(it) }
+        val s = stats ?: return null
+        val pre = (s.promptTokens - s.reusedTokens).coerceAtLeast(0)
+        return BenchResult(
+            threads = threads, promptTokens = pre,
+            prefillTps = if (s.prefillMs > 0) pre * 1000f / s.prefillMs else 0f,
+            decodeTps = s.tokensPerSecond, firstTokenMs = s.prefillMs,
+        )
     }
 
     /** 新对话 — keeps the KV cache where the engine reuses a common prefix by itself (system prompt). */

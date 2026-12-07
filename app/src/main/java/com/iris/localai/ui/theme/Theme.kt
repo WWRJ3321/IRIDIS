@@ -120,8 +120,8 @@ internal val IrisDarkColors = IrisColors(
     surfaceVariant = Color(0xFF2C2C2E),
     surfaceElevated = Color(0xFF1C1C1E),
     text = Color(0xFFFFFFFF),
-    textSecondary = Color(0xFFADADB2),
-    textTertiary = Color(0xFF8A8A8F),
+    textSecondary = Color(0xFFB0B0B5),
+    textTertiary = Color(0xFF8E8E93),
     outline = Color(0x1FFFFFFF),
     accent = HyperBlueDark,
     onAccent = Color(0xFFFFFFFF),
@@ -175,15 +175,16 @@ object SoftNeutral {
     const val LIGHT_OUTLINE = 0x14000000
     const val LIGHT_SWITCH_OFF = 0xFFE5E5EA
     // dark: neutral deep grey page, one step lighter cards
+    // 3.4.0：卡片、次级底色各提一档，层级更分明；二、三级文字提亮，暗色下更易读。
     const val DARK_PAGE = 0xFF111214
-    const val DARK_CARD = 0xFF1C1D20
-    const val DARK_VARIANT = 0xFF26272B
-    const val DARK_CODE = 0xFF17181B
-    const val DARK_THUMB = 0xFF34353A
+    const val DARK_CARD = 0xFF1E1F23
+    const val DARK_VARIANT = 0xFF2A2B30
+    const val DARK_CODE = 0xFF18191C
+    const val DARK_THUMB = 0xFF3A3B40
     const val DARK_TEXT = 0xFFF2F2F3
-    const val DARK_TEXT2 = 0xFFA1A1A6
-    const val DARK_TEXT3 = 0xFF7C7C82
-    const val DARK_OUTLINE = 0x1AFFFFFF
+    const val DARK_TEXT2 = 0xFFABABB0
+    const val DARK_TEXT3 = 0xFF88888E
+    const val DARK_OUTLINE = 0x1FFFFFFF
     const val DARK_SWITCH_OFF = 0xFF3A3A3E
     const val DARK_SWITCH_OFF_THUMB = 0xFF7A7A80
 
@@ -201,7 +202,7 @@ object SoftNeutral {
  */
 object Legibility {
     const val LIGHT_T = 0.5f
-    const val DARK_T = 0.3f
+    const val DARK_T = 0.35f // 3.4.0：0.3 → 0.35，暗色小字更清楚
     fun apply(c: IrisColors): IrisColors =
         c.copy(
             textTertiary = SoftLook.mix(c.textTertiary, c.textSecondary, if (c.isDark) DARK_T else LIGHT_T),

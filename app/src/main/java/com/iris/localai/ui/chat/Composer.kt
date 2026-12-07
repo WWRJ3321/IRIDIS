@@ -171,12 +171,27 @@ object ComposerActions {
     }
 }
 
+/**
+ * 3.4.0 输入框自动增高的上限（行数，纯函数）：约占屏高 30%（键盘弹起时 20%），至少 3 行、最多 10 行；
+ * 超过后框内滚动。
+ */
+object ComposerInput {
+    const val LINE_DP = 24
+    const val MIN_LINES = 3
+    const val MAX_LINES = 10
+    fun maxLines(screenHeightDp: Int, imeOpen: Boolean): Int {
+        val share = if (imeOpen) 0.20f else 0.30f
+        return ((screenHeightDp * share) / LINE_DP).toInt().coerceIn(MIN_LINES, MAX_LINES)
+    }
+}
+
 /** composer texts (unit-tested). */
 object ComposerText {
     val CHAT: String get() = I18n.s(R.string.chat_859362)
     val AGENT: String get() = I18n.s(R.string.chat_72fbb9)
-    val PLACEHOLDER: String get() = I18n.s(R.string.chat_6f6822)
-    val AGENT_PLACEHOLDER: String get() = I18n.s(R.string.chat_db0873)
+    // 3.4.0：占位文案缩短
+    val PLACEHOLDER: String get() = I18n.s(R.string.v340_ph)
+    val AGENT_PLACEHOLDER: String get() = I18n.s(R.string.v340_ph_agent)
     // minimal composer. 1.10.2: the 「+」 menu is gone — voice input is the press-and-hold
     // mic again (right of the pills) and 语音对话 is the round button when the input is empty.
     val THINK: String get() = I18n.s(R.string.chat_21d68b)
@@ -441,7 +456,7 @@ fun Composer(
                     onValueChange = { v -> tfv = v; if (v.text != state.text) onTextChange(v.text) },
                     textStyle = IrisType.message.copy(color = c.text, lineHeight = IrisType.row.lineHeight).chatScaled(),
                     cursorBrush = SolidColor(c.text),
-                    maxLines = 8,
+                    maxLines = ComposerInput.maxLines(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp, imeOpen),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     readOnly = recording,
                     modifier = Modifier

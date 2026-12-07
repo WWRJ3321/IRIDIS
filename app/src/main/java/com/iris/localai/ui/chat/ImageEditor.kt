@@ -307,7 +307,7 @@ internal fun ImageEditor(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().systemBarsPadding().padding(bottom = 8.dp)) {
             Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
                 when (tool) {
-                    EditTool.DRAW -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    EditTool.DRAW -> Row(horizontalArrangement = Arrangement.spacedBy(com.iris.localai.ui.theme.IrisSpace.M), verticalAlignment = Alignment.CenterVertically) {
                         ImageEditMath.PEN.forEach { argb ->
                             val col = Color(argb)
                             val sel = pen == col
@@ -345,7 +345,7 @@ internal fun ImageEditor(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
 private fun BarText(text: String, color: Color, onClick: () -> Unit) {
     Text(
         text, color = color, fontSize = IrisFontSize.M,
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = com.iris.localai.ui.theme.IrisSpace.M, vertical = com.iris.localai.ui.theme.IrisSpace.S),
     )
 }
 
@@ -354,8 +354,8 @@ internal fun ToolButton(icon: ImageVector, label: String, selected: Boolean, ena
     val a by animateFloatAsState(if (enabled) 1f else 0.35f, IrisMotion.FadeIn.float(), label = "toolAlpha")
     val tint = (if (selected) Iris.colors.accent else Color.White).copy(alpha = a)
     Column(
-        Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+        Modifier.clip(com.iris.localai.ui.theme.IrisRadius.smallShape).clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = com.iris.localai.ui.theme.IrisSpace.M, vertical = com.iris.localai.ui.theme.IrisSpace.S),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp))

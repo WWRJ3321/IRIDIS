@@ -156,16 +156,13 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
     val liveModels by container.models.models.collectAsStateWithLifecycle()
     val shownName = liveModels.firstOrNull { it.fileName == model.fileName }?.displayName ?: model.displayName
     IrisSheet(onDismiss = onDismiss) {
+        SpeedTuneDialog(container, model) // 3.4.0：放在面板里面，弹窗叠在面板之上
         SheetHeader(shownName) {
             IrisButton(I18n.s(R.string.settings_7468f3), { repo.reset(model.id) }, style = IrisButtonStyle.Text, compact = true, enabled = !o.isEmpty)
         }
         val maxH = (LocalConfiguration.current.screenHeightDp * 0.78f).dp
         Column(Modifier.heightIn(max = maxH).verticalScroll(rememberScrollState())) {
-            Text(
-                I18n.s(R.string.models_135fd8),
-                style = IrisType.caption, color = c.textTertiary,
-                modifier = Modifier.padding(horizontal = IrisDimens.pageGutter + IrisDimens.space4, vertical = IrisDimens.space4),
-            )
+            // 3.4.0：去掉「未单独设置的项跟随全局」灰字——每项本身已标「默认」。
 
             // no 「推理引擎」 switch any more — for GGUF the backend decides (NPU = GenieX, GPU / CPU = 内置 llama.cpp).
 
@@ -385,6 +382,14 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                 // ---- Performance ----
                 SectionTitle(I18n.s(R.string.models_c3318e))
                 SettingsGroup {
+                    // 3.4.0：手动测速，找这台手机上最快的后端 / 线程 / 批大小组合
+                    if (model.format != ModelFormat.REMOTE) {
+                        com.iris.localai.ui.components.SettingsRow(
+                            I18n.s(R.string.v340_tune), icon = com.iris.localai.ui.icons.IrisIcons.Gauge,
+                            subtitle = I18n.s(R.string.v340_tune_sub), onClick = { SpeedTuner.ask(model) },
+                        )
+                        Divider()
+                    }
                     val tierPlan = engine.threadPolicy.nominal(engine.tier)
                     OvSlider(
                         I18n.s(R.string.models_aadb83), eff.threads.toFloat(), o.threads == null, 0f..12f,
