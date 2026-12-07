@@ -2632,4 +2632,11 @@
     <string name="b334_n2">Fixed: typed text and attachments were cleared when a message couldn\'t be sent, and picked attachments vanished after visiting another page.</string>
     <string name="b334_n3">Fixed: offline translation could crash when the app went to the background, and downloading two image models at once could corrupt a shared file.</string>
     <string name="b334_n4">Fixed: cancelling a load sometimes didn\'t work, download progress showed on the wrong card, and many other stability issues.</string>
+    <string name="sel335_title">Select text</string>
+    <string name="b335_n1">Code blocks in chats no longer run off the screen — long code scrolls sideways inside the block. The buttons under messages now fit on small screens too.</string>
+    <string name="b335_n2">Expanding and collapsing the thinking text is smoother and faster. The \"+\" in the input box turns into \"−\" when opened.</string>
+    <string name="b335_n3">The chat list now fades softly at the top and bottom edges. The buttons at the bottom of the side menu are now pill-shaped.</string>
+    <string name="b335_n4">New \"Select text\" in the message menu: drag to the screen edge and it scrolls for you, handy for long passages. Long-pressing an emoji now selects too.</string>
+    <string name="b335_n5">\"Delete all chats\" has moved to the bottom of the Storage page.</string>
+    <string name="b335_n6">One tap on the voice button now opens the full-screen voice call right away.</string>
 </resources>

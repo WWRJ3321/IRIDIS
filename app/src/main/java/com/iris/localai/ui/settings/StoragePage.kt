@@ -545,11 +545,6 @@ fun StoragePage(
                     I18n.s(R.string.settings_9e67e6), titleColor = Iris.colors.danger, subtitle = I18n.s(R.string.settings_3a6f4e),
                     enabled = hasAttachments, onClick = { pending = StoragePending.AllAttachments },
                 )
-                Divider()
-                SettingsRow(
-                    I18n.s(R.string.settings_b7050e), titleColor = Iris.colors.danger, subtitle = I18n.s(R.string.settings_a937c5),
-                    enabled = conversations.isNotEmpty() || hasAttachments, onClick = { pending = StoragePending.AllHistory },
-                )
             }
 
             // ---- 缓存与日志 ----
@@ -571,6 +566,14 @@ fun StoragePage(
             }
             // 2.0.x: 备份与日志 moved here from 设置 › 智能体 (it is about the app's data).
             BackupSection()
+            // 3.3.5：「删除全部对话」放在存储空间页最底部（设置首页不再有）。
+            SettingsGroup(Modifier.padding(top = IrisDimens.space16)) {
+                SettingsRow(
+                    I18n.s(R.string.settings_12ecbe), titleColor = Iris.colors.danger, subtitle = I18n.s(R.string.settings_a937c5),
+                    enabled = conversations.isNotEmpty() || (r?.group(Category.CHATS)?.entry(Ids.ATTACHMENTS)?.files ?: 0) > 0,
+                    onClick = { pending = StoragePending.AllHistory },
+                )
+            }
         }
     }
 

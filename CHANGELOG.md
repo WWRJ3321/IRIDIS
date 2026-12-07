@@ -2,6 +2,28 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.3.5
+
+- 对话里的代码块不再撑出屏幕，长代码在块内左右滑动；消息下面的按钮在小屏上也不再超出。
+- 思考内容展开、收起更顺更快；输入框的「+」点开后变成「−」。
+- 聊天列表上下边缘轻轻淡出；侧边栏底部的按钮换成胶囊样式。
+- 消息菜单新增「选择文本」：选大段文字时拖到屏幕边缘会自动滚动；长按表情符号也能选中了。
+- 「删除全部对话」移到「存储空间」页最底部。
+- 点一下语音按钮，直接进入全屏语音通话。
+
+### 3.3.5 开发记录（3030501）
+
+- 侧栏底部工具按钮：圆形 → 长方圆胶囊（高 36 dp、宽 ≤ 60 dp，DrawerNavText.PILL_*）。
+- 代码块 / 表格：boundedWidth（父级有限宽照用，不限宽时按屏宽封顶）+ clipToBounds，长行只在块内横滑（CodeWidth）。
+- 消息操作行：Row → FlowRow，按钮 40 → 36 dp（ActionIcons.BUTTON_DP），用时/速度放不下时换行。
+- 思考块：ScrollSafeFold 新增 tweenMs（220 ms，FoldMotion.THINK_MS），高内容也有伸缩动画（heightCapped）；去掉 Row + IntrinsicSize.Min（每帧二次测量长文本），竖线改 drawBehind。
+- 「删除全部对话」从设置首页移到存储空间页最底部（走 StoragePending.AllHistory，聊天记录分组里不再重复）。
+- 附件「+」→「−」：AttachToggleButton（转动 + 交叉淡化，API 31+ graphicsLayer 轻模糊，AttachToggleMotion）。
+- 聊天列表 chatEdgeFade：离屏合成 + DstIn 渐变遮罩，渐隐区止于列表上下留白；外侧 45% 轻模糊（3 dp，API 31+），生成中不模糊；参数在绘制阶段读取，不重组（EdgeFade）。
+- 选择文本：长按 emoji 时 Compose 1.7.6 的 WordIterator 不把 emoji 当单词 → 空选区；IrisTextToolbar 遇到空选区自动全选本条（EmptyPick）。列表内 SelectionContainer 无法拖到边缘自动滚动（选择柄在独立 Popup 窗口、坐标按消息自身累加），新增「选择文本」全屏页（SelectTextPage / TextPick）：自绘选区与选择柄，长按选词（emoji 整个选中），拖到上下边缘每帧自动滚动并按手指位置续选。
+- 语音胶囊单击直接全屏（VoiceTapStyle.TAP_OPENS_BAR = false，voiceThrow 抛出动画恢复）；对话条代码与 VoiceSecondTapCatcher 保留但不再激活。
+- 版本：3.3.5 / 3030501；新增 V3030501Test。
+
 ## 3.3.4
 
 - 修复：灵动岛展开时出现直角黑块、收起时漏字。

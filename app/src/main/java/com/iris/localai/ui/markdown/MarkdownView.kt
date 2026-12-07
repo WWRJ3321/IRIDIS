@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -233,7 +235,8 @@ private fun CodeBlock(block: MdBlock.Code, c: IrisColors) {
     LaunchedEffect(copied) { if (copied) { delay(1500); copied = false } }
     val shape = IrisRadius.mediumShape
     // 3.3.4：clip 换成 clipDraw，只裁绘制不裁命中测试（长内容远处也能点）。
-    Column(Modifier.fillMaxWidth().clipDraw(shape).background(c.codeBackground).border(IrisDimens.hairline, c.outline, shape)) {
+    // 3.3.5：宽度锁在消息宽度内（boundedWidth），矩形 clipToBounds 兜底，长行只在块内横向滑动。
+    Column(Modifier.boundedWidth().clipToBounds().clipDraw(shape).background(c.codeBackground).border(IrisDimens.hairline, c.outline, shape)) {
         Row(
             Modifier.fillMaxWidth().padding(start = IrisSpace.M, end = IrisDimens.space4),
             verticalAlignment = Alignment.CenterVertically,
@@ -257,7 +260,7 @@ private fun CodeBlock(block: MdBlock.Code, c: IrisColors) {
         val shown = remember(block.code, expanded, foldable) {
             if (foldable && !expanded) block.code.lineSequence().take(CODE_PEEK_LINES).joinToString("\n") else block.code
         }
-        Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = IrisSpace.M, end = IrisSpace.M, bottom = if (foldable) IrisDimens.space4 else IrisDimens.space12)) {
+        Box(Modifier.fillMaxWidth().clipToBounds().horizontalScroll(rememberScrollState()).padding(start = IrisSpace.M, end = IrisSpace.M, bottom = if (foldable) IrisDimens.space4 else IrisDimens.space12)) {
             Text(
                 shown, fontFamily = FontFamily.Monospace, fontSize = IrisFontSize.XS.chatScaled(cf), lineHeight = 20.sp.chatScaled(cf), color = c.text,
                 softWrap = false,
@@ -272,6 +275,27 @@ private fun CodeBlock(block: MdBlock.Code, c: IrisColors) {
             )
         }
     }
+}
+
+/**
+ * 3.3.5：代码块等宽内容的宽度上限。父级给了有限宽度就照用（= 消息宽度）；万一父级不限宽（嵌在可横滑的
+ * 容器里），就按屏幕宽度封顶，绝不按最长一行把整块撑出屏幕。
+ */
+@Composable
+private fun Modifier.boundedWidth(): Modifier {
+    val screenPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.roundToPx()
+    }
+    return this.layout { measurable, constraints ->
+        val w = CodeWidth.maxWidthPx(constraints.hasBoundedWidth, constraints.maxWidth, screenPx)
+        val p = measurable.measure(androidx.compose.ui.unit.Constraints(minWidth = w, maxWidth = w, minHeight = constraints.minHeight, maxHeight = constraints.maxHeight))
+        layout(p.width, p.height) { p.place(0, 0) }
+    }
+}
+
+/** 3.3.5 代码块宽度上限（纯函数，单测）。 */
+object CodeWidth {
+    fun maxWidthPx(bounded: Boolean, parentMax: Int, screenPx: Int): Int = if (bounded) parentMax else screenPx.coerceAtLeast(0)
 }
 
 /** 超过这么多行的代码块折叠，只露前 [CODE_PEEK_LINES] 行。 */
@@ -296,7 +320,7 @@ private fun TableBlock(block: MdBlock.Table, c: IrisColors) {
     val rows = listOf(block.header) + block.rows
     val shape = IrisRadius.mediumShape
     // 3.3.4：clip 换成 clipDraw，只裁绘制不裁命中测试（长内容远处也能点）。
-    Box(Modifier.fillMaxWidth().clipDraw(shape).border(IrisDimens.hairline, c.outline, shape).horizontalScroll(rememberScrollState())) {
+    Box(Modifier.boundedWidth().clipToBounds().clipDraw(shape).border(IrisDimens.hairline, c.outline, shape).horizontalScroll(rememberScrollState())) {
         GridLayout(columns = cols, headerColor = c.surfaceVariant, lineColor = c.outline) {
             rows.forEachIndexed { r, row ->
                 for (col in 0 until cols) {

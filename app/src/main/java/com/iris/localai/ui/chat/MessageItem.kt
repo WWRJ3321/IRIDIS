@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Close
@@ -76,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -156,6 +158,7 @@ fun UserMessage(
         IrisMenu(menu, { menu = false }) {
             IrisMenuItem(I18n.s(R.string.ui_79d3ab), Icons.Outlined.ContentCopy) { clipboard.setText(AnnotatedString(message.content)); menu = false }
             IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { menu = false; translator.translateMessage(message.id, message.content) }
+            LocalSelectionActions.current?.onSelectText?.let { open -> IrisMenuItem(I18n.s(R.string.sel335_title), IrisIcons.Copy) { menu = false; open(message.content) } }
             IrisMenuItem(I18n.s(R.string.chat_27a36e), Icons.Outlined.Edit) { menu = false; onEdit() }
             if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { menu = false; onRemember() }
             if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), Icons.Outlined.DeleteOutline, destructive = true) { menu = false; onDelete() }
@@ -346,6 +349,7 @@ internal object ActionRowText {
     val SHOW_PROMPT: String get() = I18n.s(R.string.chat_48ba23)
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ActionRow(
     message: ChatMessage,
@@ -375,20 +379,21 @@ private fun ActionRow(
         }.joinToString(" · ")
     }
     // Icons sit flush with the text column: the first button's ripple starts at the text edge.
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 0.dp).height(40.dp)) {
+    // 3.3.5：按钮收到 36 dp、行宽锁在消息宽度；放不下时用时 / 速度那段换到下一行，不再超出屏幕。
+    androidx.compose.foundation.layout.FlowRow(modifier = Modifier.fillMaxWidth()) {
         val iconSize = ActionIcons.SIZE_DP.dp // 3.1.1: one size, one stroke (IrisIcons) for every action
+        val btn = ActionIcons.BUTTON_DP.dp
         PressableIcon(
             if (copied) IrisIcons.Check else IrisIcons.Copy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
-            size = 40.dp, iconSize = iconSize, tint = c.glyph, haptic = true,
-            modifier = Modifier.padding(end = IrisDimens.space2),
+            size = btn, iconSize = iconSize, tint = c.glyph, haptic = true,
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(IrisIcons.Retry, I18n.s(R.string.chat_a7c232), size = 40.dp, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
+            PressableIcon(IrisIcons.Retry, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
         PressableIcon(
             if (speaking) IrisIcons.StopSpeak else IrisIcons.Speaker,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
-            size = 40.dp, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
+            size = btn, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
             modifier = Modifier.pulse(speaking, min = 0.55f),
             onClick = if (speaking) onStopSpeaking else onSpeak,
         )
@@ -397,10 +402,13 @@ private fun ActionRow(
             var overflow by remember { mutableStateOf(false) }
             val translator = rememberTranslator()
             Box {
-                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = 40.dp, iconSize = iconSize, tint = c.glyph) { overflow = true }
+                PressableIcon(IrisIcons.More, ActionRowText.MORE, size = btn, iconSize = iconSize, tint = c.glyph) { overflow = true }
                 IrisMenu(overflow, { overflow = false }) {
                     // translate the answer (thinking excluded), shown under the reply.
                     if (answer.isNotBlank()) IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { overflow = false; translator.translateMessage(message.id, answer) }
+                    // 3.3.5：全屏选择文本（拖到边缘自动滚动，适合大段选中）
+                    val selectText = LocalSelectionActions.current?.onSelectText
+                    if (selectText != null && answer.isNotBlank()) IrisMenuItem(I18n.s(R.string.sel335_title), IrisIcons.Copy) { overflow = false; selectText(answer) }
                     if (onEdit != null) IrisMenuItem(VersionText.EDIT_REPLY, IrisIcons.Edit) { overflow = false; onEdit() }
                     if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { overflow = false; onRemember() }
                     if (onShowPrompt != null) IrisMenuItem(ActionRowText.SHOW_PROMPT, IrisIcons.Prompt) { overflow = false; onShowPrompt() }
@@ -409,10 +417,10 @@ private fun ActionRow(
             }
         }
         if (meta.isNotEmpty()) {
-            Spacer(Modifier.width(IrisDimens.space6))
             Text(
                 meta, style = IrisType.caption, color = c.textTertiary, maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.heightIn(min = btn).wrapContentHeight(Alignment.CenterVertically).padding(start = IrisDimens.space6),
             )
         }
     }
@@ -479,11 +487,20 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
         // While thinking streams the body is already there (one line tall), so the first words do
         // not arrive together with an expand animation of a container that is still growing.
         // jumps to its end as soon as the list scrolls (garbled text under a fling mid-animation).
-        ScrollSafeFold(visible = expanded && (hasText || (streaming && thinking))) {
-            Row(Modifier.padding(start = IrisDimens.space6, top = IrisDimens.space4).height(IntrinsicSize.Min)) {
-                Box(Modifier.width(IrisDimens.space2).fillMaxHeight().clip(IrisRadius.pillShape).background(c.outline))
-                ThinkingParagraphs(text, animate = streaming && thinking, modifier = Modifier.padding(start = IrisDimens.space12))
-            }
+        // 3.3.5：220 ms 固定时长；左侧竖线改为 drawBehind 画（原 Row + IntrinsicSize.Min 每帧要把长文本量两遍，
+        // 是展开 / 收起发卡的主因）；收起到底后不再组合正文（ScrollSafeFold 的 present）。
+        ScrollSafeFold(visible = expanded && (hasText || (streaming && thinking)), tweenMs = com.iris.localai.ui.components.FoldMotion.THINK_MS) {
+            val line = c.outline
+            ThinkingParagraphs(
+                text, animate = streaming && thinking,
+                modifier = Modifier
+                    .padding(start = IrisDimens.space6, top = IrisDimens.space4)
+                    .drawBehind {
+                        val w = IrisDimens.space2.toPx()
+                        drawRoundRect(line, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
+                    }
+                    .padding(start = IrisDimens.space2 + IrisDimens.space12),
+            )
         }
     }
 }
@@ -616,6 +633,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlanet(
 /** 3.1.1 消息里的小图标统一尺寸。 */
 object ActionIcons {
     const val SIZE_DP = 18
+    /** 3.3.5：操作按钮触控区（原 40 dp，收紧防小屏超宽）。 */
+    const val BUTTON_DP = 36
+    /** 一行放下 [count] 个按钮所需宽度（dp）。 */
+    fun rowWidthDp(count: Int): Int = BUTTON_DP * count
 }
 
 /** 生成中的思考标题：一道淡淡的高光从左扫到右（只画在文字上，不改布局）。 */

@@ -183,6 +183,8 @@ object IrisIcons {
 
     /** 添加（附件） */
     val Plus: ImageVector by lazy { icon("Plus", "M12 5v14 M5 12h14") }
+    /** 3.3.5：附件按钮展开后的「−」。 */
+    val Minus: ImageVector by lazy { icon("Minus", "M5 12h14") }
 
     /** 发送 */
     val Send: ImageVector by lazy { icon("Send", "M12 19V5.5 M6 11l6-6 6 6") }

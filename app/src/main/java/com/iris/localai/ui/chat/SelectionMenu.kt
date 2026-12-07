@@ -63,6 +63,8 @@ class SelectionActions(
     val onSpeak: (String) -> Unit,
     /** null = 没有翻译功能，不显示该项。 */
     val onTranslate: ((String) -> Unit)?,
+    /** 3.3.5：打开「选择文本」全屏页（null = 不显示该菜单项）。 */
+    val onSelectText: ((String) -> Unit)? = null,
 )
 
 /** ChatScreen 提供；没有提供时消息正文仍用系统选择菜单。 */
@@ -92,6 +94,8 @@ internal class IrisTextToolbar : TextToolbar {
     var request by mutableStateOf<Req?>(null)
         private set
 
+    private var lastAutoAll = 0L
+
     override fun showMenu(
         rect: Rect,
         onCopyRequested: (() -> Unit)?,
@@ -99,6 +103,14 @@ internal class IrisTextToolbar : TextToolbar {
         onCutRequested: (() -> Unit)?,
         onSelectAllRequested: (() -> Unit)?,
     ) {
+        // 3.3.5：长按在 emoji（或空白）上时 Compose 1.7 得到的是空选区（只给「全选」不给「复制」）。
+        // 这时直接全选这条消息，选择柄出来后可再拖小。
+        val now = android.os.SystemClock.uptimeMillis()
+        if (onSelectAllRequested != null && EmptyPick.autoSelectAll(onCopyRequested != null, true, now, lastAutoAll)) {
+            lastAutoAll = now
+            android.os.Handler(android.os.Looper.getMainLooper()).post { onSelectAllRequested() }
+            return
+        }
         request = Req(rect, onCopyRequested, onSelectAllRequested)
     }
 
@@ -106,6 +118,16 @@ internal class IrisTextToolbar : TextToolbar {
 
     override val status: TextToolbarStatus
         get() = if (request != null) TextToolbarStatus.Shown else TextToolbarStatus.Hidden
+}
+
+/**
+ * 3.3.5 长按 emoji 选不中：Compose 1.7.6 判断「单词」只认字母 / 数字（1.9 起才借 EmojiCompat 把 emoji 当单词），
+ * 长按落在 emoji 上得到空选区。空选区出菜单时自动「全选」本条消息；1 秒内只做一次，防止来回。Pure (V3030501Test).
+ */
+object EmptyPick {
+    const val GUARD_MS = 1000L
+    fun autoSelectAll(hasCopy: Boolean, hasSelectAll: Boolean, nowMs: Long, lastMs: Long): Boolean =
+        !hasCopy && hasSelectAll && (lastMs <= 0L || nowMs - lastMs > GUARD_MS)
 }
 
 /**
@@ -229,7 +251,7 @@ fun MessageSelection(content: @Composable () -> Unit) {
 
 /** 深色圆角胶囊 + 横排文字按钮。 */
 @Composable
-private fun SelectionBar(items: List<BarItem>) {
+internal fun SelectionBar(items: List<BarItem>) {
     Row(
         Modifier
             .padding(horizontal = IrisSpace.S)

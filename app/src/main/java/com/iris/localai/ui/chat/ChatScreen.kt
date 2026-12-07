@@ -89,6 +89,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
+import com.iris.localai.ui.components.chatEdgeFade
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -268,11 +269,14 @@ private fun ChatScreenContent(
     }
     // 2.7.0 长按消息文本的选择工具条：引用进输入框 / 朗读 / 翻译（结果在对话框里）。
     var selTranslate by remember { mutableStateOf<String?>(null) }
+    // 3.3.5「选择文本」全屏页（能拖到边缘自动滚动、长按 emoji 也能选）
+    var selectTextOf by remember { mutableStateOf<String?>(null) }
     val selActions = remember(vm) {
         SelectionActions(
             onQuote = { t -> input = SelectionMenuText.quoteInto(input, t) },
             onSpeak = { t -> vm.speakText(t) },
             onTranslate = { t -> selTranslate = t },
+            onSelectText = { t -> selectTextOf = t },
         )
     }
     // 「翻译」 the draft: the text before it (撤销翻译) and the running job.
@@ -563,7 +567,8 @@ private fun ChatScreenContent(
                     androidx.compose.runtime.CompositionLocalProvider(LocalListScrolling provides listScrolling) {
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize(),
+                        // 3.3.5：上下边缘渐隐（滚到顶栏 / 输入框底下的内容渐渐透明，外侧轻模糊；生成中不模糊）。
+                        modifier = Modifier.fillMaxSize().chatEdgeFade({ topBarHeight }, { composerHeight }, { streamingNow }),
                         // centred readable column on tablets / foldables / landscape.
                         contentPadding = PaddingValues(
                             top = with(density) { topBarHeight.toDp() } + 8.dp,
@@ -894,9 +899,11 @@ private fun ChatScreenContent(
                     onVoiceMode = {
                         hideKeyboard()
                         withMic {
-                            // 单击：立即进对话条；随后 300 ms 内在按钮位置再点一下 → 全屏（VoiceSecondTapCatcher）。
+                            // 3.3.5：单击直接进全屏语音通话（bar(CAPSULE_TAP) = false）。对话条代码保留但不再从按钮进入；
+                            // voiceBarOpenedAt 保持 0 → 二次点击接管（VoiceSecondTapCatcher）不会再被激活。
                             voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)
-                            voiceBarOpenedAt = android.os.SystemClock.uptimeMillis()
+                            voiceBarOpenedAt = 0L
+                            voiceThrow.pending = true // 全屏：按钮抛出成光球（3.1.3 的动画回来）
                             voiceMode = true
                         }
                     },
@@ -1007,6 +1014,11 @@ private fun ChatScreenContent(
                     onManage = { charMenu = false; onOpenCharacters() },
                     onEdit = { id -> charMenu = false; com.iris.localai.ui.character.CharacterNav.editId = id; onOpenCharacters() },
                 )
+            }
+            // 3.3.5「选择文本」：根 Box 覆盖层（不用全屏 Dialog）。
+            selectTextOf?.let { t ->
+                LaunchedEffect(Unit) { hideKeyboard() }
+                SelectTextPage(t, selActions, onClose = { selectTextOf = null })
             }
     }
     }

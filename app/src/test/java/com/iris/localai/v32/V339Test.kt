@@ -114,7 +114,7 @@ class V339Test {
 
     // ---- 5: voice tap ----
     @Test fun voiceTapStyle() {
-        assertTrue(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP))
+        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)) // 3.3.5：单击直接全屏
         assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_DOUBLE_TAP))
         assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.SHORTCUT))
         assertEquals(300L, VoiceTapStyle.DOUBLE_TAP_MS)

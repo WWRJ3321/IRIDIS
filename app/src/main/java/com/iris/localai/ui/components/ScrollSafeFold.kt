@@ -52,6 +52,18 @@ object FoldMotion {
 
     /** Height for [fraction] with the tall-body rule: anything open shows its full height when [full] ≥ [TALL_PX]. */
     fun heightFor(full: Int, fraction: Float): Int = if (full >= TALL_PX && fraction > 0f) full else height(full, fraction)
+
+    /**
+     * 3.3.5 思考块：高的内容也有展开 / 收起动画——动画中只在前 [TALL_PX] 像素内伸缩（超出部分本来就在屏外），
+     * 到终点（1）才给全高。之前高内容直接跳全高、只淡入淡出，看着像没有动画。
+     */
+    fun heightCapped(full: Int, fraction: Float): Int = when {
+        fraction >= 1f -> full
+        else -> (minOf(full, TALL_PX) * fraction.coerceIn(0f, 1f)).roundToInt().coerceIn(0, full)
+    }
+
+    /** 3.3.5 思考块展开 / 收起时长（ms）：固定的 220 ms，比原先的弹簧快、不拖尾。 */
+    const val THINK_MS = 220
 }
 
 /**
@@ -61,7 +73,7 @@ object FoldMotion {
  * the top half of the screen drawing text at stale positions.
  */
 @Composable
-fun ScrollSafeFold(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun ScrollSafeFold(visible: Boolean, modifier: Modifier = Modifier, tweenMs: Int = 0, content: @Composable () -> Unit) {
     val reduce = LocalReduceMotion.current
     val scrolling by LocalListScrolling.current
     val progress = remember { Animatable(if (visible) 1f else 0f) }
@@ -69,6 +81,7 @@ fun ScrollSafeFold(visible: Boolean, modifier: Modifier = Modifier, content: @Co
     val snap = FoldMotion.snap(reduce, scrolling)
     LaunchedEffect(target, snap) {
         if (snap || progress.value == target) progress.snapTo(target)
+        else if (tweenMs > 0) progress.animateTo(target, androidx.compose.animation.core.tween(tweenMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         else progress.animateTo(target, if (visible) IrisMotion.Gentle.float() else IrisMotion.Smooth.float())
     }
     val present by remember(visible) { derivedStateOf { visible || progress.value > 0.001f } }
@@ -85,6 +98,7 @@ fun ScrollSafeFold(visible: Boolean, modifier: Modifier = Modifier, content: @Co
         val placeables = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
         val w = placeables.maxOfOrNull { it.width } ?: 0
         val full = placeables.maxOfOrNull { it.height } ?: 0
-        layout(w.coerceIn(constraints.minWidth, constraints.maxWidth), FoldMotion.heightFor(full, progress.value).coerceIn(constraints.minHeight, constraints.maxHeight)) { placeables.forEach { it.place(0, 0) } }
+        val h = if (tweenMs > 0) FoldMotion.heightCapped(full, progress.value) else FoldMotion.heightFor(full, progress.value)
+        layout(w.coerceIn(constraints.minWidth, constraints.maxWidth), h.coerceIn(constraints.minHeight, constraints.maxHeight)) { placeables.forEach { it.place(0, 0) } }
     }
 }

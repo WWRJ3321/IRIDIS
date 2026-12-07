@@ -21,6 +21,14 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.3.5", listOf(
+            b(R.string.b335_n1, "对话里的代码块不再撑出屏幕，长代码在块内左右滑动；消息下面的按钮在小屏上也不再超出。"),
+            b(R.string.b335_n2, "思考内容展开、收起更顺更快；输入框的「+」点开后变成「−」。"),
+            b(R.string.b335_n3, "聊天列表上下边缘轻轻淡出；侧边栏底部的按钮换成胶囊样式。"),
+            b(R.string.b335_n4, "消息菜单新增「选择文本」：选大段文字时拖到屏幕边缘会自动滚动；长按表情符号也能选中了。"),
+            b(R.string.b335_n5, "「删除全部对话」移到「存储空间」页最底部。"),
+            b(R.string.b335_n6, "点一下语音按钮，直接进入全屏语音通话。"),
+        )),
         Release("3.3.4", listOf(
             b(R.string.b334_n1, "修复：灵动岛展开时出现直角黑块、收起时漏字。"),
             b(R.string.b334_n2, "修复：发送没成功时，输入的文字和附件被清空；选好附件后去别的页面再回来，附件不见了。"),

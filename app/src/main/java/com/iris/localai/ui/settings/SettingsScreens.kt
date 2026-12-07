@@ -187,7 +187,7 @@ object SettingsText {
         I18n.s(R.string.settings_3dc3df) to listOf(I18n.s(R.string.chat_035516), I18n.s(R.string.settings_4dfe70), ContextMemoryText.NAV, I18n.s(R.string.settings_2b7c2b)),
         I18n.s(R.string.settings_6f492c) to listOf(I18n.s(R.string.settings_b9a753), I18n.s(R.string.settings_2a59e7)),
         I18n.s(R.string.settings_379b88) to listOf(I18n.s(R.string.settings_afcde2)),
-        I18n.s(R.string.settings_0d8307) to listOf(I18n.s(R.string.settings_5b7998), I18n.s(R.string.settings_12ecbe)),
+        I18n.s(R.string.settings_0d8307) to listOf(I18n.s(R.string.settings_5b7998)), // 3.3.5：删除全部对话在存储空间页底部
         I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.v339_diag), I18n.s(R.string.settings_699379)), // vc339 诊断 back on the home page
     )
 }
@@ -259,7 +259,6 @@ internal fun SdLogRow() {
 fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPage) -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val api by vm.apiStatus.collectAsStateWithLifecycle()
-    var confirmWipe by rememberSaveable { mutableStateOf(false) }
     var showNotes by rememberSaveable { mutableStateOf(false) } // 2.5.5
 
     SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack) {
@@ -317,12 +316,7 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
             SettingsGroup {
                 // 存储空间 (sizes by category, clear / delete per item).
                 NavItem(I18n.s(R.string.settings_5b7998), SettingsText.STORAGE, IrisIcons.Storage) { onOpen(SettingsPage.STORAGE) }
-                Divider()
-                // HyperOS destructive row: red text, no icon.
-                SettingsRow(
-                    I18n.s(R.string.settings_12ecbe), titleColor = Iris.colors.danger,
-                    subtitle = SettingsText.DELETE_ALL, onClick = { confirmWipe = true },
-                )
+                // 3.3.5：「删除全部对话」移到「存储空间」页最底部。
             }
 
             SectionTitle(I18n.s(R.string.settings_78944f))
@@ -345,15 +339,6 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
     }
 
     if (showNotes) UpdateNotesSheet(BuildConfig.VERSION_NAME, history = true) { showNotes = false }
-    if (confirmWipe) {
-        ConfirmDialog(
-            title = I18n.s(R.string.settings_1db0aa),
-            message = I18n.s(R.string.settings_c63448),
-            confirmText = I18n.s(R.string.chat_2f4aad),
-            onConfirm = { vm.deleteAllConversations() },
-            onDismiss = { confirmWipe = false },
-        )
-    }
 }
 
 /**

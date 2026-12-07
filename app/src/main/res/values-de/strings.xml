@@ -2632,4 +2632,11 @@
     <string name="b334_n2">Behoben: Eingegebener Text und Anhänge wurden gelöscht, wenn eine Nachricht nicht gesendet werden konnte, und ausgewählte Anhänge verschwanden nach dem Wechsel auf eine andere Seite.</string>
     <string name="b334_n3">Behoben: Die Offline-Übersetzung konnte abstürzen, wenn die App in den Hintergrund ging, und das gleichzeitige Laden zweier Bildmodelle konnte eine gemeinsame Datei beschädigen.</string>
     <string name="b334_n4">Behoben: Das Abbrechen des Ladens funktionierte manchmal nicht, der Download-Fortschritt erschien auf der falschen Karte, und viele weitere Stabilitätsprobleme.</string>
+    <string name="sel335_title">Text auswählen</string>
+    <string name="b335_n1">Codeblöcke im Chat ragen nicht mehr über den Bildschirm hinaus – langer Code lässt sich im Block seitlich wischen. Die Knöpfe unter Nachrichten passen jetzt auch auf kleine Bildschirme.</string>
+    <string name="b335_n2">Das Auf- und Zuklappen des Denkprozesses ist flüssiger und schneller. Das „+“ im Eingabefeld wird beim Öffnen zum „−“.</string>
+    <string name="b335_n3">Die Chatliste blendet oben und unten sanft aus. Die Knöpfe unten im Seitenmenü sind jetzt kapselförmig.</string>
+    <string name="b335_n4">Neu im Nachrichtenmenü: „Text auswählen“ – beim Ziehen an den Bildschirmrand wird automatisch weitergescrollt, praktisch für lange Abschnitte. Langes Drücken auf ein Emoji wählt jetzt auch aus.</string>
+    <string name="b335_n5">„Alle Chats löschen“ befindet sich jetzt ganz unten auf der Seite „Speicher“.</string>
+    <string name="b335_n6">Ein Tippen auf die Sprachtaste öffnet jetzt direkt den Vollbild-Sprachanruf.</string>
 </resources>

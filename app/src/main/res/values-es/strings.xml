@@ -2632,4 +2632,11 @@
     <string name="b334_n2">Corregido: el texto y los adjuntos se borraban si el mensaje no se podía enviar, y los adjuntos elegidos desaparecían al volver de otra página.</string>
     <string name="b334_n3">Corregido: la traducción sin conexión podía cerrarse al pasar la app a segundo plano, y descargar dos modelos de imagen a la vez podía dañar un archivo compartido.</string>
     <string name="b334_n4">Corregido: cancelar la carga a veces no funcionaba, el progreso de descarga aparecía en la tarjeta equivocada y muchos otros problemas de estabilidad.</string>
+    <string name="sel335_title">Seleccionar texto</string>
+    <string name="b335_n1">Los bloques de código ya no se salen de la pantalla: el código largo se desplaza de lado dentro del bloque. Los botones bajo los mensajes ahora caben en pantallas pequeñas.</string>
+    <string name="b335_n2">Abrir y cerrar el razonamiento es más fluido y rápido. El «+» del cuadro de texto se convierte en «−» al abrirlo.</string>
+    <string name="b335_n3">La lista del chat se desvanece suavemente arriba y abajo. Los botones de la parte inferior del menú lateral ahora tienen forma de píldora.</string>
+    <string name="b335_n4">Nuevo «Seleccionar texto» en el menú del mensaje: al arrastrar hasta el borde de la pantalla se desplaza solo, ideal para textos largos. Mantener pulsado un emoji ahora también selecciona.</string>
+    <string name="b335_n5">«Eliminar todas las conversaciones» se ha movido al final de la página Almacenamiento.</string>
+    <string name="b335_n6">Un toque en el botón de voz abre ahora directamente la llamada de voz a pantalla completa.</string>
 </resources>

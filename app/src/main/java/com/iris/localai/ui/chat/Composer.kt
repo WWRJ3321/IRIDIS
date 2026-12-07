@@ -309,6 +309,7 @@ fun Composer(
         var skillSheet by remember { mutableStateOf(false) }
         var catalog by remember { mutableStateOf(RefCatalog.EMPTY) }
         var attachMenu by remember { mutableStateOf(false) }
+        var attachClosedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         if (skillSheet) SkillPickerSheet(catalog, onPick = { onAddRef(it); skillSheet = false }, onDismiss = { skillSheet = false })
         val renderItem: @Composable (HomeItem) -> Unit = { item ->
             when (item) {
@@ -332,8 +333,16 @@ fun Composer(
                 )
                 // attach pictures / files: a small IRIS menu first (user: not straight into the file manager).
                 HomeItem.ATTACH -> Box {
-                    PressableIcon(IrisIcons.Plus, ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH), size = ComposerPillStyle.PLUS_SIZE_DP.dp, iconSize = ComposerPillStyle.PLUS_ICON_DP.dp, tint = c.textSecondary, onClick = { attachMenu = true })
-                    IrisMenu(attachMenu, { attachMenu = false }) {
+                    // 3.3.5：打开时「+」→「−」（转动 + 交叉淡化 + 轻微模糊），再点一下收起。
+                    AttachToggleButton(
+                        open = attachMenu, contentDescription = ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH),
+                        size = ComposerPillStyle.PLUS_SIZE_DP.dp, iconSize = ComposerPillStyle.PLUS_ICON_DP.dp, tint = c.textSecondary,
+                        onClick = {
+                            val now = android.os.SystemClock.uptimeMillis()
+                            attachMenu = AttachToggleMotion.nextOpen(attachMenu, now, attachClosedAt)
+                        },
+                    )
+                    IrisMenu(attachMenu, { attachMenu = false; attachClosedAt = android.os.SystemClock.uptimeMillis() }) {
                         // 3.1.1: one tidy grid of icon tiles (icon + short word), no list rows.
                         AttachTileRow {
                             AttachTile(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }

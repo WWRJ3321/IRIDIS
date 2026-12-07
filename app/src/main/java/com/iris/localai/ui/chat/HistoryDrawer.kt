@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.gestures.scrollBy
@@ -681,9 +682,12 @@ internal object DrawerNavText {
     const val API = "API"
     val SETTINGS: String get() = I18n.s(R.string.chat_e366cc)
     val API_RUNNING: String get() = I18n.s(R.string.chat_992c3b)
+    /** 3.3.5：底部工具按钮为长方圆胶囊（宽 > 高）。 */
+    const val PILL_HEIGHT_DP = 36
+    const val PILL_MAX_WIDTH_DP = 60
 }
 
-/** Round tonal icon over a short label; [badge] puts a live dot on the icon (API server running). */
+/** Tonal pill (wider than tall) icon over a short label; [badge] puts a live dot on the icon (API server running). */
 @Composable
 private fun DrawerNavButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, badge: Boolean = false,
@@ -699,7 +703,9 @@ private fun DrawerNavButton(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(IrisDimens.topBarControl).clip(IrisRadius.pillShape).background(c.surfaceVariant),
+            // 3.3.5：长方圆胶囊（宽于高），不再是圆形
+            Modifier.padding(horizontal = IrisDimens.space4).widthIn(max = DrawerNavText.PILL_MAX_WIDTH_DP.dp).fillMaxWidth().height(DrawerNavText.PILL_HEIGHT_DP.dp)
+                .clip(IrisRadius.pillShape).background(c.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconMedium))
