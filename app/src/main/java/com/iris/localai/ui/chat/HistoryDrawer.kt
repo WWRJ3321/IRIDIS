@@ -126,6 +126,8 @@ import com.iris.localai.ui.components.largeSurface
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.motion.IrisMotion
+import com.iris.localai.ui.components.pressScale
+import androidx.compose.ui.semantics.role
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.LocalReduceMotion
@@ -687,6 +689,22 @@ internal object DrawerNavText {
     const val PILL_MAX_WIDTH_DP = 60
 }
 
+/**
+ * 3.3.6b：底部工具按钮的点按判定（纯逻辑，便于单测）。
+ * 抽屉（ModalNavigationDrawer）在开/合动画还没停稳时，它的拖动手势会在按下那一刻直接接管手指，
+ * 普通 clickable 因此收不到这次点击 ——「点多了有时点不了」。这里改为在 Initial 阶段自己判定点按，
+ * 只看不消费：手指没挪出 touch slop、在按钮范围内抬起，就算一次点击，与抽屉是否在动画无关。
+ */
+internal object DrawerNavTap {
+    /** 抬起时是否算一次点击。 */
+    fun isTap(moved: Float, slop: Float, released: Boolean, inBounds: Boolean): Boolean =
+        released && inBounds && moved <= slop
+    /** 按压效果只画在胶囊上（整列仍是热区）。 */
+    const val PRESS_ON_PILL = true
+    /** 不做防抖：每次点按都响应（同一页重复打开由导航栈去重）。 */
+    const val DEBOUNCE_MS = 0L
+}
+
 /** Tonal pill (wider than tall) icon over a short label; [badge] puts a live dot on the icon (API server running). */
 @Composable
 private fun DrawerNavButton(
@@ -694,18 +712,44 @@ private fun DrawerNavButton(
     modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     val c = Iris.colors
+    val interaction = remember { MutableInteractionSource() }
+    val latest by rememberUpdatedState(onClick)
     Column(
         modifier
-            .clip(IrisRadius.mediumShape)
-            .clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { if (badge) stateDescription = DrawerNavText.API_RUNNING }
+            // 整列都是热区；按压效果只在下面的胶囊上（共享 interaction）。
+            .pointerInput(interaction) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    val press = PressInteraction.Press(down.position)
+                    interaction.tryEmit(press)
+                    val slop = viewConfiguration.touchSlop
+                    var tapped = false
+                    while (true) {
+                        val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        val moved = (ch.position - down.position).getDistance()
+                        val inBounds = ch.position.x >= 0f && ch.position.y >= 0f && ch.position.x <= size.width && ch.position.y <= size.height
+                        if (!ch.pressed) { tapped = DrawerNavTap.isTap(moved, slop, released = true, inBounds = inBounds); break }
+                        if (moved > slop || !inBounds) break
+                    }
+                    if (tapped) { interaction.tryEmit(PressInteraction.Release(press)); latest() }
+                    else interaction.tryEmit(PressInteraction.Cancel(press))
+                }
+            }
+            .semantics(mergeDescendants = true) {
+                role = androidx.compose.ui.semantics.Role.Button
+                onClick(label = label) { latest(); true }
+                if (badge) stateDescription = DrawerNavText.API_RUNNING
+            }
             .padding(vertical = IrisDimens.space6),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            // 3.3.5：长方圆胶囊（宽于高），不再是圆形
+            // 3.3.5：长方圆胶囊（宽于高）；3.3.6b：按压缩放 + 水波纹只在胶囊上
             Modifier.padding(horizontal = IrisDimens.space4).widthIn(max = DrawerNavText.PILL_MAX_WIDTH_DP.dp).fillMaxWidth().height(DrawerNavText.PILL_HEIGHT_DP.dp)
-                .clip(IrisRadius.pillShape).background(c.surfaceVariant),
+                .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
+                .clip(IrisRadius.pillShape).background(c.surfaceVariant)
+                .indication(interaction, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconMedium))

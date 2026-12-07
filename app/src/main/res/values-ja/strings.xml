@@ -2674,4 +2674,10 @@
     <string name="rm336_no_image">外部モデルは画像に未対応です。テキストのみ送信します</string>
     <string name="b336_n1">「外部モデル」を追加：設定でアドレスとキーを入れると、DeepSeek・SiliconFlow・OpenRouter などのオンラインモデルと会話でき、端末内モデルと同じ場所で選べます。</string>
     <string name="b336_n2">オンラインモデルの思考も折りたたんで見られ、回答はいつでも止められます。</string>
+    <string name="v336_live_params">即時パラメータ</string>
+    <string name="v336_live_hint">次のメッセージから反映、再読み込み不要。設定の「生成」と同じ値です。</string>
+    <string name="v336_live_override">このモデルには個別設定があり、そちらが優先されます。</string>
+    <string name="v336_live_remote">外部モデルは温度と Top-P のみ対応。</string>
+    <string name="b336_n4">チャット上部のモデルメニューに「即時パラメータ」を追加：温度や返信の長さなどは次のメッセージから反映され、モデルの再読み込みは不要です。</string>
+    <string name="b336_n3">サイドバー下部のボタンは押したボタンだけが反応し、素早く続けて押しても毎回開くように。モデルのダウンロード画面のサイズや形式のタグは収まらないと改行し、潰れなくなりました。</string>
 </resources>

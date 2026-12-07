@@ -2674,4 +2674,10 @@
     <string name="rm336_no_image">Externe Modelle nehmen noch keine Bilder; nur Text wird gesendet</string>
     <string name="b336_n1">Neu: „Externe Modelle“ – Adresse und Schlüssel in den Einstellungen eintragen und mit Online-Modellen wie DeepSeek, SiliconFlow oder OpenRouter chatten, auswählbar neben den lokalen Modellen.</string>
     <string name="b336_n2">Das Nachdenken von Online-Modellen lässt sich ebenfalls einklappen; Antworten jederzeit stoppbar.</string>
+    <string name="v336_live_params">Live-Parameter</string>
+    <string name="v336_live_hint">Gilt ab der nächsten Nachricht, ohne Neuladen. Dieselben Werte wie Einstellungen › Generierung.</string>
+    <string name="v336_live_override">Dieses Modell hat eigene Einstellungen, die Vorrang haben.</string>
+    <string name="v336_live_remote">Externe Modelle unterstützen nur Temperatur und Top-P.</string>
+    <string name="b336_n4">Neu im Modellmenü oben im Chat: „Live-Parameter“ – Temperatur, Antwortlänge usw. gelten ab der nächsten Nachricht, ohne das Modell neu zu laden.</string>
+    <string name="b336_n3">Seitenleisten-Buttons reagieren nur noch auf dem Button selbst und auf jedes schnelle Tippen; Größen- und Format-Tags auf der Modell-Download-Seite brechen um, statt gequetscht zu werden.</string>
 </resources>

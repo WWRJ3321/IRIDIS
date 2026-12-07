@@ -239,6 +239,14 @@ private fun ChatScreenContent(
     val apiStatus by ApiService.status.collectAsState()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // 3.3.6b：从侧栏去别的页时，关抽屉的动画跑在本页的 scope 里；本页随即离场、scope 被取消，
+    // 动画可能停在半路，抽屉状态按「仍打开」被保存。回来时先把它直接放到关闭位，避免半开的抽屉吃掉点击。
+    var leftViaDrawer by rememberSaveable { mutableStateOf(false) }
+    var liveParams by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (leftViaDrawer) { leftViaDrawer = false; if (drawer.currentValue != DrawerValue.Closed || drawer.targetValue != DrawerValue.Closed) drawer.snapTo(DrawerValue.Closed) }
+    }
+    fun leaveViaDrawer(go: () -> Unit) { leftViaDrawer = true; scope.launch { drawer.close() }; go() }
     val context = LocalContext.current
     val density = LocalDensity.current
     val backdrop = rememberGlassBackdrop()
@@ -411,12 +419,12 @@ private fun ChatScreenContent(
                 onDelete = vm::delete,
                 customOrder = customOrder,
                 onReorder = vm::reorderChats,
-                onSettings = { scope.launch { drawer.close() }; onOpenSettings() },
-                onApi = { scope.launch { drawer.close() }; onOpenApi() },
-                onFiles = { scope.launch { drawer.close() }; onOpenFiles() },
-                onImageGen = { scope.launch { drawer.close() }; onOpenImageGen() },
-                onToolbox = { scope.launch { drawer.close() }; onOpenToolbox() },
-                onCharacters = { scope.launch { drawer.close() }; onOpenCharacters() },
+                onSettings = { leaveViaDrawer(onOpenSettings) },
+                onApi = { leaveViaDrawer(onOpenApi) },
+                onFiles = { leaveViaDrawer(onOpenFiles) },
+                onImageGen = { leaveViaDrawer(onOpenImageGen) },
+                onToolbox = { leaveViaDrawer(onOpenToolbox) },
+                onCharacters = { leaveViaDrawer(onOpenCharacters) },
                 runningId = backgroundRunId,
                 open = drawer.targetValue == DrawerValue.Open,
                 trash = trash,
@@ -986,7 +994,12 @@ private fun ChatScreenContent(
                     // free the model's memory; disabled while a reply / background run is going.
                     unloadEnabled = !(ui.isGenerating || backgroundRunId != null),
                     onUnload = { modelMenu = false; vm.unloadModel() },
+                    onLiveParams = { modelMenu = false; liveParams = true },
                 )
+            }
+            if (liveParams) {
+                val (lpShown, lpRemote, lpOver) = remember(ui.engine) { vm.liveParamsTarget() }
+                LiveParamsSheet(settings, lpShown, lpRemote, lpOver, onUpdate = { vm.updateSettings(it) }, onDismiss = { liveParams = false })
             }
             // ---- 2.3.3: 角色 pill → panel morph (same pattern as the model panel) ----
             LaunchedEffect(charMenu) {

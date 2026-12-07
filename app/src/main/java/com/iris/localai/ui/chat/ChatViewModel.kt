@@ -365,6 +365,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun useAsrPack(id: String) = c.settings.update { it.copy(asrPack = id) }
     /** Beta3：工具箱里的悬浮窗设置。 */
     fun updateSettings(block: (com.iris.localai.data.AppSettings) -> com.iris.localai.data.AppSettings) = c.settings.update(block)
+    /** 3.3.6b「即时参数」：当前已加载模型能用的项，以及它有没有单独设置盖住全局值。 */
+    fun liveParamsTarget(): Triple<List<LiveParams.Param>, Boolean, Boolean> {
+        val m = c.engine.readyModel ?: return Triple(LiveParams.shown(remote = false), false, false)
+        val f = com.iris.localai.engine.BackendCapabilities.features(m.format, m.fileName, engine = c.engine.effective(m).engine)
+        val shown = LiveParams.shown(m.isRemote, f.minP, f.repeatPenalty)
+        return Triple(shown, m.isRemote, LiveParams.overridden(c.engine.modelConfigs.get(m.id), shown))
+    }
     /**
      * a chat reply finished (true) or failed (false); stopped replies emit nothing. Not
      * replayed: the UI collects it only while resumed, so a reply finishing in the background

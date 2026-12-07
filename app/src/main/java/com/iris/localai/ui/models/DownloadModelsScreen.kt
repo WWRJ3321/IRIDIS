@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.iris.localai.ui.models
 import androidx.compose.foundation.text.selection.SelectionContainer
 
@@ -414,7 +415,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                 item(key = "import", contentType = "footer") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                         Text(SourceText.IMPORT_HINT, style = IrisType.secondary, color = c.textSecondary)
-                        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
                             IrisButton(SourceText.IMPORT, importFile, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Add)
                             IrisButton(I18n.s(R.string.models_238420), { folderPicker.launch(null) }, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Folder)
                         }
@@ -507,7 +508,7 @@ private fun CardShell(onClick: (() -> Unit)?, content: @Composable androidx.comp
 private fun Badge(text: String, tone: Color? = null) {
     val c = Iris.colors
     Text(
-        text, style = IrisType.micro, color = tone ?: c.textSecondary, maxLines = 1,
+        text, style = IrisType.micro, color = tone ?: c.textSecondary, maxLines = 1, softWrap = false,
         modifier = Modifier.clip(IrisRadius.pillShape).background(tone?.copy(alpha = 0.12f) ?: c.surfaceVariant)
             .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
     )
@@ -516,6 +517,7 @@ private fun Badge(text: String, tone: Color? = null) {
 @Composable
 private fun ramTone(hint: String): Color = if (hint == I18n.s(R.string.models_60a35c)) Iris.colors.success else Iris.colors.warning
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}) {
     // 「MTP」 only when the downloaded GGUF's header has MTP layers (read on IO).
@@ -524,13 +526,17 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
             GgufQuant.of(java.io.File(mtpPath))?.mtp == true
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6), verticalAlignment = Alignment.CenterVertically) {
+    // 3.3.6b：放不下就换行（FlowRow），标签与量化切换组都不被挤窄；切换组是一个整体子项，不会被拆开。
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
+        verticalArrangement = Arrangement.spacedBy(IrisDimens.space4),
+    ) {
         if (size > 0) Badge(I18n.s(R.string.chat_768d35) + Format.bytes(size))
         if (alts.size > 1) Row(Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surfaceVariant)) {
             alts.forEach { a ->
                 val on = a.id == item.id
                 Text(
-                    (a.variant ?: a.engine.label), style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1,
+                    (a.variant ?: a.engine.label), style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1, softWrap = false,
                     modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accent else Iris.colors.accent.copy(alpha = 0f)))
                         .clickable(enabled = !on) { onSwitch(a) }
                         .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
@@ -612,7 +618,7 @@ private fun DownloadBlock(s: RecStatus, onPause: () -> Unit, onRetry: () -> Unit
         }
         is RecStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
             SelectionContainer { Text(s.reason, style = IrisType.caption, color = c.danger) }
-            Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
                 IrisButton(SourceText.RETRY_OTHER, onRetry, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Refresh)
                 IrisButton(SourceText.IMPORT, onImport, style = IrisButtonStyle.Text, compact = true, icon = Icons.Outlined.Add)
             }
@@ -621,6 +627,7 @@ private fun DownloadBlock(s: RecStatus, onPause: () -> Unit, onRetry: () -> Unit
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
     val c = Iris.colors
@@ -630,7 +637,10 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
             Text(listOf(h.id.substringBefore('/'), SearchText.stats(h)).joinToString(" · "), style = IrisType.caption, color = c.textTertiary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
+            verticalArrangement = Arrangement.spacedBy(IrisDimens.space4),
+        ) {
             Badge(h.site.tag)
             if (h.mnn) Badge("MNN")
             h.sizeRange?.let { r -> Badge(I18n.s(R.string.chat_768d35) + Format.bytes(r.first) + I18n.s(R.string.models_d59693)) }

@@ -2674,4 +2674,10 @@
     <string name="rm336_no_image">外部模型暫不支援圖片，只傳送文字</string>
     <string name="b336_n1">新增「外部模型」：在設定裡填上位址和金鑰，就能用 DeepSeek、矽基流動、OpenRouter 等線上模型聊天，和本機模型一起在模型切換處選。</string>
     <string name="b336_n2">線上模型的思考過程同樣可以摺疊查看，回答途中隨時可以停止。</string>
+    <string name="v336_live_params">即時參數</string>
+    <string name="v336_live_hint">改了下一則訊息就生效，無需重新載入；和設定裡的「生成」是同一份。</string>
+    <string name="v336_live_override">這個模型有自己的單獨設定，會優先使用它們。</string>
+    <string name="v336_live_remote">外部模型只支援溫度和 Top-P。</string>
+    <string name="b336_n4">對話頁頂部的模型選單新增「即時參數」：溫度、回覆長度等改完下一則訊息就生效，不用重新載入模型。</string>
+    <string name="b336_n3">側邊欄底部按鈕按下時只有按鈕本身有回饋，連續快點也每次都能打開；下載模型頁的大小和格式標籤放不下時自動換行，不再擠成一條。</string>
 </resources>

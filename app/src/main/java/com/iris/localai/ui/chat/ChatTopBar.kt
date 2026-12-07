@@ -336,6 +336,7 @@ internal fun ModelMorphPanel(
     onManage: () -> Unit,
     unloadEnabled: Boolean = true,
     onUnload: () -> Unit = {},
+    onLiveParams: () -> Unit = {},
 ) {
     val c = Iris.colors
     MorphPanel(progress, expanded, pillInRoot, onDismiss, I18n.s(R.string.chat_def9e9),
@@ -367,6 +368,8 @@ internal fun ModelMorphPanel(
                         if (models.isNotEmpty()) MorphHairline()
                         // one entry for the merged 模型与加载 page (models + 档位 + load settings)
                         CompactMenuRow(ModelMenuText.MODELS_AND_LOADING, Icons.Outlined.Tune) { if (expanded) onManage() }
+                        // 3.3.6b：即时参数（改了下一条消息就生效，不重载）
+                        CompactMenuRow(I18n.s(R.string.v336_live_params), com.iris.localai.ui.icons.IrisIcons.Settings) { if (expanded) onLiveParams() }
                         if (engine is EngineState.Ready) {
                             CompactMenuRow(I18n.s(R.string.chat_41cb75), Icons.Outlined.Eject, enabled = unloadEnabled) { if (expanded) onUnload() }
                         }
