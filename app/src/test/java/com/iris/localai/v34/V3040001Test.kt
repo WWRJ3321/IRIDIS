@@ -206,9 +206,8 @@ class V3040001Test {
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3040001")); assertTrue(g.contains("versionName = \"3.4.0\""))
-        val first = com.iris.localai.data.UpdateNotes.RELEASES.first()
-        assertEquals("3.4.0", first.version)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3040001) // 3.4.1：放宽
+        val first = com.iris.localai.data.UpdateNotes.RELEASES.first { it.version == "3.4.0" }
         assertEquals(7, first.items.size)
         assertTrue(first.items.none { it.text.contains("token") || it.text.contains("ACTION_SEND") || it.text.contains("Intent") || it.text.contains("未测试") })
         val ch = root("CHANGELOG.md")

@@ -21,6 +21,15 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.1", listOf(
+            b(R.string.b341_n0, "修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。"),
+            b(R.string.b341_n1, "修好了生图模型（FLUX.2 Klein、Z-Image Turbo 等）下载到 90% 多卡住、提示换源重试的问题。"),
+            b(R.string.b341_n2, "内存不够时自动少记一些上下文；回答途中内存快用完会先停下，不再整个闪退。"),
+            b(R.string.b341_n3, "自己下载或改过名的模型文件也能认出来，导入时不再挑文件名。"),
+            b(R.string.b341_n4, "能看图的模型在 NPU 上收到图片时，会自动换到 CPU 看图。"),
+            b(R.string.b341_n5, "朗读更连贯，自带语音不再一字一顿。"),
+            b(R.string.b341_n6, "老芯片手机的提示说得更明白：该去下载哪个安装包。"),
+        )),
         Release("3.4.0", listOf(
             f(R.string.b340_n1, "猜你想贴：刚复制了文字或图片，回到对话页时输入框上方会提示一次，点一下就贴进来。"),
             f(R.string.b340_n2, "去掉了一些多余的提示，比如复制、保存成功后重复弹出的小字。"),

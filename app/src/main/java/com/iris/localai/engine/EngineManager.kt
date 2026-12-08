@@ -528,9 +528,18 @@ class EngineManager(
             // file reads (mmproj lookup, GGUF header) run on IO, never on the main thread.
             // 同一次预检决定是否启用专家按需加载（MoE）。
             var moeCpu = false
+            var ctxLoad = cfg.contextLength
             runCatching {
                 val (v, moe) = withContext(kotlinx.coroutines.Dispatchers.IO) { memoryPlan(model, cfg, preferred == Backend.GPU) }
                 moeCpu = moe
+                // 3.4.1：内存明显不够时按可用内存缩短这次的上下文（KV），不再加载后长输出时被系统杀掉
+                if (!moe && model.format != ModelFormat.REMOTE && v.level == MemoryPreflight.Level.SHORT) {
+                    ctxLoad = MemoryGuard.fitContext(v.needBytes, v.availBytes, cfg.contextLength, MemoryPreflight.kvPerToken(model.sizeBytes))
+                    if (ctxLoad < cfg.contextLength) {
+                        Log.i(LoadTelemetry.TAG, "memory guard: context ${cfg.contextLength} -> $ctxLoad")
+                        _notices.tryEmit(I18n.s(R.string.v341_ctx_cut, ctxLoad))
+                    }
+                }
                 Log.i(LoadTelemetry.TAG, "memory preflight: ${v.level} need=${MemoryPreflight.gb(v.needBytes)} avail=${MemoryPreflight.gb(v.availBytes)} moe_cpu=$moe")
                 // Beta2：只在明显不够（SHORT）时提示；「偏紧」多数能正常加载（系统会回收缓存与后台），只写日志
                 if (v.level == MemoryPreflight.Level.SHORT) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
@@ -580,7 +589,7 @@ class EngineManager(
                         details = e.load(
                             model,
                             LoadConfig(
-                                contextLength = cfg.contextLength,
+                                contextLength = ctxLoad,
                                 threads = plan.threads,
                                 flashAttention = cfg.flashAttention,
                                 backend = backend,
@@ -929,10 +938,43 @@ class EngineManager(
             else Log.i(RES_TAG, "request ($requester) released: tier reload finished, state=${state.value.javaClass.simpleName}")
         }) {
             recoverAfterFailedReload(requester)
+            visionFallbackIfNeeded(history)
             var cpuRetried = false
+            var degenRetried = false
             while (true) {
                 var stopped = false
+                var memPieces = 0
+                // 3.4.1：开头先攒住（最多 32 个字），确认不是「HHHH…」再放出去；第二次（重试）不再检测
+                val degen = if (degenRetried) null else CacheGuard.Degenerate()
+                val held = ArrayList<GenEvent>()
+                var degenerate = false
                 val retryOnCpu = generateOnce(history, params, requester, owner, allowCpuRetry = !cpuRetried) { ev ->
+                    if (degenerate) return@generateOnce // 取消后的剩余输出与结束事件都不要
+                    if (degen != null && !degen.decided) {
+                        if (ev is GenEvent.Piece) {
+                            held += ev
+                            if (degen.feed(ev.text)) {
+                                degenerate = true
+                                Log.w(GEN_TAG, "degenerate output at reply start (\"${ev.text.take(8)}\"…) → clear caches, reload, retry once")
+                                runCatching { engine?.cancel() }
+                                return@generateOnce
+                            }
+                            if (!degen.decided) return@generateOnce
+                        } else {
+                            degen.close()
+                            held += ev
+                        }
+                        val out = held.toList(); held.clear()
+                        for (x in out) emit(x)
+                        return@generateOnce
+                    }
+                    // 3.4.1：生成途中每 32 段查一次内存，快不够时安全结束（保留已输出的），不让系统杀掉整个 App
+                    if (!stopped && ev is GenEvent.Piece && ++memPieces % MemoryGuard.CHECK_EVERY == 0 && lowMemoryNow()) {
+                        stopped = true
+                        Log.w(GEN_TAG, "memory guard: low memory mid-reply → stop")
+                        _notices.tryEmit(I18n.s(R.string.v341_lowmem_stop))
+                        runCatching { engine?.cancel() }
+                    }
                     // 立即停止 (option): over the limit mid-reply → ask the engine to stop (keeps what was said).
                     if (!stopped && ev is GenEvent.Piece && CoolDown.stopNowHit()) {
                         stopped = true
@@ -941,6 +983,15 @@ class EngineManager(
                         runCatching { engine?.cancel() }
                     }
                     emit(ev)
+                }
+                if (degenerate) {
+                    degenRetried = true
+                    val freed = runCatching { CacheGuard.clearAll(appContext.cacheDir) }.getOrDefault(0L)
+                    Log.w(GEN_TAG, "degenerate: cleared ${freed shr 10} KB of kvprefix/opencl/les caches")
+                    _notices.tryEmit(I18n.s(R.string.v341_degen_retry))
+                    val m = readyModel
+                    if (m != null) lifecycle.withLock { loadLocked(m, applyingTier = null, reason = I18n.s(R.string.v341_degen_retry)) }
+                    continue
                 }
                 if (!retryOnCpu) break
                 cpuRetried = true
@@ -958,6 +1009,28 @@ class EngineManager(
             }
         }
     }
+
+    /**
+     * 3.4.1：带视觉投影（mmproj）的 GGUF 在 NPU（内置 llama.cpp NPU 运行库只能聊天）上收到图片时，
+     * 自动改在 CPU 上重新加载（识图走 CPU），这一轮就能看图；之后重新加载会照常回到原设置。
+     */
+    private suspend fun visionFallbackIfNeeded(history: List<PromptMessage>) {
+        val m = readyModel ?: return
+        val d = readyDetails ?: return
+        val hasProj = m.format == ModelFormat.GGUF && runCatching { mmprojFor(m, effective(m).mmproj) != null }.getOrDefault(false)
+        if (!VisionRoute.needCpu(history.any { it.images.isNotEmpty() }, d.supportsVision, hasProj, d.activeBackend)) return
+        Log.i(GEN_TAG, "vision: ${d.activeBackend.label} cannot read images → reloading ${m.fileName} on CPU for this picture")
+        _notices.tryEmit(I18n.s(R.string.v341_vision_cpu))
+        lifecycle.withLock { loadLocked(m, applyingTier = null, cpuOnly = true, reason = I18n.s(R.string.v341_vision_cpu)) }
+    }
+
+    /** 3.4.1：此刻内存是否快不够（[MemoryGuard.lowNow]）。外部模型不查。 */
+    private fun lowMemoryNow(): Boolean = runCatching {
+        if (readyModel?.format == ModelFormat.REMOTE) return@runCatching false
+        val mi = android.app.ActivityManager.MemoryInfo()
+        appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
+        MemoryGuard.lowNow(mi.availMem, mi.threshold, mi.lowMemory)
+    }.getOrDefault(false)
 
     /** a failed tier reload (and failed restore) left no model: load it again for this request. */
     private suspend fun recoverAfterFailedReload(requester: Requester) {

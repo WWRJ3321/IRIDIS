@@ -1928,7 +1928,7 @@
     <string name="v250_fulllog_desc">Contains the run log and the full chats: messages, replies, reasoning, tool call names, arguments and results, times and models. It may be private; share it only with people you trust.</string>
     <string name="v250_fulllog_done">Full logs exported (%1$d chats)</string>
     <string name="v250_cpu_missing">This device\'s CPU lacks the %1$s instructions, so the GGUF engine cannot run (requires Snapdragon 855/865 or newer)</string>
-    <string name="v250_compat_needed">This device needs the legacy-chip build</string>
+    <string name="v250_compat_needed">Your phone\'s chip is older and can\'t run the model engine in this install. Download the file with \"legacy\" in its name from the release page and reinstall</string>
     <string name="v259_mtp">MTP acceleration (experimental)</string>
     <string name="v259_mtp_sub">Faster, same replies. Applies after reload</string>
     <string name="v2510_mtp_gpu">. Experimental on GPU: may be slower or turn itself off</string>
@@ -2712,4 +2712,15 @@
     <string name="v340_tune_unit">Unit: tokens/s; ranked by reading 300 and writing 150 tokens</string>
     <string name="b340_n6">Diagnostics can now share the log as text, straight to a chat or notes app.</string>
     <string name="b340_n7">Model settings add ‘Find fastest setup’: tries several ways to run the model, shows which is fastest on this phone, and applies it in one tap.</string>
+    <string name="v341_ctx_cut">Memory is tight, so this time it remembers about the last %1$d tokens</string>
+    <string name="v341_lowmem_stop">Phone memory is running low, stopped here</string>
+    <string name="v341_vision_cpu">NPU can\'t read images, using CPU for this one</string>
+    <string name="b341_n1">Fixed image models (FLUX.2 Klein, Z-Image Turbo, etc.) getting stuck at about 90% with \"try another source\".</string>
+    <string name="b341_n2">When memory is short, chats keep less history; if memory runs low mid-reply it stops instead of crashing.</string>
+    <string name="b341_n3">Model files you downloaded yourself or renamed are now recognized, whatever their name.</string>
+    <string name="b341_n4">Vision models running on the NPU now switch to CPU automatically when you send a picture.</string>
+    <string name="b341_n5">Read-aloud is smoother; built-in voices no longer stutter word by word.</string>
+    <string name="b341_n6">Clearer message on older-chip phones about which install file to download.</string>
+    <string name="v341_degen_retry">The reply came out garbled, cleared the cache and retrying</string>
+    <string name="b341_n0">Fixed replies that kept showing \"HHHH…\"; no need to clear the app cache by hand anymore.</string>
 </resources>

@@ -96,6 +96,19 @@ object Microphone {
     }
 }
 
+/** 3.4.1：TTS 播放缓冲参数。Pure. */
+object PcmBuffering {
+    const val BUFFER_SEC = 2
+    const val PREROLL_MS = 300
+
+    /** Float PCM 单声道：每帧 4 字节。 */
+    fun bufferBytes(sampleRate: Int): Int = sampleRate * 4 * BUFFER_SEC
+
+    /** 已写入 [written] 帧达到预缓冲才开播。 */
+    fun shouldStart(written: Long, sampleRate: Int): Boolean = written >= sampleRate.toLong() * PREROLL_MS / 1000
+
+}
+
 /** Streaming PCM player for TTS output. One instance per voice session. */
 class PcmPlayer(private val sampleRate: Int, voiceCommunication: Boolean = false) {
     private val track = AudioTrack.Builder()
@@ -117,7 +130,8 @@ class PcmPlayer(private val sampleRate: Int, voiceCommunication: Boolean = false
         .setBufferSizeInBytes(
             maxOf(
                 AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT),
-                sampleRate * 4 / 2,
+                // 3.4.1：缓冲 0.5 s → 2 s。合成比播放慢一点时，下一句能提前合成好排进来，不再一字一顿。
+                PcmBuffering.bufferBytes(sampleRate),
             ),
         )
         .setTransferMode(AudioTrack.MODE_STREAM)
@@ -152,11 +166,8 @@ class PcmPlayer(private val sampleRate: Int, voiceCommunication: Boolean = false
         while (off < samples.size && !stopped) {
             val n = synchronized(lock) {
                 if (released) return false
-                if (track.playState != AudioTrack.PLAYSTATE_PLAYING) track.play()
-                if (needBase) {
-                    headBase = track.playbackHeadPosition.toLong() and 0xFFFFFFFFL
-                    needBase = false
-                }
+                // 3.4.1：先攒够约 0.3 s 再开播（开头不卡），之后照常边合成边播
+                if (track.playState != AudioTrack.PLAYSTATE_PLAYING && PcmBuffering.shouldStart(written, sampleRate)) startLocked()
                 track.write(samples, off, minOf(2048, samples.size - off), AudioTrack.WRITE_BLOCKING)
             }
             if (n <= 0) return false
@@ -172,7 +183,18 @@ class PcmPlayer(private val sampleRate: Int, voiceCommunication: Boolean = false
      * returns while up to ~0.5 s is still queued in the track: releasing it then cut off the end
      * of every sentence, and the voice loop started listening while its own voice still played.
      */
+    /** play() and sample the head base once per turn (before any frame of this turn has played). Under [lock]. */
+    private fun startLocked() {
+        track.play()
+        if (needBase) {
+            headBase = track.playbackHeadPosition.toLong() and 0xFFFFFFFFL
+            needBase = false
+        }
+    }
+
     suspend fun drain() {
+        // 3.4.1：整句短于预缓冲、还没开播 → 现在开播
+        if (written > 0 && needBase && !stopped) synchronized(lock) { if (!released) runCatching { startLocked() } }
         if (written <= 0 || needBase) return
         val target = headBase + written
         val start = System.currentTimeMillis()
@@ -198,7 +220,8 @@ class PcmPlayer(private val sampleRate: Int, voiceCommunication: Boolean = false
 
     /** Audio written but not yet played, in ms (0 when idle or before the first write of a turn). */
     fun queuedMs(): Long {
-        if (written <= 0 || needBase || stopped) return 0L
+        if (written <= 0 || stopped) return 0L
+        if (needBase) return written * 1000L / sampleRate // 3.4.1：预缓冲中、尚未开播
         val head = synchronized(lock) {
             if (released) return 0L
             track.playbackHeadPosition.toLong() and 0xFFFFFFFFL

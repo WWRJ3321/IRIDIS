@@ -200,7 +200,8 @@ object ImageDownloads {
         val total = model.files.sumOf { it.size }
         var done = model.files.sumOf { have(root, model, it) }
         publish(ImageDl.Downloading(done, total, ""))
-        for (f in model.files) {
+        // 3.4.1：GitHub 上的小文件（引擎库）先下，连不上时在开头就换源，不会到 90% 多才卡住。
+        for (f in downloadOrder(model.files)) {
             currentCoroutineContext().ensureActive()
             if (f.isArchive && unpacked(root, model, f)) continue
             val target = File(root, f.path).apply { parentFile?.mkdirs() }
@@ -226,6 +227,10 @@ object ImageDownloads {
         File(dir, ".part").takeIf { it.isDirectory && it.list().isNullOrEmpty() }?.delete()
     }
 
+
+    /** 3.4.1：GitHub 文件排最前，其余保持原顺序。Pure. */
+    fun downloadOrder(files: List<RemoteFile>): List<RemoteFile> =
+        files.filter { DownloadSources.isGithub(it.fetchUrl) } + files.filterNot { DownloadSources.isGithub(it.fetchUrl) }
 
     /** Removes the model folder from every root. */
     fun delete(roots: List<File>, model: ImageModel, others: List<ImageModel> = ImageCatalog.known): Boolean {

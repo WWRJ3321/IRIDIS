@@ -1929,7 +1929,7 @@
     <string name="v250_fulllog_desc">包含运行日志与对话全文：消息、回复、思考内容、工具调用的名称、参数与结果、时间和模型。内容可能涉及隐私，请只发给信任的人。</string>
     <string name="v250_fulllog_done">完整日志已导出（%1$d 个对话）</string>
     <string name="v250_cpu_missing">此设备 CPU 缺少 %1$s 指令集，无法运行 GGUF 引擎（需骁龙 855/865 及以上）</string>
-    <string name="v250_compat_needed">本机需安装老芯片兼容版</string>
+    <string name="v250_compat_needed">手机芯片较老，用不了这个安装包里的模型引擎。请到发布页下载文件名带 legacy 的安装包重装</string>
     <string name="v259_mtp">MTP 加速（实验）</string>
     <string name="v259_mtp_sub">提速，回答不变。重新加载后生效</string>
     <string name="v2510_mtp_gpu">。GPU 上为实验，可能更慢或自动关闭</string>
@@ -2713,4 +2713,15 @@
     <string name="v340_tune_unit">单位：token/秒；按读 300、写 150 个 token 综合排序</string>
     <string name="b340_n6">诊断里可以把日志「以文本分享」，直接发到聊天或笔记 App。</string>
     <string name="b340_n7">模型设置里新增「测最快配置」：自动试几种运行方式，告诉你这台手机上哪种最快，一键应用。</string>
+    <string name="v341_ctx_cut">内存不太够，这次先只记最近 %1$d 字左右</string>
+    <string name="v341_lowmem_stop">手机内存快不够了，先停在这里</string>
+    <string name="v341_vision_cpu">NPU 看不了图，这次改用 CPU 看图</string>
+    <string name="b341_n1">修好了生图模型（FLUX.2 Klein、Z-Image Turbo 等）下载到 90% 多卡住、提示换源重试的问题。</string>
+    <string name="b341_n2">内存不够时自动少记一些上下文；回答途中内存快用完会先停下，不再整个闪退。</string>
+    <string name="b341_n3">自己下载或改过名的模型文件也能认出来，导入时不再挑文件名。</string>
+    <string name="b341_n4">能看图的模型在 NPU 上收到图片时，会自动换到 CPU 看图。</string>
+    <string name="b341_n5">朗读更连贯，自带语音不再一字一顿。</string>
+    <string name="b341_n6">老芯片手机的提示说得更明白：该去下载哪个安装包。</string>
+    <string name="v341_degen_retry">回答出现乱码，已清理缓存并重试</string>
+    <string name="b341_n0">修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。</string>
 </resources>

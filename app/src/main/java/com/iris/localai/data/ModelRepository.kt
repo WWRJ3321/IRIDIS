@@ -57,7 +57,9 @@ class ModelRepository(private val context: Context) {
             files.filter { it.name.endsWith(PART_SUFFIX) && it.name !in activeParts && it.name !in heldParts }.forEach { if (it.isDirectory) it.deleteRecursively() else it.delete() }
             // 分块下载的块文件（<name>.part.s<起点>）跟着它的 .part 走
             files.filter { f -> SEG_RE.matches(f.name) && f.name.substringBeforeLast(".s") !in activeParts && f.name.substringBeforeLast(".s") !in heldParts }.forEach { it.delete() }
-            files.flatMap { f -> entriesOf(f, mnn) }
+            // 3.4.1：自己下载 / 改名放进来的 GGUF（没有 .gguf 后缀）按文件头认出来，补上后缀
+            val named = files.map { f -> if (ModelFormat.GGUF in EngineFactory.supportedFormats) GgufSniff.fixName(f) else f }
+            named.flatMap { f -> entriesOf(f, mnn) }
                 // projector files (mmproj) belong to their parent model; never listed as models
                 // anywhere (home menu, 档位与加载, 模型管理, GUI pickers). They stay on disk (and move
                 // with the models), they are just not entries.
@@ -225,8 +227,15 @@ class ModelRepository(private val context: Context) {
                 if (!c.isNull(1)) size = c.getLong(1)
             }
         }
-        val fileName = sanitizeFileName(name ?: uri.lastPathSegment ?: "model.gguf")
-        val format = ModelFormat.fromFileName(fileName)?.takeIf { it in EngineFactory.supportedFormats }
+        var fileName = sanitizeFileName(name ?: uri.lastPathSegment ?: "model.gguf")
+        var picked = ModelFormat.fromFileName(fileName)?.takeIf { it in EngineFactory.supportedFormats }
+        // 3.4.1：后缀不对（改过名 / 魔搭下载的无后缀文件）时看文件头，是 GGUF 就按 GGUF 导入
+        if (picked == null && ModelFormat.GGUF in EngineFactory.supportedFormats) {
+            val head = ByteArray(4)
+            val n = runCatching { resolver.openInputStream(uri)?.use { GgufSniff.readFully(it, head) } ?: 0 }.getOrDefault(0)
+            if (GgufSniff.isGguf(head, n)) { fileName = GgufSniff.withExt(fileName); picked = ModelFormat.GGUF }
+        }
+        val format = picked
             ?: throw IOException("不支持的文件类型：$fileName（支持 ${EngineFactory.supportedFormats.flatMap { it.extensions }.joinToString(" / ") { ".$it" }}）")
 
         val modelsDir = this@ModelRepository.modelsDir
@@ -587,6 +596,39 @@ object MnnModels {
 }
 
 /** Pure helpers (unit-tested). */
+/** 3.4.1：按文件头（前 4 字节 "GGUF"）认 GGUF，不靠文件名。Pure 部分可单测。 */
+object GgufSniff {
+    const val MIN_BYTES = 16L * 1024 * 1024
+
+    fun isGguf(b: ByteArray, n: Int): Boolean =
+        n >= 4 && b[0] == 'G'.code.toByte() && b[1] == 'G'.code.toByte() && b[2] == 'U'.code.toByte() && b[3] == 'F'.code.toByte()
+
+    /** 加上 .gguf；已有的未知后缀（.bin / .model 等）保留在名字里。 */
+    fun withExt(name: String): String = if (name.lowercase().endsWith(".gguf")) name else "$name.gguf"
+
+    /** 名字本身认不出格式、又不是下载中的临时文件，才需要看文件头。 */
+    fun needsSniff(name: String, size: Long): Boolean =
+        ModelFormat.fromFileName(name) == null && size >= MIN_BYTES && !name.startsWith(".") &&
+            !name.endsWith(ModelRepository.PART_SUFFIX) && ".part" !in name
+
+    fun readFully(ins: java.io.InputStream, buf: ByteArray): Int {
+        var got = 0
+        while (got < buf.size) { val n = ins.read(buf, got, buf.size - got); if (n < 0) break; got += n }
+        return got
+    }
+
+    fun sniff(f: File): Boolean = runCatching {
+        val b = ByteArray(4); f.inputStream().use { isGguf(b, readFully(it, b)) }
+    }.getOrDefault(false)
+
+    /** 无后缀的 GGUF 文件改名补上 .gguf（目标已存在则不动）；返回改名后的文件。 */
+    fun fixName(f: File): File {
+        if (!f.isFile || !needsSniff(f.name, f.length()) || !sniff(f)) return f
+        val to = File(f.parentFile, withExt(f.name))
+        return if (!to.exists() && f.renameTo(to)) to else f
+    }
+}
+
 object ModelFiles {
     /** 3.3.4：复制完整性判断：已知大小（>0）时复制字节数必须相等；大小未知（≤0）不核对。 */
     fun copyComplete(copied: Long, known: Long): Boolean = known <= 0 || copied == known

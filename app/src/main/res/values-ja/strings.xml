@@ -1928,7 +1928,7 @@
     <string name="v250_fulllog_desc">実行ログと会話全文を含みます：メッセージ、返信、思考内容、ツール呼び出しの名前・引数・結果、時刻とモデル。個人的な内容を含む場合があるため、信頼できる相手にだけ共有してください。</string>
     <string name="v250_fulllog_done">完全なログを書き出しました（%1$d 件の会話）</string>
     <string name="v250_cpu_missing">この端末の CPU には %1$s 命令がないため、GGUF エンジンを実行できません（Snapdragon 855/865 以降が必要）</string>
-    <string name="v250_compat_needed">この端末には旧チップ互換版が必要です</string>
+    <string name="v250_compat_needed">端末のチップが古く、このアプリのモデルエンジンが使えません。リリースページから名前に legacy が付いたファイルを入れ直してください</string>
     <string name="v259_mtp">MTP 高速化（実験的）</string>
     <string name="v259_mtp_sub">高速化、回答は同じ。再読み込みで反映</string>
     <string name="v2510_mtp_gpu">。GPU では実験的：遅くなったり自動でオフになる場合があります</string>
@@ -2712,4 +2712,15 @@
     <string name="v340_tune_unit">単位：token/秒。300 読み込み・150 生成で総合評価</string>
     <string name="b340_n6">診断からログを「テキストで共有」し、チャットやメモアプリへ直接送れます。</string>
     <string name="b340_n7">モデル設定に「最速設定を測る」を追加：いくつかの動かし方を試し、この端末で最速のものをワンタップで適用できます。</string>
+    <string name="v341_ctx_cut">メモリが少ないため、今回は直近 約 %1$d トークンだけ覚えます</string>
+    <string name="v341_lowmem_stop">メモリが足りなくなりそうなので、ここで止めました</string>
+    <string name="v341_vision_cpu">NPU では画像を読めないため、今回は CPU で読みます</string>
+    <string name="b341_n1">画像モデル（FLUX.2 Klein、Z-Image Turbo など）が 90% 台で止まり「別のソースで再試行」と出る問題を修正。</string>
+    <string name="b341_n2">メモリが少ないときは覚える量を自動で減らし、回答中に足りなくなったらアプリを落とさず止めます。</string>
+    <string name="b341_n3">自分でダウンロードしたり名前を変えたモデルファイルも認識します。</string>
+    <string name="b341_n4">画像が読めるモデルを NPU で使っているとき、画像を送ると自動で CPU に切り替えて読みます。</string>
+    <string name="b341_n5">読み上げがなめらかになり、内蔵音声が途切れ途切れにならなくなりました。</string>
+    <string name="b341_n6">古いチップの端末向けの案内を、どのファイルを入れればよいか分かりやすくしました。</string>
+    <string name="v341_degen_retry">回答が文字化けしたため、キャッシュを消して再試行します</string>
+    <string name="b341_n0">回答が「HHHH…」と文字化けし続ける問題を修正。手動でキャッシュを消す必要はなくなりました。</string>
 </resources>

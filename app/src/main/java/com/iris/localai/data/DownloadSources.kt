@@ -140,9 +140,17 @@ object DownloadSources {
 
     /** Concrete urls for [url] in [order]; a non-HF url is used as it is. Pure. */
     fun candidates(url: String, order: List<DownloadSource>): List<SourceUrl> {
-        if (parseHf(url) == null) return listOf(SourceUrl(null, url))
+        if (parseHf(url) == null) return githubUrls(url).map { SourceUrl(null, it) }
         return order.mapNotNull { s -> urlOn(s, url)?.let { SourceUrl(s, it) } }
     }
+
+    /**
+     * 3.4.1：GitHub 原始文件（生图引擎库）在国内常连不上，下到约 93% 时卡住报「换源重试」。
+     * GitHub 地址后面追加两个国内可用的转发地址；文件下完仍按 SHA-256 校验才加载。Pure.
+     */
+    val GH_MIRRORS = listOf("https://ghfast.top/", "https://gh-proxy.com/")
+    fun isGithub(url: String): Boolean = url.startsWith("https://raw.githubusercontent.com/") || url.startsWith("https://github.com/")
+    fun githubUrls(url: String): List<String> = if (isGithub(url)) listOf(url) + GH_MIRRORS.map { it + url } else listOf(url)
 
     /**
      * 自动 after probing: the preferred source wins when it is reachable and not much slower

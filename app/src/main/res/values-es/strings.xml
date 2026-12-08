@@ -1928,7 +1928,7 @@
     <string name="v250_fulllog_desc">Contiene el registro de ejecución y los chats completos: mensajes, respuestas, razonamiento, nombres, argumentos y resultados de las llamadas a herramientas, horas y modelos. Puede ser privado; compártelo solo con personas de confianza.</string>
     <string name="v250_fulllog_done">Registros completos exportados (%1$d chats)</string>
     <string name="v250_cpu_missing">La CPU de este dispositivo no tiene las instrucciones %1$s, por lo que el motor GGUF no puede ejecutarse (requiere Snapdragon 855/865 o superior)</string>
-    <string name="v250_compat_needed">Este dispositivo necesita la versión para chips antiguos</string>
+    <string name="v250_compat_needed">El chip de tu teléfono es antiguo y no puede usar el motor de modelos de esta versión. Descarga desde la página de versiones el archivo con «legacy» en el nombre y reinstala</string>
     <string name="v259_mtp">Aceleración MTP (experimental)</string>
     <string name="v259_mtp_sub">Más rápido, misma respuesta. Al recargar</string>
     <string name="v2510_mtp_gpu">. Experimental en GPU: puede ser más lento o desactivarse solo</string>
@@ -2712,4 +2712,15 @@
     <string name="v340_tune_unit">Unidad: tokens/s; orden según leer 300 y escribir 150 tokens</string>
     <string name="b340_n6">En Diagnóstico puedes compartir el registro como texto, directo a una app de chat o notas.</string>
     <string name="b340_n7">Nuevo en los ajustes del modelo: ‘Buscar ajuste más rápido’, prueba varias formas de ejecución, muestra la más rápida en este teléfono y la aplica con un toque.</string>
+    <string name="v341_ctx_cut">Hay poca memoria: esta vez solo recuerda unos %1$d tokens recientes</string>
+    <string name="v341_lowmem_stop">Queda poca memoria, se detuvo aquí</string>
+    <string name="v341_vision_cpu">La NPU no lee imágenes; esta vez se usa la CPU</string>
+    <string name="b341_n1">Corregido: los modelos de imagen (FLUX.2 Klein, Z-Image Turbo, etc.) se quedaban en un 90 % pidiendo cambiar de fuente.</string>
+    <string name="b341_n2">Con poca memoria se guarda menos historial; si se acaba a mitad de respuesta, se detiene en vez de cerrarse.</string>
+    <string name="b341_n3">Ahora se reconocen los modelos que descargaste o renombraste tú, sin importar el nombre.</string>
+    <string name="b341_n4">Los modelos con visión en la NPU pasan solos a la CPU cuando envías una imagen.</string>
+    <string name="b341_n5">La lectura en voz alta es más fluida; las voces integradas ya no se entrecortan.</string>
+    <string name="b341_n6">Mensaje más claro en teléfonos con chip antiguo sobre qué archivo descargar.</string>
+    <string name="v341_degen_retry">La respuesta salió ilegible; se limpió la caché y se reintenta</string>
+    <string name="b341_n0">Corregidas las respuestas que solo mostraban «HHHH…»; ya no hace falta borrar la caché a mano.</string>
 </resources>

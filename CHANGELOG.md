@@ -2,6 +2,27 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.1
+
+- 修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。
+- 修好了生图模型（FLUX.2 Klein、Z-Image Turbo 等）下载到 90% 多卡住、提示换源重试的问题。
+- 内存不够时自动少记一些上下文；回答途中内存快用完会先停下，不再整个闪退。
+- 自己下载或改过名的模型文件也能认出来，导入时不再挑文件名。
+- 能看图的模型在 NPU 上收到图片时，会自动换到 CPU 看图。
+- 朗读更连贯，自带语音不再一字一顿。
+- 老芯片手机的提示说得更明白：该去下载哪个安装包。
+
+### 3.4.1 第 1 包（3040101）
+
+- 「HHHH…」乱码（清除 App 缓存后恢复）：根因判断为 cacheDir 里会影响推理结果的缓存在加载条件变了之后仍被读回——主要是系统提示 KV 落盘（cacheDir/kvprefix/*.kvc，3.2.3 已发现 GPU + 量化 KV 读回会吐「hhh」并关掉该组合），其校验键只有模型文件 / KV 类型 / 闪电注意力 / GPU 与否 / MTP / 专家 / versionCode+原生库，不含上下文长度、批大小、视觉投影（mmproj 开关与 CPU/GPU，Qwen-VL 位置编码不同）、LES、实际 GPU 与系统（驱动）版本；其次是 OpenCL 编译内核缓存（cacheDir/opencl）在系统 / GPU 驱动更新后不失效。修法：① KvPrefixCache.envTag 把上述各项并入校验键；② CacheGuard.stamp：kvprefix / opencl / les 三个目录各放 .stamp（versionCode + Build.FINGERPRINT + 芯片），不一致整目录清空重建（老用户升级后首次启动也会清一次）；③ 生成开头先攒住输出，前 32 个字母 / 数字全相同（或前 8 段以上完全相同）判为乱码 → 取消、清掉这三类缓存、重新加载模型、重试一次并提示，乱码不显示；重试仍坏则照常输出。原生库内的读取失败不在 Kotlin 侧可见，未改 C++。
+- 生图下载卡 90%+：FLUX.2 Klein / Z-Image Turbo 的文件顺序是 DiT → Qwen3-4B → libiris_sd.so（raw.githubusercontent.com）→ VAE，前两个约占 93%，卡住的是 GitHub 上的引擎库（国内常连不上，且只有一个地址，最多重试 20 次）。DownloadSources.candidates 对 GitHub 地址追加 ghfast.top / gh-proxy.com 转发（下完仍按 SD_LIB_SHA256 校验才加载）；ImageDownloads.downloadOrder 把 GitHub 文件排到最前。
+- 内存保护（engine/load/MemoryGuard.kt）：加载前预检为 SHORT（非 MoE）时 fitContext 按「可用 ×1.25」扣掉超出的 KV，上下文取 512 倍数、最少 2048，只作用于这次加载并提示；生成中每 32 段读一次 MemoryInfo，lowMemory 或 availMem < threshold + 256 MB 时 cancel 并提示（保留已输出）。
+- 本地 GGUF 按文件头识别（GgufSniff）：导入时后缀认不出就读前 4 字节，是 GGUF 则补 .gguf；模型目录里 ≥16 MB、无已知后缀的散文件按文件头认出后改名补 .gguf。
+- 看图回退（VisionRoute）：GGUF 带 mmproj、当前在 NPU（内置 NPU 运行库无 mtmd）且这轮有图片 → 生成前以 cpuOnly 重新加载（识图走 CPU）并提示；下次正常重新加载回到原设置。
+- 朗读卡顿：PcmPlayer 缓冲 0.5 s → 2 s（合成可提前排下一句），每轮先攒 0.3 s 再开播；drain 对未开播的短句先开播；queuedMs 预缓冲中按已写入计。
+- 老芯片提示 v250_compat_needed 改白话（7 语言）：说明是芯片较老、去发布页下载文件名带 legacy 的安装包。
+- 版本：3.4.1 / 3040101；新增 V3040101Test；V300ReleaseTest / V310Test 首位版本改 3.4.1，V3040001Test 版本检查放宽。
+
 ## 3.4.0
 
 - 猜你想贴：刚复制了文字或图片，回到对话页时输入框上方会提示一次，点一下就贴进来。

@@ -142,6 +142,13 @@ class IrisApp : Application() {
             Thread({ runCatching { Trees.deleteNoFollow(dir.toPath()) } }, "iris-cleanup").start()
         }
         // ggml's OpenCL backend caches compiled Adreno kernels here, so only the first GPU load compiles.
+        // 3.4.1：App 升级 / 系统（GPU 驱动）更新 / 换芯片后，旧的 GPU 内核、提示 KV、LES 缓存整目录作废重建
+        runCatching {
+            val k = com.iris.localai.engine.load.CacheGuard.key(BuildConfig.VERSION_CODE, android.os.Build.FINGERPRINT.orEmpty(),
+                if (android.os.Build.VERSION.SDK_INT >= 31) android.os.Build.SOC_MODEL.orEmpty() else android.os.Build.HARDWARE.orEmpty())
+            for (n in com.iris.localai.engine.load.CacheGuard.DIRS)
+                if (com.iris.localai.engine.load.CacheGuard.stamp(java.io.File(cacheDir, n), k)) android.util.Log.i("IrisLoad", "cache $n reset (app / system changed)")
+        }
         runCatching {
             val dir = java.io.File(cacheDir, "opencl").apply { mkdirs() }
             android.system.Os.setenv("GGML_OPENCL_KERNEL_CACHE_DIR", dir.path, true)

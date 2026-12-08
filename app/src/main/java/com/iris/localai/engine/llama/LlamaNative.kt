@@ -42,7 +42,7 @@ object LlamaNative {
             if (lib == CpuFeatures.LIB_COMPAT) {
                 android.util.Log.w("IrisLlama", "lib$lib.so missing: ${t.message}")
                 runCatching { I18n.s(R.string.v250_compat_needed) }
-                    .getOrDefault("本机需安装老芯片兼容版")
+                    .getOrDefault("手机芯片较老，用不了这个安装包里的模型引擎。请到发布页下载文件名带 legacy 的安装包重装")
             } else "无法加载 llama.cpp 原生库：${t.message ?: t.javaClass.simpleName}"
         }
     }

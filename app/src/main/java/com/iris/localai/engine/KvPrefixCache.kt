@@ -16,10 +16,19 @@ object KvPrefixCache {
 
     /** 模型文件 + KV 设置；任何一项变了就是另一份缓存。纯函数。 */
     fun tag(path: String, sizeAndTime: Pair<Long, Long>, kvType: Int, flash: Boolean, gpu: Boolean, mtp: Int,
-            expertUsed: Int = 0, build: String = "", moeCpu: Boolean = false): String =
+            expertUsed: Int = 0, build: String = "", moeCpu: Boolean = false, env: String = ""): String =
         "$path|${sizeAndTime.first}|${sizeAndTime.second}|kv$kvType|fa${if (flash) 1 else 0}|${if (gpu) "gpu" else "cpu"}|mtp$mtp" +
             (if (expertUsed > 0) "|e$expertUsed" else "") + (if (build.isNotEmpty()) "|b$build" else "") +
-            (if (moeCpu) "|moecpu" else "")
+            (if (moeCpu) "|moecpu" else "") + (if (env.isNotEmpty()) "|$env" else "")
+
+    /**
+     * 3.4.1：「HHHH…」乱码修复。以前的标签不含上下文长度、批大小、视觉投影（mmproj，开 / 关时 Qwen-VL
+     * 的位置编码不同）、LES、实际 GPU 与系统（驱动）版本：这些变了仍读回旧 KV，输出就会一直重复同一个字。
+     * 这里把它们都并进标签，任何一项不同就是另一份缓存（旧的按最近使用自然淘汰）。纯函数。
+     */
+    fun envTag(ctx: Int, batch: Int, mmproj: String?, mmprojSize: Long, mmprojGpu: Boolean, les: Boolean, gpuName: String, system: String): String =
+        "c$ctx|nb$batch|mm${mmproj?.substringAfterLast('/') ?: "-"}:$mmprojSize:${if (mmprojGpu) "g" else "c"}|les${if (les) 1 else 0}|" +
+            "g${gpuName.hashCode().toUInt().toString(16)}|s${system.hashCode().toUInt().toString(16)}"
 
     /**
      * 3.2.3：GPU（OpenCL）+ 量化 KV（Q8_0/Q4_0，需闪电注意力）时不落盘。ggml-opencl 的 set_tensor

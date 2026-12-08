@@ -129,7 +129,12 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
                     // 换原生库（App 升级换了 llama.cpp）或激活专家数，旧 KV 都不能再用
                     config.expertUsed, "${com.iris.localai.BuildConfig.VERSION_CODE}-${LlamaNative.loadedLibrary ?: ""}",
                     // 专家按需加载开 / 关是两种加载方式，不共用提示缓存
-                    moeCpu = config.moeCpu).toByteArray(Charsets.UTF_8))
+                    moeCpu = config.moeCpu,
+                    // 3.4.1：上下文 / 批大小 / 视觉投影 / LES / 实际 GPU / 系统（驱动）版本也进校验键
+                    env = KvPrefixCache.envTag(config.contextLength, config.batchSize, config.mmprojPath,
+                        config.mmprojPath?.let { java.io.File(it).length() } ?: 0L, config.mmprojGpu, config.les,
+                        if (gpu) runCatching { json.decodeFromString(NativeMeta.serializer(), jni.meta(h)).gpu }.getOrDefault("") else "",
+                        android.os.Build.FINGERPRINT.orEmpty())).toByteArray(Charsets.UTF_8))
             pcDir?.let { d -> runCatching { KvPrefixCache.prune(java.io.File(d)) } }
             if (config.les) android.util.Log.i(LOG_TAG, "LES ${model.fileName}: $lesStatus")
             val accel = if (npu) Backend.NPU else Backend.GPU
