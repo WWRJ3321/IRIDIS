@@ -1,60 +1,70 @@
 <p align="center"><a href="README.md">中文</a> | <b>English</b></p>
 
 <p align="center">
-  <picture>
+  <a href="https://wwrj3321.github.io/iridis-site/"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-dark.png">
-    <img src="docs/assets/icon-light.png" alt="IRIDIS logo" width="112">
-  </picture>
+    <img src="docs/assets/icon-light.png" alt="IRIDIS" width="104">
+  </picture></a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-    <img src="docs/assets/wordmark-light.svg" alt="IRIDIS" width="320">
+    <img src="docs/assets/wordmark-light.svg" alt="IRIDIS" width="300">
   </picture>
 </p>
 
+<h3 align="center">All-in-one on-device AI for Android</h3>
+
+<p align="center">Chat, agents, images, voice and translation, all running on your phone<br/><sub>Works offline　·　Stays on your phone　·　Free and open source</sub></p>
+
 <p align="center">
-  <b>All-in-one on-device AI for Android</b><br/>
-  Offline · Private · Open source
+  <a href="https://github.com/WWRJ3321/IRIDIS/releases/latest"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-111114?style=for-the-badge&logo=android&logoColor=white"/></a>
+  <a href="https://wwrj3321.github.io/iridis-site/"><img alt="Website" src="https://img.shields.io/badge/Website-wwrj3321.github.io%2Firidis--site-6A62F7?style=for-the-badge"/></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/WWRJ3321/IRIDIS/releases/latest"><b>Download APK</b></a> ·
+  <a href="https://wwrj3321.github.io/iridis-site/"><b>Website</b></a> ·
   <a href="docs/BUILD.md">Build</a> ·
   <a href="docs/API.md">API</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/STORY.md">Story</a> ·
-  <a href="#community">Community</a>
+  <a href="#community">QQ group</a>
 </p>
 
 <p align="center">
   <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B%20arm64-3DDC84?logo=android&logoColor=white"/>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"/></a>
   <a href="https://github.com/WWRJ3321/IRIDIS/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/WWRJ3321/IRIDIS?label=version&color=5660F0"/></a>
+  <a href="#community"><img alt="QQ group" src="https://img.shields.io/badge/QQ%20group-1106294553-12B7F5?logo=tencentqq&logoColor=white"/></a>
 </p>
 
-<p align="center"><img src="docs/assets/cover-en.webp" alt="IRIDIS, all-in-one on-device AI for Android" width="720"></p>
+## Features
 
----
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>Agent</b><br/><sub>Reads and writes files, searches the web, calls MCP tools; every change can be undone</sub></td>
+    <td width="50%" valign="top"><b>Floating bubble</b><br/><sub>Translate the screen, read it, or ask AI inside any app</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Local images</b><br/><sub>SD1.5, SDXL, SD3.5, FLUX, with LoRA and live preview</sub></td>
+    <td width="50%" valign="top"><b>Four engines</b><br/><sub>llama.cpp, MNN, LiteRT-LM, GenieX; CPU / GPU / NPU picked per device</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>LAN API</b><br/><sub>Turn your phone into a model server, OpenAI / Ollama compatible</sub></td>
+    <td width="50%" valign="top"><b>Voice & translation</b><br/><sub>Speak, listen and translate, offline too</sub></td>
+  </tr>
+</table>
 
-## Highlights
+**Also**
 
-| Feature | Details |
-|:--|:--|
-| **Four inference engines** | llama.cpp · MNN · LiteRT-LM · GenieX (GGUF on Qualcomm NPU), plus a bundled Hexagon runtime; picks the fastest of CPU / GPU / NPU per device |
-| **Fully offline** | Inference, voice, image generation and history stay on the phone; works in airplane mode |
-| **Agent** | Read and write files, web search and page reading, local image generation, calculator, remote MCP tools, undoable changes; GUI agent (beta) can operate your phone |
-| **AI Toolbox & floating bubble** | Sidebar toolbox: image generation, floating bubble, text-to-speech, speech-to-text, file finder; the bubble translates the screen, reads it or asks AI over any app; a Dynamic Island shows download, image and model-loading progress |
-| **Local image generation** | GPU / CPU (stable-diffusion.cpp): SD1.5, SDXL, SD3.5, FLUX.1 and more, with automatic file detection on import; Snapdragon NPU: SD1.5 and Anima packages. LoRA, live preview, keeps running in the background |
-| **Character cards** | Import / export SillyTavern V2/V3 cards (PNG / JSON / CHARX), switchable greetings, keyword-triggered lorebooks, per-card model and voice |
-| **Memory & knowledge base** | Long-term memory; local document retrieval (folders, edits, pasted text, large files and GBK encoding); editable messages and multi-version regeneration |
-| **Local voice & translation** | Offline speech recognition (live dictation) and TTS (or system TTS), hands-free voice chat; local translation (current model or Bergamot offline packs) |
-| **Model downloads** | Curated list, online GGUF search, auto source selection (ModelScope / hf-mirror / Hugging Face), import from file; GGUF + mmproj for vision |
-| **LAN API** | OpenAI / Ollama compatible; your phone is the model server |
-| **Tuned for phones** | KV cache reuse, thermal throttling and overheat stop, idle unload, automatic fallbacks on low-memory devices |
-| **More** | Drag-to-arrange home layout, Liquid Glass style, home-screen widget, 7 UI languages, chat text size, settings export / import, HTML / Three.js preview, history trash, storage cleanup |
+- **Character cards**: import SillyTavern V2 / V3 cards with lorebooks, and pick a model and voice for each
+- **Memory & knowledge base**: remembers what you like and can quote your documents, all on the phone
+- **Model downloads**: curated list and online search, the fastest download source picked for you, or import a file
+- **Tuned for phones**: slows down when hot, frees memory when idle
+- **More**: drag-to-arrange home, home-screen widget, 7 UI languages, settings export / import, history trash
 
 ## Quick start
 
@@ -67,7 +77,8 @@
 > [!NOTE]
 > Upgrading from IRIS LocalAI: since 2.1.0 the package name is `com.iridis`, so it cannot install over the old app. Export a backup in the old version, then import it in Settings › Storage › Backup & restore.
 
-## Engines
+<details>
+<summary><b>Engine and hardware details</b></summary>
 
 | Engine | Format | Hardware |
 |---|---|---|
@@ -80,9 +91,11 @@
 - GGUF on NPU: GenieX first when present; otherwise the bundled llama.cpp Hexagon runtime (HTP v73+, i.e. Snapdragon 8 Gen 2 and newer), unpacked on first use; falls back to GPU / CPU if both fail. Not verified on every device.
 - Q1_0 / Q2_0 low-bit GGUF (e.g. PrismML Bonsai) runs on CPU / GPU only; PrismML-only PQ2_0 / PTQ1_0 are not supported and the app suggests Q2_0 instead.
 
+</details>
+
 ## Local API
 
-Enable in Settings › API server. Listens on localhost by default; LAN access must be turned on manually and requires an API key.
+Enable in Settings › API server. Only this phone can use it by default; to let computers on your network call it, turn LAN access on and set an API key.
 
 ```bash
 curl http://127.0.0.1:8686/v1/chat/completions \
@@ -103,6 +116,10 @@ cp local.properties.example local.properties   # set sdk.dir / ndk.path
 ```
 
 JDK 17 · Android SDK 36 · NDK r30 (full flavour, to match the prebuilt MNN; lite builds with r27c+) · CMake. See [docs/BUILD.md](docs/BUILD.md).
+
+## Story
+
+Why IRIDIS exists, where the name and logo come from, and the versions along the way: [The IRIDIS story](docs/STORY.md).
 
 ## Community
 

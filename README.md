@@ -1,27 +1,31 @@
 <p align="center"><b>中文</b> | <a href="README.en.md">English</a></p>
 
 <p align="center">
-  <picture>
+  <a href="https://wwrj3321.github.io/iridis-site/"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-dark.png">
-    <img src="docs/assets/icon-light.png" alt="IRIDIS logo" width="112">
-  </picture>
+    <img src="docs/assets/icon-light.png" alt="IRIDIS" width="104">
+  </picture></a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-    <img src="docs/assets/wordmark-light.svg" alt="IRIDIS" width="320">
+    <img src="docs/assets/wordmark-light.svg" alt="IRIDIS" width="300">
   </picture>
 </p>
 
+<h3 align="center">一站式安卓本地 AI</h3>
+
+<p align="center">聊天、智能体、生图、语音、翻译，全在手机上跑<br/><sub>离线可用　·　数据不出手机　·　免费开源</sub></p>
+
 <p align="center">
-  <b>一站式安卓本地 AI 平台</b><br/>
-  离线运行 · 数据不出手机 · 免费开源<br/>
-  <sub>All-in-one on-device AI for Android. Offline, private, open source.</sub>
+  <a href="https://github.com/WWRJ3321/IRIDIS/releases/latest"><img alt="下载 APK" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-111114?style=for-the-badge&logo=android&logoColor=white"/></a>
+  <a href="https://wwrj3321.github.io/iridis-site/"><img alt="官网" src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-wwrj3321.github.io%2Firidis--site-6A62F7?style=for-the-badge"/></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/WWRJ3321/IRIDIS/releases/latest"><b>下载 APK</b></a> ·
+  <a href="https://wwrj3321.github.io/iridis-site/"><b>官网</b></a> ·
   <a href="docs/BUILD.md">构建</a> ·
   <a href="docs/API.md">API</a> ·
   <a href="docs/ARCHITECTURE.md">架构</a> ·
@@ -37,26 +41,30 @@
   <a href="#交流"><img alt="QQ 群" src="https://img.shields.io/badge/QQ%E7%BE%A4-1106294553-12B7F5?logo=tencentqq&logoColor=white"/></a>
 </p>
 
-<p align="center"><img src="docs/assets/cover.webp" alt="IRIDIS 一站式安卓本地 AI 平台" width="720"></p>
+## 功能
 
----
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>智能体</b><br/><sub>读写文件、联网搜索、调用 MCP 工具，每一处改动都能撤销</sub></td>
+    <td width="50%" valign="top"><b>悬浮窗</b><br/><sub>在任何应用里翻译屏幕、识屏、随手问 AI</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>本地生图</b><br/><sub>SD1.5、SDXL、SD3.5、FLUX，可叠加 LoRA，实时预览</sub></td>
+    <td width="50%" valign="top"><b>四套引擎</b><br/><sub>llama.cpp、MNN、LiteRT-LM、GenieX，CPU / GPU / NPU 按机型自动选</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>局域网 API</b><br/><sub>把手机变成模型服务器，兼容 OpenAI / Ollama</sub></td>
+    <td width="50%" valign="top"><b>语音与翻译</b><br/><sub>说、听、译，断网也能用</sub></td>
+  </tr>
+</table>
 
-## 亮点
+**还有**
 
-| 能力 | 说明 |
-|:--|:--|
-| **四种推理引擎** | llama.cpp · MNN · LiteRT-LM · GenieX（高通 NPU 跑 GGUF），另有内置 Hexagon 运行库；CPU / GPU / NPU 按机型选最快 |
-| **完全离线** | 推理、语音、生图、记录都在本机，飞行模式照常可用 |
-| **智能体** | 读写文件、联网搜索与读网页、本地生图、计算器、远程 MCP 工具，改动可撤销；GUI 智能体（测试）可代你操作手机 |
-| **AI 工具箱与悬浮窗** | 侧栏工具箱：生图、悬浮窗、文本转语音、语音转文本、找文件；悬浮球可在任意应用上屏幕翻译、识屏、问 AI；灵动岛显示下载、生图与加载进度 |
-| **本地生图** | GPU / CPU（stable-diffusion.cpp）：SD1.5、SDXL、SD3.5、FLUX.1 等，导入时自动识别文件用途；骁龙 NPU：SD1.5 与 Anima 包。支持 LoRA、实时预览、切后台继续生成 |
-| **角色卡** | 导入 / 导出 SillyTavern V2/V3 角色卡（PNG / JSON / CHARX），开场白可切换，内置世界书按关键词触发，可绑定模型和音色 |
-| **记忆与知识库** | 长期记忆；本地文档检索（文件夹、编辑、粘贴文字，大文本与 GBK 编码）；消息可编辑、可多版本重新生成 |
-| **本地语音与翻译** | 离线识别（边说边出字）与合成（也可用系统 TTS），免提语音聊天；本地翻译（当前模型或 Bergamot 离线包） |
-| **模型下载** | 推荐列表、在线搜索 GGUF、魔搭 / hf-mirror / Hugging Face 自动选源，可从文件导入；GGUF 配 mmproj 可看图 |
-| **局域网 API** | OpenAI / Ollama 兼容，手机就是模型服务器 |
-| **为手机调校** | KV 缓存复用、温度限速与过热停止、空闲卸载、低内存机型自动收敛 |
-| **更多** | 主页布局可拖动排列、液态玻璃风格、桌面小组件、7 种界面语言、对话文字大小、设置导出 / 导入、HTML / Three.js 预览、历史回收站、存储空间清理 |
+- **角色卡**：导入 SillyTavern V2 / V3 角色卡，含世界书，可绑定模型和音色
+- **记忆与知识库**：记住你的偏好，能引用你的文档，都存在本机
+- **模型下载**：推荐列表、在线搜索，自动挑最快的下载源；也能从文件导入
+- **为手机调校**：发热会自动降速，不用时自动释放内存
+- **更多**：主页可拖动排列、桌面小组件、7 种界面语言、设置导出 / 导入、历史回收站
 
 ## 快速开始
 
@@ -69,7 +77,8 @@
 > [!NOTE]
 > 从 IRIS LocalAI 升级：2.1.0 起包名改为 `com.iridis`，不能覆盖安装。先在旧版导出备份，装新版后在 设置 › 存储 › 备份与恢复 导入。
 
-## 引擎
+<details>
+<summary><b>引擎与硬件细节</b></summary>
 
 | 引擎 | 格式 | 硬件 |
 |---|---|---|
@@ -82,9 +91,11 @@
 - GGUF 走 NPU：有 GenieX 时先用 GenieX，失败或没有时用 APK 内置的 llama.cpp Hexagon 运行库（HTP v73 及以上，即骁龙 8 Gen 2 起），首次使用自动解压；仍失败则回退 GPU / CPU。均未在所有机型上验证。
 - Q1_0 / Q2_0 低比特 GGUF（如 PrismML Bonsai）只走 CPU / GPU；PrismML 专用的 PQ2_0 / PTQ1_0 不支持，会提示改下 Q2_0。
 
+</details>
+
 ## 本地 API
 
-设置 › API 服务 中开启。默认只监听本机；开放局域网须手动开启并使用 API Key。
+设置 › API 服务 中开启。默认只给本机用；要让局域网里的电脑调用，须手动打开并设置 API Key。
 
 ```bash
 curl http://127.0.0.1:8686/v1/chat/completions \
@@ -112,7 +123,7 @@ JDK 17 · Android SDK 36 · NDK r30（full 版需与预编译 MNN 一致；lite 
 
 ## 交流
 
-QQ 群「WWRJ的小窝」：**1106294553**，反馈 bug、提建议、闲聊都欢迎，群里 @Q群管家 可查常见问题。也可以提 [GitHub Issue](https://github.com/WWRJ3321/IRIDIS/issues)。
+QQ 群「WWRJ的小窝」：**1106294553**，反馈 bug、提建议、闲聊都欢迎，群里＠Q群管家 可查常见问题。也可以提 [GitHub Issue](https://github.com/WWRJ3321/IRIDIS/issues)。
 
 ## 官方渠道
 
