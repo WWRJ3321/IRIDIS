@@ -2723,4 +2723,20 @@
     <string name="b341_n6">Klarere Meldung auf Handys mit älteren Chips, welche Datei zu laden ist.</string>
     <string name="v341_degen_retry">Die Antwort war unleserlich, Cache geleert, neuer Versuch</string>
     <string name="b341_n0">Behoben: Antworten aus lauter „HHHH…“; Cache muss nicht mehr von Hand geleert werden.</string>
+    <string name="v342_suits">Passt zu deinem Handy</string>
+    <string name="v342_mtk_note">Dimensity-Handys nutzen CPU und GPU, nicht die NPU; die oben empfohlene Größe läuft am stabilsten.</string>
+    <string name="v342_think_off">Denken aus</string>
+    <string name="v342_tts_title">Zum Vorlesen zuerst eine Stimme laden</string>
+    <string name="v342_tts_body">Danach unter einer Nachricht auf den Lautsprecher tippen.</string>
+    <string name="v342_tts_go">Laden</string>
+    <string name="v342_clean_all">Aufräumen</string>
+    <string name="v342_clean_all_sub">Löscht Cache und halbe Downloads, Modelle und Chats bleiben</string>
+    <string name="v342_dir_title">Modelle in diesem Ordner direkt nutzen?</string>
+    <string name="v342_dir_body">%1$d Modelle gefunden. Direkt nutzen braucht keinen Extra-Platz; verschobene oder gelöschte Dateien gehen nicht mehr.</string>
+    <string name="b342_n1">Die Download-Seite markiert passende Modelle nach Speicher und Chip, mit kurzem Hinweis für Dimensity-Handys.</string>
+    <string name="b342_n2">„Denken aus“ direkt neben dem Denkprozess; Vorlesen ohne Stimme führt zum Download.</string>
+    <string name="b342_n3">Neu: Stable Diffusion 1.5 für Bilder, läuft auch auf älteren Handys.</string>
+    <string name="b342_n4">Beim Import einer einzelnen Bildmodell-Datei werden fehlende Zusatzdateien automatisch geladen.</string>
+    <string name="b342_n5">Speicher: neues „Aufräumen“ löscht Cache und halbe Downloads, Modelle und Chats bleiben.</string>
+    <string name="b342_n6">Modellordner lassen sich direkt nutzen, auch Modelle anderer Apps, ohne Kopie.</string>
 </resources>

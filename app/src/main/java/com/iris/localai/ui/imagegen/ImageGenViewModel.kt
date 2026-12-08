@@ -549,8 +549,9 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         val (rl, rv) = det.reusePaths(fam)
         val roles = files.map { it.third }.toSet()
         val enc = roles.any { it == FileRole.LLM || it == FileRole.T5 || it == FileRole.CLIP_L || it == FileRole.CLIP_G }
-        val reuseLlm = if (!enc && rl.isNotEmpty() && File(root, rl).isFile) rl else ""
-        val reuseVae = if (FileRole.VAE !in roles && rv.isNotEmpty() && File(root, rv).isFile) rv else ""
+        // 3.4.2：没下载过也行——能从内置模型下载的就先记上，用前自动配齐
+        val reuseLlm = if (!enc && rl.isNotEmpty() && (File(root, rl).isFile || com.iris.localai.imagegen.ImportParts.fetchable(rl))) rl else ""
+        val reuseVae = if (FileRole.VAE !in roles && rv.isNotEmpty() && (File(root, rv).isFile || com.iris.localai.imagegen.ImportParts.fetchable(rv))) rv else ""
         var err: String? = null
         if (m.third == FileRole.DIFFUSION && ((!enc && reuseLlm.isEmpty()) || (FileRole.VAE !in roles && reuseVae.isEmpty())))
             err = s(R.string.ig269_need_parts)

@@ -214,6 +214,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** One-time 「已切回普通对话，是否换回原模型 X？」 hint; null = none. */
     val modelRestore: StateFlow<LocalModel?> = _modelRestore
     internal val notice = MutableStateFlow<String?>(null)
+    /** 3.4.2：点朗读但还没有语音合成模型。 */
+    val ttsSetup = MutableStateFlow(false)
     fun showNotice(text: String) { notice.value = text }
 
     /** Last measured usage per conversation id (engine numbers after a reply). */
@@ -1498,7 +1500,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         stopSpeaking()
         val messageId = id
         if (!c.synthesizer.isAvailable) {
-            notice.value = if (c.synthesizer.systemSelected()) I18n.s(R.string.chat_5b9c6c) else I18n.s(R.string.chat_120479)
+            // 3.4.2：没装语音合成模型 → 弹窗带「去下载」，不只是一行提示
+            if (c.synthesizer.systemSelected()) notice.value = I18n.s(R.string.chat_5b9c6c) else ttsSetup.value = true
             return
         }
         _speakingMessageId.value = messageId

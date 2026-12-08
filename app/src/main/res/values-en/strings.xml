@@ -2723,4 +2723,20 @@
     <string name="b341_n6">Clearer message on older-chip phones about which install file to download.</string>
     <string name="v341_degen_retry">The reply came out garbled, cleared the cache and retrying</string>
     <string name="b341_n0">Fixed replies that kept showing \"HHHH…\"; no need to clear the app cache by hand anymore.</string>
+    <string name="v342_suits">Good for your phone</string>
+    <string name="v342_mtk_note">Dimensity phones run models on CPU and GPU, not the NPU; the size suggested above works best.</string>
+    <string name="v342_think_off">Turn off thinking</string>
+    <string name="v342_tts_title">Download a voice to read aloud</string>
+    <string name="v342_tts_body">After that, tap the speaker under a message to hear it.</string>
+    <string name="v342_tts_go">Download</string>
+    <string name="v342_clean_all">Clean up</string>
+    <string name="v342_clean_all_sub">Clears caches and half-downloaded files, keeps models and chats</string>
+    <string name="v342_dir_title">Use the models in this folder directly?</string>
+    <string name="v342_dir_body">Found %1$d models. Using them directly takes no extra space; they stop working if the files are moved or deleted.</string>
+    <string name="b342_n1">The download page marks models that are \"Good for your phone\" based on its memory and chip, with a short note for Dimensity phones.</string>
+    <string name="b342_n2">Tap \"Turn off thinking\" right next to the thinking; tapping read-aloud without a voice takes you to download one.</string>
+    <string name="b342_n3">Added Stable Diffusion 1.5 for image creation, which also works on older phones.</string>
+    <string name="b342_n4">When you import a single image model file, missing companion files are downloaded automatically.</string>
+    <string name="b342_n5">Storage has a new \"Clean up\" that clears unused caches and half-downloaded files, keeping models and chats.</string>
+    <string name="b342_n6">When importing a model folder you can use it directly, reusing models another app downloaded instead of copying them.</string>
 </resources>

@@ -2723,4 +2723,20 @@
     <string name="b341_n6">舊晶片手機的提示說得更明白：該去下載哪個安裝包。</string>
     <string name="v341_degen_retry">回答出現亂碼，已清理快取並重試</string>
     <string name="b341_n0">修好了模型回答一直是「HHHH…」亂碼的問題，不用再手動清除 App 快取。</string>
+    <string name="v342_suits">適合你的手機</string>
+    <string name="v342_mtk_note">天璣手機用 CPU 和 GPU 跑模型，不用 NPU；選上面推薦的大小最穩。</string>
+    <string name="v342_think_off">關閉思考</string>
+    <string name="v342_tts_title">朗讀要先下載一個聲音</string>
+    <string name="v342_tts_body">下載好之後，點訊息下方的喇叭就能朗讀。</string>
+    <string name="v342_tts_go">去下載</string>
+    <string name="v342_clean_all">一鍵清理</string>
+    <string name="v342_clean_all_sub">清掉快取和下到一半的檔案，不動模型和聊天</string>
+    <string name="v342_dir_title">直接用這個資料夾裡的模型？</string>
+    <string name="v342_dir_body">找到 %1$d 個模型。直接使用不佔額外空間，檔案移走或刪掉後就用不了。</string>
+    <string name="b342_n1">下載頁按你手機的記憶體和晶片，標出「適合你的手機」的模型；天璣手機附一句說明。</string>
+    <string name="b342_n2">思考過程旁邊可以直接點「關閉思考」；還沒裝語音時點朗讀，會帶你去下載。</string>
+    <string name="b342_n3">生圖新增 Stable Diffusion 1.5，舊一些的手機也能用。</string>
+    <string name="b342_n4">匯入單個生圖模型檔時，缺的配套檔案會自動下載補齊。</string>
+    <string name="b342_n5">儲存頁新增「一鍵清理」：清掉沒用的快取和下到一半的檔案，不動模型和聊天。</string>
+    <string name="b342_n6">匯入模型資料夾時可以「直接使用」，複用別的 App 下好的模型，不再複製一份。</string>
 </resources>

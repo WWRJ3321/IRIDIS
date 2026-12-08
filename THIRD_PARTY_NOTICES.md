@@ -41,6 +41,7 @@
 | 模型 | 来源 | 许可证 |
 |---|---|---|
 | Stable Diffusion v1.5（QNN） | Qualcomm AI Hub | CreativeML OpenRAIL-M |
+| Stable Diffusion v1.5（GGUF，3.4.2） | HF second-state/stable-diffusion-v1-5-GGUF | CreativeML OpenRAIL-M |
 | Anything V5.0（NPU 版） | Local Dream HF xororz/sd-qnn | CreativeML OpenRAIL-M（NPU 转换包遵循 Local Dream 的 CC BY-NC 4.0）（2.6.12 起不再提供下载） |
 | FLUX.2 Klein 4B（GGUF Q4_0 / FP8 NPU 版） | leejet/FLUX.2-klein-4B-GGUF、black-forest-labs/FLUX.2-klein-4b-fp8、VAE 取自 Comfy-Org/Flux-2-Klein-4B | Apache-2.0（注意：FLUX.2 Klein 9B 为非商用许可，本项目不提供） |
 | Z-Image Turbo（GGUF Q3_K / FP8 NPU 版） | leejet/Z-Image-Turbo-GGUF、Kijai/Z-Image_comfy_fp8_scaled、VAE 取自 Comfy-Org/Z-Image-Turbo | Apache-2.0 |

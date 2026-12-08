@@ -259,6 +259,8 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
         }
     }
     fun size(item: RecommendedCatalog.Item): Long = (item.kind as? RecommendedCatalog.Kind.Voice)?.let { k -> VoicePack.byId(k.packId)?.let { voiceSizes[it] }?.takeIf { it > 0 } } ?: item.sizeBytes
+    fun suits(item: RecommendedCatalog.Item): Boolean =
+        (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip)
     fun ramHint(item: RecommendedCatalog.Item): String? =
         if (ram > 0 && item.section != Section.SPEECH && item.section != Section.TRANSLATE && item.sizeBytes > 0) GgufSearch.fitHint(RecommendedCatalog.runBytes(item), ram) else null // Edge0 按运行内存
     val actions = object : RecActions {
@@ -361,10 +363,10 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                 forDevice?.let { rec ->
                     item(key = "for-device-title", contentType = "title") { SectionTitle(I18n.s(R.string.v250_rec_title)) }
                     item(key = "for-device", contentType = "rec") {
-                        RecCard(rec, status(rec), size(rec), ramHint(rec), actions, onOpen = { detailId = rec.id }, mtpPath = ggufPath(rec))
+                        RecCard(rec, status(rec), size(rec), ramHint(rec), actions, onOpen = { detailId = rec.id }, mtpPath = ggufPath(rec), suits = suits(rec))
                     }
                     items(forDeviceExtra, key = { "for-device-" + it.id }, contentType = { "rec" }) { x ->
-                        androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { RecCard(x, status(x), size(x), ramHint(x), actions, onOpen = { detailId = x.id }, mtpPath = ggufPath(x)) }
+                        androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { RecCard(x, status(x), size(x), ramHint(x), actions, onOpen = { detailId = x.id }, mtpPath = ggufPath(x), suits = suits(x)) }
                     }
                     item(key = "for-device-why", contentType = "hint") {
                         val dr = DeviceRecommend
@@ -380,7 +382,9 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                             DeviceRecommend.Chip.UNKNOWN -> ""
                         }
                         val chipText = listOf(brand, cls).filter { it.isNotEmpty() }.joinToString(" ")
-                        GroupFootnote(I18n.s(R.string.v250_rec_why, dr.ramGb(total), chipText.ifEmpty { "—" }))
+                        // 3.4.2：天玑机型补一句白话说明
+                        val mtk = if (dr.vendor(socMan, socModel) == DeviceRecommend.Vendor.MEDIATEK) "\n" + I18n.s(R.string.v342_mtk_note) else ""
+                        GroupFootnote(I18n.s(R.string.v250_rec_why, dr.ramGb(total), chipText.ifEmpty { "—" }) + mtk)
                     }
                 }
                 RecommendedCatalog.SHOWN.forEach { sec ->
@@ -397,7 +401,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         val item = com.iris.localai.data.FormatPairs.pick(group, fmtPick[group.first().id]) { x -> status(x).let { st -> st is RecStatus.Installed || st is RecStatus.Downloading || st is RecStatus.Paused } }
                         val s = status(item)
                         // switching category / filter fades cards in and out instead of swapping at once.
-                        androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { RecCard(item, s, size(item), ramHint(item), actions, onOpen = { detailId = item.id }, mtpPath = ggufPath(item), alts = group, onSwitch = { x -> fmtPick = fmtPick + (group.first().id to x.id) }) }
+                        androidx.compose.foundation.layout.Box(if (LocalReduceMotion.current) androidx.compose.ui.Modifier else androidx.compose.ui.Modifier.animateItem(fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard()), propagateMinConstraints = true) { RecCard(item, s, size(item), ramHint(item), actions, onOpen = { detailId = item.id }, mtpPath = ggufPath(item), alts = group, onSwitch = { x -> fmtPick = fmtPick + (group.first().id to x.id) }, suits = suits(item)) }
                     }
                     }
                     if (shown.size < all.size || open && all.size > RecommendedCatalog.visible(sec, false).size) {
@@ -519,7 +523,7 @@ private fun ramTone(hint: String): Color = if (hint == I18n.s(R.string.models_60
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}) {
+private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     // 「MTP」 only when the downloaded GGUF's header has MTP layers (read on IO).
     val mtp by androidx.compose.runtime.produceState(false, mtpPath) {
         value = mtpPath != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -531,6 +535,8 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
         horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
         verticalArrangement = Arrangement.spacedBy(IrisDimens.space4),
     ) {
+        // 3.4.2：按本机内存与芯片标出「适合你的手机」
+        if (suits) Badge(I18n.s(R.string.v342_suits), Iris.colors.success)
         if (size > 0) Badge(I18n.s(R.string.chat_768d35) + Format.bytes(size))
         if (alts.size > 1) Row(Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surfaceVariant)) {
             alts.forEach { a ->
@@ -561,7 +567,7 @@ private fun PrimaryButton(item: RecommendedCatalog.Item, s: RecStatus, actions: 
 }
 
 @Composable
-private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}) {
+private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     val c = Iris.colors
     CardShell(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -569,7 +575,7 @@ private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ram
                 Text(item.name, style = IrisType.rowStrong, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(item.purpose, style = IrisType.secondary, color = c.textSecondary)
                 Spacer(Modifier.height(IrisDimens.space4))
-                Badges(item, size, ramHint, mtpPath, alts, onSwitch)
+                Badges(item, size, ramHint, mtpPath, alts, onSwitch, suits)
             }
             if (s !is RecStatus.Failed) {
                 Spacer(Modifier.width(IrisDimens.space12))

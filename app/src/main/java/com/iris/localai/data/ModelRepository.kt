@@ -310,6 +310,25 @@ class ModelRepository(private val context: Context) {
         File(path).takeIf { ModelLinks.canLink(it, location().listDirs + modelsDir) }
     }.getOrNull()
 
+    /** 3.4.2：选中的文件夹能直接用（需全部文件访问、在手机存储里）就返回里面的 GGUF，否则 null（照旧复制）。 */
+    fun linkFolderCandidates(tree: Uri): List<File>? = runCatching {
+        if (ModelFormat.GGUF !in EngineFactory.supportedFormats) return null
+        if (!runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false)) return null
+        val root = android.os.Environment.getExternalStorageDirectory()?.absolutePath ?: return null
+        val path = ModelLinks.pathFromDocId(tree.authority, android.provider.DocumentsContract.getTreeDocumentId(tree), root) ?: return null
+        ModelLinks.folderGgufs(File(path), location().listDirs + modelsDir).takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
+    /** 3.4.2：一次记下多个原文件（重名的跳过），返回新加的个数。 */
+    suspend fun linkAll(files: List<File>): Int = withContext(Dispatchers.IO) {
+        val have = linkedPaths().toSet()
+        val names = _models.value.map { it.fileName }.toMutableSet()
+        val add = files.filter { f -> f.absolutePath !in have && names.add(f.name) }.map { it.absolutePath }
+        if (add.isNotEmpty()) saveLinks(linkedPaths() + add)
+        refresh()
+        add.size
+    }
+
     /** 记下 [file] 的路径并列出（不复制）。重名、不是 GGUF 时抛出带说明的 IOException。 */
     suspend fun link(file: File): LocalModel = withContext(Dispatchers.IO) {
         if (find(file.name) != null) throw IOException(I18n.s(R.string.data_f95dbe, file.name))

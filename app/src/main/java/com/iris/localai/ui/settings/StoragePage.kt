@@ -221,6 +221,19 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
         freed(files.sumOf { StorageUsage.deleteTree(it) }, I18n.s(R.string.settings_5aa6dc))
     }
 
+    /** 3.4.2：一键清理——未完成的下载、没有对应模型的缓存、临时缓存、没被消息引用的附件；不动模型和聊天记录。 */
+    fun cleanAll() = io {
+        var b = StorageUsage.clearablePartials(currentLeftovers()).sumOf { StorageUsage.deleteTree(it.file) }
+        if (engine.value !is EngineState.Loading) {
+            val names = c.models.refresh().map { it.fileName }
+            b += StorageUsage.orphanCaches(File(ctx.filesDir, ModelCache.LITERT_DIR), File(ctx.cacheDir, "mnn"), names).sumOf { StorageUsage.deleteTree(it) }
+        }
+        val p = paths()
+        b += StorageUsage.clearChildren(p.cacheDir, p.cacheKeep) + StorageUsage.clearChildren(p.externalCache)
+        b += StorageUsage.orphanAttachments(File(ctx.filesDir, "attachments"), referencedAttachments(), System.currentTimeMillis()).sumOf { StorageUsage.deleteTree(it) }
+        freed(b, I18n.s(R.string.v342_clean_all))
+    }
+
     fun clearOpenCl() = io { freed(StorageUsage.clearChildren(File(ctx.cacheDir, "opencl")), I18n.s(R.string.settings_28ee5d)) }
 
 
@@ -389,6 +402,9 @@ fun StoragePage(
     SubpageScaffold(I18n.s(R.string.settings_5b7998), onBack) {
         ScrollBody {
             StorageSummary(r, free, scanning, note)
+            SettingsGroup(Modifier.padding(top = IrisDimens.space8)) {
+                SettingsRow(I18n.s(R.string.v342_clean_all), subtitle = I18n.s(R.string.v342_clean_all_sub), onClick = { storage.cleanAll() })
+            }
 
             // ---- 模型 ----
             CategorySection(Category.MODELS, r) { g ->

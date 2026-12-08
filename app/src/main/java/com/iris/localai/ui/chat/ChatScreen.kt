@@ -596,7 +596,8 @@ private fun ChatScreenContent(
                                     fadeOutSpec = IrisMotion.standard(),
                                 ),
                             ) {
-                                Column { androidx.compose.runtime.CompositionLocalProvider(LocalSelectionActions provides selActions) {
+                                val thinkOff = remember(ui.supportsThinking, ui.deepThinking) { if (ui.supportsThinking && ui.deepThinking) ({ vm.toggleThinking(false) }) else null }
+                                Column { androidx.compose.runtime.CompositionLocalProvider(LocalSelectionActions provides selActions, LocalThinkOff provides thinkOff) {
                                 if (m.role == Role.USER) {
                                     UserMessage(
                                         m,
@@ -1078,6 +1079,11 @@ private fun ChatScreenContent(
         SelectionTranslateDialog(t, translator, onDismiss = { selTranslate = null }, onQuote = { tr -> input = SelectionMenuText.quoteInto(input, tr) })
     }
     // `screen` was blocked → the matching guide (无障碍 / 受限设置 / 识图模型).
+    val ttsSetup by vm.ttsSetup.collectAsStateWithLifecycle()
+    if (ttsSetup) IrisDialog(
+        onDismiss = { vm.ttsSetup.value = false }, title = I18n.s(R.string.v342_tts_title),
+        confirmText = I18n.s(R.string.v342_tts_go), onConfirm = { vm.ttsSetup.value = false; onOpenVoiceSettings() },
+    ) { Text(I18n.s(R.string.v342_tts_body), style = IrisType.body, color = Iris.colors.textSecondary) }
     guiSetup?.let { b -> GuiSetupDialog(b, onDismiss = vm::dismissGuiSetup, onPickModel = { vm.dismissGuiSetup(); onOpenModels() }) }
     // a tool of the chat running in the background asks only once that chat is on screen.
     LaunchedEffect(permissionAsk != null && backgroundRunId != null) {

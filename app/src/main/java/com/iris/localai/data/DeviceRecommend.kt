@@ -72,6 +72,19 @@ object DeviceRecommend {
         return "taobao-mnn/$repo"
     }
 
+    /** 3.4.2：能流畅跑的运行内存上限（总内存的一部分，按芯片档位：旗舰 40%、中端 / 未知 30%、入门 20%）。 */
+    fun budgetBytes(totalBytes: Long, chip: Chip): Long {
+        val pct = when (chip) { Chip.FLAGSHIP -> 40; Chip.MID, Chip.UNKNOWN -> 30; Chip.ENTRY -> 20 }
+        return totalBytes / 100 * pct
+    }
+
+    /** 3.4.2：「适合你的手机」——运行所需在 [budgetBytes] 内，且不小于它的 1/5（太小的模型不标）。 */
+    fun suits(runBytes: Long, totalBytes: Long, chip: Chip): Boolean {
+        if (runBytes <= 0 || totalBytes <= 0) return false
+        val b = budgetBytes(totalBytes, chip)
+        return runBytes <= b && runBytes >= b / 5
+    }
+
     fun pick(totalBytes: Long, chip: Chip): RecommendedCatalog.Item? = pickId(totalBytes, chip)?.let(RecommendedCatalog::byId)
 
     /**

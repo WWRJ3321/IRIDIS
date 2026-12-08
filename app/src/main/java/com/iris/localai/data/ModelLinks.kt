@@ -40,6 +40,10 @@ object ModelLinks {
         return modelDirs.none { d -> p == d.absolutePath || p.startsWith(d.absolutePath.trimEnd('/') + "/") }
     }
 
+    /** 3.4.2：文件夹里（两层内）能直接用的 GGUF 主文件。 */
+    fun folderGgufs(dir: File, modelDirs: List<File>): List<File> =
+        if (!dir.isDirectory) emptyList() else dir.walkTopDown().maxDepth(2).filter { it.isFile && canLink(it, modelDirs) }.sortedBy { it.name.lowercase() }.toList()
+
     fun encode(paths: Collection<String>): String = paths.filter { it.startsWith("/") && '\n' !in it }.distinct().joinToString("\n")
     fun decode(s: String?): List<String> = s.orEmpty().split('\n').map { it.trim() }.filter { it.startsWith("/") }.distinct()
 

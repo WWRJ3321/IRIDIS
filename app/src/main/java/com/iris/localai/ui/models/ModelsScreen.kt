@@ -269,7 +269,28 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     val mnnSupported: Boolean = ModelFormat.MNN in EngineFactory.supportedFormats
     val hub = c.mnnHub.state
 
+    // 3.4.2：手机存储里的模型文件夹先问「直接使用 / 复制一份」（直接使用 = 复用别的 App 的模型，不占空间）
+    private val _dirOffer = MutableStateFlow<Pair<Uri, List<java.io.File>>?>(null)
+    val dirOffer = _dirOffer.asStateFlow()
+    fun dismissDirOffer() { _dirOffer.value = null }
+    fun copyDirInstead() { val o = _dirOffer.value ?: return; _dirOffer.value = null; copyFolder(o.first) }
+    fun useDirInPlace() {
+        val o = _dirOffer.value ?: return
+        _dirOffer.value = null
+        viewModelScope.launch {
+            runCatching { c.models.linkAll(o.second) }.onFailure { _import.value = ImportState(error = it.message) }
+        }
+    }
+
     fun importFolder(uri: Uri) {
+        if (importJob?.isActive == true) return
+        viewModelScope.launch {
+            val fs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.models.linkFolderCandidates(uri) }
+            if (fs != null) _dirOffer.value = uri to fs else copyFolder(uri)
+        }
+    }
+
+    private fun copyFolder(uri: Uri) {
         if (importJob?.isActive == true) return
         importJob = viewModelScope.launch {
             _import.value = ImportState(fileName = uri.lastPathSegment?.substringAfterLast(':').orEmpty(), active = true)
@@ -523,6 +544,14 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
             confirmText = I18n.s(R.string.v340_link_use), onConfirm = { vm.useInPlace() },
             dismissText = I18n.s(R.string.v340_link_copy), onDismissClick = { vm.copyInstead() },
         ) { Text(I18n.s(R.string.v340_link_body, f.name), style = IrisType.body, color = Iris.colors.textSecondary) }
+    }
+    val dirOffer by vm.dirOffer.collectAsStateWithLifecycle()
+    dirOffer?.let { (_, fs) ->
+        IrisDialog(
+            onDismiss = { vm.dismissDirOffer() }, title = I18n.s(R.string.v342_dir_title),
+            confirmText = I18n.s(R.string.v340_link_use), onConfirm = { vm.useDirInPlace() },
+            dismissText = I18n.s(R.string.v340_link_copy), onDismissClick = { vm.copyDirInstead() },
+        ) { Text(I18n.s(R.string.v342_dir_body, fs.size), style = IrisType.body, color = Iris.colors.textSecondary) }
     }
     mmprojOffer?.let { m ->
         IrisDialog(

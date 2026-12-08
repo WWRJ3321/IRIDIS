@@ -63,7 +63,8 @@ data class ImportedImage(
         )
         return ImageModel(
             id = id, tier = Tier.MID, name = name, backend = Backend.SDCPP,
-            files = listOf(ImageCatalog.SD_LIB), // 只有引擎库需要下载；权重是用户的文件
+            // 只有引擎库需要下载；权重是用户的文件。3.4.2：复用的文本编码器 / VAE 还没下载时一起下载（自动配齐）
+            files = listOf(ImageCatalog.SD_LIB) + ImportParts.forPaths(listOf(llm, vae)),
             fixedSize = null, defaultSteps = steps, defaultCfg = cfg,
             note = "", // 导入的模型不按牌子标注
             sdFiles = sdFiles,
@@ -71,6 +72,15 @@ data class ImportedImage(
             imported = true, dirName = folder,
         )
     }
+}
+
+/** 3.4.2：导入的单文件模型缺文本编码器 / VAE 时，用内置模型的同一文件补齐。 */
+object ImportParts {
+    /** 路径对应的内置下载文件；用户自己的文件（不在内置清单里）不算。 */
+    fun forPaths(paths: List<String>, catalog: List<ImageModel> = ImageCatalog.builtIn): List<RemoteFile> =
+        paths.filter { it.isNotEmpty() }.distinct().mapNotNull { p -> catalog.asSequence().flatMap { it.files.asSequence() }.firstOrNull { it.path == p && !it.isArchive } }
+
+    fun fetchable(path: String): Boolean = forPaths(listOf(path)).isNotEmpty()
 }
 
 object ImportedImages {

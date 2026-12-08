@@ -21,6 +21,14 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.2", listOf(
+            f(R.string.b342_n1, "下载页按你手机的内存和芯片，标出「适合你的手机」的模型；天玑手机附一句说明。"),
+            f(R.string.b342_n2, "思考过程旁边可以直接点「关闭思考」；还没装语音时点朗读，会带你去下载。"),
+            f(R.string.b342_n3, "生图新增 Stable Diffusion 1.5，老一些的手机也能用。"),
+            f(R.string.b342_n4, "导入单个生图模型文件时，缺的配套文件会自动下载补齐。"),
+            f(R.string.b342_n5, "存储页新增「一键清理」：清掉没用的缓存和下到一半的文件，不动模型和聊天。"),
+            f(R.string.b342_n6, "导入模型文件夹时可以「直接使用」，复用别的 App 下好的模型，不再复制一份。"),
+        )),
         Release("3.4.1", listOf(
             b(R.string.b341_n0, "修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。"),
             b(R.string.b341_n1, "修好了生图模型（FLUX.2 Klein、Z-Image Turbo 等）下载到 90% 多卡住、提示换源重试的问题。"),

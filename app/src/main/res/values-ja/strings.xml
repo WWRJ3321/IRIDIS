@@ -2723,4 +2723,20 @@
     <string name="b341_n6">古いチップの端末向けの案内を、どのファイルを入れればよいか分かりやすくしました。</string>
     <string name="v341_degen_retry">回答が文字化けしたため、キャッシュを消して再試行します</string>
     <string name="b341_n0">回答が「HHHH…」と文字化けし続ける問題を修正。手動でキャッシュを消す必要はなくなりました。</string>
+    <string name="v342_suits">この端末向き</string>
+    <string name="v342_mtk_note">Dimensity 端末は NPU ではなく CPU と GPU でモデルを動かします。上のおすすめサイズが一番安定です。</string>
+    <string name="v342_think_off">思考をオフ</string>
+    <string name="v342_tts_title">読み上げには音声のダウンロードが必要です</string>
+    <string name="v342_tts_body">ダウンロード後、メッセージ下のスピーカーをタップすると読み上げます。</string>
+    <string name="v342_tts_go">ダウンロードへ</string>
+    <string name="v342_clean_all">まとめて掃除</string>
+    <string name="v342_clean_all_sub">キャッシュと途中のダウンロードを削除。モデルと会話はそのまま</string>
+    <string name="v342_dir_title">このフォルダのモデルをそのまま使いますか？</string>
+    <string name="v342_dir_body">%1$d 個のモデルが見つかりました。そのまま使えば容量を使いませんが、ファイルを移動・削除すると使えなくなります。</string>
+    <string name="b342_n1">ダウンロード画面で、メモリとチップに合わせて「この端末向き」のモデルを表示。Dimensity 端末には一言説明も。</string>
+    <string name="b342_n2">思考の横から「思考をオフ」できます。音声がないときに読み上げを押すとダウンロードへ案内します。</string>
+    <string name="b342_n3">画像生成に Stable Diffusion 1.5 を追加。少し古い端末でも使えます。</string>
+    <string name="b342_n4">画像モデルを 1 ファイルだけ取り込んだとき、足りない付属ファイルを自動でダウンロードします。</string>
+    <string name="b342_n5">ストレージに「まとめて掃除」を追加。不要なキャッシュと途中のファイルを消し、モデルと会話は残します。</string>
+    <string name="b342_n6">モデルフォルダを取り込むとき「そのまま使う」を選べます。他のアプリのモデルをコピーせずに使えます。</string>
 </resources>

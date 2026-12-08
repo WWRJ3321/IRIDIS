@@ -2723,4 +2723,20 @@
     <string name="b341_n6">Mensaje más claro en teléfonos con chip antiguo sobre qué archivo descargar.</string>
     <string name="v341_degen_retry">La respuesta salió ilegible; se limpió la caché y se reintenta</string>
     <string name="b341_n0">Corregidas las respuestas que solo mostraban «HHHH…»; ya no hace falta borrar la caché a mano.</string>
+    <string name="v342_suits">Ideal para tu teléfono</string>
+    <string name="v342_mtk_note">Los Dimensity usan CPU y GPU, no la NPU; el tamaño recomendado arriba es el más estable.</string>
+    <string name="v342_think_off">Desactivar razonamiento</string>
+    <string name="v342_tts_title">Descarga una voz para leer en voz alta</string>
+    <string name="v342_tts_body">Después, toca el altavoz bajo un mensaje para oírlo.</string>
+    <string name="v342_tts_go">Descargar</string>
+    <string name="v342_clean_all">Limpiar todo</string>
+    <string name="v342_clean_all_sub">Borra cachés y descargas a medias; modelos y chats se quedan</string>
+    <string name="v342_dir_title">¿Usar directamente los modelos de esta carpeta?</string>
+    <string name="v342_dir_body">Se encontraron %1$d modelos. Usarlos directamente no ocupa más espacio; si mueves o borras los archivos dejarán de funcionar.</string>
+    <string name="b342_n1">La página de descargas marca los modelos ideales según la memoria y el chip, con una nota para teléfonos Dimensity.</string>
+    <string name="b342_n2">Toca «Desactivar razonamiento» junto al razonamiento; leer en voz alta sin voz te lleva a descargar una.</string>
+    <string name="b342_n3">Nuevo Stable Diffusion 1.5 para imágenes, también en teléfonos más antiguos.</string>
+    <string name="b342_n4">Al importar un solo archivo de modelo de imagen, los archivos que faltan se descargan solos.</string>
+    <string name="b342_n5">Almacenamiento: nuevo «Limpiar todo» borra cachés y descargas a medias, sin tocar modelos ni chats.</string>
+    <string name="b342_n6">Al importar una carpeta de modelos puedes usarla directamente, sin copiar los de otra app.</string>
 </resources>

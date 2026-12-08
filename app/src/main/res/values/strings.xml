@@ -2724,4 +2724,20 @@
     <string name="b341_n6">老芯片手机的提示说得更明白：该去下载哪个安装包。</string>
     <string name="v341_degen_retry">回答出现乱码，已清理缓存并重试</string>
     <string name="b341_n0">修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。</string>
+    <string name="v342_suits">适合你的手机</string>
+    <string name="v342_mtk_note">天玑手机用 CPU 和 GPU 跑模型，不用 NPU；选上面推荐的大小最稳。</string>
+    <string name="v342_think_off">关闭思考</string>
+    <string name="v342_tts_title">朗读要先下载一个声音</string>
+    <string name="v342_tts_body">下载好之后，点消息下方的喇叭就能朗读。</string>
+    <string name="v342_tts_go">去下载</string>
+    <string name="v342_clean_all">一键清理</string>
+    <string name="v342_clean_all_sub">清掉缓存和下到一半的文件，不动模型和聊天</string>
+    <string name="v342_dir_title">直接用这个文件夹里的模型？</string>
+    <string name="v342_dir_body">找到 %1$d 个模型。直接使用不占额外空间，文件移走或删掉后就用不了。</string>
+    <string name="b342_n1">下载页按你手机的内存和芯片，标出「适合你的手机」的模型；天玑手机附一句说明。</string>
+    <string name="b342_n2">思考过程旁边可以直接点「关闭思考」；还没装语音时点朗读，会带你去下载。</string>
+    <string name="b342_n3">生图新增 Stable Diffusion 1.5，老一些的手机也能用。</string>
+    <string name="b342_n4">导入单个生图模型文件时，缺的配套文件会自动下载补齐。</string>
+    <string name="b342_n5">存储页新增「一键清理」：清掉没用的缓存和下到一半的文件，不动模型和聊天。</string>
+    <string name="b342_n6">导入模型文件夹时可以「直接使用」，复用别的 App 下好的模型，不再复制一份。</string>
 </resources>

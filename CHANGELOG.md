@@ -2,6 +2,23 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.2
+
+- 下载页按你手机的内存和芯片，标出「适合你的手机」的模型；天玑手机附一句说明。
+- 思考过程旁边可以直接点「关闭思考」；还没装语音时点朗读，会带你去下载。
+- 生图新增 Stable Diffusion 1.5，老一些的手机也能用。
+- 导入单个生图模型文件时，缺的配套文件会自动下载补齐。
+- 存储页新增「一键清理」：清掉没用的缓存和下到一半的文件，不动模型和聊天。
+- 导入模型文件夹时可以「直接使用」，复用别的 App 下好的模型，不再复制一份。
+
+### 3.4.2 第 1 包（3040201）
+
+- 按机型推荐：DeviceRecommend.budgetBytes（总内存 × 旗舰 40% / 中端·未知 30% / 入门 20%）与 suits（运行所需在预算内且 ≥ 预算 1/5）；下载页聊天类卡片（CHAT / FEATURED）标「适合你的手机」；「为本机推荐」说明在天玑机型后补一句（CPU / GPU 跑、不用 NPU）。不做天玑 NPU。
+- 入口：思考块标题旁「关闭思考」（LocalThinkOff，模型支持且思考开着、非生成中才显示，点了等同输入框思考开关关闭）；点朗读但没有语音合成模型 → IrisDialog「去下载」打开设置 › 语音（系统 TTS 不可用仍是原提示）。
+- 生图：新增 SD15_GGUF（second-state/stable-diffusion-v1-5-GGUF rev 031b5f5d，Q8_0 1 763 578 176 B，CreativeML OpenRAIL-M 允许商用、附使用限制；单文件含 CLIP / VAE，sd.cpp GPU Vulkan → CPU），给 8 Gen 2 以下跑不了 NPU 版的手机；导入：Z-Image / FLUX.2 单文件缺文本编码器 / VAE 时不再报错，记下内置模型的同一路径，ImportedImage.toModel 的下载清单带上缺的文件（ImportParts），下载时自动配齐。
+- 存储：一键清理（未完成的下载、无主缓存（加载中跳过）、临时缓存与日志、没被消息引用的附件；不动模型 / 聊天 / OpenCL 缓存）；各模型占用沿用原列表。导入模型文件夹：有全部文件访问且在手机存储里 → 先问「直接使用 / 复制一份」，直接使用把文件夹两层内的 GGUF 全部记为原文件（ModelLinks.folderGgufs + ModelRepository.linkAll，重名跳过），不复制。
+- 版本：3.4.2 / 3040201；新增 V3040201Test；V300ReleaseTest / V310Test 首位版本改 3.4.2。
+
 ## 3.4.1
 
 - 修好了模型回答一直是「HHHH…」乱码的问题，不用再手动清除 App 缓存。

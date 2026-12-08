@@ -222,6 +222,24 @@ object ImageCatalog {
         2_497_281_312L, "$SHARED_DIR/Qwen3-4B-Q4_K_M.gguf",
     )
 
+    /**
+     * 3.4.2：SD 1.5 单文件 GGUF（second-state/stable-diffusion-v1-5-GGUF，CreativeML OpenRAIL-M，允许商用，
+     * 附使用限制），含 CLIP 与 VAE；走 sd.cpp（GPU Vulkan，失败回 CPU），给 8 Gen 2 以下（NPU 版跑不了）的手机。
+     * Listing read 2026-12-08（rev 031b5f5d…，Q8_0 1 763 578 176 B）。
+     */
+    val SD15_GGUF = ImageModel(
+        id = "sd15-gguf", tier = Tier.LOW, name = "Stable Diffusion 1.5", backend = Backend.SDCPP,
+        files = listOf(
+            RemoteFile(hf("second-state/stable-diffusion-v1-5-GGUF", "031b5f5df991f511b3f5fa8fed6d99048ababb69", "stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf"),
+                1_763_578_176L, "sd15-gguf/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf"),
+            SD_LIB,
+        ),
+        fixedSize = null, defaultSteps = 20, defaultCfg = 7f,
+        hfRepo = "second-state/stable-diffusion-v1-5-GGUF",
+        note = "老机型也能用 · 20 步 · GPU（Vulkan），约 1.8 GB",
+        sdFiles = SdFiles("", "", "", model = "sd15-gguf/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf"),
+    )
+
     /** FLUX.2 Klein 4B (Apache-2.0): leejet GGUF Q4_0 + FLUX.2 VAE (Comfy-Org/Flux-2-Klein-4B). 4 steps, CFG 1. */
     val FLUX2_KLEIN = ImageModel(
         id = "flux2-klein-4b", tier = Tier.MID, name = "FLUX.2 Klein 4B", backend = Backend.SDCPP,
@@ -320,7 +338,7 @@ object ImageCatalog {
     const val ANIMA_OLD_ID = "anima-turbo"
 
     /** Every model the app knows (downloaded ones are found by id even on another phone). */
-    val builtIn: List<ImageModel> = listOf(SD15_QNN, ANYTHING_V5, SD15_MNN, FLUX2_KLEIN, Z_IMAGE_TURBO, FLUX2_KLEIN_NPU, Z_IMAGE_NPU)
+    val builtIn: List<ImageModel> = listOf(SD15_QNN, ANYTHING_V5, SD15_MNN, SD15_GGUF, FLUX2_KLEIN, Z_IMAGE_TURBO, FLUX2_KLEIN_NPU, Z_IMAGE_NPU)
 
     /**
      * the NPU (sdq) models are listed only on HTP v79+ chips (8 Elite and newer).
