@@ -36,10 +36,8 @@ class V3040201Test {
     // ---- 2 入口
 
     @Test fun entries() {
-        val m = src("ui/chat/MessageItem.kt")
-        assertTrue(m.contains("val LocalThinkOff") && m.contains("R.string.v342_think_off"))
+        // 3.4.3 去掉了思考块旁的「关闭思考」（LocalThinkOff），见 V3040301Test。
         val s = src("ui/chat/ChatScreen.kt")
-        assertTrue(s.contains("LocalThinkOff provides thinkOff"))
         assertTrue(s.contains("onOpenVoiceSettings()") && s.contains("R.string.v342_tts_title"))
         assertTrue(src("ui/chat/ChatViewModel.kt").contains("ttsSetup.value = true"))
     }

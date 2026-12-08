@@ -71,6 +71,7 @@ fun FloatingIconButton(
     modifier: Modifier = Modifier,
     size: androidx.compose.ui.unit.Dp = IrisDimens.floatingButton,
     enabled: Boolean = true,
+    iconSize: androidx.compose.ui.unit.Dp = IrisDimens.iconMedium,
     onClick: () -> Unit,
 ) {
     val c = Iris.colors
@@ -86,7 +87,7 @@ fun FloatingIconButton(
     ) {
         Icon(
             icon, contentDescription, tint = if (enabled) c.text else c.textTertiary,
-            modifier = Modifier.size(IrisDimens.iconMedium),
+            modifier = Modifier.size(iconSize),
         )
     }
 }

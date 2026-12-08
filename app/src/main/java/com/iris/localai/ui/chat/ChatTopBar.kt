@@ -68,7 +68,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -194,13 +193,8 @@ internal fun RowScope.ModelPillContent(engine: EngineState, chevronTurn: Float, 
             modifier = Modifier.widthIn(max = 196.dp),
         )
     }
-    Icon(
-        Icons.Outlined.KeyboardArrowDown, null, tint = c.textSecondary,
-        modifier = Modifier
-            .padding(start = IrisDimens.space4, end = hPad)
-            .size(16.dp)
-            .graphicsLayer { rotationZ = 180f * chevronTurn },
-    )
+    // 3.4.3：去掉下拉尖头，右边距与左边距对称。
+    Spacer(Modifier.width(hPad))
 }
 
 /**
@@ -399,16 +393,16 @@ internal fun RowScope.CharacterPillContent(
 ) {
     val c = Iris.colors
     if (entry != null && compact) {
-        // avatar only: 7 dp around a 28 dp avatar keeps the 42 dp pill round
-        Spacer(Modifier.width(IrisSpace.S))
-        CharacterAvatar(entry.avatar, entry.card.name, 28.dp)
-        Spacer(Modifier.width(IrisSpace.S))
+        // avatar only: 7 dp around a 32 dp avatar keeps the 46 dp pill round
+        Spacer(Modifier.width(7.dp))
+        CharacterAvatar(entry.avatar, entry.card.name, IrisDimens.topBarAvatar)
+        Spacer(Modifier.width(7.dp))
         return
     }
     Spacer(Modifier.width(if (entry != null) 7.dp else hPad))
     Row(Modifier.weight(1f, fill = fillRow), verticalAlignment = Alignment.CenterVertically) {
         if (entry != null) {
-            CharacterAvatar(entry.avatar, entry.card.name, 28.dp)
+            CharacterAvatar(entry.avatar, entry.card.name, IrisDimens.topBarAvatar)
             Spacer(Modifier.width(IrisDimens.space8))
         }
         FitText(
@@ -417,13 +411,8 @@ internal fun RowScope.CharacterPillContent(
             modifier = Modifier.widthIn(max = 132.dp),
         )
     }
-    Icon(
-        Icons.Outlined.KeyboardArrowDown, null, tint = c.textSecondary,
-        modifier = Modifier
-            .padding(start = IrisDimens.space4, end = hPad)
-            .size(16.dp)
-            .graphicsLayer { rotationZ = 180f * chevronTurn },
-    )
+    // 3.4.3：去掉下拉尖头，右边距与左边距对称。
+    Spacer(Modifier.width(hPad))
 }
 
 /**

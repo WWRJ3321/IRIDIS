@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,7 +73,6 @@ import com.iris.localai.ui.components.SectionTitle
 import com.iris.localai.ui.components.SettingsGroup
 import com.iris.localai.ui.components.SettingsRow
 import com.iris.localai.ui.components.SubpageScaffold
-import com.iris.localai.ui.components.irisTextFieldColors
 import com.iris.localai.ui.components.pulse
 import com.iris.localai.ui.models.ModelDeleteDialog
 import com.iris.localai.ui.models.ModelsViewModel
@@ -272,13 +270,13 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
         freed(files.sumOf { StorageUsage.deleteTree(it) }, I18n.s(R.string.settings_04107d, files.size))
     }
 
-    /** Every conversation (ConversationRepository.deleteAll, which also empties the history index) and their attachments. */
+    /**
+     * 3.4.3：「删除全部对话」改回全部移进回收站（同单条删除，30 天内可在侧栏回收站恢复）；
+     * 附件仍被回收站里的对话引用，不删。（3.3.5–3.4.2 为永久删除。）
+     */
     fun deleteAllHistory() = io {
-        val refs = referencedAttachments()
-        val before = StorageUsage.sizeOf(File(ctx.filesDir, "conversations"))
-        c.conversations.deleteAll(permanent = true)
-        val files = StorageUsage.removableAttachments(File(ctx.filesDir, "attachments"), refs, System.currentTimeMillis())
-        freed(before + files.sumOf { StorageUsage.deleteTree(it) }, I18n.s(R.string.settings_1d6756))
+        c.conversations.deleteAll(permanent = false)
+        _note.value = I18n.s(R.string.v343_wipe_done)
     }
 
     fun noteDone(text: String) { _note.value = text }
@@ -348,7 +346,7 @@ private sealed interface StoragePending {
 }
 
 object StorageText {
-    /** Typed into the 「删除全部聊天记录」 dialog to unlock it. */
+    /** 「删除」一词（3.4.3 起删除全部对话改为移进回收站，不再要求输入）。 */
     val WIPE_WORD: String get() = I18n.s(R.string.chat_2f4aad)
     val IN_USE: String get() = I18n.s(R.string.settings_aaa128)
 }
@@ -585,8 +583,8 @@ fun StoragePage(
             // 3.3.5：「删除全部对话」放在存储空间页最底部（设置首页不再有）。
             SettingsGroup(Modifier.padding(top = IrisDimens.space16)) {
                 SettingsRow(
-                    I18n.s(R.string.settings_12ecbe), titleColor = Iris.colors.danger, subtitle = I18n.s(R.string.settings_a937c5),
-                    enabled = conversations.isNotEmpty() || (r?.group(Category.CHATS)?.entry(Ids.ATTACHMENTS)?.files ?: 0) > 0,
+                    I18n.s(R.string.settings_12ecbe), titleColor = Iris.colors.danger, subtitle = I18n.s(R.string.v343_wipe_sub),
+                    enabled = conversations.isNotEmpty(),
                     onClick = { pending = StoragePending.AllHistory },
                 )
             }
@@ -656,10 +654,9 @@ fun StoragePage(
             title = I18n.s(R.string.settings_71c3cc), message = I18n.s(R.string.settings_5b079e),
             confirmText = I18n.s(R.string.chat_2f4aad), onConfirm = { storage.deleteAllAttachments() }, onDismiss = { pending = null },
         )
-        StoragePending.AllHistory -> StrongWipeDialog(
-            count = conversations.size,
-            onConfirm = { storage.deleteAllHistory() },
-            onDismiss = { pending = null },
+        StoragePending.AllHistory -> ConfirmDialog(
+            title = I18n.s(R.string.v343_wipe_title), message = I18n.s(R.string.v343_wipe_body, conversations.size),
+            confirmText = I18n.s(R.string.v343_wipe_go), onConfirm = { storage.deleteAllHistory() }, onDismiss = { pending = null },
         )
     }
 }
@@ -871,38 +868,6 @@ private fun Legend(r: StorageUsage.Report) {
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
-        }
-    }
-}
-
-/** 「删除全部聊天记录」: the confirm button unlocks only after typing [StorageText.WIPE_WORD]. */
-@Composable
-private fun StrongWipeDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val c = Iris.colors
-    var typed by rememberSaveable { mutableStateOf("") }
-    IrisDialog(
-        onDismiss = onDismiss,
-        title = I18n.s(R.string.settings_5005da),
-        confirmText = I18n.s(R.string.settings_96d2b7),
-        onConfirm = { onConfirm(); onDismiss() },
-        destructive = true,
-        confirmEnabled = typed.trim() == StorageText.WIPE_WORD,
-    ) {
-        Column {
-            Text(
-                I18n.s(R.string.settings_02f436, count, StorageText.WIPE_WORD),
-                style = IrisType.secondary, color = c.textSecondary,
-            )
-            Spacer(Modifier.height(IrisDimens.space12))
-            OutlinedTextField(
-                typed, { typed = it },
-                singleLine = true,
-                textStyle = IrisType.body.copy(color = c.text),
-                placeholder = { Text(StorageText.WIPE_WORD, style = IrisType.body, color = c.textTertiary) },
-                shape = IrisRadius.mediumShape,
-                colors = irisTextFieldColors(),
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }

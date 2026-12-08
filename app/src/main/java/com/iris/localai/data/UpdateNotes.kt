@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.3", listOf(
+            f(R.string.b343_n1, "存储页「删除全部对话」改为全部移到回收站，30 天内可以恢复。"),
+            f(R.string.b343_n2, "去掉了思考过程旁边的「关闭思考」，开关思考仍在输入框旁。"),
+            f(R.string.b343_n3, "对话页顶部的按钮和文字放大了一些，更好点。"),
+            f(R.string.b343_n4, "顶部「模型」「角色」按钮去掉了下拉小箭头，看起来更简洁。"),
+            b(R.string.b343_n5, "修好了切换对话时，新旧消息叠在一起显示的问题。"),
+        )),
         Release("3.4.2", listOf(
             f(R.string.b342_n1, "下载页按你手机的内存和芯片，标出「适合你的手机」的模型；天玑手机附一句说明。"),
             f(R.string.b342_n2, "思考过程旁边可以直接点「关闭思考」；还没装语音时点朗读，会带你去下载。"),

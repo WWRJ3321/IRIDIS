@@ -91,7 +91,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.LazyColumn
 import com.iris.localai.ui.components.chatEdgeFade
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -449,8 +448,13 @@ private fun ChatScreenContent(
         // shared page skeleton (柔光: faint accent tint at the top; 经典: plain colour). Layout unchanged.
         IrisPageSurface(PageKind.CHAT) {
             val messages = ui.conversation.messages
-            val listState = rememberLazyListState()
-            val atBottom by remember { derivedStateOf { !listState.canScrollForward } }
+            // 3.4.3：切换对话时换一个新的列表状态——旧对话的消息不再带着淡出/位移动画
+            // 和新对话的消息叠在一起（同一 LazyListState 的 item 动画会让两边同时可见）。
+            val listState = androidx.compose.runtime.saveable.rememberSaveable(ui.conversation.id, saver = androidx.compose.foundation.lazy.LazyListState.Saver) {
+                androidx.compose.foundation.lazy.LazyListState()
+            }
+            // 3.4.3：按 listState 重建——切换对话后不再读旧列表的「是否到底」。
+            val atBottom by remember(listState) { derivedStateOf { !listState.canScrollForward } }
             // Follow the newest text while the user hasn't scrolled away from the bottom.
             var follow by rememberSaveable { mutableStateOf(true) }
             // What the list has already been scrolled for, saved so that coming back from another
@@ -529,7 +533,7 @@ private fun ChatScreenContent(
             // While a reply streams: glide to the bottom a fraction of the remaining distance per
             // frame instead of jumping a line at a time. Stops following as soon as the user drags.
             val streamingNow = ui.streamingId != null
-            LaunchedEffect(streamingNow, reduce) {
+            LaunchedEffect(streamingNow, reduce, listState) { // 3.4.3：换对话（新 listState）时重启，不再滚旧列表
                 if (!streamingNow) return@LaunchedEffect
                 // frames are requested only while there is distance to glide; when idle the
                 // loop sleeps (a frame request every vsync kept a 120 Hz panel at full rate all reply).
@@ -596,8 +600,7 @@ private fun ChatScreenContent(
                                     fadeOutSpec = IrisMotion.standard(),
                                 ),
                             ) {
-                                val thinkOff = remember(ui.supportsThinking, ui.deepThinking) { if (ui.supportsThinking && ui.deepThinking) ({ vm.toggleThinking(false) }) else null }
-                                Column { androidx.compose.runtime.CompositionLocalProvider(LocalSelectionActions provides selActions, LocalThinkOff provides thinkOff) {
+                                Column { androidx.compose.runtime.CompositionLocalProvider(LocalSelectionActions provides selActions) {
                                 if (m.role == Role.USER) {
                                     UserMessage(
                                         m,
@@ -679,7 +682,7 @@ private fun ChatScreenContent(
                 // (default = menu, 模型, 角色 on the left, 新建对话 on the right). Pills on the left share
                 // what is left after the round buttons; a narrow row shrinks 角色 to the card's avatar.
                 androidx.compose.foundation.layout.BoxWithConstraints(
-                    Modifier.fillMaxWidth().height(IrisDimens.topBarHeight + 8.dp).padding(horizontal = IrisDimens.screenMargin),
+                    Modifier.fillMaxWidth().height(IrisDimens.topBarHeight + 14.dp).padding(horizontal = IrisDimens.screenMargin), // 3.4.3：按钮 40 → 46，顶栏同加 6 dp
                     contentAlignment = Alignment.Center,
                 ) {
                     val roundCount = listOf(HomeItem.MENU, HomeItem.NEW_CHAT).size
@@ -687,7 +690,7 @@ private fun ChatScreenContent(
                     val compactChar = CharacterPick.compact(pillRoom.value.toInt(), character != null)
                     val topItem: @Composable (HomeItem, Modifier) -> Unit = { item, m ->
                         when (item) {
-                            HomeItem.MENU -> FloatingIconButton(Icons.Outlined.Menu, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU), size = IrisDimens.topBarControl) { hideKeyboard(); scope.launch { drawer.open() } }
+                            HomeItem.MENU -> FloatingIconButton(Icons.Outlined.Menu, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU), size = IrisDimens.topBarControl, iconSize = IrisDimens.topBarIcon) { hideKeyboard(); scope.launch { drawer.open() } }
                             HomeItem.MODEL -> ModelTitle(
                                 ui.engine,
                                 m
@@ -705,7 +708,7 @@ private fun ChatScreenContent(
                                     .graphicsLayer { alpha = if (charMenu || charMorph.value > 0f) 0f else 1f },
                                 expanded = { charMorph.value },
                             ) { hideKeyboard(); modelMenu = false; charMenu = !charMenu }
-                            HomeItem.NEW_CHAT -> FloatingIconButton(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty()) { vm.newChat() }
+                            HomeItem.NEW_CHAT -> FloatingIconButton(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
                             else -> {}
                         }
                     }

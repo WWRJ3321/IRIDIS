@@ -89,7 +89,10 @@ object IrisDimens {
     /** floating circular top-bar buttons and the chat model pill. */
     val floatingButton = 44.dp
     /** home top bar — round buttons and the model pill share one 48 dp height. */
-    val topBarControl = 40.dp // slimmer pill + side buttons
+    val topBarControl = 46.dp // 3.4.3：40 → 46（只用于对话页顶栏）
+    /** 3.4.3：对话页顶栏圆钮图标 / 角色胶囊头像（随 46 dp 按 ×1.15 放大）。 */
+    val topBarIcon = 23.dp
+    val topBarAvatar = 32.dp
     /** Height reserved for the large page title under the top bar (HyperOS / iOS large title). */
     val largeTitleHeight = 64.dp
     val drawerWidth = 304.dp
@@ -193,7 +196,7 @@ object IrisType {
     val caption = TextStyle(fontSize = IrisFontSize.XS, lineHeight = 17.sp)
     val micro = TextStyle(fontSize = IrisFontSize.XS, lineHeight = 14.sp)
     /** chat model pill — bold model name and the small engine/status line under it. */
-    val pillTitle = TextStyle(fontSize = IrisFontSize.S, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+    val pillTitle = TextStyle(fontSize = IrisFontSize.M, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold) // 3.4.3：14 → 16 sp（只用于对话页顶栏胶囊）
     /** compact menu rows (model menu). */
     val menuItem = TextStyle(fontSize = IrisFontSize.S, lineHeight = 19.sp)
     val menuItemSelected = TextStyle(fontSize = IrisFontSize.S, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)

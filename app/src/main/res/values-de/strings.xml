@@ -2739,4 +2739,14 @@
     <string name="b342_n4">Beim Import einer einzelnen Bildmodell-Datei werden fehlende Zusatzdateien automatisch geladen.</string>
     <string name="b342_n5">Speicher: neues „Aufräumen“ löscht Cache und halbe Downloads, Modelle und Chats bleiben.</string>
     <string name="b342_n6">Modellordner lassen sich direkt nutzen, auch Modelle anderer Apps, ohne Kopie.</string>
+    <string name="v343_wipe_sub">Alle in den Papierkorb. 30 Tage wiederherstellbar.</string>
+    <string name="v343_wipe_title">Alle Chats in den Papierkorb verschieben?</string>
+    <string name="v343_wipe_body">Alle %1$s Chats kommen in den Papierkorb. Im Seitenmenü kannst du sie 30 Tage lang wiederherstellen, danach werden sie automatisch gelöscht.</string>
+    <string name="v343_wipe_go">In den Papierkorb</string>
+    <string name="v343_wipe_done">Alle Chats in den Papierkorb verschoben</string>
+    <string name="b343_n1">„Alle Chats löschen“ auf der Speicherseite verschiebt sie jetzt in den Papierkorb – 30 Tage wiederherstellbar.</string>
+    <string name="b343_n2">„Denken aus“ neben dem Denkbereich entfernt; der Schalter bleibt am Eingabefeld.</string>
+    <string name="b343_n3">Die Knöpfe und Texte oben im Chat sind etwas größer und leichter zu tippen.</string>
+    <string name="b343_n4">Die Knöpfe „Modelle“ und „Figuren“ oben zeigen keinen kleinen Pfeil mehr – aufgeräumter.</string>
+    <string name="b343_n5">Behoben: Beim Wechseln des Chats lagen alte und neue Nachrichten übereinander.</string>
 </resources>

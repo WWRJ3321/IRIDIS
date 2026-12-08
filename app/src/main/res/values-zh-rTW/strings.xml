@@ -2739,4 +2739,14 @@
     <string name="b342_n4">匯入單個生圖模型檔時，缺的配套檔案會自動下載補齊。</string>
     <string name="b342_n5">儲存頁新增「一鍵清理」：清掉沒用的快取和下到一半的檔案，不動模型和聊天。</string>
     <string name="b342_n6">匯入模型資料夾時可以「直接使用」，複用別的 App 下好的模型，不再複製一份。</string>
+    <string name="v343_wipe_sub">全部移到回收站，30 天內可恢復</string>
+    <string name="v343_wipe_title">把全部對話移到回收站？</string>
+    <string name="v343_wipe_body">全部 %1$s 個對話會移到回收站。30 天內可以在側欄的回收站裡恢復，之後自動清除。</string>
+    <string name="v343_wipe_go">移到回收站</string>
+    <string name="v343_wipe_done">已把全部對話移到回收站</string>
+    <string name="b343_n1">儲存頁「刪除全部對話」改為全部移到回收站，30 天內可以恢復。</string>
+    <string name="b343_n2">移除了思考過程旁邊的「關閉思考」，開關思考仍在輸入框旁。</string>
+    <string name="b343_n3">對話頁頂部的按鈕和文字放大了一些，更好點。</string>
+    <string name="b343_n4">頂部「模型」「角色」按鈕移除了下拉小箭頭，看起來更簡潔。</string>
+    <string name="b343_n5">修好了切換對話時，新舊訊息疊在一起顯示的問題。</string>
 </resources>

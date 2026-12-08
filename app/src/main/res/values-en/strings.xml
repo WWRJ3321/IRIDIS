@@ -2739,4 +2739,14 @@
     <string name="b342_n4">When you import a single image model file, missing companion files are downloaded automatically.</string>
     <string name="b342_n5">Storage has a new \"Clean up\" that clears unused caches and half-downloaded files, keeping models and chats.</string>
     <string name="b342_n6">When importing a model folder you can use it directly, reusing models another app downloaded instead of copying them.</string>
+    <string name="v343_wipe_sub">Move all to Trash. Restore within 30 days.</string>
+    <string name="v343_wipe_title">Move all chats to Trash?</string>
+    <string name="v343_wipe_body">All %1$s chats will move to Trash. You can restore them from Trash in the side menu within 30 days; after that they\'re removed automatically.</string>
+    <string name="v343_wipe_go">Move to Trash</string>
+    <string name="v343_wipe_done">Moved all chats to Trash</string>
+    <string name="b343_n1">\"Delete all chats\" on the Storage page now moves them to Trash, so you can restore them within 30 days.</string>
+    <string name="b343_n2">Removed \"Turn off thinking\" next to the thinking section; the thinking switch is still by the input box.</string>
+    <string name="b343_n3">The buttons and text at the top of the chat are a bit bigger and easier to tap.</string>
+    <string name="b343_n4">The \"Models\" and \"Characters\" buttons at the top no longer show a small arrow, for a cleaner look.</string>
+    <string name="b343_n5">Fixed old and new messages showing on top of each other when switching chats.</string>
 </resources>

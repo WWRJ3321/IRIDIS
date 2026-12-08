@@ -2,6 +2,23 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.3
+
+- 存储页「删除全部对话」改为全部移到回收站，30 天内可以恢复。
+- 去掉了思考过程旁边的「关闭思考」，开关思考仍在输入框旁。
+- 对话页顶部的按钮和文字放大了一些，更好点。
+- 顶部「模型」「角色」按钮去掉了下拉小箭头，看起来更简洁。
+- 修好了切换对话时，新旧消息叠在一起显示的问题。
+
+### 3.4.3 第 1 包（3040301）
+
+- 删除全部对话：StorageViewModel.deleteAllHistory 改为 ConversationRepository.deleteAll(permanent = false)（与单条删除一样进回收站，可在侧栏 TrashSheet 恢复 / 彻底删除 / 清空；附件仍被回收站里的对话引用，不再一起删）；确认框由输入「删除」解锁的 StrongWipeDialog 改为普通 ConfirmDialog，新文案 v343_wipe_title / body / go / done，行副标题 v343_wipe_sub（7 语言）；行可用条件改为有对话。3.3.5–3.4.2 的永久删除撤回。
+- 去掉思考块标题旁的「关闭思考」：删 LocalThinkOff（MessageItem）及 ChatScreen 的 thinkOff 提供；v342_think_off 文案保留未用。V3040201Test 相应放宽。
+- 对话页顶栏：IrisDimens.topBarControl 40 → 46 dp（只有对话页顶栏用）；新增 topBarIcon 23 dp / topBarAvatar 32 dp（×1.15），FloatingIconButton 加 iconSize 参数；IrisType.pillTitle 14 → 16 sp（只有顶栏胶囊用）；顶栏行高 topBarHeight + 8 → + 14 dp，列表 / 空状态的上边距照旧跟着测得的 topBarHeight。胶囊展开面板（MorphPanel）照旧从胶囊高度插值到 52 dp 标题行。
+- 模型 / 角色胶囊去掉 KeyboardArrowDown 尖头（展开面板标题行同步去掉），右侧改为与左侧相同的 hPad。
+- 切换对话新旧消息叠在一起：LazyListState 改为 rememberSaveable(ui.conversation.id, LazyListState.Saver)（换对话即换新状态，旧条目的淡出 / 位移动画不再和新对话同屏）；atBottom 的 derivedStateOf 改为 remember(listState)（原先一直读第一个 listState），生成中跟随滚动循环 LaunchedEffect 加 listState 键。
+- 版本：3.4.3 / 3040301；新增 V3040301Test；V300ReleaseTest / V310Test 首位版本改 3.4.3。
+
 ## 3.4.2
 
 - 下载页按你手机的内存和芯片，标出「适合你的手机」的模型；天玑手机附一句说明。

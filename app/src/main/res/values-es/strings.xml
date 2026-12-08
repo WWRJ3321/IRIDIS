@@ -2739,4 +2739,14 @@
     <string name="b342_n4">Al importar un solo archivo de modelo de imagen, los archivos que faltan se descargan solos.</string>
     <string name="b342_n5">Almacenamiento: nuevo «Limpiar todo» borra cachés y descargas a medias, sin tocar modelos ni chats.</string>
     <string name="b342_n6">Al importar una carpeta de modelos puedes usarla directamente, sin copiar los de otra app.</string>
+    <string name="v343_wipe_sub">Todo a la papelera. Recuperable durante 30 días.</string>
+    <string name="v343_wipe_title">¿Mover todos los chats a la papelera?</string>
+    <string name="v343_wipe_body">Los %1$s chats irán a la papelera. Puedes recuperarlos desde la papelera del menú lateral durante 30 días; después se eliminan solos.</string>
+    <string name="v343_wipe_go">Mover a la papelera</string>
+    <string name="v343_wipe_done">Todos los chats se movieron a la papelera</string>
+    <string name="b343_n1">«Eliminar todos los chats» en Almacenamiento ahora los mueve a la papelera; puedes recuperarlos durante 30 días.</string>
+    <string name="b343_n2">Se quitó «Desactivar razonamiento» junto al razonamiento; el interruptor sigue junto al cuadro de texto.</string>
+    <string name="b343_n3">Los botones y el texto de la parte superior del chat son algo más grandes y fáciles de tocar.</string>
+    <string name="b343_n4">Los botones «Modelo» y «Personaje» de arriba ya no muestran la flechita; se ven más limpios.</string>
+    <string name="b343_n5">Corregido: al cambiar de chat, los mensajes antiguos y nuevos se superponían.</string>
 </resources>

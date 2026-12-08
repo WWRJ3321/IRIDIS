@@ -426,9 +426,6 @@ private fun ActionRow(
     }
 }
 
-/** 3.4.2：思考块标题旁的「关闭思考」；null = 不显示（模型不支持或已关）。 */
-val LocalThinkOff = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
-
 @Composable
 private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streaming: Boolean, elapsedMs: Long, initiallyExpanded: Boolean = true, answerStarted: Boolean = false) {
     val c = Iris.colors
@@ -486,12 +483,6 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
                 IrisIcons.ChevronDown, if (expanded) I18n.s(R.string.chat_83cb1e) else I18n.s(R.string.chat_fedcac),
                 tint = c.glyph, modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = arrow },
             )
-            if (!thinking) LocalThinkOff.current?.let { off ->
-                Text(
-                    I18n.s(R.string.v342_think_off), style = IrisType.caption, color = c.accent, maxLines = 1,
-                    modifier = Modifier.clip(IrisRadius.pillShape).clickable { off() }.padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
-                )
-            }
         }
         // While thinking streams the body is already there (one line tall), so the first words do
         // not arrive together with an expand animation of a container that is still growing.
