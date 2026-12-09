@@ -60,7 +60,7 @@ object SpeedTuner {
     val running: Boolean get() = job?.isActive == true
 
     fun ask(model: LocalModel) { if (!running) _state.value = State.Confirm(model.id) }
-    fun dismiss() { if (!running) _state.value = State.Idle }
+    fun dismiss() { if (!running || _state.value is State.Done) _state.value = State.Idle }
 
     fun cancel(container: AppContainer) {
         job?.cancel()
@@ -83,6 +83,9 @@ object SpeedTuner {
             // 3.4.4：测试组合会临时写进设置；先留标记，进程在测速中被杀时下次启动写回原设置。
             repo.beginTune(model.id)
             val rows = ArrayList<TuneRow>()
+            // 3.4.5（I-018）：结果框等恢复原设置、重新加载完再弹，避免恢复期间「关闭 / 应用」无效。
+            var result: State = State.Idle
+            var total = 0
             try {
                 val options = engine.backendOptions(model).filter { it.available }.map { it.backend }
                 val backends = SpeedTuneMath.backends(options, engine.crashMemory.crashed(model.id))
@@ -91,7 +94,7 @@ object SpeedTuner {
                 fun feats(b: Backend) = BackendCapabilities.features(model.format, model.fileName, b, engine.engineFor(model, backend = b))
                 fun threadsFor(b: Backend) = if (b == Backend.CPU && feats(b).liveThreads) threadList else listOf(0)
                 fun batchesFor(b: Backend) = if (b != Backend.NPU && feats(b).batchSize) SpeedTuneMath.BATCHES else emptyList()
-                val total = SpeedTuneMath.steps(backends, { threadsFor(it).size }, { batchesFor(it).size })
+                total = SpeedTuneMath.steps(backends, { threadsFor(it).size }, { batchesFor(it).size })
                 var done = 0
                 fun progress(now: Combo) { _state.value = State.Running(model.id, done, total, label(now), rows.toList()) }
 
@@ -137,15 +140,16 @@ object SpeedTuner {
                         done++
                     }
                 }
-                _state.value = State.Done(model.id, rows.toList())
+                result = State.Done(model.id, rows.toList())
             } catch (e: kotlinx.coroutines.CancellationException) {
-                _state.value = if (rows.isEmpty()) State.Idle else State.Done(model.id, rows.toList())
+                result = if (rows.isEmpty()) State.Idle else State.Done(model.id, rows.toList())
                 throw e
             } catch (t: Throwable) {
-                _state.value = State.Done(model.id, rows.toList())
+                result = State.Done(model.id, rows.toList())
             } finally {
                 // 恢复原设置与原来加载的模型（应用最快组合由用户决定）
                 withContext(NonCancellable) {
+                    _state.value = State.Running(model.id, total, total, I18n.s(R.string.v345_tune_restoring), rows.toList())
                     repo.endTune(model.id, original)
                     runCatching {
                         // 3.4.4：被取消 / 最后一个组合加载失败时 readyModel 为空，reload() 会直接返回；
@@ -156,6 +160,7 @@ object SpeedTuner {
                             SpeedTuneMath.Restore.LOAD_PREV -> prev?.let { engine.load(it) }
                         }
                     }
+                    _state.value = result
                 }
             }
         }
@@ -163,9 +168,12 @@ object SpeedTuner {
 
     /** 把 [combo] 写进这个模型的设置并重新加载（当前正用这个模型时）。 */
     fun apply(container: AppContainer, model: LocalModel, combo: Combo) {
-        container.modelConfigs.update(model.id) { SpeedTuneMath.apply(it, combo) }
+        val pending = job
         _state.value = State.Idle
         container.scope.launch {
+            // 3.4.5（I-018）：等测速的恢复步骤彻底结束再写入，防止被恢复的旧设置覆盖。
+            pending?.join()
+            container.modelConfigs.update(model.id) { SpeedTuneMath.apply(it, combo) }
             if (container.engine.readyModel?.path == model.path) runCatching { container.engine.reload() }
         }
     }

@@ -2758,4 +2758,6 @@
     <string name="b344_n4">If finding the fastest setup is stopped or fails, your original model and settings are restored automatically.</string>
     <string name="b344_n5">On phones with less memory, single-file image models like SD1.5 now warn you first when memory is short, and you can still choose to generate.</string>
     <string name="v345_oss_count">%1$d components, tap to view</string>
+    <string name="v345_tune_restoring">Restoring original settings…</string>
+    <string name="v345_clean_all_confirm">This deletes unfinished downloads, caches with no matching model, temporary caches and attachments no message uses. Models and chats stay; caches in use are kept.</string>
 </resources>

@@ -2759,4 +2759,6 @@
     <string name="b344_n4">「测最快配置」中途停止或出错后，会自动换回原来的模型和设置。</string>
     <string name="b344_n5">内存较小的手机用 SD1.5 等单文件模型生图时，内存不够会先提醒，也可以选择仍然生成。</string>
     <string name="v345_oss_count">共 %1$d 项，点开查看</string>
+    <string name="v345_tune_restoring">正在恢复原设置…</string>
+    <string name="v345_clean_all_confirm">会删除未完成的下载、没有对应模型的缓存、临时缓存和没被消息引用的附件。模型和聊天记录不动；正在使用的缓存会保留。</string>
 </resources>

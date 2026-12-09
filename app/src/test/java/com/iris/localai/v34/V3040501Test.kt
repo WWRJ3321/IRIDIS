@@ -37,4 +37,44 @@ class V3040501Test {
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi"))
             assertTrue(dir, root("app/src/main/res/$dir/strings.xml").contains("name=\"v345_oss_count\""))
     }
+
+    // I-018：测速结果框等恢复完再弹；应用等测速 job 结束再写入。
+    @Test fun speedTuneDoneAfterRestore() {
+        val s = src("ui/models/SpeedTune.kt")
+        val restore = s.indexOf("SpeedTuneMath.restoreStep(")
+        val done = s.indexOf("_state.value = result")
+        assertTrue(restore in 0 until done)
+        assertFalse(s.contains("_state.value = State.Done(model.id"))
+        val apply = s.substring(s.indexOf("fun apply(container"))
+        assertTrue(apply.indexOf("pending?.join()") in 0 until apply.indexOf("modelConfigs.update"))
+    }
+
+    // I-019：一键清理先确认；保护在用缓存；模型目录不完整时不判孤儿缓存。
+    @Test fun cleanAllConfirmsAndKeepsLiveCaches() {
+        val p = src("ui/settings/StoragePage.kt")
+        assertTrue(p.contains("onClick = { pending = StoragePending.CleanAll }"))
+        assertFalse(p.contains("onClick = { storage.cleanAll() }"))
+        for (d in listOf("kvprefix", "les", "imagegen-out", "api-images", "camera", "gui"))
+            assertTrue(d, com.iris.localai.util.io.StorageUsage.CACHE_KEEP.contains(d))
+        val u = com.iris.localai.util.io.StorageUsage
+        assertTrue(u.orphanScanSafe(loading = false, requestedShared = false, allFilesAccess = false))
+        assertTrue(u.orphanScanSafe(loading = false, requestedShared = true, allFilesAccess = true))
+        assertFalse(u.orphanScanSafe(loading = false, requestedShared = true, allFilesAccess = false))
+        assertFalse(u.orphanScanSafe(loading = true, requestedShared = false, allFilesAccess = true))
+        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+            val x = root("app/src/main/res/$dir/strings.xml")
+            assertTrue(dir, x.contains("name=\"v345_clean_all_confirm\"") && x.contains("name=\"v345_tune_restoring\""))
+        }
+    }
+
+    // I-021：「直接使用」路径备份到 下载/IRIDIS，重装后读回；已有记录不覆盖。
+    @Test fun linkedModelsRestoredAfterReinstall() {
+        val L = com.iris.localai.data.ModelLinks
+        assertTrue(L.restore(null, "/storage/emulated/0/Download/a.gguf\n/x/b.gguf") == "/storage/emulated/0/Download/a.gguf\n/x/b.gguf")
+        assertTrue(L.restore("", "/x/b.gguf") == "")
+        assertTrue(L.restore("/x/c.gguf", "/x/b.gguf") == "/x/c.gguf")
+        assertTrue(L.restore(null, null) == null)
+        val r = src("data/ModelRepository.kt")
+        assertTrue(r.contains("ModelLinks.BACKUP_NAME") && r.contains("ModelLinks.restore(null,"))
+    }
 }

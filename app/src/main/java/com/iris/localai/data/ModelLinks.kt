@@ -47,6 +47,13 @@ object ModelLinks {
     fun encode(paths: Collection<String>): String = paths.filter { it.startsWith("/") && '\n' !in it }.distinct().joinToString("\n")
     fun decode(s: String?): List<String> = s.orEmpty().split('\n').map { it.trim() }.filter { it.startsWith("/") }.distinct()
 
+    /**
+     * 3.4.5（I-021）：「直接使用」的路径另存一份到 下载/IRIDIS/[BACKUP_NAME]（重装不会删），
+     * 新安装 SharedPreferences 里还没有记录（[prefsValue] 为 null）时，从备份读回。已有记录（包括清空后的 ""）不覆盖。
+     */
+    const val BACKUP_NAME = ".model-links"
+    fun restore(prefsValue: String?, backup: String?): String? = if (prefsValue != null) prefsValue else backup?.let { encode(decode(it)) }
+
     /** GGUF 文件头 "GGUF"。 */
     fun isGgufHeader(head: ByteArray, n: Int = head.size): Boolean =
         n >= 4 && head[0] == 'G'.code.toByte() && head[1] == 'G'.code.toByte() && head[2] == 'U'.code.toByte() && head[3] == 'F'.code.toByte()

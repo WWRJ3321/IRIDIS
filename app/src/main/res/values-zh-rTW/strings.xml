@@ -2758,4 +2758,6 @@
     <string name="b344_n4">「測最快配置」中途停止或出錯後，會自動換回原來的模型和設定。</string>
     <string name="b344_n5">記憶體較小的手機用 SD1.5 等單檔模型生圖時，記憶體不夠會先提醒，也可以選擇仍然生成。</string>
     <string name="v345_oss_count">共 %1$d 項，點開查看</string>
+    <string name="v345_tune_restoring">正在恢復原設定…</string>
+    <string name="v345_clean_all_confirm">會刪除未完成的下載、沒有對應模型的快取、暫存快取和沒被訊息引用的附件。模型和聊天記錄不動；正在使用的快取會保留。</string>
 </resources>

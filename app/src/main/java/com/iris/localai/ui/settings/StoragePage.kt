@@ -212,7 +212,14 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
         freed(b, I18n.s(R.string.settings_e47130, n))
     }
 
+    private fun orphanSafe(): Boolean = StorageUsage.orphanScanSafe(
+        loading = engine.value is EngineState.Loading,
+        requestedShared = runCatching { com.iris.localai.data.ModelStorage.requestedShared() }.getOrDefault(false),
+        allFilesAccess = android.os.Build.VERSION.SDK_INT < 30 || runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false),
+    )
+
     fun clearOrphanCaches() = io {
+        if (!orphanSafe()) { freed(0, I18n.s(R.string.settings_5aa6dc)); return@io }
         // Fresh list (never a stale / empty one), so a present model's cache is never taken for an orphan.
         val names = c.models.refresh().map { it.fileName }
         val files = StorageUsage.orphanCaches(File(ctx.filesDir, ModelCache.LITERT_DIR), File(ctx.cacheDir, "mnn"), names)
@@ -222,12 +229,13 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
     /** 3.4.2：一键清理——未完成的下载、没有对应模型的缓存、临时缓存、没被消息引用的附件；不动模型和聊天记录。 */
     fun cleanAll() = io {
         var b = StorageUsage.clearablePartials(currentLeftovers()).sumOf { StorageUsage.deleteTree(it.file) }
-        if (engine.value !is EngineState.Loading) {
+        if (orphanSafe()) {
             val names = c.models.refresh().map { it.fileName }
             b += StorageUsage.orphanCaches(File(ctx.filesDir, ModelCache.LITERT_DIR), File(ctx.cacheDir, "mnn"), names).sumOf { StorageUsage.deleteTree(it) }
         }
         val p = paths()
-        b += StorageUsage.clearChildren(p.cacheDir, p.cacheKeep) + StorageUsage.clearChildren(p.externalCache)
+        // 3.4.5（I-019）：正在生成时不动临时缓存。
+        if (!c.engine.busyNow) b += StorageUsage.clearChildren(p.cacheDir, p.cacheKeep) + StorageUsage.clearChildren(p.externalCache)
         b += StorageUsage.orphanAttachments(File(ctx.filesDir, "attachments"), referencedAttachments(), System.currentTimeMillis()).sumOf { StorageUsage.deleteTree(it) }
         freed(b, I18n.s(R.string.v342_clean_all))
     }
@@ -338,6 +346,8 @@ private sealed interface StoragePending {
     data class Voice(val pack: VoicePack) : StoragePending
     data object Undo : StoragePending
     data object Caches : StoragePending
+    /** 3.4.5（I-019）：一键清理先确认。 */
+    data object CleanAll : StoragePending
     data object OrphanCaches : StoragePending
     data object OrphanAttachments : StoragePending
     data object AllAttachments : StoragePending
@@ -406,7 +416,7 @@ fun StoragePage(
         ScrollBody {
             StorageSummary(r, free, scanning, note)
             SettingsGroup(Modifier.padding(top = IrisDimens.space8)) {
-                SettingsRow(I18n.s(R.string.v342_clean_all), subtitle = I18n.s(R.string.v342_clean_all_sub), onClick = { storage.cleanAll() })
+                SettingsRow(I18n.s(R.string.v342_clean_all), subtitle = I18n.s(R.string.v342_clean_all_sub), onClick = { pending = StoragePending.CleanAll })
             }
 
             // ---- 模型 ----
@@ -642,6 +652,10 @@ fun StoragePage(
         StoragePending.Undo -> ConfirmDialog(
             title = I18n.s(R.string.settings_46aa9a), message = I18n.s(R.string.settings_64d5d0),
             confirmText = I18n.s(R.string.chat_4403fc), onConfirm = { storage.clearUndo() }, onDismiss = { pending = null },
+        )
+        StoragePending.CleanAll -> ConfirmDialog(
+            title = I18n.s(R.string.v342_clean_all), message = I18n.s(R.string.v345_clean_all_confirm),
+            confirmText = I18n.s(R.string.chat_4403fc), onConfirm = { storage.cleanAll(); pending = null }, onDismiss = { pending = null },
         )
         StoragePending.Caches -> ConfirmDialog(
             title = I18n.s(R.string.settings_4b37e9), message = I18n.s(R.string.settings_71427c),

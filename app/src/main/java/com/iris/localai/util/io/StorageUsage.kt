@@ -214,7 +214,12 @@ object StorageUsage {
     )
 
     /** cacheDir/mnn and cacheDir/opencl are model caches; npu-dl is a running NPU download; WebView is the browser's own. */
-    val CACHE_KEEP = setOf("mnn", "opencl", "npu-dl", "WebView")
+    // 3.4.5（I-019）：kvprefix / les 由 CacheGuard 管；imagegen-out、api-images、camera、gui 可能正被生图 / 本地 API / 相机 / 智能体使用。
+    val CACHE_KEEP = setOf("mnn", "opencl", "npu-dl", "WebView", "kvprefix", "les", "imagegen-out", "api-images", "camera", "gui")
+
+    /** 3.4.5（I-019）：只有模型目录完整可读、且没在加载时，才判断「没有对应模型的缓存」，否则会把在用模型的缓存当孤儿删掉。 */
+    fun orphanScanSafe(loading: Boolean, requestedShared: Boolean, allFilesAccess: Boolean): Boolean =
+        !loading && (!requestedShared || allFilesAccess)
 
     /** Skills folder name (SkillCatalog.DIR); 2.1.1: under Download/IRIDIS, no longer in the workspace. */
     const val SKILLS_DIR = "skills"

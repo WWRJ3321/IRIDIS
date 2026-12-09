@@ -2758,4 +2758,6 @@
     <string name="b344_n4">Wird die Suche nach der schnellsten Einstellung abgebrochen oder schlägt fehl, werden Modell und Einstellungen automatisch zurückgesetzt.</string>
     <string name="b344_n5">Auf Handys mit wenig Speicher warnen Einzeldatei-Bildmodelle wie SD1.5 jetzt vorab bei knappem Speicher; du kannst trotzdem generieren.</string>
     <string name="v345_oss_count">%1$d Komponenten, zum Anzeigen tippen</string>
+    <string name="v345_tune_restoring">Ursprüngliche Einstellungen werden wiederhergestellt…</string>
+    <string name="v345_clean_all_confirm">Löscht unfertige Downloads, Caches ohne passendes Modell, temporäre Caches und Anhänge, die keine Nachricht nutzt. Modelle und Chats bleiben; genutzte Caches werden behalten.</string>
 </resources>

@@ -297,8 +297,24 @@ class ModelRepository(private val context: Context) {
 
     // ---- 3.3.2 直接使用原文件（[ModelLinks]） ----
     private val linkPrefs by lazy { context.getSharedPreferences("iris_model_links", Context.MODE_PRIVATE) }
-    fun linkedPaths(): List<String> = ModelLinks.decode(linkPrefs.getString("paths", null))
-    private fun saveLinks(paths: Collection<String>) { linkPrefs.edit().putString("paths", ModelLinks.encode(paths)).apply() }
+    fun linkedPaths(): List<String> {
+        val cur = linkPrefs.getString("paths", null)
+        if (cur == null) {
+            // 3.4.5（I-021）：重装后从 下载/IRIDIS 里的备份找回（需全部文件访问才读得到；读不到下次再试）。
+            val restored = ModelLinks.restore(null, runCatching { linkBackupFile()?.takeIf { it.isFile }?.readText() }.getOrNull())
+            if (restored != null) { linkPrefs.edit().putString("paths", restored).apply(); return ModelLinks.decode(restored) }
+        }
+        return ModelLinks.decode(cur)
+    }
+    private fun linkBackupFile(): File? = runCatching {
+        val dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS) ?: return null
+        File(File(dl, com.iris.localai.agent.workspace.WorkspaceResolver.FOLDER), ModelLinks.BACKUP_NAME)
+    }.getOrNull()
+    private fun saveLinks(paths: Collection<String>) {
+        val v = ModelLinks.encode(paths)
+        linkPrefs.edit().putString("paths", v).apply()
+        runCatching { linkBackupFile()?.let { it.parentFile?.mkdirs(); it.writeText(v) } }
+    }
 
     /** 选择器选中的文件能直接用就返回它（需全部文件访问、单个 GGUF、不在模型文件夹里），否则 null（照旧复制）。 */
     fun linkCandidate(uri: Uri): File? = runCatching {
