@@ -2,6 +2,7 @@ package com.iris.localai.v34
 
 import com.iris.localai.data.Conversation
 import com.iris.localai.data.ConversationRepository
+import com.iris.localai.data.LostModelsHint
 import com.iris.localai.data.ModelConfigRepository
 import com.iris.localai.data.ModelOverrides
 import com.iris.localai.data.TuneMarker
@@ -160,5 +161,38 @@ class V3040401Test {
         assertTrue(src("ui/MainActivity.kt").contains("chat.deleteAllChats("))
         assertTrue(src("ui/settings/StoragePage.kt").contains("onDeleteAllHistory"))
         assertTrue(src("data/ConversationRepository.kt").contains("idTaken(it.id)"))
+    }
+
+    // ---- I-007 重装后旧模型不显示 → 模型页提示授权全部文件访问
+
+    @Test fun lostModelsHint() {
+        // 重装后：目录在、没授权、一个都列不出来 → 提示
+        assertTrue(LostModelsHint.show(sdk = 34, allFilesAccess = false, sharedDirExists = true, modelsFromShared = 0))
+        // 已授权 / 目录不在 / 能列出来 / Android 10 及以下 → 不提示
+        assertFalse(LostModelsHint.show(34, true, true, 0))
+        assertFalse(LostModelsHint.show(34, false, false, 0))
+        assertFalse(LostModelsHint.show(34, false, true, 2))
+        assertFalse(LostModelsHint.show(29, false, true, 0))
+        val shared = File("/storage/emulated/0/Download/IRIDIS/models")
+        assertEquals(1, LostModelsHint.countUnder(shared, listOf(
+            "/storage/emulated/0/Download/IRIDIS/models/q/a.gguf",
+            "/storage/emulated/0/Android/data/x/files/models/b.gguf",
+            "/storage/emulated/0/Download/IRIDIS/models2/c.gguf",
+        )))
+        assertEquals(0, LostModelsHint.countUnder(null, listOf("/a")))
+        // 页面：卡片 + 授权按钮跳系统全部文件访问；回到 App（ON_RESUME）刷新并重算提示
+        val ui = src("ui/models/ModelsScreen.kt")
+        assertTrue(ui.contains("if (lostHint) item(key = \"lost-models\""))
+        assertTrue(ui.contains("R.string.v344_lost_grant), { openAllFilesAccess(context) }"))
+        assertTrue(ui.contains("refreshLostHint()") && ui.contains("Lifecycle.Event.ON_RESUME"))
+        assertTrue(ui.contains("ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"))
+        assertTrue(root("app/src/main/AndroidManifest.xml").contains("android.permission.MANAGE_EXTERNAL_STORAGE"))
+        // 7 种语言都有文案，且不提「未测试」
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+            val x = root("app/src/main/res/$d/strings.xml")
+            for (k in listOf("v344_lost_title", "v344_lost_body", "v344_lost_grant")) assertTrue("$d/$k", x.contains("name=\"$k\""))
+        }
+        assertTrue(root("app/src/main/res/values/strings.xml").contains("检测到之前下载的模型，授权后即可继续使用"))
+        assertFalse(root("app/src/main/res/values/strings.xml").substringAfter("v344_lost_title").substringBefore("</resources>").contains("未测试"))
     }
 }

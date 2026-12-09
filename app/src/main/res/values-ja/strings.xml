@@ -2749,4 +2749,7 @@
     <string name="b343_n3">チャット画面上部のボタンと文字を少し大きくし、押しやすくしました。</string>
     <string name="b343_n4">上部の「モデル」「キャラクター」ボタンの小さな矢印をなくし、すっきりさせました。</string>
     <string name="b343_n5">会話を切り替えたときに新旧のメッセージが重なって表示される問題を修正しました。</string>
+    <string name="v344_lost_title">以前にダウンロードしたモデルが見つかりました。許可すると引き続き使えます</string>
+    <string name="v344_lost_body">Download/IRIDIS/models 内のモデルを読み込むには「すべてのファイルへのアクセス」を許可してください。</string>
+    <string name="v344_lost_grant">許可する</string>
 </resources>

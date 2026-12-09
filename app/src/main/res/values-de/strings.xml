@@ -2749,4 +2749,7 @@
     <string name="b343_n3">Die Knöpfe und Texte oben im Chat sind etwas größer und leichter zu tippen.</string>
     <string name="b343_n4">Die Knöpfe „Modelle“ und „Figuren“ oben zeigen keinen kleinen Pfeil mehr – aufgeräumter.</string>
     <string name="b343_n5">Behoben: Beim Wechseln des Chats lagen alte und neue Nachrichten übereinander.</string>
+    <string name="v344_lost_title">Früher geladene Modelle gefunden. Erteile den Zugriff, um sie weiter zu nutzen</string>
+    <string name="v344_lost_body">Aktiviere „Zugriff auf alle Dateien“, damit die App die Modelle in Download/IRIDIS/models lesen kann.</string>
+    <string name="v344_lost_grant">Zugriff erteilen</string>
 </resources>

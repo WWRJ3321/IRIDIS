@@ -51,3 +51,23 @@ object ModelLinks {
     fun isGgufHeader(head: ByteArray, n: Int = head.size): Boolean =
         n >= 4 && head[0] == 'G'.code.toByte() && head[1] == 'G'.code.toByte() && head[2] == 'U'.code.toByte() && head[3] == 'F'.code.toByte()
 }
+
+/**
+ * 3.4.4（I-007）：重装后模型不显示。旧安装放在 下载/IRIDIS/models 的文件，新安装在没有「全部文件访问」时看不到
+ * （Android 11+ 分区存储只让 App 看到自己建的文件；「直接使用」的路径记在 SharedPreferences，allowBackup=false 重装丢失）。
+ * 模型页据此显示授权提示卡片。纯函数（V3040401Test）。
+ */
+object LostModelsHint {
+    /**
+     * [sdk] < 30 没有「全部文件访问」这一项；已授权不提示；共享模型目录不存在不提示；
+     * 目录在、但一个模型都没从那里列出来（列不出或只看到空文件夹）→ 提示。
+     */
+    fun show(sdk: Int, allFilesAccess: Boolean, sharedDirExists: Boolean, modelsFromShared: Int): Boolean =
+        sdk >= 30 && !allFilesAccess && sharedDirExists && modelsFromShared == 0
+
+    /** [paths] 里位于 [sharedDir] 下的个数。 */
+    fun countUnder(sharedDir: File?, paths: List<String>): Int {
+        val base = sharedDir?.absolutePath?.trimEnd('/') ?: return 0
+        return paths.count { it.startsWith("$base/") }
+    }
+}

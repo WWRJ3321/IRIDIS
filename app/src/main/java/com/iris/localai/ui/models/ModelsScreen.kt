@@ -184,7 +184,24 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
 
     // init moved to end of class (crash: refreshImageModels touched _imageDownloaded before it was initialised)
 
-    fun refresh() = viewModelScope.launch { refreshFolder(); c.models.refresh() }
+    fun refresh() = viewModelScope.launch { refreshFolder(); c.models.refresh(); refreshLostHint() }
+
+    /** 3.4.4（I-007）：下载/IRIDIS/models 在、但没有全部文件访问而一个都列不出来 → 提示授权（回到 App 时 ON_RESUME 会再 refresh）。 */
+    private val _lostHint = MutableStateFlow(false)
+    val lostHint = _lostHint.asStateFlow()
+    private suspend fun refreshLostHint() {
+        _lostHint.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val shared = c.models.location().sharedDir
+                com.iris.localai.data.LostModelsHint.show(
+                    sdk = android.os.Build.VERSION.SDK_INT,
+                    allFilesAccess = runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false),
+                    sharedDirExists = shared?.isDirectory == true,
+                    modelsFromShared = com.iris.localai.data.LostModelsHint.countUnder(shared, c.models.models.value.map { it.path }),
+                )
+            }.getOrDefault(false)
+        }
+    }
     fun load(m: LocalModel) = viewModelScope.launch {
         // memory short → ask 「仍要加载 / 取消」 first (never blocks).
         val v = c.engine.preflight(m)
@@ -562,6 +579,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
     }
     val hub by vm.hub.collectAsStateWithLifecycle()
     val folder by vm.folder.collectAsStateWithLifecycle()
+    val lostHint by vm.lostHint.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     androidx.compose.runtime.DisposableEffect(lifecycle) {
@@ -652,6 +670,20 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                 }
             }
 
+            // 3.4.4（I-007）：重装后旧模型还在 下载/IRIDIS/models，但没有全部文件访问看不到 → 提示授权
+            if (lostHint) item(key = "lost-models", contentType = "lostModels") {
+                Column(Modifier.padding(top = IrisDimens.space8)) {
+                    SettingsGroup {
+                        SettingsRow(
+                            I18n.s(R.string.v344_lost_title),
+                            subtitle = I18n.s(R.string.v344_lost_body),
+                            subtitleMaxLines = 3,
+                            icon = IrisIcons.Folder,
+                            trailing = { IrisButton(I18n.s(R.string.v344_lost_grant), { openAllFilesAccess(context) }, style = IrisButtonStyle.Text, compact = true) },
+                        )
+                    }
+                }
+            }
             (engine as? EngineState.Ready)?.let { ready ->
                 item(key = "loaded-title", contentType = "title") { SectionTitle(I18n.s(R.string.models_486516)) }
                 item(key = "loaded", contentType = "loaded") {
