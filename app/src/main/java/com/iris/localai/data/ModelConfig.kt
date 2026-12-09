@@ -170,12 +170,19 @@ data class EffectiveModelConfig(
 }
 
 /** Per-model overrides, one small JSON file, written atomically. */
-class ModelConfigRepository(context: Context) {
-    private val file = File(context.filesDir, "model_configs.json")
+/** 3.4.4（I-016）：「测最快配置」进行中的标记——测的是哪个模型、它原来的设置。 */
+@Serializable
+data class TuneMarker(val id: String, val original: ModelOverrides = ModelOverrides())
+
+class ModelConfigRepository(dir: File) {
+    constructor(context: Context) : this(context.filesDir)
+    private val file = File(dir, "model_configs.json")
+    /** 测速时先把原设置记在这里；测完删掉。进程在测速中被杀（原生层崩溃）时，下次启动按它写回原设置。 */
+    private val tuneFile = File(dir, "model_configs.tuning.json")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val serializer = MapSerializer(String.serializer(), ModelOverrides.serializer())
     private val lock = Any()
-    private val _configs = MutableStateFlow(read())
+    private val _configs = MutableStateFlow(restoreUnfinishedTune(read()))
     val configs: StateFlow<Map<String, ModelOverrides>> = _configs.asStateFlow()
 
     fun get(modelId: String?): ModelOverrides = modelId?.let { _configs.value[it] } ?: ModelOverrides()
@@ -190,6 +197,44 @@ class ModelConfigRepository(context: Context) {
     }
 
     fun reset(modelId: String) = update(modelId) { ModelOverrides() }
+
+    /** 测速开始：记下 [modelId] 现在的设置（之后的测试组合会临时写进设置）。 */
+    fun beginTune(modelId: String) = synchronized(lock) {
+        runCatching { writeAtomic(tuneFile, json.encodeToString(TuneMarker.serializer(), TuneMarker(modelId, get(modelId)))) }
+    }
+
+    /** 测速结束（完成 / 取消 / 失败）：写回原设置并删掉标记。 */
+    fun endTune(modelId: String, original: ModelOverrides) = synchronized(lock) {
+        update(modelId) { original }
+        runCatching { tuneFile.delete() }
+    }
+
+    /** 启动时：上次测速没走到结束（进程被杀），把原设置写回去。 */
+    private fun restoreUnfinishedTune(map: Map<String, ModelOverrides>): Map<String, ModelOverrides> {
+        if (!tuneFile.isFile) return map
+        val marker = runCatching { json.decodeFromString(TuneMarker.serializer(), tuneFile.readText()) }.getOrNull()
+        runCatching { tuneFile.delete() }
+        val next = restoreTune(map, marker)
+        if (next != map) write(next)
+        return next
+    }
+
+    private fun writeAtomic(target: File, text: String) {
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
+    }
+
+    companion object {
+        /** 纯函数：按测速标记把 [map] 里那个模型的设置换回原来的（空设置 = 删掉条目）。 */
+        fun restoreTune(map: Map<String, ModelOverrides>, marker: TuneMarker?): Map<String, ModelOverrides> {
+            if (marker == null || marker.id.isEmpty()) return map
+            val orig = GgufEngineRule.migrate(marker.original.sanitized())
+            val out = map.toMutableMap()
+            if (orig.isEmpty) out.remove(marker.id) else out[marker.id] = orig
+            return out
+        }
+    }
 
     private fun read(): Map<String, ModelOverrides> = runCatching {
         if (!file.isFile) emptyMap() else json.decodeFromString(serializer, file.readText())

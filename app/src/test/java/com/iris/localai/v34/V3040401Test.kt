@@ -1,5 +1,9 @@
 package com.iris.localai.v34
 
+import com.iris.localai.data.ModelConfigRepository
+import com.iris.localai.data.ModelOverrides
+import com.iris.localai.data.TuneMarker
+import com.iris.localai.engine.SpeedTuneMath
 import com.iris.localai.imagegen.ImageCatalog
 import com.iris.localai.imagegen.SdFiles
 import com.iris.localai.imagegen.SdRules
@@ -70,5 +74,48 @@ class V3040401Test {
         val code = src("imagegen/SdCppEngine.kt")
         assertFalse(code.contains("File(root, files.diffusion).length()"))
         assertFalse(code.contains("File(root, files.vae).length()"))
+    }
+
+    // ---- I-016（B-02）测最快配置被打断后恢复原模型与原设置
+
+    @Test fun speedTuneRestoresModel() {
+        val R = SpeedTuneMath.Restore
+        // 原来没加载 → 卸载
+        assertEquals(R.UNLOAD, SpeedTuneMath.restoreStep(null, "/m/a.gguf", "/m/a.gguf"))
+        // 测的就是当前模型，最后一个组合还加载着 → reload 换回原设置
+        assertEquals(R.RELOAD, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", "/m/a.gguf"))
+        // 被取消 / 最后一个组合加载失败（readyModel 为空）→ 不能 reload（会直接 return），要 load(prev)
+        assertEquals(R.LOAD_PREV, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", null))
+        // 原来是别的模型 → load(prev)
+        assertEquals(R.LOAD_PREV, SpeedTuneMath.restoreStep("/m/b.gguf", "/m/a.gguf", "/m/a.gguf"))
+        val code = src("ui/models/SpeedTune.kt")
+        assertTrue(code.contains("restoreStep(") && code.contains("beginTune(") && code.contains("endTune("))
+        assertFalse(code.contains("prev.path == model.path -> engine.reload()"))
+    }
+
+    @Test fun speedTuneMarkerRestoredOnStartup() {
+        val dir = kotlin.io.path.createTempDirectory("tune").toFile()
+        try {
+            val orig = ModelOverrides(backend = "CPU", contextLength = 4096)
+            val a = ModelConfigRepository(dir)
+            a.update("m1") { orig }
+            a.beginTune("m1")
+            a.update("m1") { it.copy(backend = "GPU", batchSize = 128) } // 测试组合写进了设置
+            // 进程被杀：没有 endTune。下次启动 → 原设置写回、标记删除
+            val b = ModelConfigRepository(dir)
+            assertEquals(orig, b.get("m1"))
+            assertFalse(File(dir, "model_configs.tuning.json").exists())
+            assertEquals(orig, ModelConfigRepository(dir).get("m1"))
+            // 正常结束：endTune 写回并删标记
+            b.beginTune("m1")
+            b.update("m1") { it.copy(backend = "NPU") }
+            b.endTune("m1", orig)
+            assertEquals(orig, b.get("m1"))
+            assertFalse(File(dir, "model_configs.tuning.json").exists())
+            // 原来没有任何设置 → 写回后条目删除
+            val m = ModelConfigRepository.restoreTune(mapOf("m2" to ModelOverrides(backend = "GPU")), TuneMarker("m2"))
+            assertFalse(m.containsKey("m2"))
+            assertEquals(mapOf("x" to orig), ModelConfigRepository.restoreTune(mapOf("x" to orig), null))
+        } finally { dir.deleteRecursively() }
     }
 }

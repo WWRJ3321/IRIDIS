@@ -80,6 +80,8 @@ object SpeedTuner {
         job = container.scope.launch {
             val original = repo.get(model.id)
             val prev = engine.readyModel
+            // 3.4.4：测试组合会临时写进设置；先留标记，进程在测速中被杀时下次启动写回原设置。
+            repo.beginTune(model.id)
             val rows = ArrayList<TuneRow>()
             try {
                 val options = engine.backendOptions(model).filter { it.available }.map { it.backend }
@@ -144,12 +146,14 @@ object SpeedTuner {
             } finally {
                 // 恢复原设置与原来加载的模型（应用最快组合由用户决定）
                 withContext(NonCancellable) {
-                    repo.update(model.id) { original }
+                    repo.endTune(model.id, original)
                     runCatching {
-                        when {
-                            prev == null -> engine.unload()
-                            prev.path == model.path -> engine.reload()
-                            else -> engine.load(prev)
+                        // 3.4.4：被取消 / 最后一个组合加载失败时 readyModel 为空，reload() 会直接返回；
+                        // 只有测的模型此刻正加载着（测试组合）才 reload，否则直接 load(prev)。
+                        when (SpeedTuneMath.restoreStep(prev?.path, model.path, engine.readyModel?.path)) {
+                            SpeedTuneMath.Restore.UNLOAD -> engine.unload()
+                            SpeedTuneMath.Restore.RELOAD -> engine.reload()
+                            SpeedTuneMath.Restore.LOAD_PREV -> prev?.let { engine.load(it) }
                         }
                     }
                 }

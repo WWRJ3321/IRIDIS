@@ -21,6 +21,19 @@ object SpeedTuneMath {
     const val REF_PROMPT = 300f
     const val REF_GEN = 150f
 
+    /** 测完怎么恢复原来加载的模型。 */
+    enum class Restore { UNLOAD, RELOAD, LOAD_PREV }
+
+    /**
+     * 3.4.4（I-016）：原来没加载 → 卸载；原来就是被测的模型且它此刻仍处于加载好的状态（测试组合）→ reload 换回原设置；
+     * 其他（被取消、最后一个组合加载失败、原来是别的模型）→ load(prev)。reload() 在 readyModel 为空时什么都不做。
+     */
+    fun restoreStep(prevPath: String?, tunedPath: String, readyPath: String?): Restore = when {
+        prevPath == null -> Restore.UNLOAD
+        prevPath == tunedPath && readyPath == tunedPath -> Restore.RELOAD
+        else -> Restore.LOAD_PREV
+    }
+
     data class Combo(val backend: Backend, val threads: Int = 0, val batch: Int = 0)
     enum class Skip { MEMORY, UNAVAILABLE, FAILED }
     data class Row(val combo: Combo, val prefillTps: Float = 0f, val decodeTps: Float = 0f, val skip: Skip? = null) {
