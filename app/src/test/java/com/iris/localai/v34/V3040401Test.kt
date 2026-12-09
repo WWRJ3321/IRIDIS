@@ -1,5 +1,7 @@
 package com.iris.localai.v34
 
+import com.iris.localai.data.Conversation
+import com.iris.localai.data.ConversationRepository
 import com.iris.localai.data.ModelConfigRepository
 import com.iris.localai.data.ModelOverrides
 import com.iris.localai.data.TuneMarker
@@ -13,6 +15,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
 /** 3.4.4（3040401）：聊天上下边缘的模糊由硬切改为从 0 渐变。 */
 class V3040401Test {
@@ -117,5 +121,44 @@ class V3040401Test {
             assertFalse(m.containsKey("m2"))
             assertEquals(mapOf("x" to orig), ModelConfigRepository.restoreTune(mapOf("x" to orig), null))
         } finally { dir.deleteRecursively() }
+    }
+
+    // ---- I-015（B-01）删除全部对话后开着的对话不复活；回收站恢复不覆盖新内容
+
+    @Test fun restoreDoesNotOverwriteNewerChat() = runBlocking<Unit> {
+        val root = kotlin.io.path.createTempDirectory("v344r").toFile(); val dir = File(root, "chats")
+        try {
+            val repo = ConversationRepository(dir, Dispatchers.Unconfined)
+            repo.init()
+            repo.save(Conversation(id = "a", title = "旧"))
+            repo.deleteAll(permanent = false)
+            assertTrue(repo.summaries.value.isEmpty())
+            // 删除后同 id 又写了新内容
+            repo.save(Conversation(id = "a", title = "新"))
+            val restored = repo.restore("a")!!
+            assertTrue("恢复的那份应换新 id", restored.id != "a")
+            assertEquals("旧", restored.title)
+            assertEquals("新", repo.load("a")!!.title)
+            assertEquals(2, repo.summaries.value.size)
+            assertTrue(repo.trash.value.none { it.id == "a" })
+            // 没有冲突时保持原 id
+            repo.save(Conversation(id = "b", title = "B"))
+            repo.delete("b")
+            assertEquals("b", repo.restore("b")!!.id)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun deleteAllGoesThroughChatViewModel() {
+        val vm = src("ui/chat/ChatViewModel.kt")
+        val body = vm.substringAfter("fun deleteAllChats(").substringBefore("fun rename(")
+        // 先停生成、等它结束，再记下所有 id、清空当前对话，最后才移进回收站
+        val iStop = body.indexOf("stop()"); val iJoin = body.indexOf("j.join()")
+        val iIds = body.indexOf("deletedIds += ids"); val iClear = body.indexOf("conversation.value = Conversation()")
+        val iDel = body.indexOf("conversations.deleteAll(")
+        assertTrue(iStop in 0 until iJoin && iJoin < iIds && iIds < iClear && iClear < iDel)
+        assertTrue(body.contains("summaries.value.map { it.id }"))
+        assertTrue(src("ui/MainActivity.kt").contains("chat.deleteAllChats("))
+        assertTrue(src("ui/settings/StoragePage.kt").contains("onDeleteAllHistory"))
+        assertTrue(src("data/ConversationRepository.kt").contains("idTaken(it.id)"))
     }
 }

@@ -498,6 +498,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onModels = { push(Route.MODELS) },
             onOpenFiles = { push(Route.FILES) },
             onImageModels = { push(Route.IMAGEGEN) },
+            onDeleteAllHistory = { done -> chat.deleteAllChats(done) },
         )
     }
 }

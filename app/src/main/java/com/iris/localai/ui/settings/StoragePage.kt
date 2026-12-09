@@ -281,6 +281,9 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
 
     fun noteDone(text: String) { _note.value = text }
 
+    /** 3.4.4：「删除全部对话」由 ChatViewModel 执行完之后，提示并重新统计。 */
+    fun deleteAllHistoryDone() { _note.value = I18n.s(R.string.v343_wipe_done); refresh() }
+
     /** 删除已隐藏的生图模型（sd15-mnn）目录，私有与共享目录都删。 */
     fun deleteHiddenImageModels() = io {
         val p = paths()
@@ -367,6 +370,8 @@ fun StoragePage(
     onOpenFiles: () -> Unit,
     /** 生图 screen, where image models are downloaded and deleted. */
     onImageModels: (() -> Unit)? = null,
+    /** 3.4.4（I-015）：删除全部对话交给 ChatViewModel（先停生成、清空开着的对话），完成后回调。 */
+    onDeleteAllHistory: ((onDone: () -> Unit) -> Unit)? = null,
 ) {
     val storage: StorageViewModel = viewModel()
     val modelsVm: ModelsViewModel = viewModel()
@@ -656,7 +661,10 @@ fun StoragePage(
         )
         StoragePending.AllHistory -> ConfirmDialog(
             title = I18n.s(R.string.v343_wipe_title), message = I18n.s(R.string.v343_wipe_body, conversations.size),
-            confirmText = I18n.s(R.string.v343_wipe_go), onConfirm = { storage.deleteAllHistory() }, onDismiss = { pending = null },
+            confirmText = I18n.s(R.string.v343_wipe_go), onConfirm = {
+                val viaChat = onDeleteAllHistory
+                if (viaChat != null) viaChat { storage.deleteAllHistoryDone() } else storage.deleteAllHistory()
+            }, onDismiss = { pending = null },
         )
     }
 }

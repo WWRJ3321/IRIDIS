@@ -235,7 +235,9 @@ class ConversationRepository(
     suspend fun restore(id: String): Conversation? = withContext(io) {
         val conv = mutex.withLock {
             if (!isSafeId(id)) return@withLock null
-            val c = runCatching { json.decodeFromString<Conversation>(AtomicFile(trashFile(id)).readFully().decodeToString()) }.getOrNull()
+            val old = runCatching { json.decodeFromString<Conversation>(AtomicFile(trashFile(id)).readFully().decodeToString()) }.getOrNull()
+            // 3.4.4（I-015）：列表里已有同 id 的对话（删除后又写了新内容）时，恢复出来的那份换新 id，不覆盖新内容。
+            val c = old?.let { if (idTaken(it.id)) it.copy(id = java.util.UUID.randomUUID().toString()) else it }
             if (c != null) {
                 saveLocked(c)
                 AtomicFile(trashFile(id)).delete()
@@ -273,6 +275,9 @@ class ConversationRepository(
     private fun isSafeId(id: String) = id.isNotEmpty() && id.length <= 64 && id.all { it.isLetterOrDigit() || it == '-' || it == '_' }
 
     private fun fileOf(id: String) = File(dir, "$id.json")
+
+    /** 列表里或目录里已有这个 id 的对话。 */
+    private fun idTaken(id: String) = _summaries.value.any { it.id == id } || fileOf(id).exists() || File(fileOf(id).path + ".bak").exists()
 
     private fun publishLocked(list: List<ConversationSummary>) {
         val s = sorted(list)

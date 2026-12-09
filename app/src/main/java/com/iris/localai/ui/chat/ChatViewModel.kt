@@ -597,6 +597,24 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (conversation.value.id == id) conversation.value = Conversation()
     }
 
+    /**
+     * 3.4.4（I-015）：设置›存储空间「删除全部对话」走这里（以前只动仓库，开着的对话会被下一次保存带回来）。
+     * 同单条删除：先停止生成并等它结束，记下所有被删的 id（之后的保存一律丢弃），清空当前对话，再全部移进回收站。
+     */
+    fun deleteAllChats(onDone: () -> Unit = {}) = viewModelScope.launch {
+        _queued.value = sendQueue.clear()
+        stop()
+        genJob?.let { j -> kotlinx.coroutines.withTimeoutOrNull(3000) { j.join() } ?: j.cancelAndJoin() }
+        val ids = c.conversations.summaries.value.map { it.id } + conversation.value.id + listOfNotNull(viewing.value?.id)
+        deletedIds += ids
+        viewing.value = null
+        conversation.value = Conversation()
+        try {
+            c.conversations.deleteAll(permanent = false)
+            ids.forEach { c.agent.plans.clear(it) }
+        } finally { onDone() }
+    }
+
     fun rename(id: String, title: String) = viewModelScope.launch {
         c.conversations.rename(id, title)
         if (conversation.value.id == id) conversation.update { it.copy(title = title) }
