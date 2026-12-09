@@ -545,7 +545,8 @@ private fun ChatScreenContent(
             }
 
             // ---- Message list: top-down, newest at the bottom ----
-            Box(Modifier.fillMaxSize().glassBackdrop(haze).glassSource(backdrop, Iris.colors.chatBackground)) {
+            androidx.compose.runtime.key(ui.conversation.id) {
+                Box(Modifier.fillMaxSize().glassBackdrop(haze).glassSource(backdrop, Iris.colors.chatBackground)) {
                 // 外观 › 自定义背景 (inside the glass source so the composer glass blurs it too).
                 // 纯色背景: no picture, blend or glow.
                 val solidBg = settings.solidBackground
@@ -660,6 +661,7 @@ private fun ChatScreenContent(
                     }
                     }
                 }
+            }
             }
 
             // ---- Top bar: solid, no translucent scrim over the messages (user request, 1.5.0) ----
