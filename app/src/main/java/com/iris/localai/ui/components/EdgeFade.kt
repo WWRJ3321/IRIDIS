@@ -10,9 +10,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerCompositing
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -25,9 +25,10 @@ object EdgeFade {
     const val TOP_EXTRA_DP = 8f
     /** 底部渐隐区比输入框多出的长度（= 列表底部留白 16 dp）。 */
     const val BOTTOM_EXTRA_DP = 16f
-    /** 轻模糊半径（dp）与它占渐隐区的外侧比例。 */
-    const val BLUR_DP = 3f
-    const val BLUR_BAND = 0.45f
+    /** 最外侧的模糊半径（dp）。3.4.4：模糊不再硬切，从渐隐区内侧 0 渐变到最外侧 [BLUR_DP]（清晰层与模糊层按渐变交叉淡化）。 */
+    const val BLUR_DP = 4f
+    /** 模糊从渐隐区的哪一处开始出现（0 = 渐隐区内沿，1 = 屏幕边缘）；0 即整个渐隐区都参与过渡。 */
+    const val BLUR_START = 0f
     /** 渐隐曲线：区内 40% 处透明度 0.25（先慢后快，边缘更干净）。 */
     const val EASE_AT = 0.4f
     const val EASE_ALPHA = 0.25f
@@ -47,6 +48,31 @@ object EdgeFade {
         val tTop = top / heightPx
         val tBottom = 1f - bottom / heightPx
         return floatArrayOf(0f, tTop * EASE_AT, tTop, tBottom, tBottom + (1f - tBottom) * (1f - EASE_AT), 1f)
+    }
+
+    /**
+     * 3.4.4 某个位置（0..1）模糊层的权重：内容区 0，渐隐区从内沿到边缘平滑升到 1（smoothstep，无分界线）。
+     * 与 [chatEdgeFade] 里的 blurMask 一致（测试用）。
+     */
+    fun blurWeightAt(t: Float, s: FloatArray): Float {
+        fun smooth(x: Float): Float { val k = x.coerceIn(0f, 1f); return k * k * (3f - 2f * k) }
+        val topStart = s[2] * (1f - BLUR_START)
+        val bottomStart = s[3] + (1f - s[3]) * BLUR_START
+        return when {
+            t < topStart && topStart > 0f -> smooth((topStart - t) / topStart)
+            t > bottomStart && bottomStart < 1f -> smooth((t - bottomStart) / (1f - bottomStart))
+            else -> 0f
+        }
+    }
+
+    /** 模糊权重渐变的色标（位置, 权重），供绘制时组成遮罩；smoothstep 用 5 段近似。 */
+    fun blurStops(s: FloatArray): List<Pair<Float, Float>> {
+        val out = ArrayList<Pair<Float, Float>>()
+        val topStart = s[2] * (1f - BLUR_START)
+        val bottomStart = s[3] + (1f - s[3]) * BLUR_START
+        for (i in 0..5) { val t = topStart * i / 5f; out += t to blurWeightAt(t, s) }
+        for (i in 0..5) { val t = bottomStart + (1f - bottomStart) * i / 5f; out += t to blurWeightAt(t, s) }
+        return out.sortedBy { it.first }.distinctBy { it.first }
     }
 
     /** 某个位置（0..1）的不透明度，与 [stops] 一致（测试用）。 */
@@ -72,6 +98,9 @@ object EdgeFade {
 fun Modifier.chatEdgeFade(topPx: () -> Int, bottomPx: () -> Int, streaming: () -> Boolean): Modifier {
     val sharp = rememberGraphicsLayer()
     val blurred = rememberGraphicsLayer()
+    // 3.4.4：清晰层 ×(1−w) + 模糊层 ×w，w 由渐变遮罩给出，从 0 平滑升到 1，不再有硬切分界线。
+    val sharpPart = rememberGraphicsLayer()
+    val blurPart = rememberGraphicsLayer()
     val sdk = remember { android.os.Build.VERSION.SDK_INT }
     return this
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -85,16 +114,21 @@ fun Modifier.chatEdgeFade(topPx: () -> Int, bottomPx: () -> Int, streaming: () -
                 0f to clear, s[1] to ease, s[2] to Color.Black, s[3] to Color.Black, s[4] to ease, 1f to clear,
             )
             val r = EdgeFade.BLUR_DP.dp.toPx()
-            val topBand = (s[2] * size.height) * EdgeFade.BLUR_BAND
-            val bottomBand = ((1f - s[3]) * size.height) * EdgeFade.BLUR_BAND
+            val bs = EdgeFade.blurStops(s)
+            val blurMask = Brush.verticalGradient(*bs.map { (t, w) -> t to Color.Black.copy(alpha = w) }.toTypedArray())
+            val sharpMask = Brush.verticalGradient(*bs.map { (t, w) -> t to Color.Black.copy(alpha = 1f - w) }.toTypedArray())
+            val hasBand = s[2] > 0f || s[3] < 1f
             onDrawWithContent {
-                if (EdgeFade.blurOn(sdk, streaming()) && (topBand > 0f || bottomBand > 0f)) {
+                if (EdgeFade.blurOn(sdk, streaming()) && hasBand) {
                     sharp.record { this@onDrawWithContent.drawContent() }
                     blurred.renderEffect = BlurEffect(r, r, TileMode.Decal)
                     blurred.record { drawLayer(sharp) }
-                    clipRect(top = topBand, bottom = size.height - bottomBand) { drawLayer(sharp) }
-                    if (topBand > 0f) clipRect(bottom = topBand) { drawLayer(blurred) }
-                    if (bottomBand > 0f) clipRect(top = size.height - bottomBand) { drawLayer(blurred) }
+                    sharpPart.compositingStrategy = LayerCompositing.Offscreen
+                    sharpPart.record { drawLayer(sharp); drawRect(sharpMask, blendMode = BlendMode.DstIn) }
+                    blurPart.compositingStrategy = LayerCompositing.Offscreen
+                    blurPart.record { drawLayer(blurred); drawRect(blurMask, blendMode = BlendMode.DstIn) }
+                    drawLayer(sharpPart)
+                    drawLayer(blurPart)
                 } else {
                     drawContent()
                 }
