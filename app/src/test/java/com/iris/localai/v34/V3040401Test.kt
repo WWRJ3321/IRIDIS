@@ -84,15 +84,14 @@ class V3040401Test {
     // ---- I-016（B-02）测最快配置被打断后恢复原模型与原设置
 
     @Test fun speedTuneRestoresModel() {
-        val R = SpeedTuneMath.Restore
         // 原来没加载 → 卸载
-        assertEquals(R.UNLOAD, SpeedTuneMath.restoreStep(null, "/m/a.gguf", "/m/a.gguf"))
+        assertEquals(SpeedTuneMath.Restore.UNLOAD, SpeedTuneMath.restoreStep(null, "/m/a.gguf", "/m/a.gguf"))
         // 测的就是当前模型，最后一个组合还加载着 → reload 换回原设置
-        assertEquals(R.RELOAD, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", "/m/a.gguf"))
+        assertEquals(SpeedTuneMath.Restore.RELOAD, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", "/m/a.gguf"))
         // 被取消 / 最后一个组合加载失败（readyModel 为空）→ 不能 reload（会直接 return），要 load(prev)
-        assertEquals(R.LOAD_PREV, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", null))
+        assertEquals(SpeedTuneMath.Restore.LOAD_PREV, SpeedTuneMath.restoreStep("/m/a.gguf", "/m/a.gguf", null))
         // 原来是别的模型 → load(prev)
-        assertEquals(R.LOAD_PREV, SpeedTuneMath.restoreStep("/m/b.gguf", "/m/a.gguf", "/m/a.gguf"))
+        assertEquals(SpeedTuneMath.Restore.LOAD_PREV, SpeedTuneMath.restoreStep("/m/b.gguf", "/m/a.gguf", "/m/a.gguf"))
         val code = src("ui/models/SpeedTune.kt")
         assertTrue(code.contains("restoreStep(") && code.contains("beginTune(") && code.contains("endTune("))
         assertFalse(code.contains("prev.path == model.path -> engine.reload()"))

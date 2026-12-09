@@ -187,7 +187,7 @@ class V3040001Test {
         assertEquals("GPU", g.backend); assertEquals(3, g.threads); assertEquals(1024, g.batchSize)
         val t = root("app/src/main/java/com/iris/localai/ui/models/SpeedTune.kt")
         // 测完恢复原设置；可取消；内存不足跳过
-        assertTrue(t.contains("repo.update(model.id) { original }"))
+        assertTrue(t.contains("repo.update(model.id) { original }") || t.contains("repo.endTune(model.id, original)")) // 3.4.4：改由 endTune 写回并删测速标记
         assertTrue(t.contains("NonCancellable"))
         assertTrue(t.contains("cancelBenchmark()"))
         assertTrue(t.contains("Skip.MEMORY"))
