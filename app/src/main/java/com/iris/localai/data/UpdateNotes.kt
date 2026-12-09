@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.4", listOf(
+            f(R.string.b344_n1, "对话页顶部和底部的模糊过渡更自然，不再有一道分界线。"),
+            b(R.string.b344_n2, "重装 App 后，之前下载的模型授权后就能继续用，不用重新下载。"),
+            b(R.string.b344_n3, "删除全部对话后，旧对话不会再自己冒出来；从回收站恢复也不会覆盖新消息。"),
+            b(R.string.b344_n4, "「测最快配置」中途停止或出错后，会自动换回原来的模型和设置。"),
+            b(R.string.b344_n5, "内存较小的手机用 SD1.5 等单文件模型生图时，内存不够会先提醒，也可以选择仍然生成。"),
+        )),
         Release("3.4.3", listOf(
             f(R.string.b343_n1, "存储页「删除全部对话」改为全部移到回收站，30 天内可以恢复。"),
             f(R.string.b343_n2, "去掉了思考过程旁边的「关闭思考」，开关思考仍在输入框旁。"),

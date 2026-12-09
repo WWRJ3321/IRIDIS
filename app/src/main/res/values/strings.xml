@@ -2753,4 +2753,9 @@
     <string name="v344_lost_title">检测到之前下载的模型，授权后即可继续使用</string>
     <string name="v344_lost_body">需要开启「全部文件访问」才能读取 下载/IRIDIS/models 里的模型。</string>
     <string name="v344_lost_grant">去授权</string>
+    <string name="b344_n1">对话页顶部和底部的模糊过渡更自然，不再有一道分界线。</string>
+    <string name="b344_n2">重装 App 后，之前下载的模型授权后就能继续用，不用重新下载。</string>
+    <string name="b344_n3">删除全部对话后，旧对话不会再自己冒出来；从回收站恢复也不会覆盖新消息。</string>
+    <string name="b344_n4">「测最快配置」中途停止或出错后，会自动换回原来的模型和设置。</string>
+    <string name="b344_n5">内存较小的手机用 SD1.5 等单文件模型生图时，内存不够会先提醒，也可以选择仍然生成。</string>
 </resources>

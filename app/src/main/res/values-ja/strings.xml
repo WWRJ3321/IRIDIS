@@ -2752,4 +2752,9 @@
     <string name="v344_lost_title">以前にダウンロードしたモデルが見つかりました。許可すると引き続き使えます</string>
     <string name="v344_lost_body">Download/IRIDIS/models 内のモデルを読み込むには「すべてのファイルへのアクセス」を許可してください。</string>
     <string name="v344_lost_grant">許可する</string>
+    <string name="b344_n1">チャット画面の上下のぼかしが自然に変化し、境目の線が出なくなりました。</string>
+    <string name="b344_n2">アプリを再インストールした後も、許可するだけで以前ダウンロードしたモデルをそのまま使えます。</string>
+    <string name="b344_n3">すべての会話を削除した後に古い会話が再び現れなくなり、ゴミ箱から復元しても新しいメッセージが上書きされなくなりました。</string>
+    <string name="b344_n4">「最速設定を測定」を途中で止めたり失敗したりしても、元のモデルと設定に自動で戻ります。</string>
+    <string name="b344_n5">メモリの少ないスマホで SD1.5 などの単一ファイルモデルを使うとき、メモリ不足を先に知らせ、そのまま生成することもできます。</string>
 </resources>

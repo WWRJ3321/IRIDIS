@@ -2752,4 +2752,9 @@
     <string name="v344_lost_title">偵測到之前下載的模型，授權後即可繼續使用</string>
     <string name="v344_lost_body">需要開啟「所有檔案存取權」才能讀取 下載/IRIDIS/models 裡的模型。</string>
     <string name="v344_lost_grant">去授權</string>
+    <string name="b344_n1">對話頁頂部和底部的模糊過渡更自然，不再有一道分界線。</string>
+    <string name="b344_n2">重裝 App 後，之前下載的模型授權後就能繼續用，不用重新下載。</string>
+    <string name="b344_n3">刪除全部對話後，舊對話不會再自己冒出來；從回收站恢復也不會覆蓋新訊息。</string>
+    <string name="b344_n4">「測最快配置」中途停止或出錯後，會自動換回原來的模型和設定。</string>
+    <string name="b344_n5">記憶體較小的手機用 SD1.5 等單檔模型生圖時，記憶體不夠會先提醒，也可以選擇仍然生成。</string>
 </resources>

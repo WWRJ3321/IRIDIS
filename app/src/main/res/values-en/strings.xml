@@ -2752,4 +2752,9 @@
     <string name="v344_lost_title">Found models you downloaded before. Grant access to keep using them</string>
     <string name="v344_lost_body">Turn on \"All files access\" so the app can read the models in Download/IRIDIS/models.</string>
     <string name="v344_lost_grant">Grant access</string>
+    <string name="b344_n1">The blur at the top and bottom of the chat now fades in smoothly, with no visible edge.</string>
+    <string name="b344_n2">After reinstalling, models you downloaded before can be used again once you grant access, no re-download needed.</string>
+    <string name="b344_n3">After deleting all chats, old chats no longer reappear, and restoring from the trash no longer overwrites new messages.</string>
+    <string name="b344_n4">If finding the fastest setup is stopped or fails, your original model and settings are restored automatically.</string>
+    <string name="b344_n5">On phones with less memory, single-file image models like SD1.5 now warn you first when memory is short, and you can still choose to generate.</string>
 </resources>

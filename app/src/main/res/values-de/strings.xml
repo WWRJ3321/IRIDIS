@@ -2752,4 +2752,9 @@
     <string name="v344_lost_title">Früher geladene Modelle gefunden. Erteile den Zugriff, um sie weiter zu nutzen</string>
     <string name="v344_lost_body">Aktiviere „Zugriff auf alle Dateien“, damit die App die Modelle in Download/IRIDIS/models lesen kann.</string>
     <string name="v344_lost_grant">Zugriff erteilen</string>
+    <string name="b344_n1">Die Unschärfe oben und unten im Chat geht jetzt weich über, ohne sichtbare Kante.</string>
+    <string name="b344_n2">Nach einer Neuinstallation lassen sich zuvor geladene Modelle nach einer Freigabe weiter nutzen, ohne erneuten Download.</string>
+    <string name="b344_n3">Nach dem Löschen aller Chats tauchen alte Chats nicht mehr auf, und das Wiederherstellen aus dem Papierkorb überschreibt keine neuen Nachrichten mehr.</string>
+    <string name="b344_n4">Wird die Suche nach der schnellsten Einstellung abgebrochen oder schlägt fehl, werden Modell und Einstellungen automatisch zurückgesetzt.</string>
+    <string name="b344_n5">Auf Handys mit wenig Speicher warnen Einzeldatei-Bildmodelle wie SD1.5 jetzt vorab bei knappem Speicher; du kannst trotzdem generieren.</string>
 </resources>

@@ -2752,4 +2752,9 @@
     <string name="v344_lost_title">Se encontraron modelos descargados antes. Concede el acceso para seguir usándolos</string>
     <string name="v344_lost_body">Activa «Acceso a todos los archivos» para que la app pueda leer los modelos de Download/IRIDIS/models.</string>
     <string name="v344_lost_grant">Conceder acceso</string>
+    <string name="b344_n1">El desenfoque arriba y abajo del chat ahora aparece de forma suave, sin línea de corte.</string>
+    <string name="b344_n2">Tras reinstalar la app, los modelos que ya habías descargado se pueden seguir usando al dar permiso, sin volver a descargarlos.</string>
+    <string name="b344_n3">Tras borrar todos los chats, los antiguos ya no vuelven a aparecer, y restaurar desde la papelera ya no sobrescribe mensajes nuevos.</string>
+    <string name="b344_n4">Si la búsqueda de la configuración más rápida se detiene o falla, se restauran automáticamente tu modelo y ajustes originales.</string>
+    <string name="b344_n5">En móviles con poca memoria, los modelos de imagen de un solo archivo como SD1.5 ahora avisan antes si falta memoria, y aun así puedes generar.</string>
 </resources>

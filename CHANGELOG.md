@@ -2,6 +2,23 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.4
+
+- 对话页顶部和底部的模糊过渡更自然，不再有一道分界线。
+- 重装 App 后，之前下载的模型授权后就能继续用，不用重新下载。
+- 删除全部对话后，旧对话不会再自己冒出来；从回收站恢复也不会覆盖新消息。
+- 「测最快配置」中途停止或出错后，会自动换回原来的模型和设置。
+- 内存较小的手机用 SD1.5 等单文件模型生图时，内存不够会先提醒，也可以选择仍然生成。
+
+### 3.4.4 第 1 包（3040401）
+
+- 边缘模糊（I-013）：EdgeFade 去掉 clipRect 硬切，清晰层 ×(1−w)、模糊层 ×w，w 由 blurWeightAt（smoothstep）从渐隐区内沿 0 升到屏幕边缘 1；BLUR_DP 3 → 4，新增 BLUR_START=0、blurStops；仍只在 API 31+ 且非生成中开模糊。
+- 重装后模型不显示（I-007）：Android 11+、无全部文件访问、共享目录 下载/IRIDIS/models 存在但未列出模型时，模型页显示授权卡片（复用 openAllFilesAccess，ON_RESUME 刷新时重判）；新文案 3 条（7 语言）。「直接使用」登记的路径存 SharedPreferences（allowBackup=false），重装后仍需重新导入。
+- 删除全部对话（I-015）：改由 ChatViewModel.deleteAllChats()：清待发队列 → 停生成并等待（最多 3 s，超时取消）→ 记下全部 id，此后这些 id 的保存一律丢弃 → 清空当前对话 → 全部进回收站；restore() 遇同 id 改用新 UUID，不覆盖。
+- 测最快配置（I-016）：恢复时被测模型仍加载着才 reload()，否则 engine.load(prev)；测速前写标记文件，正常结束写回原设置并删标记，启动时发现标记则写回原设置。
+- 生图内存预检（I-017）：权重累加 diffusion、model、vae 中非空项（低内存模式不计 VAE），空路径按 0 计，不再 File(root, "")；NPU 路径预检与提示同步。文本编码器（llm、clip、t5）仍不计入（GPU 模式下留在 CPU、按需读文件）。
+- 版本：3.4.4 / 3040401；新增 V3040401Test；V300ReleaseTest / V310Test 首位版本改 3.4.4；V3040001Test 测速恢复断言接受 endTune。
+
 ## 3.4.3
 
 - 存储页「删除全部对话」改为全部移到回收站，30 天内可以恢复。
