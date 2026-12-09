@@ -2757,4 +2757,5 @@
     <string name="b344_n3">Nach dem Löschen aller Chats tauchen alte Chats nicht mehr auf, und das Wiederherstellen aus dem Papierkorb überschreibt keine neuen Nachrichten mehr.</string>
     <string name="b344_n4">Wird die Suche nach der schnellsten Einstellung abgebrochen oder schlägt fehl, werden Modell und Einstellungen automatisch zurückgesetzt.</string>
     <string name="b344_n5">Auf Handys mit wenig Speicher warnen Einzeldatei-Bildmodelle wie SD1.5 jetzt vorab bei knappem Speicher; du kannst trotzdem generieren.</string>
+    <string name="v345_oss_count">%1$d Komponenten, zum Anzeigen tippen</string>
 </resources>

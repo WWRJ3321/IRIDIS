@@ -188,7 +188,7 @@ object SettingsText {
         I18n.s(R.string.settings_6f492c) to listOf(I18n.s(R.string.settings_b9a753), I18n.s(R.string.settings_2a59e7)),
         I18n.s(R.string.settings_379b88) to listOf(I18n.s(R.string.settings_afcde2)),
         I18n.s(R.string.settings_0d8307) to listOf(I18n.s(R.string.settings_5b7998)), // 3.3.5：删除全部对话在存储空间页底部
-        I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.v339_diag), I18n.s(R.string.settings_699379)), // vc339 诊断 back on the home page
+        I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.v339_diag), I18n.s(R.string.tour253_replay), I18n.s(R.string.v255_notes_history), I18n.s(R.string.settings_699379)), // 3.4.5 新顺序（自上而下）
     )
 }
 
@@ -324,10 +324,9 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
 
             SectionTitle(I18n.s(R.string.settings_78944f))
             SettingsGroup {
-                // 3.2.5 vc339：「诊断」回到设置首页，日志导出、崩溃日志、NPU / 生图日志和资源诊断集中在一页。
+                // 3.4.5：从下到上 关于 IRIDIS → 更新历史 → 新手引导 → 诊断（RJ 12-09），即自上而下 诊断、新手引导、更新历史、关于。
+                // 诊断：日志导出、崩溃日志、NPU / 生图日志和资源诊断集中在一页。
                 NavItem(I18n.s(R.string.v339_diag), I18n.s(R.string.v339_diag_sub), IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
-                Divider()
-                NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
                 Divider()
                 // 新手引导: replay the spotlight tour (MainActivity runs it while tour253Done is false).
                 Box(Modifier.tourTarget(TourId.REPLAY)) {
@@ -336,8 +335,10 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 Divider()
                 // 更新历史
                 NavItem(I18n.s(R.string.v255_notes_history), I18n.s(R.string.v255_notes_history_sub), IrisIcons.Info) { showNotes = true }
+                Divider()
+                NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
             }
-            VersionFooter(SettingsText.versionLine(BuildConfig.VERSION_NAME), SettingsText.TAGLINE)
+            // 3.4.5：底部版本号与标语去掉（关于 IRIDIS 一行已显示版本）。
         }
     }
 
@@ -746,10 +747,21 @@ fun AboutPage(onBack: () -> Unit, onDeveloper: () -> Unit = {}, onOpenLicenses: 
                 )
             }
             SectionTitle(I18n.s(R.string.settings_843d86))
+            // 3.4.5：开源组件默认折叠，点开再列出全部。
+            var ossOpen by rememberSaveable { mutableStateOf(false) }
             SettingsGroup {
-                OPEN_SOURCE.forEachIndexed { i, (name, desc) ->
-                    if (i > 0) Divider()
-                    SettingsRow(name, subtitle = desc)
+                SettingsRow(
+                    I18n.s(R.string.settings_843d86), subtitle = I18n.s(R.string.v345_oss_count, OPEN_SOURCE.size),
+                    onClick = { ossOpen = !ossOpen },
+                    trailing = { Box(Modifier.graphicsLayer { rotationZ = if (ossOpen) 90f else 0f }) { Chevron() } },
+                )
+                androidx.compose.animation.AnimatedVisibility(ossOpen) {
+                    Column {
+                        OPEN_SOURCE.forEach { (name, desc) ->
+                            Divider()
+                            SettingsRow(name, subtitle = desc)
+                        }
+                    }
                 }
             }
             // 开发者选项 at the bottom of 关于 IRIDIS.

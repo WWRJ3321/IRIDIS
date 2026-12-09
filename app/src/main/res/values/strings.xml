@@ -2758,4 +2758,5 @@
     <string name="b344_n3">删除全部对话后，旧对话不会再自己冒出来；从回收站恢复也不会覆盖新消息。</string>
     <string name="b344_n4">「测最快配置」中途停止或出错后，会自动换回原来的模型和设置。</string>
     <string name="b344_n5">内存较小的手机用 SD1.5 等单文件模型生图时，内存不够会先提醒，也可以选择仍然生成。</string>
+    <string name="v345_oss_count">共 %1$d 项，点开查看</string>
 </resources>

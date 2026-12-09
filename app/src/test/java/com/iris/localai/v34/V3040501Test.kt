@@ -19,4 +19,22 @@ class V3040501Test {
         assertFalse(c.contains("AttachTile"))
         assertFalse(c.contains("onTranslateDraft(target)"))
     }
+
+    @Test fun aboutSectionOrderAndFooterRemoved() {
+        val s = src("ui/settings/SettingsScreens.kt")
+        val a = s.indexOf("NavItem(I18n.s(R.string.settings_699379)")
+        val h = s.indexOf("NavItem(I18n.s(R.string.v255_notes_history)")
+        val t = s.indexOf("NavItem(I18n.s(R.string.tour253_replay)")
+        val d = s.indexOf("NavItem(I18n.s(R.string.v339_diag)")
+        assertTrue(d in 0 until t && t < h && h < a)
+        assertFalse(s.contains("VersionFooter(SettingsText.versionLine"))
+    }
+
+    @Test fun openSourceListFoldedByDefault() {
+        val s = src("ui/settings/SettingsScreens.kt")
+        assertTrue(s.contains("var ossOpen by rememberSaveable { mutableStateOf(false) }"))
+        assertTrue(s.contains("AnimatedVisibility(ossOpen)"))
+        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi"))
+            assertTrue(dir, root("app/src/main/res/$dir/strings.xml").contains("name=\"v345_oss_count\""))
+    }
 }
