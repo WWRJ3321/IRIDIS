@@ -2766,4 +2766,5 @@
     <string name="b345_n4">\"Clean up\" now asks first and never deletes anything currently in use.</string>
     <string name="b345_n5">Models added with \"Use in place\" come back automatically after reinstalling the app and granting access.</string>
     <string name="b345_n6">Edge0 models no longer fail to load when the context length is set low.</string>
+    <string name="b345_n7">Memory estimates before loading are more accurate: GPU loads no longer count the model twice and Edge0 no longer shows a false warning. Turning off risk pop-ups also hides the memory notice.</string>
 </resources>

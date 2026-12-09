@@ -88,11 +88,11 @@ class V2214Test {
     @Test fun memoryPreflight() {
         val gb = 1024L * 1024 * 1024
         assertEquals(MemoryPreflight.Level.OK, MemoryPreflight.check(8 * gb, gb, 4096, gpu = false).level)
-        val tight = MemoryPreflight.check(3 * gb, 2 * gb, 4096, gpu = true)
+        val tight = MemoryPreflight.check(2 * gb, 2 * gb, 4096, gpu = true)
         assertTrue(tight.level != MemoryPreflight.Level.OK)
-        assertTrue(tight.message!!.contains("改用 CPU"))
+        assertFalse(tight.message!!.contains("改用 CPU"))
         assertEquals(MemoryPreflight.Level.SHORT, MemoryPreflight.check(gb, 4 * gb, 8192, gpu = false).level)
-        assertTrue(MemoryPreflight.need(gb, 4096, true) > MemoryPreflight.need(gb, 4096, false))
+        assertEquals(MemoryPreflight.need(gb, 4096, true), MemoryPreflight.need(gb, 4096, false))
         assertNull(MemoryPreflight.check(0, gb, 4096, false).message)
     }
 

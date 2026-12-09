@@ -2766,4 +2766,5 @@
     <string name="b345_n4">«Limpiar todo» ahora pide confirmación y nunca borra lo que se está usando.</string>
     <string name="b345_n5">Los modelos añadidos con «Usar tal cual» vuelven solos tras reinstalar la app y dar permiso.</string>
     <string name="b345_n6">Los modelos Edge0 ya no fallan al cargar con un contexto pequeño.</string>
+    <string name="b345_n7">Estimación de memoria más precisa antes de cargar: con GPU el modelo ya no se cuenta dos veces y Edge0 ya no da un aviso falso. Al desactivar las ventanas de riesgo tampoco aparece el aviso de memoria.</string>
 </resources>

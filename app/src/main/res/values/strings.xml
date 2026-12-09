@@ -2767,4 +2767,5 @@
     <string name="b345_n4">「一键清理」会先确认，并且不会删掉正在使用的内容。</string>
     <string name="b345_n5">用「直接使用」添加的模型，重装 App 并授权后会自动找回。</string>
     <string name="b345_n6">上下文设得较小时，Edge0 模型不再加载失败。</string>
+    <string name="b345_n7">加载前的内存估算更准：用 GPU 时不再把模型算两份，Edge0 不再误报；关掉「风险提示弹窗」后也不再显示内存提示。</string>
 </resources>

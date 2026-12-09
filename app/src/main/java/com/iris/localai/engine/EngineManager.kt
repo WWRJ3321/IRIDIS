@@ -227,6 +227,8 @@ class EngineManager(
     private fun memoryPlan(model: LocalModel, cfg: EffectiveModelConfig, gpu: Boolean): Pair<MemoryPreflight.Verdict, Boolean> {
         // 3.3.6：外部模型不占本机内存
         if (model.format == ModelFormat.REMOTE) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
+        // 3.4.5：Edge0 边用边从存储读专家，不整个进内存，按文件大小估会把 35B 算成 27 GB，也会误把上下文缩到 4096 以下
+        if (model.format == ModelFormat.EDGE0) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
         val mi = android.app.ActivityManager.MemoryInfo()
         appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
         // the vision projector (mmproj) is loaded too — count it.
@@ -542,7 +544,8 @@ class EngineManager(
                 }
                 Log.i(LoadTelemetry.TAG, "memory preflight: ${v.level} need=${MemoryPreflight.gb(v.needBytes)} avail=${MemoryPreflight.gb(v.availBytes)} moe_cpu=$moe")
                 // Beta2：只在明显不够（SHORT）时提示；「偏紧」多数能正常加载（系统会回收缓存与后台），只写日志
-                if (v.level == MemoryPreflight.Level.SHORT) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
+                // 3.4.5：「风险提示弹窗」关掉时也不显示这条提示（只写日志）
+                if (v.level == MemoryPreflight.Level.SHORT && settings.current.warnPopups) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
             }
             val crashed = crashMemory.crashed(model.id)
             val chain = GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant, moeCpu)

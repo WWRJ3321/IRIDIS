@@ -24,9 +24,13 @@ object MemoryPreflight {
     /** 3.2.5：GGUF 头算得的 KV 字节/token（[GgufQuant.Info.kvBytesPerToken]）优先，读不到才按文件大小估。 */
     fun kvPerToken(modelBytes: Long, knownKv: Long): Long = if (knownKv > 0) knownKv else kvPerToken(modelBytes)
 
+    /**
+     * 3.4.5：按文件大小算，权重只算一份。手机 GPU 与 CPU 共用内存，权重进 GPU 缓冲后映射页可回收，
+     * 原先 GPU 再加一份整模型，6.8 GB 的模型会被算成约 16 GB。[gpu] 保留参数，不再影响结果。
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun need(modelBytes: Long, contextLength: Int, gpu: Boolean, knownKv: Long = 0L): Long =
-        modelBytes + modelBytes / 8 + kvPerToken(modelBytes, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD +
-            (if (gpu) modelBytes else 0L)
+        modelBytes + modelBytes / 8 + kvPerToken(modelBytes, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD
 
     /**
      * 3.2.5：整模型常驻所需（MoE「专家按需加载」自动判定用）。权重只算一份：CPU 上是 mmap / repack，
@@ -56,11 +60,11 @@ object MemoryPreflight {
      * 专家按需加载（MoE）时的内存需求：非专家张量 + 专家张量的 25%（常驻热点页）+ KV；
      * GPU 只额外拷贝非专家部分。[extraBytes] 为 mmproj 等其它文件。
      */
+    @Suppress("UNUSED_PARAMETER")
     fun needMoe(nonExpertBytes: Long, expertBytes: Long, extraBytes: Long, contextLength: Int, gpu: Boolean, knownKv: Long = 0L): Long {
         val resident = nonExpertBytes + expertBytes / 4 + extraBytes
         val total = nonExpertBytes + expertBytes + extraBytes
-        return resident + resident / 8 + kvPerToken(total, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD +
-            (if (gpu) nonExpertBytes + extraBytes else 0L)
+        return resident + resident / 8 + kvPerToken(total, knownKv) * contextLength.coerceAtLeast(512) + OVERHEAD
     }
 
     fun check(availBytes: Long, modelBytes: Long, contextLength: Int, gpu: Boolean, needOverride: Long = 0L): Verdict {
@@ -74,7 +78,6 @@ object MemoryPreflight {
         }
         if (level == Level.OK) return Verdict(level, need, availBytes, null)
         val tip = buildList {
-            if (gpu) add(I18n.s(R.string.engine_52746f))
             if (contextLength > 2048) add(I18n.s(R.string.engine_ea59f5, maxOf(2048, contextLength / 2)))
             add(I18n.s(R.string.engine_0e6914))
         }.joinToString(I18n.s(R.string.agent_b50566))

@@ -86,4 +86,15 @@ class V3040501Test {
         org.junit.Assert.assertEquals(0, E.loadContext(0))
         assertTrue(src("engine/edge0/Edge0Engine.kt").contains("Edge0Support.loadContext(config.contextLength)"))
     }
+
+    @Test fun memoryCheckCountsWeightsOnceAndSkipsEdge0() {
+        val P = com.iris.localai.engine.load.MemoryPreflight
+        val gb = 1024L * 1024 * 1024
+        val qwen = 678L * gb / 100   // Qwen3.5 9B MNN 6.78 GB
+        org.junit.Assert.assertEquals(P.need(qwen, 8192, true), P.need(qwen, 8192, false))
+        assertTrue(P.need(qwen, 8192, true) < 10 * gb)
+        val em = src("engine/EngineManager.kt")
+        assertTrue(em.contains("if (model.format == ModelFormat.EDGE0) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK"))
+        assertTrue(em.contains("v.level == MemoryPreflight.Level.SHORT && settings.current.warnPopups"))
+    }
 }
