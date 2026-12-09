@@ -2760,4 +2760,9 @@
     <string name="v345_oss_count">共 %1$d 項，點開查看</string>
     <string name="v345_tune_restoring">正在恢復原設定…</string>
     <string name="v345_clean_all_confirm">會刪除未完成的下載、沒有對應模型的快取、暫存快取和沒被訊息引用的附件。模型和聊天記錄不動；正在使用的快取會保留。</string>
+    <string name="b345_n1">輸入框旁的「+」改成直排小選單，只留拍照、照片、檔案三項。</string>
+    <string name="b345_n2">設定裡「關於與除錯」重新排序，開源元件預設收起，頁面底部更簡潔。</string>
+    <string name="b345_n3">「測最快設定」等換回原設定後才顯示結果，結果框的按鈕不再失靈。</string>
+    <string name="b345_n4">「一鍵清理」會先確認，並且不會刪掉正在使用的內容。</string>
+    <string name="b345_n5">用「直接使用」加入的模型，重裝 App 並授權後會自動找回。</string>
 </resources>

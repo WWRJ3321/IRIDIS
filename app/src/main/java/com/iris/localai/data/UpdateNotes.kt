@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.5", listOf(
+            f(R.string.b345_n1, "输入框旁的「+」改成竖排小菜单，只留拍照、照片、文件三项。"),
+            f(R.string.b345_n2, "设置里「关于与调试」重新排序，开源组件默认收起，页面底部更简洁。"),
+            b(R.string.b345_n3, "「测最快配置」等换回原设置后才显示结果，结果框的按钮不再失灵。"),
+            b(R.string.b345_n4, "「一键清理」会先确认，并且不会删掉正在使用的内容。"),
+            b(R.string.b345_n5, "用「直接使用」添加的模型，重装 App 并授权后会自动找回。"),
+        )),
         Release("3.4.4", listOf(
             f(R.string.b344_n1, "对话页顶部和底部的模糊过渡更自然，不再有一道分界线。"),
             b(R.string.b344_n2, "重装 App 后，之前下载的模型授权后就能继续用，不用重新下载。"),

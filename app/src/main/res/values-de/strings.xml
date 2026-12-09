@@ -2760,4 +2760,9 @@
     <string name="v345_oss_count">%1$d Komponenten, zum Anzeigen tippen</string>
     <string name="v345_tune_restoring">Ursprüngliche Einstellungen werden wiederhergestellt…</string>
     <string name="v345_clean_all_confirm">Löscht unfertige Downloads, Caches ohne passendes Modell, temporäre Caches und Anhänge, die keine Nachricht nutzt. Modelle und Chats bleiben; genutzte Caches werden behalten.</string>
+    <string name="b345_n1">Das „+“ neben dem Eingabefeld ist jetzt ein kleines senkrechtes Menü mit nur Kamera, Fotos und Dateien.</string>
+    <string name="b345_n2">„Info &amp; Debugging“ in den Einstellungen ist neu sortiert, Open-Source-Komponenten sind eingeklappt und das Seitenende ist aufgeräumter.</string>
+    <string name="b345_n3">„Schnellste Einstellung finden“ zeigt das Ergebnis erst nach dem Wiederherstellen der alten Einstellungen; die Schaltflächen reagieren jetzt zuverlässig.</string>
+    <string name="b345_n4">„Aufräumen“ fragt jetzt zuerst nach und löscht nichts, was gerade verwendet wird.</string>
+    <string name="b345_n5">Mit „Direkt verwenden“ hinzugefügte Modelle sind nach Neuinstallation und Zugriffsfreigabe automatisch wieder da.</string>
 </resources>

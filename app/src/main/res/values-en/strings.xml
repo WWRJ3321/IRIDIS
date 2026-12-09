@@ -2760,4 +2760,9 @@
     <string name="v345_oss_count">%1$d components, tap to view</string>
     <string name="v345_tune_restoring">Restoring original settings…</string>
     <string name="v345_clean_all_confirm">This deletes unfinished downloads, caches with no matching model, temporary caches and attachments no message uses. Models and chats stay; caches in use are kept.</string>
+    <string name="b345_n1">The \"+\" next to the input box is now a small vertical menu with just Camera, Photos and Files.</string>
+    <string name="b345_n2">\"About &amp; debugging\" in Settings has a new order, open-source components start collapsed, and the bottom of the page is cleaner.</string>
+    <string name="b345_n3">\"Find fastest setup\" now shows results only after your original settings are restored, and the result buttons work reliably.</string>
+    <string name="b345_n4">\"Clean up\" now asks first and never deletes anything currently in use.</string>
+    <string name="b345_n5">Models added with \"Use in place\" come back automatically after reinstalling the app and granting access.</string>
 </resources>

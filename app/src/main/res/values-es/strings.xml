@@ -2760,4 +2760,9 @@
     <string name="v345_oss_count">%1$d componentes, toca para ver</string>
     <string name="v345_tune_restoring">Restaurando la configuración original…</string>
     <string name="v345_clean_all_confirm">Borra descargas sin terminar, cachés sin modelo correspondiente, cachés temporales y adjuntos que ningún mensaje usa. Los modelos y chats se conservan; las cachés en uso también.</string>
+    <string name="b345_n1">El «+» junto al cuadro de texto ahora es un menú vertical pequeño con solo Cámara, Fotos y Archivos.</string>
+    <string name="b345_n2">«Información y depuración» en Ajustes tiene un nuevo orden, los componentes de código abierto empiezan plegados y el final de la página es más limpio.</string>
+    <string name="b345_n3">«Buscar ajuste más rápido» muestra el resultado tras restaurar tu configuración, y los botones del resultado ya responden.</string>
+    <string name="b345_n4">«Limpiar todo» ahora pide confirmación y nunca borra lo que se está usando.</string>
+    <string name="b345_n5">Los modelos añadidos con «Usar tal cual» vuelven solos tras reinstalar la app y dar permiso.</string>
 </resources>
