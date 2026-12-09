@@ -126,7 +126,7 @@ class V3030603Test {
         // 外部模型拿原图，由引擎缩到 1568
         assertTrue(src("ui/chat/ChatViewModelReply.kt").contains("if (ready.model.isRemote) originals"))
         // 附件菜单的「图片」不按模型隐藏
-        assertTrue(src("ui/chat/Composer.kt").contains("AttachTile(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }"))
+        assertTrue(src("ui/chat/Composer.kt").contains("IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }"))
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
             val x = root("app/src/main/res/$dir/strings.xml")
             listOf("rm3363_no_vision", "b336_n5").forEach { assertTrue("$dir $it", x.contains("name=\"$it\"")) }
