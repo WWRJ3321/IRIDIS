@@ -63,6 +63,18 @@ object SdRules {
         return weights + compute + HEADROOM_MB
     }
 
+    /**
+     * 3.4.4：GPU 上常驻的权重字节数（diffusion + 单文件 model + VAE）。单文件模型（SD1.5 等）权重都在 [SdFiles.model]，
+     * 以前只量 diffusion/vae（空串 → File(root,"") 是目录本身 ≈4 KB），漏算整份权重。空路径按 0 计，不碰文件系统；
+     * 文本编码器（llm/clip/t5）按 te=cpu mmap，不计入。[lowMem] = VAE 也放 CPU。
+     */
+    fun gpuWeightBytes(files: SdFiles, lowMem: Boolean, size: (String) -> Long): Long =
+        listOf(files.diffusion, files.model, if (lowMem) "" else files.vae)
+            .filter { it.isNotEmpty() }.sumOf { size(it).coerceAtLeast(0) }
+
+    /** 路径为空 = 0（不要 File(root, "")，那是目录本身）。 */
+    fun sizeUnder(root: java.io.File): (String) -> Long = { p -> if (p.isEmpty()) 0L else java.io.File(root, p).length() }
+
     /** NPU — every resident weight (the encoder too unless te=disk) plus compute buffers. */
     fun neededMbHtp(diffusionBytes: Long, teBytes: Long, vaeBytes: Long, teOnDisk: Boolean, width: Int, height: Int): Long =
         neededMb(true, diffusionBytes + (if (teOnDisk) 0L else teBytes.coerceAtLeast(0)), vaeBytes, width, height)
@@ -172,15 +184,16 @@ class SdCppEngine(
         run {
             val first = order.first()
             val gpu = first == SdRules.GPU || first == ImageLowMem.GPU || model.sdq
-            val need = if (model.sdq) SdRules.neededMbHtp(File(root, files.diffusion).length(), File(root, files.llm).length(),
-                File(root, files.vae).length(), first == SdRules.HTP_LOWMEM, req.width, req.height)
-            else SdRules.neededMb(gpu, File(root, files.diffusion).length(), if (req.lowMem) 0L else File(root, files.vae).length(), req.width, req.height)
+            val size = SdRules.sizeUnder(root)
+            val need = if (model.sdq) SdRules.neededMbHtp(size(files.diffusion) + size(files.model), size(files.llm),
+                size(files.vae), first == SdRules.HTP_LOWMEM, req.width, req.height)
+            else SdRules.neededMb(gpu, SdRules.gpuWeightBytes(files, req.lowMem, size), 0L, req.width, req.height)
             val loadedHere = handle != 0L && loadedKey?.startsWith("$first|") == true
             // 「仍然生成」 skips the check once (MemAvailable leaves out apps Android can still kill).
             val force = forceOnce.also { forceOnce = false }
             if (!loadedHere && !force) {
                 val problem = if (model.sdq) SdRules.memoryProblemHtp(availMb(), need, model.name,
-                    (File(root, files.diffusion).length() + File(root, files.vae).length()) / (1024L * 1024L))
+                    SdRules.gpuWeightBytes(files, false, size) / (1024L * 1024L))
                 else SdRules.memoryProblem(availMb(), need, gpu, req.width, req.height)
                 problem?.let { return Result.failure(SdRules.LowMemory(it)) }
             }

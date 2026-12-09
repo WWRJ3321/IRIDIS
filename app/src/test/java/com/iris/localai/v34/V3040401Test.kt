@@ -1,5 +1,8 @@
 package com.iris.localai.v34
 
+import com.iris.localai.imagegen.ImageCatalog
+import com.iris.localai.imagegen.SdFiles
+import com.iris.localai.imagegen.SdRules
 import com.iris.localai.ui.components.EdgeFade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,5 +45,30 @@ class V3040401Test {
         val code = src("ui/components/EdgeFade.kt")
         assertFalse(code.contains("clipRect("))
         assertTrue(code.contains("sharpMask") && code.contains("blurMask"))
+    }
+
+    // ---- I-017（B-03）单文件生图模型内存预检要算权重
+
+    @Test fun sdSingleFileWeightsCounted() {
+        val sizes = mapOf("m.gguf" to 1_763_578_176L, "d.gguf" to 2_000L * 1024 * 1024, "v.st" to 160L * 1024 * 1024, "llm.gguf" to 2_500L * 1024 * 1024)
+        val asked = mutableListOf<String>()
+        val size: (String) -> Long = { asked += it; sizes[it] ?: 4096L }
+        // SD1.5 单文件：权重在 model 字段，diffusion/vae 为空
+        val sd15 = SdFiles("", "", "", model = "m.gguf")
+        assertEquals(1_763_578_176L, SdRules.gpuWeightBytes(sd15, false, size))
+        assertFalse("空路径不应去量文件", asked.contains(""))
+        val need = SdRules.neededMb(true, SdRules.gpuWeightBytes(sd15, false, size), 0L, 512, 512)
+        assertTrue("512² 至少要 1.7 GB 权重 + 计算余量，实际 $need", need > 2_000)
+        // 分体模型：diffusion + vae，文本编码器（te=cpu）不计；lowMem 不计 VAE
+        val split = SdFiles("d.gguf", "llm.gguf", "v.st")
+        assertEquals((2_000L + 160) * 1024 * 1024, SdRules.gpuWeightBytes(split, false, size))
+        assertEquals(2_000L * 1024 * 1024, SdRules.gpuWeightBytes(split, true, size))
+        // 目录里的 SD1.5 条目确实是单文件
+        assertTrue(ImageCatalog.SD15_GGUF.sdFiles!!.model.isNotEmpty())
+        // 空路径给 0，不去建 File(root, "")
+        assertEquals(0L, SdRules.sizeUnder(File("."))(""))
+        val code = src("imagegen/SdCppEngine.kt")
+        assertFalse(code.contains("File(root, files.diffusion).length()"))
+        assertFalse(code.contains("File(root, files.vae).length()"))
     }
 }
