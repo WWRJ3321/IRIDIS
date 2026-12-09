@@ -77,4 +77,13 @@ class V3040501Test {
         val r = src("data/ModelRepository.kt")
         assertTrue(r.contains("ModelLinks.BACKUP_NAME") && r.contains("ModelLinks.restore(null,"))
     }
+
+    @Test fun edge0ContextNeverBelowPrefillChunk() {
+        val E = com.iris.localai.engine.edge0.Edge0Support
+        org.junit.Assert.assertEquals(4096, E.loadContext(2048))
+        org.junit.Assert.assertEquals(4096, E.loadContext(1))
+        org.junit.Assert.assertEquals(8192, E.loadContext(8192))
+        org.junit.Assert.assertEquals(0, E.loadContext(0))
+        assertTrue(src("engine/edge0/Edge0Engine.kt").contains("Edge0Support.loadContext(config.contextLength)"))
+    }
 }

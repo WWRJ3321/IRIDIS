@@ -47,7 +47,7 @@ class Edge0Engine : InferenceEngine {
             val info = runCatching { Json.parseToJsonElement(Edge0Native.nativeInspect(model.path)).jsonObject }.getOrNull()
             info?.get("error")?.jsonPrimitive?.content?.let { throw EngineException(I18n.s(R.string.e265_bad_assets, it)) }
             val desc = try {
-                Edge0Native.nativeLoad(h, model.path, config.contextLength.toLong(), config.threads)
+                Edge0Native.nativeLoad(h, model.path, Edge0Support.loadContext(config.contextLength).toLong(), config.threads)
             } catch (e: Throwable) {
                 throw EngineException(I18n.s(R.string.e265_load_failed, e.message ?: e.javaClass.simpleName), e)
             }

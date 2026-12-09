@@ -2765,4 +2765,5 @@
     <string name="b345_n3">「測最快設定」等換回原設定後才顯示結果，結果框的按鈕不再失靈。</string>
     <string name="b345_n4">「一鍵清理」會先確認，並且不會刪掉正在使用的內容。</string>
     <string name="b345_n5">用「直接使用」加入的模型，重裝 App 並授權後會自動找回。</string>
+    <string name="b345_n6">上下文設得較小時，Edge0 模型不再載入失敗。</string>
 </resources>

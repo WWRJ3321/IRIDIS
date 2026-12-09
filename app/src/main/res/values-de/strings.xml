@@ -2765,4 +2765,5 @@
     <string name="b345_n3">„Schnellste Einstellung finden“ zeigt das Ergebnis erst nach dem Wiederherstellen der alten Einstellungen; die Schaltflächen reagieren jetzt zuverlässig.</string>
     <string name="b345_n4">„Aufräumen“ fragt jetzt zuerst nach und löscht nichts, was gerade verwendet wird.</string>
     <string name="b345_n5">Mit „Direkt verwenden“ hinzugefügte Modelle sind nach Neuinstallation und Zugriffsfreigabe automatisch wieder da.</string>
+    <string name="b345_n6">Edge0-Modelle laden jetzt auch bei kleiner Kontextlänge.</string>
 </resources>

@@ -25,6 +25,12 @@ object Edge0Support {
         return lines.all { cpuOk(abis, it.substringAfter(':')) }
     }
 
+    /** 3.4.5：edge0-infer 一次预填 4096 个 token，上下文比它小就报「Prefill chunk is outside context capacity」。 */
+    const val MIN_CONTEXT = 4096
+
+    /** 传给原生加载的上下文：≤0 交给引擎默认；比 [MIN_CONTEXT] 小就抬到 [MIN_CONTEXT]。 */
+    fun loadContext(requested: Int): Int = if (requested <= 0) 0 else maxOf(requested, MIN_CONTEXT)
+
     @Volatile private var cached: Boolean? = null
 
     fun deviceOk(): Boolean = cached ?: runCatching {

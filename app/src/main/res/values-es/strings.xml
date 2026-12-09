@@ -2765,4 +2765,5 @@
     <string name="b345_n3">«Buscar ajuste más rápido» muestra el resultado tras restaurar tu configuración, y los botones del resultado ya responden.</string>
     <string name="b345_n4">«Limpiar todo» ahora pide confirmación y nunca borra lo que se está usando.</string>
     <string name="b345_n5">Los modelos añadidos con «Usar tal cual» vuelven solos tras reinstalar la app y dar permiso.</string>
+    <string name="b345_n6">Los modelos Edge0 ya no fallan al cargar con un contexto pequeño.</string>
 </resources>
