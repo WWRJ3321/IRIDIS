@@ -478,6 +478,10 @@ data class AppSettings(
     val lastUpdateCheck: Long = 0L,
     /** 用户选了「忽略此版本」的 tag（如 v3.3.0）。 */
     val skippedUpdateTag: String = "",
+
+    // ---- 3.4.4 ----
+    /** 外观 ›「输入框触摸板（实验）」：长按输入框任意区域上下拖，快速跳到自己某条消息。默认关。 */
+    val composerTouchpadScroll: Boolean = false,
 )
 
 /** How a conversation's history is fitted into the model's context window. */

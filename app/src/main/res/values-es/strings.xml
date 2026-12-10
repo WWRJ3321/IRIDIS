@@ -2322,6 +2322,8 @@
     <string name="v30_island_sub">Muestra el progreso arriba</string>
     <string name="v30_quips">Comentarios</string>
     <string name="v30_quips_sub">Una frase mientras esperas</string>
+    <string name="touchpad_scroll">Panel táctil del composer (Experimental)</string>
+    <string name="touchpad_scroll_sub">Mantén pulsado y arrastra en cualquier zona del composer para saltar a uno de tus mensajes</string>
     <string name="v30_copy_sd_log">Copiar registro</string>
     <string name="v30_tb_float_sub2">Traducir, leer pantalla, preguntar a la IA</string>
     <string name="v30_fl_notif2">Toca la burbuja para traducir, leer la pantalla o preguntar a la IA</string>

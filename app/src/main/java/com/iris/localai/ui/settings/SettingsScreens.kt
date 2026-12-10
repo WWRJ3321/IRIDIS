@@ -1375,6 +1375,14 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(start = IrisDimens.rowPadding, end = IrisDimens.rowPadding, bottom = IrisDimens.rowVerticalPadding),
                 )
             }
+            GroupGap()
+            // 3.4.4：输入框触摸板（实验）：长按输入框任意区域上下拖，快速跳到自己某条消息。
+            SettingsGroup {
+                SwitchRow(
+                    I18n.s(R.string.touchpad_scroll), s.composerTouchpadScroll,
+                    subtitle = I18n.s(R.string.touchpad_scroll_sub),
+                ) { on -> vm.update { it.copy(composerTouchpadScroll = on) } }
+            }
             SectionTitle(I18n.s(R.string.settings_8e1b94))
             SettingsGroup {
                 val hasBg = s.backgroundImage.isNotEmpty()

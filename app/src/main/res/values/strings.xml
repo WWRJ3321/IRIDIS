@@ -2323,6 +2323,8 @@
     <string name="v30_island_sub">下载、生图、加载时在顶部显示进度</string>
     <string name="v30_quips">闲言碎语</string>
     <string name="v30_quips_sub">等待时轮换一句小话</string>
+    <string name="touchpad_scroll">输入框触摸板（实验）</string>
+    <string name="touchpad_scroll_sub">长按输入框任意区域拖动，快速跳到你的某条消息</string>
     <string name="v30_copy_sd_log">复制生图日志</string>
     <string name="v30_tb_float_sub2">翻译、识屏、问 AI</string>
     <string name="v30_fl_notif2">点小球打开翻译、识屏、问 AI</string>
