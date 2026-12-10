@@ -1094,25 +1094,6 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         return true
     }
 
-    /** Beta3 一句话手机操作；false = phone 工具被关掉 / 禁止（交给模型）。 */
-    internal fun quickPhoneCommand(userText: String, act: com.iris.localai.agent.tools.PhoneQuick.Act): Boolean {
-        val ag = c.agent.settings.current
-        if (!ag.isEnabled(PhoneTool) || ag.permission(PhoneTool) == Permission.DENY) return false
-        val Q = com.iris.localai.agent.tools.PhoneQuick
-        val reply = runCatching {
-            val raw = Q.run(act, c.agent.phone)
-            if (!Q.ok(raw)) I18n.s(R.string.v31_pq_perm) else when (act) {
-                is com.iris.localai.agent.tools.PhoneQuick.Act.Torch -> I18n.s(if (raw.endsWith("on")) R.string.v31_pq_torch_on else R.string.v31_pq_torch_off)
-                is com.iris.localai.agent.tools.PhoneQuick.Act.Brightness -> I18n.s(R.string.v31_pq_bright, act.level)
-                is com.iris.localai.agent.tools.PhoneQuick.Act.Volume -> I18n.s(R.string.v31_pq_volume, act.level)
-                is com.iris.localai.agent.tools.PhoneQuick.Act.Ringer -> I18n.s(when (act.mode) { "silent" -> R.string.v31_pq_silent; "vibrate" -> R.string.v31_pq_vibrate; else -> R.string.v31_pq_normal })
-            }
-        }.getOrElse { I18n.s(R.string.v31_pq_fail, it.message ?: "") }
-        append(ChatMessage(role = Role.USER, content = userText))
-        append(ChatMessage(role = Role.ASSISTANT, content = reply))
-        return true
-    }
-
     /** 「记住：…」: the user's line and a short confirmation are added to the chat; the model is not called. */
     internal fun rememberCommand(userText: String, fact: String) {
         append(ChatMessage(role = Role.USER, content = userText))

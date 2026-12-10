@@ -31,19 +31,6 @@ import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisType
 
-/**
- * 2.2.0, 设置 › 模型与加载 › GenieX (full flavour): the downloadable runtime.
- * the global GGUF engine switch is gone — a GGUF model on the NPU runs on GenieX, on GPU / CPU on llama.cpp.
- */
-@Composable
-internal fun GenieXSection(vm: SettingsViewModel, gx: GenieXSupport) {
-    SectionTitle(I18n.s(R.string.settings_0ab786))
-    SettingsGroup {
-        GenieXRuntimeRow(gx, onInstall = vm::installGeniex, onCancel = vm::cancelGeniex, onDelete = vm::deleteGeniex)
-    }
-    GroupFootnote(I18n.s(R.string.settings_9a3ae4))
-}
-
 @Composable
 internal fun GenieXRuntimeRow(gx: GenieXSupport, onInstall: () -> Unit, onCancel: () -> Unit, onDelete: () -> Unit) {
     LaunchedEffect(gx) { gx.refreshState() }

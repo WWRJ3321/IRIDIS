@@ -175,8 +175,6 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     /** 「识图清晰度」 (px; takes effect with the next picture, no reload). */
     fun setVisionSide(side: Int) { update { it.copy(visionSide = VisionQuality.of(side).side) } }
 
-    fun deleteAllConversations() = viewModelScope.launch { c.conversations.deleteAll() }
-
     // ---- voice packs ----
     fun packBytes(pack: VoicePack) = c.voiceStore.totalBytes(pack)
 

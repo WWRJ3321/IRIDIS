@@ -17,7 +17,6 @@ object KbEmbedNative {
     @JvmStatic external fun nativeEmbedLoad(pathUtf8: ByteArray, threads: Int): Long
     /** L2-normalised vector, or null on failure. */
     @JvmStatic external fun nativeEmbed(handle: Long, textUtf8: ByteArray): FloatArray?
-    @JvmStatic external fun nativeEmbedDim(handle: Long): Int
     @JvmStatic external fun nativeEmbedFree(handle: Long)
 
     fun load(path: String, threads: Int): Long =

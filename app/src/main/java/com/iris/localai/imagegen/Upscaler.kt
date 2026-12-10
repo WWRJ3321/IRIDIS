@@ -17,7 +17,6 @@ import java.io.File
 object UpscaleNative {
     val available: Boolean by lazy { runCatching { System.loadLibrary("iris_upscale") }.isSuccess }
     @JvmStatic external fun nativeLoad(path: String, threads: Int, tile: Int): Long
-    @JvmStatic external fun nativeScale(handle: Long): Int
     @JvmStatic external fun nativeUpscale(handle: Long, rgb: ByteArray, width: Int, height: Int): ByteArray?
     @JvmStatic external fun nativeProgress(): Int
     @JvmStatic external fun nativeLastError(): String

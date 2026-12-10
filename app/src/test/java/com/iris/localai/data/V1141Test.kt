@@ -14,11 +14,10 @@ class V1141Test {
 
     @Test fun appearanceDefaults() {
         val s = AppSettings()
-        assertFalse("top-bar capsules off by default", s.topBarCapsules)
         assertTrue(s.showStatusRack)
         // settings saved by 1.14.0 (no new keys) still load
         val old = json.decodeFromString(AppSettings.serializer(), "{}")
-        assertFalse(old.topBarCapsules)
+        assertTrue(old.showStatusRack)
     }
 
 

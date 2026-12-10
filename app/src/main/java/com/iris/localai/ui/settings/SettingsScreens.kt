@@ -1333,7 +1333,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 CheckRow(
                     I18n.s(R.string.v30_style_liquid),
                     selected = curStyle == IrisStyle.LIQUID,
-                ) { vm.update { it.copy(uiStyle = IrisStyle.LIQUID.id, liquidGlass = true) } }
+                ) { vm.update { it.copy(uiStyle = IrisStyle.LIQUID.id) } }
             }
             SectionTitle(I18n.s(R.string.settings_9970ad))
             SettingsGroup {
@@ -1483,8 +1483,6 @@ fun DeveloperPage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPa
                 Divider()
                 // 2.7.2：崩溃后显示报告（与意外退出弹窗里的「不再提示」是同一个设置）
                 SwitchRow(I18n.s(R.string.v272_crash_popup), s.crashReportPopup, subtitle = I18n.s(R.string.v272_crash_popup_sub)) { on -> vm.update { it.copy(crashReportPopup = on) } }
-                Divider()
-                SwitchRow(I18n.s(R.string.settings_2c1040), s.topBarCapsules, subtitle = I18n.s(R.string.settings_65d1b5)) { on -> vm.update { it.copy(topBarCapsules = on) } }
             }
             // 运行状态 rack (2.1.3: moved here from the settings home).
             if (s.showStatusRack) {

@@ -337,8 +337,6 @@ data class AppSettings(
     val summaryTriggerPercent: Int = 75,
     /** 视觉效果: 0 = 省电, 1 = 均衡, 2 = 华丽; -1 = not yet migrated from [glassEffects]. */
     val visualEffects: Int = -1,
-    /** grey capsule behind the chat top-bar buttons (off: plain icons). */
-    val topBarCapsules: Boolean = false,
     /** 运行状态 rack at the top of 设置. */
     val showStatusRack: Boolean = true,
     /**
@@ -437,8 +435,6 @@ data class AppSettings(
     val voicePushToTalk: Boolean = false,
     /** 应用内灵动岛：长任务（生图、下载…）在顶部显示进度胶囊。 */
     val dynamicIsland: Boolean = true,
-    /** 液态玻璃：底栏、浮层等玻璃面加折射高光（Android 13+，跟随视觉效果档位）。 */
-    val liquidGlass: Boolean = true,
     /** 生成界面闲言碎语：等待时轮换的小句子。 */
     val idleQuips: Boolean = true,
     /** Beta3 悬浮窗：闲置时贴边半隐。 */

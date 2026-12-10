@@ -11,6 +11,14 @@
 - 用「直接使用」添加的模型，重装 App 并授权后会自动找回。
 - 上下文设得较小时，Edge0 模型不再加载失败。
 - 加载前的内存估算更准：用 GPU 时不再把模型算两份，Edge0 不再误报；关掉「风险提示弹窗」后也不再显示内存提示。
+- 修了几处问题：生图不再打断正在进行的回复，上下文与内存提示更准，分卷模型显示完整大小，关掉风险提示后智能体生图也不再被拦。
+
+### 3.4.5 第 4 包（3040504）
+
+- 自查 Bug（I-026）：C-01 生图页用 SD.cpp / QNN 生成前，文本模型正在回复（聊天 / 智能体 / 本地 API）就不卸载、提示「正在回复，停止后再生图」（ImageGenGuard，新文案 b345_ig_chat_busy）；C-02 内存不够时只对 GGUF、MNN 缩上下文，LiteRT（GPU/NPU）、QAIRT、Edge0 不缩，只在真的变小时提示（EngineCtx.canShrink / cutNotice）；C-03 内存预检按引擎实际上下文估（MNN ≤32768、QAIRT / LiteRT NPU 固定、GenieX GGUF ≤131072、Edge0 ≥4096），MNN / GenieX / LiteRT NPU 回报 trainContextLength，上下文面板不再列无效选项；C-04 智能体与本地 API 的 SD.cpp 生图按「风险提示弹窗」开关跳过内存预检，内存不够的报错不再提页面按钮（b345_ig_lowmem_api）；C-05「直接使用」/ 根层分卷 GGUF 第一卷把其余分卷大小算进去（GgufFolder.splitSiblings）。
+- D-03：MNN 后端里 NPU 灰行文案改为中性说法。
+- 死功能清理第一批（I-027）：删「顶栏按钮底色」开关与 topBarCapsules 字段（D-01）；删只写不读的 liquidGlass 字段（液态玻璃风格本身保留，D-04）；删无人调用的 SettingsViewModel.deleteAllConversations、ChatViewModel.quickPhoneCommand、GenieXSection 外壳、SoftKit.kt（HeroCard / HeroStatus）、Kotlin 侧未用 JNI 声明 nativeScale / nativeEmbedDim（D-13）。其余（D-05、D-06、D-09 SD1.5 CPU、D-10、D-11、D-12、D-14）排 3.4.6。
+- 版本 3040504；新增 V3040504Test（C-01~C-05 各一项 + 清理检查）；V1141Test、V178Test 去掉已删字段；更新说明 b345_n8（7 语言）。
 
 ### 3.4.5 第 3 包（3040503）
 
