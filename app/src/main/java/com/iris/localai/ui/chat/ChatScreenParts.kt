@@ -170,13 +170,19 @@ internal fun ChatEmptyState(
         var lastTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         var murmur by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
+        // 3.5.0 第 2 包：标志放大到 62 dp（原 44 dp ×1.4），并把位置报给开屏交接；开屏飞过来之前先不画，免得两个叠在一起
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.iris.localai.ui.splash.SplashHandoff.target = null } }
         Icon(
             painterResource(R.drawable.ic_iris_mark), null,
             tint = androidx.compose.ui.graphics.Color(com.iris.localai.ui.splash.IridisBrand.MARK), // 3.5.0 新标志，单色 #5B6FF5
             modifier = Modifier
                 .padding(IrisSpace.XS)
-                .size(44.dp)
-                .graphicsLayer { rotationZ = spin.value }
+                .size(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_DP.dp)
+                .onGloballyPositioned { com.iris.localai.ui.splash.SplashHandoff.target = androidx.compose.ui.geometry.Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
+                .graphicsLayer {
+                    rotationZ = spin.value
+                    alpha = if (com.iris.localai.ui.splash.SplashHandoff.active) 0f else 1f
+                }
                 .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                     val now = System.currentTimeMillis()
                     taps = if (now - lastTap < 600) taps + 1 else 1
@@ -194,7 +200,7 @@ internal fun ChatEmptyState(
                 }
                 .pulse(engine is EngineState.Loading, min = 0.35f, periodMs = 1100),
         )
-        Spacer(Modifier.height(IrisDimens.space20))
+        Spacer(Modifier.height(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_GAP_DP.dp))
         // 3.2.0 节日彩蛋：节日当天换成节日问候。
         val greet = remember { com.iris.localai.ui.quips.Holidays.greeting(java.time.LocalDate.now(), I18n.uiLang()) ?: I18n.s(R.string.chat_61295b) }
         Text(murmur ?: greet, style = IrisType.display, color = c.text, textAlign = TextAlign.Center)

@@ -1,12 +1,12 @@
 package com.iris.localai.ui.splash
 
 import android.os.Build
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
@@ -30,37 +31,86 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
+ * 开屏和主页之间的交接（3.5.0 第 2 包）。主页空状态的标志把自己在屏幕上的位置报到 [target]；
+ * 开屏播放期间 [active] 为 true，主页标志先不画（alpha 0），由开屏标志飞过去，落位那一帧开屏撤掉、主页标志接着画，
+ * 所以不会出现两个标志叠在一起。[blocked]：主界面上压着弹窗 / 引导时不飞，按「非空状态」原地缩小淡出。
+ */
+object SplashHandoff {
+    @Volatile var target: Rect? = null
+    @Volatile var blocked: Boolean = false
+    var active by androidx.compose.runtime.mutableStateOf(false)
+    /** 主页进场比例 0..1（给主界面轻微上移用）；没在播开屏时是 1。 */
+    var homeEnter by mutableFloatStateOf(1f)
+}
+
+/**
  * 3.5.0 开屏动画 variant10d（参数见 [SplashSpec]）。系统 SplashScreen 只给白底，首帧起由这里接上，
- * 盖在主界面上播约 1.4 s 再淡出；主界面在下面照常加载，不拖慢启动。
+ * 盖在主界面上播约 1.12 s 收好，再用 350 ms 飞到主页空状态的标志处交接（第 2 包）；主界面在下面照常加载，不拖慢启动。
  * 模糊用 RenderEffect（安卓 12+）；拿不到时（旧机）不模糊，其余动作照常。
  */
 @Composable
 fun IridisSplash(onFinished: () -> Unit) {
     val done by rememberUpdatedState(onFinished)
     var ms by remember { mutableFloatStateOf(0f) }
+    DisposableEffect(Unit) {
+        SplashHandoff.active = true; SplashHandoff.homeEnter = 0f
+        onDispose { SplashHandoff.active = false; SplashHandoff.homeEnter = 1f }
+    }
+    // 收好那一刻定下飞向哪里：主页空状态标志在场且没被弹窗压住就飞过去，否则原地缩小淡出
+    var dest by remember { androidx.compose.runtime.mutableStateOf<Rect?>(null) }
+    var decided by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var canvas by remember { androidx.compose.runtime.mutableStateOf(Rect.Zero) }
     LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
         while (!SplashSpec.finished(ms)) {
             ms = withFrameNanos { (it - start) / 1_000_000f }
+            if (!decided && ms >= SplashSpec.TOTAL_MS) {
+                dest = SplashHandoff.target?.takeIf { !SplashHandoff.blocked && it.width > 0f }
+                decided = true
+            }
+            SplashHandoff.homeEnter = SplashSpec.homeEnter(ms)
         }
+        // 落位：同一帧撤掉开屏、放出主页标志
+        SplashHandoff.active = false
         done()
     }
     val paths = remember { SplashSpec.PIECES.map { PathParser().parsePathString(it.d).toPath() } }
     val blurOk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Box(
         Modifier.fillMaxSize()
-            .graphicsLayer { alpha = SplashSpec.overlayAlpha(ms) }
-            .background(Color(SplashSpec.BACKGROUND))
+            // 白底在飞入时退掉，露出下面的主页（主页的淡入就是这一步）
+            .drawBehind { drawRect(Color(SplashSpec.BACKGROUND), alpha = SplashSpec.backdropAlpha(ms)) }
             // 播放期间挡住点按，免得点到下面的界面
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size((SplashSpec.BOX_UNITS * SplashSpec.UNIT_DP).dp)) {
+        Box(
+            Modifier.size((SplashSpec.BOX_UNITS * SplashSpec.UNIT_DP).dp)
+                .onGloballyPositioned { canvas = Rect(it.positionInRoot(), it.size.toSize()) }
+                .graphicsLayer {
+                    val f = SplashSpec.fly(ms)
+                    if (f > 0f) {
+                        val d = dest
+                        if (d != null && canvas.width > 0f) {
+                            val s = SplashSpec.lerp(1f, SplashSpec.handoffScale(d.width, canvas.width), f)
+                            scaleX = s; scaleY = s
+                            translationX = (d.left + d.width * SplashSpec.handoffCenterX - canvas.center.x) * f
+                            translationY = (d.top + d.width * SplashSpec.handoffCenterY - canvas.center.y) * f
+                        } else {
+                            val s = SplashSpec.lerp(1f, SplashSpec.FALLBACK_SCALE, f)
+                            scaleX = s; scaleY = s; alpha = 1f - f
+                        }
+                    }
+                },
+        ) {
             // 背后一层很淡的同色光晕
             Spacer(
                 Modifier.fillMaxSize()

@@ -2615,8 +2615,9 @@
     <string name="b346_n1">精簡掉用不上的功能和設定，安裝包更小。</string>
     <string name="b346_n3">天璣手機的 NPU 入口已移除；之前下過的 NPU 版模型會標明不能用，可直接刪除。</string>
     <string name="b346_n2">介面風格「液態玻璃」已移除，選過它的會自動換成「簡約」。</string>
-    <string name="b350_n1">換上新圖示：桌面圖示統一為新的深色混色款。</string>
-    <string name="b350_n2">新的開屏動畫：打開 App 時，標誌的十塊圖形旋轉收攏、由虛變清，約 1.4 秒後進入主畫面。</string>
-    <string name="b350_n3">關於頁和 App 內各處換成新標誌。</string>
+    <string name="b350_n1">換上新圖示：桌面圖示統一為新的淺色混色款。</string>
+    <string name="b350_n2">新的開屏動畫：打開 App 時，標誌的十塊圖形旋轉收攏、由虛變清，約 1.1 秒收好。</string>
+    <string name="b350_n3">App 內各處換成新標誌。</string>
     <string name="b350_n4">設定裡的「應用程式圖示」切換已移除，桌面圖示只保留一種；之前選過其他圖示的會自動換成新圖示。</string>
+    <string name="b350_n5">開屏動畫收好後，標誌直接飛到主畫面的位置，銜接更順；主畫面上的標誌也放大了一些。</string>
 </resources>

@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 3.5.0（3050001）：品牌——新图标（DM 一张）、开屏 variant10d、App 内新标志。 */
+/** 3.5.0（3050001）：品牌——新图标、开屏 variant10d、App 内新标志。第 2 包（3050002）起图标换 LM、开屏提速 ×0.8、关于页标志去掉，见 V3050002Test。 */
 class V3050001Test {
     private fun file(p: String) = File(p).let { if (it.exists()) it else File("../$p") }
     private fun root(p: String) = file(p).readText()
@@ -20,10 +20,10 @@ class V3050001Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050001")); assertTrue(g.contains("versionName = \"3.5.0\""))
+        assertTrue(g.contains("versionCode = 305000")); assertTrue(g.contains("versionName = \"3.5.0\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.5.0", r.version)
-        assertEquals(4, r.items.size)
+        assertTrue(r.items.size >= 4)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("未测试") || it.text.contains("未真机") })
         for (d in langs) {
@@ -36,10 +36,9 @@ class V3050001Test {
         assertTrue(ch.contains("3050001"))
     }
 
-    @Test fun launcherIconIsDmOnly() {
+    @Test fun launcherIconIsSingle() {
+        // 第 2 包起配色是 LM（V3050002Test 查颜色），这里只查结构
         val fg = res("drawable/ic_launcher_foreground.xml")
-        assertTrue(fg.contains("#6E80FF") && fg.contains("#2DB8F2"))
-        assertTrue(res("drawable/ic_launcher_background.xml").contains("#1C1A3A"))
         assertTrue(res("drawable/ic_launcher_monochrome.xml").contains("fillType=\"evenOdd\""))
         for (m in listOf("ic_launcher", "ic_launcher_round")) {
             val x = res("mipmap-anydpi-v26/$m.xml")
@@ -65,7 +64,8 @@ class V3050001Test {
         assertEquals(10, Regex("pathData=\"([^\"]+)\"").find(mark)!!.groupValues[1].count { it == 'M' })
         assertTrue(res("drawable/ic_stat_iris.xml").contains("#FFFFFFFF"))
         assertEquals(0xFF5B6FF5L, IridisBrand.MARK)
-        assertTrue(src("ui/settings/SettingsScreens.kt").contains("R.drawable.ic_iris_mark"))
+        // 第 2 包：关于页的标志去掉，只留字标
+        assertFalse(src("ui/settings/SettingsScreens.kt").contains("R.drawable.ic_iris_mark"))
         assertTrue(src("ui/welcome/WelcomeScreen.kt").contains("IridisBrand.MARK"))
         assertTrue(src("ui/chat/ChatScreenParts.kt").contains("IridisBrand.MARK"))
         assertFalse(src("floating/FloatingService.kt").contains("0xFF5660F0"))
@@ -88,13 +88,13 @@ class V3050001Test {
     @Test fun splashTimingAndColors() {
         assertEquals(10, SplashSpec.PIECES.size)
         assertEquals(5, SplashSpec.PIECES.count { it.outer })
-        assertEquals(1150, SplashSpec.PIECE_MS)
-        assertEquals(1400, SplashSpec.TOTAL_MS)
+        assertEquals(920, SplashSpec.PIECE_MS)
+        assertEquals(1120, SplashSpec.TOTAL_MS)
         assertEquals(0xFF5B6FF5L, SplashSpec.BRAND)
         assertEquals(listOf(0xFFA88CFFL, 0xFF6A86FFL, 0xFF3FC2F2L, 0xFF9C8BFFL), SplashSpec.GRADIENT.map { it.second })
-        // 外圈先、内圈晚 40 ms；顺时针错开不超过 80 ms
-        assertTrue(SplashSpec.PIECES.filter { it.outer }.all { it.delayMs in 0f..80f })
-        assertTrue(SplashSpec.PIECES.filter { !it.outer }.all { it.delayMs in 40f..120f })
+        // 外圈先、内圈晚 32 ms；顺时针错开不超过 64 ms（第 2 包 ×0.8）
+        assertTrue(SplashSpec.PIECES.filter { it.outer }.all { it.delayMs in 0f..64f })
+        assertTrue(SplashSpec.PIECES.filter { !it.outer }.all { it.delayMs in 32f..96f })
         assertEquals(0f, SplashSpec.PIECES.filter { it.outer }.minOf { it.delayMs }, 0.01f)
         assertTrue(SplashSpec.lastPieceEndMs <= SplashSpec.TOTAL_MS)
         // 缓动 cubic-bezier(0.3,0,0,1)：两端固定、单调、无回弹
@@ -115,20 +115,18 @@ class V3050001Test {
         }
         // 模糊 15→0（480 px 参考 = 72 单位）
         assertEquals(15f * 72f / 480f, SplashSpec.blurUnits(o, 0f), 0.001f)
-        // 颜色：0.7 s 前是渐变，1.3 s 起全是品牌色；转角 200°→0
-        assertEquals(0f, SplashSpec.brandMix(700f), 1e-4f)
-        assertEquals(1f, SplashSpec.brandMix(1300f), 1e-4f)
-        assertTrue(SplashSpec.stopsAt(1300f).all { it.second == 0xFF5B6FF5L })
+        // 颜色：0.56 s 前是渐变，1.04 s 起全是品牌色；转角 200°→0（第 2 包 ×0.8）
+        assertEquals(0f, SplashSpec.brandMix(560f), 1e-4f)
+        assertEquals(1f, SplashSpec.brandMix(1040f), 1e-4f)
+        assertTrue(SplashSpec.stopsAt(1040f).all { it.second == 0xFF5B6FF5L })
         assertEquals(200f, SplashSpec.gradientRotation(0f), 0.01f)
-        assertEquals(0f, SplashSpec.gradientRotation(1300f), 0.01f)
-        // 光晕 1.0 s 前保持，之后退掉
-        assertEquals(SplashSpec.HALO_ALPHA, SplashSpec.haloAlpha(900f), 1e-4f)
-        assertTrue(SplashSpec.haloAlpha(1300f) < SplashSpec.HALO_ALPHA)
-        assertEquals(0f, SplashSpec.haloAlpha(1600f), 1e-4f)
-        // 1.4 s 后 0.2 s 淡出
-        assertEquals(1f, SplashSpec.overlayAlpha(1400f), 1e-4f)
-        assertEquals(0f, SplashSpec.overlayAlpha(1600f), 1e-4f)
-        assertFalse(SplashSpec.finished(1599f)); assertTrue(SplashSpec.finished(1600f))
+        assertEquals(0f, SplashSpec.gradientRotation(1040f), 0.01f)
+        // 光晕 0.8 s 前保持，之后退掉
+        assertEquals(SplashSpec.HALO_ALPHA, SplashSpec.haloAlpha(720f), 1e-4f)
+        assertTrue(SplashSpec.haloAlpha(1040f) < SplashSpec.HALO_ALPHA)
+        assertEquals(0f, SplashSpec.haloAlpha(1280f), 1e-4f)
+        // 第 2 包：1.12 s 后 350 ms 飞入主页（结束时间见 V3050002Test）
+        assertFalse(SplashSpec.finished(1469f)); assertTrue(SplashSpec.finished(1470f))
     }
 
     @Test fun splashPlaysOncePerProcess() {

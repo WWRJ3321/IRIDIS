@@ -2615,8 +2615,9 @@
     <string name="b346_n1">Ungenutzte Funktionen und Einstellungen entfernt – die App ist kleiner.</string>
     <string name="b346_n3">Die NPU-Option für Dimensity-Handys wurde entfernt; früher geladene NPU-Modelle sind als nicht nutzbar markiert und können gelöscht werden.</string>
     <string name="b346_n2">Der Stil „Flüssigglas“ wurde entfernt; wer ihn nutzte, bekommt automatisch „Minimal“.</string>
-    <string name="b350_n1">Neues App-Symbol: Auf dem Startbildschirm erscheint jetzt das neue dunkle Farbverlauf-Design.</string>
-    <string name="b350_n2">Neue Startanimation: Die zehn Teile des Logos drehen sich zusammen und werden scharf, nach etwa 1,4 Sekunden öffnet sich die App.</string>
-    <string name="b350_n3">Die Info-Seite und andere Stellen in der App zeigen jetzt das neue Logo.</string>
+    <string name="b350_n1">Neues App-Symbol: Auf dem Startbildschirm erscheint jetzt das neue helle Farbverlauf-Design.</string>
+    <string name="b350_n2">Neue Startanimation: Die zehn Teile des Logos drehen sich zusammen und werden in etwa 1,1 Sekunden scharf.</string>
+    <string name="b350_n3">Die App zeigt überall das neue Logo.</string>
     <string name="b350_n4">Die Option „App-Symbol“ in den Einstellungen entfällt; es gibt nur noch ein Symbol, wer ein anderes gewählt hatte, bekommt automatisch das neue.</string>
+    <string name="b350_n5">Nach der Startanimation gleitet das Logo jetzt direkt an seinen Platz auf dem Startbildschirm, der Übergang ist flüssiger; das Logo dort ist auch etwas größer.</string>
 </resources>

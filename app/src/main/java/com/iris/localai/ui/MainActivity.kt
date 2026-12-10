@@ -203,28 +203,36 @@ class MainActivity : ComponentActivity() {
                     transitionSpec = { motion(reduceMotion) { IrisMotion.fadeThrough() } },
                     label = "welcome",
                 ) { accepted ->
-                    if (accepted) androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                    if (accepted) androidx.compose.foundation.layout.Box(
+                        Modifier.fillMaxSize()
+                            // 3.5.0 第 2 包：开屏标志飞向主页时，主页其余部分从下方 12 dp 轻轻上移到位（淡入由开屏白底退掉带出）
+                            .graphicsLayer { translationY = (1f - com.iris.localai.ui.splash.SplashHandoff.homeEnter) * 12.dp.toPx() },
+                    ) {
+                        val tourUp = TourLogic.shouldShow(settings.welcomeAccepted, settings.tour253Done)
+                        val notesUp = UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done, settings.notesSeen, BuildConfig.VERSION_NAME)
+                        // 主页上压着引导 / 此次更新 / 崩溃提示时，开屏标志不飞过去，原地缩小淡出
+                        com.iris.localai.ui.splash.SplashHandoff.blocked = tourUp || notesUp || crashText != null
                         // 新手引导 (spotlight tour): once after the welcome; replayable from 设置 › 关于与调试 › 新手引导.
                         AppNavigation(
                             chat,
-                            showTour = TourLogic.shouldShow(settings.welcomeAccepted, settings.tour253Done),
+                            showTour = tourUp,
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
                         )
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
                         // 升级后首次打开弹一次「此次更新」
-                        if (UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done, settings.notesSeen, BuildConfig.VERSION_NAME)) {
+                        if (notesUp) {
                             UpdateNotesSheet(BuildConfig.VERSION_NAME, history = false) {
                                 container.settings.update { it.copy(notesSeen = BuildConfig.VERSION_NAME) }
                             }
                         }
-                    } else WelcomeScreen(
+                    } else { com.iris.localai.ui.splash.SplashHandoff.blocked = true; WelcomeScreen(
                         onStart = { container.settings.update { it.copy(welcomeAccepted = true) } },
-                    )
+                    ) }
                 }
                 crashText?.let { report -> CrashDialog(report, onNeverAgain = { container.settings.update { it.copy(crashReportPopup = false) } }) { crashText = null } }
-                // 3.5.0 开屏 variant10d：系统开屏只给白底，这里无缝接上，约 1.4 s 后淡出进主界面（主界面在下面照常加载）
+                // 3.5.0 开屏 variant10d：系统开屏只给白底，这里无缝接上；约 1.12 s 收好，再 350 ms 飞到主页标志处交接（第 2 包）
                 if (splash && !reduceMotion) com.iris.localai.ui.splash.IridisSplash { splash = false }
             }
         }

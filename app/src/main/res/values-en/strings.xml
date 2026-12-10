@@ -2615,8 +2615,9 @@
     <string name="b346_n1">Removed unused features and settings; the app is smaller.</string>
     <string name="b346_n3">The NPU option for Dimensity phones was removed; NPU models you downloaded before are marked unusable and can be deleted.</string>
     <string name="b346_n2">The \"Liquid glass\" style was removed; if you used it, the app switches to \"Minimal\".</string>
-    <string name="b350_n1">New app icon: the home screen icon is now the new dark gradient design.</string>
-    <string name="b350_n2">New launch animation: the ten parts of the logo spin together and come into focus, then the app opens in about 1.4 seconds.</string>
-    <string name="b350_n3">The About page and other places in the app now use the new logo.</string>
+    <string name="b350_n1">New app icon: the home screen icon is now the new light gradient design.</string>
+    <string name="b350_n2">New launch animation: the ten parts of the logo spin together and come into focus in about 1.1 seconds.</string>
+    <string name="b350_n3">The app now uses the new logo throughout.</string>
     <string name="b350_n4">The \"App icon\" option in Settings is gone; there is now one icon, and anyone who picked another one gets the new icon automatically.</string>
+    <string name="b350_n5">After the launch animation, the logo now glides straight into place on the home screen for a smoother start, and the home screen logo is a bit bigger.</string>
 </resources>
