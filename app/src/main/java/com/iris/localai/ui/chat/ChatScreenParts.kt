@@ -172,7 +172,7 @@ internal fun ChatEmptyState(
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         Icon(
             painterResource(R.drawable.ic_iris_mark), null,
-            tint = c.text,
+            tint = androidx.compose.ui.graphics.Color(com.iris.localai.ui.splash.IridisBrand.MARK), // 3.5.0 新标志，单色 #5B6FF5
             modifier = Modifier
                 .padding(IrisSpace.XS)
                 .size(44.dp)

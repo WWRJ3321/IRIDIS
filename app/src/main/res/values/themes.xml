@@ -2,14 +2,14 @@
 <resources>
     <style name="Theme.Iris" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
-        <item name="android:windowSplashScreenBackground">@color/window_background</item>
-        <item name="android:windowSplashScreenBrandingImage">@drawable/iridis_splash_branding</item>
-        <!-- vc341：开屏图标动画 0.7 秒（≤ 1 秒） -->
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/iridis_splash_anim</item>
-        <item name="android:windowSplashScreenAnimationDuration">700</item>
+        <!-- 3.5.0：系统开屏只给白底（夜间也白底，RJ 定），无图标、无字标；随后接 Compose 开屏动画 -->
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/iridis_splash_blank</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <color name="window_background">#FFFFFFFF</color>
+    <color name="splash_background">#FFFFFFFF</color>
 </resources>

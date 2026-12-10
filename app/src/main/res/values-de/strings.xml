@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">Modell</string>
     <string name="v31_pv_more">Alles zeigen</string>
     <string name="v31_pv_less">Weniger</string>
-    <string name="v311_icon">App-Symbol</string>
-    <string name="v311_icon_default">Standard</string>
-    <string name="v311_icon_night">Nacht</string>
-    <string name="v311_icon_aurora">Aurora</string>
     <string name="v311_mnn_whole">MNN-Modell (ganzer Ordner)</string>
     <string name="v311_mnn_none">Keine nutzbaren MNN-Modelldateien</string>
     <string name="v311_vc_prep">Wird vorbereitet</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">Ungenutzte Funktionen und Einstellungen entfernt – die App ist kleiner.</string>
     <string name="b346_n3">Die NPU-Option für Dimensity-Handys wurde entfernt; früher geladene NPU-Modelle sind als nicht nutzbar markiert und können gelöscht werden.</string>
     <string name="b346_n2">Der Stil „Flüssigglas“ wurde entfernt; wer ihn nutzte, bekommt automatisch „Minimal“.</string>
+    <string name="b350_n1">Neues App-Symbol: Auf dem Startbildschirm erscheint jetzt das neue dunkle Farbverlauf-Design.</string>
+    <string name="b350_n2">Neue Startanimation: Die zehn Teile des Logos drehen sich zusammen und werden scharf, nach etwa 1,4 Sekunden öffnet sich die App.</string>
+    <string name="b350_n3">Die Info-Seite und andere Stellen in der App zeigen jetzt das neue Logo.</string>
+    <string name="b350_n4">Die Option „App-Symbol“ in den Einstellungen entfällt; es gibt nur noch ein Symbol, wer ein anderes gewählt hatte, bekommt automatisch das neue.</string>
 </resources>

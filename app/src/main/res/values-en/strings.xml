@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">Model</string>
     <string name="v31_pv_more">Show all</string>
     <string name="v31_pv_less">Show less</string>
-    <string name="v311_icon">App icon</string>
-    <string name="v311_icon_default">Default</string>
-    <string name="v311_icon_night">Night</string>
-    <string name="v311_icon_aurora">Aurora</string>
     <string name="v311_mnn_whole">MNN model (whole folder)</string>
     <string name="v311_mnn_none">No usable MNN model files</string>
     <string name="v311_vc_prep">Getting ready</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">Removed unused features and settings; the app is smaller.</string>
     <string name="b346_n3">The NPU option for Dimensity phones was removed; NPU models you downloaded before are marked unusable and can be deleted.</string>
     <string name="b346_n2">The \"Liquid glass\" style was removed; if you used it, the app switches to \"Minimal\".</string>
+    <string name="b350_n1">New app icon: the home screen icon is now the new dark gradient design.</string>
+    <string name="b350_n2">New launch animation: the ten parts of the logo spin together and come into focus, then the app opens in about 1.4 seconds.</string>
+    <string name="b350_n3">The About page and other places in the app now use the new logo.</string>
+    <string name="b350_n4">The \"App icon\" option in Settings is gone; there is now one icon, and anyone who picked another one gets the new icon automatically.</string>
 </resources>

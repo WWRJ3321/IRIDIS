@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">模型</string>
     <string name="v31_pv_more">展開</string>
     <string name="v31_pv_less">收合</string>
-    <string name="v311_icon">應用程式圖示</string>
-    <string name="v311_icon_default">預設</string>
-    <string name="v311_icon_night">夜色</string>
-    <string name="v311_icon_aurora">極光</string>
     <string name="v311_mnn_whole">MNN 模型（整個資料夾）</string>
     <string name="v311_mnn_none">沒有可用的 MNN 模型檔案</string>
     <string name="v311_vc_prep">準備中</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">精簡掉用不上的功能和設定，安裝包更小。</string>
     <string name="b346_n3">天璣手機的 NPU 入口已移除；之前下過的 NPU 版模型會標明不能用，可直接刪除。</string>
     <string name="b346_n2">介面風格「液態玻璃」已移除，選過它的會自動換成「簡約」。</string>
+    <string name="b350_n1">換上新圖示：桌面圖示統一為新的深色混色款。</string>
+    <string name="b350_n2">新的開屏動畫：打開 App 時，標誌的十塊圖形旋轉收攏、由虛變清，約 1.4 秒後進入主畫面。</string>
+    <string name="b350_n3">關於頁和 App 內各處換成新標誌。</string>
+    <string name="b350_n4">設定裡的「應用程式圖示」切換已移除，桌面圖示只保留一種；之前選過其他圖示的會自動換成新圖示。</string>
 </resources>

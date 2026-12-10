@@ -9,7 +9,6 @@ import com.iris.localai.ui.chat.ActionIcons
 import com.iris.localai.ui.chat.ThinkMotion
 import com.iris.localai.ui.chat.VoiceLayout
 import com.iris.localai.ui.markdown.CiteBadge
-import com.iris.localai.ui.settings.AppIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -61,24 +60,12 @@ class V311Test {
 
     // ---- C 应用图标
 
-    @Test fun appIconPlanEnablesTargetFirst() {
-        for (v in AppIcons.Variant.entries) {
-            val p = AppIcons.plan(v)
-            assertEquals(v to true, p.first())
-            assertEquals(1, p.count { it.second })
-            assertEquals(AppIcons.Variant.entries.toSet(), p.map { it.first }.toSet())
-        }
-    }
-
-    @Test fun appIconResolve() {
-        assertEquals(AppIcons.Variant.DEFAULT, AppIcons.resolve(emptyMap()))
-        assertEquals(AppIcons.Variant.NIGHT, AppIcons.resolve(mapOf(AppIcons.Variant.DEFAULT to 2, AppIcons.Variant.NIGHT to 1)))
-        assertEquals(AppIcons.Variant.AURORA, AppIcons.resolve(mapOf(AppIcons.Variant.AURORA to 1)))
-        // nothing on → treated as default (never lose the launcher entry in the picker)
-        assertEquals(AppIcons.Variant.DEFAULT, AppIcons.resolve(AppIcons.Variant.entries.associateWith { 2 }))
+    // 3.5.0：「应用图标」切换去掉（AppIcons 删除），三个启动入口保留且都指向同一张新图标
+    @Test fun launcherAliasesKeptWithOneIcon() {
         val manifest = src("AndroidManifest.xml")
         assertTrue(manifest.contains("android:name=\".ui.LauncherDefault\"") && manifest.contains(".ui.LauncherNight") && manifest.contains(".ui.LauncherAurora"))
         assertEquals(3, Regex("android.intent.category.LAUNCHER\" />").findAll(manifest.substringAfter("<application")).count())
+        assertFalse(manifest.contains("ic_launcher_night") || manifest.contains("ic_launcher_aurora"))
     }
 
     // ---- D MNN 搜索

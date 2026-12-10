@@ -869,6 +869,12 @@ private fun AboutHeroCard() {
             0f to c.surface.copy(alpha = if (c.isDark) 0.04f else 0.10f), 0.6f to Color.Transparent, 1f to c.surface.copy(alpha = if (c.isDark) 0.18f else 0.16f),
         )))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // 3.5.0：关于页加上新标志（单色 #5B6FF5），彩蛋时和字标一起转
+            Icon(
+                painterResource(R.drawable.ic_iris_mark), null, tint = Color(com.iris.localai.ui.splash.IridisBrand.MARK),
+                modifier = Modifier.size(44.dp).graphicsLayer { rotationY = spin.value; cameraDistance = 24f * density },
+            )
+            Spacer(Modifier.height(IrisDimens.space12))
             Box(Modifier.height(36.dp).graphicsLayer { rotationY = spin.value; cameraDistance = 24f * density }, contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.iridis_wordmark_ink), "IRIDIS", tint = c.text, modifier = Modifier.height(36.dp).width(207.dp))
                 androidx.compose.foundation.Image(painterResource(R.drawable.iridis_wordmark_accent), null, modifier = Modifier.height(36.dp).width(207.dp))
@@ -1353,9 +1359,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 Divider()
                 SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
             }
-            // 3.1.1 应用图标
-            SectionTitle(I18n.s(R.string.v311_icon))
-            SettingsGroup { AppIconPicker() }
+            // 3.5.0：桌面图标只有一张，「应用图标」切换已去掉
             // 对话文字大小（vc283）：只缩放对话正文，下方预览即时跟着变。
             GroupGap()
             SettingsGroup {

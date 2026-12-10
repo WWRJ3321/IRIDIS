@@ -20,7 +20,7 @@ class V343Test {
     @Test fun version() {
         val g = root("app/build.gradle.kts")
         assertTrue(344 <= Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt())
-        assertTrue(Regex("versionName = \"3\\.[34]\\.[0-9]\"").containsMatchIn(g))
+        assertTrue(Regex("versionName = \"3\\.[345]\\.[0-9]\"").containsMatchIn(g))
     }
 
     @Test fun release() {

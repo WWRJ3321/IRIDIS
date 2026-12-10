@@ -188,10 +188,8 @@ class V3040601Test {
     // ---- 版本 / 记录
 
     @Test fun release() {
-        val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3040601")); assertTrue(g.contains("versionName = \"3.4.6\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.4.6", r.version)
+        // 3.5.0 起版本号与首位更新说明由 V3050001Test 检查；这里只确认 3.4.6 这条还在
+        val r = UpdateNotes.RELEASES.first { it.version == "3.4.6" }
         assertEquals(3, r.items.size)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("未测试") || it.text.contains("未真机") })

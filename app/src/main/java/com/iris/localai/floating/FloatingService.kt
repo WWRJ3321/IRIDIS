@@ -288,7 +288,7 @@ class FloatingService : Service() {
             setImageResource(R.drawable.ic_iris_mark)
             setColorFilter(android.graphics.Color.WHITE)
             val pad = size / 4; setPadding(pad, pad, pad, pad)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF5660F0.toInt(), 0xFF18B4D2.toInt())).apply { shape = GradientDrawable.OVAL }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(com.iris.localai.ui.splash.IridisBrand.GRADIENT_START.toInt(), com.iris.localai.ui.splash.IridisBrand.GRADIENT_END.toInt())).apply { shape = GradientDrawable.OVAL }
             elevation = dp(6f).toFloat()
             alpha = 0f; scaleX = 0.4f; scaleY = 0.4f
             contentDescription = "IRIDIS"

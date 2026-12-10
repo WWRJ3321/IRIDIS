@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.5.0", listOf(
+            f(R.string.b350_n1, "换上新图标：桌面图标统一为新的深色混色款。"),
+            f(R.string.b350_n2, "新的开屏动画：打开 App 时，标志的十块图形旋转收拢、由虚变清，约 1.4 秒后进入主界面。"),
+            f(R.string.b350_n3, "关于页和 App 内各处换成新标志。"),
+            f(R.string.b350_n4, "设置里的「应用图标」切换已去掉，桌面图标只保留一种；之前选过其他图标的会自动换成新图标。"),
+        )),
         Release("3.4.6", listOf(
             f(R.string.b346_n1, "精简掉用不上的功能和设置，安装包更小。"),
             f(R.string.b346_n2, "界面风格「液态玻璃」已移除，选过它的会自动换成「简约」。"),

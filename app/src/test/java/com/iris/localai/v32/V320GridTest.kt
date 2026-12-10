@@ -45,7 +45,8 @@ class V320ExtrasTest {
         val night = listOf(java.io.File("app/src/main/res/drawable-night"), java.io.File("src/main/res/drawable-night")).first { it.parentFile.exists() }
         assertFalse(java.io.File(night, "ic_launcher_background.xml").exists())
         assertFalse(java.io.File(night, "ic_launcher_foreground.xml").exists())
-        assertTrue(src("res/mipmap-anydpi-v26/ic_launcher_night.xml").contains("@drawable/ic_launcher_foreground_night"))
+        // 3.5.0：夜色图标删除，桌面图标只有一张
+        assertFalse(listOf(java.io.File("app/src/main/res/mipmap-anydpi-v26/ic_launcher_night.xml"), java.io.File("src/main/res/mipmap-anydpi-v26/ic_launcher_night.xml")).any { it.exists() })
     }
 
     @Test fun holidays() {

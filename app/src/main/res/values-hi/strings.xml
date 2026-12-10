@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">मॉडल</string>
     <string name="v31_pv_more">सब दिखाएँ</string>
     <string name="v31_pv_less">कम दिखाएँ</string>
-    <string name="v311_icon">ऐप आइकन</string>
-    <string name="v311_icon_default">डिफ़ॉल्ट</string>
-    <string name="v311_icon_night">रात</string>
-    <string name="v311_icon_aurora">अरोरा</string>
     <string name="v311_mnn_whole">MNN मॉडल (पूरा फ़ोल्डर)</string>
     <string name="v311_mnn_none">कोई उपयोगी MNN मॉडल फ़ाइल नहीं</string>
     <string name="v311_vc_prep">तैयारी</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">बेकार फ़ीचर और सेटिंग हटाईं, ऐप अब छोटा है।</string>
     <string name="b346_n3">Dimensity फ़ोन का NPU विकल्प हटा दिया गया; पहले डाउनलोड किए NPU मॉडल \'नहीं चलेगा\' दिखेंगे, उन्हें हटा सकते हैं।</string>
     <string name="b346_n2">\"लिक्विड ग्लास\" स्टाइल हटा दी गई; जिसने चुनी थी, उसे अपने-आप \"मिनिमल\" मिलेगी।</string>
+    <string name="b350_n1">नया ऐप आइकन: होम स्क्रीन पर अब नया गहरे ग्रेडिएंट वाला आइकन है।</string>
+    <string name="b350_n2">नया शुरुआती एनिमेशन: लोगो के दस हिस्से घूमते हुए जुड़ते और साफ़ होते हैं, लगभग 1.4 सेकंड में ऐप खुलता है।</string>
+    <string name="b350_n3">\'परिचय\' पेज और ऐप में बाकी जगहों पर अब नया लोगो है।</string>
+    <string name="b350_n4">सेटिंग्स से \'ऐप आइकन\' विकल्प हटा दिया गया है; अब एक ही आइकन है, और जिन्होंने दूसरा चुना था उन्हें अपने-आप नया आइकन मिलेगा।</string>
 </resources>

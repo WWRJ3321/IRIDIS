@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">Modelo</string>
     <string name="v31_pv_more">Ver todo</string>
     <string name="v31_pv_less">Ver menos</string>
-    <string name="v311_icon">Icono de la app</string>
-    <string name="v311_icon_default">Predeterminado</string>
-    <string name="v311_icon_night">Noche</string>
-    <string name="v311_icon_aurora">Aurora</string>
     <string name="v311_mnn_whole">Modelo MNN (carpeta completa)</string>
     <string name="v311_mnn_none">No hay archivos de modelo MNN utilizables</string>
     <string name="v311_vc_prep">Preparando</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">Se quitaron funciones y ajustes sin uso; la app ocupa menos.</string>
     <string name="b346_n3">Se quitó la opción de NPU para móviles Dimensity; los modelos NPU que descargaste aparecen como no disponibles y puedes borrarlos.</string>
     <string name="b346_n2">Se quitó el estilo «Vidrio líquido»; si lo usabas, la app pasa a «Minimalista».</string>
+    <string name="b350_n1">Nuevo icono: el icono de la pantalla de inicio ahora es el nuevo diseño oscuro con degradado.</string>
+    <string name="b350_n2">Nueva animación de inicio: las diez piezas del logo giran, se juntan y se enfocan; la app se abre en unos 1,4 segundos.</string>
+    <string name="b350_n3">La página Acerca de y otras partes de la app usan el nuevo logo.</string>
+    <string name="b350_n4">Se quitó la opción \"Icono de la app\" de Ajustes; ahora hay un solo icono y quien eligió otro recibe el nuevo automáticamente.</string>
 </resources>

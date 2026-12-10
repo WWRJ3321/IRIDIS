@@ -68,7 +68,7 @@ class V3040001Test {
     @Test fun noiseRemoved() {
         assertFalse(src("ui/chat/ChatScreen.kt").contains("showNotice(ComposerText.agentNotice"))
         assertFalse(src("ui/chat/ChatViewModel.kt").contains("R.string.del244_done"))
-        assertFalse(src("ui/settings/AppIcons.kt").contains("v311_icon_done"))
+        // 3.5.0：AppIcons.kt 整个删除（应用图标切换去掉）
         assertFalse(src("ui/agent/KnowledgePage.kt").contains("R.string.kb232_saved"))
         assertFalse(src("ui/character/CharactersPage.kt").contains("R.string.kb232_saved"))
         val h = src("ui/imagegen/ImageHistory.kt")

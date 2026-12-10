@@ -167,8 +167,11 @@ class MainActivity : ComponentActivity() {
         val crash = if (savedInstanceState == null) CrashReporter.takeReport(this, container.settings.current.crashReportPopup) else null
         if (savedInstanceState == null) handleIntent(intent)
         if (savedInstanceState == null) com.iris.localai.widget.QuickLaunch.publishShortcuts(this) // 3.0
+        // 3.5.0：开屏动画只在冷启动播一次（进程里第一次建这个页面）
+        val playSplash = savedInstanceState == null && com.iris.localai.ui.splash.SplashGate.claim()
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
+            var splash by rememberSaveable { mutableStateOf(playSplash) }
             var crashText by rememberSaveable { mutableStateOf(crash) }
             val powerSave = rememberPowerSaveMode()
             val reduceMotion = rememberReduceMotion()
@@ -221,6 +224,8 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 crashText?.let { report -> CrashDialog(report, onNeverAgain = { container.settings.update { it.copy(crashReportPopup = false) } }) { crashText = null } }
+                // 3.5.0 开屏 variant10d：系统开屏只给白底，这里无缝接上，约 1.4 s 后淡出进主界面（主界面在下面照常加载）
+                if (splash && !reduceMotion) com.iris.localai.ui.splash.IridisSplash { splash = false }
             }
         }
     }

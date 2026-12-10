@@ -91,21 +91,18 @@ class V341Test {
     }
 
     @Test fun splashAnimation() {
+        // 3.5.0：旧 AVD 开屏删除，系统开屏只给白底，动画改由 Compose 画（见 V3050001Test）
         for (d in listOf("values", "values-night")) {
             val t = src("res/$d/themes.xml")
-            assertTrue(t.contains("@drawable/iridis_splash_anim"))
-            val ms = Regex("windowSplashScreenAnimationDuration\">(\\d+)<").find(t)!!.groupValues[1].toInt()
-            assertTrue(ms in 1..1000)
+            assertFalse(t.contains("@drawable/iridis_splash_anim"))
+            assertTrue(t.contains("@drawable/iridis_splash_blank"))
         }
-        val avd = src("res/drawable/iridis_splash_anim.xml")
-        assertTrue(avd.contains("<animated-vector"))
-        Regex("android:duration=\"(\\d+)\"").findAll(avd).forEach { assertTrue(it.groupValues[1].toInt() <= 1000) }
     }
 
     @Test fun release() {
         val g = root("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 341)
-        assertTrue(Regex("versionName = \"3\\.[34]\\.\\d+\"").containsMatchIn(g)) // 3.3.x
+        assertTrue(Regex("versionName = \"3\\.[345]\\.\\d+\"").containsMatchIn(g)) // 3.3.x
         val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertTrue(r.items.any { it.res == R.string.b330_n1 })
         assertTrue(r.items.any { it.res == R.string.b330_n7 })

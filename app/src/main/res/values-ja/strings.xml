@@ -2323,10 +2323,6 @@
     <string name="v31_pv_model">モデル</string>
     <string name="v31_pv_more">すべて表示</string>
     <string name="v31_pv_less">閉じる</string>
-    <string name="v311_icon">アプリアイコン</string>
-    <string name="v311_icon_default">標準</string>
-    <string name="v311_icon_night">ナイト</string>
-    <string name="v311_icon_aurora">オーロラ</string>
     <string name="v311_mnn_whole">MNN モデル（フォルダごと）</string>
     <string name="v311_mnn_none">使える MNN モデルファイルがありません</string>
     <string name="v311_vc_prep">準備中</string>
@@ -2619,4 +2615,8 @@
     <string name="b346_n1">使われていない機能と設定を整理し、アプリが小さくなりました。</string>
     <string name="b346_n3">Dimensity 端末の NPU 機能は削除されました。以前ダウンロードした NPU 版モデルは使用不可と表示され、削除できます。</string>
     <string name="b346_n2">スタイル「リキッドグラス」は削除されました。使っていた場合は自動で「ミニマル」になります。</string>
+    <string name="b350_n1">新しいアイコン：ホーム画面のアイコンが新しいダークのグラデーションになりました。</string>
+    <string name="b350_n2">新しい起動アニメーション：ロゴの10個のパーツが回りながら集まってはっきりし、約1.4秒でメイン画面に入ります。</string>
+    <string name="b350_n3">「情報」ページやアプリ内の各所が新しいロゴになりました。</string>
+    <string name="b350_n4">設定の「アプリアイコン」切り替えはなくなり、アイコンは1種類だけになりました。以前ほかのアイコンを選んでいた場合も自動で新しいアイコンになります。</string>
 </resources>

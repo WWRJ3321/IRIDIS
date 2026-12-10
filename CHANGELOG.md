@@ -2,6 +2,21 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.5.0
+
+- 换上新图标：桌面图标统一为新的深色混色款。
+- 新的开屏动画：打开 App 时，标志的十块图形旋转收拢、由虚变清，约 1.4 秒后进入主界面。
+- 关于页和 App 内各处换成新标志。
+- 设置里的「应用图标」切换已去掉，桌面图标只保留一种；之前选过其他图标的会自动换成新图标。
+
+### 3.5.0 第 1 包（3050001）
+
+- 品牌（I-028）：图标定稿 A-v4（主色 #5B6FF5，refine2 0.12 1.3 1.03 1.35 + loosen 0.92 0.7），只留 W / K / LM / DM 四款（去 SP）。
+- 桌面图标：自适应图标前景 / 背景 / 单色（themed icon）换成 DM 款（前景渐变 #6E80FF→#2DB8F2），新增 ic_launcher_round；删夜色 / 极光两套 mipmap 与 drawable、设置「应用图标」切换（AppIcons、AppIconPicker、v311_icon* 7 语言）。manifest 三个 activity-alias 保留、都指向 @mipmap/ic_launcher，老用户启用中的入口不变、不丢。
+- 开屏：系统 SplashScreen 只给白底（无图标、无字标；夜间也白底），首帧起由 Compose 画 variant10d（ui/splash/SplashSpec + IridisSplash，参考 vL.py）：十块从 2.3 倍、外圈 +70° / 内圈 -70° 收拢，顺时针错开 0–80 ms、内圈 +40 ms，cubic-bezier(0.3,0,0,1)，每块 1150 ms；透明度随自身进度、RenderEffect 模糊 15→0（480 px 参考）；渐变 #A88CFF→#6A86FF→#3FC2F2→#9C8BFF 整体转 200° 后 700–1300 ms 收成 #5B6FF5；淡光晕 1000 ms 后退；1400 ms 后 200 ms 淡出。只在冷启动播一次（SplashGate），系统「移除动画」时不播。删 iridis_splash_anim.xml（旧 AVD）、iridis_splash_branding.xml（日 / 夜）。
+- App 内标志：ic_iris_mark（欢迎页、对话页空状态、悬浮球、悬浮窗通知）、ic_stat_iris（通知栏）换新形状；欢迎页 / 对话页 / 关于页标志单色 #5B6FF5（关于页新加，彩蛋时随字标一起转）；悬浮球底色改 #5B6FF5→#1FA8E8。字标未改。
+- 版本 3.5.0 / 3050001；新增 V3050001Test；更新说明 b350_n1–n4（7 语言）。
+
 ## 3.4.6
 
 - 精简掉用不上的功能和设置，安装包更小。
