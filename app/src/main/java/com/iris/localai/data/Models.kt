@@ -397,7 +397,7 @@ data class AppSettings(
     val sound: Boolean = true,
 
     // ---- 2.2.0 ----
-    /** 默认 GGUF 引擎: "llama" (built-in llama.cpp) or "geniex" (Qualcomm GenieX, full flavour); per-model override in ModelOverrides.engine. */
+    /** 旧「默认 GGUF 引擎」（"llama" / "geniex"）。早已没有界面；只留给 [com.iris.localai.data.migrated] 读一次旧值（GenieX → GGUF 默认后端 NPU）后改回 llama。 */
     val ggufEngine: String = "llama",
 
     // ---- 2.1.4 外观 ----

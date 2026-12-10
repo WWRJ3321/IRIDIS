@@ -75,7 +75,8 @@ import kotlin.math.abs
 object FloatingLogic {
     /** 小球被推出屏幕超过自身 1/4。 */
     fun pushedOut(x: Int, size: Int, screenW: Int): Boolean = x < -size / 4 || x > screenW - size + size / 4
-    enum class Mode { TRANSLATE, SCREEN, SEARCH, ASK }
+    /** 3.4.6：「搜索」模式已删（Beta3 并进问 AI）；旧设置 floatItems 里残留的 "SEARCH" 只是不匹配，不影响。 */
+    enum class Mode { TRANSLATE, SCREEN, ASK }
 
     /** Beta3 卡片（菜单 / 面板）贴在小球旁边、顶部和小球等高（小球在卡片右上或左上），夹在屏幕内（px）。
      *  贴底放不下时卡片往上收，调用方把小球也挪到返回的 y，保持等高。 */
@@ -674,7 +675,6 @@ class FloatingService : Service() {
     private fun modeLabel(m: FloatingLogic.Mode) = when (m) {
         FloatingLogic.Mode.TRANSLATE -> I18n.s(R.string.v31_fl_tr_screen)
         FloatingLogic.Mode.SCREEN -> I18n.s(R.string.v30_fl_screen)
-        FloatingLogic.Mode.SEARCH -> I18n.s(R.string.v30_fl_search)
         FloatingLogic.Mode.ASK -> I18n.s(R.string.v30_fl_ask)
     }
 
@@ -719,7 +719,6 @@ class FloatingService : Service() {
                 when (mode) {
                     FloatingLogic.Mode.TRANSLATE -> translateScreen()
                     FloatingLogic.Mode.ASK -> if (text.isNotEmpty()) ask(Prompts.get(PromptKey.FLOAT_ASK), text)
-                    FloatingLogic.Mode.SEARCH -> if (text.isNotEmpty()) webSearch(text)
                     FloatingLogic.Mode.SCREEN -> readScreen()
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {

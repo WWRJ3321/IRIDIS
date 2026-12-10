@@ -107,7 +107,7 @@ object ToolboxCatalog {
 }
 
 @Composable
-fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit, onOpenImageGen: () -> Unit) {
+fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(open != null) { open = null }

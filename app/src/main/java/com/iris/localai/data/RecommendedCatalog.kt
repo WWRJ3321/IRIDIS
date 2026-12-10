@@ -67,36 +67,12 @@ object RecommendedCatalog {
 
     private const val GB = 1_000_000_000L
     private fun gb(v: Double) = (v * GB).toLong()
-    private const val OPUS = "-Claude-4.6-Opus-Reasoning-Distilled-MNN"
     private const val APACHE = "Apache-2.0"
 
     private fun mnn(name: String, repo: String, purpose: String, size: Double, top: Boolean = false, licence: String? = APACHE) =
         Item("taobao-mnn/$repo", Section.CHAT, name, purpose, gb(size), Engine.MNN, Kind.Hub("taobao-mnn/$repo"), top, licence = licence)
     private fun litert(name: String, repo: String, purpose: String, size: Double, top: Boolean = false) =
         Item("litert-community/$repo", Section.CHAT, name, purpose, gb(size), Engine.LITERT, Kind.Hub("litert-community/$repo"), top)
-    private fun spark(name: String, repo: String, purpose: String, size: Double, top: Boolean = false) =
-        Item("XHToken/$repo", Section.CHAT, name, purpose, gb(size), Engine.GGUF, Kind.Hub("XHToken/$repo"), top, quant = "Q4_K_M")
-
-    /**
-     * GGUF twin of an MNN entry (llama.cpp: CPU / GPU / Hexagon), one Q4_K_M file + optional vision projector.
-     * Files and sizes from the HF tree API 2026-11-06 (lmstudio-community = Qwen's official weights; Jackrong = author of the Opus distills).
-     */
-    private fun gguf(
-        name: String, repo: String, file: String, size: Long, purpose: String,
-        mmproj: String? = null, mmprojSize: Long = 0, localName: String? = null, licence: String? = APACHE,
-    ) = Item(repo, Section.CHAT, name, purpose, size, Engine.GGUF, Kind.Gguf(repo, file, size, mmproj, mmprojSize, localName), quant = "Q4_K_M", licence = licence)
-    private fun lms35(size: String, bytes: Long, proj: Long, purpose: String) = gguf(
-        "Qwen3.5 $size", "lmstudio-community/Qwen3.5-$size-GGUF", "Qwen3.5-$size-Q4_K_M.gguf", bytes, purpose,
-        "mmproj-Qwen3.5-$size-BF16.gguf", proj,
-    )
-    private fun lms3(size: String, bytes: Long, purpose: String) =
-        gguf("Qwen3 $size", "lmstudio-community/Qwen3-$size-GGUF", "Qwen3-$size-Q4_K_M.gguf", bytes, purpose)
-    private const val OPUS_GGUF = "-Claude-4.6-Opus-Reasoning-Distilled-GGUF"
-    private fun opus(name: String, size: String, bytes: Long, proj: String, projBytes: Long, purpose: String) = gguf(
-        name, "Jackrong/Qwen3.5-$size$OPUS_GGUF", "Qwen3.5-$size.Q4_K_M.gguf", bytes, purpose, proj, projBytes,
-        localName = "Qwen3.5-$size-Claude-4.6-Opus-Reasoning-Distilled-Q4_K_M.gguf",
-    )
-
     /** 3.3.3：卡片上的切换标签（Q4_0 / Q4_K_M / MNN / LiteRT / APEX / LCO）。 */
     private fun Item.v(label: String) = copy(variant = label)
 
@@ -138,27 +114,9 @@ object RecommendedCatalog {
         return li.repoId != item.repoId
     }
 
-    /**
-     * Gemma 4 19B-A4B REAP（第三方专家剪枝 MoE，中文未测），mradermacher i1 量化；投影来自非 i1 仓库。
-     * 文件名与大小来自 HF tree API 2026-11-12。建议开「专家按需加载」。
-     */
-    const val REAP_REPO = "mradermacher/gemma-4-19b-a4b-it-REAP-i1-GGUF"
-    const val REAP_MMPROJ_REPO = "mradermacher/gemma-4-19b-a4b-it-REAP-GGUF"
-    const val REAP_IQ3 = "$REAP_REPO#IQ3_XXS"
-    const val REAP_Q4 = "$REAP_REPO#Q4_0"
-    private fun reap(id: String, quant: String, bytes: Long) = Item(
-        id, Section.CHAT, "Gemma 4 19B REAP（$quant）", I18n.s(R.string.v251_reap_purpose), bytes, Engine.GGUF,
-        Kind.Gguf(REAP_REPO, "gemma-4-19b-a4b-it-REAP.i1-$quant.gguf", bytes, "gemma-4-19b-a4b-it-REAP.mmproj-Q8_0.gguf", 806_408_480L, mmprojRepo = REAP_MMPROJ_REPO),
-        quant = "i1-$quant", licence = "Gemma",
-    )
-
     /** Edge0-35B 资产目录总大小（转换产物 assets.tsv 合计）。 */
     const val EDGE0_BYTES = 22_000_000_000L
-    const val LFM_REPO = "abenzerps/LFM2.5-24B-A2B-Uncensored-GSQ-RCO-GGUF"
     const val NANBEIGE_REPO = "bartowski/Nanbeige_Nanbeige4.2-3B-GGUF"
-    const val CODER_REPO = "ccore/Qwen3.5-4B-3D-Coder"
-    const val CODER_DEMO = "用 Three.js 写一个单文件 HTML：星空中漂浮着一颗缓慢自转的彩色立方体，周围环绕几个发光小球，" +
-        "有柔和灯光和阴影，可以用鼠标或手指拖动旋转视角。直接输出完整代码。"
 
     /**
      * 3.2.5 vc340：MiniCPM5-15B-A2.5B 只推荐官方 Q3_gud LCO（OpenBMB，minicpm5_moe，160 专家激活 16 + 1 共享，会思考，Apache-2.0）。
@@ -168,8 +126,6 @@ object RecommendedCatalog {
      * vc341：用户 K90 实测普通 Q4 比 LCO 快 → 普通版 Q4_K_M（openbmb，HF 修订 9f0e57b2…，sha256 658e7b69…）与
      * Q3_K_M（bartowski，HF 修订 8af4eab0…，sha256 3ae35f53…，魔搭无副本）恢复；LCO 改名「MiniCPM5 LCO …（实验）」自成系列，排在普通版后面。
      */
-    const val MINICPM5_REPO = "openbmb/MiniCPM5-15B-A2.5B-GGUF"
-    const val MINICPM5_Q4_BYTES = 9_115_883_936L
     /** vc344：APEX-I-Compact（mudler，imatrix，HF 修订 b958ebf5…，2026-12-06 tree API），RJ 实测体积小速度快，替掉 bartowski Q3_K_M。 */
     const val MINICPM5_APEX_REPO = "mudler/MiniCPM5-15B-A2.5B-APEX-GGUF"
     const val MINICPM5_APEX_FILE = "MiniCPM5-15B-A2.5B-APEX-I-Compact.gguf"
@@ -180,16 +136,9 @@ object RecommendedCatalog {
     const val MINICPM5_Q40_REPO = "bartowski/MiniCPM5-15B-A2.5B-GGUF"
     const val MINICPM5_Q40_BYTES = 8_647_267_616L
     const val MINICPM5_LCO_REPO = "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF"
-    const val MINICPM5_LCO_NAME = "MiniCPM5 LCO 15B-A2.5B（实验）"
     const val MINICPM5_LCO_FILE = "MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf"
     const val MINICPM5_LCO_BYTES = 6_819_610_624L
     const val MINICPM5_LCO_SHA256 = "eaf2ebe86871055a18785b2dc2ab57879db6da36bf6d01bf0a5742aef5870e17"
-
-    const val HYMT3_REPO = "Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF"
-    const val HYMT3_FILE = "Hy-MT3-1.8B-Q4_0.gguf"
-    const val HYMT3_BYTES = 1_079_996_704L
-    /** 模型卡「中外互译」模板（没有 system prompt）。 */
-    const val HYMT3_DEMO = "将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：\n\n今天天气真好，我们去公园散步吧。"
 
     val ITEMS: List<Item> = listOf(
         // ---- 对话（3.3.3 RJ 12-06 清单）：每张卡可切 Q4_0 / Q4_K_M / MNN / LiteRT；文件大小 HF tree API + 魔搭同名同 sha256 已核 2026-12-06 ----
@@ -242,41 +191,7 @@ object RecommendedCatalog {
             Edge0Assets.REPO, Section.CHAT, "Edge0-35B（实验）", I18n.s(R.string.e265_purpose),
             EDGE0_BYTES, Engine.EDGE0, Kind.Hub(Edge0Assets.REPO), quant = "int4", licence = APACHE,
         ),
-        // ---- 特色模型 ----
-        Item(
-            CODER_REPO, Section.FEATURED, "Qwen3.5 4B 3D Coder", I18n.s(R.string.data_c2d28e),
-            2_708_804_096L, Engine.GGUF,
-            Kind.Gguf(CODER_REPO, "Qwen3.5-4B-3D-Coder-Q4_K_M.gguf", 2_708_804_096L, "mmproj-Qwen3.5-4B-BF16.gguf", 675_568_768L),
-            top = true, quant = "Q4_K_M", licence = APACHE, demoPrompt = CODER_DEMO,
-        ),
-        // 3.1.3：腾讯混元翻译 Hy-MT3-1.8B（2026-11-24 开源，hunyuan-dense）。许可：Apache-2.0（tencent/Hy-MT3-1.8B-GGUF 的
-        // LICENSE.txt：「licensed under Apache-2.0 … does not impose any additional restrictions」，不是混元社区许可，无地区限制）。
-        // 官方 GGUF 只有 Q4_K_M / Q8_0；Q4_0 取 Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF（非官方：由官方 Q8_0 + imatrix 重量化，
-        // EOS = 官方 120020）。mradermacher 的转换 EOS 被写成「$」，不用。文件名 / 大小来自 HF tree API 2026-11-29，
-        // sha256 dbb41f6e60c5577bfb0989494bf303e095d95050b7d0027d0f90dbde4c823e5e。翻译提示词 / 采样走 translate/HyMt（与模型卡一致）。
-        Item(
-            HYMT3_REPO, Section.FEATURED, "Hy-MT3 1.8B", I18n.s(R.string.v313_hymt_purpose),
-            HYMT3_BYTES, Engine.GGUF, Kind.Gguf(HYMT3_REPO, HYMT3_FILE, HYMT3_BYTES),
-            quant = "Q4_0", licence = APACHE, demoPrompt = HYMT3_DEMO,
-        ),
-        // Bonsai 2 (PrismML, Qwen3.5 ternary): only the upstream Q2_0 files (PQ2_0 / PTQ1_0 need PrismML's fork).
-        // HF prism-ml/Ternary-Bonsai-2-{2B,4B}-gguf checked 2026-11-04 (sizes from the tree API). 测试: CPU / OpenCL only, text only.
-        Item(
-            "prism-ml/Ternary-Bonsai-2-2B-gguf", Section.FEATURED, I18n.s(R.string.data232_bonsai, "2B"), I18n.s(R.string.data232_bonsai_purpose),
-            546_689_504L, Engine.GGUF, Kind.Gguf("prism-ml/Ternary-Bonsai-2-2B-gguf", "Ternary-Bonsai-2-2B-Q2_0.gguf", 546_689_504L),
-            quant = "Q2_0", licence = APACHE,
-        ),
-        Item(
-            "prism-ml/Ternary-Bonsai-2-4B-gguf", Section.FEATURED, I18n.s(R.string.data232_bonsai, "4B"), I18n.s(R.string.data232_bonsai_purpose),
-            1_212_103_520L, Engine.GGUF, Kind.Gguf("prism-ml/Ternary-Bonsai-2-4B-gguf", "Ternary-Bonsai-2-4B-Q2_0.gguf", 1_212_103_520L),
-            quant = "Q2_0", licence = APACHE,
-        ),
-        // 9B, upstream Q2_0 only (2,556,640,128 B, HF tree 2026-11-06); PQ2_0 / PTQ1_0 / MTP / DFlash need PrismML's fork.
-        Item(
-            "prism-ml/Ternary-Bonsai-2-9B-gguf", Section.FEATURED, I18n.s(R.string.data232_bonsai, "9B"), I18n.s(R.string.data232_bonsai_purpose),
-            2_556_640_128L, Engine.GGUF, Kind.Gguf("prism-ml/Ternary-Bonsai-2-9B-gguf", "Ternary-Bonsai-2-9B-Q2_0.gguf", 2_556_640_128L),
-            quant = "Q2_0", licence = APACHE,
-        ),
+        // ---- 特色模型：3.4.6 起没有条目（分区保留，以后要放可直接加） ----
         // ---- 生图 ----
         Item("sd15-qnn", Section.IMAGE, "Stable Diffusion 1.5", I18n.s(R.string.data_9026cb), 709_785_222L, Engine.NPU, Kind.Image("sd15-qnn"), top = true),
     ) + voiceItems() + translateItems() + KbEmbedModels.catalogItems() // 知识库嵌入模型

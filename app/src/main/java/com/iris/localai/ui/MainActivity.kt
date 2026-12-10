@@ -319,9 +319,7 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTour
             QuickNav.NEW_CHAT -> { chat.newChat(); stack = listOf(Route.CHAT.name) }
             QuickNav.VOICE -> stack = listOf(Route.CHAT.name)
             QuickNav.IMAGEGEN -> push(Route.IMAGEGEN)
-            QuickNav.TOOLBOX, QuickNav.FLOATING -> push(Route.TOOLBOX)
-            QuickNav.GUIDE -> push(Route.MODEL_GUIDE)
-            QuickNav.DOWNLOADS -> push(Route.DOWNLOAD_MODELS)
+            QuickNav.TOOLBOX -> push(Route.TOOLBOX)
         }
     }
     val appSettings by chat.settings.collectAsStateWithLifecycle()
@@ -486,7 +484,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onBack = pop, onOpenBrowser = { push(Route.BROWSER) }, onOpenFiles = { push(Route.FILES) }, onOpenMcp = { push(Route.MCP) },
         )
         Route.MCP -> McpPage(onBack = pop)
-        Route.TOOLBOX -> com.iris.localai.ui.toolbox.ToolboxPage(chat, onBack = pop, onOpenImageGen = { push(Route.IMAGEGEN) })
+        Route.TOOLBOX -> com.iris.localai.ui.toolbox.ToolboxPage(chat, onBack = pop)
         Route.PROMPTS -> com.iris.localai.ui.prompts.PromptsPage(settingsVm, onBack = pop)
         Route.LAYOUT -> com.iris.localai.ui.settings.LayoutPage(settingsVm, onBack = pop)
         Route.FILES -> FilesPage(onBack = pop)

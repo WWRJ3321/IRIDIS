@@ -46,7 +46,10 @@ data class ModelOverrides(
     val thinking: Boolean? = null,
     /** Replaces the global 自定义指令 for this model when non-null. */
     val systemPrompt: String? = null,
-    /** 2.2.0, GGUF only: "llama" / "geniex". 2.1.3: no longer chosen; old values are migrated ([com.iris.localai.engine.geniex.GgufEngineRule.migrate]). */
+    /**
+     * 2.2.0, GGUF only: "llama" / "geniex". No longer chosen anywhere; kept only so old values can be read
+     * and migrated once ([com.iris.localai.engine.geniex.GgufEngineRule.migrate] turns it into a backend and drops it).
+     */
     val engine: String? = null,
     /** 2.2.17, GGUF: vision projector file name in the model's folder; "" = 不使用; null = 自动配对. */
     val mmproj: String? = null,
@@ -82,7 +85,7 @@ data class ModelOverrides(
     )
 
     /** Keys whose change only takes effect after reloading the model. */
-    fun loadSignature(): List<Any?> = listOf(backend, contextLength, batchSize, kvCacheType, flashAttention, useMmap, threads, engine, mmproj, mtp, moeCpu, expertUsed, les)
+    fun loadSignature(): List<Any?> = listOf(backend, contextLength, batchSize, kvCacheType, flashAttention, useMmap, threads, mmproj, mtp, moeCpu, expertUsed, les)
 }
 
 /**
@@ -118,8 +121,6 @@ data class EffectiveModelConfig(
     val warmup: Boolean,
     val thinking: Boolean,
     val systemPrompt: String,
-    /** engine for GGUF files ([com.iris.localai.engine.geniex.GenieX.ENGINE_LLAMA] / ENGINE_GENIEX). */
-    val engine: String = GenieX.ENGINE_LLAMA,
     /** [ModelOverrides.mmproj] as is (null = 自动). */
     val mmproj: String? = null,
     /** MTP speculative decoding requested (only used when the GGUF has MTP layers). */
@@ -156,9 +157,6 @@ data class EffectiveModelConfig(
                 warmup = m.warmup ?: s.warmup,
                 thinking = m.thinking ?: s.deepThinking,
                 systemPrompt = m.systemPrompt ?: s.systemPrompt,
-                engine = GenieX.parseEngine(m.engine)
-                    ?: GenieX.parseEngine(s.ggufEngine)
-                    ?: GenieX.ENGINE_LLAMA,
                 mmproj = m.mmproj,
                 mtp = m.mtp ?: false,
                 moeCpu = m.moeCpu ?: MoeLoad.DEFAULT_ON, // 3.3.3：默认开（RJ 12-06）
