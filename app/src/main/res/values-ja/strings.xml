@@ -2322,6 +2322,8 @@
     <string name="v30_island_sub">ダウンロード・画像生成・読み込みの進捗を上部に表示</string>
     <string name="v30_quips">ひとこと</string>
     <string name="v30_quips_sub">待ち時間にひとこと</string>
+    <string name="touchpad_scroll">入力欄タッチパッド（実験）</string>
+    <string name="touchpad_scroll_sub">入力欄の任意の部分を長押しドラッグして、自分のメッセージへ移動</string>
     <string name="v30_copy_sd_log">画像生成ログをコピー</string>
     <string name="v30_tb_float_sub2">翻訳・画面読み取り・AIに質問</string>
     <string name="v30_fl_notif2">バブルをタップして翻訳・画面読み取り・AIに質問</string>

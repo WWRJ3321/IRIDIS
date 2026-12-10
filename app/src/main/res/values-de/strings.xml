@@ -2322,6 +2322,8 @@
     <string name="v30_island_sub">Fortschritt oben anzeigen</string>
     <string name="v30_quips">Plaudereien</string>
     <string name="v30_quips_sub">Ein kurzer Satz beim Warten</string>
+    <string name="touchpad_scroll">Composer-Touchpad (Experimentell)</string>
+    <string name="touchpad_scroll_sub">Langer Druck und Ziehen im Composer-Bereich, um zu einer deiner Nachrichten zu springen</string>
     <string name="v30_copy_sd_log">Bildprotokoll kopieren</string>
     <string name="v30_tb_float_sub2">Übersetzen, Bildschirm lesen, KI fragen</string>
     <string name="v30_fl_notif2">Tippe auf die Blase: Übersetzen, Bildschirm lesen, KI fragen</string>

@@ -69,6 +69,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress // 3.4.4：输入框触摸板手势检测
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -762,6 +763,13 @@ private fun ChatScreenContent(
             // half under the composer); the chat scrolls under the home pill like with a custom
             // background. The composer keeps navigationBarsPadding so it still sits above the pill.
             // ---- Composer (frosted glass) ----
+            // 3.4.4：输入框触摸板（实验）：长按输入框任意区域上下拖，快速跳到自己某条消息。
+            val userMessageIndices = remember(messages) {
+                messages.mapIndexedNotNull { idx, msg -> if (msg.role == Role.USER) idx else null }
+            }
+            var showScrollIndicator by remember { mutableStateOf(false) }
+            var scrollIndicatorIndex by remember { mutableIntStateOf(0) }
+            val touchpadEnabled = settings.composerTouchpadScroll
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
@@ -770,8 +778,41 @@ private fun ChatScreenContent(
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(horizontal = com.iris.localai.ui.components.readableSidePadding(Adaptive.chatMaxWidth + IrisSpace.XL))
-                    .padding(horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8), // 3.2.0：与顶栏同为 16dp 边距
+                    .padding(horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8) // 3.2.0：与顶栏同为 16dp 边距
+                    // 3.4.4：输入框触摸板（实验）：长按输入框任意区域上下拖，跳到自己某条消息。
+                    .then(
+                        if (touchpadEnabled) {
+                            Modifier.pointerInput(userMessageIndices, listState) {
+                                var lastAnchorIdx = -1
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = { lastAnchorIdx = -1 },
+                                    onDragEnd = { showScrollIndicator = false },
+                                    onDragCancel = { showScrollIndicator = false },
+                                ) { change, _ ->
+                                    if (userMessageIndices.isEmpty()) return@detectDragGesturesAfterLongPress
+                                    val total = userMessageIndices.size
+                                    // drag up (toward top) → newer messages (higher index)
+                                    // drag down (toward bottom) → older messages (lower index)
+                                    val frac = (1f - change.position.y / size.height.toFloat()).coerceIn(0f, 1f)
+                                    val anchorIdx = touchpadAnchorIndex(frac, total)
+                                    if (anchorIdx < 0 || anchorIdx == lastAnchorIdx) return@detectDragGesturesAfterLongPress
+                                    lastAnchorIdx = anchorIdx
+                                    val targetIndex = userMessageIndices[anchorIdx]
+                                    scope.launch { listState.scrollToItem(targetIndex) }
+                                    follow = false
+                                    scrollIndicatorIndex = anchorIdx
+                                    showScrollIndicator = true
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
+                // 3.4.4：输入框触摸板（实验）：显示跳转序号指示器。
+                if (touchpadEnabled && showScrollIndicator && userMessageIndices.isNotEmpty()) {
+                    TouchpadScrollIndicator(scrollIndicatorIndex, userMessageIndices.size)
+                }
                 SlowLoadBanner(ui.engine, backdrop = backdrop, onUseCpu = vm::switchLoadingModelToCpu)
                 NoticeBanner(ui.notice, backdrop = backdrop, onDismiss = vm::dismissNotice)
                 ModelRestoreBanner(vm.modelRestore.collectAsState().value, backdrop, onBack = vm::acceptModelRestore, onDismiss = vm::dismissModelRestore)
