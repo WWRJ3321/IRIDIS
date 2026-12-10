@@ -740,6 +740,10 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         if (!s.canGenerate || ImageGenMonitor.running) return
         if (s.modelId !in s.downloaded) { _ui.update { it.copy(error = ImageGenText.NOT_DOWNLOADED_ERROR) }; return }
         val model = s.model
+        // 3.4.5（C-01）：文本模型正在回复时不卸载它（会把聊天 / 智能体 / 本地 API 的回复掐断）
+        if (com.iris.localai.imagegen.ImageGenGuard.blockedByChat(model.backend, container.engine.busy.value != null)) {
+            _ui.update { it.copy(error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }; return
+        }
         // LoRA：当前底模能用的、开着的；开了 Turbo 一类就用它的步数
         val loras = if (s.loraSupported) LoraRules.active(s.loras, s.loraBase, loraStore.dir) else emptyList()
         val turboSteps = if (s.loraSupported) s.lorasHere.firstOrNull { it.on && it.steps != null }?.steps else null
@@ -762,7 +766,15 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
                 req0.copy(prompt = p, negative = PromptExpand.negative(req0.negative, model.tagStyle))
             } else req0
             // The NPU pipeline holds ≈1.1 GB: free the chat model first (it reloads on the next chat message).
-            if (model.backend == Backend.QNN || model.backend == Backend.SDCPP) runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
+            if (com.iris.localai.imagegen.ImageGenGuard.unloadsChat(model.backend)) {
+                // 扩写期间有新回复开始了：同样不卸载，这次生图作罢
+                if (container.engine.busy.value != null) {
+                    ImageGenMonitor.finish(null, com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY, stopped = false)
+                    _ui.update { it.copy(running = false, preview = null, error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }
+                    return@launch
+                }
+                runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
+            }
             val r = try {
                 withContext(Dispatchers.Default) {
                     engines.generate(req, model, { step, total ->

@@ -1545,7 +1545,7 @@
     <string name="engine_81efa3">Modell ist für %1$s kompiliert, dieses Gerät ist %2$s</string>
     <string name="engine_f2f7b2">Lade zuerst die NPU-Laufzeit unter Einstellungen › Modelle &amp; Laden herunter</string>
     <string name="engine_1b7218">Diese Version enthält kein MNN</string>
-    <string name="engine_e7293d">QNN-Backend von MNN nicht integriert (erfordert pro Chip offline konvertierte Modelle)</string>
+    <string name="engine_e7293d">MNN unterstützt keine NPU</string>
     <string name="engine_ee01f1">Sitzungs-KV von LiteRT-LM wird von der Laufzeit verwaltet, Kontextverschiebung nicht möglich; wird auf Token-Budget gekürzt</string>
     <string name="engine_4d508e">MNN-Prompt-Cache unterstützt keine Positionsverschiebung; wird auf Token-Budget gekürzt</string>
     <string name="engine_c7c233">KV-Cache von QAIRT-Paketen ist beim Kompilieren festgelegt, Kontextverschiebung nicht möglich; wird auf Token-Budget gekürzt</string>
@@ -2767,4 +2767,6 @@
     <string name="b345_n5">Mit „Direkt verwenden“ hinzugefügte Modelle sind nach Neuinstallation und Zugriffsfreigabe automatisch wieder da.</string>
     <string name="b345_n6">Edge0-Modelle laden jetzt auch bei kleiner Kontextlänge.</string>
     <string name="b345_n7">Genauere Speicherschätzung vor dem Laden: Bei GPU wird das Modell nicht mehr doppelt gezählt, Edge0 zeigt keine falsche Warnung mehr. Mit ausgeschalteten Risiko-Pop-ups erscheint auch der Speicherhinweis nicht.</string>
+    <string name="b345_ig_chat_busy">Eine Antwort läuft. Stoppe sie, bevor du ein Bild erzeugst</string>
+    <string name="b345_ig_lowmem_api">Nicht genug Speicher für das Bild. Wähle eine kleinere Größe oder schließe Hintergrund-Apps</string>
 </resources>

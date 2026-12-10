@@ -1545,7 +1545,7 @@
     <string name="engine_81efa3">Modelo compilado para %1$s; este dispositivo es %2$s</string>
     <string name="engine_f2f7b2">Descarga primero el runtime de NPU en Ajustes › Modelos y carga</string>
     <string name="engine_1b7218">Esta versión no incluye MNN</string>
-    <string name="engine_e7293d">El backend QNN de MNN no está incluido (requiere modelos convertidos offline para cada chip)</string>
+    <string name="engine_e7293d">MNN no admite NPU</string>
     <string name="engine_ee01f1">El KV de sesión de LiteRT-LM lo gestiona el runtime y no admite desplazar el contexto; se truncará según el presupuesto de tokens</string>
     <string name="engine_4d508e">La prompt cache de MNN no admite desplazar posiciones; se truncará según el presupuesto de tokens</string>
     <string name="engine_c7c233">La caché KV de los paquetes QAIRT se fija al compilar y no admite desplazar el contexto; se truncará según el presupuesto de tokens</string>
@@ -2767,4 +2767,6 @@
     <string name="b345_n5">Los modelos añadidos con «Usar tal cual» vuelven solos tras reinstalar la app y dar permiso.</string>
     <string name="b345_n6">Los modelos Edge0 ya no fallan al cargar con un contexto pequeño.</string>
     <string name="b345_n7">Estimación de memoria más precisa antes de cargar: con GPU el modelo ya no se cuenta dos veces y Edge0 ya no da un aviso falso. Al desactivar las ventanas de riesgo tampoco aparece el aviso de memoria.</string>
+    <string name="b345_ig_chat_busy">Se está generando una respuesta. Detenla antes de generar la imagen</string>
+    <string name="b345_ig_lowmem_api">No hay memoria suficiente para generar la imagen. Prueba un tamaño menor o cierra apps en segundo plano</string>
 </resources>

@@ -217,14 +217,17 @@ class EngineManager(
     ): Backend = BackendCapabilities.preferred(cfg.backend, model.format, model.fileName, backendOptions(model))
 
     /** 2.2.14 / 2.5.0 Beta6: free RAM (ActivityManager.availMem) vs. model file + mmproj + context. Blocking (file sizes). */
-    private fun memoryVerdict(model: LocalModel, cfg: EffectiveModelConfig, gpu: Boolean): MemoryPreflight.Verdict =
-        memoryPlan(model, cfg, gpu).first
+    private fun memoryVerdict(model: LocalModel, cfg: EffectiveModelConfig, backend: Backend): MemoryPreflight.Verdict =
+        memoryPlan(model, cfg, backend).first
 
     /**
      * 内存预检 + 是否启用专家按需加载（MoE）。专家按需加载生效时，所需内存 = 非专家张量 + 专家张量 25% + KV
      * （[MemoryPreflight.needMoe]，专家字节按 GGUF 张量名含 `_exps` 统计）。
      */
-    private fun memoryPlan(model: LocalModel, cfg: EffectiveModelConfig, gpu: Boolean): Pair<MemoryPreflight.Verdict, Boolean> {
+    private fun memoryPlan(model: LocalModel, cfg0: EffectiveModelConfig, backend: Backend): Pair<MemoryPreflight.Verdict, Boolean> {
+        val gpu = backend == Backend.GPU
+        // 3.4.5（C-03）：按引擎实际用的上下文估（MNN 最多 32768；QAIRT / LiteRT NPU 固定在包里）
+        val cfg = cfg0.copy(contextLength = EngineCtx.effective(model.format, backend, cfg0.contextLength))
         // 3.3.6：外部模型不占本机内存
         if (model.format == ModelFormat.REMOTE) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
         // 3.4.5：Edge0 边用边从存储读专家，不整个进内存，按文件大小估会把 35B 算成 27 GB，也会误把上下文缩到 4096 以下
@@ -278,7 +281,7 @@ class EngineManager(
         runCatching {
             if (ReloadRules.alreadyLoaded(state.value, model.path)) return@runCatching MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null)
             val cfg = effective(model)
-            memoryVerdict(model, cfg, preferredBackend(model, cfg) == Backend.GPU)
+            memoryVerdict(model, cfg, preferredBackend(model, cfg))
         }.getOrDefault(MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null))
     }
 
@@ -478,7 +481,7 @@ class EngineManager(
         val mi = android.app.ActivityManager.MemoryInfo()
         appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
         val cfg = effective(m)
-        val v = memoryPlan(m, cfg, preferredBackend(m, cfg) == Backend.GPU).first
+        val v = memoryPlan(m, cfg, preferredBackend(m, cfg)).first
         val died = NativeLoadCrash.breadcrumbShowsLoad(CrashReporter.lastBreadcrumb)
         if (!PreloadPolicy.lowMemorySkip(mi.lowMemory, v.level, died)) return null
         return PreloadPolicy.lowMemoryNotice(MemoryPreflight.gb(mi.availMem), v.needBytes.takeIf { it > 0 }?.let { MemoryPreflight.gb(it) })
@@ -532,12 +535,15 @@ class EngineManager(
             var moeCpu = false
             var ctxLoad = cfg.contextLength
             runCatching {
-                val (v, moe) = withContext(kotlinx.coroutines.Dispatchers.IO) { memoryPlan(model, cfg, preferred == Backend.GPU) }
+                val (v, moe) = withContext(kotlinx.coroutines.Dispatchers.IO) { memoryPlan(model, cfg, preferred) }
                 moeCpu = moe
                 // 3.4.1：内存明显不够时按可用内存缩短这次的上下文（KV），不再加载后长输出时被系统杀掉
-                if (!moe && model.format != ModelFormat.REMOTE && v.level == MemoryPreflight.Level.SHORT) {
-                    ctxLoad = MemoryGuard.fitContext(v.needBytes, v.availBytes, cfg.contextLength, MemoryPreflight.kvPerToken(model.sizeBytes))
-                    if (ctxLoad < cfg.contextLength) {
+                // 3.4.5（C-02）：只缩真的能缩、缩了不用重编的引擎（GGUF、MNN）；LiteRT / QAIRT / Edge0 只提示
+                if (!moe && EngineCtx.canShrink(model.format, preferred) && v.level == MemoryPreflight.Level.SHORT) {
+                    val eff = EngineCtx.effective(model.format, preferred, cfg.contextLength)
+                    val fit = MemoryGuard.fitContext(v.needBytes, v.availBytes, eff, MemoryPreflight.kvPerToken(model.sizeBytes))
+                    if (EngineCtx.cutNotice(model.format, preferred, cfg.contextLength, fit)) {
+                        ctxLoad = fit
                         Log.i(LoadTelemetry.TAG, "memory guard: context ${cfg.contextLength} -> $ctxLoad")
                         _notices.tryEmit(I18n.s(R.string.v341_ctx_cut, ctxLoad))
                     }

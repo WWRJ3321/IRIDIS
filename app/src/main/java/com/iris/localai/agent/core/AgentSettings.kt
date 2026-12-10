@@ -474,7 +474,8 @@ class AgentContainer(context: Context) {
 
     /** generate_image's backend (生图 repository + engine). */
     private val imageGen: ImageGenBackend by lazy {
-        RepositoryImageGenBackend(ImageGenRepository(appContext), yielder = { chatYield })
+        RepositoryImageGenBackend(ImageGenRepository(appContext), yielder = { chatYield },
+            warnPopups = { (appContext as? com.iris.localai.IrisApp)?.container?.settings?.current?.warnPopups ?: true })
     }
 
     /** downloaded image models generate_image can use (设置 › 智能体 › 生图). */

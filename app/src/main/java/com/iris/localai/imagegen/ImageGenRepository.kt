@@ -213,6 +213,8 @@ class RepositoryImageGenBackend(
     private val engine: ImageGenEngine = ImageGenEngines.get(repo.context),
     /** the chat model's unload / reload (null = not wired, e.g. tests). */
     private val yielder: () -> ChatModelYield? = { null },
+    /** 3.4.5（C-04）：设置 ›「风险提示弹窗」；关掉 = 智能体 / API 生图也跳过内存预检。 */
+    private val warnPopups: () -> Boolean = { true },
 ) : ImageGenBackend {
     override suspend fun makeRoom(model: ImageModel): (suspend () -> Unit)? {
         val y = yielder() ?: return null
@@ -236,7 +238,11 @@ class RepositoryImageGenBackend(
     }
 
     override suspend fun generate(req: ImageRequest, model: ImageModel, onProgress: (step: Int, total: Int) -> Unit): Result<ByteArray> =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { engine.generate(req, model, onProgress) }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            if (ImageGenGuard.skipMemoryCheck(model.backend, runCatching { warnPopups() }.getOrDefault(true)))
+                (engine as? ImageGenEngines)?.sdEngine()?.forceOnce = true
+            engine.generate(req, model, onProgress).recoverCatching { throw ImageGenGuard.forAgent(it) }
+        }
 
     override fun save(png: ByteArray, req: ImageRequest, model: ImageModel): File = repo.save(png, req, model, forAgent = true)
 

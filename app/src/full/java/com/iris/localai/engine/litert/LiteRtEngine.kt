@@ -228,7 +228,7 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 description = model.displayName,
                 parameterCount = 0,
                 contextLength = maxTokens,
-                trainContextLength = 0,
+                trainContextLength = if (backend.startsWith("NPU")) maxTokens else 0, // C-03：NPU 上下文固定
                 supportsThinking = true,
                 supportsVision = visionOn,
                 hasChatTemplate = true,

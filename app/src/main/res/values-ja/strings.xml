@@ -1545,7 +1545,7 @@
     <string name="engine_81efa3">モデルは %1$s 向けにコンパイルされています。この端末は %2$s です</string>
     <string name="engine_f2f7b2">先に 設定 › モデルと読み込み で NPU ランタイムをダウンロードしてください</string>
     <string name="engine_1b7218">このバージョンには MNN が含まれていません</string>
-    <string name="engine_e7293d">MNN の QNN バックエンドは組み込まれていません（チップごとにオフライン変換した専用モデルが必要）</string>
+    <string name="engine_e7293d">MNN は NPU に対応していません</string>
     <string name="engine_ee01f1">LiteRT-LM のセッション KV はランタイムが管理するため、コンテキストのシフトに対応していません。トークン予算で切り詰めます</string>
     <string name="engine_4d508e">MNN の prompt cache は位置シフトに対応していません。トークン予算で切り詰めます</string>
     <string name="engine_c7c233">QAIRT パッケージの KV キャッシュはコンパイル時に固定され、コンテキストのシフトに対応していません。トークン予算で切り詰めます</string>
@@ -2767,4 +2767,6 @@
     <string name="b345_n5">「そのまま使う」で追加したモデルは、アプリを再インストールして許可すると自動で戻ります。</string>
     <string name="b345_n6">コンテキスト長を小さく設定していても、Edge0 モデルの読み込みに失敗しなくなりました。</string>
     <string name="b345_n7">読み込み前のメモリ見積もりを改善：GPU 使用時にモデルを二重に数えず、Edge0 の誤警告も出なくなりました。リスク警告ポップアップをオフにするとメモリ通知も出ません。</string>
+    <string name="b345_ig_chat_busy">返信を生成中です。停止してから画像を生成してください</string>
+    <string name="b345_ig_lowmem_api">メモリが足りず画像を生成できませんでした。サイズを小さくするか、バックグラウンドのアプリを閉じてください</string>
 </resources>

@@ -32,6 +32,21 @@ object GgufFolder {
     /** True for later shards (-00002-of-…) of a split GGUF. */
     fun isSplitTail(name: String): Boolean = SPLIT.find(name)?.groupValues?.get(1)?.toIntOrNull()?.let { it > 1 } == true
 
+    /**
+     * 3.4.5（C-05）：分卷第一卷 [first]（…-00001-of-0000N.gguf）在 [names] 里的其余分卷（同前缀、同总卷数、第 2..N 卷）。
+     * 不是第一卷 → 空。「直接使用」和模型目录根层的分卷靠它把整模型的大小算全。
+     */
+    fun splitSiblings(first: String, names: Collection<String>): List<String> {
+        val m = SPLIT.find(first) ?: return emptyList()
+        if (m.groupValues[1].toIntOrNull() != 1) return emptyList()
+        val prefix = first.substring(0, m.range.first)
+        val total = m.groupValues[2]
+        return names.filter { n ->
+            n != first && n.length == first.length && n.startsWith(prefix) &&
+                SPLIT.find(n)?.let { s -> s.range.first == m.range.first && s.groupValues[2] == total && (s.groupValues[1].toIntOrNull() ?: 0) > 1 } == true
+        }.distinct()
+    }
+
     /** GGUF header (first KBs) of a vision projector: clip.* keys or general.type = "mmproj". */
     fun headerIsProjector(head: ByteArray): Boolean {
         val s = String(head, Charsets.ISO_8859_1)

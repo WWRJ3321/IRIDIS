@@ -18,7 +18,7 @@ import com.iris.localai.voice.VoicePack
  */
 class AppApiMedia(private val context: android.content.Context, private val c: AppContainer) : ApiMedia {
     private val backend by lazy {
-        RepositoryImageGenBackend(ImageGenRepository(context), yielder = { c.agent.chatYield })
+        RepositoryImageGenBackend(ImageGenRepository(context), yielder = { c.agent.chatYield }, warnPopups = { c.settings.current.warnPopups })
     }
     private val imageLock = kotlinx.coroutines.sync.Mutex()
     private val speechLock = kotlinx.coroutines.sync.Mutex()

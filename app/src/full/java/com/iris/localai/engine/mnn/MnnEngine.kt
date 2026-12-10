@@ -126,7 +126,7 @@ class MnnEngine(private val context: Context) : InferenceEngine {
             }
             onProgress(0.05f)
             val threads = config.threads.coerceIn(1, 8)
-            val ctx = config.contextLength.coerceIn(512, 32768)
+            val ctx = config.contextLength.coerceIn(com.iris.localai.engine.load.EngineCtx.MNN_MIN, com.iris.localai.engine.load.EngineCtx.MNN_MAX)
             val cacheDir = File(context.cacheDir, "mnn/${model.fileName.hashCode().toUInt().toString(16)}").apply { mkdirs() }
 
             val useGpu = when (config.backend) {
@@ -205,7 +205,7 @@ class MnnEngine(private val context: Context) : InferenceEngine {
                 description = model.displayName,
                 parameterCount = 0,
                 contextLength = ctx,
-                trainContextLength = 0,
+                trainContextLength = com.iris.localai.engine.load.EngineCtx.MNN_MAX, // C-03：面板不再列出超过引擎上限的选项
                 supportsThinking = m.supportsThinking,
                 // Qwen-VL / Omni folders ship visual.mnn; MNN reads <img>path</img> in the prompt.
                 supportsVision = visionLoaded,

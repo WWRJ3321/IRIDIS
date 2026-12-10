@@ -131,7 +131,11 @@ class ModelRepository(private val context: Context) {
         }
         val format = ModelFormat.fromFileName(f.name)?.takeIf { it in EngineFactory.supportedFormats } ?: return null
         val size = f.length() // 0 for directories / missing files
-        return if (size <= 0 || !f.isFile) null else LocalModel(f.name, f.absolutePath, size, format)
+        if (size <= 0 || !f.isFile) return null
+        // 3.4.5（C-05）：分卷 GGUF 的第一卷（直接使用 / 根层）把同目录其余分卷的大小也算上
+        val parts = if (format == ModelFormat.GGUF && RX_1.containsMatchIn(f.name)) GgufFolder.splitSiblings(f.name, f.parentFile?.list().orEmpty().toList())
+            .sumOf { File(f.parentFile, it).length() } else 0L
+        return LocalModel(f.name, f.absolutePath, size + parts, format)
     }
 
     /** Progress of [moveToShared]; null when idle. */

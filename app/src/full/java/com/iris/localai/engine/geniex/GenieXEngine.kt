@@ -114,7 +114,7 @@ class GenieXEngine(context: Context) : InferenceEngine {
                 modelPath = f.absolutePath
                 mmproj = GenieXVision.findMmproj(f.name, f.parentFile?.list().orEmpty().toList())?.let { File(f.parentFile, it).absolutePath }
                 visionOk = mmproj != null
-                ctx = config.contextLength.coerceIn(512, 131072)
+                ctx = config.contextLength.coerceIn(com.iris.localai.engine.load.EngineCtx.GENIEX_GGUF_MIN, com.iris.localai.engine.load.EngineCtx.GENIEX_GGUF_MAX)
             }
             // QAIRT rejects n_ctx / n_gpu_layers != 0 (fixed in the bundle); llama_cpp: -1 = all layers, CPU forces 0.
             val mc = if (qairt) ModelConfig(nCtx = 0, nThreads = threads, nThreadsBatch = threads, nGpuLayers = 0)
@@ -166,7 +166,7 @@ class GenieXEngine(context: Context) : InferenceEngine {
                 description = model.displayName,
                 parameterCount = 0,
                 contextLength = if (ctx > 0) ctx else config.contextLength,
-                trainContextLength = 0,
+                trainContextLength = if (qairt) ctx.coerceAtLeast(0) else com.iris.localai.engine.load.EngineCtx.GENIEX_GGUF_MAX, // C-03
                 supportsThinking = thinks,
                 thinkingPrefilled = prefilled,
                 thinkAlways = com.iris.localai.engine.ThinkSwitch.alwaysThinks(

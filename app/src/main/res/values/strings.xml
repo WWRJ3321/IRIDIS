@@ -1546,7 +1546,7 @@
     <string name="engine_81efa3">模型为 %1$s 编译，本机是 %2$s</string>
     <string name="engine_f2f7b2">需要先在 设置 › 模型与加载 下载 NPU 运行库</string>
     <string name="engine_1b7218">此版本不含 MNN</string>
-    <string name="engine_e7293d">未编入 MNN 的 QNN 后端（需按芯片离线转换的专用模型）</string>
+    <string name="engine_e7293d">MNN 不支持 NPU</string>
     <string name="engine_ee01f1">LiteRT-LM 的会话 KV 由运行时管理，不支持上下文平移；将按 token 预算截断</string>
     <string name="engine_4d508e">MNN 的 prompt cache 不支持位置平移；将按 token 预算截断</string>
     <string name="engine_c7c233">QAIRT 包的 KV 缓存在编译时固定，不支持上下文平移；将按 token 预算截断</string>
@@ -2768,4 +2768,6 @@
     <string name="b345_n5">用「直接使用」添加的模型，重装 App 并授权后会自动找回。</string>
     <string name="b345_n6">上下文设得较小时，Edge0 模型不再加载失败。</string>
     <string name="b345_n7">加载前的内存估算更准：用 GPU 时不再把模型算两份，Edge0 不再误报；关掉「风险提示弹窗」后也不再显示内存提示。</string>
+    <string name="b345_ig_chat_busy">正在回复，停止后再生图</string>
+    <string name="b345_ig_lowmem_api">内存不够，没能生图。可换小一点的尺寸，或先清理后台再试</string>
 </resources>
