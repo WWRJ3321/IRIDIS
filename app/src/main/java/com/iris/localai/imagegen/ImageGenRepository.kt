@@ -129,11 +129,7 @@ object ImageGenFiles {
 
 /** 生图 state on disk: catalog, which models are downloaded, results and their history. */
 class ImageGenRepository(internal val context: Context) {
-    val catalog: List<ImageModel> get() = ImageCatalog.all.let { a ->
-        val roots = modelsLocation().listDirs
-        val old = ImageCatalog.legacy.filter { m -> roots.any { ImageGenFiles.isDownloaded(it, m) } }
-        if (old.isEmpty()) a else a + old
-    }
+    val catalog: List<ImageModel> get() = ImageCatalog.all
 
     private val privateModels: File by lazy {
         File(context.getExternalFilesDir(ModelDirs.SUB) ?: File(context.filesDir, ModelDirs.SUB), "imagegen")
@@ -233,8 +229,7 @@ class RepositoryImageGenBackend(
 
     override fun runnableModels(): List<ImageModel> {
         val dl = runCatching { repo.downloaded() }.getOrDefault(emptySet())
-        // catalog 已排除 MNN CPU；这里再保险一次
-        return repo.catalog.filter { it.id in dl && ImageRules.listed(it) }
+        return repo.catalog.filter { it.id in dl }
     }
 
     override suspend fun generate(req: ImageRequest, model: ImageModel, onProgress: (step: Int, total: Int) -> Unit): Result<ByteArray> =

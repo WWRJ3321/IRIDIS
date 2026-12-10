@@ -2771,4 +2771,6 @@
     <string name="b345_ig_lowmem_api">Nicht genug Speicher für das Bild. Wähle eine kleinere Größe oder schließe Hintergrund-Apps</string>
     <string name="b345_n8">Mehrere Korrekturen: Bildgenerierung bricht laufende Antworten nicht mehr ab, Kontext- und Speicherhinweise sind genauer (keine Wiederholung nach „Trotzdem laden“), geteilte Modelle zeigen ihre volle Größe, und bei ausgeschalteten Risikohinweisen erzeugt der Agent wieder Bilder.</string>
     <string name="b346_mtk_gone">Dimensity-NPU wurde entfernt. Dieses Modell ist nicht nutzbar und kann gelöscht werden</string>
+    <string name="b346_img_retired">Eingestellte Bildmodelle</string>
+    <string name="b346_img_retired_delete">Diese Bildmodelle wurden eingestellt (z. B. SD1.5 CPU, Anything V5). Löschen gibt den Speicher frei.</string>
 </resources>

@@ -2771,4 +2771,6 @@
     <string name="b345_ig_lowmem_api">Not enough memory to generate the image. Try a smaller size or close background apps</string>
     <string name="b345_n8">Several fixes: image generation no longer cuts off a reply in progress, context and memory hints are more accurate (no repeat after \"Load anyway\"), split models show their full size, and the agent can generate images when risk popups are off.</string>
     <string name="b346_mtk_gone">Dimensity NPU support was removed. This model can\'t be used; you can delete it</string>
+    <string name="b346_img_retired">Retired image models</string>
+    <string name="b346_img_retired_delete">These image models were retired (e.g. SD1.5 CPU, Anything V5). Deleting them frees the space.</string>
 </resources>

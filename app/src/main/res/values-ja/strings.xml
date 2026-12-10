@@ -2771,4 +2771,6 @@
     <string name="b345_ig_lowmem_api">メモリが足りず画像を生成できませんでした。サイズを小さくするか、バックグラウンドのアプリを閉じてください</string>
     <string name="b345_n8">いくつかの修正：画像生成で進行中の返信が途切れなくなり、コンテキストとメモリの表示がより正確に（「それでも読み込む」の後は再表示なし）。分割モデルは全体のサイズを表示し、リスク通知をオフにするとエージェントの画像生成も止められなくなりました。</string>
     <string name="b346_mtk_gone">Dimensity NPU は削除されました。このモデルは使えません。削除できます</string>
+    <string name="b346_img_retired">提供終了の画像生成モデル</string>
+    <string name="b346_img_retired_delete">これらの画像生成モデルは提供終了しました（SD1.5 CPU、Anything V5 など）。削除すると空き容量が増えます。</string>
 </resources>

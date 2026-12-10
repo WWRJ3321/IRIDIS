@@ -286,9 +286,6 @@ private fun ChatScreenContent(
             onSelectText = { t -> selectTextOf = t },
         )
     }
-    // 「翻译」 the draft: the text before it (撤销翻译) and the running job.
-    var draftOriginal by remember { mutableStateOf<String?>(null) }
-    var draftJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val translator = rememberTranslator()
     val draft by vm.draft.collectAsStateWithLifecycle()
     LaunchedEffect(draft) { draft?.let { input = it; vm.setDraft(null) } }
@@ -352,9 +349,6 @@ private fun ChatScreenContent(
     /** One place that drops the keyboard, so overlays and gestures never fight the IME animation. */
     fun hideKeyboard() = focusManager.clearFocus(force = true)
     var voiceMode by rememberSaveable { mutableStateOf(false) }
-    // vc339：本次语音聊天的样式（单击 = 对话条，双击 / 快捷方式 = 全屏），不再读设置 voiceCallBar。
-    var voiceBarNow by rememberSaveable { mutableStateOf(false) }
-    var voiceBarOpenedAt by remember { mutableLongStateOf(0L) }
     val voiceThrow = rememberVoiceThrow()
     // 3.0：桌面快捷方式 / 小组件「语音聊天」
     val quickVoice by com.iris.localai.ui.QuickNav.voice.collectAsStateWithLifecycle()
@@ -399,7 +393,7 @@ private fun ChatScreenContent(
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) action()
         else { pendingVoiceAction = action; micPermission.launch(Manifest.permission.RECORD_AUDIO) }
     }
-    LaunchedEffect(quickVoice) { if (quickVoice) { com.iris.localai.ui.QuickNav.consumeVoice(); withMic { voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.SHORTCUT); voiceMode = true } } }
+    LaunchedEffect(quickVoice) { if (quickVoice) { com.iris.localai.ui.QuickNav.consumeVoice(); withMic { voiceMode = true } } }
 
     androidx.compose.runtime.CompositionLocalProvider(LocalGlassHaze provides haze) {
     val trash by vm.trash.collectAsStateWithLifecycle()
@@ -796,12 +790,10 @@ private fun ChatScreenContent(
                 // 3.4.0 猜你想贴：剪贴板有新文字 / 图片时，输入框上方提示一次。
                 ClipSuggestPill(
                     input = input,
-                    enabled = editingId == null && !(voiceMode && voiceBarNow),
+                    enabled = editingId == null,
                     onText = { t -> input = ClipSuggest.merge(input, t); vm.onUserActivity() },
                     onImage = { u -> addPicked(listOf(u)) },
                 )
-                // 3.2.0 对话条式语音聊天：语音条占住输入框的位置，输入框先收起。
-                if (!(voiceMode && voiceBarNow)) {
                 Composer(
                     focusRequester = inputFocus,
                     state = ComposerState(
@@ -819,8 +811,6 @@ private fun ChatScreenContent(
                         agentMode = agentSettings.agentMode,
                         attachments = pending,
                         refs = refs,
-                        translating = draftJob != null,
-                        draftOriginal = draftOriginal,
                     ),
                     refCatalog = vm::refCatalog,
                     onAddRef = { r ->
@@ -845,18 +835,7 @@ private fun ChatScreenContent(
                     onThinkingUnsupported = { vm.showNotice(ComposerText.THINK_UNSUPPORTED) },
                     backdrop = backdrop,
                     onResourceTier = vm::setResourceTier,
-                    onTextChange = { input = it; vm.onUserActivity(); if (draftJob == null) draftOriginal = null },
-                    onTranslateDraft = { target ->
-                        val original = input
-                        draftOriginal = original
-                        draftJob = scope.launch {
-                            try { translator.translate(original, target).collect { if (it.isNotEmpty()) input = it } }
-                            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                            catch (e: Throwable) { input = original; draftOriginal = null; vm.showNotice(e.message ?: I18n.s(R.string.chat_032ee1)) }
-                            finally { draftJob = null }
-                        }
-                    },
-                    onUndoTranslate = { draftJob?.cancel(); draftJob = null; draftOriginal?.let { input = it }; draftOriginal = null },
+                    onTextChange = { input = it; vm.onUserActivity() },
                     layout = homeLayout,
                     onSend = {
                         val askedBefore = settings.askedNotificationPermission || android.os.Build.VERSION.SDK_INT < 33
@@ -871,7 +850,6 @@ private fun ChatScreenContent(
                         if (ok) {
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
-                            draftJob?.cancel(); draftJob = null; draftOriginal = null
                             input = ""
                             editingId = null
                         }
@@ -917,10 +895,7 @@ private fun ChatScreenContent(
                     onVoiceMode = {
                         hideKeyboard()
                         withMic {
-                            // 3.3.5：单击直接进全屏语音通话（bar(CAPSULE_TAP) = false）。对话条代码保留但不再从按钮进入；
-                            // voiceBarOpenedAt 保持 0 → 二次点击接管（VoiceSecondTapCatcher）不会再被激活。
-                            voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)
-                            voiceBarOpenedAt = 0L
+                            // 3.3.5：单击直接进全屏语音通话（3.4.6 起对话条样式已删除）。
                             voiceThrow.pending = true // 全屏：按钮抛出成光球（3.1.3 的动画回来）
                             voiceMode = true
                         }
@@ -928,14 +903,12 @@ private fun ChatScreenContent(
                     onVoiceBounds = { voiceThrow.button = it },
                     voiceAlpha = { if (voiceThrow.flying) 0f else 1f },
                 )
-                }
             }
 
             // 3.1.3：从语音按钮进入时按钮「抛出」落成光球（VoiceThrow）；快捷方式进入 / 减少动效照旧。
-            val voiceBar = voiceBarNow
-            val throwing by remember(reduce, voiceBar) { androidx.compose.runtime.derivedStateOf { !voiceBar && voiceThrow.flying && VoiceThrow.shouldFly(reduce, voiceThrow.button != null) } }
+            val throwing by remember(reduce) { androidx.compose.runtime.derivedStateOf { voiceThrow.flying && VoiceThrow.shouldFly(reduce, voiceThrow.button != null) } }
             LaunchedEffect(voiceMode) {
-                if (voiceMode && !voiceBar && voiceThrow.pending && VoiceThrow.shouldFly(reduce, voiceThrow.button != null)) voiceThrow.fly()
+                if (voiceMode && voiceThrow.pending && VoiceThrow.shouldFly(reduce, voiceThrow.button != null)) voiceThrow.fly()
                 voiceThrow.pending = false
                 if (!voiceMode) { voiceThrow.orb = null; voiceThrow.progress.snapTo(1f) } // 飞到一半关掉：按钮立即复原
             }
@@ -949,30 +922,12 @@ private fun ChatScreenContent(
                 exit = if (reduce) fadeOut(snap()) else fadeOut(IrisMotion.exit()) + scaleOut(IrisMotion.exit(), targetScale = 0.97f),
             ) {
                 VoiceOverlay(
-                    vm = vm, onClose = { voiceMode = false }, bar = voiceBar,
+                    vm = vm, onClose = { voiceMode = false },
                     landing = if (throwing) ({ voiceThrow.landing }) else ({ 1f }),
                     onOrbBounds = { voiceThrow.orb = it },
                 )
             }
             if (voiceMode && throwing) VoiceThrowLayer(voiceThrow, Iris.colors.accent)
-            // vc339：对话条刚打开时在语音按钮原位置接住第二下 → 切全屏。
-            var secondTapArmed by remember { mutableStateOf(false) }
-            LaunchedEffect(voiceBarOpenedAt, voiceMode, voiceBarNow) {
-                secondTapArmed = voiceMode && voiceBarNow &&
-                    VoiceTapStyle.armed(voiceBarOpenedAt, android.os.SystemClock.uptimeMillis())
-                if (secondTapArmed) {
-                    delay((voiceBarOpenedAt + VoiceTapStyle.DOUBLE_TAP_MS - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L))
-                    secondTapArmed = false
-                }
-            }
-            if (secondTapArmed) voiceThrow.button?.let { b ->
-                VoiceSecondTapCatcher(b) {
-                    if (VoiceTapStyle.isSecondTap(voiceBarOpenedAt, android.os.SystemClock.uptimeMillis())) {
-                        secondTapArmed = false
-                        voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_DOUBLE_TAP)
-                    }
-                }
-            }
         }
 
             // ---- 2.2.7: model pill → panel morph, above everything in this screen ----

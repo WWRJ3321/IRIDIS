@@ -56,9 +56,6 @@ object TranslateText {
     val CLOSE: String get() = I18n.s(R.string.chat_bab184)
     val TRANSLATING: String get() = I18n.s(R.string.chat_d03cc1)
     val UNDO: String get() = I18n.s(R.string.chat_107cac)
-    val DRAFT_AUTO: String get() = I18n.s(R.string.chat_a72abb)
-    val DRAFT_ZH: String get() = I18n.s(R.string.chat_1501c2)
-    val DRAFT_EN: String get() = I18n.s(R.string.chat_aa8715)
     fun header(target: String) = I18n.s(R.string.chat_8254a7, target)
 }
 

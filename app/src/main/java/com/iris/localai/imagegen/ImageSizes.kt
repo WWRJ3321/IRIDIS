@@ -34,7 +34,7 @@ object ImageSizes {
     fun base(model: ImageModel, arch: LoraArch = LoraArch.UNKNOWN): Base = when {
         arch == LoraArch.SD1 || arch == LoraArch.SD2 -> Base.SD15
         arch != LoraArch.UNKNOWN -> Base.XL
-        model.backend == Backend.MNN_CPU || model.fixedSize == 512 -> Base.SD15
+        model.fixedSize == 512 -> Base.SD15
         Regex("(?i)(sd[-_ ]?1\\.?5|sd15|v1-5|anything)").containsMatchIn(model.name + " " + model.id) -> Base.SD15
         else -> Base.XL
     }

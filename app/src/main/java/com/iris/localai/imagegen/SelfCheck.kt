@@ -19,7 +19,6 @@ data class TierVerdict(val modelId: String, val ok: Boolean, val reasonZh: Strin
 object SelfCheck {
     const val QNN_MIN_HTP = 73
     const val QNN_MIN_RAM_MB = 2500L
-    const val MNN_MIN_RAM_MB = 3000L
     /** weights are mmapped, so this is the working set (~4B DiT Q4 + encoder pass + VAE), not the download size. */
     const val SDCPP_MIN_RAM_MB = 4500L
 
@@ -36,9 +35,6 @@ object SelfCheck {
                 if (!f.qnnBackendOk) problems.add(I18n.s(R.string.imagegen_135123))
                 if (!f.unsignedPd) problems.add(I18n.s(R.string.imagegen_2a754e))
                 if (f.freeRamMb < QNN_MIN_RAM_MB) problems.add(I18n.s(R.string.imagegen_8812a7, QNN_MIN_RAM_MB, f.freeRamMb))
-            }
-            Backend.MNN_CPU -> {
-                if (f.freeRamMb < MNN_MIN_RAM_MB) problems.add(I18n.s(R.string.imagegen_8812a7, MNN_MIN_RAM_MB, f.freeRamMb))
             }
             Backend.SDCPP -> {
                 if (m.sdq && !ImageRules.sdqListed(f.htpArch)) problems.add(SdqNative.SDQ_NO_ARCH)

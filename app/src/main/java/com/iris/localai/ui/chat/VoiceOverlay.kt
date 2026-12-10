@@ -96,17 +96,11 @@ fun VoiceOverlay(
     landing: () -> Float = { 1f },
     /** 3.1.3：光球画布在根布局里的位置（飞行终点）。 */
     onOrbBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
-    /** 3.2.0：true = 对话条样式（聊天记录留在屏幕上，底部一条语音条），false = 全屏。 */
-    bar: Boolean = false,
 ) {
     val c = Iris.colors
     val reduce = LocalReduceMotion.current
     val state by vm.voice.state.collectAsStateWithLifecycle()
     var muted by rememberSaveable { mutableStateOf(false) }
-    // 3.0 双模式：免提（自动断句）/ 按住说话；记在设置里，下次进来沿用。
-    // Beta2：去掉按住说话模式，语音聊天只保留免提（自动断句）
-    val ptt = false
-    LaunchedEffect(ptt) { vm.voice.setPushToTalk(ptt); vm.setVoicePushToTalk(ptt) }
     // 3.0 进入动画：圆从小到大弹出、一圈波纹散开，文字和按钮随后升起。
     val appear = remember { Animatable(if (reduce) 1f else 0f) }
     // 3.1.3：从按钮抛进来时光球已经是满尺寸，波纹 / 按钮升起等到落地再开始。
@@ -186,17 +180,6 @@ fun VoiceOverlay(
         // 3.1.1: short status words; how to interrupt is in the 打断 button below.
         VoicePhase.SPEAKING -> if (state.awaitingAudio) I18n.s(R.string.v311_vc_next) else I18n.s(R.string.v311_vc_speak)
         VoicePhase.ERROR -> I18n.s(R.string.v311_vc_err)
-    }
-
-    if (bar) {
-        VoiceBar(
-            state = state, muted = muted, phaseColor = phaseColor, phaseText = phaseText, accent = accent,
-            onMute = { muted = !muted; vm.voice.setMuted(muted) },
-            onInterrupt = { vm.voice.interrupt() },
-            onOrb = { if (state.phase == VoicePhase.ERROR) vm.voice.start() else vm.voice.interrupt() },
-            onClose = onClose,
-        )
-        return
     }
 
     Box(
@@ -415,112 +398,5 @@ private fun VoiceOrb(phase: VoicePhase, waiting: Boolean, level: Float, color: C
             tint.copy(alpha = 0.45f * (1f - rp)), radius = r * (1f + 0.9f * rp), center = center,
             style = Stroke(width = 3.dp.toPx() * (1f - rp) + 0.5f),
         )
-    }
-}
-
-/** 3.0 免提 / 按住说话 两段切换（Pill 样式）。 */
-@Composable
-private fun VoiceModeSwitch(ptt: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
-    val c = Iris.colors
-    Row(modifier.background(c.surfaceVariant.copy(alpha = 0.7f), IrisRadius.pillShape).padding(IrisDimens.space4)) {
-        for ((on, label) in listOf(false to I18n.s(R.string.v30_mode_free), true to I18n.s(R.string.v30_mode_ptt))) {
-            val sel = on == ptt
-            val bg by animateColorAsState(if (sel) c.surface else Color.Transparent, IrisMotion.standard(), label = "modeBg")
-            Box(
-                Modifier.background(bg, IrisRadius.pillShape)
-                    .clickable(remember { MutableInteractionSource() }, indication = null) { if (!sel) onChange(on) }
-                    .padding(horizontal = IrisSpace.M, vertical = IrisDimens.space8),
-            ) { Text(label, style = IrisType.labelSmall, color = if (sel) c.text else c.textSecondary) }
-        }
-    }
-}
-
-/** 3.2.0 对话条样式的尺寸（栅格：4/8/12/16/24/32/40）。纯值，单测用。 */
-object VoiceBarLayout {
-    const val ORB_DP = 40
-    const val BUTTON_DP = 40
-    const val ICON_DP = 20
-    const val GAP_DP = 8
-    const val PAD_DP = 12
-}
-
-/**
- * 3.2.0 对话条式语音聊天：聊天记录留在屏幕上（语音的每一轮照常写进对话），底部一条语音条代替输入框：
- * 小光球 + 状态 / 听到的话，右边 静音、打断、挂断。点光球 = 出错重试 / 打断回答。
- */
-@Composable
-private fun VoiceBar(
-    state: VoiceUiState,
-    muted: Boolean,
-    phaseColor: Color,
-    phaseText: String,
-    accent: Color,
-    onMute: () -> Unit,
-    onInterrupt: () -> Unit,
-    onOrb: () -> Unit,
-    onClose: () -> Unit,
-) {
-    val c = Iris.colors
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Row(
-            Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8)
-                .fillMaxWidth()
-                .clip(IrisRadius.composerShape)
-                .background(c.surface)
-                .border(1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.composerShape)
-                .clickable(remember { MutableInteractionSource() }, indication = null) {}
-                .padding(VoiceBarLayout.PAD_DP.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(VoiceBarLayout.GAP_DP.dp),
-        ) {
-            VoiceOrb(
-                modifier = Modifier.size(VoiceBarLayout.ORB_DP.dp).clickable(
-                    remember { MutableInteractionSource() }, indication = null,
-                    enabled = state.phase == VoicePhase.ERROR || state.phase == VoicePhase.SPEAKING,
-                    onClick = onOrb,
-                ),
-                phase = state.phase,
-                waiting = state.waiting,
-                color = if (state.phase == VoicePhase.ERROR) c.danger else if (muted && state.phase == VoicePhase.LISTENING) c.textTertiary else accent,
-                level = if (state.phase == VoicePhase.SPEAKING) state.outputLevel else if (muted) 0f else state.micLevel,
-            )
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val dot by animateColorAsState(phaseColor, IrisMotion.standard(), label = "barDot")
-                    StatusDot(dot, active = state.phase != VoicePhase.PREPARING && !muted)
-                    Spacer(Modifier.size(IrisDimens.space8))
-                    Text(phaseText, style = IrisType.labelSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                val sub = when {
-                    state.phase == VoicePhase.ERROR && !state.error.isNullOrBlank() -> state.error.orEmpty()
-                    state.lastHeard.isNotBlank() -> "“${state.lastHeard}”"
-                    else -> ""
-                }
-                if (sub.isNotEmpty()) Text(
-                    sub, style = IrisType.caption,
-                    color = if (state.phase == VoicePhase.ERROR) c.danger else c.textSecondary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            PressableIcon(
-                if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1),
-                size = VoiceBarLayout.BUTTON_DP.dp, iconSize = VoiceBarLayout.ICON_DP.dp,
-                background = if (muted) c.text else c.surfaceVariant,
-                tint = if (muted) c.chatBackground else c.text,
-                onClick = onMute,
-            )
-            PressableIcon(
-                Icons.Outlined.PanTool, I18n.s(R.string.chat_7c1e51), size = VoiceBarLayout.BUTTON_DP.dp, iconSize = VoiceBarLayout.ICON_DP.dp,
-                background = c.surfaceVariant,
-                enabled = state.phase == VoicePhase.SPEAKING || state.phase == VoicePhase.THINKING,
-                onClick = onInterrupt,
-            )
-            PressableIcon(
-                Icons.Outlined.Close, I18n.s(R.string.chat_137760), size = VoiceBarLayout.BUTTON_DP.dp, iconSize = VoiceBarLayout.ICON_DP.dp,
-                background = c.danger, tint = Color.White, haptic = true, onClick = onClose,
-            )
-        }
     }
 }

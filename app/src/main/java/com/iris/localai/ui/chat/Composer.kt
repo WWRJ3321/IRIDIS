@@ -134,10 +134,6 @@ data class ComposerState(
     val attachments: List<Attachment> = emptyList(),
     /** 2.2 「技能」: skills / tools picked for the next message (chips above the text). */
     val refs: List<TurnRef> = emptyList(),
-    /** the draft is being translated (streams into [text]). */
-    val translating: Boolean = false,
-    /** the draft before 「翻译」 (non-null = 撤销翻译 shows). */
-    val draftOriginal: String? = null,
 )
 
 /** the round action (empty input = 语音对话). 2.2: the face of the one voice capsule ([VoiceCapsule]). */
@@ -263,9 +259,6 @@ fun Composer(
     refCatalog: () -> RefCatalog = { RefCatalog.EMPTY },
     onAddRef: (TurnRef) -> Unit = {},
     onRemoveRef: (TurnRef) -> Unit = {},
-    /** 「翻译」 the draft: target setting ("auto" / "zh" / "en"), and 撤销翻译. */
-    onTranslateDraft: (String) -> Unit = {},
-    onUndoTranslate: () -> Unit = {},
     /** 3.0.0 Beta6 自定布局. */
     layout: HomeLayout = HomeLayout.DEFAULT,
     modifier: Modifier = Modifier,
@@ -298,23 +291,6 @@ fun Composer(
                 Spacer(Modifier.width(IrisSpace.XS))
                 Text(I18n.s(R.string.chat_2fb441), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.weight(1f))
                 PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_cbb465), size = 32.dp, iconSize = 16.dp, tint = c.textSecondary, onClick = onCancelEdit)
-            }
-        }
-
-        AnimatedVisibility(
-            visible = state.translating || state.draftOriginal != null,
-            enter = fadeIn(IrisMotion.enter()),
-            exit = fadeOut(IrisMotion.standard()),
-        ) {
-            Row(Modifier.fillMaxWidth().padding(start = IrisSpace.S), verticalAlignment = Alignment.CenterVertically) {
-                Icon(IrisIcons.Translate, null, tint = c.textSecondary, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(IrisSpace.XS))
-                AnimatedContent(
-                    state.translating, Modifier.weight(1f),
-                    transitionSpec = { motion(reduce) { IrisMotion.crossfade() } }, label = "trLabel",
-                ) { on -> Text(if (on) TranslateText.TRANSLATING else I18n.s(R.string.chat_9aa52a), style = IrisType.labelSmall, color = c.textSecondary) }
-                if (state.translating) TypingDots()
-                PressableIcon(Icons.Outlined.Close, TranslateText.UNDO, size = 32.dp, iconSize = 16.dp, tint = c.textSecondary, onClick = onUndoTranslate)
             }
         }
 

@@ -116,8 +116,8 @@ object StorageUsage {
 
     /** image-generation models folder inside the models dirs (= last part of ImageGenFiles.MODELS_SUB). */
     const val IMAGEGEN_DIR = "imagegen"
-    /** 已隐藏的生图模型目录（SD15_MNN_ID；2.6.10 加 ANIMA_OLD_ID）。 */
-    val HIDDEN_IMAGE_DIRS = setOf(ImageCatalog.SD15_MNN_ID, ImageCatalog.ANIMA_OLD_ID)
+    /** 已下架的生图模型目录（SD15_MNN_ID；2.6.10 加 ANIMA_OLD_ID；3.4.6 加 ANYTHING_V5_ID）。 */
+    val HIDDEN_IMAGE_DIRS = setOf(ImageCatalog.SD15_MNN_ID, ImageCatalog.ANIMA_OLD_ID, ImageCatalog.ANYTHING_V5_ID)
 
     /** [imgDirs] 下已隐藏生图模型的目录（存在的）。 */
     fun hiddenImageDirs(imgDirs: List<File>): List<File> =
@@ -333,7 +333,7 @@ object StorageUsage {
                 listOfNotNull(
                     Entry(Ids.IMAGEGEN, I18n.s(R.string.v259_imagegen_models), img.bytes, img.files, count = imgCount,
                         external = imgDirs.isNotEmpty() && imgDirs.all { outside(it) }).takeIf { img.files > 0 },
-                    Entry(Ids.IMAGEGEN_HIDDEN, "Stable Diffusion 1.5 (CPU)", hidden.bytes, hidden.files,
+                    Entry(Ids.IMAGEGEN_HIDDEN, I18n.s(R.string.b346_img_retired), hidden.bytes, hidden.files,
                         external = hiddenDirs.isNotEmpty() && hiddenDirs.all { outside(it) }).takeIf { hidden.files > 0 },
                     Entry(Ids.MODEL_LEFTOVER, I18n.s(R.string.settings_6f70b9), leftover, own.size, count = own.size, external = outside(p.modelsDir)).takeIf { own.isNotEmpty() },
                     Entry(Ids.MODEL_LEFTOVER_SHARED, I18n.s(R.string.util_45d2eb), sharedLeftover, shr.size, count = shr.size, external = true).takeIf { shr.isNotEmpty() },

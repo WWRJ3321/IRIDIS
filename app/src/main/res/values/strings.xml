@@ -2772,4 +2772,6 @@
     <string name="b345_ig_lowmem_api">内存不够，没能生图。可换小一点的尺寸，或先清理后台再试</string>
     <string name="b345_n8">修了几处问题：生图不再打断正在进行的回复，上下文与内存提示更准（点「仍要加载」后不再重复提示），分卷模型显示完整大小，关掉风险提示后智能体生图也不再被拦。</string>
     <string name="b346_mtk_gone">天玑 NPU 已移除，此模型无法使用，可删除</string>
+    <string name="b346_img_retired">已下架的生图模型</string>
+    <string name="b346_img_retired_delete">这些生图模型已停用（如 SD1.5 CPU、Anything V5），删除后释放空间。</string>
 </resources>

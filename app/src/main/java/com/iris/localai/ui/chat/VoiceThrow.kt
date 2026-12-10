@@ -116,29 +116,3 @@ fun VoiceThrowLayer(state: VoiceThrowState, color: Color, modifier: Modifier = M
         )
     }
 }
-
-/**
- * vc339: an invisible target over where the voice capsule was ([button], root coordinates) while the
- * conversation bar has just opened; a press there calls [onPress] (switch to 全屏). Touches elsewhere pass through.
- */
-@Composable
-fun VoiceSecondTapCatcher(button: androidx.compose.ui.geometry.Rect, onPress: () -> Unit) {
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val press by androidx.compose.runtime.rememberUpdatedState(onPress)
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .offset { androidx.compose.ui.unit.IntOffset((button.left - origin.x).toInt(), (button.top - origin.y).toInt()) }
-                .size(with(density) { button.width.toDp() }, with(density) { button.height.toDp() })
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        down.consume()
-                        press()
-                        waitForUpOrCancellation()?.consume()
-                    }
-                },
-        )
-    }
-}

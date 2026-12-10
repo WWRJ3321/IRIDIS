@@ -306,7 +306,6 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
                     Text(
                         (if (s.running) I18n.s(R.string.imagegen_b8656e) else I18n.s(R.string.imagegen_62227c)) + s.model.name + " · " + when (s.model.backend) {
                             Backend.QNN -> "NPU"
-                            Backend.MNN_CPU -> "CPU"
                             Backend.SDCPP -> if (s.model.sdq) "NPU" else if (s.sdOnCpu) "CPU" else "GPU"
                         } +
                             (if (s.modelId in s.downloaded) "" else I18n.s(R.string.imagegen_28f942)),

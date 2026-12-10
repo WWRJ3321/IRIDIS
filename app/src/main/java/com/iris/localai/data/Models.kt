@@ -431,8 +431,6 @@ data class AppSettings(
     val fileViewStyle: String = "LIST",
 
     // ---- 3.0 ----
-    /** 语音聊天「按住说话」：true = 按住才收音；false = 免提（自动断句，默认）。 */
-    val voicePushToTalk: Boolean = false,
     /** 应用内灵动岛：长任务（生图、下载…）在顶部显示进度胶囊。 */
     val dynamicIsland: Boolean = true,
     /** 生成界面闲言碎语：等待时轮换的小句子。 */
@@ -457,11 +455,6 @@ data class AppSettings(
     val foldThinkingByDefault: Boolean = false,
 
     // ---- 3.2.0 ----
-    /**
-     * 语音聊天样式：false = 全屏（默认）；true = 对话条。vc339 起不再使用（单击语音按钮 = 对话条，双击 = 全屏），
-     * 字段保留只为读旧设置不出错。
-     */
-    val voiceCallBar: Boolean = false,
     /** ZONOS3 预设音色名（[com.iris.localai.voice.ZonosVoices.ALL]）；"" = 按女 / 男声。 */
     val zonosVoice: String = "",
     /** ZONOS3 模仿的克隆音色 id（[com.iris.localai.voice.ClonedVoice.id]）；"" = 不克隆，用预设音色。 */

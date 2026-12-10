@@ -2771,4 +2771,6 @@
     <string name="b345_ig_lowmem_api">記憶體不足，沒能生圖。可換小一點的尺寸，或先清理背景再試</string>
     <string name="b345_n8">修了幾處問題：生圖不再打斷正在進行的回覆，上下文與記憶體提示更準（點「仍要載入」後不再重複提示），分卷模型顯示完整大小，關掉風險提示後智慧體生圖也不再被攔。</string>
     <string name="b346_mtk_gone">天璣 NPU 已移除，此模型無法使用，可刪除</string>
+    <string name="b346_img_retired">已下架的生圖模型</string>
+    <string name="b346_img_retired_delete">這些生圖模型已停用（如 SD1.5 CPU、Anything V5），刪除後釋放空間。</string>
 </resources>

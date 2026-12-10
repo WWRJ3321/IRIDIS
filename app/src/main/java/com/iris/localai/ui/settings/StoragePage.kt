@@ -296,7 +296,7 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteHiddenImageModels() = io {
         val p = paths()
         val imgDirs = listOfNotNull(File(p.modelsDir, StorageUsage.IMAGEGEN_DIR), p.sharedModelsDir?.let { File(it, StorageUsage.IMAGEGEN_DIR) })
-        freed(StorageUsage.hiddenImageDirs(imgDirs).sumOf { StorageUsage.deleteTree(it) }, "Stable Diffusion 1.5 (CPU)")
+        freed(StorageUsage.hiddenImageDirs(imgDirs).sumOf { StorageUsage.deleteTree(it) }, I18n.s(R.string.b346_img_retired))
     }
 
     // ---- 2.1.0: models folder (Download/IRIDIS/models with 全部文件访问) ----
@@ -644,7 +644,7 @@ fun StoragePage(
         )
         StoragePending.HiddenImage -> ConfirmDialog(
             title = I18n.s(R.string.v251_sd15_mnn_delete_title),
-            message = I18n.s(R.string.v251_sd15_mnn_delete),
+            message = I18n.s(R.string.b346_img_retired_delete),
             confirmText = I18n.s(R.string.chat_2f4aad),
             onConfirm = { storage.deleteHiddenImageModels(); pending = null },
             onDismiss = { pending = null },
