@@ -207,5 +207,7 @@ fun AppSettings.migrated(): AppSettings {
             ggufEngine = GenieX.ENGINE_LLAMA,
         )
     }
+    // 3.4.6：「液态玻璃」风格已移除，选过它的用户换成柔光。
+    if (s.uiStyle == IrisStyle.REMOVED_LIQUID) s = s.copy(uiStyle = IrisStyle.SOFT.id)
     return s
 }

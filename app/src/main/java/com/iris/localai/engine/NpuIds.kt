@@ -79,16 +79,11 @@ object NpuIds {
         return t == baseSocId(deviceSoc)
     }
 
-    /**
-     * MediaTek Dimensity SoCs with official LiteRT-LM NeuroPilot builds (litert-community
-     * Gemma3-1B-IT `_mt6989` / `_mt6991` / `_mt6993`): 9300, 9400, 9500. Null for any other chip.
-     */
-    fun mediatekNpu(manufacturer: String?, model: String?): String? {
-        if (!manufacturer.orEmpty().contains("mediatek", true)) return null
-        return baseSocId(model)?.takeIf { it in MEDIATEK_NPU }
-    }
-    val MEDIATEK_NPU = mapOf("mt6989" to "Dimensity 9300", "mt6991" to "Dimensity 9400", "mt6993" to "Dimensity 9500")
+    /** 3.4.6：天玑 NPU 已移除；只用来认出老用户下过的天玑 NPU 版模型（文件名带 _mt6991 等）。 */
     fun isMediatekTarget(target: String?): Boolean = target.orEmpty().lowercase().startsWith("mt")
+    /** a LiteRT file compiled for a Dimensity NPU: cannot load any more (3.4.6), the user can only delete it. */
+    fun isRemovedMediatekModel(fileName: String): Boolean =
+        fileName.endsWith(".litertlm", true) && isMediatekTarget(targetSoc(fileName))
 
     /** Hexagon HTP architecture for Snapdragon SoCs LiteRT ships a dispatch library for. */
     fun hexagonArch(manufacturer: String?, model: String?): Int? {
@@ -112,8 +107,7 @@ object NpuIds {
      */
     fun defaultKv(fileName: String): Int {
         val n = fileName.lowercase()
-        // litert-community Qwen3-0.6B.mediatek.mt6993 — model card: a16w8, context 4096.
-        return if (GEMMA4.any { it in n } || (n.startsWith("qwen3-0.6b") && "mediatek" in n)) GEMMA4_NPU_KV else UNKNOWN_NPU_KV
+        return if (GEMMA4.any { it in n }) GEMMA4_NPU_KV else UNKNOWN_NPU_KV
     }
 
     /** History budget of an NPU file: its compiled KV size, else [defaultKv]. */
@@ -170,8 +164,6 @@ object NpuLog {
         "qnn", "htp", "dispatch", "adsprpc", "fastrpc", "cdsp", "rpcmem", "litert", "skel",
         // the warm-up failure itself is logged by tflite / the LM executor, not QNN.
         "tflite", "allocate", "tensor", "enomem", "mmap", "dmabuf",
-        // MediaTek NeuroPilot (Neuron adapter, APU / MDLA driver).
-        "neuron", "apusys", "apu", "mdla",
     )
     private val LEVEL = Regex("^[EWF]/")
 

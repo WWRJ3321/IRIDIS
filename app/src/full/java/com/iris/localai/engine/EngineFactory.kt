@@ -1,7 +1,6 @@
 package com.iris.localai.engine
 
 import com.iris.localai.engine.edge0.Edge0Engine
-import com.iris.localai.engine.litert.MediaTekNpuRuntime
 import com.iris.localai.engine.litert.QualcommNpuRuntime
 import com.iris.localai.engine.load.*
 import com.iris.localai.engine.resources.*
@@ -22,10 +21,8 @@ import com.iris.localai.engine.mnn.MnnEngine
 object EngineFactory {
     val supportedFormats: Set<ModelFormat> = setOf(ModelFormat.GGUF, ModelFormat.LITERT, ModelFormat.MNN, ModelFormat.QAIRT, ModelFormat.EDGE0)
 
-    fun npu(context: Context): NpuSupport =
-        // Issue #6: Dimensity phones get the MediaTek NeuroPilot runtime, everything else the Qualcomm one.
-        if (MediaTekNpuRuntime.isMediatek()) MediaTekNpuRuntime.get(context)
-        else QualcommNpuRuntime.get(context)
+    // 3.4.6：天玑 NPU 已移除，NPU 只有高通一条路。
+    fun npu(context: Context): NpuSupport = QualcommNpuRuntime.get(context)
 
     /** the downloadable GenieX runtime. */
     fun geniex(context: Context): GenieXSupport = GenieXRuntime.get(context)

@@ -1,7 +1,6 @@
 package com.iris.localai.ui.glass
 
 import com.iris.localai.ui.components.MatteGlass
-import com.iris.localai.ui.components.liquidEdge
 import com.iris.localai.ui.theme.IrisStyle
 import com.iris.localai.ui.theme.LocalIrisStyle
 import com.iris.localai.ui.theme.LocalSolidBackground
@@ -118,17 +117,11 @@ fun Modifier.glass(
     val quality = LocalGlassQuality.current
     // 柔光: solid — no blur at all, an opaque surface-colour fill and a 0.5 dp hairline.
     val matte = LocalIrisStyle.current == IrisStyle.SOFT
-    val liquid = LocalIrisStyle.current == IrisStyle.LIQUID
     val source = if (quality.blurs && !matte) backdrop else null
     val colors = Iris.colors
-    val style = when { matte -> style.copy(vibrancy = 1f, rimAlpha = 0f, sheen = false); liquid -> style.copy(blurRadius = style.blurRadius.coerceAtLeast(28f), vibrancy = 1.3f, sheen = false); else -> style }
+    val style = if (matte) style.copy(vibrancy = 1f, rimAlpha = 0f, sheen = false) else style
     val baseTint = style.tint ?: if (quality.blurs) colors.glassTint else colors.glassTintOpaque
-    // Beta3 液态：模糊可用时填充减到约一半（60 % 白 → 约 32 %），靠背景透出来，不像磨砂亚克力
-    val tint = when {
-        matte -> (style.tint ?: colors.surface).copy(alpha = 1f)
-        liquid && source != null && style.tint == null -> baseTint.copy(alpha = baseTint.alpha * 0.55f)
-        else -> baseTint
-    }
+    val tint = if (matte) (style.tint ?: colors.surface).copy(alpha = 1f) else baseTint
     val rim = colors.glassRim
     val solidBg = LocalSolidBackground.current
     val holder = remember { PanelState() }
@@ -186,7 +179,6 @@ fun Modifier.glass(
                 if (matte) drawOutline(outline, MatteGlass.hairline(colors.isDark), style = Stroke(width = MatteGlass.HAIRLINE_DP.dp.toPx()))
             }
         }
-        .then(if (liquid) Modifier.liquidEdge(shape, colors.isDark) else Modifier)
 }
 
 @Stable

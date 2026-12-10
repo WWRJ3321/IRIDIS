@@ -875,6 +875,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
     val c = Iris.colors
     val loaded = (state as? EngineState.Ready)?.model?.path == m.path
     val loading = (state as? EngineState.Loading)?.model?.path == m.path
+    val mtkGone = m.format == ModelFormat.LITERT && com.iris.localai.engine.NpuIds.isRemovedMediatekModel(m.fileName)
     Row(
         Modifier
             .fillMaxWidth()
@@ -914,13 +915,15 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
                 }
                 Text(m.metaLine(tag), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)
             }
+            // 3.4.6：天玑 NPU 已移除，老用户下过的天玑 NPU 版模型标明不可用，可直接删除。
+            if (mtkGone) Text(I18n.s(R.string.b346_mtk_gone), style = IrisType.caption, color = c.danger)
         }
         Spacer(Modifier.width(IrisDimens.space8))
         when {
             loaded -> Text(I18n.s(R.string.models_bec33d), style = IrisType.labelSmall, color = c.accent, modifier = Modifier.padding(end = IrisDimens.space8))
             loading && (state as? EngineState.Loading)?.applyingTier == null -> IrisButton(I18n.s(R.string.chat_6e60d2), onCancelLoad, style = IrisButtonStyle.Outline, compact = true)
             loading -> Text(I18n.s(R.string.models_fb4ca1), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8).pulse())
-            else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !busy && state !is EngineState.Loading)
+            else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !mtkGone && !busy && state !is EngineState.Loading)
         }
         PressableIcon(Icons.Outlined.Tune, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
         PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)

@@ -23,7 +23,6 @@ import com.iris.localai.engine.EngineFactory
 import com.iris.localai.engine.EngineState
 import com.iris.localai.engine.NpuState
 import com.iris.localai.engine.NpuSupport
-import com.iris.localai.engine.NpuVendor
 import com.iris.localai.engine.llama.LlamaHtpRuntime
 import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.engine.resources.LiveResourcePolicy
@@ -399,8 +398,7 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
 
             // one NPU section: the QNN runtime and (full flavour) GenieX in one card, one short note.
             if (vm.npu != null || vm.geniex != null) {
-                val mtk = vm.npu?.vendor == NpuVendor.MEDIATEK
-                SectionTitle(if (mtk) "NPU" else I18n.s(R.string.npu27_section))
+                SectionTitle(I18n.s(R.string.npu27_section))
                 SettingsGroup {
                     vm.npu?.let { npu -> NpuRuntimeRow(npu, onInstall = vm::installNpu, onCancel = vm::cancelNpu, onDelete = vm::deleteNpu) }
                     vm.geniex?.let { gx -> GenieXRuntimeRow(gx, onInstall = vm::installGeniex, onCancel = vm::cancelGeniex, onDelete = vm::deleteGeniex) }
@@ -1037,12 +1035,10 @@ private fun NpuRuntimeRow(
 ) {
     val st by npu.state.collectAsState()
     val chip = npu.chipLabel
-    val mtk = npu.vendor == NpuVendor.MEDIATEK
     // the QNN runtime is Qualcomm's proprietary software; ask once per session before downloading.
     var askConsent by remember { mutableStateOf(false) }
     val install: () -> Unit = {
-        // MediaTek's dispatch library is Apache-2.0 and already in the APK — no Qualcomm terms to accept.
-        if (NpuConsent.accepted || mtk) onInstall() else { askConsent = true }
+        if (NpuConsent.accepted) onInstall() else { askConsent = true }
     }
     if (askConsent) {
         NpuLicenseDialog(
@@ -1053,18 +1049,18 @@ private fun NpuRuntimeRow(
     val (subtitle, action) = when (val s = st) {
         is NpuState.Unsupported -> s.reason to null
         NpuState.NotInstalled ->
-            (if (mtk) I18n.s(R.string.mtk244_not_installed, chip) else I18n.s(R.string.settings_001963, chip)) to (I18n.s(R.string.settings_f26ef9) to install)
+            I18n.s(R.string.settings_001963, chip) to (I18n.s(R.string.settings_f26ef9) to install)
         is NpuState.Downloading ->
             I18n.s(R.string.settings_2b5c7e, s.downloaded shr 20, s.total shr 20) to (I18n.s(R.string.chat_625fb2) to onCancel)
         NpuState.Installed ->
-            (if (mtk) I18n.s(R.string.mtk244_installed, chip) else I18n.s(R.string.npu27_qnn_installed)) to (I18n.s(R.string.chat_2f4aad) to onDelete)
+            I18n.s(R.string.npu27_qnn_installed) to (I18n.s(R.string.chat_2f4aad) to onDelete)
         is NpuState.Failed -> I18n.s(R.string.settings_ce1a3a, s.message) to (I18n.s(R.string.settings_132c5c) to install)
         is NpuState.NeedsRepair ->
             I18n.s(R.string.settings_501bdb, chip, s.reason) to (I18n.s(R.string.settings_f82661) to install)
     }
     Column {
         SettingsRow(
-            if (mtk) I18n.s(R.string.mtk244_title) else I18n.s(R.string.settings_42e701),
+            I18n.s(R.string.settings_42e701),
             subtitle = subtitle,
             subtitleColor = if (st is NpuState.Failed || st is NpuState.NeedsRepair) Iris.colors.danger else Iris.colors.textTertiary,
             trailing = action?.let { (label, fn) ->
@@ -1328,12 +1324,6 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     I18n.s(R.string.v250_style_classic),
                     selected = classicStyle,
                 ) { vm.update { it.copy(uiStyle = IrisStyle.CLASSIC.id) } }
-                Divider()
-                // 3.0 液态玻璃
-                CheckRow(
-                    I18n.s(R.string.v30_style_liquid),
-                    selected = curStyle == IrisStyle.LIQUID,
-                ) { vm.update { it.copy(uiStyle = IrisStyle.LIQUID.id) } }
             }
             SectionTitle(I18n.s(R.string.settings_9970ad))
             SettingsGroup {

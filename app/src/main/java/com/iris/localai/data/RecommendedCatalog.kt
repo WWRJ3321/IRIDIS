@@ -58,8 +58,6 @@ object RecommendedCatalog {
         val licence: String? = null,
         /** Tap to try after loading (特色模型). */
         val demoPrompt: String? = null,
-        /** listed only on this chip (base id like "mt6991"); an NPU build runs nowhere else. */
-        val onlySoc: String? = null,
         /** 3.3.3：同一张卡里的切换标签（null = 用引擎名）。 */
         val variant: String? = null,
     ) {
@@ -193,34 +191,7 @@ object RecommendedCatalog {
     /** 模型卡「中外互译」模板（没有 system prompt）。 */
     const val HYMT3_DEMO = "将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：\n\n今天天气真好，我们去公园散步吧。"
 
-    /** base SoC id of this phone ("mt6991"), set once at app start; null in unit tests. */
-    @Volatile var deviceSoc: String? = null
-
-    const val GEMMA3_1B = "litert-community/Gemma3-1B-IT"
-    /** Issue #6: Google's official MediaTek NPU builds — Dimensity 9300 / 9400 / 9500 only. */
-    private fun mtkGemma(soc: String, bytes: Long) = Item(
-        "$GEMMA3_1B#$soc", Section.CHAT, "Gemma 3 1B（NPU）", I18n.s(R.string.mtk244_gemma_purpose), bytes, Engine.LITERT,
-        Kind.Hub(GEMMA3_1B, "Gemma3-1B-IT_q4_ekv1280_$soc.litertlm"), top = true, licence = "Gemma", onlySoc = soc,
-    )
-
-    const val QWEN3_06B = "litert-community/Qwen3-0.6B"
-    /**
-     * Qwen3-0.6B compiled for the Dimensity 9500 NPU (MT6993; a16w8, 4096-token context, Apache-2.0).
-     * Size from the HF tree API 2026-11-07 (1,202,913,280 B; the model card's table says 992 MB) — ModelScope
-     * mirror lists the same size. The file carries no Jinja template: LiteRT-LM builds the prompt from the
-     * file's own turn markers, so the NPU path needs no template of ours.
-     */
-    private val mtkQwen3 = Item(
-        "$QWEN3_06B#mt6993", Section.CHAT, "Qwen3 0.6B（NPU）", I18n.s(R.string.mtk245_qwen_purpose), 1_202_913_280L, Engine.LITERT,
-        Kind.Hub(QWEN3_06B, "Qwen3-0.6B.mediatek.mt6993.litertlm"), top = true, licence = APACHE, onlySoc = "mt6993",
-    )
-
     val ITEMS: List<Item> = listOf(
-        // shown first on a matching Dimensity phone, hidden everywhere else (sizes: HF + ModelScope, 2026-11-07).
-        mtkGemma("mt6989", 1_032_830_976L),
-        mtkGemma("mt6991", 1_033_814_016L),
-        mtkGemma("mt6993", 1_020_411_904L),
-        mtkQwen3,
         // ---- 对话（3.3.3 RJ 12-06 清单）：每张卡可切 Q4_0 / Q4_K_M / MNN / LiteRT；文件大小 HF tree API + 魔搭同名同 sha256 已核 2026-12-06 ----
         *gemma4("E2B", 3_041_378_400L, 3_106_738_272L, 986_833_728L, I18n.s(R.string.data_73508c)),
         litert("Gemma 4 E2B", "gemma-4-E2B-it-litert-lm", I18n.s(R.string.data_73508c), 2.6, top = true).v("LiteRT"),
@@ -332,7 +303,7 @@ object RecommendedCatalog {
      * 嵌入 keep their own order (grouped by kind, same as their settings pages).
      */
     fun section(s: Section): List<Item> {
-        val list = ITEMS.filter { it.section == s && (it.onlySoc == null || it.onlySoc == deviceSoc) }
+        val list = ITEMS.filter { it.section == s }
         return if (s in SORTED) ModelSort.sort(list, { it.name }, { it.sizeBytes }) else list
     }
     private val SORTED = setOf(Section.CHAT, Section.FEATURED, Section.IMAGE)

@@ -135,8 +135,10 @@ class IrisApp : Application() {
         // the tiny restart process (AppRestart) needs none of the app.
         if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
         CrashReporter.install(this)
-        // chip-specific catalog entries (Dimensity NPU builds) are listed only on their chip.
-        RecommendedCatalog.deviceSoc = NpuIds.baseSocId(android.os.Build.SOC_MODEL)
+        // 3.4.6：天玑 NPU 已移除，删掉它留在应用目录里的运行库副本（npu/mtk-*）。
+        java.io.File(filesDir, "npu").listFiles()?.filter { it.name.startsWith("mtk-") }?.takeIf { it.isNotEmpty() }?.let { dirs ->
+            Thread({ dirs.forEach { runCatching { Trees.deleteNoFollow(it.toPath()) } } }, "iris-cleanup-npu").start()
+        }
         // remove the leftover rootfs of a removed feature once, never following links.
         java.io.File(filesDir, "alpine").takeIf { it.exists() }?.let { dir ->
             Thread({ runCatching { Trees.deleteNoFollow(dir.toPath()) } }, "iris-cleanup").start()

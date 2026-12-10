@@ -2770,4 +2770,5 @@
     <string name="b345_ig_chat_busy">Se está generando una respuesta. Detenla antes de generar la imagen</string>
     <string name="b345_ig_lowmem_api">No hay memoria suficiente para generar la imagen. Prueba un tamaño menor o cierra apps en segundo plano</string>
     <string name="b345_n8">Varias correcciones: generar imágenes ya no corta una respuesta en curso, los avisos de contexto y memoria son más precisos (sin repetirse tras «Cargar igualmente»), los modelos divididos muestran su tamaño completo y, con los avisos de riesgo desactivados, el agente ya puede generar imágenes.</string>
+    <string name="b346_mtk_gone">Se eliminó la NPU Dimensity. Este modelo no se puede usar; puedes borrarlo</string>
 </resources>

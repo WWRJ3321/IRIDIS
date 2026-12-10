@@ -383,8 +383,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         }
                         val chipText = listOf(brand, cls).filter { it.isNotEmpty() }.joinToString(" ")
                         // 3.4.2：天玑机型补一句白话说明
-                        val mtk = if (dr.vendor(socMan, socModel) == DeviceRecommend.Vendor.MEDIATEK) "\n" + I18n.s(R.string.v342_mtk_note) else ""
-                        GroupFootnote(I18n.s(R.string.v250_rec_why, dr.ramGb(total), chipText.ifEmpty { "—" }) + mtk)
+                        GroupFootnote(I18n.s(R.string.v250_rec_why, dr.ramGb(total), chipText.ifEmpty { "—" }))
                     }
                 }
                 RecommendedCatalog.SHOWN.forEach { sec ->

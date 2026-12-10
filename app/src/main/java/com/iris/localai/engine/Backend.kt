@@ -78,8 +78,7 @@ data class BackendEnvironment(
                 hasOpenCl = !BackendCrashMemory.openClDisabled && clDriver,
                 openClOff = BackendCrashMemory.openClDisabled && clDriver,
                 npuSoc = npu?.takeIf { it.chipLabel != null }?.let { socModel() },
-                // the MediaTek dispatch library is in the APK and copied on load, so it never waits on a download.
-                npuRuntimeInstalled = npu?.state?.value is NpuState.Installed || npu?.vendor == NpuVendor.MEDIATEK,
+                npuRuntimeInstalled = npu?.state?.value is NpuState.Installed,
                 fullFlavor = ModelFormat.LITERT in EngineFactory.supportedFormats,
                 geniexBlock = GenieXRules.block(gx?.state?.value),
                 geniexQairt = gx?.qairtSupported == true,
@@ -132,7 +131,11 @@ object BackendCapabilities {
                     BackendOption(Backend.NPU, false, I18n.s(R.string.engine_68c04c)),
                 )
                 val target = npuTarget(fileName)
-                if (target != null) {
+                if (target != null && NpuIds.isMediatekTarget(target)) {
+                    // 3.4.6：天玑 NPU 已移除；老用户下过的天玑 NPU 版模型不能再加载，只能删除。
+                    val gone = I18n.s(R.string.b346_mtk_gone)
+                    listOf(BackendOption(Backend.CPU, false, gone), BackendOption(Backend.GPU, false, gone), BackendOption(Backend.NPU, false, gone))
+                } else if (target != null) {
                     // AOT-compiled for one NPU: the graph cannot run anywhere else.
                     val onlyNpu = I18n.s(R.string.engine_38a7f5, target.uppercase())
                     val npuReason = when {
@@ -144,7 +147,7 @@ object BackendCapabilities {
                     listOf(
                         BackendOption(Backend.CPU, false, onlyNpu),
                         BackendOption(Backend.GPU, false, onlyNpu),
-                        BackendOption(Backend.NPU, npuReason == null, npuReason, if (NpuIds.isMediatekTarget(target)) "MediaTek · NeuroPilot" else "Hexagon · QNN"),
+                        BackendOption(Backend.NPU, npuReason == null, npuReason, "Hexagon · QNN"),
                     )
                 } else listOf(
                     BackendOption(Backend.CPU, true, detail = "XNNPACK"),
