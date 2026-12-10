@@ -3,6 +3,7 @@ package com.iris.localai.v30
 import com.iris.localai.floating.FloatingLogic
 import com.iris.localai.ui.island.IslandGeom
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,7 +36,7 @@ class V300B3Test {
         assertEquals(2400 - 600 - 80, by)
     }
 
-    @Test fun searchModeExists() { assertTrue(FloatingLogic.Mode.entries.any { it.name == "SEARCH" }) }
+    @Test fun searchModeRemoved() { assertFalse(FloatingLogic.Mode.entries.any { it.name == "SEARCH" }) } // 3.4.6（D-12）：Beta3 起并进问 AI，残留枚举已删
 
     @Test fun screenTranslatePicksOcrForManga() {
         assertEquals("吹き出しのセリフがたくさんある", FloatingLogic.pickScreenText("戻る", "吹き出しのセリフがたくさんある"))

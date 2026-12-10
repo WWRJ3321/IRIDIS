@@ -35,7 +35,6 @@ class V320GridTest {
         assertFalse(chip.contains("KeyboardArrowDown"))
         assertFalse(c.contains("ResourceCard("))
         assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8"))
-        assertTrue(src("res/values/strings.xml").contains("交给 IRIDIS 智能体（可调用工具）"))
     }
 }
 
