@@ -2769,5 +2769,5 @@
     <string name="b345_n7">Memory estimates before loading are more accurate: GPU loads no longer count the model twice and Edge0 no longer shows a false warning. Turning off risk pop-ups also hides the memory notice.</string>
     <string name="b345_ig_chat_busy">A reply is in progress. Stop it before generating an image</string>
     <string name="b345_ig_lowmem_api">Not enough memory to generate the image. Try a smaller size or close background apps</string>
-    <string name="b345_n8">Several fixes: image generation no longer cuts off a reply in progress, context and memory hints are more accurate, split models show their full size, and the agent can generate images when risk popups are off.</string>
+    <string name="b345_n8">Several fixes: image generation no longer cuts off a reply in progress, context and memory hints are more accurate (no repeat after \"Load anyway\"), split models show their full size, and the agent can generate images when risk popups are off.</string>
 </resources>

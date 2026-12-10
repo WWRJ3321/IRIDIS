@@ -39,6 +39,17 @@ object EngineCtx {
     fun canShrink(format: ModelFormat, backend: Backend): Boolean =
         format == ModelFormat.GGUF || format == ModelFormat.MNN
 
+    /**
+     * 3.4.5（C-06）：内存不够时这次加载要不要缩上下文。用户在「内存可能不足」里点了「仍要加载」= 按原设置加载，不缩；
+     * MoE 按需加载另算内存，也不缩。
+     */
+    fun shrinkOnLoad(format: ModelFormat, backend: Backend, moe: Boolean, userConfirmed: Boolean): Boolean =
+        !userConfirmed && !moe && canShrink(format, backend)
+
+    /** 3.4.5（C-06）：加载时的「内存可能不够」提示；开关关着或用户刚确认过（点了「仍要加载」）都不再提示。 */
+    fun warnOnLoad(short: Boolean, warnPopups: Boolean, userConfirmed: Boolean): Boolean =
+        short && warnPopups && !userConfirmed
+
     /** 「上下文已缩短」只在这次真的比引擎原本会用的值小时才提示。 */
     fun cutNotice(format: ModelFormat, backend: Backend, requested: Int, loaded: Int): Boolean =
         canShrink(format, backend) && loaded in 1 until effective(format, backend, requested)

@@ -15,7 +15,7 @@ import org.junit.Test
 import java.io.File
 import com.iris.localai.imagegen.Backend as ImgBackend
 
-/** 3.4.5（3040504）：自查 Bug C-01~C-05（I-026）。 */
+/** 3.4.5（3040504）：自查 Bug C-01~C-06（I-026）；死功能清理第一批（I-027）。 */
 class V3040504Test {
     private fun root(p: String) = File(p).let { if (it.exists()) it else File("../$p") }.readText()
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
@@ -49,7 +49,7 @@ class V3040504Test {
         // MNN 设 128K 实际只用 32768：缩到 40000 不算缩短
         assertFalse(EngineCtx.cutNotice(ModelFormat.MNN, Backend.CPU, 131072, 40000))
         assertTrue(EngineCtx.cutNotice(ModelFormat.MNN, Backend.CPU, 131072, 16384))
-        assertTrue(src("engine/EngineManager.kt").contains("EngineCtx.canShrink(model.format, preferred)"))
+        assertTrue(src("engine/EngineManager.kt").contains("EngineCtx.shrinkOnLoad(model.format, preferred, moe, memConfirmed)"))
     }
 
     /** C-03：内存预检按引擎实际用的上下文估；MNN / GenieX 回报引擎上限，面板不再列出无效选项。 */
@@ -101,6 +101,23 @@ class V3040504Test {
         assertTrue(GgufFolder.splitSiblings("Qwen3-30B-A3B-Q4_K_M-00002-of-00003.gguf", names).isEmpty())
         assertTrue(GgufFolder.splitSiblings("plain.gguf", names).isEmpty())
         assertTrue(src("data/ModelRepository.kt").contains("GgufFolder.splitSiblings(f.name"))
+    }
+
+    /** C-06：点了「仍要加载」后按原上下文加载，不再重复同样的内存提示。 */
+    @Test fun c06ConfirmedLoadNoShrinkNoRepeatWarning() {
+        assertTrue(EngineCtx.shrinkOnLoad(ModelFormat.GGUF, Backend.CPU, moe = false, userConfirmed = false))
+        assertFalse(EngineCtx.shrinkOnLoad(ModelFormat.GGUF, Backend.CPU, moe = false, userConfirmed = true))
+        assertFalse(EngineCtx.shrinkOnLoad(ModelFormat.MNN, Backend.GPU, moe = false, userConfirmed = true))
+        assertFalse(EngineCtx.shrinkOnLoad(ModelFormat.GGUF, Backend.CPU, moe = true, userConfirmed = false))
+        assertFalse(EngineCtx.shrinkOnLoad(ModelFormat.LITERT, Backend.GPU, moe = false, userConfirmed = false))
+        assertTrue(EngineCtx.warnOnLoad(short = true, warnPopups = true, userConfirmed = false))
+        assertFalse(EngineCtx.warnOnLoad(short = true, warnPopups = true, userConfirmed = true))
+        assertFalse(EngineCtx.warnOnLoad(short = true, warnPopups = false, userConfirmed = false))
+        assertFalse(EngineCtx.warnOnLoad(short = false, warnPopups = true, userConfirmed = false))
+        // 两处「仍要加载」都带上确认标记，EngineManager 一路传到 loadLocked
+        assertTrue(src("ui/chat/ChatViewModel.kt").contains("c.engine.load(p.first, userConfirmedMemory = true)"))
+        assertTrue(src("ui/models/ModelsScreen.kt").contains("c.engine.load(p.first, userConfirmedMemory = true)"))
+        assertTrue(src("engine/EngineManager.kt").contains("memConfirmed = userConfirmedMemory"))
     }
 
     /** I-027 第一批：死开关 / 只写字段 / 无人调用的永久删除入口已删。 */

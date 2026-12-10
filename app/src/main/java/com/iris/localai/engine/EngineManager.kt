@@ -397,7 +397,10 @@ class EngineManager(
     private val inFlight = InFlightLoad()
 
 
-    suspend fun load(model: LocalModel, reason: String = I18n.s(R.string.chat_f2d373)): Boolean = inFlight.run(model.path) {
+    /**
+     * [userConfirmedMemory]：3.4.5（C-06）用户已在「内存可能不足」里点了「仍要加载」——这次不缩上下文、不再重复内存提示。
+     */
+    suspend fun load(model: LocalModel, reason: String = I18n.s(R.string.chat_f2d373), userConfirmedMemory: Boolean = false): Boolean = inFlight.run(model.path) {
         lifecycle.withLock {
             // the resident model is never reloaded by a plain load (same model = same backend
             // choice; a different backend / context only reloads through reload()).
@@ -425,7 +428,7 @@ class EngineManager(
             }
             try {
                 // 3.3.4：排队等锁时被「取消加载」的，拿到锁后不再加载
-                val ok = loadLocked(model, applyingTier = null, reason = reason, queuedSince = waiting.since)
+                val ok = loadLocked(model, applyingTier = null, reason = reason, queuedSince = waiting.since, memConfirmed = userConfirmedMemory)
                 if (!ok && engine != null && engine === old && _state.value is EngineState.Idle) _state.value = prev
                 ok
             } catch (c: kotlinx.coroutines.CancellationException) {
@@ -499,6 +502,8 @@ class EngineManager(
         reason: String = if (applyingTier != null) I18n.s(R.string.engine_883f2e) else I18n.s(R.string.models_4793ea),
         /** 3.3.4：load() 排队时的 Loading.since；拿到锁前已被取消则直接返回 false。 */
         queuedSince: Long = 0L,
+        /** 3.4.5（C-06）：用户已确认内存风险（「仍要加载」）：不缩上下文、不再提示。 */
+        memConfirmed: Boolean = false,
     ): Boolean =
         generation.withLock {
             if (queuedSince != 0L && abandonedLoad == queuedSince) return@withLock false
@@ -539,7 +544,8 @@ class EngineManager(
                 moeCpu = moe
                 // 3.4.1：内存明显不够时按可用内存缩短这次的上下文（KV），不再加载后长输出时被系统杀掉
                 // 3.4.5（C-02）：只缩真的能缩、缩了不用重编的引擎（GGUF、MNN）；LiteRT / QAIRT / Edge0 只提示
-                if (!moe && EngineCtx.canShrink(model.format, preferred) && v.level == MemoryPreflight.Level.SHORT) {
+                // 3.4.5（C-06）：点了「仍要加载」按原上下文加载
+                if (EngineCtx.shrinkOnLoad(model.format, preferred, moe, memConfirmed) && v.level == MemoryPreflight.Level.SHORT) {
                     val eff = EngineCtx.effective(model.format, preferred, cfg.contextLength)
                     val fit = MemoryGuard.fitContext(v.needBytes, v.availBytes, eff, MemoryPreflight.kvPerToken(model.sizeBytes))
                     if (EngineCtx.cutNotice(model.format, preferred, cfg.contextLength, fit)) {
@@ -551,7 +557,8 @@ class EngineManager(
                 Log.i(LoadTelemetry.TAG, "memory preflight: ${v.level} need=${MemoryPreflight.gb(v.needBytes)} avail=${MemoryPreflight.gb(v.availBytes)} moe_cpu=$moe")
                 // Beta2：只在明显不够（SHORT）时提示；「偏紧」多数能正常加载（系统会回收缓存与后台），只写日志
                 // 3.4.5：「风险提示弹窗」关掉时也不显示这条提示（只写日志）
-                if (v.level == MemoryPreflight.Level.SHORT && settings.current.warnPopups) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
+                // 3.4.5（C-06）：刚在弹窗里确认过的，不再重复同一条提示
+                if (EngineCtx.warnOnLoad(v.level == MemoryPreflight.Level.SHORT, settings.current.warnPopups, memConfirmed)) v.message?.let { _notices.tryEmit(I18n.s(R.string.chat_b9fef6, model.displayName, it)) }
             }
             val crashed = crashMemory.crashed(model.id)
             val chain = GgufQuant.chainFor(if (safeMode || lco) listOf(Backend.CPU) else BackendPlanner.chain(preferred, options, crashed), quant, moeCpu)

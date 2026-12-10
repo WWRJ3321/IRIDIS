@@ -2769,5 +2769,5 @@
     <string name="b345_n7">Genauere Speicherschätzung vor dem Laden: Bei GPU wird das Modell nicht mehr doppelt gezählt, Edge0 zeigt keine falsche Warnung mehr. Mit ausgeschalteten Risiko-Pop-ups erscheint auch der Speicherhinweis nicht.</string>
     <string name="b345_ig_chat_busy">Eine Antwort läuft. Stoppe sie, bevor du ein Bild erzeugst</string>
     <string name="b345_ig_lowmem_api">Nicht genug Speicher für das Bild. Wähle eine kleinere Größe oder schließe Hintergrund-Apps</string>
-    <string name="b345_n8">Mehrere Korrekturen: Bildgenerierung bricht laufende Antworten nicht mehr ab, Kontext- und Speicherhinweise sind genauer, geteilte Modelle zeigen ihre volle Größe, und bei ausgeschalteten Risikohinweisen erzeugt der Agent wieder Bilder.</string>
+    <string name="b345_n8">Mehrere Korrekturen: Bildgenerierung bricht laufende Antworten nicht mehr ab, Kontext- und Speicherhinweise sind genauer (keine Wiederholung nach „Trotzdem laden“), geteilte Modelle zeigen ihre volle Größe, und bei ausgeschalteten Risikohinweisen erzeugt der Agent wieder Bilder.</string>
 </resources>

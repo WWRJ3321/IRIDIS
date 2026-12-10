@@ -649,7 +649,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         c.engine.load(model)
     }.also { loadJob = it }
     internal val memWarn = MutableStateFlow<Pair<LocalModel, String>?>(null)
-    fun confirmMemLoad(): Job? { val p = memWarn.value ?: return null; memWarn.value = null; return viewModelScope.launch { c.engine.load(p.first) }.also { loadJob = it } }
+    fun confirmMemLoad(): Job? { val p = memWarn.value ?: return null; memWarn.value = null; return viewModelScope.launch { c.engine.load(p.first, userConfirmedMemory = true) }.also { loadJob = it } }
     fun dismissMemWarn() { memWarn.value = null }
     /** a tap on another model while a reply / background run goes used to do nothing at all. */
     fun noteSwitchBlocked() {

@@ -95,6 +95,6 @@ class V3040501Test {
         assertTrue(P.need(qwen, 8192, true) < 10 * gb)
         val em = src("engine/EngineManager.kt")
         assertTrue(em.contains("if (model.format == ModelFormat.EDGE0) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK"))
-        assertTrue(em.contains("v.level == MemoryPreflight.Level.SHORT && settings.current.warnPopups"))
+        assertTrue(em.contains("EngineCtx.warnOnLoad(v.level == MemoryPreflight.Level.SHORT, settings.current.warnPopups, memConfirmed)")) // 3.4.5 C-06 起经 EngineCtx
     }
 }

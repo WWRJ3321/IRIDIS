@@ -212,7 +212,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
     fun loadNow(m: LocalModel) = viewModelScope.launch { c.engine.load(m) }
     private val _memWarn = MutableStateFlow<Pair<LocalModel, String>?>(null)
     val memWarn = _memWarn.asStateFlow()
-    fun confirmMemLoad() { val p = _memWarn.value ?: return; _memWarn.value = null; viewModelScope.launch { c.engine.load(p.first) } }
+    fun confirmMemLoad() { val p = _memWarn.value ?: return; _memWarn.value = null; viewModelScope.launch { c.engine.load(p.first, userConfirmedMemory = true) } }
     fun dismissMemWarn() { _memWarn.value = null }
     fun cancelLoad() { c.engine.cancelLoad() }
     fun unload() = viewModelScope.launch { c.engine.unload() }
