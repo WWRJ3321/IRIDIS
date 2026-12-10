@@ -109,7 +109,6 @@ class V341Test {
         val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
         assertTrue(r.items.any { it.res == R.string.b330_n1 })
         assertTrue(r.items.any { it.res == R.string.b330_n7 })
-        assertFalse(r.items.any { it.res == R.string.b325_n10 })
         val cl = root("CHANGELOG.md")
         assertTrue(cl.contains("vc341"))
         for (t in listOf(cl.substringBefore("## 3.2.4"), r.items.joinToString { it.text }))

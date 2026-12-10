@@ -194,8 +194,7 @@ class V340LcoTest {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 340)
         assertTrue(Regex("versionName = \"3\\.[34]\\.\\d+\"").containsMatchIn(g)) // 3.3.x
         val r = UpdateNotes.RELEASES.first { it.version == "3.3.0" }
-        assertTrue(r.items.any { it.res == R.string.b325_n10 || it.res == R.string.b330_n1 }) // vc341 换成 n11
-        assertFalse(r.items.any { it.res == R.string.b325_n1 })
+        assertTrue(r.items.any { it.res == R.string.b330_n1 }) // vc341 换成 n11；3.4.6 删了不再引用的 b325_n*
         val cl = root("CHANGELOG.md")
         assertTrue(cl.contains("vc340"))
         for (t in listOf(cl.substringBefore("## 3.2.4"), r.items.joinToString { it.text }))

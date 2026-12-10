@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 2.4.4 (Issue #6): MediaTek NeuroPilot NPU through LiteRT-LM. */
+/** 2.4.4 (Issue #6): MediaTek NeuroPilot NPU through LiteRT-LM. 3.4.6：天玑 NPU 已移除，这里只留文件名识别与「不可用」检查。 */
 class V244Test {
     private val mt = "Gemma3-1B-IT_q4_ekv1280_mt6991.litertlm"
 
@@ -24,10 +24,7 @@ class V244Test {
         assertNull(NpuIds.targetSoc("gemma3-1b-it-int4.litertlm"))
         assertEquals("mt6991", NpuIds.baseSocId("MT6991"))
         assertEquals("mt6989", NpuIds.baseSocId("MT6989W"))
-        assertEquals("mt6991", NpuIds.mediatekNpu("Mediatek", "MT6991"))
-        assertEquals("mt6993", NpuIds.mediatekNpu("MediaTek", "MT6993Z"))
-        assertNull(NpuIds.mediatekNpu("Mediatek", "MT6878")) // Dimensity 7300: no official LLM NPU build
-        assertNull(NpuIds.mediatekNpu("QTI", "SM8750"))
+        assertTrue(NpuIds.isRemovedMediatekModel(mt)); assertFalse(NpuIds.isRemovedMediatekModel("Gemma3-1B-IT_q4_ekv1280_sm8750.litertlm"))
         assertTrue(NpuIds.socMatches("mt6991", "mt6991"))
         assertFalse(NpuIds.socMatches("mt6989", "mt6991"))
         assertFalse(NpuIds.socMatches("mt6991", "sm8750"))
@@ -38,30 +35,14 @@ class V244Test {
     @Test fun backendOptionsForMediatekFile() {
         val env = BackendEnvironment(hasOpenCl = false, npuSoc = "mt6991", npuRuntimeInstalled = true, fullFlavor = true)
         val opts = BackendCapabilities.options(ModelFormat.LITERT, mt, env)
-        val npu = opts.first { it.backend == Backend.NPU }
-        assertTrue(npu.available); assertEquals("MediaTek · NeuroPilot", npu.detail)
-        assertFalse(opts.first { it.backend == Backend.CPU }.available)
-        val other = BackendCapabilities.options(ModelFormat.LITERT, "Gemma3-1B-IT_q4_ekv1280_mt6989.litertlm", env)
-        assertFalse(other.first { it.backend == Backend.NPU }.available)
+        // 3.4.6：天玑 NPU 已移除 —— 三个后端都不可用，理由是同一句「可删除」。
+        assertTrue(opts.none { it.available })
+        assertTrue(opts.all { it.reason == com.iris.localai.I18n.s(com.iris.localai.R.string.b346_mtk_gone) })
         assertEquals(1280, BackendCapabilities.features(ModelFormat.LITERT, mt).fixedContext)
     }
 
-    @Test fun catalogShowsOnlyThisChipsBuild() {
-        val before = R.deviceSoc
-        try {
-            R.deviceSoc = null
-            assertTrue(R.section(R.Section.CHAT).none { it.onlySoc != null })
-            R.deviceSoc = "sm8750"
-            assertTrue(R.section(R.Section.CHAT).none { it.onlySoc != null })
-            R.deviceSoc = "mt6991"
-            val mtk = R.section(R.Section.CHAT).filter { it.onlySoc != null }
-            assertEquals(1, mtk.size)
-            val k = mtk[0].kind as R.Kind.Hub
-            assertEquals(R.GEMMA3_1B, k.repoId); assertEquals(mt, k.file)
-            assertEquals(1_033_814_016L, mtk[0].sizeBytes)
-            assertTrue(mtk[0].top)
-            assertTrue(R.matchesLocal(R.GEMMA3_1B, mt))
-        } finally { R.deviceSoc = before }
+    @Test fun catalogHasNoDimensityNpuBuild() {
+        for (s in R.Section.entries) assertTrue(R.section(s).none { (it.kind as? R.Kind.Hub)?.file?.let(NpuIds::isRemovedMediatekModel) == true })
     }
 
     @Test fun downloadsFromModelScopeAndKeepsGenericPick() {
@@ -70,10 +51,10 @@ class V244Test {
         assertEquals("gemma3-1b-it-int4.litertlm", com.iris.localai.data.MnnHub.pickLiteRtFile(files)?.first)
     }
 
-    @Test fun npuLogKeepsNeuronLines() {
-        val lines = listOf("E/NeuronAdapter( 123): compile failed", "I/Other( 1): nothing", "E/apusys: power on fail")
+    @Test fun npuLogNoLongerKeepsNeuronLines() {
+        val lines = listOf("E/NeuronAdapter( 123): compile failed", "I/Other( 1): nothing", "E/qnn: graph failed")
         val got = com.iris.localai.engine.NpuLog.relevant(lines, 10)
-        assertTrue("NeuronAdapter" in got && "apusys" in got && "Other" !in got)
+        assertTrue("qnn" in got && "NeuronAdapter" !in got && "Other" !in got)
     }
 
 

@@ -67,7 +67,7 @@ class V332Test {
         assertEquals("MiniCPM5-15B-A2.5B-Q4_0.gguf", (q4.kind as RecommendedCatalog.Kind.Gguf).file)
         assertEquals("MiniCPM5-15B-A2.5B-APEX-I-Compact.gguf", (q3.kind as RecommendedCatalog.Kind.Gguf).file)
         assertEquals("Apache-2.0", q4.licence); assertEquals("Apache-2.0", q3.licence)
-        assertEquals("OpenBMB/MiniCPM5-15B-A2.5B-GGUF", DownloadSources.modelScopeFor(RecommendedCatalog.MINICPM5_REPO)!!.id)
+        assertEquals("OpenBMB/MiniCPM5-15B-A2.5B-GGUF", DownloadSources.modelScopeFor("openbmb/MiniCPM5-15B-A2.5B-GGUF")!!.id)
         assertEquals("mudler/MiniCPM5-15B-A2.5B-APEX-GGUF", DownloadSources.modelScopeFor(RecommendedCatalog.MINICPM5_APEX_REPO)!!.id)
         assertEquals(RecommendedCatalog.MINICPM5_Q40_REPO, DownloadSources.modelScopeFor(RecommendedCatalog.MINICPM5_Q40_REPO)!!.id)
     }

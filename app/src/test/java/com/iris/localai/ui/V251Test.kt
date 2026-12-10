@@ -17,8 +17,9 @@ class V251Test {
 
 
     @Test fun stringsInSevenLanguages() {
-        val keys = listOf("v251_moe_cpu", "v251_moe_cpu_auto", "v251_moe_cpu_sub", "v251_experts", "v251_experts_default",
-            "v251_experts_sub", "v251_reap_purpose", "v251_sd15_mnn_hidden", "v251_sd15_mnn_delete_title", "v251_sd15_mnn_delete")
+        // 3.4.6：v251_moe_cpu_auto / v251_reap_purpose / v251_sd15_mnn_delete 已无人引用，随 D-14 删除。
+        val keys = listOf("v251_moe_cpu", "v251_moe_cpu_sub", "v251_experts", "v251_experts_default",
+            "v251_experts_sub", "v251_sd15_mnn_hidden", "v251_sd15_mnn_delete_title")
         for (d in langs) {
             val x = src("app/src/main/res/$d/strings.xml")
             for (k in keys) assertTrue("$d/$k", x.contains("name=\"$k\""))
@@ -28,7 +29,7 @@ class V251Test {
     @Test fun greyTextOneLineShort() {
         // 灰字最多一行：新的说明文案保持短句（简中 ≤ 30 字）
         val x = src("app/src/main/res/values/strings.xml")
-        for (k in listOf("v251_moe_cpu_auto", "v251_moe_cpu_sub", "v251_experts_sub", "v251_sd15_mnn_hidden")) {
+        for (k in listOf("v251_moe_cpu_sub", "v251_experts_sub", "v251_sd15_mnn_hidden")) {
             val v = Regex("name=\"$k\">([^<]*)<").find(x)!!.groupValues[1]
             assertTrue("$k: $v", v.length <= 30 && !v.contains("\\n"))
         }

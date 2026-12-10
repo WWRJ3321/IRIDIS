@@ -9,7 +9,6 @@ import com.iris.localai.data.UpdateNotes
 import com.iris.localai.data.VisionProjector
 import com.iris.localai.engine.geniex.QairtBundle
 import com.iris.localai.engine.llama.MmprojPairing
-import com.iris.localai.ui.chat.VoiceTapStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -114,20 +113,11 @@ class V339Test {
 
     // ---- 5: voice tap ----
     @Test fun voiceTapStyle() {
-        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)) // 3.3.5：单击直接全屏
-        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_DOUBLE_TAP))
-        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.SHORTCUT))
-        assertEquals(300L, VoiceTapStyle.DOUBLE_TAP_MS)
-        assertTrue(VoiceTapStyle.isSecondTap(1000, 1000))
-        assertTrue(VoiceTapStyle.isSecondTap(1000, 1180))
-        assertTrue(VoiceTapStyle.isSecondTap(1000, 1300))
-        assertFalse(VoiceTapStyle.isSecondTap(1000, 1301))
-        assertFalse(VoiceTapStyle.isSecondTap(1000, 999))
-        assertFalse(VoiceTapStyle.isSecondTap(0, 100)) // never opened
-        assertTrue(VoiceTapStyle.armed(1000, 1100)); assertFalse(VoiceTapStyle.armed(1000, 1400))
+        // 3.4.6（D-07）：对话条与二次点击接管已删除，单击直接全屏。
+        assertFalse(File("app/src/main/java/com/iris/localai/ui/chat/VoiceTapStyle.kt").exists() || File("src/main/java/com/iris/localai/ui/chat/VoiceTapStyle.kt").exists())
         val chat = src("java/com/iris/localai/ui/chat/ChatScreen.kt")
         assertFalse(chat.contains("settings.voiceCallBar"))
-        assertTrue(chat.contains("VoiceSecondTapCatcher("))
+        assertFalse(chat.contains("VoiceSecondTapCatcher("))
         // single tap enters at once: the capsule still calls onCall on the first lift, no wait for a second tap
         assertFalse(src("java/com/iris/localai/ui/chat/ComposerVoiceSkills.kt").contains("doubleTapTimeoutMillis"))
         assertFalse(src("java/com/iris/localai/ui/settings/VoiceAndApiPages.kt").contains("voiceCallBar"))

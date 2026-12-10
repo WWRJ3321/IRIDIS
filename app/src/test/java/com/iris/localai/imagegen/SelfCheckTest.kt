@@ -14,9 +14,7 @@ class SelfCheckTest {
     @Test fun capableDevice() {
         val m = v(good)
         assertTrue(m["sd15-qnn"]!!.ok); assertFalse(m["sd15-qnn"]!!.reasonZh.contains("未下载"))
-        // 2.5.1 (9d6b651): sd15-mnn is hidden from ImageCatalog.all; its rule is checked directly
-        assertFalse("sd15-mnn" in m)
-        SelfCheck.verdict(good, ImageCatalog.SD15_MNN).let { assertTrue(it.ok); assertTrue(it.reasonZh.contains("未下载")) }
+        assertFalse("sd15-mnn" in m) // 3.4.6：SD1.5 CPU（MNN）已删
         assertTrue(m["flux2-klein-4b"]!!.ok)
         assertTrue(m["z-image-turbo"]!!.ok)
     }
@@ -30,13 +28,6 @@ class SelfCheckTest {
         assertFalse(v(good.copy(unsignedPd = false))["sd15-qnn"]!!.ok)
         assertFalse(v(good.copy(freeRamMb = 2499))["sd15-qnn"]!!.ok)
         assertTrue(v(good.copy(freeRamMb = 2500))["sd15-qnn"]!!.ok)
-    }
-
-    @Test fun mnnRam() {
-        // 2.5.1 (9d6b651): sd15-mnn is not listed any more; the MNN rule is still applied by verdict()
-        val low = SelfCheck.verdict(good.copy(freeRamMb = 2999), ImageCatalog.SD15_MNN)
-        assertFalse(low.ok); assertTrue(low.reasonZh.contains("内存"))
-        assertTrue(SelfCheck.verdict(good.copy(freeRamMb = 3000), ImageCatalog.SD15_MNN).ok)
     }
 
     @Test fun reportIsChineseAndListsAll() {

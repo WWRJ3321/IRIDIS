@@ -13,21 +13,19 @@ import java.io.File
 class V257Test {
     private fun m(id: String, b: Backend) = ImageModel(id = id, tier = Tier.LOW, name = id, backend = b, files = emptyList(), fixedSize = null, defaultSteps = 20, defaultCfg = 7f)
     private val npu = m("npu", Backend.QNN)
-    private val cpu = m("cpu", Backend.MNN_CPU)
     private val flux = m("flux", Backend.SDCPP)
     private fun src(p: String) = listOf("app/$p", p).map { File(it) }.first { it.exists() }.readText()
 
     @Test fun autoKeepsOldRule() {
         assertEquals("npu", GenerateImageTool.pickModel(listOf(npu, flux), "", false)!!.id)
         assertEquals("flux", GenerateImageTool.pickModel(listOf(flux), "", false)!!.id)
-        assertEquals("cpu", GenerateImageTool.pickModel(listOf(npu, cpu, flux), "", true)!!.id)
         assertNull(GenerateImageTool.pickModel(listOf(npu, flux), "", true))
     }
 
     @Test fun pickedModelWins() {
         assertEquals("flux", GenerateImageTool.pickModel(listOf(npu, flux), "flux", false)!!.id)
-        // 不支持参考图 → 自动换
-        assertEquals("cpu", GenerateImageTool.pickModel(listOf(npu, cpu, flux), "flux", true)!!.id)
+        // 不支持参考图 → 自动换；3.4.6 起没有能带参考图的内置模型（SD1.5 CPU 已删）
+        assertNull(GenerateImageTool.pickModel(listOf(npu, flux), "flux", true))
         // 已删除 → 自动
         assertEquals("npu", GenerateImageTool.pickModel(listOf(npu, flux), "gone", false)!!.id)
     }

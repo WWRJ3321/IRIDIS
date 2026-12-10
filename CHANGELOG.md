@@ -2,6 +2,28 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.4.6
+
+- 精简掉用不上的功能和设置，安装包更小。
+- 界面风格「液态玻璃」已移除，选过它的会自动换成「简约」。
+- 天玑手机的 NPU 入口已移除；之前下过的 NPU 版模型会标明不能用，可直接删除。
+
+### 3.4.6 第 1 包（3040601）
+
+- 死功能清理第二批（I-027）：
+  - D-02 天玑 NPU：删下载页 4 张「（NPU）」卡（RecommendedCatalog mtkGemma / mtkQwen3、onlySoc、deviceSoc）、设置里联发科 NPU 运行库一节与其它联发科机型的提示、下载页底部 v342_mtk_note；删 MediaTekNpuRuntime、assets/npu/libLiteRtDispatch_MediaTek.so、full 清单里的 NeuroPilot uses-native-library、NpuVendor、NpuIds.mediatekNpu / MEDIATEK_NPU；EngineFactory.npu 只给高通运行库。已下载的天玑 NPU 版模型（.litertlm 带 _mtXXXX）：模型列表标红「天玑 NPU 已移除，此模型无法使用，可删除」并禁用加载，后端三项全灰，加载时报同一句（b346_mtk_gone）；启动时删 files/npu/mtk-* 旧运行库副本。
+  - D-04 液态玻璃风格：删外观选项与 IrisStyle.LIQUID、GlassSurface / Glass 的液态分支与 liquidEdge；设置迁移 uiStyle "liquid" → "soft"（AppSettings.migrated，IrisStyle.REMOVED_LIQUID）。
+  - D-05 特色模型 5 条（3D Coder、Hy-MT3、Bonsai 2B/4B/9B）及 CODER_* / HYMT3_* 常量（Section.FEATURED 与 demoPrompt 保留；TranslateCore 的 HyMt 模板保留）。
+  - D-06 按住说话：VoiceModeSwitch、VoiceController.pttPress / pttRelease / pushToTalk、PttAudio、voicePushToTalk、setVoicePushToTalk。
+  - D-07 语音对话条：VoiceTapStyle、VoiceBar / VoiceBarLayout、VoiceSecondTapCatcher、ChatScreen 的 voiceBarNow / 二次点击、voiceCallBar。
+  - D-08 翻译草稿：Composer 的 onTranslateDraft / onUndoTranslate / 「翻译中」条、ChatScreen 的 draftJob / draftOriginal、TranslateText.DRAFT_*。
+  - D-09 生图：删 SD15_MNN 与 Backend.MNN_CPU 各分支（MNN_REPO / MNN_REV / mnnUrl 仍给 QNN 分词器用，保留）；删 Anything V5（ANYTHING_V5、LEGACY_IDS、LD_REPO）。旧目录 sd15-mnn / anima-turbo / anything-v5-qnn 在存储页并为「已下架的生图模型」一行可删（b346_img_retired / b346_img_retired_delete）；选过 Anything V5 的生图页回落 SD1.5。
+  - D-10 GGUF 引擎选择：删 EffectiveModelConfig.engine 及其读取；ModelOverrides.engine 与 AppSettings.ggufEngine 只留给迁移读旧值。
+  - D-11 推荐目录残留：OPUS、spark / lms35 / lms3 / gguf / opus、REAP_*、LFM_REPO、MINICPM5_REPO / Q4_BYTES / LCO_NAME。
+  - D-12 QuickNav FLOATING / GUIDE / DOWNLOADS、悬浮窗 Mode.SEARCH、ToolboxPage.onOpenImageGen。
+  - D-14 未引用字符串（含 D-01 / D-13 留下的）7 种语言一起删，未用 drawable 删除。
+- 版本 3.4.6 / 3040601；新增 V3040601Test；更新说明 b346_n1–n3（7 语言）。
+
 ## 3.4.5
 
 - 输入框旁的「+」改成竖排小菜单，只留拍照、照片、文件三项。

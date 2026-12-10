@@ -56,8 +56,8 @@ class ImageGenFilesTest {
     }
 
     @Test fun negativeDroppedWithoutCfg() {
-        val req = ImageRequest("p", negative = "n", cfg = 1f, seed = 1).normalize(ImageCatalog.SD15_MNN)
-        assertFalse(ImageGenFiles.parametersText(req, ImageCatalog.SD15_MNN).contains("Negative prompt"))
+        val req = ImageRequest("p", negative = "n", cfg = 1f, seed = 1).normalize(ImageCatalog.SD15_QNN)
+        assertFalse(ImageGenFiles.parametersText(req, ImageCatalog.SD15_QNN).contains("Negative prompt"))
     }
 
     @Test fun downloadedDetection() {
@@ -76,7 +76,8 @@ class ImageGenFilesTest {
         sized(File(root, "sd15-qnn/unet.bin"), 10)
         assertFalse("size must match", ImageGenFiles.isDownloaded(root, qnn))
 
-        val mnn = ImageCatalog.SD15_MNN
+        // 3.4.6：SD1.5 CPU（MNN）已删；普通多文件模型用一个样例。
+        val mnn = ImageCatalog.SD15_QNN.copy(id = "plain", files = listOf(RemoteFile("https://x/a", 10L, "plain/a.bin"), RemoteFile("https://x/b", 20L, "plain/b.bin")))
         assertFalse(ImageGenFiles.isDownloaded(root, mnn))
         val last = mnn.files.last()
         for (rf in mnn.files.dropLast(1)) sized(File(root, rf.path), rf.size)
@@ -91,7 +92,6 @@ class ImageGenFilesTest {
 
     @Test fun sizes() {
         assertEquals(709_785_222L + 1_059_962L + 524_619L, ImageGenFiles.sizeBytes(ImageCatalog.SD15_QNN))
-        assertEquals(1_154_788_884L, ImageGenFiles.sizeBytes(ImageCatalog.SD15_MNN))
         // 2.4.0 (dfef2be): FLUX.2 Klein is a downloadable sd.cpp model now (GGUF + Qwen3-4B + sd lib + VAE)
         assertEquals(5_364_719_268L, ImageGenFiles.sizeBytes(ImageCatalog.FLUX2_KLEIN))
         assertNull(ImageGenFiles.sizeBytes(ImageCatalog.FLUX2_KLEIN.copy(files = emptyList())))

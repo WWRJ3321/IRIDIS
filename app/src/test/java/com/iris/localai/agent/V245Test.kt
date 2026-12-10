@@ -253,37 +253,19 @@ class V245Test {
 
     // ---- Dimensity 9500: Qwen3-0.6B NPU ----
 
-    @Test fun qwen3NpuForDimensity9500Only() {
+    @Test fun qwen3NpuForDimensity9500Removed() {
+        // 3.4.6：天玑 NPU 已移除 —— 推荐卡没了；老用户下过的文件只认作「不可用、可删除」。
         val file = "Qwen3-0.6B.mediatek.mt6993.litertlm"
-        val item = R.byId("litert-community/Qwen3-0.6B#mt6993")
-        assertNotNull(item)
-        item!!
-        assertEquals("mt6993", item.onlySoc)
-        assertEquals(R.Engine.LITERT, item.engine)
-        assertEquals(1_202_913_280L, item.sizeBytes)
-        assertEquals("Apache-2.0", item.licence)
-        assertEquals(R.Kind.Hub("litert-community/Qwen3-0.6B", file), item.kind)
+        assertNull(R.byId("litert-community/Qwen3-0.6B#mt6993"))
         assertEquals("mt6993", NpuIds.targetSoc(file))
-        assertNull(NpuIds.kvCapacity(file))
-        assertEquals(4096, NpuIds.defaultKv(file))
-        assertEquals(4096, NpuIds.historyBudget(file))
-        assertEquals(1024, NpuIds.defaultKv("Unknown_mt6993.litertlm"))
-        val before = R.deviceSoc
-        try {
-            R.deviceSoc = "mt6993"
-            assertTrue(R.section(R.Section.CHAT).any { it.id == item.id })
-            R.deviceSoc = "mt6991"
-            assertFalse(R.section(R.Section.CHAT).any { it.id == item.id })
-            R.deviceSoc = null
-            assertFalse(R.section(R.Section.CHAT).any { it.id == item.id })
-        } finally { R.deviceSoc = before }
-        // the generic MNN / GGUF Qwen3 0.6B entries never claim the NPU file as theirs
+        assertTrue(NpuIds.isRemovedMediatekModel(file))
+        assertEquals(1024, NpuIds.defaultKv(file))
         assertFalse(R.matchesLocal("taobao-mnn/Qwen3-0.6B-MNN", file))
     }
 
     @Test fun newStringsInAllLanguages() {
         val res = File("app/src/main/res")
-        val keys = listOf("mm245_copying", "agent245_cut_saved", "ask245_pill", "vg245_title", "vg27b_note", "tts245_section", "tts245_piper_raw", "mtk245_qwen_purpose")
+        val keys = listOf("mm245_copying", "agent245_cut_saved", "ask245_pill", "vg245_title", "vg27b_note", "tts245_section", "tts245_piper_raw")
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja", "values-hi")) {
             val t = File(res, "$d/strings.xml").readText()
             for (k in keys) assertTrue("$d $k", "name=\"$k\"" in t)

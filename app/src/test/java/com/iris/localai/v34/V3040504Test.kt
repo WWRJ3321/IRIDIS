@@ -25,7 +25,6 @@ class V3040504Test {
         assertTrue(ImageGenGuard.blockedByChat(ImgBackend.SDCPP, chatBusy = true))
         assertTrue(ImageGenGuard.blockedByChat(ImgBackend.QNN, chatBusy = true))
         assertFalse(ImageGenGuard.blockedByChat(ImgBackend.SDCPP, chatBusy = false))
-        assertFalse(ImageGenGuard.blockedByChat(ImgBackend.MNN_CPU, chatBusy = true))
         assertTrue(ImageGenGuard.CHAT_BUSY.isNotBlank())
         val vm = src("ui/imagegen/ImageGenViewModel.kt")
         val check = vm.indexOf("ImageGenGuard.blockedByChat(model.backend, container.engine.busy.value != null)")
@@ -124,7 +123,7 @@ class V3040504Test {
     @Test fun deadCodeBatch1Removed() {
         assertFalse(src("data/Models.kt").contains("topBarCapsules"))
         assertFalse(src("data/Models.kt").contains("liquidGlass"))
-        assertTrue(src("ui/theme/Theme.kt").contains("LIQUID")) // 液态玻璃风格本身保留
+        assertFalse(src("ui/theme/Theme.kt").contains("LIQUID(\"liquid\")")) // 3.4.6：液态玻璃风格本身也删了（见 V3040601Test）
         assertFalse(src("ui/settings/SettingsViewModel.kt").contains("deleteAllConversations"))
         assertFalse(src("ui/chat/ChatViewModel.kt").contains("quickPhoneCommand"))
         assertFalse(src("ui/settings/GenieXSettings.kt").contains("fun GenieXSection("))

@@ -87,7 +87,7 @@ class GenerateImageToolTest {
     }
 
     @Test fun requestUsesModelDefaultsAndNormalizes() {
-        val m = ImageCatalog.SD15_MNN
+        val m = ImageCatalog.SD15_QNN
         val req = GenerateImageTool.request(GenerateImageTool.parse(args("prompt" to "x", "seed" to "7", "steps" to "999", "strength" to "3")), m, null)
         assertEquals(512, req.width); assertEquals(512, req.height) // fixed size
         assertEquals(50, req.steps); assertEquals(m.defaultCfg, req.cfg); assertEquals(7L, req.seed); assertEquals(1f, req.strength)
@@ -100,7 +100,7 @@ class GenerateImageToolTest {
 
     @Test fun referenceImageMustStayInTheWorkspace() {
         val root = tmp()
-        val e = env(root, FakeBackend(root, listOf(ImageCatalog.SD15_MNN)))
+        val e = env(root, FakeBackend(root, listOf(ImageCatalog.SD15_QNN)))
         for (bad in listOf("../x.png", "a/../../x.png", "/etc/x", "/etc/passwd", "~/x.png")) {
             try {
                 runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p", "image" to bad), e) {} }
@@ -112,7 +112,7 @@ class GenerateImageToolTest {
 
     @Test fun missingReferenceImageIsNotFound() {
         val root = tmp()
-        val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p", "image" to "nope.png"), env(root, FakeBackend(root, listOf(ImageCatalog.SD15_MNN)))) {} }
+        val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p", "image" to "nope.png"), env(root, FakeBackend(root, listOf(ImageCatalog.SD15_QNN)))) {} }
         assertFalse(r.ok); assertTrue(r.output.contains("not found"))
         root.deleteRecursively()
     }
@@ -132,7 +132,7 @@ class GenerateImageToolTest {
 
     @Test fun successReturnsSavedPathAndImages() {
         val root = tmp()
-        val b = FakeBackend(root, listOf(ImageCatalog.SD15_QNN, ImageCatalog.SD15_MNN))
+        val b = FakeBackend(root, listOf(ImageCatalog.SD15_QNN, ImageCatalog.SD15_GGUF))
         val progress = ArrayList<String>()
         val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "a cat", "seed" to "3"), env(root, b)) { progress += it } }
         assertTrue(r.output, r.ok)
@@ -144,24 +144,20 @@ class GenerateImageToolTest {
         root.deleteRecursively()
     }
 
-    @Test fun editPicksAModelThatTakesAReferenceAndPassesTheSandboxedPath() {
+    @Test fun noBuiltInModelTakesAReferenceImage() {
+        // 3.4.6：SD1.5 CPU（MNN，唯一能带参考图的内置模型）已删除；NPU 与 sd.cpp 都不接参考图。
         val root = tmp()
         File(root, "in").mkdirs(); File(root, "in/ref.png").writeBytes(byteArrayOf(9))
-        val b = FakeBackend(root, listOf(ImageCatalog.SD15_QNN, ImageCatalog.SD15_MNN))
+        val b = FakeBackend(root, listOf(ImageCatalog.SD15_QNN, ImageCatalog.SD15_GGUF))
         val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p", "image" to "in/ref.png", "strength" to "0.5"), env(root, b)) {} }
-        assertTrue(r.output, r.ok)
-        assertEquals(ImageCatalog.SD15_MNN, b.lastModel)
-        assertEquals(File(root, "in/ref.png").canonicalPath, b.last!!.initImagePath)
-        assertEquals(0.5f, b.last!!.strength)
-        // only the NPU model: it cannot edit
-        val npu = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p", "image" to "in/ref.png"), env(root, FakeBackend(root, listOf(ImageCatalog.SD15_QNN)))) {} }
-        assertFalse(npu.ok)
+        assertFalse(r.ok)
+        assertNull(b.last)
         root.deleteRecursively()
     }
 
     @Test fun engineFailureIsAnError() {
         val root = tmp()
-        val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p"), env(root, FakeBackend(root, listOf(ImageCatalog.SD15_MNN), fail = "运行库未就绪"))) {} }
+        val r = runBlocking { GenerateImageTool.runSuspend(args("prompt" to "p"), env(root, FakeBackend(root, listOf(ImageCatalog.SD15_QNN), fail = "运行库未就绪"))) {} }
         assertFalse(r.ok); assertTrue(r.output.contains("运行库未就绪")); assertTrue(r.images.isEmpty())
         root.deleteRecursively()
     }

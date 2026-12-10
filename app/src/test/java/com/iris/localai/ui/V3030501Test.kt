@@ -5,7 +5,6 @@ import com.iris.localai.ui.chat.AttachToggleMotion
 import com.iris.localai.ui.chat.DrawerNavText
 import com.iris.localai.ui.chat.EmptyPick
 import com.iris.localai.ui.chat.TextPick
-import com.iris.localai.ui.chat.VoiceTapStyle
 import com.iris.localai.ui.components.EdgeFade
 import com.iris.localai.ui.components.FoldMotion
 import com.iris.localai.ui.markdown.CodeWidth
@@ -144,11 +143,9 @@ class V3030501Test {
 
     // 9 语音胶囊单击直接全屏
     @Test fun voiceTapFullScreen() {
-        assertFalse(VoiceTapStyle.TAP_OPENS_BAR)
-        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP))
-        assertFalse(VoiceTapStyle.bar(VoiceTapStyle.Entry.SHORTCUT))
+        // 3.4.6（D-07）：对话条样式整个删除，单击只会进全屏。
         val chat = src("ui/chat/ChatScreen.kt")
-        assertTrue(chat.contains("voiceBarOpenedAt = 0L"))
+        assertFalse(chat.contains("voiceBarNow"))
         assertTrue(chat.contains("voiceThrow.pending = true"))
         assertTrue(chat.contains("VoiceOverlay(")) // 对话条代码仍在（bar 参数保留）
     }

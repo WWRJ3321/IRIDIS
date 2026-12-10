@@ -51,14 +51,12 @@ class V220GenieXTest {
         assertEquals("geniex", AppSettings(ggufEngine = "geniex").sanitized().ggufEngine)
     }
 
-    @Test fun perModelEngineOverridesTheDefault() {
-        val s = AppSettings()
-        assertEquals(GenieX.ENGINE_LLAMA, EffectiveModelConfig.resolve(s, ModelFormat.GGUF, null).engine)
-        assertEquals(GenieX.ENGINE_GENIEX, EffectiveModelConfig.resolve(s.copy(ggufEngine = "geniex"), ModelFormat.GGUF, null).engine)
-        assertEquals(GenieX.ENGINE_LLAMA, EffectiveModelConfig.resolve(s.copy(ggufEngine = "geniex"), ModelFormat.GGUF, ModelOverrides(engine = "llama")).engine)
-        assertEquals(GenieX.ENGINE_GENIEX, EffectiveModelConfig.resolve(s, ModelFormat.GGUF, ModelOverrides(engine = "geniex")).engine)
+    @Test fun perModelEngineIsOnlyReadForMigration() {
+        // 3.4.6（D-10）：生效配置不再带引擎；旧的模型级 engine 只在迁移时读一次（GenieX → 后端 NPU）。
         assertNull(ModelOverrides(engine = "bogus").sanitized().engine)
         assertTrue(ModelOverrides(engine = "bogus").sanitized().isEmpty)
+        val m = com.iris.localai.engine.geniex.GgufEngineRule.migrate(ModelOverrides(engine = "geniex"))
+        assertNull(m.engine); assertEquals("NPU", m.backend)
     }
 
     // ---------------------------------------------------------------- backends

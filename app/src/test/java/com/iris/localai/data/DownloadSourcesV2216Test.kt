@@ -139,9 +139,10 @@ class DownloadSourcesV2216Test {
         val chat = com.iris.localai.data.RecommendedCatalog.section(com.iris.localai.data.RecommendedCatalog.Section.CHAT)
         assertEquals(46, chat.size) // 3.3.3：每卡 Q4_0 / Q4_K_M / MNN / LiteRT; vc344: Q3（bartowski）→ APEX（mudler，魔搭同文件）; vc341: 普通 MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）恢复; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 Q3_gud LCO（魔搭 OpenBMB 同文件）; 3.2.5: +MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）; r4 -REAP×2 -LFM; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B（魔搭无副本）; 2.6.5: +Edge0-35B（HF/hf-mirror）
         // 2.5.1: REAP（mradermacher）魔搭无副本（2026-11-12 查 API：record not found），只走 hf-mirror / HF
-        val noMs = setOf(com.iris.localai.data.RecommendedCatalog.REAP_IQ3, com.iris.localai.data.RecommendedCatalog.REAP_Q4, com.iris.localai.data.RecommendedCatalog.LFM_REPO, com.iris.localai.engine.edge0.Edge0Assets.REPO)
+        // 3.4.6：REAP / LFM 常量随 D-11 删除（早已不在推荐里）。
+        val noMs = setOf(com.iris.localai.engine.edge0.Edge0Assets.REPO)
         chat.filter { it.id !in noMs }.forEach { assertTrue(it.id, DownloadSources.modelScopeFor(it.repoId!!) != null) } // 3.3.3：id 带 #量化，按仓库查
-        noMs.forEach { assertNull(it, DownloadSources.modelScopeFor(com.iris.localai.data.RecommendedCatalog.REAP_REPO)) }
+        assertNull(DownloadSources.modelScopeFor("mradermacher/gemma-4-19b-a4b-it-REAP-i1-GGUF"))
         // generic taobao-mnn → official MNN org; others none
         assertEquals("MNN/Foo-MNN", DownloadSources.modelScopeFor("taobao-mnn/Foo-MNN")!!.id)
         assertNull(DownloadSources.modelScopeFor("xororz/sd-qnn"))
@@ -157,13 +158,16 @@ class DownloadSourcesV2216Test {
     @Test fun imageDownloadUsesModelScopeForSdTokenizerAndFallsBack() = runBlocking<Unit> {
         val root = kotlin.io.path.createTempDirectory("v2216img").toFile()
         val seen = mutableListOf<String>()
-        ImageDownloads.download(root, ImageCatalog.SD15_MNN, AUTO, fetch = { u, t, e, _ ->
+        // 3.4.6：SD1.5 CPU（MNN）已删；SD1.5 NPU 的 CLIP 分词器仍取自同一 MNN 仓库，只拿这两个文件测。
+        val tok = ImageCatalog.SD15_QNN.let { m -> m.copy(files = m.files.filter { "/tokenizer/" in it.path }) }
+        assertEquals(2, tok.files.size)
+        ImageDownloads.download(root, tok, AUTO, fetch = { u, t, e, _ ->
             seen += u
-            if ("modelscope" in u && u.endsWith("unet.mnn.weight")) throw SocketTimeoutException("Read timed out")
+            if ("modelscope" in u && u.endsWith("merges.txt")) throw SocketTimeoutException("Read timed out")
             t.parentFile?.mkdirs(); t.writeBytes(ByteArray(0)); java.io.RandomAccessFile(t, "rw").use { it.setLength(e) }
         }, publish = {}, retryDelayMs = 0, probe = { u -> if ("modelscope" in u) 300L else if ("hf-mirror" in u) 200L else null })
         assertTrue(seen.first().startsWith("https://www.modelscope.cn/models/MNN/stable-diffusion-v1-5-mnn/resolve/master/general/"))
-        assertTrue(seen.any { it.startsWith("https://hf-mirror.com/taobao-mnn/stable-diffusion-v1-5-mnn-general/resolve/") && it.endsWith("unet.mnn.weight") })
+        assertTrue(seen.any { it.startsWith("https://hf-mirror.com/taobao-mnn/stable-diffusion-v1-5-mnn-general/resolve/") && it.endsWith("merges.txt") })
         root.deleteRecursively()
     }
 

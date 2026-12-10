@@ -51,10 +51,10 @@ class V313Test {
 
     @Test fun throwWiredAsOverlayNotDialog() {
         val chat = src("ui/chat/ChatScreen.kt")
-        // 3.3.5：单击语音按钮直接全屏（bar(CAPSULE_TAP) 为 false）
-        assertTrue(chat.contains("voiceBarNow = VoiceTapStyle.bar(VoiceTapStyle.Entry.CAPSULE_TAP)"))
+        // 3.3.5：单击语音按钮直接全屏；3.4.6 对话条样式删除
+        assertTrue(chat.contains("voiceThrow.pending = true"))
         assertTrue(chat.contains("VoiceThrowLayer(voiceThrow"))
-        assertTrue(chat.contains("derivedStateOf { !voiceBar && voiceThrow.flying")) // 3.2.0：对话条样式不抛
+        assertTrue(chat.contains("derivedStateOf { voiceThrow.flying"))
         assertTrue(chat.contains("onOrbBounds = { voiceThrow.orb = it }"))
         val composer = src("ui/chat/Composer.kt")
         assertTrue(composer.contains("onVoiceBounds(it.boundsInRoot())"))
@@ -90,11 +90,10 @@ class V313Test {
     }
 
     @Test fun mediatekTabletFeatures() {
-        assertEquals("mt6991", NpuIds.mediatekNpu("Mediatek", "MT8799"))
-        assertEquals("mt6989", NpuIds.mediatekNpu("MediaTek", "MT8796W/CNZA"))
+        assertEquals("mt6991", NpuIds.baseSocId("MT8799"))
+        assertEquals("mt6989", NpuIds.baseSocId("MT8796W/CNZA"))
         assertTrue(NpuIds.socMatches("mt6991", "MT8799"))
         assertFalse(NpuIds.socMatches("mt6993", "MT8799"))
-        assertNull(NpuIds.mediatekNpu("Mediatek", "MT8798")) // 9000 没有官方 NeuroPilot 包
         assertEquals(DeviceRecommend.Chip.FLAGSHIP, DeviceRecommend.chip("Mediatek", "MT8799"))
         assertEquals(DeviceRecommend.Chip.FLAGSHIP, DeviceRecommend.chip("Mediatek", "MT8799Z/TNZB"))
         assertEquals(DeviceRecommend.Chip.FLAGSHIP, DeviceRecommend.chip("Mediatek", "MT8796"))
@@ -123,30 +122,17 @@ class V313Test {
         assertEquals("MT8799（≈ MT6991）", NpuIds.displaySoc("MT8799"))
         assertEquals("SM8750", NpuIds.displaySoc("SM8750"))
         assertEquals("", NpuIds.displaySoc(null))
-        val full = root("app/src/full/java/com/iris/localai/engine/litert/MediaTekNpuRuntime.kt")
-        assertTrue(full.contains("NpuIds.displaySoc("))
         assertTrue(root("app/src/full/java/com/iris/localai/engine/litert/QualcommNpuRuntime.kt").contains("NpuIds.displaySoc(soc)"))
         assertTrue(root("app/src/full/java/com/iris/localai/engine/geniex/GenieXRuntime.kt").contains("NpuIds.displaySoc(soc)"))
     }
 
     // ---- 3 Hy-MT3 1.8B
 
-    @Test fun hyMt3InCatalog() {
-        val item = RecommendedCatalog.ITEMS.single { x -> x.id == RecommendedCatalog.HYMT3_REPO }
-        assertEquals(RecommendedCatalog.Section.FEATURED, item.section)
-        assertEquals("Apache-2.0", item.licence)
-        assertEquals("Q4_0", item.quant)
-        val k = item.kind as RecommendedCatalog.Kind.Gguf
-        assertEquals("Ahmadmardini/Hy-MT3-1.8B-Q4_0-GGUF", k.repoId)
-        assertEquals("Hy-MT3-1.8B-Q4_0.gguf", k.file)
-        assertEquals(1_079_996_704L, k.size)
-        assertNull(k.mmproj)
-        assertTrue(RecommendedCatalog.matchesLocal(k.repoId, k.localFile))
-        // 加载后翻译走官方模板与采样
-        assertTrue(HyMt.matches(k.file))
-        assertEquals(HyMt.OFFICIAL, HyMt.sampling(k.file))
-        assertTrue(item.demoPrompt!!.startsWith("将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释："))
-        assertTrue(src("data/RecommendedCatalog.kt").contains("Apache-2.0（tencent/Hy-MT3-1.8B-GGUF 的"))
+    @Test fun hyMt3TemplateStaysForImportedFiles() {
+        // 3.4.6：Hy-MT3 推荐卡已删（D-05），用户自己导入的 Hy-MT3 仍按文件名走官方模板与采样。
+        assertTrue(RecommendedCatalog.ITEMS.none { it.name.startsWith("Hy-MT3") })
+        assertTrue(HyMt.matches("Hy-MT3-1.8B-Q4_0.gguf"))
+        assertEquals(HyMt.OFFICIAL, HyMt.sampling("Hy-MT3-1.8B-Q4_0.gguf"))
     }
 
     // ---- 发布
@@ -161,7 +147,7 @@ class V313Test {
         assertFalse(cl.substringBefore("## 3.1.2").contains("未真机测试"))
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
             val x = root("app/src/main/res/$d/strings.xml")
-            for (k in listOf("b313_n1", "b313_n2", "b313_n3", "v313_hymt_purpose")) assertTrue("$d $k", x.contains("name=\"$k\""))
+            for (k in listOf("b313_n1", "b313_n2", "b313_n3")) assertTrue("$d $k", x.contains("name=\"$k\""))
         }
     }
 }

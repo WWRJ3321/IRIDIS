@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.4.6", listOf(
+            f(R.string.b346_n1, "精简掉用不上的功能和设置，安装包更小。"),
+            f(R.string.b346_n2, "界面风格「液态玻璃」已移除，选过它的会自动换成「简约」。"),
+            f(R.string.b346_n3, "天玑手机的 NPU 入口已移除；之前下过的 NPU 版模型会标明不能用，可直接删除。"),
+        )),
         Release("3.4.5", listOf(
             f(R.string.b345_n1, "输入框旁的「+」改成竖排小菜单，只留拍照、照片、文件三项。"),
             f(R.string.b345_n2, "设置里「关于与调试」重新排序，开源组件默认收起，页面底部更简洁。"),

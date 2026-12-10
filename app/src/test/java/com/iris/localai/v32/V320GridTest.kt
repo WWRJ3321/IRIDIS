@@ -67,19 +67,13 @@ class V320ExtrasTest {
         assertTrue(com.iris.localai.ui.quips.IdleQuips.murmurs("zh-CN").size >= 5)
     }
 
-    @Test fun voiceBarStyle() {
-        for (v in listOf(VoiceBarLayoutRef.orb, VoiceBarLayoutRef.button, VoiceBarLayoutRef.gap, VoiceBarLayoutRef.pad)) assertTrue(v % 4 == 0)
-        assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("if (!(voiceMode && voiceBarNow))")) // vc339：样式由语音按钮单击 / 双击决定
-        assertTrue(src("java/com/iris/localai/data/Models.kt").contains("val voiceCallBar: Boolean = false"))
+    @Test fun voiceBarStyleRemoved() {
+        // 3.4.6（D-07）：语音对话条样式已删除。
+        assertFalse(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("voiceBarNow"))
+        assertFalse(src("java/com/iris/localai/ui/chat/VoiceOverlay.kt").contains("VoiceBarLayout"))
+        assertFalse(src("java/com/iris/localai/data/Models.kt").contains("voiceCallBar"))
         assertFalse(src("java/com/iris/localai/ui/settings/LayoutPage.kt").contains("item == HomeItem.SPEED) {"))
     }
-}
-
-private object VoiceBarLayoutRef {
-    val orb = com.iris.localai.ui.chat.VoiceBarLayout.ORB_DP
-    val button = com.iris.localai.ui.chat.VoiceBarLayout.BUTTON_DP
-    val gap = com.iris.localai.ui.chat.VoiceBarLayout.GAP_DP
-    val pad = com.iris.localai.ui.chat.VoiceBarLayout.PAD_DP
 }
 
 class V320ZonosVoiceTest {

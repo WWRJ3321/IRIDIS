@@ -44,10 +44,10 @@ class V255Test {
     @Test fun dimensity9500TabletAlias() {
         val n = com.iris.localai.engine.NpuIds
         assertEquals("mt6993", n.baseSocId("MT8910"))
-        assertEquals("mt6993", n.mediatekNpu("Mediatek", "MT8910"))
+        assertEquals("mt6993", n.aliasOf("MT8910"))
         assertEquals("mt6993", n.baseSocId("MT6993"))
         assertTrue(n.socMatches("mt6993", "MT8910"))
         assertEquals(com.iris.localai.data.DeviceRecommend.Chip.FLAGSHIP, com.iris.localai.data.DeviceRecommend.chip("Mediatek", "MT8910"))
-        assertNull(n.mediatekNpu("Mediatek", "MT8183"))
+        assertNull(n.aliasOf("MT8183"))
     }
 }

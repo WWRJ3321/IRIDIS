@@ -38,19 +38,14 @@ class ImageGenDownloadTest {
         return file
     }
 
-    @Test fun mnnFileListIsHardcoded() {
-        val m = ImageCatalog.SD15_MNN
-        assertTrue(m.files.isNotEmpty())
-        val names = m.files.map { it.path.removePrefix("sd15-mnn/") }.toSet()
-        for (n in listOf("text_encoder.mnn", "text_encoder.mnn.weight", "unet.mnn", "unet.mnn.weight",
-            "vae_decoder.mnn", "vae_decoder.mnn.weight", "vocab.json", "merges.txt", "alphas.txt")) assertTrue(n, n in names)
-        for (f in m.files) {
-            assertTrue(f.path.startsWith("sd15-mnn/"))
+    @Test fun tokenizerStillFromPinnedMnnRepo() {
+        // 3.4.6（D-09）：SD1.5 CPU（MNN）已删；SD1.5 NPU 的 CLIP 分词器仍从固定修订的 MNN 仓库下载。
+        val tok = ImageCatalog.SD15_QNN.files.filter { !it.isArchive }
+        assertEquals(setOf("sd15-qnn/tokenizer/vocab.json", "sd15-qnn/tokenizer/merges.txt"), tok.map { it.path }.toSet())
+        for (f in tok) {
             assertTrue(f.url, f.url.startsWith("https://huggingface.co/${ImageCatalog.MNN_REPO}/resolve/${ImageCatalog.MNN_REV}/"))
-            assertTrue(f.url.endsWith("/" + f.path.removePrefix("sd15-mnn/")))
             assertFalse(f.isArchive)
         }
-        assertEquals(1_154_788_884L, m.files.sumOf { it.size })
     }
 
     @Test fun mirrorFirstThenOtherHost() {

@@ -35,7 +35,7 @@ class V268Test {
         assertEquals(768, r.width); assertEquals(768, r.height)
         assertEquals(1024, ImageRequest("x", width = 1024, height = 1024).normalize(m).width)
         // 固定尺寸模型不受影响
-        assertEquals(512, ImageRequest("x", width = 1024, height = 1024, lowMem = true).normalize(ImageCatalog.ANYTHING_V5).width)
+        assertEquals(512, ImageRequest("x", width = 1024, height = 1024, lowMem = true).normalize(ImageCatalog.SD15_QNN).width)
         val t = GenerateImageTool.request(GenerateImageTool.Parsed("a cat", "", 1024, 1024, null, null, 1L, null, 0.75f), m, null, lowMem = true)
         assertTrue(t.lowMem); assertEquals(768, t.width)
     }
@@ -65,7 +65,8 @@ class V268Test {
 
     @Test fun toolExpand() {
         val p = GenerateImageTool.Parsed("a cat", "", null, null, null, null, -1L, null, 0.75f)
-        val anima = ImageCatalog.ANYTHING_V5
+        // 3.4.6：Anything V5 已删；标签风格模型用一个 tagStyle = true 的样例。
+        val anima = ImageCatalog.SD15_QNN.copy(id = "tag-style", tagStyle = true)
         assertTrue(GenerateImageTool.expand(p, anima, true).prompt.startsWith("masterpiece"))
         assertEquals("a cat", GenerateImageTool.expand(p, anima, false).prompt)
         assertTrue(GenerateImageTool.wantsTags(JsonObject(mapOf("list_tags" to JsonPrimitive("true")))))

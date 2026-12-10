@@ -23,27 +23,17 @@ import kotlin.math.abs
 
 class AnythingV5V2212Test {
 
-    @Test fun catalogEntryPerChip() {
-        val g3 = ImageCatalog.anythingV5(75)
-        val elite = ImageCatalog.anythingV5(79)
-        assertEquals("Anything V5.0（动漫）", g3.name)
-        assertEquals(512, g3.fixedSize)
-        assertTrue(g3.files.single { it.unpacked.firstOrNull()?.path == "text_encoder.bin" }.url.contains("8gen3"))
-        assertTrue(elite.files.single { it.unpacked.firstOrNull()?.path == "text_encoder.bin" }.url.contains("8_elite"))
-        for (m in listOf(g3, elite)) {
-            val names = m.files.flatMap { f -> f.unpacked.map { it.path }.ifEmpty { listOf(f.path.substringAfter("${m.id}/")) } }
-            assertTrue(names.containsAll(listOf("text_encoder.bin", "unet.bin", "vae.bin", "tokenizer/vocab.json", "tokenizer/merges.txt")))
-            val total = m.files.sumOf { it.size }
-            assertTrue("size $total", total in 800_000_000L..1_200_000_000L)
-            assertTrue(m.defaultPrompt.startsWith("masterpiece") && m.defaultNegative.startsWith("lowres"))
-            assertEquals(75, m.minHtpArch)
-        }
-        assertTrue(ImageCatalog.legacy.any { it.id == ImageCatalog.ANYTHING_V5_ID }) // 2.6.12: 不再列出，旧下载仍可用
+    @Test fun anythingV5Removed() {
+        // 3.4.6（D-09）：Anything V5 已删；旧目录交给存储页「已下架的生图模型」删除。
+        assertNull(ImageCatalog.byId(ImageCatalog.ANYTHING_V5_ID))
+        assertTrue(ImageCatalog.builtIn.none { it.id == ImageCatalog.ANYTHING_V5_ID })
+        assertTrue(ImageCatalog.ANYTHING_V5_ID in com.iris.localai.util.io.StorageUsage.HIDDEN_IMAGE_DIRS)
         assertEquals(ImageCatalog.SD15_QNN, ImageCatalog.all.first())
     }
 
     @Test fun rangeFragment() {
-        val f = ImageCatalog.anythingV5(79).files.first { it.isZipSlice }
+        val f = RemoteFile("https://x/y.zip", 45_827_921L, "m/.part/vae.slice", listOf(UnpackedFile("vae.bin", 59_949_944L)), zipEntryAt = 245_169_817L, crc = 0x980945b8L)
+        assertTrue(f.isZipSlice)
         val (url, a, b) = HttpDownload.splitRange(f.fetchUrl)!!
         assertEquals(f.url, url)
         assertEquals(f.zipEntryAt, a)

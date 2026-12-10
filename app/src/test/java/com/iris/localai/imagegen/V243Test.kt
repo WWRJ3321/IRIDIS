@@ -94,8 +94,7 @@ class V243Test {
         assertTrue(SdRules.LowMemory("x") is IllegalStateException)
     }
 
-    @Test fun bonsai9bIsUpstreamQ2() {
-        val k = R.byId("prism-ml/Ternary-Bonsai-2-9B-gguf")!!.kind as R.Kind.Gguf
-        assertEquals("Ternary-Bonsai-2-9B-Q2_0.gguf", k.file); assertEquals(2_556_640_128L, k.size)
+    @Test fun bonsaiCardsRemoved() {
+        assertEquals(null, R.byId("prism-ml/Ternary-Bonsai-2-9B-gguf")) // 3.4.6（D-05）：特色模型已删
     }
 }

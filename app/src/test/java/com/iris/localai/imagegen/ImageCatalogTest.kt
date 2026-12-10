@@ -36,9 +36,9 @@ class ImageCatalogTest {
         assertEquals(setOf("text_encoder.bin", "unet.bin", "vae.bin", "metadata.json"), zip.unpacked.map { it.path }.toSet())
         assertEquals(setOf("sd15-qnn/tokenizer/vocab.json", "sd15-qnn/tokenizer/merges.txt"), m.files.filter { !it.isArchive }.map { it.path }.toSet())
         assertEquals(512, m.fixedSize); assertEquals(20, m.defaultSteps); assertEquals(7.5f, m.defaultCfg, 0f)
-        val mnn = assertNotNullAnd(ImageCatalog.byId("sd15-mnn"))
-        assertEquals(Backend.MNN_CPU, mnn.backend); assertEquals(512, mnn.fixedSize)
-        assertEquals("taobao-mnn/stable-diffusion-v1-5-mnn-general", mnn.hfRepo)
+        // 3.4.6（D-09）：SD1.5 CPU（MNN）已删，只留目录 id 给存储页清理；分词器仍取自 MNN 仓库。
+        assertEquals(null, ImageCatalog.byId(ImageCatalog.SD15_MNN_ID))
+        assertTrue(m.files.filter { !it.isArchive }.all { it.url.startsWith("https://huggingface.co/${ImageCatalog.MNN_REPO}/resolve/${ImageCatalog.MNN_REV}/") })
         assertEquals(Tier.MID, ImageCatalog.byId("flux2-klein-4b")!!.tier)
         assertEquals(Tier.HIGH, ImageCatalog.byId("z-image-turbo")!!.tier)
     }
