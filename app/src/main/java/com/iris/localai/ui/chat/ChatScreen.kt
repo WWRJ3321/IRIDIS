@@ -28,6 +28,7 @@ import com.iris.localai.ui.components.LARGE_SCRIM
 import com.iris.localai.ui.components.LocalGlassHaze
 import com.iris.localai.ui.components.LocalListScrolling
 import com.iris.localai.ui.feedback.FeedbackEvent
+import com.iris.localai.ui.icons.IrisIcons
 import com.iris.localai.ui.models.MemoryLoadDialog
 import com.iris.localai.ui.theme.ChatBackdropImage
 import com.iris.localai.ui.theme.IrisPageSurface
@@ -679,7 +680,8 @@ private fun ChatScreenContent(
                     Modifier.fillMaxWidth().height(IrisDimens.topBarHeight + 14.dp).padding(horizontal = IrisDimens.screenMargin), // 3.4.3：按钮 40 → 46，顶栏同加 6 dp
                     contentAlignment = Alignment.Center,
                 ) {
-                    val roundCount = listOf(HomeItem.MENU, HomeItem.NEW_CHAT).size
+                    // 3.6：AUTO_SPEAK 也是圆按钮，同样占顶栏宽度（窄屏先缩胶囊而不是溢出）
+                    val roundCount = listOf(HomeItem.MENU, HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT).size
                     val pillRoom = maxWidth - (IrisDimens.topBarControl + IrisDimens.space8) * roundCount
                     val compactChar = CharacterPick.compact(pillRoom.value.toInt(), character != null)
                     val topItem: @Composable (HomeItem, Modifier) -> Unit = { item, m ->
@@ -702,6 +704,12 @@ private fun ChatScreenContent(
                                     .graphicsLayer { alpha = if (charMenu || charMorph.value > 0f) 0f else 1f },
                                 expanded = { charMorph.value },
                             ) { hideKeyboard(); modelMenu = false; charMenu = !charMenu }
+                            // 3.6：自动朗读开关 — 开时高亮，生成中也能点（关即停合成）
+                            HomeItem.AUTO_SPEAK -> FloatingIconButton(
+                                IrisIcons.Speaker,
+                                I18n.s(if (settings.autoSpeak) R.string.autospeak_desc_on else R.string.autospeak_desc_off),
+                                size = IrisDimens.topBarControl, iconSize = IrisDimens.topBarIcon, active = settings.autoSpeak,
+                            ) { vm.setAutoSpeak(!settings.autoSpeak) }
                             HomeItem.NEW_CHAT -> FloatingIconButton(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
                             else -> {}
                         }

@@ -377,6 +377,11 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
         val details = (c.engine.state.value as? EngineState.Ready)?.details
         val disableThinking = requester == Requester.VOICE || !c.engine.effective().thinking
         streamingId.value = reply.id
+        // 3.6：自动朗读边生成边读（仅普通聊天；VOICE 继续用 onAnswerDelta 那条链路）。只喂正文增量，思考不读。
+        val autoSpeakSessionResult = if (onAnswerDelta == null) autoSpeakSink(requester, reply.id) else null
+        // 立即捕获刚创建的会话引用：finishAutoSpeak 只按同一实例清空字段，防止切对话导致旧回话迟收尾覆盖新回话。
+        val autoSpeakSession = autoSpeakSessionResult
+        val answerDelta = onAnswerDelta ?: autoSpeakSessionResult?.sink
 
         val raw = StringBuilder()
         // Real timing of this reply, whatever the engine: first output → end (also when stopped).
@@ -471,7 +476,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                     } else {
                         if (thinkStart != 0L && thinkMs == 0L) thinkMs = System.currentTimeMillis() - thinkStart
                         raw.append(p.text)
-                        onAnswerDelta?.invoke(p.text)
+                        answerDelta?.invoke(p.text)
                     }
                 }
             }
@@ -512,7 +517,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                                     if (thinkStart == 0L) thinkStart = System.currentTimeMillis()
                                 } else {
                                     if (thinkStart != 0L && thinkMs == 0L) thinkMs = System.currentTimeMillis() - thinkStart
-                                    onAnswerDelta?.invoke(p.text)
+                                    answerDelta?.invoke(p.text)
                                 }
                             }
                         }
@@ -524,12 +529,12 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                             timer.onText(tail)
                             if (answerOnly) accept(tail) else {
                                 raw.append(tail)
-                                passSplitter.push(tail).forEach { if (!it.thinking) onAnswerDelta?.invoke(it.text) }
+                                passSplitter.push(tail).forEach { if (!it.thinking) answerDelta?.invoke(it.text) }
                             }
                         }
                         passSplitter.flush().forEach { p ->
-                            if (answerOnly) { if (!p.thinking) { raw.append(p.text); onAnswerDelta?.invoke(p.text) } }
-                            else if (!p.thinking) onAnswerDelta?.invoke(p.text)
+                            if (answerOnly) { if (!p.thinking) { raw.append(p.text); answerDelta?.invoke(p.text) } }
+                            else if (!p.thinking) answerDelta?.invoke(p.text)
                         }
                         if (thinkStart != 0L && thinkMs == 0L) thinkMs = System.currentTimeMillis() - thinkStart
                         result = when {
@@ -613,8 +618,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
             persist()
             // 「记住？」 after the reply is complete (never before the first token).
             if (requester == Requester.CHAT && raw.isNotBlank() && result?.reason != StopReason.CANCELLED && result?.reason != StopReason.ERROR) suggestMemory(convId, reply.id)
-            if (requester == Requester.CHAT && c.settings.current.autoSpeak && raw.isNotBlank()) {
-                speak(reply.id)
-            }
+            // 3.6：自动朗读已在生成时同步朗读，这里只收尾（成句读完、残片按原因丢弃）。
+            if (requester == Requester.CHAT) finishAutoSpeak(result?.reason, autoSpeakSession)
         }
 }

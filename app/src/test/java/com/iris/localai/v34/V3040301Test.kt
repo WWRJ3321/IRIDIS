@@ -65,7 +65,8 @@ class V3040301Test {
         assertTrue(t.contains("val pillTitle = TextStyle(fontSize = IrisFontSize.M"))
         val c = src("ui/chat/ChatScreen.kt")
         assertTrue(c.contains("height(IrisDimens.topBarHeight + 14.dp)"))
-        assertEquals(2, Regex("iconSize = IrisDimens.topBarIcon").findAll(c).count())
+        // 3.6：AUTO_SPEAK 是第三个吃顶栏图标尺寸的圆按钮（菜单/新建对话/自动朗读）
+        assertEquals(3, Regex("iconSize = IrisDimens.topBarIcon").findAll(c).count())
         assertTrue(c.contains(".onSizeChanged { topBarHeight = it.height }"))
         assertTrue(c.contains("top = with(density) { topBarHeight.toDp() } + 8.dp"))
         assertTrue(src("ui/components/Kit.kt").contains("modifier = Modifier.size(iconSize)"))

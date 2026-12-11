@@ -72,6 +72,8 @@ fun FloatingIconButton(
     size: androidx.compose.ui.unit.Dp = IrisDimens.floatingButton,
     enabled: Boolean = true,
     iconSize: androidx.compose.ui.unit.Dp = IrisDimens.iconMedium,
+    // 3.6：开关型圆按钮的高亮态（自动朗读开时图标染强调色，一眼可辨）
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     val c = Iris.colors
@@ -86,7 +88,7 @@ fun FloatingIconButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            icon, contentDescription, tint = if (enabled) c.text else c.textTertiary,
+            icon, contentDescription, tint = when { active -> c.accent; enabled -> c.text; else -> c.textTertiary },
             modifier = Modifier.size(iconSize),
         )
     }

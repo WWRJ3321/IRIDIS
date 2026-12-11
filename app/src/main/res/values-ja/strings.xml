@@ -2620,4 +2620,8 @@
     <string name="b350_n3">アプリ内の各所が新しいロゴになりました。</string>
     <string name="b350_n4">設定の「アプリアイコン」切り替えはなくなり、アイコンは1種類だけになりました。以前ほかのアイコンを選んでいた場合も自動で新しいアイコンになります。</string>
     <string name="b350_n5">起動アニメーションの後、ロゴがそのままホーム画面の位置へ移動し、つながりが自然になりました。ホーム画面のロゴも少し大きくなりました。</string>
+    <!-- 3.6：自动朗读 -->
+    <string name="autospeak_label">自動読み上げ</string>
+    <string name="autospeak_desc_on">自動読み上げ：オン</string>
+    <string name="autospeak_desc_off">自動読み上げ：オフ</string>
 </resources>

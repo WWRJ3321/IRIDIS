@@ -2621,4 +2621,8 @@
     <string name="b350_n3">App 内各处换成新标志。</string>
     <string name="b350_n4">设置里的「应用图标」切换已去掉，桌面图标只保留一种；之前选过其他图标的会自动换成新图标。</string>
     <string name="b350_n5">开屏动画收好后，标志直接飞到主页的位置，衔接更顺；主页上的标志也放大了一些。</string>
+    <!-- 3.6：自动朗读 -->
+    <string name="autospeak_label">自动朗读</string>
+    <string name="autospeak_desc_on">自动朗读，已开启</string>
+    <string name="autospeak_desc_off">自动朗读，已关闭</string>
 </resources>

@@ -13,7 +13,8 @@ class V300B6Test {
     @Test fun defaultMatchesBeta5() {
         val d = HomeLayout.DEFAULT
         assertEquals(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), d.start(Row.TOP))
-        assertEquals(listOf(HomeItem.NEW_CHAT), d.end(Row.TOP))
+        // 3.6：顶栏新增 AUTO_SPEAK 圆按钮，默认布局随之扩充（Beta5 其余成员不变）
+        assertEquals(listOf(HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT), d.end(Row.TOP))
         assertEquals(listOf(HomeItem.AGENT, HomeItem.SKILLS), d.start(Row.UPPER))
         assertEquals(listOf(HomeItem.ATTACH), d.end(Row.UPPER))
         assertEquals(listOf(HomeItem.THINK, HomeItem.SPEED), d.start(Row.LOWER))
@@ -29,7 +30,7 @@ class V300B6Test {
         assertEquals(listOf(HomeItem.SKILLS, HomeItem.AGENT), a.start(Row.UPPER))
         val b = HomeLayout.DEFAULT.move(HomeItem.CHARACTER, Row.TOP, true, 0)
         assertEquals(listOf(HomeItem.MENU, HomeItem.MODEL), b.start(Row.TOP))
-        assertEquals(listOf(HomeItem.CHARACTER, HomeItem.NEW_CHAT), b.end(Row.TOP))
+        assertEquals(listOf(HomeItem.CHARACTER, HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT), b.end(Row.TOP))
         assertEquals(b, HomeLayout.parse(b.encode()))
     }
 

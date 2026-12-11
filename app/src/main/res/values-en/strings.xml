@@ -2620,4 +2620,8 @@
     <string name="b350_n3">The app now uses the new logo throughout.</string>
     <string name="b350_n4">The \"App icon\" option in Settings is gone; there is now one icon, and anyone who picked another one gets the new icon automatically.</string>
     <string name="b350_n5">After the launch animation, the logo now glides straight into place on the home screen for a smoother start, and the home screen logo is a bit bigger.</string>
+    <!-- 3.6：自动朗读 -->
+    <string name="autospeak_label">Auto-read</string>
+    <string name="autospeak_desc_on">Auto-read: on</string>
+    <string name="autospeak_desc_off">Auto-read: off</string>
 </resources>

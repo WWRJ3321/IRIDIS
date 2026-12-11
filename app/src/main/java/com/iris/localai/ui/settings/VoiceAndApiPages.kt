@@ -187,8 +187,9 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                         }
                     },
                 )
-                Divider()
-                SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.settings_ccdd00)) { on -> vm.update { it.copy(autoSpeak = on) } }
+                // 3.6：自动朗读开关已迁移到对话页顶栏（HomeItem.AUTO_SPEAK），设置页入口暂注释保留，待后续清理。
+                // Divider()
+                // SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.settings_ccdd00)) { on -> vm.update { it.copy(autoSpeak = on) } }
             }
             SectionTitle(I18n.s(R.string.settings_72eff8))
             SettingsGroup {
