@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        Release("3.5.1", listOf(
+            f(R.string.b351_n1, "侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；本地 API 挪到了「设置」里。"),
+            f(R.string.b351_n2, "侧边栏右上角新增「我」，点一下就能打开记忆设置。"),
+            b(R.string.b351_n3, "开屏动画落到主页时不再跳一下；标志的颜色也和桌面图标统一成同一种渐变。"),
+        )),
         Release("3.5.0", listOf(
             f(R.string.b350_n1, "换上新图标：桌面图标统一为新的浅色混色款。"),
             f(R.string.b350_n2, "新的开屏动画：打开 App 时，标志的十块图形旋转收拢、由虚变清，约 1.1 秒收好。"),

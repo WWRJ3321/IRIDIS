@@ -28,13 +28,14 @@ class V3030602Test {
 
     @Test fun drawerButtonSource() {
         val d = src("ui/chat/HistoryDrawer.kt")
-        val btn = d.substringAfter("private fun DrawerNavButton(").substringBefore("/** Rounded search field")
-        // 列不再裁成圆角大块、不再用 clickable（被抽屉拖动吃掉）；按压只画在胶囊上
-        assertFalse(btn.contains(".clip(IrisRadius.mediumShape)"))
+        val btn = d.substringAfter("private fun DrawerNavButton(").substringBefore("/** 3.5.1 左上卡下面一条")
+        // 列不再用 clickable（被抽屉拖动吃掉）；点按在 Initial 阶段自己判定（3.5.1 抽成 drawerTap）；按压只画在方块上
         assertFalse(btn.contains(".clickable("))
-        assertTrue(btn.contains("PointerEventPass.Initial"))
-        assertTrue(btn.contains(".clip(IrisRadius.pillShape).background(c.surfaceVariant)\n                .indication(interaction, LocalIndication.current)"))
+        assertTrue(btn.contains(".drawerTap(interaction"))
+        assertTrue(btn.contains(".clip(BentoInnerShape).background(tile)\n            .drawerPress(interaction)"))
         assertTrue(btn.contains(".pressScale(interaction"))
+        val tap = src("ui/chat/BentoDrawer.kt").substringAfter("internal fun Modifier.drawerTap(")
+        assertTrue(tap.contains("PointerEventPass.Initial") && tap.contains("DrawerNavTap.isTap("))
         val cs = src("ui/chat/ChatScreen.kt")
         assertTrue(cs.contains("drawer.snapTo(DrawerValue.Closed)"))
         assertTrue(cs.contains("onSettings = { leaveViaDrawer(onOpenSettings) }"))

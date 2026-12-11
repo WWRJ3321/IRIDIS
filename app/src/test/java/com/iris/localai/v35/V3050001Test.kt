@@ -20,8 +20,9 @@ class V3050001Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 305000")); assertTrue(g.contains("versionName = \"3.5.0\""))
-        val r = UpdateNotes.RELEASES.first()
+        // 3.5.1 起版本号往后走（V3050101Test 查）；这里只查 3.5.0 那一条
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050001)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.0" }
         assertEquals("3.5.0", r.version)
         assertTrue(r.items.size >= 4)
         assertTrue(r.items.all { it.res != 0 })
@@ -66,8 +67,9 @@ class V3050001Test {
         assertEquals(0xFF5B6FF5L, IridisBrand.MARK)
         // 第 2 包：关于页的标志去掉，只留字标
         assertFalse(src("ui/settings/SettingsScreens.kt").contains("R.drawable.ic_iris_mark"))
-        assertTrue(src("ui/welcome/WelcomeScreen.kt").contains("IridisBrand.MARK"))
-        assertTrue(src("ui/chat/ChatScreenParts.kt").contains("IridisBrand.MARK"))
+        // 3.5.1（I-029）：欢迎页 / 主页标志改用 LM 渐变 ic_iris_mark_lm（V3050101Test 查）
+        assertTrue(src("ui/welcome/WelcomeScreen.kt").contains("R.drawable.ic_iris_mark_lm"))
+        assertTrue(src("ui/chat/ChatScreenParts.kt").contains("R.drawable.ic_iris_mark_lm"))
         assertFalse(src("floating/FloatingService.kt").contains("0xFF5660F0"))
     }
 
@@ -115,10 +117,10 @@ class V3050001Test {
         }
         // 模糊 15→0（480 px 参考 = 72 单位）
         assertEquals(15f * 72f / 480f, SplashSpec.blurUnits(o, 0f), 0.001f)
-        // 颜色：0.56 s 前是渐变，1.04 s 起全是品牌色；转角 200°→0（第 2 包 ×0.8）
+        // 颜色：0.56 s 前是渐变，1.04 s 起全部换成 LM 渐变（3.5.1；3.5.0 收成单色）；转角 200°→0（第 2 包 ×0.8）
         assertEquals(0f, SplashSpec.brandMix(560f), 1e-4f)
         assertEquals(1f, SplashSpec.brandMix(1040f), 1e-4f)
-        assertTrue(SplashSpec.stopsAt(1040f).all { it.second == 0xFF5B6FF5L })
+        assertEquals(1f, SplashSpec.lmMix(1040f), 1e-4f)
         assertEquals(200f, SplashSpec.gradientRotation(0f), 0.01f)
         assertEquals(0f, SplashSpec.gradientRotation(1040f), 0.01f)
         // 光晕 0.8 s 前保持，之后退掉

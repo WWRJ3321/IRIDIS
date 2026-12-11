@@ -180,13 +180,15 @@ fun ChatScreen(
     onOpenToolbox: () -> Unit = {},
     onOpenVoiceSettings: () -> Unit,
     onOpenApi: () -> Unit,
+    /** 3.5.1 侧边栏「个人」格 → 上下文 · 记忆 · 知识库。 */
+    onOpenMemory: () -> Unit = {},
 ) {
     // 对话文字大小：只给对话页提供倍数（消息、思考块、输入框读它），其余页面保持 1f。
     val textScale by vm.settings.collectAsStateWithLifecycle()
     androidx.compose.runtime.CompositionLocalProvider(
         com.iris.localai.ui.theme.LocalChatTextScale provides com.iris.localai.data.ChatTextScale.factor(textScale.chatTextScale),
     ) {
-        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox)
+        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenMemory)
     }
 }
 
@@ -201,6 +203,7 @@ private fun ChatScreenContent(
     onOpenVoiceSettings: () -> Unit,
     onOpenApi: () -> Unit,
     onOpenToolbox: () -> Unit = {},
+    onOpenMemory: () -> Unit = {},
 ) {
     val c = Iris.colors
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -418,6 +421,7 @@ private fun ChatScreenContent(
                 onImageGen = { leaveViaDrawer(onOpenImageGen) },
                 onToolbox = { leaveViaDrawer(onOpenToolbox) },
                 onCharacters = { leaveViaDrawer(onOpenCharacters) },
+                onProfile = { leaveViaDrawer(onOpenMemory) },
                 runningId = backgroundRunId,
                 open = drawer.targetValue == DrawerValue.Open,
                 trash = trash,

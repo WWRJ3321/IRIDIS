@@ -79,7 +79,7 @@ object IdleQuips {
     /** 3.2.0 碎碎念：空对话页连点标志 7 下时冒出来的一句（彩蛋）。 */
     private val MURMUR_ZH = listOf(
         "别戳啦，我在呢", "你发现了一个彩蛋！", "我住在你手机里，不联网也能聊", "今天也要好好吃饭",
-        "转晕了…", "偷偷告诉你：长按思考可以调档位", "再点就要收费了（骗你的）", "IRIDIS 是虹膜的意思",
+        "转晕了…", "偷偷告诉你：长按思考可以调档位", "再点就要收费了（骗你的）",
     )
     private val MURMUR_TW = listOf("別戳啦，我在呢", "你發現了一個彩蛋！", "我住在你手機裡，不聯網也能聊", "轉暈了…", "再點就要收費了（騙你的）")
     private val MURMUR_EN = listOf("Stop poking, I'm here", "You found an easter egg!", "I live on your phone, no internet needed", "So dizzy…", "One more tap costs extra (kidding)")
@@ -88,7 +88,7 @@ object IdleQuips {
         lang == "zh-TW" -> MURMUR_TW
         lang.startsWith("zh") -> MURMUR_ZH
         else -> MURMUR_EN
-    }
+    } + I18n.s(com.iris.localai.R.string.b351_iris_flower) // 3.5.1：「IRIDIS 是鸢尾花的意思」（RJ 12-11 改回花名），7 种语言都有这一句
 
     /** 第 [tick] 次轮换显示哪一句（同一 [seed] 顺序固定，不连续重复）。 */
     fun at(lines: List<String>, tick: Int, seed: Int): String {

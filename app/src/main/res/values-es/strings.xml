@@ -1916,7 +1916,7 @@
     <string name="tour253_voice_t">Botón de voz</string>
     <string name="tour253_voice_b">Toca para llamar, mantén para dictar; con texto envía.</string>
     <string name="tour253_drawer_t">Accesos rápidos</string>
-    <string name="tour253_drawer_b">Imágenes, Herramientas (burbuja flotante, voz, buscar archivos), archivos, API local y ajustes.</string>
+    <string name="tour253_drawer_b">Imágenes, Herramientas (burbuja flotante, voz, buscar archivos), archivos y ajustes. La API local está en Ajustes.</string>
     <string name="tour253_download_t">Descargar modelos</string>
     <string name="tour253_download_b">Elige un modelo según tu RAM y descárgalo.</string>
     <string name="tour253_import_t">Importar modelos</string>
@@ -2620,4 +2620,11 @@
     <string name="b350_n3">La app usa el nuevo logo en todas partes.</string>
     <string name="b350_n4">Se quitó la opción \"Icono de la app\" de Ajustes; ahora hay un solo icono y quien eligió otro recibe el nuevo automáticamente.</string>
     <string name="b350_n5">Tras la animación de inicio, el logo se desliza directamente a su sitio en la pantalla principal para una transición más suave, y ese logo ahora es un poco más grande.</string>
+    <string name="b351_history">Chats</string>
+    <string name="b351_me">Yo</string>
+    <string name="b351_me_sub">Memoria</string>
+    <string name="b351_n1">Nueva barra lateral: búsqueda, chat nuevo, tus chats y las herramientas habituales ahora están en tarjetas redondeadas fáciles de encontrar. La API local ahora está en Ajustes.</string>
+    <string name="b351_n2">Nueva tarjeta «Yo» arriba a la derecha de la barra lateral: con un toque abres los ajustes de memoria.</string>
+    <string name="b351_n3">La animación de inicio ya no da un salto al llegar a la pantalla principal, y el logotipo usa el mismo degradado que el icono de la app.</string>
+    <string name="b351_iris_flower">IRIDIS significa iris, la flor</string>
 </resources>

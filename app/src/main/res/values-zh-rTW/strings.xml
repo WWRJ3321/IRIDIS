@@ -1916,7 +1916,7 @@
     <string name="tour253_voice_t">語音鍵</string>
     <string name="tour253_voice_b">點按語音通話，按住說話轉文字；有內容時變成傳送。</string>
     <string name="tour253_drawer_t">快捷入口</string>
-    <string name="tour253_drawer_b">生圖、工具箱（懸浮窗、語音、找檔案）、檔案、本機 API 和設定。</string>
+    <string name="tour253_drawer_b">生圖、工具箱（懸浮窗、語音、找檔案）、檔案和設定；本機 API 在設定裡。</string>
     <string name="tour253_download_t">下載模型</string>
     <string name="tour253_download_b">依手機記憶體挑選模型，一鍵下載。</string>
     <string name="tour253_import_t">匯入模型</string>
@@ -2620,4 +2620,11 @@
     <string name="b350_n3">App 內各處換成新標誌。</string>
     <string name="b350_n4">設定裡的「應用程式圖示」切換已移除，桌面圖示只保留一種；之前選過其他圖示的會自動換成新圖示。</string>
     <string name="b350_n5">開屏動畫收好後，標誌直接飛到主畫面的位置，銜接更順；主畫面上的標誌也放大了一些。</string>
+    <string name="b351_history">聊天記錄</string>
+    <string name="b351_me">我</string>
+    <string name="b351_me_sub">記憶</string>
+    <string name="b351_n1">側邊欄換了新樣子：搜尋、新對話、聊天記錄和常用工具分成一塊塊圓角卡片，一眼就能找到；本機 API 移到了「設定」裡。</string>
+    <string name="b351_n2">側邊欄右上角新增「我」，點一下就能打開記憶設定。</string>
+    <string name="b351_n3">開屏動畫落到主頁時不再跳一下；標誌的顏色也和桌面圖示統一成同一種漸層。</string>
+    <string name="b351_iris_flower">IRIDIS 是鳶尾花的意思</string>
 </resources>

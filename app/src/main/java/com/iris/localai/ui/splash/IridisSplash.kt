@@ -45,6 +45,12 @@ import kotlin.math.sin
  */
 object SplashHandoff {
     @Volatile var target: Rect? = null
+    /** 3.5.1（I-029）：主页标志的布局坐标，飞入时每帧现读位置（主页还在上移，起飞时定死的落点最后会差 12 dp）。 */
+    @Volatile var targetCoords: androidx.compose.ui.layout.LayoutCoordinates? = null
+    /** 当前落点：坐标还挂着就现读，否则用最后一次报上来的矩形。 */
+    fun liveTarget(): Rect? = targetCoords?.takeIf { it.isAttached }?.let {
+        val p = it.positionInRoot(); Rect(p.x, p.y, p.x + it.size.width, p.y + it.size.height)
+    } ?: target
     @Volatile var blocked: Boolean = false
     var active by androidx.compose.runtime.mutableStateOf(false)
     /** 主页进场比例 0..1（给主界面轻微上移用）；没在播开屏时是 1。 */
@@ -64,7 +70,8 @@ fun IridisSplash(onFinished: () -> Unit) {
         SplashHandoff.active = true; SplashHandoff.homeEnter = 0f
         onDispose { SplashHandoff.active = false; SplashHandoff.homeEnter = 1f }
     }
-    // 收好那一刻定下飞向哪里：主页空状态标志在场且没被弹窗压住就飞过去，否则原地缩小淡出
+    // 收好那一刻定下飞不飞：主页空状态标志在场且没被弹窗压住就飞过去，否则原地缩小淡出。
+    // 3.5.1：飞向哪里每帧现读（[SplashHandoff.liveTarget]），落位那一帧与主页标志的实际位置、大小一致。
     var dest by remember { androidx.compose.runtime.mutableStateOf<Rect?>(null) }
     var decided by remember { androidx.compose.runtime.mutableStateOf(false) }
     var canvas by remember { androidx.compose.runtime.mutableStateOf(Rect.Zero) }
@@ -73,7 +80,7 @@ fun IridisSplash(onFinished: () -> Unit) {
         while (!SplashSpec.finished(ms)) {
             ms = withFrameNanos { (it - start) / 1_000_000f }
             if (!decided && ms >= SplashSpec.TOTAL_MS) {
-                dest = SplashHandoff.target?.takeIf { !SplashHandoff.blocked && it.width > 0f }
+                dest = SplashHandoff.liveTarget()?.takeIf { !SplashHandoff.blocked && it.width > 0f }
                 decided = true
             }
             SplashHandoff.homeEnter = SplashSpec.homeEnter(ms)
@@ -98,12 +105,12 @@ fun IridisSplash(onFinished: () -> Unit) {
                 .graphicsLayer {
                     val f = SplashSpec.fly(ms)
                     if (f > 0f) {
-                        val d = dest
+                        val d = dest?.let { SplashHandoff.liveTarget()?.takeIf { t -> t.width > 0f } ?: it }
                         if (d != null && canvas.width > 0f) {
-                            val s = SplashSpec.lerp(1f, SplashSpec.handoffScale(d.width, canvas.width), f)
-                            scaleX = s; scaleY = s
+                            scaleX = SplashSpec.lerp(1f, SplashSpec.handoffScaleX(d.width, canvas.width), f)
+                            scaleY = SplashSpec.lerp(1f, SplashSpec.handoffScaleY(d.height, canvas.width), f)
                             translationX = (d.left + d.width * SplashSpec.handoffCenterX - canvas.center.x) * f
-                            translationY = (d.top + d.width * SplashSpec.handoffCenterY - canvas.center.y) * f
+                            translationY = (d.top + d.height * SplashSpec.handoffCenterY - canvas.center.y) * f
                         } else {
                             val s = SplashSpec.lerp(1f, SplashSpec.FALLBACK_SCALE, f)
                             scaleX = s; scaleY = s; alpha = 1f - f
@@ -163,7 +170,7 @@ private fun DrawScope.piece(path: Path, p: SplashSpec.Piece, ms: Float, a: Float
     }) { drawPath(path, Color.Black, alpha = a) }
 }
 
-/** 用整体转动、逐渐收成品牌色的渐变给遮罩上色（SrcIn）。 */
+/** 用整体转动的渐变给遮罩上色（SrcIn），收尾按 [SplashSpec.lmMix] 盖上 LM 渐变（SrcAtop，只盖在形状上）。 */
 private fun DrawScope.tint(ms: Float) {
     val n = SplashSpec.REF_UNITS * unitPx(size.minDimension)
     val th = Math.toRadians(SplashSpec.gradientRotation(ms).toDouble())
@@ -175,4 +182,16 @@ private fun DrawScope.tint(ms: Float) {
         Brush.linearGradient(*stops, start = Offset(center.x - vx, center.y - vy), end = Offset(center.x + vx, center.y + vy)),
         blendMode = BlendMode.SrcIn,
     )
+    val m = SplashSpec.lmMix(ms)
+    if (m > 0f) {
+        val u = unitPx(size.minDimension); val c = SplashSpec.CENTER
+        fun at(x: Float, y: Float) = Offset(center.x + (x - c) * u, center.y + (y - c) * u)
+        drawRect(
+            Brush.linearGradient(
+                listOf(Color(SplashSpec.LM_START), Color(SplashSpec.LM_END)),
+                start = at(SplashSpec.LM_X0, SplashSpec.LM_Y0), end = at(SplashSpec.LM_X1, SplashSpec.LM_Y1),
+            ),
+            alpha = m, blendMode = BlendMode.SrcAtop,
+        )
+    }
 }

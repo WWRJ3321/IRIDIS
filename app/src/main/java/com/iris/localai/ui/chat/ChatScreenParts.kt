@@ -171,14 +171,17 @@ internal fun ChatEmptyState(
         var murmur by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         // 3.5.0 第 2 包：标志放大到 62 dp（原 44 dp ×1.4），并把位置报给开屏交接；开屏飞过来之前先不画，免得两个叠在一起
-        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.iris.localai.ui.splash.SplashHandoff.target = null } }
-        Icon(
-            painterResource(R.drawable.ic_iris_mark), null,
-            tint = androidx.compose.ui.graphics.Color(com.iris.localai.ui.splash.IridisBrand.MARK), // 3.5.0 新标志，单色 #5B6FF5
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.iris.localai.ui.splash.SplashHandoff.target = null; com.iris.localai.ui.splash.SplashHandoff.targetCoords = null } }
+        // 3.5.1（I-029）：标志改用 LM 渐变（ic_iris_mark_lm，与桌面图标、开屏收尾同一渐变），不再着单色
+        androidx.compose.foundation.Image(
+            painterResource(R.drawable.ic_iris_mark_lm), null,
             modifier = Modifier
                 .padding(IrisSpace.XS)
                 .size(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_DP.dp)
-                .onGloballyPositioned { com.iris.localai.ui.splash.SplashHandoff.target = androidx.compose.ui.geometry.Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
+                .onGloballyPositioned {
+                    com.iris.localai.ui.splash.SplashHandoff.target = androidx.compose.ui.geometry.Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat()))
+                    com.iris.localai.ui.splash.SplashHandoff.targetCoords = it
+                }
                 .graphicsLayer {
                     rotationZ = spin.value
                     alpha = if (com.iris.localai.ui.splash.SplashHandoff.active) 0f else 1f

@@ -21,10 +21,11 @@ class V3030501Test {
 
     // 1 侧栏工具按钮：宽于高的胶囊
     @Test fun drawerPill() {
+        // 3.5.1 便当格起：工具按钮从胶囊改成与外卡同心的圆角方块（V3050101Test 查细节）
         assertTrue(DrawerNavText.PILL_MAX_WIDTH_DP > DrawerNavText.PILL_HEIGHT_DP)
         val d = src("ui/chat/HistoryDrawer.kt")
         assertFalse(d.contains("Modifier.size(IrisDimens.topBarControl).clip(IrisRadius.pillShape)"))
-        assertTrue(d.contains("height(DrawerNavText.PILL_HEIGHT_DP.dp)"))
+        assertTrue(d.contains(".aspectRatio(1f)") && d.contains(".clip(BentoInnerShape).background(tile)"))
     }
 
     // 2 代码块宽度上限

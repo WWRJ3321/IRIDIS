@@ -1916,7 +1916,7 @@
     <string name="tour253_voice_t">音声ボタン</string>
     <string name="tour253_voice_b">タップで通話、長押しで音声入力。入力があると送信に。</string>
     <string name="tour253_drawer_t">ショートカット</string>
-    <string name="tour253_drawer_b">画像生成・ツール（フローティングボタン・音声・ファイル検索）・ファイル・ローカル API・設定。</string>
+    <string name="tour253_drawer_b">画像生成・ツール（フローティングボタン・音声・ファイル検索）・ファイル・設定。ローカル API は設定にあります。</string>
     <string name="tour253_download_t">モデルをダウンロード</string>
     <string name="tour253_download_b">メモリに合うモデルを選んでダウンロード。</string>
     <string name="tour253_import_t">モデルを取り込む</string>
@@ -2620,4 +2620,11 @@
     <string name="b350_n3">アプリ内の各所が新しいロゴになりました。</string>
     <string name="b350_n4">設定の「アプリアイコン」切り替えはなくなり、アイコンは1種類だけになりました。以前ほかのアイコンを選んでいた場合も自動で新しいアイコンになります。</string>
     <string name="b350_n5">起動アニメーションの後、ロゴがそのままホーム画面の位置へ移動し、つながりが自然になりました。ホーム画面のロゴも少し大きくなりました。</string>
+    <string name="b351_history">チャット履歴</string>
+    <string name="b351_me">自分</string>
+    <string name="b351_me_sub">メモリー</string>
+    <string name="b351_n1">サイドバーを一新：検索・新しい会話・チャット履歴・よく使うツールを角丸カードに分け、ひと目で見つかるようにしました。ローカル API は「設定」に移動しました。</string>
+    <string name="b351_n2">サイドバー右上に「自分」を追加。タップするとメモリーの設定を開けます。</string>
+    <string name="b351_n3">起動アニメーションがホーム画面に着地するときのカクつきを解消。ロゴの色もアプリアイコンと同じグラデーションにそろえました。</string>
+    <string name="b351_iris_flower">IRIDIS はアヤメ（アイリス）の花のこと</string>
 </resources>

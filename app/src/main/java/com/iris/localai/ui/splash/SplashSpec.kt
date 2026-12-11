@@ -5,8 +5,11 @@ package com.iris.localai.ui.splash
  * 参考实现：图标工程 scripts/vL.py（预览 notes/icon-3.5/variant10d.mp4），坐标是图标 108 视口。
  * 十块形状从约 2.3 倍、外圈 +70° / 内圈 -70° 旋转收拢到位，按顺时针轻微错开（外圈先、内圈晚 32 ms），
  * 缓动 cubic-bezier(0.3, 0, 0, 1)，每块 0.92 s（3.5.0 第 2 包起所有时间按 0.8 缩短，RJ 12-11 定）；每块随自身进度淡入、由虚到实（模糊 15→0，480 px 参考尺寸）；
- * 颜色是一张渐变，整体随时间转约 200°，0.56~1.04 s 收成品牌色 #5B6FF5；背后一层很淡的同色光晕，0.8 s 后退掉。
+ * 颜色是一张渐变，整体随时间转约 200°，0.56~1.04 s 交叉淡入成桌面图标同款浅混色渐变 LM（#5B6FF5→#1FA8E8，3.5.1 起；3.5.0 收成单色 #5B6FF5）；
+ * 背后一层很淡的同色光晕，0.8 s 后退掉。
  * 收好后（1.12 s）标志用 350 ms 飞到主页空状态标志的位置与大小，白底同时退掉、主页轻微上移淡入，落位后交给主页标志（共享元素式）；
+ * 3.5.1（I-029）：落点每帧按主页标志的实时位置算（不再在起飞时定死，主页上移 12 dp 造成的最后一帧「瞬移」消除），
+ * 横纵分别按 MARK_KX / MARK_KY 缩放；主页标志用同一 LM 渐变（ic_iris_mark_lm），颜色、位置、大小与开屏最后一帧一致。
  * 主页不是空状态时标志原地缩小淡出。
  * 无回弹、无高光。白底（夜间也白底，RJ 定）。
  */
@@ -18,6 +21,10 @@ object SplashSpec {
         0.2f to 0xFFA88CFFL, 0.42f to 0xFF6A86FFL, 0.6f to 0xFF3FC2F2L, 0.8f to 0xFF9C8BFFL,
     )
     const val BACKGROUND = 0xFFFFFFFFL
+    /** 3.5.1：收好时的颜色 = 桌面图标前景的 LM 线性渐变（108 视口，起点 (32,33) → 终点 (76,75)）。 */
+    const val LM_START = IridisBrand.GRADIENT_START
+    const val LM_END = IridisBrand.GRADIENT_END
+    const val LM_X0 = 32f; const val LM_Y0 = 33f; const val LM_X1 = 76f; const val LM_Y1 = 75f
 
     const val PIECE_MS = 920
     const val SWEEP_MS = 64f          // 外圈一圈错开总量
@@ -104,8 +111,9 @@ object SplashSpec {
     fun haloAlpha(ms: Float) = HALO_ALPHA * (1 - smoothstep((ms - HALO_FADE_START_MS) / HALO_FADE_MS))
     /** 渐变整体转角（度，逆时针为正）。 */
     fun gradientRotation(ms: Float) = GRADIENT_ROT_DEG * (1 - ease(clamp01(ms / GRADIENT_ROT_MS)))
-    /** 渐变向品牌色收拢的比例 0..1。 */
+    /** 转动渐变交叉淡入成 LM 渐变的比例 0..1（3.5.1 起收成 LM，不再收成单色）。 */
     fun brandMix(ms: Float) = smoothstep((ms - COLOR_SETTLE_START_MS) / COLOR_SETTLE_MS)
+    fun lmMix(ms: Float) = brandMix(ms)
     /** 飞入阶段进度 0..1（同一条缓动）。 */
     fun fly(ms: Float) = ease((ms - TOTAL_MS) / FLY_MS)
     /** 白底透明度：飞入时退掉，露出下面的主页。 */
@@ -116,6 +124,9 @@ object SplashSpec {
     /** 开屏标志要缩到的比例：主页标志边长 [targetSidePx]、开屏画布边长 [canvasSidePx]。 */
     fun handoffScale(targetSidePx: Float, canvasSidePx: Float) =
         ((MARK_KX + MARK_KY) / 2f / MARK_VIEWPORT * targetSidePx) / (canvasSidePx / BOX_UNITS)
+    /** 3.5.1：横、纵分别缩放（KX、KY 差 0.3%），落位逐像素对齐主页标志。 */
+    fun handoffScaleX(targetWidthPx: Float, canvasSidePx: Float) = (MARK_KX / MARK_VIEWPORT * targetWidthPx) / (canvasSidePx / BOX_UNITS)
+    fun handoffScaleY(targetHeightPx: Float, canvasSidePx: Float) = (MARK_KY / MARK_VIEWPORT * targetHeightPx) / (canvasSidePx / BOX_UNITS)
     /** 108 视口中心（54,54）落在主页标志框里的位置（占边长比例）。 */
     val handoffCenterX: Float get() = (MARK_KX * CENTER + MARK_TX) / MARK_VIEWPORT
     val handoffCenterY: Float get() = (MARK_KY * CENTER + MARK_TY) / MARK_VIEWPORT
@@ -130,8 +141,15 @@ object SplashSpec {
         for (s in intArrayOf(24, 16, 8, 0)) out = out or ((ch(a, s) + (ch(b, s) - ch(a, s)) * clamp01(t)).toInt().toLong().coerceIn(0, 255) shl s)
         return out
     }
-    /** [ms] 时刻的渐变色标（已向品牌色收拢）。 */
-    fun stopsAt(ms: Float): List<Pair<Float, Long>> = brandMix(ms).let { m -> GRADIENT.map { (o, c) -> o to lerpArgb(c, BRAND, m) } }
+    /** [ms] 时刻转动渐变的色标（3.5.1：颜色不再收成单色，收尾由 LM 渐变层按 [lmMix] 盖上）。 */
+    @Suppress("UNUSED_PARAMETER")
+    fun stopsAt(ms: Float): List<Pair<Float, Long>> = GRADIENT
+    /** 收尾某点（108 视口坐标）的颜色：转动渐变（按 [stopsAt]）与 LM 渐变按 [lmMix] 混合；只给单测核对收尾颜色用。 */
+    fun lmColorAt(x: Float, y: Float): Long {
+        val dx = LM_X1 - LM_X0; val dy = LM_Y1 - LM_Y0
+        val t = clamp01(((x - LM_X0) * dx + (y - LM_Y0) * dy) / (dx * dx + dy * dy))
+        return lerpArgb(LM_START, LM_END, t)
+    }
 }
 
 /** 开屏只在冷启动播一次：进程里第一次 [claim] 返回 true，之后都是 false。 */
@@ -140,7 +158,8 @@ object SplashGate {
     @Synchronized fun claim(): Boolean = if (played) false else { played = true; true }
 }
 
-/** 3.5.0 品牌色：App 内单色标志 #5B6FF5；悬浮球等用的浅混色渐变 #5B6FF5→#1FA8E8（图标工程 palette.py）。 */
+/** 品牌色：主色 #5B6FF5；浅混色渐变 LM #5B6FF5→#1FA8E8（图标工程 palette.py）。3.5.1 起 App 内标志统一用 LM 渐变（ic_iris_mark_lm）；
+ *  单色 ic_iris_mark 只留给悬浮球（白色）和通知小图标这类系统着色的位置。 */
 object IridisBrand {
     const val MARK = 0xFF5B6FF5L
     const val GRADIENT_START = 0xFF5B6FF5L

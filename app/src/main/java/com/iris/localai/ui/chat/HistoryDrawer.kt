@@ -72,6 +72,10 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Share
@@ -158,6 +162,8 @@ fun HistoryDrawer(
     onToolbox: () -> Unit = {},
     /** 角色卡 */
     onCharacters: () -> Unit = {},
+    /** 3.5.1 便当格「个人」格（→ 上下文 · 记忆 · 知识库）。 */
+    onProfile: () -> Unit = {},
     runningId: String? = null,
     open: Boolean = true,
     trash: List<TrashEntry> = emptyList(),
@@ -244,35 +250,65 @@ fun HistoryDrawer(
         }
     }
 
+    // 3.5.1 便当格（[DrawerBento]）：①搜索 / 新对话 + 个人 ②聊天记录 ③4 个工具方块。
+    val bento = bentoColors()
+    // 进 / 出多选：聊天记录卡的标题行与底卡的工具方块原位叠一层淡入淡出，各格高度不变、列表不跳；
+    // 因拖动退出多选时多选栏立即消失（不留「已选 0 项」残影）。
+    val selAlpha by animateFloatAsState(
+        if (selecting) 1f else 0f,
+        if (dragId != null) snap() else IrisMotion.standard(),
+        label = "drawerTop",
+    )
+    var shownCount by remember { mutableIntStateOf(0) }
+    if (selecting) shownCount = selected.size
+    val gap = DrawerBento.GAP_DP.dp
+    val pad = DrawerBento.INNER_PAD_DP.dp
     Column(
         Modifier
             .fillMaxHeight()
             .width(IrisDimens.drawerWidth)
-            // near-opaque large surface (was see-through glass in 2.2.4).
+            // 不透明大面（阴影 / 发丝边跟风格走），上面铺便当格底色
             .largeSurface(SmoothRoundedShape(0.dp, IrisRadius.sheet, IrisRadius.sheet, 0.dp), IrisElevation.menu)
+            .background(bento.page)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .imePadding(),
+            .imePadding()
+            .padding(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        // 顶栏高度固定（搜索栏一直参与测量），多选栏只是叠在上面淡入淡出：进 / 出多选列表不上下跳；
-        // 因拖动退出多选时多选栏立即消失（不留「已选 0 项」残影）。
-        val selAlpha by animateFloatAsState(
-            if (selecting) 1f else 0f,
-            if (dragId != null) snap() else IrisMotion.standard(),
-            label = "drawerTop",
-        )
-        var shownCount by remember { mutableIntStateOf(0) }
-        if (selecting) shownCount = selected.size
-        Box {
-            Column(
+        // ① 第一行：左宽卡（搜索 / 新对话）+ 右窄卡（个人）。多选时变淡、点不到。
+        Box(Modifier.fillMaxWidth().height(DrawerBento.TOP_ROW_DP.dp)) {
+            Row(
                 Modifier
+                    .matchParentSize()
+                    .graphicsLayer { alpha = 1f - 0.6f * selAlpha }
+                    .then(if (selecting) Modifier.clearAndSetSemantics {} else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().bentoCard(bento).padding(pad),
+                    verticalArrangement = Arrangement.spacedBy(DrawerBento.BAR_GAP_DP.dp),
+                ) {
+                    SearchField(query, onChange = { query = it }, placeholder = I18n.s(R.string.chat_92a62b), fill = bento.tile)
+                    NewChatBar(bento, onNewChat)
+                }
+                ProfileCard(bento, onProfile, Modifier.width(DrawerBento.PROFILE_WIDTH_DP.dp).fillMaxHeight())
+            }
+            if (selecting) Box(Modifier.matchParentSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } })
+        }
+
+        // ② 聊天记录大卡
+        Column(Modifier.fillMaxWidth().weight(1f).bentoCard(bento)) {
+        Box(Modifier.fillMaxWidth().height(DrawerBento.HISTORY_HEADER_DP.dp)) {
+            HistoryHeader(
+                trashCount = trash.size,
+                tile = bento.tile,
+                onTrash = { showTrash = true },
+                modifier = Modifier
+                    .matchParentSize()
                     .graphicsLayer { alpha = 1f - selAlpha }
                     .then(if (selecting) Modifier.clearAndSetSemantics {} else Modifier),
-            ) {
-                SearchField(query, onChange = { query = it }, placeholder = I18n.s(R.string.chat_92a62b))
-                Spacer(Modifier.height(IrisDimens.space4))
-                NavRow(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), emphasized = true, onClick = onNewChat)
-            }
+            )
             if (selecting || selAlpha > 0f) {
                 val visibleIds = entries.mapNotNull { (it as? DrawerEntry.Item)?.summary?.id }
                 val all = visibleIds.isNotEmpty() && selected.containsAll(visibleIds)
@@ -280,13 +316,13 @@ fun HistoryDrawer(
                     Modifier
                         .matchParentSize()
                         .graphicsLayer { alpha = selAlpha }
-                        // 挡住下面的搜索栏（叠层期间点不到它）
+                        // 挡住下面的标题行（叠层期间点不到回收站）
                         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
-                        .padding(horizontal = IrisDimens.space8),
+                        .padding(horizontal = IrisDimens.space4),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_6be271), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.text) { selected = emptySet() }
-                    Text(I18n.s(R.string.chat_1e06ae, shownCount), style = IrisType.rowStrong, color = c.text, modifier = Modifier.weight(1f).padding(start = IrisDimens.space4))
+                    Text(I18n.s(R.string.chat_1e06ae, shownCount), style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = IrisDimens.space4))
                     IrisButton(
                         if (all) I18n.s(R.string.chat_101195) else I18n.s(R.string.chat_66eeac),
                         { selected = if (all) selected - visibleIds.toSet() else selected + visibleIds },
@@ -295,9 +331,6 @@ fun HistoryDrawer(
                 }
             }
         }
-
-        // 新对话与历史列表之间一道细分隔线。
-        Box(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4).height(IrisDimens.hairline).background(c.outline.copy(alpha = 0.6f)))
         val listState = rememberLazyListState()
         val overlayLift by animateFloatAsState(if (dragId != null) 1f else 0f, if (reduce) snap() else IrisMotion.standard(), label = "overlayLift")
         // Opening a different conversation or searching starts from the top.
@@ -557,62 +590,72 @@ fun HistoryDrawer(
             }
         }
 
-        Box(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16).height(IrisDimens.hairline).background(c.outline))
-        Spacer(Modifier.height(IrisDimens.space4))
-        AnimatedVisibility(selecting, enter = fadeIn(IrisMotion.enter()) + androidx.compose.animation.expandVertically(IrisMotion.Snappy.size()), exit = fadeOut(IrisMotion.standard()) + androidx.compose.animation.shrinkVertically(IrisMotion.Snappy.size())) {
-            val chosen = summaries.filter { it.id in selected }
-            val allPinned = chosen.isNotEmpty() && chosen.all { it.pinned }
+        }
+
+        // ③ 工具底卡：横排 4 个方块；多选时同一位置换成 置顶 / 分享 / 重命名 / 删除（高度不变）。
+        // 模型在顶栏模型胶囊（管理…），角色在顶栏角色胶囊；本地 API 在「设置 › 本地 API」，运行时「设置」方块带绿点。
+        Box(Modifier.fillMaxWidth().tourTarget(TourId.DRAWER_NAV).bentoCard(bento).padding(pad)) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { alpha = 1f - selAlpha }
+                    .then(if (selecting) Modifier.clearAndSetSemantics {} else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(pad),
             ) {
-                SelectAction(Icons.Outlined.PushPin, if (allPinned) I18n.s(R.string.chat_84e4fa) else I18n.s(R.string.chat_3d43ff), enabled = chosen.isNotEmpty()) {
-                    chosen.forEach { if (it.pinned == allPinned) onPin(it.id, !allPinned) }
-                    selected = emptySet()
+                for (t in DrawerBento.TOOLS) {
+                    val (icon, label) = when (t) {
+                        DrawerBento.Tool.IMAGEGEN -> IrisIcons.Image to DrawerNavText.IMAGEGEN
+                        DrawerBento.Tool.TOOLBOX -> IrisIcons.Tool to DrawerNavText.TOOLBOX
+                        DrawerBento.Tool.FILES -> IrisIcons.Folder to DrawerNavText.FILES
+                        DrawerBento.Tool.SETTINGS -> IrisIcons.Settings to DrawerNavText.SETTINGS
+                    }
+                    DrawerNavButton(
+                        icon, label, tile = bento.tile,
+                        badge = DrawerBento.badge(t, apiRunning),
+                        enabled = !selecting,
+                        modifier = Modifier.weight(1f),
+                        onClick = DrawerBento.action(t, onImageGen, onToolbox, onFiles, onSettings),
+                    )
                 }
-                // 分享 / 导出 the chosen conversations (Markdown / TXT / JSON, one file).
-                Box {
-                    SelectAction(Icons.Outlined.Share, I18n.s(R.string.ex263_share), enabled = chosen.isNotEmpty()) { exportMenu = true }
-                    IrisMenu(exportMenu, onDismiss = { exportMenu = false }) {
-                        for (f in ChatExport.Format.entries) {
-                            IrisMenuItem(ExportText.label(f), null) {
-                                exportMenu = false; onExport(chosen.map { it.id }.toSet(), f); selected = emptySet()
+            }
+            if (selecting || selAlpha > 0f) {
+                val chosen = summaries.filter { it.id in selected }
+                val allPinned = chosen.isNotEmpty() && chosen.all { it.pinned }
+                Row(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = selAlpha }
+                        .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } },
+                    horizontalArrangement = Arrangement.spacedBy(pad),
+                ) {
+                    val w = Modifier.weight(1f).fillMaxHeight()
+                    for (a in DrawerBento.SELECTS) {
+                        val on = selecting && DrawerBento.enabled(a, chosen.size)
+                        when (a) {
+                            DrawerBento.Select.PIN -> SelectAction(Icons.Outlined.PushPin, if (allPinned) I18n.s(R.string.chat_84e4fa) else I18n.s(R.string.chat_3d43ff), on, bento.tile, modifier = w) {
+                                chosen.forEach { if (it.pinned == allPinned) onPin(it.id, !allPinned) }
+                                selected = emptySet()
                             }
+                            // 分享 / 导出 the chosen conversations (Markdown / TXT / JSON, one file).
+                            DrawerBento.Select.SHARE -> Box(w) {
+                                SelectAction(Icons.Outlined.Share, I18n.s(R.string.ex263_share), on, bento.tile, modifier = Modifier.fillMaxSize()) { exportMenu = true }
+                                IrisMenu(exportMenu, onDismiss = { exportMenu = false }) {
+                                    for (f in ChatExport.Format.entries) {
+                                        IrisMenuItem(ExportText.label(f), null) {
+                                            exportMenu = false; onExport(chosen.map { it.id }.toSet(), f); selected = emptySet()
+                                        }
+                                    }
+                                }
+                            }
+                            DrawerBento.Select.RENAME -> SelectAction(Icons.Outlined.DriveFileRenameOutline, I18n.s(R.string.chat_c8ce4b), on, bento.tile, modifier = w) {
+                                renaming = chosen.first(); selected = emptySet()
+                            }
+                            DrawerBento.Select.DELETE -> SelectAction(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), on, bento.tile, destructive = true, modifier = w) { deletingMany = true }
                         }
                     }
                 }
-                SelectAction(Icons.Outlined.DriveFileRenameOutline, I18n.s(R.string.chat_c8ce4b), enabled = chosen.size == 1) {
-                    renaming = chosen.first(); selected = emptySet()
-                }
-                SelectAction(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), enabled = chosen.isNotEmpty(), destructive = true) { deletingMany = true }
             }
         }
-        if (!selecting) {
-        // 回收站 entry.
-        Text(
-            if (trash.isEmpty()) I18n.s(R.string.chat_2896bd) else I18n.s(R.string.chat_e25eb2, trash.size),
-            style = IrisType.caption, color = c.textSecondary,
-            modifier = Modifier
-                .padding(horizontal = IrisDimens.pageGutter, vertical = IrisDimens.space4)
-                .clip(IrisRadius.smallShape)
-                .clickable { showTrash = true }
-                .padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
-        )
-        // one row of round icon buttons, equal widths. 模型 lives in the top-bar model pill (管理…) since 3.2.3;
-        // 角色 moved to the top-bar 角色 pill (its 「管理角色…」 opens the page).
-        Row(
-            Modifier.fillMaxWidth().tourTarget(TourId.DRAWER_NAV).padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space4),
-            verticalAlignment = Alignment.Top,
-        ) {
-            val w = Modifier.weight(1f)
-            DrawerNavButton(IrisIcons.Image, DrawerNavText.IMAGEGEN, modifier = w, onClick = onImageGen)
-            DrawerNavButton(IrisIcons.Tool, DrawerNavText.TOOLBOX, modifier = w, onClick = onToolbox)
-            DrawerNavButton(IrisIcons.Folder, DrawerNavText.FILES, modifier = w, onClick = onFiles)
-            DrawerNavButton(IrisIcons.Plug, DrawerNavText.API, badge = apiRunning, modifier = w, onClick = onApi)
-            DrawerNavButton(IrisIcons.Settings, DrawerNavText.SETTINGS, modifier = w, onClick = onSettings)
-        }
-        }
-        Spacer(Modifier.height(IrisDimens.space8))
     }
 
     if (deletingMany) {
@@ -705,72 +748,123 @@ internal object DrawerNavTap {
     const val DEBOUNCE_MS = 0L
 }
 
-/** Tonal pill (wider than tall) icon over a short label; [badge] puts a live dot on the icon (API server running). */
+/**
+ * 3.5.1 工具方块：圆角方块（[DrawerBento.INNER_RADIUS_DP]，与外卡同心），图标在上、短标签在下；
+ * [badge] 在图标旁挂运行中的绿点（本地 API 运行时挂在「设置」上）。点按判定沿用 3.3.6b（[drawerTap]，Initial 阶段，抽屉动画中也点得到）。
+ */
 @Composable
 private fun DrawerNavButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, badge: Boolean = false,
-    modifier: Modifier = Modifier, onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tile: Color, badge: Boolean = false,
+    enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     val c = Iris.colors
-    val interaction = remember { MutableInteractionSource() }
-    val latest by rememberUpdatedState(onClick)
+    val (interaction, tap) = rememberTap(onClick)
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
+            .clip(BentoInnerShape).background(tile)
+            .drawerPress(interaction)
+            .drawerTap(interaction, label, enabled = enabled, state = if (badge) DrawerNavText.API_RUNNING else null, onClick = tap),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = IrisDimens.space4)) {
+            Box {
+                Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconMedium))
+                if (badge) StatusDot(c.success, active = true, size = 7.dp, modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp))
+            }
+            Spacer(Modifier.height(IrisDimens.space4))
+            com.iris.localai.ui.components.FitText(label, style = IrisType.caption, color = c.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
+/** 3.5.1 左上卡下面一条：新对话（强调色小图标方块 + 文字）。 */
+@Composable
+private fun NewChatBar(b: BentoColors, onNewChat: () -> Unit) {
+    val c = Iris.colors
+    val label = I18n.s(R.string.chat_1ac07a)
+    val (interaction, tap) = rememberTap(onNewChat)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(DrawerBento.BAR_HEIGHT_DP.dp)
+            .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
+            .clip(BentoInnerShape).background(b.tile)
+            .drawerPress(interaction)
+            .drawerTap(interaction, label, onClick = tap)
+            .padding(start = 6.dp, end = IrisDimens.space12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // 内部小方块圆角再同心一档（16 − 6 = 10）
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(b.accent), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.EditNote, null, tint = Color.White, modifier = Modifier.size(IrisDimens.iconSmall))
+        }
+        Spacer(Modifier.width(IrisDimens.space8))
+        Text(label, style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 3.5.1 右上窄卡：个人（品牌渐变底、头像、名称；点开上下文 · 记忆 · 知识库）。 */
+@Composable
+private fun ProfileCard(b: BentoColors, onProfile: () -> Unit, modifier: Modifier) {
+    val name = I18n.s(R.string.b351_me)
+    val sub = I18n.s(R.string.b351_me_sub)
+    val (interaction, tap) = rememberTap(onProfile)
     Column(
         modifier
-            // 整列都是热区；按压效果只在下面的胶囊上（共享 interaction）。
-            .pointerInput(interaction) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    val press = PressInteraction.Press(down.position)
-                    interaction.tryEmit(press)
-                    val slop = viewConfiguration.touchSlop
-                    var tapped = false
-                    while (true) {
-                        val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        val moved = (ch.position - down.position).getDistance()
-                        val inBounds = ch.position.x >= 0f && ch.position.y >= 0f && ch.position.x <= size.width && ch.position.y <= size.height
-                        if (!ch.pressed) { tapped = DrawerNavTap.isTap(moved, slop, released = true, inBounds = inBounds); break }
-                        if (moved > slop || !inBounds) break
-                    }
-                    if (tapped) { interaction.tryEmit(PressInteraction.Release(press)); latest() }
-                    else interaction.tryEmit(PressInteraction.Cancel(press))
-                }
-            }
-            .semantics(mergeDescendants = true) {
-                role = androidx.compose.ui.semantics.Role.Button
-                onClick(label = label) { latest(); true }
-                if (badge) stateDescription = DrawerNavText.API_RUNNING
-            }
-            .padding(vertical = IrisDimens.space6),
+            .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
+            .bentoCard(b, fill = b.accent)
+            .drawerPress(interaction)
+            .drawerTap(interaction, "$name · $sub", onClick = tap)
+            .padding(IrisDimens.space8),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            // 3.3.5：长方圆胶囊（宽于高）；3.3.6b：按压缩放 + 水波纹只在胶囊上
-            Modifier.padding(horizontal = IrisDimens.space4).widthIn(max = DrawerNavText.PILL_MAX_WIDTH_DP.dp).fillMaxWidth().height(DrawerNavText.PILL_HEIGHT_DP.dp)
-                .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
-                .clip(IrisRadius.pillShape).background(c.surfaceVariant)
-                .indication(interaction, LocalIndication.current),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = c.text, modifier = Modifier.size(IrisDimens.iconMedium))
-            if (badge) StatusDot(c.success, active = true, size = 7.dp, modifier = Modifier.align(Alignment.TopEnd).padding(top = IrisDimens.space6, end = IrisDimens.space6))
+        Box(Modifier.size(40.dp).clip(IrisRadius.pillShape).background(Color.White.copy(alpha = 0.24f)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Person, null, tint = Color.White, modifier = Modifier.size(IrisDimens.iconMedium))
         }
-        Spacer(Modifier.height(IrisDimens.space4))
-        Text(label, style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(IrisDimens.space8))
+        com.iris.localai.ui.components.FitText(name, style = IrisType.rowStrong, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        com.iris.localai.ui.components.FitText(sub, style = IrisType.caption, color = Color.White.copy(alpha = 0.82f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+/** 3.5.1 聊天记录卡标题行：左「聊天记录」，右回收站入口（有内容时带条数）。 */
+@Composable
+private fun HistoryHeader(trashCount: Int, tile: Color, onTrash: () -> Unit, modifier: Modifier) {
+    val c = Iris.colors
+    Row(modifier.padding(start = IrisDimens.space16, end = DrawerBento.INNER_PAD_DP.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(I18n.s(R.string.b351_history), style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(tile)
+                .clickable(onClick = onTrash)
+                .padding(horizontal = IrisDimens.space8, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Outlined.DeleteOutline, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.iconSmall))
+            Spacer(Modifier.width(IrisDimens.space4))
+            Text(
+                if (trashCount == 0) I18n.s(R.string.chat_2896bd) else I18n.s(R.string.chat_e25eb2, trashCount),
+                style = IrisType.caption, color = c.textSecondary, maxLines = 1,
+            )
+        }
     }
 }
 
 /** Rounded search field with leading icon and a clear button. */
 @Composable
-internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String) {
+internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, fill: Color = Color.Unspecified) {
     val c = Iris.colors
+    // 3.5.1：便当格左上卡里的一条（44 dp、与外卡同心的圆角），外边距由卡片给。
     Row(
         Modifier
-            .padding(start = IrisDimens.space16, end = IrisDimens.space16, top = IrisDimens.space12)
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
-            .clip(IrisRadius.mediumShape)
-            .background(c.surfaceVariant)
+            .height(DrawerBento.BAR_HEIGHT_DP.dp)
+            .clip(BentoInnerShape)
+            .background(if (fill != Color.Unspecified) fill else c.surfaceVariant)
             .padding(start = IrisDimens.space12, end = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -828,15 +922,15 @@ private fun ConversationItem(
                     if (lift > 0f) Modifier
                         .graphicsLayer {
                             shadowElevation = 8.dp.toPx() * lift
-                            shape = IrisRadius.largeShape
+                            shape = BentoInnerShape
                             clip = false
                             val sc = 1f + 0.02f * lift
                             scaleX = sc; scaleY = sc
                         }
-                        .background(c.surface, IrisRadius.largeShape)
+                        .background(c.surface, BentoInnerShape)
                     else Modifier,
                 )
-                .clip(IrisRadius.largeShape)
+                .clip(BentoInnerShape)
                 .background(bg)
                 .then(
                     if (dragModifier != null) Modifier
@@ -883,19 +977,25 @@ private fun ConversationItem(
     }
 }
 
+/** 3.5.1 多选操作方块（与工具方块同大小、同圆角，占同一位置）。 */
 @Composable
-private fun SelectAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, destructive: Boolean = false, onClick: () -> Unit) {
+private fun SelectAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, tile: Color,
+    destructive: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit,
+) {
     val c = Iris.colors
     val tint = when { !enabled -> c.textTertiary.copy(alpha = 0.5f); destructive -> c.danger; else -> c.text }
     Column(
-        Modifier
-            .clip(IrisRadius.mediumShape)
+        modifier
+            .clip(BentoInnerShape)
+            .background(tile)
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space6),
+            .padding(horizontal = IrisDimens.space4),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(IrisDimens.iconLarge))
-        Spacer(Modifier.height(IrisDimens.space2))
-        Text(label, style = IrisType.caption, color = tint)
+        Icon(icon, null, tint = tint, modifier = Modifier.size(IrisDimens.iconMedium))
+        Spacer(Modifier.height(IrisDimens.space4))
+        com.iris.localai.ui.components.FitText(label, style = IrisType.caption, color = tint, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

@@ -1916,7 +1916,7 @@
     <string name="tour253_voice_t">Voice button</string>
     <string name="tour253_voice_b">Tap to call, hold to dictate; sends when there is text.</string>
     <string name="tour253_drawer_t">Shortcuts</string>
-    <string name="tour253_drawer_b">Image generation, Toolbox (floating bubble, voice, file finder), files, local API and settings.</string>
+    <string name="tour253_drawer_b">Image generation, Toolbox (floating bubble, voice, file finder), files and settings. Local API is in Settings.</string>
     <string name="tour253_download_t">Download models</string>
     <string name="tour253_download_b">Pick a model that fits your RAM and download it.</string>
     <string name="tour253_import_t">Import models</string>
@@ -2620,4 +2620,11 @@
     <string name="b350_n3">The app now uses the new logo throughout.</string>
     <string name="b350_n4">The \"App icon\" option in Settings is gone; there is now one icon, and anyone who picked another one gets the new icon automatically.</string>
     <string name="b350_n5">After the launch animation, the logo now glides straight into place on the home screen for a smoother start, and the home screen logo is a bit bigger.</string>
+    <string name="b351_history">Chats</string>
+    <string name="b351_me">Me</string>
+    <string name="b351_me_sub">Memory</string>
+    <string name="b351_n1">New sidebar look: search, new chat, your chats and common tools now sit in rounded cards that are easy to spot. Local API has moved into Settings.</string>
+    <string name="b351_n2">A new “Me” card at the top right of the sidebar opens your memory settings in one tap.</string>
+    <string name="b351_n3">The opening animation no longer jumps when it lands on the home screen, and the logo now uses the same gradient as the app icon.</string>
+    <string name="b351_iris_flower">IRIDIS means iris, the flower</string>
 </resources>

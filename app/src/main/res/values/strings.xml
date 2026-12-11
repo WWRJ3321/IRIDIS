@@ -1917,7 +1917,7 @@
     <string name="tour253_voice_t">语音键</string>
     <string name="tour253_voice_b">点按语音通话，按住说话转文字；有内容时变成发送。</string>
     <string name="tour253_drawer_t">快捷入口</string>
-    <string name="tour253_drawer_b">生图、工具箱（悬浮窗、语音、找文件）、文件、本地 API 和设置。</string>
+    <string name="tour253_drawer_b">生图、工具箱（悬浮窗、语音、找文件）、文件和设置；本地 API 在设置里。</string>
     <string name="tour253_download_t">下载模型</string>
     <string name="tour253_download_b">按手机内存挑选模型，一键下载。</string>
     <string name="tour253_import_t">导入模型</string>
@@ -2621,4 +2621,11 @@
     <string name="b350_n3">App 内各处换成新标志。</string>
     <string name="b350_n4">设置里的「应用图标」切换已去掉，桌面图标只保留一种；之前选过其他图标的会自动换成新图标。</string>
     <string name="b350_n5">开屏动画收好后，标志直接飞到主页的位置，衔接更顺；主页上的标志也放大了一些。</string>
+    <string name="b351_history">聊天记录</string>
+    <string name="b351_me">我</string>
+    <string name="b351_me_sub">记忆</string>
+    <string name="b351_n1">侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；本地 API 挪到了「设置」里。</string>
+    <string name="b351_n2">侧边栏右上角新增「我」，点一下就能打开记忆设置。</string>
+    <string name="b351_n3">开屏动画落到主页时不再跳一下；标志的颜色也和桌面图标统一成同一种渐变。</string>
+    <string name="b351_iris_flower">IRIDIS 是鸢尾花的意思</string>
 </resources>

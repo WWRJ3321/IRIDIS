@@ -93,8 +93,8 @@ fun WelcomeScreen(onStart: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    painterResource(R.drawable.ic_iris_mark), null, tint = androidx.compose.ui.graphics.Color(com.iris.localai.ui.splash.IridisBrand.MARK), // 3.5.0 新标志
+                androidx.compose.foundation.Image(
+                    painterResource(R.drawable.ic_iris_mark_lm), null, // 3.5.1 新标志统一 LM 渐变
                     modifier = Modifier.size(56.dp).entrance(enter[0]),
                 )
                 Spacer(Modifier.height(IrisDimens.space20))

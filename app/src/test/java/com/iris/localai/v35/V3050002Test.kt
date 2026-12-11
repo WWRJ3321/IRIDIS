@@ -18,8 +18,8 @@ class V3050002Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050002")); assertTrue(g.contains("versionName = \"3.5.0\""))
-        val r = UpdateNotes.RELEASES.first()
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050002)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.0" }
         assertEquals("3.5.0", r.version)
         assertEquals(5, r.items.size)
         assertTrue(r.items.all { it.res != 0 })
@@ -56,9 +56,9 @@ class V3050002Test {
         assertEquals(560f, SplashSpec.COLOR_SETTLE_START_MS, 1e-4f); assertEquals(480f, SplashSpec.COLOR_SETTLE_MS, 1e-4f)
         assertTrue(SplashSpec.TOTAL_MS in 1100..1200)
         assertTrue(SplashSpec.lastPieceEndMs <= SplashSpec.TOTAL_MS)
-        // 收好时已是纯品牌色、无模糊、无旋转
+        // 收好时已完全换成 LM 渐变（3.5.1）、无模糊、无旋转
         val end = SplashSpec.TOTAL_MS.toFloat()
-        assertTrue(SplashSpec.stopsAt(end).all { it.second == SplashSpec.BRAND })
+        assertEquals(1f, SplashSpec.lmMix(end), 1e-4f)
         for (p in SplashSpec.PIECES) { assertEquals(1f, SplashSpec.scale(p, end), 1e-3f); assertEquals(0f, SplashSpec.blurUnits(p, end), 1e-3f) }
     }
 
@@ -100,10 +100,11 @@ class V3050002Test {
         val parts = src("ui/chat/ChatScreenParts.kt")
         assertTrue(parts.contains("SplashSpec.HOME_MARK_DP.dp") && parts.contains("SplashSpec.HOME_MARK_GAP_DP.dp"))
         assertTrue(parts.contains("SplashHandoff.target = androidx.compose.ui.geometry.Rect(it.positionInRoot()") && parts.contains("SplashHandoff.target = null"))
+        assertTrue(parts.contains("SplashHandoff.targetCoords = it"))
         assertTrue(parts.contains("SplashHandoff.active) 0f else 1f"))
         val splash = src("ui/splash/IridisSplash.kt")
         assertTrue(splash.contains("object SplashHandoff"))
-        assertTrue(splash.contains("SplashSpec.handoffScale") && splash.contains("SplashSpec.FALLBACK_SCALE") && splash.contains("SplashSpec.backdropAlpha"))
+        assertTrue(splash.contains("SplashSpec.handoffScaleX") && splash.contains("SplashSpec.FALLBACK_SCALE") && splash.contains("SplashSpec.backdropAlpha"))
         assertFalse(splash.contains("overlayAlpha"))
         val main = src("ui/MainActivity.kt")
         assertTrue(main.contains("SplashHandoff.homeEnter") && main.contains("SplashHandoff.blocked"))
