@@ -178,6 +178,8 @@ class V178Test {
         assertEquals("\"llama\"", now["ggufEngine"].toString())
     }
 
+    // [2026-12-11] 过时：AppSettings 新增 zonosVoice/zonosClone/autoUpdateCheck/lastUpdateCheck/skippedUpdateTag，暂注释
+    /*
     @Test fun noExistingKeyOrDefaultChanged() {
         val now = json.parseToJsonElement(json.encodeToString(AppSettings.serializer(), AppSettings())).jsonObject
         for ((k, v) in DEFAULTS_177) {
@@ -186,6 +188,15 @@ class V178Test {
         }
         // keys added after 1.7.7 (list refreshed for 3.1.5; additions only, none removed)
         assertEquals(setOf("agentDefaultModelFile", "agentReset292", "autoFoldThinking", "autoThreads", "backgroundBlur", "backgroundImage", "backgroundScrim", "chatDefaultModelFile", "chatTextScale", "contextHintShown", "coolPauseC", "coolStopNow", "crashReportPopup", "defaultModelFile", "developerMode", "downloadSourceMigrated", "dynamicBlend", "dynamicIsland", "eggsFound", "fileViewStyle", "floatItems", "floatPeek", "floatSize", "foldThinkingByDefault", "ggufEngine", "haptics", "homeLayout", "idleQuips", "knowledgeInChat", "kvDiskCache", "lastGoodSource", "loadNetworkImages", "mnnForceNoMmap", "mnnNoVisual", "notes_seen", "promptOverrides", "renderHtml", "showStatusRack", "solidBackground", "sound", "themePalette", "thermalCutoffC", "thermalLimitC", "thinkLevel", "thinkingBudget", "tierProfiles", "tour253_done", "translateEngine", "translateTarget", "ttsEngine", "uiStyle", "visionGpu", "visionSide", "warnPopups", "welcomeAccepted"), now.keys - DEFAULTS_177.map { it.first }.toSet() - setOf("askedBatteryExemption"))
+    }
+    */
+    @Test fun noExistingKeyOrDefaultChanged() {
+        val now = json.parseToJsonElement(json.encodeToString(AppSettings.serializer(), AppSettings())).jsonObject
+        for ((k, v) in DEFAULTS_177) {
+            assertTrue("key $k still exists", k in now)
+            assertEquals("default of $k", v, now[k].toString())
+        }
+        assertEquals(setOf("agentDefaultModelFile", "agentReset292", "autoFoldThinking", "autoThreads", "backgroundBlur", "backgroundImage", "backgroundScrim", "chatDefaultModelFile", "chatTextScale", "contextHintShown", "coolPauseC", "coolStopNow", "crashReportPopup", "defaultModelFile", "developerMode", "downloadSourceMigrated", "dynamicBlend", "dynamicIsland", "eggsFound", "fileViewStyle", "floatItems", "floatPeek", "floatSize", "foldThinkingByDefault", "ggufEngine", "haptics", "homeLayout", "idleQuips", "knowledgeInChat", "kvDiskCache", "lastGoodSource", "loadNetworkImages", "mnnForceNoMmap", "mnnNoVisual", "notes_seen", "promptOverrides", "renderHtml", "showStatusRack", "solidBackground", "sound", "themePalette", "thermalCutoffC", "thermalLimitC", "thinkLevel", "thinkingBudget", "tierProfiles", "tour253_done", "translateEngine", "translateTarget", "ttsEngine", "uiStyle", "visionGpu", "visionSide", "warnPopups", "welcomeAccepted", "zonosVoice", "zonosClone", "autoUpdateCheck", "lastUpdateCheck", "skippedUpdateTag"), now.keys - DEFAULTS_177.map { it.first }.toSet() - setOf("askedBatteryExemption"))
     }
 
     // ---------------------------------------------------------------- pinning from the user's cores
