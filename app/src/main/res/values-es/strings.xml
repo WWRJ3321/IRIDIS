@@ -2638,4 +2638,5 @@
     <string name="mon351_idle">Inactivo</string>
     <string name="splash351_title">Animación de inicio</string>
     <string name="splash351_sub">Reproduce la animación del logotipo al abrir la app. Desactívala para ir directo a la pantalla principal.</string>
+    <string name="b351_n6">Se quitó el hindi; la app ahora está en 6 idiomas. Si tenías elegido el hindi, cambia sola al idioma del sistema o al inglés.</string>
 </resources>

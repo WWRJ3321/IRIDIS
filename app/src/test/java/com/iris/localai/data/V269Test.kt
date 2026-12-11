@@ -97,7 +97,7 @@ class V269Test {
 
 
     @Test fun importStrings() {
-        for (loc in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-hi", "values-ja"))
+        for (loc in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja"))
             assertTrue(loc, src("src/main/res/$loc/strings.xml").contains("name=\"ig269_import\""))
     }
 }

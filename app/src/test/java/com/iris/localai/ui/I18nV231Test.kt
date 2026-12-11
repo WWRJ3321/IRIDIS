@@ -13,7 +13,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 /** 2.3.1 多语言界面: every locale has every key with the same placeholders; picker / locales_config agree. */
 class I18nV231Test {
     private val res = listOf("app/src/main/res", "src/main/res").map(::File).first { it.isDirectory }
-    private val locales = listOf("zh-rTW", "en", "ja", "de", "es", "hi")
+    private val locales = listOf("zh-rTW", "en", "ja", "de", "es")
 
     private fun load(folder: String): Map<String, String> {
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(res, "$folder/strings.xml"))
@@ -65,7 +65,7 @@ class I18nV231Test {
         assertNull(I18nPure.replyLine("zh-CN"))
         assertNull(I18nPure.replyLine("zh-TW"))
         assertTrue(I18nPure.replyLine("en")!!.contains("English"))
-        assertTrue(I18nPure.replyLine("hi")!!.contains("Hindi"))
+        assertNull(I18nPure.replyLine("hi")) // 3.5.1 第 3 包去掉印地语
         assertEquals("sys", I18nPure.withReplyLine("sys", "zh-CN"))
         assertTrue(I18nPure.withReplyLine("sys", "ja").startsWith("sys\n\n") && I18nPure.withReplyLine("sys", "ja").contains("Japanese"))
         assertEquals(I18nPure.replyLine("de"), I18nPure.withReplyLine("  ", "de"))

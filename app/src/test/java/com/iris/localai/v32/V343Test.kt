@@ -37,7 +37,7 @@ class V343Test {
     }
 
     @Test fun strings() {
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$d/strings.xml")
             for (k in listOf("b331_n1", "b331_n2", "b331_n3", "v331_dl_hidden", "v331_dl_all_on", "v331_dl_show_all"))
                 assertTrue("$d $k", x.contains("name=\"$k\""))

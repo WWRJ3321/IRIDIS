@@ -100,7 +100,7 @@ class V259MtpTest {
 
 
     @Test fun stringsInEveryLanguage() {
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja")) {
             val x = src("app/src/main/res/$d/strings.xml")
             assertTrue(d, x.contains("name=\"v259_mtp\"") && x.contains("name=\"v259_mtp_sub\""))
         }

@@ -186,8 +186,8 @@ class V3040401Test {
         assertTrue(ui.contains("refreshLostHint()") && ui.contains("Lifecycle.Event.ON_RESUME"))
         assertTrue(ui.contains("ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"))
         assertTrue(root("app/src/main/AndroidManifest.xml").contains("android.permission.MANAGE_EXTERNAL_STORAGE"))
-        // 7 种语言都有文案，且不提「未测试」
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        // 6 种语言都有文案，且不提「未测试」
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$d/strings.xml")
             for (k in listOf("v344_lost_title", "v344_lost_body", "v344_lost_grant")) assertTrue("$d/$k", x.contains("name=\"$k\""))
         }

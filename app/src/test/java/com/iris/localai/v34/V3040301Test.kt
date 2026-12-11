@@ -93,7 +93,7 @@ class V3040301Test {
 
     @Test fun strings() {
         val keys = listOf("v343_wipe_sub", "v343_wipe_title", "v343_wipe_body", "v343_wipe_go", "v343_wipe_done", "b343_n1", "b343_n5")
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = res(d)
             for (k in keys) assertTrue("$d/$k", x.contains("name=\"$k\""))
         }

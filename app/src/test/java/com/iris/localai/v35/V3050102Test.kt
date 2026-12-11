@@ -18,15 +18,16 @@ class V3050102Test {
     private fun root(p: String) = file(p).readText()
     private fun res(p: String) = root("app/src/main/res/$p")
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
     private val drawer get() = src("ui/chat/HistoryDrawer.kt")
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050102")); assertTrue(g.contains("versionName = \"3.5.1\""))
+        // 3.5.1 第 3 包（3050103）起版本号往上走、更新说明多一条（去掉印地语）
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050102); assertTrue(g.contains("versionName = \"3.5.1\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.5.1", r.version)
-        assertEquals(5, r.items.size)
+        assertTrue(r.items.size in 5..6)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("dp") || it.text.contains("渐变按钮") || it.text.contains("未真机") })
         assertTrue(r.items.any { it.text.contains("监控") } && r.items.any { it.text.contains("开屏动画") } && r.items.any { it.text.contains("滚动条") })

@@ -28,7 +28,7 @@ class V3040601Test {
     private fun root(p: String) = file(p).readText()
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
     private fun full(p: String) = root("app/src/full/java/com/iris/localai/$p")
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     // ---- D-02 天玑 NPU
 

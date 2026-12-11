@@ -67,7 +67,7 @@ class V250Test {
     @Test fun newStringsInEveryLanguage() {
         val res = File(root(), "app/src/main/res")
         val dirs = res.listFiles()!!.filter { it.name.startsWith("values") && File(it, "strings.xml").isFile }
-        assertEquals(7, dirs.size)
+        assertEquals(6, dirs.size) // 3.5.1 第 3 包去掉印地语（7 → 6）
         val keys = Regex("name=\"(v250_[a-z_]+)\"").findAll(File(res, "values/strings.xml").readText()).map { it.groupValues[1] }.toSet()
         assertTrue(keys.size >= 24) // 2.6.9 精简删了未用的 v250_ 文案；3.4.6 D-14 又删了 v250_style_sub
         for (d in dirs) {

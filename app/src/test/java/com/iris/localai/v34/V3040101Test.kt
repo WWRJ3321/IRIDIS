@@ -122,7 +122,7 @@ class V3040101Test {
 
     @Test fun strings() {
         val keys = listOf("v341_degen_retry", "b341_n0", "v341_ctx_cut", "v341_lowmem_stop", "v341_vision_cpu", "b341_n1", "b341_n6")
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = res(d)
             for (k in keys) assertTrue("$d/$k", x.contains("name=\"$k\""))
             assertTrue(d, Regex("name=\"v250_compat_needed\">[^<]*legacy").containsMatchIn(x))

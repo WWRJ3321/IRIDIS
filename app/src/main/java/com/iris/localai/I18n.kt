@@ -18,16 +18,8 @@ import android.os.LocaleList
  * res/xml/locales_config.xml (I18nResourcesTest checks the three agree).
  */
 object I18n {
-    /** tag → native name; "" = 跟随系统. Order = picker order. */
-    val LANGS: List<Pair<String, String>> = listOf(
-        "zh-CN" to "简体中文",
-        "zh-TW" to "繁體中文",
-        "en" to "English",
-        "ja" to "日本語",
-        "de" to "Deutsch",
-        "es" to "Español",
-        "hi" to "हिन्दी",
-    )
+    /** tag → native name; "" = 跟随系统. Order = picker order. 3.5.1 第 3 包起 6 种（去掉印地语，I-037）。 */
+    val LANGS: List<Pair<String, String>> get() = I18nPure.LANGS
 
     private const val PREFS = "iris_i18n"
     private const val KEY = "app_locale"
@@ -36,6 +28,7 @@ object I18n {
 
     fun init(context: Context) {
         app = context.applicationContext
+        dropRemoved(app)
         if (Build.VERSION.SDK_INT < 33) override = stored(app).takeIf { it.isNotEmpty() }?.let { localized(app, it).resources }
         if (bootLang == null) bootLang = runCatching { res.getString(R.string.lang_code) }.getOrNull()
     }
@@ -85,6 +78,24 @@ object I18n {
         }
     }
 
+    /**
+     * 3.5.1 第 3 包（I-037）：之前选了已去掉的语言（印地语），或跟随系统而系统首选是印地语，
+     * 改到 [I18nPure.fallbackFor] 给的语言（跟随系统 / 系统里第一个还支持的语言 / 英语）。只改一次，失败不影响启动。
+     */
+    private fun dropRemoved(c: Context) {
+        runCatching {
+            val sys = Resources.getSystem().configuration.locales
+            val system = (0 until sys.size()).map { sys.get(it).toLanguageTag() }
+            val to = I18nPure.fallbackFor(current(c), system) ?: return
+            if (Build.VERSION.SDK_INT >= 33) {
+                c.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales =
+                    if (to.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(to)
+            } else {
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, to).commit()
+            }
+        }
+    }
+
     /** For Activity.attachBaseContext on Android 12 (13+ handles it in the framework). */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
@@ -92,7 +103,7 @@ object I18n {
         return if (tag.isEmpty()) base else localized(base, tag)
     }
 
-    /** Effective UI language as the resources resolved it: zh-CN, zh-TW, en, ja, de, es, hi. */
+    /** Effective UI language as the resources resolved it: zh-CN, zh-TW, en, ja, de, es. */
     fun uiLang(): String = if (::app.isInitialized) s(R.string.lang_code) else "zh-CN"
 
     private fun stored(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "") ?: ""
@@ -109,6 +120,38 @@ object I18n {
 
 /** Pure parts (unit-tested). */
 object I18nPure {
+    /** 界面语言（6 种）：tag → 本族语名称；顺序 = 选择列表顺序。印地语 3.5.1 第 3 包去掉（I-037）。 */
+    val LANGS: List<Pair<String, String>> = listOf(
+        "zh-CN" to "简体中文",
+        "zh-TW" to "繁體中文",
+        "en" to "English",
+        "ja" to "日本語",
+        "de" to "Deutsch",
+        "es" to "Español",
+    )
+
+    /** 去掉的界面语言：选过它或系统首选是它的用户要换走（否则界面会掉回默认的简体中文）。 */
+    val REMOVED: Set<String> = setOf("hi")
+
+    /**
+     * 已选语言 [chosen]（"" = 跟随系统）在本版是否要换、换成什么；null = 不用换。
+     * - 选的语言还在列表里 → null；跟随系统且系统首选不是去掉的语言 → null（原样，别的不支持的系统语言不动）。
+     * - 否则看系统语言列表 [system]：第一项就支持 → ""（跟随系统）；后面某项支持 → 那一项；都不支持 → "en"。
+     */
+    fun fallbackFor(chosen: String, system: List<String>): String? {
+        val tags = LANGS.map { it.first }.toSet()
+        val sys = system.filter { it.isNotBlank() }.map(::normalize)
+        if (chosen.isBlank()) {
+            if (sys.firstOrNull() !in REMOVED) return null
+        } else if (normalize(chosen) in tags) return null
+        val first = sys.indexOfFirst { it in tags }
+        return when {
+            first == 0 -> ""
+            first > 0 -> sys[first]
+            else -> "en"
+        }
+    }
+
     fun normalize(tag: String): String {
         val t = tag.replace('_', '-')
         val l = t.lowercase()
@@ -120,7 +163,7 @@ object I18nPure {
     }
 
     private val NAMES = mapOf(
-        "en" to "English", "ja" to "Japanese", "de" to "German", "es" to "Spanish", "hi" to "Hindi",
+        "en" to "English", "ja" to "Japanese", "de" to "German", "es" to "Spanish",
     )
 
     /** One system-prompt line asking for replies in the UI language; null for a Chinese UI (简/繁). */

@@ -12,7 +12,7 @@ import java.io.File
 class V251Test {
     private fun root(): File = listOf(File("."), File("..")).first { File(it, "app/src/main").isDirectory }
     private fun src(rel: String) = File(root(), rel).readText()
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
 
 

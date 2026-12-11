@@ -25,7 +25,7 @@ class V2510MtpGpuTest {
         assertFalse(MtpTag.gpuNote(null, "CPU"))
         assertFalse(MtpTag.gpuNote(Backend.CPU, "GPU"))
         assertFalse(MtpTag.gpuNote(Backend.NPU, null))
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = src("app/src/main/res/$d/strings.xml")
             assertTrue(d, x.contains("name=\"v2510_mtp_gpu\"") && x.contains("name=\"v2510_litert_no_mtp\""))
             assertFalse(d, Regex("name=\"v259_mtp_sub\">[^<]*(仅 CPU|僅 CPU|CPU only|Nur CPU|Solo CPU|केवल CPU|CPU のみ)").containsMatchIn(x))

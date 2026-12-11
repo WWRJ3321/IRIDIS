@@ -2638,4 +2638,5 @@
     <string name="mon351_idle">Leerlauf</string>
     <string name="splash351_title">Startanimation</string>
     <string name="splash351_sub">Beim Öffnen der App die Logo-Animation abspielen. Aus = direkt zum Startbildschirm.</string>
+    <string name="b351_n6">Hindi wurde entfernt, die App gibt es jetzt in 6 Sprachen. Wer Hindi gewählt hatte, wechselt automatisch zur Systemsprache oder zu Englisch.</string>
 </resources>

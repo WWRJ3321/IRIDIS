@@ -13,7 +13,7 @@
 | 加推荐模型 | `data/RecommendedCatalog.kt`（purpose 各语言 ≤40 字，V2217 测试） |
 | 加生图内置模型 | `imagegen/ImageCatalog.kt`（固定 revision + 大小；sd.cpp 用 `SdFiles`） |
 | 用户导入生图模型 | `imagegen/ImportedImages.kt`（架构预设 `ImportArch`）、`ui/imagegen/ImageImport.kt` |
-| 加界面文案 | `python3 tools/addstr.py x.json`（7 语言，占位符必须一致） |
+| 加界面文案 | `python3 tools/addstr.py x.json`（6 语言，占位符必须一致） |
 | 加配色 | 主题文件 + 同步 V214ThemesTest 名单与 V250Test 计数 |
 | 加设置项 | `data/AppSettings`/`agent/AgentSettings` + 对应设置页 |
 | 出包 | `docs/RELEASE-CHECKLIST.md` 与交接包「先读这个」第 6 步 |
@@ -128,5 +128,5 @@ IRIDIS/
 - **GUI 智能体（测试）**：`agent/gui/`（无障碍服务、截图 + UI 树 + ML Kit OCR 兜底、Mika 借鉴的恢复逻辑）。
 - **MCP**：`agent/mcp/`（远程 MCP 服务的工具接入智能体）。
 - **角色卡**（2.3.2）：`character/`（`CharacterCard` 保留完整 V3 JSON、`CardCodec` PNG tEXt chara/ccv3 + JSON + CHARX、`CardPrompt` 宏与系统提示词组装、`Lorebook` 关键词世界书、`CharacterStore` 存于 Download/IRIDIS/characters），界面 `ui/character/`；`Conversation.characterId` 绑定对话。
-- **i18n**：`I18n.kt` + `res/values-*/strings.xml`（7 种语言，工具在仓库外的 i18n 目录生成）。
+- **i18n**：`I18n.kt` + `res/values-*/strings.xml`（6 种语言，工具在仓库外的 i18n 目录生成）。
 - **下载**：`data/DownloadSources.kt`（魔搭 / hf-mirror / HF 自动选源）、`data/GgufSearch.kt`、`data/RecommendedCatalog.kt`。

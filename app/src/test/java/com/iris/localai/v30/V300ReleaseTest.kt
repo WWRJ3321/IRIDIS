@@ -227,7 +227,7 @@ class V300ReleaseTest {
 
     // ---- 文案
 
-    private val locales = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val locales = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
     private fun strings(l: String) = src("res/$l/strings.xml")
     private fun value(xml: String, key: String): String? = Regex("<string name=\"$key\">(.*?)</string>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1)
 

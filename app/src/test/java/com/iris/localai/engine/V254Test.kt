@@ -15,7 +15,7 @@ import java.io.File
 class V254Test {
     private fun root(): File = listOf(File("."), File("..")).first { File(it, "app/src/main").isDirectory }
     private fun src(rel: String) = File(root(), rel).readText()
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     private val q35 = GgufQuant.Info(types = emptySet(), arch = "qwen35moe", expertCount = 256, expertUsed = 8)
     private val q3 = GgufQuant.Info(types = emptySet(), arch = "qwen3moe", expertCount = 128, expertUsed = 8)

@@ -2638,4 +2638,5 @@
     <string name="mon351_idle">閒置</string>
     <string name="splash351_title">開屏動畫</string>
     <string name="splash351_sub">開啟 App 時播放標誌動畫；關掉後直接進入主頁</string>
+    <string name="b351_n6">移除了印地語介面，現在支援 6 種語言；之前選了印地語的會自動換成系統語言或英語。</string>
 </resources>

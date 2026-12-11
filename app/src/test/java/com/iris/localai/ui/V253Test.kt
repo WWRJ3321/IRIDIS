@@ -18,7 +18,7 @@ class V253Test {
     private fun src(rel: String) = File(root(), rel).readText()
     private val main = "app/src/main/java/com/iris/localai"
     private val tourSrc get() = src("$main/ui/tour/Tour.kt")
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
     private val stepKeys = listOf(
         "menu", "model", "character", "newchat", "input", "agent", "skills", "attach", "think", "speed", "voice",
         "drawer", "download", "import", "models", "temp", "perf", "tts", "kb", "agentset", "mcp", "replay",

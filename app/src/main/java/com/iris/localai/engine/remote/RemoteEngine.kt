@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** 3.3.6：外部模型的短提示（7 种语言）。 */
+/** 3.3.6：外部模型的短提示（6 种语言）。 */
 object RemoteText {
     fun error(kind: RemoteErrors.Kind, code: Int = 0, detail: String? = null): String {
         val base = when (kind) {

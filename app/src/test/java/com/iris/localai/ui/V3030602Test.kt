@@ -93,7 +93,7 @@ class V3030602Test {
         val i = t.indexOf("ModelMenuText.MODELS_AND_LOADING"); val j = t.indexOf("R.string.v336_live_params"); val k = t.indexOf("R.string.chat_41cb75")
         assertTrue(i in 0 until j && j < k)
         assertTrue(src("ui/chat/ChatScreen.kt").contains("LiveParamsSheet("))
-        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$dir/strings.xml")
             listOf("v336_live_params", "v336_live_hint", "v336_live_override", "v336_live_remote", "b336_n3", "b336_n4").forEach { assertTrue("$dir $it", x.contains("name=\"$it\"")) }
         }

@@ -12,7 +12,7 @@ import java.io.File
 /** 3.1.6：关于页「作者与社区」、新手引导「主页布局」一步。 */
 class V316Test {
     private val res = "app/src/main/res"
-    private val dirs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val dirs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     @Test fun aboutLinksPointAtTheOfficialRepo() {
         assertEquals("https://github.com/WWRJ3321/IRIDIS", AboutLinks.REPO)

@@ -16,7 +16,7 @@ class V3050001Test {
     private fun root(p: String) = file(p).readText()
     private fun res(p: String) = root("app/src/main/res/$p")
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")

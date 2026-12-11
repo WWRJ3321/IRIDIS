@@ -145,7 +145,7 @@ class V313Test {
         val cl = root("CHANGELOG.md")
         assertTrue(cl.indexOf("## 3.1.3") in 0 until cl.indexOf("## 3.1.2"))
         assertFalse(cl.substringBefore("## 3.1.2").contains("未真机测试"))
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$d/strings.xml")
             for (k in listOf("b313_n1", "b313_n2", "b313_n3")) assertTrue("$d $k", x.contains("name=\"$k\""))
         }

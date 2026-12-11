@@ -111,7 +111,7 @@ class V263Test {
 
 
     @Test fun stringsInSevenLanguages() {
-        for (loc in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (loc in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = src("src/main/res/$loc/strings.xml")
             for (k in listOf("dl263_discard", "dl263_discard_msg", "hs263_in_messages", "ex263_user", "ex263_assistant", "ex263_share", "ex263_failed", "ex263_txt"))
                 assertTrue("$loc $k", x.contains("name=\"$k\""))

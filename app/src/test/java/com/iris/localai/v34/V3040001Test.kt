@@ -195,10 +195,10 @@ class V3040001Test {
         assertTrue(src("engine/EngineManager.kt").contains("suspend fun benchOnce("))
     }
 
-    // ---- 文案 7 语言、版本
+    // ---- 文案 6 语言、版本
     @Test fun stringsAllLanguages() {
         val keys = listOf("v340_clip_paste", "v340_log_share", "v340_tune", "v340_tune_step", "b340_n1", "b340_n7")
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = res(d)
             for (k in keys) assertTrue("$d/$k", x.contains("name=\"$k\""))
         }

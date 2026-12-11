@@ -2638,4 +2638,5 @@
     <string name="mon351_idle">待機中</string>
     <string name="splash351_title">起動アニメーション</string>
     <string name="splash351_sub">アプリ起動時にロゴのアニメーションを再生します。オフにするとすぐホーム画面に入ります。</string>
+    <string name="b351_n6">ヒンディー語の表示をなくし、6 言語対応になりました。ヒンディー語を選んでいた場合は、システムの言語か英語に自動で切り替わります。</string>
 </resources>

@@ -88,7 +88,7 @@ object IdleQuips {
         lang == "zh-TW" -> MURMUR_TW
         lang.startsWith("zh") -> MURMUR_ZH
         else -> MURMUR_EN
-    } + I18n.s(com.iris.localai.R.string.b351_iris_flower) // 3.5.1：「IRIDIS 是鸢尾花的意思」（RJ 12-11 改回花名），7 种语言都有这一句
+    } + I18n.s(com.iris.localai.R.string.b351_iris_flower) // 3.5.1：「IRIDIS 是鸢尾花的意思」（RJ 12-11 改回花名），6 种语言都有这一句
 
     /** 第 [tick] 次轮换显示哪一句（同一 [seed] 顺序固定，不连续重复）。 */
     fun at(lines: List<String>, tick: Int, seed: Int): String {

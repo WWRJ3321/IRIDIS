@@ -15,7 +15,7 @@ class V3050101Test {
     private fun root(p: String) = file(p).readText()
     private fun res(p: String) = root("app/src/main/res/$p")
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
-    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")
+    private val langs = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
     private val drawer get() = src("ui/chat/HistoryDrawer.kt")
     private val bento get() = src("ui/chat/BentoDrawer.kt")
 
@@ -25,7 +25,7 @@ class V3050101Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050101); assertTrue(g.contains("versionName = \"3.5.1\""))
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.1" }
         assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size in 2..5)
+        assertTrue(r.items.size in 2..6)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("Bento") || it.text.contains("dp") || it.text.contains("未测试") || it.text.contains("未真机") })
         for (d in langs) {
@@ -217,11 +217,11 @@ class V3050101Test {
         assertEquals(0f, SplashSpec.haloAlpha(end), 1e-4f)
     }
 
-    /** RJ 12-11：空状态彩蛋那句改回「鸢尾花」，7 种语言都有。 */
+    /** RJ 12-11：空状态彩蛋那句改回「鸢尾花」，6 种语言都有。 */
     @Test fun irisMeansFlower() {
         val q = src("ui/quips/IdleQuips.kt")
         assertFalse(q.contains("虹膜")); assertTrue(q.contains("R.string.b351_iris_flower"))
-        val want = mapOf("values" to "鸢尾花", "values-zh-rTW" to "鳶尾花", "values-en" to "flower", "values-ja" to "花", "values-de" to "Blume", "values-es" to "flor", "values-hi" to "फूल")
+        val want = mapOf("values" to "鸢尾花", "values-zh-rTW" to "鳶尾花", "values-en" to "flower", "values-ja" to "花", "values-de" to "Blume", "values-es" to "flor")
         for ((d, w) in want) {
             val x = res("$d/strings.xml")
             val t = Regex("name=\"b351_iris_flower\">([^<]*)<").find(x)!!.groupValues[1]

@@ -162,7 +162,7 @@ class V265Test {
     }
 
     @Test fun stringsInSevenLanguages() {
-        listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi").forEach { d ->
+        listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es").forEach { d ->
             val s = src("src/main/res/$d/strings.xml")
             listOf("e265_unsupported", "e265_purpose", "e265_files", "e265_bad_assets").forEach { k -> assertTrue("$d $k", s.contains("name=\"$k\"")) }
         }

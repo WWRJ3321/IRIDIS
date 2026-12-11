@@ -34,7 +34,7 @@ class V3040501Test {
         val s = src("ui/settings/SettingsScreens.kt")
         assertTrue(s.contains("var ossOpen by rememberSaveable { mutableStateOf(false) }"))
         assertTrue(s.contains("AnimatedVisibility(ossOpen)"))
-        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi"))
+        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
             assertTrue(dir, root("app/src/main/res/$dir/strings.xml").contains("name=\"v345_oss_count\""))
     }
 
@@ -61,7 +61,7 @@ class V3040501Test {
         assertTrue(u.orphanScanSafe(loading = false, requestedShared = true, allFilesAccess = true))
         assertFalse(u.orphanScanSafe(loading = false, requestedShared = true, allFilesAccess = false))
         assertFalse(u.orphanScanSafe(loading = true, requestedShared = false, allFilesAccess = true))
-        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$dir/strings.xml")
             assertTrue(dir, x.contains("name=\"v345_clean_all_confirm\"") && x.contains("name=\"v345_tune_restoring\""))
         }

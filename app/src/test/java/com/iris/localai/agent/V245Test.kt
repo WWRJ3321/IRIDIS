@@ -266,7 +266,7 @@ class V245Test {
     @Test fun newStringsInAllLanguages() {
         val res = File("app/src/main/res")
         val keys = listOf("mm245_copying", "agent245_cut_saved", "ask245_pill", "vg245_title", "vg27b_note", "tts245_section", "tts245_piper_raw")
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-de", "values-es", "values-ja")) {
             val t = File(res, "$d/strings.xml").readText()
             for (k in keys) assertTrue("$d $k", "name=\"$k\"" in t)
         }

@@ -183,7 +183,7 @@ class V315Test {
         assertTrue(media.contains("asrLock.withLockCatching"))           // one transcription at a time
         val speech = root("app/src/main/java/com/iris/localai/voice/SpeechEngines.kt")
         assertTrue(speech.contains("suspend fun prepare(lang: String, only: VoicePack? = null)"))
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$d/strings.xml")
             assertTrue(d, Regex("name=\"api264_more\">[^<]*/v1/audio/transcriptions").containsMatchIn(x))
             assertTrue("$d b315_n1", x.contains("name=\"b315_n1\""))

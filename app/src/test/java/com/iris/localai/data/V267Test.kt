@@ -170,7 +170,7 @@ class V267Test {
     @Test fun stringsInSevenLanguages() {
         val keys = listOf("dl267_speed", "s267_fold", "s267_fold_sub", "s267_ask", "s267_ask_sub", "cool267_title", "cool267_off", "cool267_on",
             "cool267_limit", "cool267_note", "cool267_stop", "cool267_stop_sub", "cool267_wait", "cool267_short")
-        listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi").forEach { d ->
+        listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es").forEach { d ->
             val x = src("src/main/res/$d/strings.xml")
             keys.forEach { k -> assertTrue("$d $k", x.contains("name=\"$k\"")) }
         }

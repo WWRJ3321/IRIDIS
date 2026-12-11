@@ -107,7 +107,7 @@ class V340Test {
 
     @Test fun strings() {
         val keys = listOf("v340_dl_tab_fav", "v340_fav_empty", "v340_link_body", "v340_link_remove_msg", "engine_b340_kills", "b340_n5")
-        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es", "values-hi")) {
+        for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = file("app/src/main/res/$d/strings.xml").readText()
             for (k in keys) assertTrue("$d $k", x.contains("name=\"$k\""))
         }
