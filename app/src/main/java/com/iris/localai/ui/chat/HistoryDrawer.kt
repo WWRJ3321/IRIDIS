@@ -271,7 +271,8 @@ fun HistoryDrawer(
             ) {
                 SearchField(query, onChange = { query = it }, placeholder = I18n.s(R.string.chat_92a62b))
                 Spacer(Modifier.height(IrisDimens.space4))
-                NavRow(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), emphasized = true, onClick = onNewChat)
+                // 侧边栏「新对话」入口已注释：新对话入口保持唯一，不增加用户心智负担。
+                // NavRow(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), emphasized = true, onClick = onNewChat)
             }
             if (selecting || selAlpha > 0f) {
                 val visibleIds = entries.mapNotNull { (it as? DrawerEntry.Item)?.summary?.id }
@@ -296,8 +297,9 @@ fun HistoryDrawer(
             }
         }
 
+        // 侧边栏「新对话」按钮已注释，其下方分隔线一并注释。
         // 新对话与历史列表之间一道细分隔线。
-        Box(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4).height(IrisDimens.hairline).background(c.outline.copy(alpha = 0.6f)))
+        // Box(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4).height(IrisDimens.hairline).background(c.outline.copy(alpha = 0.6f)))
         val listState = rememberLazyListState()
         val overlayLift by animateFloatAsState(if (dragId != null) 1f else 0f, if (reduce) snap() else IrisMotion.standard(), label = "overlayLift")
         // Opening a different conversation or searching starts from the top.
