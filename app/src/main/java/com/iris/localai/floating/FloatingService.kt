@@ -275,6 +275,9 @@ class FloatingService : Service() {
         return Look(ColorUtils.setAlphaComponent(base, 0xF2), c.text.toArgb(), c.textSecondary.toArgb(), c.accent.toArgb(), c.surfaceVariant.toArgb(), c.onAccent.toArgb())
     }
 
+    /** 悬浮球底色：当前主题主色，白标志可读（[com.iris.localai.ui.theme.AccentFill]）。 */
+    private fun bubbleFill(): Int = com.iris.localai.ui.theme.AccentFill.onWhite(look().accent.toLong() and 0xFFFFFFFFL).toInt()
+
     private fun dp(v: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics).toInt()
 
     private fun overlayType() = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -288,8 +291,8 @@ class FloatingService : Service() {
             setImageResource(R.drawable.ic_iris_mark)
             setColorFilter(android.graphics.Color.WHITE)
             val pad = size / 4; setPadding(pad, pad, pad, pad)
-            // 3.5.1 第 2 包：按钮一律纯色（RJ 12-11），悬浮球底改纯品牌主色 #5B6FF5，白标志不变
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(com.iris.localai.ui.splash.IridisBrand.MARK.toInt()) }
+            // 3.5.1 第 2 包：按钮一律纯色（RJ 12-11）；第 4 包（I-047）：底色跟当前主题主色（浅 / 夜各一档，白标志对比度不够时同色相压深）
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(bubbleFill()) }
             elevation = dp(6f).toFloat()
             alpha = 0f; scaleX = 0.4f; scaleY = 0.4f
             contentDescription = "IRIDIS"
@@ -354,6 +357,8 @@ class FloatingService : Service() {
             container.settings.settings.collect { st ->
                 val px = dp(st.floatSize.coerceIn(36, 72).toFloat())
                 val b = bubble ?: return@collect
+                // 3.5.1 第 4 包：换配色 / 深浅色时小球底色跟着换
+                (b.background as? GradientDrawable)?.setColor(bubbleFill())
                 if (bubbleLp.width != px) {
                     bubbleLp.width = px; bubbleLp.height = px
                     val pad = px / 4; b.setPadding(pad, pad, pad, pad)

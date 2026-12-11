@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.iris.localai.ui.splash.IridisBrand
+import com.iris.localai.ui.theme.AccentFill
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.SoftNeutral
 
@@ -38,7 +38,8 @@ import com.iris.localai.ui.theme.SoftNeutral
  *  2. 大卡：聊天记录（点开 / 长按多选 / 拖动排序 / 分享 / 重命名 / 置顶 / 删除 / 回收站，行为与 3.5.0 一致）；
  *  3. 底卡：横排 4 个工具方块（生图、工具箱、文件、设置）；多选时同一位置换成 置顶 / 分享 / 重命名 / 删除。
  * 「本地 API」从侧栏移到「设置 › 本地 API」（设置页一直有这一项，带运行状态）；API 运行时「设置」方块带绿点。
- * 强调色只用在「监控」格和「新对话」的小图标上，一律纯色（3.5.1 第 2 包 RJ：渐变显塑料）：默认配色浅色 #5B6FF5、夜间同色系 #4C5FE6（白字 5.1:1）。
+ * 强调色只用在「监控」格和「新对话」的小图标上，一律纯色（3.5.1 第 2 包 RJ：渐变显塑料）；3.5.1 第 4 包（I-047）起取当前主题主色
+ * （外观 › 配色 选中的那套，浅色 / 夜间各一档），白字对比度不够时同色相压深一点（[AccentFill]），不再写死品牌色。
  * 颜色跟主题走：默认配色（中性灰底）浅色用 #F4F4F5 底 + 白卡；夜间用当前风格的深色底 + 深灰卡；
  * 樱花 / 薄荷等带色配色沿用该配色自己的底色和卡片色，强调色用该配色自己的强调色（纯色）。
  * 纯常量与纯函数放这里（单测直接测，不依赖 Compose 运行环境）。
@@ -56,9 +57,15 @@ internal object DrawerBento {
     const val BAR_GAP_DP = 6
     /** 第一行高度 = 两条 + 间距 + 上下内边距。 */
     val TOP_ROW_DP: Int get() = INNER_PAD_DP * 2 + BAR_HEIGHT_DP * 2 + BAR_GAP_DP
-    /** 第一行两张卡的宽度比例：监控卡略宽（3.5.1 第 2 包 RJ「稍微放大」）。 */
-    const val MONITOR_WEIGHT = 1.15f
+    /** 第一行两张卡的宽度比例。3.5.1 第 4 包（I-046，RJ：监控卡太大、右边换行）：监控卡改窄、内容改紧凑，右卡放宽到一行放得下。 */
+    const val MONITOR_WEIGHT = 0.82f
     const val SEARCH_WEIGHT = 1f
+    /** 「新对话」条里的强调色小方块边长与条左边距（dp）。 */
+    const val NEW_ICON_DP = 28
+    const val NEW_START_DP = 6
+    /** 搜索条左边距、图标、间距、右边距（dp）。 */
+    const val SEARCH_START_DP = 10
+    const val SEARCH_ICON_DP = 18
     /** 第一行从左到右。 */
     enum class TopCard { MONITOR, SEARCH }
     val TOP_ORDER: List<TopCard> get() = listOf(TopCard.MONITOR, TopCard.SEARCH)
@@ -78,10 +85,6 @@ internal object DrawerBento {
     const val SHADOW_DP = 10
     const val SHADOW_ALPHA = 0.05f
 
-    /** 品牌主色（纯色）；夜间用同色系加深一档，白字对比度 ≥ 4.5。 */
-    const val ACCENT_LIGHT = IridisBrand.MARK
-    const val ACCENT_DARK = 0xFF4C5FE6L
-
     fun concentric(outer: Int, pad: Int): Int = (outer - pad).coerceAtLeast(0)
 
     /** 抽屉底色：默认配色（中性）浅色 → #F4F4F5；其余（夜间、带色配色）→ 主题自己的页面底色。 */
@@ -92,22 +95,15 @@ internal object DrawerBento {
     fun cardArgb(dark: Boolean, themeBackground: Long, themeSurface: Long): Long =
         if (!dark && SoftNeutral.isNeutral(themeBackground)) CARD_LIGHT else (themeSurface or 0xFF000000L)
 
-    /** 默认配色的强调色（浅 / 深两档 HyperBlue）；简约风格会把带色配色的底色也换成中性灰，所以按强调色认默认配色。 */
-    val DEFAULT_ACCENTS = setOf(0xFF0D84FFL, 0xFF3482FFL)
-    /** 强调纯色：默认配色用品牌主色（夜间同色系加深）；樱花等带色配色用它自己的强调色。不再用渐变。 */
-    fun accentSolid(accent: Long, dark: Boolean): Long =
-        if ((accent or 0xFF000000L) in DEFAULT_ACCENTS) (if (dark) ACCENT_DARK else ACCENT_LIGHT)
-        else (accent or 0xFF000000L)
+    /**
+     * 强调纯色 = 当前主题主色（任何配色、浅色 / 夜间各用自己那一档），放白字时按需同色相压深（[AccentFill.onWhite]）。
+     * 3.5.1 第 4 包（I-047）：不再把默认配色换成品牌色 #5B6FF5。[dark] 只为接口兼容（主色本身已分浅 / 夜）。
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun accentSolid(accent: Long, dark: Boolean): Long = AccentFill.onWhite(accent)
 
     /** WCAG 对比度（单测查白字）。 */
-    fun contrast(a: Long, b: Long): Double {
-        fun lum(c: Long): Double {
-            fun ch(s: Int): Double { val v = ((c shr s) and 0xFF) / 255.0; return if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4) }
-            return 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0)
-        }
-        val x = lum(a); val y = lum(b)
-        return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)
-    }
+    fun contrast(a: Long, b: Long): Double = AccentFill.contrast(a, b)
 
     fun mixWhite(argb: Long, t: Float): Long {
         fun ch(s: Int) = ((argb shr s) and 0xFF).toFloat()

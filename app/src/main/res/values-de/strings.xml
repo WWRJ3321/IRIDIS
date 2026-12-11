@@ -2639,4 +2639,11 @@
     <string name="splash351_title">Startanimation</string>
     <string name="splash351_sub">Beim Öffnen der App die Logo-Animation abspielen. Aus = direkt zum Startbildschirm.</string>
     <string name="b351_n6">Hindi wurde entfernt, die App gibt es jetzt in 6 Sprachen. Wer Hindi gewählt hatte, wechselt automatisch zur Systemsprache oder zu Englisch.</string>
+    <string name="drawer352_search">Suchen</string>
+    <string name="drawer352_new">Neu</string>
+    <string name="trash352_back">Zurück zu den Chats</string>
+    <string name="trash352_on">An</string>
+    <string name="b351_n7">Neben der Überschrift der Chatliste steht jetzt das Datum der Chats, die du gerade siehst – beim Scrollen rollen die Ziffern mit. Der Papierkorb öffnet kein eigenes Fenster mehr: Tippe auf die Schaltfläche, und die Liste zeigt gelöschte Chats zum Wiederherstellen oder endgültigen Löschen; erneut tippen führt zurück.</string>
+    <string name="b351_n8">Die Monitor-Karte ist kompakter, sodass Suche und neuer Chat daneben nicht mehr umbrechen. Schaltflächen und Karten folgen jetzt den gewählten Designfarben, auch im Dunkelmodus.</string>
+    <string name="b351_n9">Deine Chats erscheinen sofort beim Öffnen der Seitenleiste, und das Scrollen läuft flüssiger.</string>
 </resources>

@@ -25,7 +25,7 @@ class V3050101Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050101); assertTrue(g.contains("versionName = \"3.5.1\""))
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.1" }
         assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size in 2..6)
+        assertTrue(r.items.size in 2..9)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("Bento") || it.text.contains("dp") || it.text.contains("未测试") || it.text.contains("未真机") })
         for (d in langs) {
@@ -68,9 +68,9 @@ class V3050101Test {
         // 带色配色（樱花）沿用自己的底色，卡片不透明
         assertEquals(0xFFF9F1F4L, DrawerBento.pageArgb(false, 0xFFF9F1F4L))
         assertEquals(0xFFFFFFFFL, DrawerBento.cardArgb(false, 0xFFF9F1F4L, 0x00FFFFFFL))
-        // 强调：3.5.1 第 2 包起一律纯色——默认配色用品牌主色 #5B6FF5（夜间同色系加深）；带色配色用自己的强调色
-        assertEquals(0xFF5B6FF5L, DrawerBento.accentSolid(0xFF0D84FFL, false))
-        assertEquals(DrawerBento.ACCENT_DARK, DrawerBento.accentSolid(0xFF3482FFL, true))
+        // 强调：3.5.1 第 2 包起一律纯色；第 4 包（I-047）起取当前主题主色（白字不够深时同色相压深），不再换成品牌色
+        assertTrue(DrawerBento.contrast(0xFFFFFFFFL, DrawerBento.accentSolid(0xFF0D84FFL, false)) >= 4.5)
+        assertTrue(DrawerBento.contrast(0xFFFFFFFFL, DrawerBento.accentSolid(0xFF3482FFL, true)) >= 4.5)
         // 与主题里的默认强调色一致（Theme.kt HyperBlue）
         val theme = src("ui/theme/Theme.kt")
         assertTrue(theme.contains("HyperBlueLight = Color(0xFF0D84FF)") && theme.contains("HyperBlueDark = Color(0xFF3482FF)"))
@@ -108,7 +108,7 @@ class V3050101Test {
         assertTrue(Regex("\\.bentoCard\\(bento").findAll(d).count() >= 3)
         assertTrue(d.contains(".background(bento.page)"))
         assertTrue(d.contains("SearchField(query") && d.contains("NewChatBar(bento, onNewChat)") && d.contains("MonitorCard("))
-        assertTrue(d.contains("HistoryHeader(") && d.contains("onTrash = { showTrash = true }"))
+        assertTrue(d.contains("HistoryHeader(") && d.contains("onTrash = { trashMode = !trashMode }"))
         assertTrue(d.contains("tourTarget(TourId.DRAWER_NAV).bentoCard(bento)"))
         assertTrue(d.contains("for (t in DrawerBento.TOOLS)") && d.contains("DrawerBento.action(t, onImageGen, onToolbox, onFiles, onSettings)"))
         assertTrue(d.contains("for (a in DrawerBento.SELECTS)"))
@@ -132,8 +132,8 @@ class V3050101Test {
             "onOpen(s.id)", "latestOpen(s.id)", "onOpenAt(e.hit.conversationId, e.hit.messageId)", // 点开 / 搜索命中
             "onPin(it.id, !allPinned)", "onExport(chosen.map { it.id }.toSet(), f)", "renaming = chosen.first()", "deletingMany = true", // 多选操作
             "selected.forEach(onDelete)", "onRename(s.id, it.trim())", "latestReorder(next.map { it.id })", // 删除确认 / 重命名 / 拖动排序
-            "TrashSheet(trash, onRestore, onPurge, onEmptyTrash", "R.string.chat_2896bd", "R.string.chat_e25eb2", // 回收站
-            "onSearchMessages(q)", "R.string.chat_92a62b", "R.string.chat_1ac07a", // 搜索 / 新对话
+            "TrashList(trashShown", "onRestore(e.id)", "onPurge(e.id)", "onEmptyTrash()", "R.string.chat_2896bd", "R.string.chat_e25eb2", // 回收站（3.5.1 第 4 包起原地切换）
+            "onSearchMessages(q)", "R.string.drawer352_search", "R.string.chat_1ac07a", // 搜索 / 新对话
             "R.string.chat_1e06ae", "R.string.chat_66eeac", "R.string.chat_101195", // 多选栏
             "HistoryPress.beforeLongPress", "HistoryPress.afterLongPress", "pinnable?.pin()", // 长按 / 拖动手势
         )) assertTrue(s, d.contains(s))

@@ -2639,4 +2639,11 @@
     <string name="splash351_title">開屏動畫</string>
     <string name="splash351_sub">開啟 App 時播放標誌動畫；關掉後直接進入主頁</string>
     <string name="b351_n6">移除了印地語介面，現在支援 6 種語言；之前選了印地語的會自動換成系統語言或英語。</string>
+    <string name="drawer352_search">搜尋對話</string>
+    <string name="drawer352_new">新對話</string>
+    <string name="trash352_back">返回聊天記錄</string>
+    <string name="trash352_on">已開啟</string>
+    <string name="b351_n7">聊天記錄標題旁會顯示你正在看的那天的日期，滑動時數字會跟著跳；回收站不再單獨彈窗，點一下按鈕記錄列表就切換成回收站，可恢復或徹底刪除，再點一下切回。</string>
+    <string name="b351_n8">「監控」卡變得更小巧，旁邊的搜尋和新對話不會再擠到換行；按鈕和卡片的顏色跟著你選的主題配色走，夜間也一樣。</string>
+    <string name="b351_n9">打開側邊欄時聊天記錄馬上就在，滑動更順，不再卡一下。</string>
 </resources>

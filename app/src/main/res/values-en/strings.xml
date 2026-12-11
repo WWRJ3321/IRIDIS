@@ -2639,4 +2639,11 @@
     <string name="splash351_title">Opening animation</string>
     <string name="splash351_sub">Play the logo animation when the app opens. Turn off to go straight to the home screen.</string>
     <string name="b351_n6">Hindi has been removed; the app now comes in 6 languages. If you had picked Hindi, it switches to your system language or English automatically.</string>
+    <string name="drawer352_search">Search</string>
+    <string name="drawer352_new">New chat</string>
+    <string name="trash352_back">Back to chats</string>
+    <string name="trash352_on">On</string>
+    <string name="b351_n7">The chat list now shows the date of the chats you\'re looking at next to its title, and the numbers roll as you scroll. The trash no longer opens a separate window: tap its button and the list switches to deleted chats, where you can restore or delete them for good; tap again to go back.</string>
+    <string name="b351_n8">The Monitor card is more compact, so Search and New chat beside it no longer wrap onto two lines. Buttons and cards now follow the theme colors you picked, in dark mode too.</string>
+    <string name="b351_n9">Your chats show up right away when you open the sidebar, and scrolling is smoother.</string>
 </resources>

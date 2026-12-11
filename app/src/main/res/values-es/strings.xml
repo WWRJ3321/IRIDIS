@@ -2639,4 +2639,11 @@
     <string name="splash351_title">Animación de inicio</string>
     <string name="splash351_sub">Reproduce la animación del logotipo al abrir la app. Desactívala para ir directo a la pantalla principal.</string>
     <string name="b351_n6">Se quitó el hindi; la app ahora está en 6 idiomas. Si tenías elegido el hindi, cambia sola al idioma del sistema o al inglés.</string>
+    <string name="drawer352_search">Buscar</string>
+    <string name="drawer352_new">Nuevo</string>
+    <string name="trash352_back">Volver a los chats</string>
+    <string name="trash352_on">Activado</string>
+    <string name="b351_n7">Junto al título de la lista de chats ahora aparece la fecha de los chats que estás viendo, y los números giran al desplazarte. La papelera ya no abre una ventana aparte: toca su botón y la lista cambia a los chats eliminados, donde puedes restaurarlos o borrarlos para siempre; tócalo de nuevo para volver.</string>
+    <string name="b351_n8">La tarjeta Monitor es más compacta, así que Buscar y Nuevo chat ya no se parten en dos líneas. Los botones y tarjetas siguen ahora los colores del tema que elegiste, también en modo oscuro.</string>
+    <string name="b351_n9">Tus chats aparecen al instante al abrir la barra lateral y el desplazamiento es más fluido.</string>
 </resources>

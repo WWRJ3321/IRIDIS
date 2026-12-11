@@ -27,7 +27,7 @@ class V3050102Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050102); assertTrue(g.contains("versionName = \"3.5.1\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size in 5..6)
+        assertTrue(r.items.size in 5..9) // 第 4 包加到 9 条
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("dp") || it.text.contains("渐变按钮") || it.text.contains("未真机") })
         assertTrue(r.items.any { it.text.contains("监控") } && r.items.any { it.text.contains("开屏动画") } && r.items.any { it.text.contains("滚动条") })
@@ -47,15 +47,12 @@ class V3050102Test {
     // ---- 1 监控卡 ----
     @Test fun topRowOrderAndWidths() {
         assertEquals(listOf(DrawerBento.TopCard.MONITOR, DrawerBento.TopCard.SEARCH), DrawerBento.TOP_ORDER)
-        assertTrue(DrawerBento.weight(DrawerBento.TopCard.MONITOR) > DrawerBento.weight(DrawerBento.TopCard.SEARCH))
-        // 「稍微」放大：比例 1.05–1.3
-        val ratio = DrawerBento.MONITOR_WEIGHT / DrawerBento.SEARCH_WEIGHT
-        assertTrue(ratio in 1.05f..1.3f)
+        // 3.5.1 第 4 包（I-046）：监控卡改窄（比例与宽度另见 V3050104Test）
         val mon = DrawerBento.topWidthDp(DrawerBento.TopCard.MONITOR); val sea = DrawerBento.topWidthDp(DrawerBento.TopCard.SEARCH)
         assertEquals(304f - 3 * DrawerBento.GAP_DP, mon + sea, 0.01f)
         // 右卡里「新对话」条：32 dp 图标 + 边距后还剩 ≥ 48 dp 放文字（3 个汉字 16 sp）；长语言用 FitText 缩字号
         assertTrue(sea - 2 * DrawerBento.INNER_PAD_DP - 6 - 32 - 8 - 12 >= 48)
-        assertTrue(drawer.substringAfter("private fun NewChatBar(").substringBefore("\n}").contains("FitText(label"))
+        assertTrue(drawer.substringAfter("private fun NewChatBar(").substringBefore("\n}").contains("FitText(short"))
         val d = drawer
         assertTrue(d.contains("for (t in DrawerBento.TOP_ORDER) when (t)"))
         assertTrue(d.indexOf("DrawerBento.TopCard.MONITOR -> MonitorCard(") < d.indexOf("DrawerBento.TopCard.SEARCH -> Column("))
@@ -87,7 +84,8 @@ class V3050102Test {
 
     @Test fun monitorSamplingOnlyWhileOpen() {
         val d = drawer
-        val eff = d.substringAfter("var monitorSnap by remember").substringBefore("// ① 第一行")
+        // 3.5.1 第 4 包（I-049）：采样挪进 MonitorCard 自己
+        val eff = d.substringAfter("private fun MonitorCard(").substringBefore("val title = I18n.s(R.string.mon351_title)")
         assertTrue(eff.contains("LaunchedEffect(open)") && eff.contains("if (!open) return@LaunchedEffect"))
         assertTrue(eff.contains("Dispatchers.IO") && eff.contains("PerfSampler()") && eff.contains("getMemoryInfo"))
         assertTrue(eff.contains("delay(DrawerMonitor.SAMPLE_MS)"))
@@ -104,18 +102,15 @@ class V3050102Test {
 
     // ---- 2 纯色 ----
     @Test fun solidAccents() {
-        assertEquals(0xFF5B6FF5L, DrawerBento.accentSolid(0xFF0D84FFL, dark = false))
-        assertEquals(DrawerBento.ACCENT_DARK, DrawerBento.accentSolid(0xFF3482FFL, dark = true))
+        // 3.5.1 第 4 包（I-047）：主题主色，白字 ≥ 4.5
         assertEquals(0xFFC93D72L, DrawerBento.accentSolid(0xFFC93D72L, dark = false))
-        // 夜间白字对比度 ≥ 4.5；浅色品牌色 ≥ 3（大字 / 粗体）
-        assertTrue(DrawerBento.contrast(0xFFFFFFFFL, DrawerBento.ACCENT_DARK) >= 4.5)
-        assertTrue(DrawerBento.contrast(0xFFFFFFFFL, DrawerBento.ACCENT_LIGHT) >= 3.0)
+        assertTrue(DrawerBento.contrast(0xFFFFFFFFL, DrawerBento.accentSolid(0xFF0D84FFL, dark = false)) >= 4.5)
         val bento = src("ui/chat/BentoDrawer.kt")
         assertFalse(bento.contains("Gradient(")); assertFalse(bento.contains("Brush"))
         assertFalse(drawer.contains("Gradient("))
         // 悬浮球 / 档位滑条 / 文件卡片 不再渐变
         val fl = src("floating/FloatingService.kt")
-        assertFalse(fl.contains("GRADIENT_START")); assertTrue(fl.contains("setColor(com.iris.localai.ui.splash.IridisBrand.MARK.toInt())"))
+        assertFalse(fl.contains("GRADIENT_START")); assertTrue(fl.contains("setColor(bubbleFill())"))
         assertFalse(src("ui/components/TierSlider.kt").contains("horizontalGradient"))
         assertFalse(src("ui/files/CardStackFileView.kt").contains("linearGradient"))
         // 品牌标志本身保留渐变
@@ -175,10 +170,11 @@ class V3050102Test {
         val d = drawer
         // 受限高度、裁边、嵌套滚动吃掉剩余位移、画滚动条（跟强调色）
         val box = d.substringAfter("val absorbLeftover").substringBefore("// 手指位置记在列表视口坐标里")
+        // 3.5.1 第 4 包：滚动条抽成 DrawerScrollbarOverlay（I-049）
         assertTrue(box.contains(".weight(1f)") && box.contains(".clipToBounds()") && box.contains(".nestedScroll(absorbLeftover)"))
         assertTrue(box.contains("onPostScroll") && box.contains("onPostFling"))
         assertTrue(box.contains("val barColor = bento.accent"))
-        assertTrue(d.contains("DrawerScrollbar.thumb(") && d.contains("drawRoundRect(\n                            barColor.copy(alpha = barAlpha)"))
+        assertTrue(d.contains("DrawerScrollbar.thumb(") && d.contains("drawRoundRect(\n                color.copy(alpha = alpha)"))
         assertTrue(d.contains("LazyColumn(state = listState"))
     }
 }

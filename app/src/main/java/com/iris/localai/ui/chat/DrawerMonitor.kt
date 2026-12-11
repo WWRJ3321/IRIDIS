@@ -14,6 +14,10 @@ internal object DrawerMonitor {
     /** 抽屉打开后第一次出 CPU 读数的等待（需要两次采样算差）与之后的采样间隔。 */
     const val FIRST_SAMPLE_MS = 1_000L
     const val SAMPLE_MS = 1_500L
+    /** 3.5.1 第 4 包（I-049）：抽屉打开后等动画停稳再开始采样（M3 抽屉开合约 250–300 ms）。 */
+    const val SETTLE_MS = 350L
+    /** 3.5.1 第 4 包（I-046）：卡片左右内边距（dp），卡改窄后收一点。 */
+    const val PAD_H_DP = 10
 
     data class Snapshot(
         val cpuPercent: Float? = null,

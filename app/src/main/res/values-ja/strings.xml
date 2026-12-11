@@ -2639,4 +2639,11 @@
     <string name="splash351_title">起動アニメーション</string>
     <string name="splash351_sub">アプリ起動時にロゴのアニメーションを再生します。オフにするとすぐホーム画面に入ります。</string>
     <string name="b351_n6">ヒンディー語の表示をなくし、6 言語対応になりました。ヒンディー語を選んでいた場合は、システムの言語か英語に自動で切り替わります。</string>
+    <string name="drawer352_search">会話を検索</string>
+    <string name="drawer352_new">新規会話</string>
+    <string name="trash352_back">チャット履歴に戻る</string>
+    <string name="trash352_on">オン</string>
+    <string name="b351_n7">チャット履歴のタイトル横に、いま見ている日の日付が表示され、スクロールすると数字が切り替わります。ゴミ箱は別ウィンドウで開かなくなり、ボタンを押すと一覧がゴミ箱に切り替わって復元や完全削除ができます。もう一度押すと戻ります。</string>
+    <string name="b351_n8">「モニター」カードをコンパクトにし、隣の検索と新規会話が折り返さなくなりました。ボタンやカードの色は選んだテーマカラーに合わせて変わります（ダークモードでも）。</string>
+    <string name="b351_n9">サイドバーを開くとすぐにチャット履歴が表示され、スクロールも滑らかになりました。</string>
 </resources>

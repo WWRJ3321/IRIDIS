@@ -66,6 +66,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Api
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Forum
@@ -196,7 +198,6 @@ fun HistoryDrawer(
     var deletingMany by remember { mutableStateOf(false) }
     // 2.7.6：长按到时进入多选、手指还按着的那一条（按住期间保留它的手势检测，好接着判断松手 / 拖动）。
     var holdId by remember { mutableStateOf<String?>(null) }
-    var showTrash by remember { mutableStateOf(false) }
     val selecting = selected.isNotEmpty()
     // Selections of conversations that no longer exist drop out.
     LaunchedEffect(summaries) { if (selecting) selected = selected.intersect(summaries.map { it.id }.toSet()) }
@@ -241,14 +242,17 @@ fun HistoryDrawer(
     // 2.7.6 r2：自定义顺序（拖动排序后）也保留日期分组标题，组内按自定义顺序（[DrawerGroups.byDate]）；
     // 以前首次拖动松手后切成平铺，「今天 / 昨天…」标题全部消失。
     // Flattened once per data change; the list itself only diffs keys.
+    // 3.5.1 第 4 包（I-049）：分组文案用批量版 [Format.dateGrouper]（分界 / 文案只算一次）；同时一次算好每行的「日」给标题旁的日期跳字查表。
+    // 只在数据 / 搜索变化时算，滑动中不算。
     val entries = remember(shown, query, hits) {
         val q = query.trim()
         val filtered = if (q.isEmpty()) shown else shown.filter { it.title.contains(q, ignoreCase = true) }
         val pinned = filtered.filter { it.pinned }
         val others = filtered.filterNot { it.pinned }
+        val group = Format.dateGrouper()
         buildList {
             if (pinned.isNotEmpty()) { add(DrawerEntry.Header(I18n.s(R.string.chat_3d43ff))); pinned.forEach { add(DrawerEntry.Item(it)) } }
-            DrawerGroups.byDate(others, { Format.dateGroup(it.updatedAt) }, { it.updatedAt })
+            DrawerGroups.byDate(others, { group(it.updatedAt) }, { it.updatedAt })
                 .forEach { (k, v) -> add(DrawerEntry.Header(k)); v.forEach { add(DrawerEntry.Item(it)) } }
             if (q.isNotEmpty() && hits.isNotEmpty()) {
                 add(DrawerEntry.Header(I18n.s(R.string.hs263_in_messages)))
@@ -256,6 +260,23 @@ fun HistoryDrawer(
             }
         }
     }
+    val entryDays = remember(entries) {
+        DrawerDates.keysFor(LongArray(entries.size) { (entries[it] as? DrawerEntry.Item)?.summary?.updatedAt ?: 0L })
+    }
+    // 3.5.1 第 4 包（I-045）：回收站不再单独弹窗——点回收站按钮，聊天记录卡原地切成回收站里的记录，再点切回。
+    var trashMode by rememberSaveable { mutableStateOf(false) }
+    val trashShown = remember(trash, query) {
+        val q = query.trim()
+        if (q.isEmpty()) trash else trash.filter { it.title.contains(q, ignoreCase = true) }
+    }
+    // 回收站列表第 0 行是提示行（保留天数 + 清空），日期按它下面第一条算
+    val trashDays = remember(trashShown) {
+        DrawerDates.keysFor(LongArray(trashShown.size + 1) { if (it == 0) 0L else trashShown[it - 1].deletedAt })
+    }
+    var confirmEmpty by remember { mutableStateOf(false) }
+    LaunchedEffect(trashMode) { if (trashMode) selected = emptySet() }
+    // 离开侧栏时回到聊天记录
+    LaunchedEffect(open) { if (!open) trashMode = false }
 
     // 3.5.1 便当格（[DrawerBento]）：①搜索 / 新对话 + 个人 ②聊天记录 ③4 个工具方块。
     val bento = bentoColors()
@@ -268,25 +289,7 @@ fun HistoryDrawer(
     )
     var shownCount by remember { mutableIntStateOf(0) }
     if (selecting) shownCount = selected.size
-    // 3.5.1 第 2 包「监控」格：只在抽屉打开时采样（IO 线程，约 1.5 s 一次），关上即停，省电、不占主线程。
-    var monitorSnap by remember { mutableStateOf(DrawerMonitor.Snapshot()) }
-    val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    LaunchedEffect(open) {
-        if (!open) return@LaunchedEffect
-        val sampler = com.iris.localai.util.diagnostics.PerfSampler()
-        val am = appCtx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-        suspend fun read(): DrawerMonitor.Snapshot = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val r = runCatching { sampler.sample() }.getOrNull()
-            val mi = runCatching { android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) } }.getOrNull()
-            DrawerMonitor.Snapshot(r?.cpuPercent, r?.rssBytes, mi?.availMem?.takeIf { it > 0 }, mi?.totalMem?.takeIf { it > 0 })
-        }
-        monitorSnap = read() // 内存立刻有；CPU 需要两次采样
-        kotlinx.coroutines.delay(DrawerMonitor.FIRST_SAMPLE_MS)
-        while (true) {
-            monitorSnap = read()
-            kotlinx.coroutines.delay(DrawerMonitor.SAMPLE_MS)
-        }
-    }
+    // 3.5.1 第 2 包「监控」格的采样 3.5.1 第 4 包（I-049）挪进 [MonitorCard] 自己：读数变化只重组那张卡，不再每 1.5 s 重组整个侧栏（含聊天记录列表）。
     val gap = DrawerBento.GAP_DP.dp
     val pad = DrawerBento.INNER_PAD_DP.dp
     Column(
@@ -313,7 +316,7 @@ fun HistoryDrawer(
             ) {
                 for (t in DrawerBento.TOP_ORDER) when (t) {
                     DrawerBento.TopCard.MONITOR -> MonitorCard(
-                        bento, monitorSnap, DrawerMonitor.model(monitorReady, monitorLoading), monitorLoading ?: monitorReady,
+                        bento, open, DrawerMonitor.model(monitorReady, monitorLoading), monitorLoading ?: monitorReady,
                         monitorGenerating, apiRunning, onMonitor,
                         Modifier.weight(DrawerBento.weight(t)).fillMaxHeight(),
                     )
@@ -321,7 +324,7 @@ fun HistoryDrawer(
                         Modifier.weight(DrawerBento.weight(t)).fillMaxHeight().bentoCard(bento).padding(pad),
                         verticalArrangement = Arrangement.spacedBy(DrawerBento.BAR_GAP_DP.dp),
                     ) {
-                        SearchField(query, onChange = { query = it }, placeholder = I18n.s(R.string.chat_92a62b), fill = bento.tile)
+                        SearchField(query, onChange = { query = it }, placeholder = I18n.s(R.string.drawer352_search), fill = bento.tile)
                         NewChatBar(bento, onNewChat)
                     }
                 }
@@ -331,11 +334,21 @@ fun HistoryDrawer(
 
         // ② 聊天记录大卡
         Column(Modifier.fillMaxWidth().weight(1f).bentoCard(bento)) {
+        val listState = rememberLazyListState()
+        val trashListState = rememberLazyListState()
+        val activeList = if (trashMode) trashListState else listState
+        androidx.activity.compose.BackHandler(enabled = trashMode && !selecting) { trashMode = false }
         Box(Modifier.fillMaxWidth().height(DrawerBento.HISTORY_HEADER_DP.dp)) {
             HistoryHeader(
+                trashMode = trashMode,
                 trashCount = trash.size,
                 tile = bento.tile,
-                onTrash = { showTrash = true },
+                accent = bento.accent,
+                onTrash = { trashMode = !trashMode },
+                date = {
+                    // 3.5.1 第 4 包（I-044）：顶部那条的日期，跳字切换；只有这个小组件随滚动重组（[DrawerDateTicker]）
+                    if (trashMode) DrawerDateTicker(trashListState, trashDays) else DrawerDateTicker(listState, entryDays)
+                },
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer { alpha = 1f - selAlpha }
@@ -363,7 +376,6 @@ fun HistoryDrawer(
                 }
             }
         }
-        val listState = rememberLazyListState()
         val overlayLift by animateFloatAsState(if (dragId != null) 1f else 0f, if (reduce) snap() else IrisMotion.standard(), label = "overlayLift")
         // Opening a different conversation or searching starts from the top.
         LaunchedEffect(query) { if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0) }
@@ -377,24 +389,11 @@ fun HistoryDrawer(
                     androidx.compose.ui.unit.Velocity(0f, available.y)
             }
         }
-        var barDragging by remember { mutableStateOf(false) }
-        val barActive = listState.isScrollInProgress || barDragging
-        val barAlpha by animateFloatAsState(
-            if (barActive) DrawerScrollbar.ACTIVE_ALPHA else DrawerScrollbar.IDLE_ALPHA,
-            if (reduce) snap() else IrisMotion.standard(), label = "drawerScrollbar",
-        )
+        // 3.5.1 第 4 包（I-049）：滚动中 / 拖动中的状态只在 [DrawerScrollbarOverlay] 里读，不再让整个侧栏在每次开始 / 停止滚动时重组。
+        val barDragging = remember { mutableStateOf(false) }
         val barColor = bento.accent
         val barDensity = androidx.compose.ui.platform.LocalDensity.current
         val minThumbPx = with(barDensity) { DrawerScrollbar.MIN_THUMB_DP.dp.toPx() }
-        fun currentThumb(): DrawerScrollbar.Thumb? {
-            val li = listState.layoutInfo
-            val vis = li.visibleItemsInfo
-            if (vis.isEmpty()) return null
-            return DrawerScrollbar.thumb(
-                listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, vis.size, vis.sumOf { it.size },
-                li.totalItemsCount, li.viewportSize.height, minThumbPx,
-            )
-        }
         Box(
             Modifier
                 .weight(1f)
@@ -402,12 +401,12 @@ fun HistoryDrawer(
                 .clipToBounds()
                 .nestedScroll(absorbLeftover)
                 // 拖滑条：右侧条带按下、竖向移动超过 touchSlop 后接管（Initial 阶段消费，行与列表不再收到）；点按照常落到行上。
-                .pointerInput(Unit) {
+                .pointerInput(activeList) {
                     val touchPx = DrawerScrollbar.TOUCH_DP.dp.toPx()
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                         if (down.position.x < size.width - touchPx || dragId != null) return@awaitEachGesture
-                        val t0 = currentThumb() ?: return@awaitEachGesture
+                        val t0 = drawerThumb(activeList, minThumbPx) ?: return@awaitEachGesture
                         val slop = viewConfiguration.touchSlop
                         var grabbing = false
                         var job: kotlinx.coroutines.Job? = null
@@ -416,14 +415,14 @@ fun HistoryDrawer(
                                 val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                                 val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!ch.pressed) { if (grabbing) ch.consume(); break }
-                                if (!grabbing && kotlin.math.abs(ch.position.y - down.position.y) > slop) { grabbing = true; barDragging = true }
+                                if (!grabbing && kotlin.math.abs(ch.position.y - down.position.y) > slop) { grabbing = true; barDragging.value = true }
                                 if (grabbing) {
                                     ch.consume()
-                                    val idx = DrawerScrollbar.indexFor(ch.position.y, size.height, t0.height, listState.layoutInfo.totalItemsCount)
-                                    job?.cancel(); job = dragScope.launch { listState.scrollToItem(idx) }
+                                    val idx = DrawerScrollbar.indexFor(ch.position.y, size.height, t0.height, activeList.layoutInfo.totalItemsCount)
+                                    job?.cancel(); job = dragScope.launch { activeList.scrollToItem(idx) }
                                 }
                             }
-                        } finally { barDragging = false }
+                        } finally { barDragging.value = false }
                     }
                 }
                 // 手指位置记在列表视口坐标里（这个 Box 不随列表滚动 / 行位移而动）；只看不消费，先于行的手势读到。
@@ -436,7 +435,9 @@ fun HistoryDrawer(
                     }
                 },
         ) {
-            if (entries.isEmpty()) {
+            if (trashMode) {
+                TrashList(trashShown, trashListState, now = remember(trash) { System.currentTimeMillis() }, onRestore = onRestore, onPurge = onPurge, onEmpty = { confirmEmpty = true })
+            } else if (entries.isEmpty()) {
                 EmptyState(
                     title = if (query.isBlank()) I18n.s(R.string.chat_48abff) else I18n.s(R.string.chat_192363),
                     message = if (query.isBlank()) I18n.s(R.string.chat_9502a9) else I18n.s(R.string.chat_4000cb),
@@ -677,21 +678,7 @@ fun HistoryDrawer(
                 }
             }
             // 细滚动条（只在内容超出视口时画；在绘制阶段读列表位置，不触发重组）
-            Spacer(
-                Modifier
-                    .matchParentSize()
-                    .drawBehind {
-                        val t = currentThumb() ?: return@drawBehind
-                        val w = DrawerScrollbar.WIDTH_DP.dp.toPx()
-                        val edge = DrawerScrollbar.EDGE_DP.dp.toPx()
-                        drawRoundRect(
-                            barColor.copy(alpha = barAlpha),
-                            topLeft = androidx.compose.ui.geometry.Offset(size.width - edge - w, t.top),
-                            size = androidx.compose.ui.geometry.Size(w, t.height),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2f, w / 2f),
-                        )
-                    },
-            )
+            DrawerScrollbarOverlay(activeList, barDragging, barColor, minThumbPx, Modifier.matchParentSize())
         }
 
         }
@@ -781,7 +768,15 @@ fun HistoryDrawer(
             onDismiss = { renaming = null },
         )
     }
-    if (showTrash) TrashSheet(trash, onRestore, onPurge, onEmptyTrash, onDismiss = { showTrash = false })
+    if (confirmEmpty) {
+        ConfirmDialog(
+            title = I18n.s(R.string.chat_2563fa),
+            message = I18n.s(R.string.chat_c04740, trash.size),
+            confirmText = I18n.s(R.string.chat_288f0c),
+            onConfirm = { onEmptyTrash() },
+            onDismiss = { confirmEmpty = false },
+        )
+    }
 }
 
 /** export format names in the 分享 menu. */
@@ -888,6 +883,8 @@ private fun DrawerNavButton(
 private fun NewChatBar(b: BentoColors, onNewChat: () -> Unit) {
     val c = Iris.colors
     val label = I18n.s(R.string.chat_1ac07a)
+    // 3.5.1 第 4 包（I-046）：条上显示短字（德语 / 西语等长语言用「Neu」「Nuevo」，读屏仍念完整的「新对话」）
+    val short = I18n.s(R.string.drawer352_new)
     val (interaction, tap) = rememberTap(onNewChat)
     Row(
         Modifier
@@ -897,30 +894,53 @@ private fun NewChatBar(b: BentoColors, onNewChat: () -> Unit) {
             .clip(BentoInnerShape).background(b.tile)
             .drawerPress(interaction)
             .drawerTap(interaction, label, onClick = tap)
-            .padding(start = 6.dp, end = IrisDimens.space12),
+            .padding(start = DrawerBento.NEW_START_DP.dp, end = IrisDimens.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 内部小方块圆角再同心一档（16 − 6 = 10）
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(b.accent), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(DrawerBento.NEW_ICON_DP.dp).clip(RoundedCornerShape(10.dp)).background(b.accent), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.EditNote, null, tint = Color.White, modifier = Modifier.size(IrisDimens.iconSmall))
         }
         Spacer(Modifier.width(IrisDimens.space8))
-        // 3.5.1 第 2 包：右卡变窄（监控卡在左、略宽），长语言的「新对话」按需缩小字号再省略
-        com.iris.localai.ui.components.FitText(label, style = IrisType.rowStrong, color = c.text)
+        // 3.5.1 第 4 包：右卡放宽 + 短字，一行放得下；万一还放不下（超大字号）FitText 先缩字号再省略，绝不换行
+        com.iris.localai.ui.components.FitText(short, style = IrisType.rowStrong, color = c.text)
     }
 }
 
 /**
- * 3.5.1 第 2 包左上「监控」卡（纯色强调底、白字，[DrawerMonitor]）：标题 + 状态点，下面四行——
- * 应用 CPU（只本进程，整机 CPU 新安卓读不到）、内存（本应用 / 设备剩余）、当前模型、生成中 / 空闲（本地 API 运行时加「· API」）。
- * 点按 → 设置 › 性能与资源。
+ * 3.5.1 第 2 包左上「监控」卡（纯色主题主色底、白字，[DrawerMonitor]）。
+ * 3.5.1 第 4 包（I-046，RJ：卡太大、右边挤到换行）：卡改窄、内容改紧凑——标题行（右侧状态点，本地 API 运行时加「API」）+ 三行：
+ * CPU、内存（本应用 / 剩余）、模型（生成中时前缀「生成中」）。完整读数仍在读屏文字里。点按 → 设置 › 性能与资源。
+ * 采样也挪到这里（I-049）：只在抽屉打开并停稳后开始（[DrawerMonitor.SETTLE_MS]，不和打开动画抢），IO 线程，读数只重组这张卡；
+ * 关上即停，上次读数保留，下次打开立刻有数。
  */
 @Composable
 private fun MonitorCard(
-    b: BentoColors, snap: DrawerMonitor.Snapshot, model: DrawerMonitor.Model, modelName: String?,
+    b: BentoColors, open: Boolean, model: DrawerMonitor.Model, modelName: String?,
     generating: Boolean, apiRunning: Boolean, onClick: () -> Unit, modifier: Modifier,
 ) {
     val c = Iris.colors
+    var snap by remember { mutableStateOf(DrawerMonitor.Snapshot()) }
+    val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(open) {
+        if (!open) return@LaunchedEffect
+        kotlinx.coroutines.delay(DrawerMonitor.SETTLE_MS) // 打开动画期间不采样、不刷新
+        val sampler = com.iris.localai.util.diagnostics.PerfSampler()
+        val am = appCtx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        suspend fun read(): DrawerMonitor.Snapshot = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val r = runCatching { sampler.sample() }.getOrNull()
+            val mi = runCatching { android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) } }.getOrNull()
+            DrawerMonitor.Snapshot(r?.cpuPercent, r?.rssBytes, mi?.availMem?.takeIf { it > 0 }, mi?.totalMem?.takeIf { it > 0 })
+        }
+        val first = read() // 内存立刻有；CPU 需要两次采样（沿用上次的 CPU 读数，不闪「—」）
+        snap = first.copy(cpuPercent = first.cpuPercent ?: snap.cpuPercent)
+        kotlinx.coroutines.delay(DrawerMonitor.FIRST_SAMPLE_MS)
+        while (true) {
+            val next = read()
+            if (next != snap) snap = next
+            kotlinx.coroutines.delay(DrawerMonitor.SAMPLE_MS)
+        }
+    }
     val title = I18n.s(R.string.mon351_title)
     val cpu = I18n.s(R.string.mon351_cpu, DrawerMonitor.cpu(snap.cpuPercent))
     val mem = I18n.s(R.string.mon351_mem, DrawerMonitor.bytes(snap.appMemBytes), DrawerMonitor.bytes(snap.availMemBytes))
@@ -928,24 +948,28 @@ private fun MonitorCard(
         DrawerMonitor.Model.NONE -> I18n.s(R.string.mon351_no_model)
         DrawerMonitor.Model.LOADING -> I18n.s(R.string.mon351_loading) + (modelName?.let { " $it" } ?: "")
         DrawerMonitor.Model.READY -> modelName.orEmpty()
-    }
+    }.let { if (generating) I18n.s(R.string.mon351_generating) + " · " + it else it }
     val state = (if (generating) I18n.s(R.string.mon351_generating) else I18n.s(R.string.mon351_idle)) + if (apiRunning) " · API" else ""
     val (interaction, tap) = rememberTap(onClick)
     val white = Color.White
-    val soft = Color.White.copy(alpha = 0.86f)
+    val soft = Color.White.copy(alpha = 0.88f)
     Column(
         modifier
             .pressScale(interaction, IrisMotion.PRESS_SCALE_ICON)
             .bentoCard(b, fill = b.accent)
             .drawerPress(interaction)
             .drawerTap(interaction, "$title · $cpu · $mem · $modelLine · $state", onClick = tap)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
-        verticalArrangement = Arrangement.spacedBy(1.dp),
+            .padding(horizontal = DrawerMonitor.PAD_H_DP.dp, vertical = IrisDimens.space12),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(IrisIcons.Pulse, null, tint = white, modifier = Modifier.size(IrisDimens.iconSmall))
             Spacer(Modifier.width(IrisDimens.space4))
             com.iris.localai.ui.components.FitText(title, style = IrisType.rowStrong, color = white, modifier = Modifier.weight(1f))
+            if (apiRunning) {
+                Text("API", style = IrisType.micro.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = white, maxLines = 1)
+                Spacer(Modifier.width(IrisDimens.space4))
+            }
             val dot = when (DrawerMonitor.dot(model, generating)) {
                 DrawerMonitor.Dot.BUSY -> white
                 DrawerMonitor.Dot.OK -> c.success
@@ -953,33 +977,48 @@ private fun MonitorCard(
             }
             StatusDot(dot, active = generating || model == DrawerMonitor.Model.LOADING, size = 7.dp)
         }
+        Spacer(Modifier.weight(1f))
         com.iris.localai.ui.components.FitText(cpu, style = IrisType.micro, color = soft)
         com.iris.localai.ui.components.FitText(mem, style = IrisType.micro, color = soft)
         Text(modelLine, style = IrisType.micro.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        com.iris.localai.ui.components.FitText(state, style = IrisType.micro, color = soft)
     }
 }
 
-/** 3.5.1 聊天记录卡标题行：左「聊天记录」，右回收站入口（有内容时带条数）。 */
+/**
+ * 3.5.1 聊天记录卡标题行：左标题，中间日期（I-044，列表顶部那条的年月日，跳字），右回收站按钮。
+ * 3.5.1 第 4 包（I-045）：回收站按钮是开关——点了标题变「回收站」、按钮呈选中态（主题主色底、白图标），列表原地换成回收站记录；再点切回。
+ * 按钮只放图标 + 条数（不放「回收站」三个字），长语言下标题行也放得下日期。
+ */
 @Composable
-private fun HistoryHeader(trashCount: Int, tile: Color, onTrash: () -> Unit, modifier: Modifier) {
+private fun HistoryHeader(
+    trashMode: Boolean, trashCount: Int, tile: Color, accent: Color, onTrash: () -> Unit,
+    date: @Composable () -> Unit, modifier: Modifier,
+) {
     val c = Iris.colors
+    val label = if (trashMode) I18n.s(R.string.trash352_back) else if (trashCount == 0) I18n.s(R.string.chat_2896bd) else I18n.s(R.string.chat_e25eb2, trashCount)
     Row(modifier.padding(start = IrisDimens.space16, end = DrawerBento.INNER_PAD_DP.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(I18n.s(R.string.b351_history), style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(
+            if (trashMode) I18n.s(R.string.chat_2896bd) else I18n.s(R.string.b351_history),
+            style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(IrisDimens.space8))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { date() }
+        val bg by animateColorAsState(if (trashMode) accent else tile, IrisMotion.standard(), label = "trashBtn")
+        val fg = if (trashMode) Color.White else c.glyph
         Row(
             Modifier
                 .clip(RoundedCornerShape(12.dp))
-                .background(tile)
-                .clickable(onClick = onTrash)
+                .background(bg)
+                .clickable(onClickLabel = label, onClick = onTrash)
+                .semantics { stateDescription = if (trashMode) I18n.s(R.string.trash352_on) else "" }
                 .padding(horizontal = IrisDimens.space8, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.DeleteOutline, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.iconSmall))
-            Spacer(Modifier.width(IrisDimens.space4))
-            Text(
-                if (trashCount == 0) I18n.s(R.string.chat_2896bd) else I18n.s(R.string.chat_e25eb2, trashCount),
-                style = IrisType.caption, color = c.textSecondary, maxLines = 1,
-            )
+            Icon(Icons.Outlined.DeleteOutline, label, tint = fg, modifier = Modifier.size(IrisDimens.iconSmall))
+            if (trashCount > 0) {
+                Spacer(Modifier.width(IrisDimens.space4))
+                Text(trashCount.toString(), style = IrisType.caption, color = if (trashMode) Color.White else c.textSecondary, maxLines = 1)
+            }
         }
     }
 }
@@ -995,10 +1034,10 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             .height(DrawerBento.BAR_HEIGHT_DP.dp)
             .clip(BentoInnerShape)
             .background(if (fill != Color.Unspecified) fill else c.surfaceVariant)
-            .padding(start = IrisDimens.space12, end = IrisDimens.space4),
+            .padding(start = DrawerBento.SEARCH_START_DP.dp, end = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.iconMedium))
+        Icon(Icons.Outlined.Search, null, tint = c.glyph, modifier = Modifier.size(DrawerBento.SEARCH_ICON_DP.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         BasicTextField(
             value, onChange, singleLine = true,
@@ -1006,7 +1045,8 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             modifier = Modifier.weight(1f),
             decorationBox = { inner ->
                 Box {
-                    if (value.isEmpty()) Text(placeholder, style = IrisType.body, color = c.textTertiary)
+                    // 3.5.1 第 4 包（I-046）：占位字单行（以前长语言会换成两行把条撑乱）
+                    if (value.isEmpty()) com.iris.localai.ui.components.FitText(placeholder, style = IrisType.body, color = c.textTertiary)
                     inner()
                 }
             },
@@ -1127,5 +1167,120 @@ private fun SelectAction(
         Icon(icon, null, tint = tint, modifier = Modifier.size(IrisDimens.iconMedium))
         Spacer(Modifier.height(IrisDimens.space4))
         com.iris.localai.ui.components.FitText(label, style = IrisType.caption, color = tint, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+/** 当前列表的滚动条滑块（px）；内容不超过视口 → null。在指针 / 绘制阶段调用，不在组合里读。 */
+private fun drawerThumb(state: androidx.compose.foundation.lazy.LazyListState, minThumbPx: Float): DrawerScrollbar.Thumb? {
+    val li = state.layoutInfo
+    val vis = li.visibleItemsInfo
+    if (vis.isEmpty()) return null
+    return DrawerScrollbar.thumb(
+        state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, vis.size, vis.sumOf { it.size },
+        li.totalItemsCount, li.viewportSize.height, minThumbPx,
+    )
+}
+
+/**
+ * 3.5.1 第 2 包的细滚动条，3.5.1 第 4 包（I-049）抽成独立小组件：「是否在滚 / 在拖」只在这里读（重组只到这里），
+ * 滑块位置在绘制阶段读，滑动中不触发任何重组。
+ */
+@Composable
+private fun DrawerScrollbarOverlay(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    dragging: androidx.compose.runtime.State<Boolean>,
+    color: Color,
+    minThumbPx: Float,
+    modifier: Modifier,
+) {
+    val reduce = LocalReduceMotion.current
+    val active = state.isScrollInProgress || dragging.value
+    val alpha by animateFloatAsState(
+        if (active) DrawerScrollbar.ACTIVE_ALPHA else DrawerScrollbar.IDLE_ALPHA,
+        if (reduce) snap() else IrisMotion.standard(), label = "drawerScrollbar",
+    )
+    Spacer(
+        modifier.drawBehind {
+            val t = drawerThumb(state, minThumbPx) ?: return@drawBehind
+            val w = DrawerScrollbar.WIDTH_DP.dp.toPx()
+            val edge = DrawerScrollbar.EDGE_DP.dp.toPx()
+            drawRoundRect(
+                color.copy(alpha = alpha),
+                topLeft = androidx.compose.ui.geometry.Offset(size.width - edge - w, t.top),
+                size = androidx.compose.ui.geometry.Size(w, t.height),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2f, w / 2f),
+            )
+        },
+    )
+}
+
+/**
+ * 3.5.1 第 4 包（I-044）：标题旁的日期——列表顶部那条的年月日，数字跳字（[com.iris.localai.ui.motion.RollingText]，只滚变了的位）。
+ * 首个可见下标 → [DrawerDates.topKey] 查表（O(1)），用 derivedStateOf 只在「日」变了时重组这一个小组件；没有记录不显示。
+ */
+@Composable
+private fun DrawerDateTicker(state: androidx.compose.foundation.lazy.LazyListState, days: IntArray) {
+    val c = Iris.colors
+    val key by remember(state, days) { androidx.compose.runtime.derivedStateOf { DrawerDates.topKey(days, state.firstVisibleItemIndex) } }
+    val k = key ?: return
+    val lang = remember { I18n.s(R.string.lang_code) }
+    val nowYear = remember { java.time.LocalDate.now().year }
+    val text = remember(k, lang, nowYear) { DrawerDates.format(k, lang, nowYear) }
+    com.iris.localai.ui.motion.RollingText(text, style = IrisType.caption, color = c.textSecondary)
+}
+
+/**
+ * 3.5.1 第 4 包（I-045）：回收站记录，原地显示在聊天记录卡里（不再弹窗）。第 0 行是提示（保留天数）+「清空」，
+ * 每条：标题、几天后删除、恢复、彻底删除。
+ */
+@Composable
+private fun TrashList(
+    entries: List<TrashEntry>,
+    state: androidx.compose.foundation.lazy.LazyListState,
+    now: Long,
+    onRestore: (String) -> Unit,
+    onPurge: (String) -> Unit,
+    onEmpty: () -> Unit,
+) {
+    val c = Iris.colors
+    val reduce = LocalReduceMotion.current
+    LazyColumn(state = state, contentPadding = PaddingValues(bottom = IrisDimens.space8)) {
+        item(key = "trash-hint", contentType = 0) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = IrisDimens.space16, end = IrisDimens.space8, top = IrisDimens.space4, bottom = IrisDimens.space4),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    I18n.s(R.string.chat_2b9512, com.iris.localai.data.TrashPolicy.KEEP_DAYS), style = IrisType.caption, color = c.textTertiary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (entries.isNotEmpty()) IrisButton(I18n.s(R.string.chat_288f0c), onEmpty, style = IrisButtonStyle.Text, compact = true, destructive = true)
+            }
+        }
+        if (entries.isEmpty()) {
+            item(key = "trash-empty", contentType = 1) {
+                Text(
+                    I18n.s(R.string.chat_4a409f), style = IrisType.body, color = c.textSecondary,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space24),
+                )
+            }
+        }
+        itemsIndexed(entries, key = { _, e -> "t-" + e.id }, contentType = { _, _ -> 2 }) { _, e ->
+            val anim = if (reduce) Modifier else Modifier.animateItem(
+                fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard(),
+            )
+            Row(
+                anim.fillMaxWidth().padding(horizontal = IrisDimens.space8, vertical = IrisSpace.XS).heightIn(min = 44.dp)
+                    .padding(start = IrisDimens.space12),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(e.title.ifBlank { I18n.s(R.string.chat_1ac07a) }, style = IrisType.body, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(I18n.s(R.string.chat_cab824, com.iris.localai.data.TrashPolicy.daysLeft(e.deletedAt, now)), style = IrisType.caption, color = c.textTertiary, maxLines = 1)
+                }
+                PressableIcon(Icons.Outlined.Restore, I18n.s(R.string.chat_c7db6d), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.accent) { onRestore(e.id) }
+                PressableIcon(Icons.Outlined.DeleteForever, I18n.s(R.string.chat_2f4aad), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.danger) { onPurge(e.id) }
+            }
+        }
     }
 }
