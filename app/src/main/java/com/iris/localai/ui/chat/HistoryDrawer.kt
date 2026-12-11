@@ -141,6 +141,18 @@ import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.LocalReduceMotion
 
+/**
+ * 3.5.2（I-049 续，RJ 12-11 21:04 真机录屏）：侧栏列表（聊天记录 / 回收站）的行动画规则。
+ * 行滚进视口时不带任何透明度动画（不淡入、不 AnimatedVisibility），标题 / 分组标题同步直接画；
+ * 只保留增删 / 拖动排序时的位移（placement）。单测按源码核对 HistoryDrawer 的列表是否守这条。
+ */
+internal object DrawerListMotion {
+    /** 行进入 / 离开视口时淡入淡出：关。 */
+    const val FADE_ITEMS = false
+    /** 增删 / 排序时的位移动画：留。 */
+    const val PLACEMENT = true
+}
+
 private sealed interface DrawerEntry {
     val key: String
     data class Header(val label: String) : DrawerEntry { override val key get() = "h-$label" }
@@ -484,10 +496,13 @@ fun HistoryDrawer(
                         contentType = { _, it -> when (it) { is DrawerEntry.Header -> 0; is DrawerEntry.Item -> 1; is DrawerEntry.Hit -> 2 } },
                     ) { index, e ->
                         // 拖动 / 归位期间不做 placement 动画（位移由下面的 shift 和归位动画负责，否则松手时会从旧位置再滑一次）
+                        // 3.5.2（I-049 续，RJ 真机录屏）：去掉行的淡入 / 淡出（[DrawerListMotion]）。LazyColumn 只在首个可见行附近一段
+                        // 记 key，快速滑动 / 拖滑条一下跳远时，新进来的行被当成「新增」从透明淡入、滑走的行被当成「删除」留着淡出——
+                        // 整屏发白或一层淡灰字、分组标题也看不见。现在行一进视口就直接画出来，只保留增删 / 排序时的位移动画。
                         val anim = if (reduce || dragId != null || settleId != null) Modifier else Modifier.animateItem(
-                            fadeInSpec = IrisMotion.standard(),
+                            fadeInSpec = null,
                             placementSpec = IrisMotion.Gentle.offset(),
-                            fadeOutSpec = IrisMotion.standard(),
+                            fadeOutSpec = null,
                         )
                         // 其它行给拖动行让位：拖动中平滑移动；松手（列表同一帧重排）时直接归零，不跳。
                         val itemKey = (e as? DrawerEntry.Item)?.summary?.id
@@ -1266,8 +1281,9 @@ private fun TrashList(
             }
         }
         itemsIndexed(entries, key = { _, e -> "t-" + e.id }, contentType = { _, _ -> 2 }) { _, e ->
+            // 3.5.2：同聊天记录，不做淡入 / 淡出（[DrawerListMotion]）
             val anim = if (reduce) Modifier else Modifier.animateItem(
-                fadeInSpec = IrisMotion.standard(), placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = IrisMotion.standard(),
+                fadeInSpec = null, placementSpec = IrisMotion.Gentle.offset(), fadeOutSpec = null,
             )
             Row(
                 anim.fillMaxWidth().padding(horizontal = IrisDimens.space8, vertical = IrisSpace.XS).heightIn(min = 44.dp)

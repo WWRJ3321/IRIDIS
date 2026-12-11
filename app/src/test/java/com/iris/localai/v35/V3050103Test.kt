@@ -18,10 +18,10 @@ class V3050103Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050103); assertTrue(g.contains("versionName = \"3.5.1\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size >= 6) // 第 4 包（3050104）再加 3 条
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050103); assertTrue(Regex("versionName = \"3\\.5\\.[1-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        // 3.5.2 拆分：「6 种语言」这条挪到 3.5.2
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.2" }
+        assertTrue(r.items.size in 1..5)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.any { it.text.contains("印地语") && it.text.contains("6 种语言") })
         assertTrue(r.items.none { it.text.contains("未测试") || it.text.contains("未真机") })

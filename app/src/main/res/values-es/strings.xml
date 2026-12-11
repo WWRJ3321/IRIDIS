@@ -2646,4 +2646,23 @@
     <string name="b351_n7">Junto al título de la lista de chats ahora aparece la fecha de los chats que estás viendo, y los números giran al desplazarte. La papelera ya no abre una ventana aparte: toca su botón y la lista cambia a los chats eliminados, donde puedes restaurarlos o borrarlos para siempre; tócalo de nuevo para volver.</string>
     <string name="b351_n8">La tarjeta Monitor es más compacta, así que Buscar y Nuevo chat ya no se parten en dos líneas. Los botones y tarjetas siguen ahora los colores del tema que elegiste, también en modo oscuro.</string>
     <string name="b351_n9">Tus chats aparecen al instante al abrir la barra lateral y el desplazamiento es más fluido.</string>
+    <string name="cap352_title">Acciones rápidas</string>
+    <string name="cap352_incog_on">Incógnito</string>
+    <string name="cap352_incog_off">Salir de incógnito</string>
+    <string name="cap352_export">Exportar / compartir</string>
+    <string name="cap352_rename">Renombrar</string>
+    <string name="cap352_delete">Eliminar chat</string>
+    <string name="cap352_delete_title">¿Eliminar este chat?</string>
+    <string name="cap352_delete_msg">Irá a la papelera y podrás recuperarlo durante 30 días.</string>
+    <string name="cap352_delete_incog_msg">Los chats de incógnito no se guardan. Al eliminarlo, desaparece.</string>
+    <string name="cap352_badge">Incógnito · no se guarda</string>
+    <string name="cap352_incog_started">Incógnito activado: este chat no se guarda y desaparece al cambiar de chat o salir de la app.</string>
+    <string name="cap352_incog_dropped">Chat de incógnito descartado</string>
+    <string name="cap352_close_title">¿Salir de incógnito?</string>
+    <string name="cap352_close_msg">Este chat no está guardado y desaparecerá al salir.</string>
+    <string name="cap352_close">Salir</string>
+    <string name="b351_n10">Puedes desactivar la animación de inicio en Ajustes › Apariencia.</string>
+    <string name="b351_n11">La animación de inicio ya no da un salto al llegar a la pantalla principal y el logotipo usa el mismo degradado que el icono de la app. El huevo de Pascua de la pantalla principal ahora dice «IRIDIS significa iris, la flor».</string>
+    <string name="b352_n1">Mantén pulsado el botón de menú arriba a la izquierda de la pantalla principal (o mantén y arrastra hacia abajo) para desplegar una cápsula de acciones rápidas: ir a un chat reciente, activar el modo incógnito (el chat no se guarda) o compartir, renombrar o eliminar el chat actual.</string>
+    <string name="b352_n2">Al desplazarte rápido por el historial de chats de la barra lateral, el texto ya no se ve apagado ni en blanco, y los encabezados como «Hoy» y «Ayer» se muestran bien. El historial aparece en cuanto abres la barra lateral.</string>
 </resources>

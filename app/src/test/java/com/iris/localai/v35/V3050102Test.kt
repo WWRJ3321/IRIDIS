@@ -24,14 +24,13 @@ class V3050102Test {
     @Test fun version() {
         val g = root("app/build.gradle.kts")
         // 3.5.1 第 3 包（3050103）起版本号往上走、更新说明多一条（去掉印地语）
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050102); assertTrue(g.contains("versionName = \"3.5.1\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size in 5..9) // 第 4 包加到 9 条
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050102); assertTrue(Regex("versionName = \"3\\.5\\.[1-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.1" }
+        assertTrue(r.items.size in 5..5) // 3.5.2 拆分后 3.5.1 留 5 条
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("dp") || it.text.contains("渐变按钮") || it.text.contains("未真机") })
         assertTrue(r.items.any { it.text.contains("监控") } && r.items.any { it.text.contains("开屏动画") } && r.items.any { it.text.contains("滚动条") })
-        val keys = listOf("b351_n4", "b351_n5", "mon351_title", "mon351_cpu", "mon351_mem", "mon351_no_model", "mon351_loading",
+        val keys = listOf("b351_n10", "b351_n5", "mon351_title", "mon351_cpu", "mon351_mem", "mon351_no_model", "mon351_loading",
             "mon351_generating", "mon351_idle", "splash351_title", "splash351_sub")
         for (d in langs) {
             val x = res("$d/strings.xml")

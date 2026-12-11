@@ -34,15 +34,15 @@ class V3050104Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050104")); assertTrue(g.contains("versionName = \"3.5.1\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.5.1", r.version)
-        assertEquals(9, r.items.size)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"3\\.5\\.[1-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        // 3.5.2 拆分：第 4 包的白话条目挪到 3.5.2（侧栏减负并进 b352_n2）
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.2" }
+        assertEquals(5, r.items.size)
         assertTrue(r.items.all { it.res != 0 })
         val n = r.items.joinToString("\n") { it.text }
         assertTrue(n.contains("日期") && n.contains("回收站") && n.contains("主题") && n.contains("侧边栏"))
         assertFalse(n.contains("未真机") || n.contains("dp") || n.contains("重组") || n.contains("derivedState"))
-        for (d in langs) for (k in listOf("b351_n7", "b351_n8", "b351_n9", "drawer352_search", "drawer352_new", "trash352_back", "trash352_on"))
+        for (d in langs) for (k in listOf("b351_n7", "b351_n8", "b352_n2", "drawer352_search", "drawer352_new", "trash352_back", "trash352_on"))
             assertTrue("$d $k", res("$d/strings.xml").contains("name=\"$k\""))
         val ch = root("CHANGELOG.md")
         assertTrue(ch.contains("3.5.1 第 4 包（3050104）"))

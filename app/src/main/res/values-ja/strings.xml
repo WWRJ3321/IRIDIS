@@ -2646,4 +2646,23 @@
     <string name="b351_n7">チャット履歴のタイトル横に、いま見ている日の日付が表示され、スクロールすると数字が切り替わります。ゴミ箱は別ウィンドウで開かなくなり、ボタンを押すと一覧がゴミ箱に切り替わって復元や完全削除ができます。もう一度押すと戻ります。</string>
     <string name="b351_n8">「モニター」カードをコンパクトにし、隣の検索と新規会話が折り返さなくなりました。ボタンやカードの色は選んだテーマカラーに合わせて変わります（ダークモードでも）。</string>
     <string name="b351_n9">サイドバーを開くとすぐにチャット履歴が表示され、スクロールも滑らかになりました。</string>
+    <string name="cap352_title">クイック操作</string>
+    <string name="cap352_incog_on">シークレット</string>
+    <string name="cap352_incog_off">シークレットを終了</string>
+    <string name="cap352_export">書き出し・共有</string>
+    <string name="cap352_rename">名前を変更</string>
+    <string name="cap352_delete">会話を削除</string>
+    <string name="cap352_delete_title">この会話を削除しますか？</string>
+    <string name="cap352_delete_msg">ゴミ箱に移動します。30 日以内なら元に戻せます。</string>
+    <string name="cap352_delete_incog_msg">シークレットの会話は保存されていません。削除すると元に戻せません。</string>
+    <string name="cap352_badge">シークレット · 保存しません</string>
+    <string name="cap352_incog_started">シークレットをオンにしました。この会話は保存されず、切り替えたりアプリを終了したりすると消えます。</string>
+    <string name="cap352_incog_dropped">シークレットの会話を破棄しました</string>
+    <string name="cap352_close_title">シークレットを終了しますか？</string>
+    <string name="cap352_close_msg">この会話は保存されていません。終了すると消えます。</string>
+    <string name="cap352_close">終了</string>
+    <string name="b351_n10">「設定 › 外観」で起動アニメーションをオフにできます。</string>
+    <string name="b351_n11">起動アニメーションがホーム画面に着地するときのカクつきを解消し、ロゴの色をアプリアイコンと同じグラデーションにそろえました。ホーム画面の隠し文句は「IRIDIS はアヤメ（アイリス）の花のこと」になりました。</string>
+    <string name="b352_n1">ホーム画面左上のメニューボタンを長押し（または押したまま下へ引く）すると、クイック操作のカプセルが下りてきます。最近の会話への切り替え、シークレット（会話を保存しない）、今の会話の共有・名前の変更・削除ができます。</string>
+    <string name="b352_n2">サイドバーの会話履歴をすばやくスクロールしても、文字が薄くなったり真っ白になったりしなくなり、「今日」「昨日」などの見出しも正しく表示されます。サイドバーを開くとすぐに履歴が表示されます。</string>
 </resources>

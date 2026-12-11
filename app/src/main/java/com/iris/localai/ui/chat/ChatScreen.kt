@@ -343,6 +343,25 @@ private fun ChatScreenContent(
     var pillBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var charPillBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) } // 2.3.3
     var charMenu by remember { mutableStateOf(false) }
+    // 3.5.2（I-048）：☰ 长按 / 按住下拖掉出的胶囊（只管当前对话），以及它打开的确认框
+    val capsule = remember { MenuCapsuleState() }
+    val incognito by vm.incognito.collectAsStateWithLifecycle()
+    var capsuleRename by remember { mutableStateOf(false) }
+    var capsuleDelete by remember { mutableStateOf(false) }
+    var capsuleCloseIncognito by remember { mutableStateOf(false) }
+    val pickCapsule: (MenuCapsule.Entry) -> Unit = { e ->
+        when (e.kind) {
+            MenuCapsule.Kind.RECENT -> e.id?.let { vm.open(it) }
+            MenuCapsule.Kind.INCOGNITO -> when {
+                !incognito -> vm.startIncognito()
+                ui.conversation.messages.isNotEmpty() -> capsuleCloseIncognito = true
+                else -> vm.stopIncognito()
+            }
+            MenuCapsule.Kind.EXPORT -> vm.exportCurrent()
+            MenuCapsule.Kind.RENAME -> capsuleRename = true
+            MenuCapsule.Kind.DELETE -> capsuleDelete = true
+        }
+    }
     val charMorph = remember { androidx.compose.animation.core.Animatable(0f) }
     val modelMorph = remember { Animatable(0f) }
     var showContext by remember { mutableStateOf(false) }
@@ -691,7 +710,13 @@ private fun ChatScreenContent(
                     val compactChar = CharacterPick.compact(pillRoom.value.toInt(), character != null)
                     val topItem: @Composable (HomeItem, Modifier) -> Unit = { item, m ->
                         when (item) {
-                            HomeItem.MENU -> FloatingIconButton(Icons.Outlined.Menu, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU), size = IrisDimens.topBarControl, iconSize = IrisDimens.topBarIcon) { hideKeyboard(); scope.launch { drawer.open() } }
+                            // 3.5.2（I-048）：点一下仍开侧边栏；长按 / 按住往下拖 = 掉出当前对话的快捷胶囊
+                            HomeItem.MENU -> MenuCapsuleButton(
+                                capsule, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU),
+                                size = IrisDimens.topBarControl, iconSize = IrisDimens.topBarIcon,
+                                onTap = { hideKeyboard(); scope.launch { drawer.open() } },
+                                onPick = pickCapsule,
+                            )
                             HomeItem.MODEL -> ModelTitle(
                                 ui.engine,
                                 m
@@ -728,6 +753,12 @@ private fun ChatScreenContent(
                                 endItems.forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.widthIn(max = 150.dp)) } }
                             }
                         }
+                    }
+                }
+                // 3.5.2（I-048）：无痕模式时顶栏下方一枚明显的强调色胶囊，点一下关闭无痕
+                if (incognito) {
+                    IncognitoBadge(Modifier.align(Alignment.CenterHorizontally).padding(top = IrisDimens.space4)) {
+                        if (ui.conversation.messages.isNotEmpty()) capsuleCloseIncognito = true else vm.stopIncognito()
                     }
                 }
                 // the hairline progress bar under the top bar is gone — the pill above the
@@ -1000,12 +1031,53 @@ private fun ChatScreenContent(
                     onEdit = { id -> charMenu = false; com.iris.localai.ui.character.CharacterNav.editId = id; onOpenCharacters() },
                 )
             }
+            // ---- 3.5.2（I-048）：☰ 下拉胶囊（根 Box 覆盖层，盖在顶栏与消息之上） ----
+            LaunchedEffect(capsule.open) { if (capsule.open) hideKeyboard() }
+            val capsuleEntries = remember(summaries, ui.conversation.id, ui.conversation.messages.isNotEmpty(), incognito, ui.isGenerating, backgroundRunId) {
+                MenuCapsule.entries(
+                    MenuCapsule.recent(summaries, ui.conversation.id),
+                    hasCurrent = ui.conversation.messages.isNotEmpty(),
+                    incognito = incognito,
+                    busy = ui.isGenerating || backgroundRunId != null,
+                )
+            }
+            MenuCapsuleOverlay(capsule, capsuleEntries, incognito, onPick = pickCapsule)
             // 3.3.5「选择文本」：根 Box 覆盖层（不用全屏 Dialog）。
             selectTextOf?.let { t ->
                 LaunchedEffect(Unit) { hideKeyboard() }
                 SelectTextPage(t, selActions, onClose = { selectTextOf = null })
             }
     }
+    }
+
+    // 3.5.2（I-048）胶囊里的重命名 / 删除 / 关闭无痕
+    if (capsuleRename) {
+        val conv = ui.conversation
+        com.iris.localai.ui.components.TextInputDialog(
+            title = I18n.s(R.string.chat_c8ce4b),
+            initial = conv.title,
+            onConfirm = { vm.rename(conv.id, it.trim()) },
+            onDismiss = { capsuleRename = false },
+        )
+    }
+    if (capsuleDelete) {
+        val conv = ui.conversation
+        ConfirmDialog(
+            title = I18n.s(R.string.cap352_delete_title),
+            message = I18n.s(if (incognito) R.string.cap352_delete_incog_msg else R.string.cap352_delete_msg),
+            confirmText = I18n.s(R.string.chat_2f4aad),
+            onConfirm = { vm.delete(conv.id) },
+            onDismiss = { capsuleDelete = false },
+        )
+    }
+    if (capsuleCloseIncognito) {
+        ConfirmDialog(
+            title = I18n.s(R.string.cap352_close_title),
+            message = I18n.s(R.string.cap352_close_msg),
+            confirmText = I18n.s(R.string.cap352_close),
+            onConfirm = { vm.stopIncognito() },
+            onDismiss = { capsuleCloseIncognito = false },
+        )
     }
 
     // 加载前内存预检 (仍要加载 / 取消).

@@ -199,6 +199,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
      */
     internal val viewing = MutableStateFlow<Conversation?>(null)
     internal val shown = combine(conversation, viewing) { w, v -> v ?: w }
+    /** 3.5.2（I-048）：正在无痕的对话 id（见下方「无痕模式」一节）。 */
+    val incognitoId = MutableStateFlow<String?>(null)
+    /** 屏幕上这个对话是不是无痕的（顶部标识、胶囊里的开关）。 */
+    val incognito: StateFlow<Boolean> = combine(incognitoId, shown) { id, conv -> IncognitoRule.isOn(id, conv.id) }
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
     /** Id of the conversation running in the background while another is shown (null = none). */
     val backgroundRunId: StateFlow<String?> = combine(viewing, conversation) { v, w -> if (v != null) w.id else null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -472,6 +477,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal fun runningInBackground() = genJob?.isActive == true
 
     fun newChat() {
+        // 3.5.2（I-048）：从无痕对话切走 = 先丢弃它（停掉回复、不留记录），再开新对话
+        if (leaveIncognito { newChat() }) return
         if (runningInBackground()) { viewing.value = Conversation(); noteBackground(); return }
         viewing.value = null
         conversation.value = Conversation()
@@ -506,12 +513,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
 
 
     /** Writes the chosen conversations as one file and opens the share sheet. */
-    fun exportChats(ids: Collection<String>, format: ChatExport.Format) {
+    fun exportChats(ids: Collection<String>, format: ChatExport.Format) = shareConversations(format) {
+        val order = summaries.value.map { it.id }
+        ids.sortedBy { order.indexOf(it) }.mapNotNull { c.conversations.load(it) }
+    }
+
+    /** 3.5.2（I-048 胶囊）：导出 / 分享屏幕上这个对话——直接用内存里的（无痕对话没存盘，也能分享）。 */
+    fun exportCurrent(format: ChatExport.Format = ChatExport.Format.MARKDOWN) {
+        val conv = viewing.value ?: conversation.value
+        if (conv.messages.isEmpty()) return
+        shareConversations(format) { listOf(conv) }
+    }
+
+    private fun shareConversations(format: ChatExport.Format, pick: suspend () -> List<Conversation>) {
         viewModelScope.launch {
             val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching {
-                    val order = summaries.value.map { it.id }
-                    val list = ids.sortedBy { order.indexOf(it) }.mapNotNull { c.conversations.load(it) }
+                    val list = pick()
                     if (list.isEmpty()) return@runCatching false
                     val user = I18n.s(R.string.ex263_user)
                     val bot = I18n.s(R.string.ex263_assistant)
@@ -547,6 +565,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal var openJob: Job? = null
 
     fun open(id: String) {
+        if (id != incognitoId.value && leaveIncognito { open(id) }) return
         if (runningInBackground()) {
             if (id == conversation.value.id) { viewing.value = null; return }
             if (id == viewing.value?.id) return
@@ -581,6 +600,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun emptyTrash() = viewModelScope.launch { c.conversations.emptyTrash() }
 
     fun delete(id: String) = viewModelScope.launch {
+        // 3.5.2（I-048）：无痕对话没存过，删除 = 直接丢弃（不进回收站）
+        if (id == incognitoId.value) { leaveIncognito(quiet = true) {}; return@launch }
         // 3.3.4：删掉的会话，其排队消息一并移除（放在等回复结束之前，免得回复结束时 drainQueue 把它发出去）。
         sendQueue.all.filter { it.convId == id }.forEach { sendQueue.cancel(it.id) }
         _queued.value = sendQueue.all
@@ -607,6 +628,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         genJob?.let { j -> kotlinx.coroutines.withTimeoutOrNull(3000) { j.join() } ?: j.cancelAndJoin() }
         val ids = c.conversations.summaries.value.map { it.id } + conversation.value.id + listOfNotNull(viewing.value?.id)
         deletedIds += ids
+        incognitoId.value = null
         viewing.value = null
         conversation.value = Conversation()
         try {
@@ -1156,9 +1178,58 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal val deletedIds = java.util.Collections.synchronizedSet(HashSet<String>())
     /** saves go out in order (separate launches could land a stale partial after the final one). */
     internal val saveQueue = Channel<Conversation>(Channel.UNLIMITED).also { q ->
-        viewModelScope.launch { for (conv in q) if (conv.id !in deletedIds) runCatching { c.conversations.save(conv) } }
+        viewModelScope.launch { for (conv in q) if (conv.id !in deletedIds && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) runCatching { c.conversations.save(conv) } }
     }
-    internal fun save(conv: Conversation) { if (conv.messages.isNotEmpty()) saveQueue.trySend(conv) }
+    internal fun save(conv: Conversation) { if (conv.messages.isNotEmpty() && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) saveQueue.trySend(conv) }
+
+    // ------------------------------------------------------------------ 3.5.2（I-048）无痕模式
+    /**
+     * 正在无痕的对话 id（同时最多一个）。它的保存一律跳过（[save] 与保存队列两处都挡），不进侧栏、不进回收站；
+     * 切走（新对话 / 打开别的 / 删除 / 关掉无痕）时停掉回复并丢弃内容与附件；进程结束自然就没了。
+     */
+    // （incognitoId / incognito 声明在 [shown] 旁边，构造早期就可读）
+    private var incognitoJob: Job? = null
+
+    /** 开无痕：当前对话有内容（或正在看别的）就先开一个新对话；回复进行中不开（胶囊里置灰）。 */
+    fun startIncognito() {
+        if (incognitoId.value != null || runningInBackground() || state.value.isGenerating) return
+        if (conversation.value.messages.isNotEmpty() || viewing.value != null) newChat()
+        incognitoId.value = conversation.value.id
+        notice.value = I18n.s(R.string.cap352_incog_started)
+    }
+
+    /** 关无痕：丢弃这段无痕对话，回到一个新的空对话。 */
+    fun stopIncognito() { leaveIncognito { newChat() } }
+
+    /**
+     * 有无痕对话在时：停掉它的回复、丢弃内容（标记为已删除，之后的保存也丢掉）、清附件和计划，然后执行 [then]；
+     * 有内容时弹一句「无痕对话已丢弃」（[quiet] = 用户刚确认过删除，不再提示）。没有无痕对话 → false，调用方照常继续。
+     */
+    internal fun leaveIncognito(quiet: Boolean = false, then: () -> Unit): Boolean {
+        val id = incognitoId.value ?: return false
+        val conv = listOfNotNull(conversation.value, viewing.value).firstOrNull { it.id == id }
+        if (conv == null) { incognitoId.value = null; return false }
+        if (incognitoJob?.isActive == true) return true
+        incognitoJob = viewModelScope.launch {
+            deletedIds += id
+            if (conversation.value.id == id) {
+                stop()
+                genJob?.let { j -> kotlinx.coroutines.withTimeoutOrNull(3000) { j.join() } ?: j.cancelAndJoin() }
+            }
+            sendQueue.all.filter { it.convId == id }.forEach { sendQueue.cancel(it.id) }
+            _queued.value = sendQueue.all
+            purge(conv)
+            c.agent.plans.clear(id)
+            if (viewing.value?.id == id) viewing.value = null
+            if (conversation.value.id == id) conversation.value = Conversation()
+            incognitoId.value = null
+            if (!quiet && conv.messages.isNotEmpty()) {
+                android.widget.Toast.makeText(getApplication(), I18n.s(R.string.cap352_incog_dropped), android.widget.Toast.LENGTH_SHORT).show()
+            }
+            then()
+        }
+        return true
+    }
 
     internal fun persist() = save(conversation.value)
 

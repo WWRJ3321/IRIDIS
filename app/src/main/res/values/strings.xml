@@ -2647,4 +2647,23 @@
     <string name="b351_n7">聊天记录标题旁会显示你正在看的那天的日期，滑动时数字会跟着跳；回收站不再单独弹窗，点一下按钮记录列表就切换成回收站，可恢复或彻底删除，再点一下切回。</string>
     <string name="b351_n8">「监控」卡变得更小巧，旁边的搜索和新对话不会再挤到换行；按钮和卡片的颜色跟着你选的主题配色走，夜间也一样。</string>
     <string name="b351_n9">打开侧边栏时聊天记录马上就在，滑动更顺，不再卡一下。</string>
+    <string name="cap352_title">快捷操作</string>
+    <string name="cap352_incog_on">无痕模式</string>
+    <string name="cap352_incog_off">关闭无痕</string>
+    <string name="cap352_export">导出 / 分享</string>
+    <string name="cap352_rename">重命名</string>
+    <string name="cap352_delete">删除对话</string>
+    <string name="cap352_delete_title">删除这个对话？</string>
+    <string name="cap352_delete_msg">会移到回收站，30 天内可以恢复。</string>
+    <string name="cap352_delete_incog_msg">无痕对话没有保存，删除后就没了。</string>
+    <string name="cap352_badge">无痕模式 · 不保存记录</string>
+    <string name="cap352_incog_started">已开启无痕：这段对话不会保存，切走或退出 App 后就没了。</string>
+    <string name="cap352_incog_dropped">无痕对话已丢弃</string>
+    <string name="cap352_close_title">关闭无痕模式？</string>
+    <string name="cap352_close_msg">这段对话没有保存，关闭后就没了。</string>
+    <string name="cap352_close">关闭</string>
+    <string name="b351_n10">「设置 › 外观」里可以关掉开屏动画。</string>
+    <string name="b351_n11">开屏动画落到主页时不再跳一下，标志的颜色和桌面图标统一成同一种渐变；主页彩蛋那句改成「IRIDIS 是鸢尾花的意思」。</string>
+    <string name="b352_n1">长按主页左上角的菜单按钮（或按住往下拉），会掉出一个快捷胶囊：切换最近的对话、开无痕模式（这段对话不保存）、分享、重命名或删除当前对话。</string>
+    <string name="b352_n2">侧边栏聊天记录快速滑动时，文字不再变淡或变成一片空白，「今天」「昨天」等分组标题也能正常看到；打开侧边栏时记录马上就在。</string>
 </resources>

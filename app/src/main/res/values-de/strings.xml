@@ -2646,4 +2646,23 @@
     <string name="b351_n7">Neben der Überschrift der Chatliste steht jetzt das Datum der Chats, die du gerade siehst – beim Scrollen rollen die Ziffern mit. Der Papierkorb öffnet kein eigenes Fenster mehr: Tippe auf die Schaltfläche, und die Liste zeigt gelöschte Chats zum Wiederherstellen oder endgültigen Löschen; erneut tippen führt zurück.</string>
     <string name="b351_n8">Die Monitor-Karte ist kompakter, sodass Suche und neuer Chat daneben nicht mehr umbrechen. Schaltflächen und Karten folgen jetzt den gewählten Designfarben, auch im Dunkelmodus.</string>
     <string name="b351_n9">Deine Chats erscheinen sofort beim Öffnen der Seitenleiste, und das Scrollen läuft flüssiger.</string>
+    <string name="cap352_title">Schnellaktionen</string>
+    <string name="cap352_incog_on">Inkognito</string>
+    <string name="cap352_incog_off">Inkognito beenden</string>
+    <string name="cap352_export">Exportieren / teilen</string>
+    <string name="cap352_rename">Umbenennen</string>
+    <string name="cap352_delete">Chat löschen</string>
+    <string name="cap352_delete_title">Diesen Chat löschen?</string>
+    <string name="cap352_delete_msg">Er kommt in den Papierkorb und lässt sich 30 Tage lang wiederherstellen.</string>
+    <string name="cap352_delete_incog_msg">Inkognito-Chats werden nicht gespeichert. Nach dem Löschen ist er weg.</string>
+    <string name="cap352_badge">Inkognito · wird nicht gespeichert</string>
+    <string name="cap352_incog_started">Inkognito ist an: Dieser Chat wird nicht gespeichert und ist weg, sobald du wechselst oder die App verlässt.</string>
+    <string name="cap352_incog_dropped">Inkognito-Chat verworfen</string>
+    <string name="cap352_close_title">Inkognito beenden?</string>
+    <string name="cap352_close_msg">Dieser Chat ist nicht gespeichert und ist danach weg.</string>
+    <string name="cap352_close">Beenden</string>
+    <string name="b351_n10">Die Startanimation lässt sich unter Einstellungen › Darstellung ausschalten.</string>
+    <string name="b351_n11">Die Startanimation springt beim Übergang zum Startbildschirm nicht mehr, und das Logo nutzt denselben Verlauf wie das App-Symbol. Das Easter Egg auf dem Startbildschirm sagt jetzt „IRIDIS heißt Iris – wie die Blume“.</string>
+    <string name="b352_n1">Halte die Menütaste oben links auf dem Startbildschirm gedrückt (oder zieh sie nach unten): Eine Kapsel mit Schnellaktionen klappt auf – zu einem der letzten Chats wechseln, Inkognito starten (der Chat wird nicht gespeichert) oder den aktuellen Chat teilen, umbenennen oder löschen.</string>
+    <string name="b352_n2">Beim schnellen Scrollen durch den Chatverlauf in der Seitenleiste wird der Text nicht mehr blass oder leer, und Überschriften wie „Heute“ und „Gestern“ werden richtig angezeigt. Der Verlauf ist sofort da, wenn du die Seitenleiste öffnest.</string>
 </resources>

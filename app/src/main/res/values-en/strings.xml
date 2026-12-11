@@ -2646,4 +2646,23 @@
     <string name="b351_n7">The chat list now shows the date of the chats you\'re looking at next to its title, and the numbers roll as you scroll. The trash no longer opens a separate window: tap its button and the list switches to deleted chats, where you can restore or delete them for good; tap again to go back.</string>
     <string name="b351_n8">The Monitor card is more compact, so Search and New chat beside it no longer wrap onto two lines. Buttons and cards now follow the theme colors you picked, in dark mode too.</string>
     <string name="b351_n9">Your chats show up right away when you open the sidebar, and scrolling is smoother.</string>
+    <string name="cap352_title">Quick actions</string>
+    <string name="cap352_incog_on">Incognito</string>
+    <string name="cap352_incog_off">Turn off incognito</string>
+    <string name="cap352_export">Export / share</string>
+    <string name="cap352_rename">Rename</string>
+    <string name="cap352_delete">Delete chat</string>
+    <string name="cap352_delete_title">Delete this chat?</string>
+    <string name="cap352_delete_msg">It will be moved to the trash. You can restore it within 30 days.</string>
+    <string name="cap352_delete_incog_msg">Incognito chats aren\'t saved. Once deleted, it\'s gone.</string>
+    <string name="cap352_badge">Incognito · not saved</string>
+    <string name="cap352_incog_started">Incognito is on: this chat won\'t be saved and is gone once you switch away or leave the app.</string>
+    <string name="cap352_incog_dropped">Incognito chat discarded</string>
+    <string name="cap352_close_title">Turn off incognito?</string>
+    <string name="cap352_close_msg">This chat isn\'t saved. It will be gone once you turn incognito off.</string>
+    <string name="cap352_close">Turn off</string>
+    <string name="b351_n10">You can turn off the opening animation in Settings › Appearance.</string>
+    <string name="b351_n11">The opening animation no longer jumps when it lands on the home screen, and the logo uses the same gradient as the app icon. The home-screen easter egg now says “IRIDIS means iris, the flower”.</string>
+    <string name="b352_n1">Long-press the menu button at the top left of the home screen (or hold and pull down) to drop down a quick-actions capsule: jump to a recent chat, go incognito (the chat isn\'t saved), or share, rename or delete the current chat.</string>
+    <string name="b352_n2">Scrolling quickly through chat history in the sidebar no longer leaves the text faded or blank, and group headers like “Today” and “Yesterday” show up properly. Your history is there as soon as the sidebar opens.</string>
 </resources>
