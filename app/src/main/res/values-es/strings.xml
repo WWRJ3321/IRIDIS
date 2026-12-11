@@ -2620,4 +2620,8 @@
     <string name="b350_n3">La app usa el nuevo logo en todas partes.</string>
     <string name="b350_n4">Se quitó la opción \"Icono de la app\" de Ajustes; ahora hay un solo icono y quien eligió otro recibe el nuevo automáticamente.</string>
     <string name="b350_n5">Tras la animación de inicio, el logo se desliza directamente a su sitio en la pantalla principal para una transición más suave, y ese logo ahora es un poco más grande.</string>
+    <!-- 3.6：自动朗读 -->
+    <string name="autospeak_label">Lectura automática</string>
+    <string name="autospeak_desc_on">Lectura automática: activada</string>
+    <string name="autospeak_desc_off">Lectura automática: desactivada</string>
 </resources>

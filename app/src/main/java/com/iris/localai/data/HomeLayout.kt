@@ -67,7 +67,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
         fun cap(row: Row): Int = if (row.group == Group.TOP) HomeItem.entries.size else MAX_COMPOSER
 
         val DEFAULT = HomeLayout(mapOf(
-            Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.NEW_CHAT)),
+            Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT)),
             Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS), listOf(HomeItem.ATTACH)),
             Row.LOWER to Sides(listOf(HomeItem.THINK, HomeItem.SPEED), listOf(HomeItem.VOICE)),
         ))
@@ -114,6 +114,7 @@ enum class HomeItem(val group: HomeLayout.Group) {
     MODEL(HomeLayout.Group.TOP),
     CHARACTER(HomeLayout.Group.TOP),
     NEW_CHAT(HomeLayout.Group.TOP),
+    AUTO_SPEAK(HomeLayout.Group.TOP),
     AGENT(HomeLayout.Group.COMPOSER),
     SKILLS(HomeLayout.Group.COMPOSER),
     ATTACH(HomeLayout.Group.COMPOSER),

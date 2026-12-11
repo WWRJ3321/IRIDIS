@@ -2620,4 +2620,8 @@
     <string name="b350_n3">App 內各處換成新標誌。</string>
     <string name="b350_n4">設定裡的「應用程式圖示」切換已移除，桌面圖示只保留一種；之前選過其他圖示的會自動換成新圖示。</string>
     <string name="b350_n5">開屏動畫收好後，標誌直接飛到主畫面的位置，銜接更順；主畫面上的標誌也放大了一些。</string>
+    <!-- 3.6：自动朗读 -->
+    <string name="autospeak_label">自動朗讀</string>
+    <string name="autospeak_desc_on">自動朗讀，已開啟</string>
+    <string name="autospeak_desc_off">自動朗讀，已關閉</string>
 </resources>
