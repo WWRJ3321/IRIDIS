@@ -288,7 +288,8 @@ class FloatingService : Service() {
             setImageResource(R.drawable.ic_iris_mark)
             setColorFilter(android.graphics.Color.WHITE)
             val pad = size / 4; setPadding(pad, pad, pad, pad)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(com.iris.localai.ui.splash.IridisBrand.GRADIENT_START.toInt(), com.iris.localai.ui.splash.IridisBrand.GRADIENT_END.toInt())).apply { shape = GradientDrawable.OVAL }
+            // 3.5.1 第 2 包：按钮一律纯色（RJ 12-11），悬浮球底改纯品牌主色 #5B6FF5，白标志不变
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(com.iris.localai.ui.splash.IridisBrand.MARK.toInt()) }
             elevation = dp(6f).toFloat()
             alpha = 0f; scaleX = 0.4f; scaleY = 0.4f
             contentDescription = "IRIDIS"

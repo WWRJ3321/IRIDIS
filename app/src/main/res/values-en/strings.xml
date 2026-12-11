@@ -2623,8 +2623,19 @@
     <string name="b351_history">Chats</string>
     <string name="b351_me">Me</string>
     <string name="b351_me_sub">Memory</string>
-    <string name="b351_n1">New sidebar look: search, new chat, your chats and common tools now sit in rounded cards that are easy to spot. Local API has moved into Settings.</string>
-    <string name="b351_n2">A new “Me” card at the top right of the sidebar opens your memory settings in one tap.</string>
+    <string name="b351_n1">New sidebar look: search, new chat, your chats and common tools now sit in rounded cards that are easy to spot. A long chat list scrolls smoothly and shows a scroll bar. Local API has moved into Settings.</string>
+    <string name="b351_n2">A new “Monitor” card at the top left of the sidebar shows CPU, memory and model status at a glance. Memory settings are in Settings › Context, memory and knowledge base.</string>
     <string name="b351_n3">The opening animation no longer jumps when it lands on the home screen, and the logo now uses the same gradient as the app icon.</string>
     <string name="b351_iris_flower">IRIDIS means iris, the flower</string>
+    <string name="b351_n4">Buttons and cards now use solid colours for a cleaner look, and you can turn off the opening animation in Settings › Appearance.</string>
+    <string name="b351_n5">“What’s new” now appears only after the opening animation has finished, instead of popping up on top of it.</string>
+    <string name="mon351_title">Monitor</string>
+    <string name="mon351_cpu">App CPU %s</string>
+    <string name="mon351_mem">RAM %1$s / %2$s free</string>
+    <string name="mon351_no_model">No model loaded</string>
+    <string name="mon351_loading">Loading…</string>
+    <string name="mon351_generating">Generating</string>
+    <string name="mon351_idle">Idle</string>
+    <string name="splash351_title">Opening animation</string>
+    <string name="splash351_sub">Play the logo animation when the app opens. Turn off to go straight to the home screen.</string>
 </resources>

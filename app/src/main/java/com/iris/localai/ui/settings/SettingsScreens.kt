@@ -1352,6 +1352,9 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Island) { on -> vm.update { it.copy(dynamicIsland = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
+                Divider()
+                // 3.5.1 第 2 包：开屏动画可关（默认开）
+                SwitchRow(I18n.s(R.string.splash351_title), s.splashAnimation, subtitle = I18n.s(R.string.splash351_sub), icon = IrisIcons.Blend) { on -> vm.update { it.copy(splashAnimation = on) } }
             }
             // 3.5.0：桌面图标只有一张，「应用图标」切换已去掉
             // 对话文字大小（vc283）：只缩放对话正文，下方预览即时跟着变。

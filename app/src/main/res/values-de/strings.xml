@@ -2623,8 +2623,19 @@
     <string name="b351_history">Chats</string>
     <string name="b351_me">Ich</string>
     <string name="b351_me_sub">Erinnerung</string>
-    <string name="b351_n1">Neue Seitenleiste: Suche, neuer Chat, deine Chats und häufige Werkzeuge liegen jetzt in abgerundeten Karten und sind leicht zu finden. Die lokale API ist jetzt in den Einstellungen.</string>
-    <string name="b351_n2">Neue Karte „Ich“ oben rechts in der Seitenleiste: ein Tipp öffnet die Erinnerungs-Einstellungen.</string>
+    <string name="b351_n1">Neue Seitenleiste: Suche, neuer Chat, deine Chats und häufige Werkzeuge liegen jetzt in abgerundeten Karten und sind leicht zu finden. Lange Chatlisten lassen sich scrollen und zeigen eine Bildlaufleiste. Die lokale API ist jetzt in den Einstellungen.</string>
+    <string name="b351_n2">Neue Karte „Monitor“ oben links in der Seitenleiste: CPU, Arbeitsspeicher und Modellstatus auf einen Blick. Die Erinnerungs-Einstellungen findest du unter Einstellungen › Kontext, Gedächtnis und Wissensbasis.</string>
     <string name="b351_n3">Die Startanimation springt beim Übergang zum Startbildschirm nicht mehr, und das Logo nutzt jetzt denselben Verlauf wie das App-Symbol.</string>
     <string name="b351_iris_flower">IRIDIS heißt Iris – wie die Blume</string>
+    <string name="b351_n4">Schaltflächen und Karten sind jetzt einfarbig und wirken ruhiger. Die Startanimation lässt sich unter Einstellungen › Darstellung ausschalten.</string>
+    <string name="b351_n5">„Neu in dieser Version“ erscheint jetzt erst, wenn die Startanimation fertig ist, statt sich darüberzulegen.</string>
+    <string name="mon351_title">Monitor</string>
+    <string name="mon351_cpu">App-CPU %s</string>
+    <string name="mon351_mem">RAM %1$s / %2$s frei</string>
+    <string name="mon351_no_model">Kein Modell geladen</string>
+    <string name="mon351_loading">Lädt…</string>
+    <string name="mon351_generating">Generiert</string>
+    <string name="mon351_idle">Leerlauf</string>
+    <string name="splash351_title">Startanimation</string>
+    <string name="splash351_sub">Beim Öffnen der App die Logo-Animation abspielen. Aus = direkt zum Startbildschirm.</string>
 </resources>

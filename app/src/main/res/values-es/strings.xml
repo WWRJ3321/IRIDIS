@@ -2623,8 +2623,19 @@
     <string name="b351_history">Chats</string>
     <string name="b351_me">Yo</string>
     <string name="b351_me_sub">Memoria</string>
-    <string name="b351_n1">Nueva barra lateral: búsqueda, chat nuevo, tus chats y las herramientas habituales ahora están en tarjetas redondeadas fáciles de encontrar. La API local ahora está en Ajustes.</string>
-    <string name="b351_n2">Nueva tarjeta «Yo» arriba a la derecha de la barra lateral: con un toque abres los ajustes de memoria.</string>
+    <string name="b351_n1">Nueva barra lateral: búsqueda, chat nuevo, tus chats y las herramientas habituales ahora están en tarjetas redondeadas fáciles de encontrar. Las listas largas de chats se desplazan y muestran una barra de desplazamiento. La API local ahora está en Ajustes.</string>
+    <string name="b351_n2">Nueva tarjeta «Monitor» arriba a la izquierda de la barra lateral: CPU, memoria y estado del modelo de un vistazo. Los ajustes de memoria están en Ajustes › Contexto, memoria y base de conocimiento.</string>
     <string name="b351_n3">La animación de inicio ya no da un salto al llegar a la pantalla principal, y el logotipo usa el mismo degradado que el icono de la app.</string>
     <string name="b351_iris_flower">IRIDIS significa iris, la flor</string>
+    <string name="b351_n4">Los botones y las tarjetas ahora usan colores lisos para un aspecto más limpio, y puedes desactivar la animación de inicio en Ajustes › Apariencia.</string>
+    <string name="b351_n5">«Novedades» ahora aparece cuando termina la animación de inicio, en lugar de salir encima de ella.</string>
+    <string name="mon351_title">Monitor</string>
+    <string name="mon351_cpu">CPU app %s</string>
+    <string name="mon351_mem">RAM %1$s / %2$s libre</string>
+    <string name="mon351_no_model">Sin modelo cargado</string>
+    <string name="mon351_loading">Cargando…</string>
+    <string name="mon351_generating">Generando</string>
+    <string name="mon351_idle">Inactivo</string>
+    <string name="splash351_title">Animación de inicio</string>
+    <string name="splash351_sub">Reproduce la animación del logotipo al abrir la app. Desactívala para ir directo a la pantalla principal.</string>
 </resources>

@@ -395,7 +395,8 @@ private fun ArchiveCard(e: FileEntry, index: Int, focused: Boolean, contentAlpha
     Box(
         Modifier.fillMaxSize().clip(cardShape)
             .drawWithCache {
-                val bg = Brush.linearGradient(listOf(tint, Color.Transparent), start = Offset.Zero, end = Offset(size.width, size.height))
+                // 3.5.1 第 2 包：卡片底色纯色（原来类型色 → 透明的斜向渐变，RJ：不要渐变），浓度取原渐变的一半
+                val bg = tint.copy(alpha = tint.alpha * 0.5f)
                 val stroke = Stroke(width = 1.dp.toPx())
                 val tabW = 56.dp.toPx(); val tabH = IrisDimens.space4.toPx(); val inset = 18.dp.toPx()
                 val line = 0.75.dp.toPx()

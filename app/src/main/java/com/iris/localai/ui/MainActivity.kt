@@ -168,7 +168,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         if (savedInstanceState == null) com.iris.localai.widget.QuickLaunch.publishShortcuts(this) // 3.0
         // 3.5.0：开屏动画只在冷启动播一次（进程里第一次建这个页面）
-        val playSplash = savedInstanceState == null && com.iris.localai.ui.splash.SplashGate.claim()
+        // 3.5.1 第 2 包：设置 › 外观 › 开屏动画 关掉时直接进主页
+        val playSplash = UpdateNotes.playSplash(container.settings.current.splashAnimation, savedInstanceState == null) { com.iris.localai.ui.splash.SplashGate.claim() }
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             var splash by rememberSaveable { mutableStateOf(playSplash) }
@@ -210,8 +211,16 @@ class MainActivity : ComponentActivity() {
                     ) {
                         val tourUp = TourLogic.shouldShow(settings.welcomeAccepted, settings.tour253Done)
                         val notesUp = UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done, settings.notesSeen, BuildConfig.VERSION_NAME)
-                        // 主页上压着引导 / 此次更新 / 崩溃提示时，开屏标志不飞过去，原地缩小淡出
-                        com.iris.localai.ui.splash.SplashHandoff.blocked = tourUp || notesUp || crashText != null
+                        // 主页上压着引导 / 崩溃提示时，开屏标志不飞过去，原地缩小淡出。
+                        // 3.5.1 第 2 包：「此次更新」改成等开屏落位后再弹，不再挡住飞入。
+                        com.iris.localai.ui.splash.SplashHandoff.blocked = tourUp || crashText != null
+                        val splashShowing = splash && !reduceMotion
+                        var notesGate by rememberSaveable { mutableStateOf(false) }
+                        LaunchedEffect(notesUp, splashShowing) {
+                            if (notesGate || !UpdateNotes.notesMayCountdown(notesUp, splashShowing)) return@LaunchedEffect
+                            kotlinx.coroutines.delay(UpdateNotes.notesDelayMs(splashPlayed = playSplash && !reduceMotion))
+                            notesGate = true
+                        }
                         // 新手引导 (spotlight tour): once after the welcome; replayable from 设置 › 关于与调试 › 新手引导.
                         AppNavigation(
                             chat,
@@ -222,7 +231,7 @@ class MainActivity : ComponentActivity() {
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
                         // 升级后首次打开弹一次「此次更新」
-                        if (notesUp) {
+                        if (notesUp && notesGate) {
                             UpdateNotesSheet(BuildConfig.VERSION_NAME, history = false) {
                                 container.settings.update { it.copy(notesSeen = BuildConfig.VERSION_NAME) }
                             }
@@ -452,7 +461,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onOpenImageGen = { push(Route.IMAGEGEN) },
             onOpenCharacters = { push(Route.CHARACTERS) },
             onOpenToolbox = { push(Route.TOOLBOX) },
-            onOpenMemory = { push(Route.MEMORY) },
+            onOpenPerformance = { push(Route.PERFORMANCE) },
         )
         // 角色卡: tap a card = new chat with it, back on the chat screen
         Route.CHARACTERS -> CharactersPage(onBack = pop, onStartChat = { id -> chat.startCharacterChat(id); home() })

@@ -22,9 +22,11 @@ object UpdateNotes {
 
     val RELEASES: List<Release> = listOf(
         Release("3.5.1", listOf(
-            f(R.string.b351_n1, "侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；本地 API 挪到了「设置」里。"),
-            f(R.string.b351_n2, "侧边栏右上角新增「我」，点一下就能打开记忆设置。"),
+            f(R.string.b351_n1, "侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；聊天记录多了也能上下滑，右边有滚动条；本地 API 挪到了「设置」里。"),
+            f(R.string.b351_n2, "侧边栏左上角新增「监控」卡，随时看 CPU、内存和模型状态；记忆设置在「设置 › 上下文、记忆和知识库」。"),
+            f(R.string.b351_n4, "按钮、卡片改成纯色，看着更干净；「设置 › 外观」里可以关掉开屏动画。"),
             b(R.string.b351_n3, "开屏动画落到主页时不再跳一下；标志的颜色也和桌面图标统一成同一种渐变。"),
+            b(R.string.b351_n5, "「此次更新」改为等开屏动画结束后再弹出，不再和开屏挤在一起。"),
         )),
         Release("3.5.0", listOf(
             f(R.string.b350_n1, "换上新图标：桌面图标统一为新的浅色混色款。"),
@@ -434,4 +436,16 @@ object UpdateNotes {
      */
     fun shouldShow(welcomeAccepted: Boolean, tourDone: Boolean, seen: String, current: String): Boolean =
         welcomeAccepted && tourDone && strip(seen) != strip(current) && find(current) != null
+
+    /**
+     * 3.5.1 第 2 包（RJ 12-11）：「此次更新」不再和开屏撞在一起——等开屏动画完全结束、标志落到主页后再停 [AFTER_SPLASH_MS] 才弹；
+     * 没播开屏（设置里关了、系统减少动画、非冷启动）时从主页出来起停 [NO_SPLASH_MS]。弹窗本身用底部面板的滑入动画出现。
+     */
+    const val AFTER_SPLASH_MS = 400L
+    const val NO_SPLASH_MS = 600L
+    fun notesDelayMs(splashPlayed: Boolean): Long = if (splashPlayed) AFTER_SPLASH_MS else NO_SPLASH_MS
+    /** 开屏还在播就不开始倒计时。 */
+    fun notesMayCountdown(notesUp: Boolean, splashShowing: Boolean): Boolean = notesUp && !splashShowing
+    /** 冷启动要不要播开屏：设置开着、这次是新建页面、进程里还没播过（[claim] 只在前两项都满足时才调用，免得白占名额）。 */
+    fun playSplash(settingOn: Boolean, freshStart: Boolean, claim: () -> Boolean): Boolean = settingOn && freshStart && claim()
 }

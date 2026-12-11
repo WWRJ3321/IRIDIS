@@ -21,10 +21,11 @@ class V3050101Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050101")); assertTrue(g.contains("versionName = \"3.5.1\""))
-        val r = UpdateNotes.RELEASES.first()
+        // 3.5.1 第 2 包（3050102）起版本号往上走、更新说明多了两条
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050101); assertTrue(g.contains("versionName = \"3.5.1\""))
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.1" }
         assertEquals("3.5.1", r.version)
-        assertTrue(r.items.size in 2..3)
+        assertTrue(r.items.size in 2..5)
         assertTrue(r.items.all { it.res != 0 })
         assertTrue(r.items.none { it.text.contains("Bento") || it.text.contains("dp") || it.text.contains("未测试") || it.text.contains("未真机") })
         for (d in langs) {
@@ -52,8 +53,7 @@ class V3050101Test {
         // 304 dp 抽屉里 4 个方块都 ≥ 48 dp
         val inner = 304 - 2 * DrawerBento.GAP_DP - 2 * DrawerBento.INNER_PAD_DP - 3 * DrawerBento.INNER_PAD_DP
         assertTrue(inner / DrawerBento.TOOL_COUNT >= 48)
-        // 右窄卡比左卡窄
-        assertTrue(DrawerBento.PROFILE_WIDTH_DP < (304 - 3 * DrawerBento.GAP_DP) / 2)
+        // 3.5.1 第 2 包：右上「我」窄卡换成左侧略宽的「监控」卡（V3050102Test.topRowOrderAndWidths）
     }
 
     @Test fun bentoColorsFollowTheme() {
@@ -68,14 +68,13 @@ class V3050101Test {
         // 带色配色（樱花）沿用自己的底色，卡片不透明
         assertEquals(0xFFF9F1F4L, DrawerBento.pageArgb(false, 0xFFF9F1F4L))
         assertEquals(0xFFFFFFFFL, DrawerBento.cardArgb(false, 0xFFF9F1F4L, 0x00FFFFFFL))
-        // 强调：默认配色用品牌渐变 #5B6FF5→#1FA8E8；带色配色用自己的强调色
-        assertEquals(0xFF5B6FF5L to 0xFF1FA8E8L, DrawerBento.accentStops(0xFF0D84FFL))
-        assertEquals(0xFF5B6FF5L to 0xFF1FA8E8L, DrawerBento.accentStops(0xFF3482FFL))
+        // 强调：3.5.1 第 2 包起一律纯色——默认配色用品牌主色 #5B6FF5（夜间同色系加深）；带色配色用自己的强调色
+        assertEquals(0xFF5B6FF5L, DrawerBento.accentSolid(0xFF0D84FFL, false))
+        assertEquals(DrawerBento.ACCENT_DARK, DrawerBento.accentSolid(0xFF3482FFL, true))
         // 与主题里的默认强调色一致（Theme.kt HyperBlue）
         val theme = src("ui/theme/Theme.kt")
         assertTrue(theme.contains("HyperBlueLight = Color(0xFF0D84FF)") && theme.contains("HyperBlueDark = Color(0xFF3482FF)"))
-        val (a, b) = DrawerBento.accentStops(0xFFC93D72L)
-        assertEquals(0xFFC93D72L, a); assertTrue(b != a && ((b shr 16) and 0xFF) > 0xC9)
+        assertEquals(0xFFC93D72L, DrawerBento.accentSolid(0xFFC93D72L, false))
         assertEquals(0xFFFFFFFFL, DrawerBento.mixWhite(0xFF000000L, 1f))
         assertEquals(0xFF000000L, DrawerBento.mixWhite(0xFF000000L, 0f))
     }
@@ -108,7 +107,7 @@ class V3050101Test {
         assertTrue(d.indexOf("// ① 第一行") < d.indexOf("// ② 聊天记录大卡") && d.indexOf("// ② 聊天记录大卡") < d.indexOf("// ③ 工具底卡"))
         assertTrue(Regex("\\.bentoCard\\(bento").findAll(d).count() >= 3)
         assertTrue(d.contains(".background(bento.page)"))
-        assertTrue(d.contains("SearchField(query") && d.contains("NewChatBar(bento, onNewChat)") && d.contains("ProfileCard(bento, onProfile"))
+        assertTrue(d.contains("SearchField(query") && d.contains("NewChatBar(bento, onNewChat)") && d.contains("MonitorCard("))
         assertTrue(d.contains("HistoryHeader(") && d.contains("onTrash = { showTrash = true }"))
         assertTrue(d.contains("tourTarget(TourId.DRAWER_NAV).bentoCard(bento)"))
         assertTrue(d.contains("for (t in DrawerBento.TOOLS)") && d.contains("DrawerBento.action(t, onImageGen, onToolbox, onFiles, onSettings)"))
@@ -144,10 +143,10 @@ class V3050101Test {
             "onNewChat = { vm.newChat()", "onOpen = { vm.open(it)", "onRename = vm::rename", "onPin = vm::togglePin", "onDelete = vm::delete",
             "onReorder = vm::reorderChats", "onSettings = { leaveViaDrawer(onOpenSettings) }", "onApi = { leaveViaDrawer(onOpenApi) }",
             "onFiles = { leaveViaDrawer(onOpenFiles) }", "onImageGen = { leaveViaDrawer(onOpenImageGen) }", "onToolbox = { leaveViaDrawer(onOpenToolbox) }",
-            "onProfile = { leaveViaDrawer(onOpenMemory) }", "onRestore = vm::restoreChat", "onPurge = vm::purgeChat", "onEmptyTrash = vm::emptyTrash",
+            "onMonitor = { leaveViaDrawer(onOpenPerformance) }", "onRestore = vm::restoreChat", "onPurge = vm::purgeChat", "onEmptyTrash = vm::emptyTrash",
             "onSearchMessages = vm::searchMessages", "onExport = vm::exportChats",
         )) assertTrue(s, cs.contains(s))
-        assertTrue(src("ui/MainActivity.kt").contains("onOpenMemory = { push(Route.MEMORY) }"))
+        assertTrue(src("ui/MainActivity.kt").contains("SettingsPage.MEMORY -> Route.MEMORY"))
         // 本地 API：侧栏不再单独一格，设置首页仍有入口（带运行状态）；运行时设置方块挂点
         val settings = src("ui/settings/SettingsScreens.kt")
         assertTrue(settings.contains("onOpen(SettingsPage.API)") || settings.contains("SettingsPage.API)"))

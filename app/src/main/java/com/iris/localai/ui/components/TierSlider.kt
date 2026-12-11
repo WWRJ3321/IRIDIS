@@ -61,9 +61,8 @@ import com.iris.localai.ui.theme.LocalReduceMotion
  * the right ("实时生效" / "空闲时重载生效" / "正在重载模型…").
  */
 object TierSliderStyle {
-    /** the fill follows the theme accent (light tint of it → the accent itself). */
-    fun start(dark: Boolean, accent: Color, surface: Color) = androidx.compose.ui.graphics.lerp(surface, accent, if (dark) 0.35f else 0.28f)
-    @Suppress("UNUSED_PARAMETER") fun end(dark: Boolean, accent: Color) = accent
+    /** 3.5.1 第 2 包：填充用主题强调色纯色（原来浅色 → 强调色的渐变已去掉）。 */
+    @Suppress("UNUSED_PARAMETER") fun fill(dark: Boolean, accent: Color) = accent
 
     /** Geometry of the original StepTrack (dp). */
     const val TRACK_DP = 12f
@@ -187,7 +186,8 @@ fun TierSlider(
             val fillW = (kx + trackH / 2).coerceAtMost(size.width)
             if (fillW > 0f) {
                 drawRoundRect(
-                    Brush.horizontalGradient(listOf(TierSliderStyle.start(dark, c.accent, c.surface), TierSliderStyle.end(dark, c.accent)), startX = 0f, endX = size.width),
+                    // 3.5.1 第 2 包：纯色填充（RJ：不要渐变）
+                    TierSliderStyle.fill(dark, c.accent),
                     Offset(0f, top), Size(fillW, trackH), r,
                 )
             }

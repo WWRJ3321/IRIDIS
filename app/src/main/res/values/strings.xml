@@ -2624,8 +2624,19 @@
     <string name="b351_history">聊天记录</string>
     <string name="b351_me">我</string>
     <string name="b351_me_sub">记忆</string>
-    <string name="b351_n1">侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；本地 API 挪到了「设置」里。</string>
-    <string name="b351_n2">侧边栏右上角新增「我」，点一下就能打开记忆设置。</string>
+    <string name="b351_n1">侧边栏换了新样子：搜索、新对话、聊天记录和常用工具分成一块块圆角卡片，一眼就能找到；聊天记录多了也能上下滑，右边有滚动条；本地 API 挪到了「设置」里。</string>
+    <string name="b351_n2">侧边栏左上角新增「监控」卡，随时看 CPU、内存和模型状态；记忆设置在「设置 › 上下文、记忆和知识库」。</string>
     <string name="b351_n3">开屏动画落到主页时不再跳一下；标志的颜色也和桌面图标统一成同一种渐变。</string>
     <string name="b351_iris_flower">IRIDIS 是鸢尾花的意思</string>
+    <string name="b351_n4">按钮、卡片改成纯色，看着更干净；「设置 › 外观」里可以关掉开屏动画。</string>
+    <string name="b351_n5">「此次更新」改为等开屏动画结束后再弹出，不再和开屏挤在一起。</string>
+    <string name="mon351_title">监控</string>
+    <string name="mon351_cpu">应用 CPU %s</string>
+    <string name="mon351_mem">内存 %1$s / 剩 %2$s</string>
+    <string name="mon351_no_model">未加载模型</string>
+    <string name="mon351_loading">加载中…</string>
+    <string name="mon351_generating">生成中</string>
+    <string name="mon351_idle">空闲</string>
+    <string name="splash351_title">开屏动画</string>
+    <string name="splash351_sub">打开 App 时播放标志动画；关掉后直接进入主页</string>
 </resources>

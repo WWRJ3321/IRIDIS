@@ -298,6 +298,8 @@ data class AppSettings(
     val warnPopups: Boolean = true,
     /** 2.7.2：崩溃后显示报告（上次意外退出的弹窗）；false = 不弹，只记日志。弹窗里的「不再提示」就是关掉它。 */
     val crashReportPopup: Boolean = true,
+    /** 3.5.1 第 2 包：开屏动画（设置 › 外观）；false = 冷启动直接进主页，不播标志动画。 */
+    val splashAnimation: Boolean = true,
     /** Keep generating in the background (foreground service + progress notification). */
     val backgroundGeneration: Boolean = true,
     val askedNotificationPermission: Boolean = false,

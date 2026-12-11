@@ -2623,8 +2623,19 @@
     <string name="b351_history">チャット履歴</string>
     <string name="b351_me">自分</string>
     <string name="b351_me_sub">メモリー</string>
-    <string name="b351_n1">サイドバーを一新：検索・新しい会話・チャット履歴・よく使うツールを角丸カードに分け、ひと目で見つかるようにしました。ローカル API は「設定」に移動しました。</string>
-    <string name="b351_n2">サイドバー右上に「自分」を追加。タップするとメモリーの設定を開けます。</string>
+    <string name="b351_n1">サイドバーを一新：検索・新しい会話・チャット履歴・よく使うツールを角丸カードに分け、ひと目で見つかるようにしました。履歴が多くてもスクロールでき、右側にスクロールバーが出ます。ローカル API は「設定」に移動しました。</string>
+    <string name="b351_n2">サイドバー左上に「モニター」カードを追加。CPU・メモリ・モデルの状態がひと目でわかります。メモリーの設定は「設定 › コンテキスト・記憶・ナレッジベース」にあります。</string>
     <string name="b351_n3">起動アニメーションがホーム画面に着地するときのカクつきを解消。ロゴの色もアプリアイコンと同じグラデーションにそろえました。</string>
     <string name="b351_iris_flower">IRIDIS はアヤメ（アイリス）の花のこと</string>
+    <string name="b351_n4">ボタンやカードを単色にして、すっきりした見た目にしました。「設定 › 外観」で起動アニメーションをオフにできます。</string>
+    <string name="b351_n5">「今回の更新」は起動アニメーションが終わってから表示されるようになり、重なって出なくなりました。</string>
+    <string name="mon351_title">モニター</string>
+    <string name="mon351_cpu">アプリ CPU %s</string>
+    <string name="mon351_mem">メモリ %1$s / 空き %2$s</string>
+    <string name="mon351_no_model">モデル未読み込み</string>
+    <string name="mon351_loading">読み込み中…</string>
+    <string name="mon351_generating">生成中</string>
+    <string name="mon351_idle">待機中</string>
+    <string name="splash351_title">起動アニメーション</string>
+    <string name="splash351_sub">アプリ起動時にロゴのアニメーションを再生します。オフにするとすぐホーム画面に入ります。</string>
 </resources>

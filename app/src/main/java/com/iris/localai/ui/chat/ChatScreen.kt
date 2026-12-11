@@ -180,15 +180,15 @@ fun ChatScreen(
     onOpenToolbox: () -> Unit = {},
     onOpenVoiceSettings: () -> Unit,
     onOpenApi: () -> Unit,
-    /** 3.5.1 侧边栏「个人」格 → 上下文 · 记忆 · 知识库。 */
-    onOpenMemory: () -> Unit = {},
+    /** 3.5.1 第 2 包：侧边栏「监控」格 → 设置 › 性能与资源（原「我」格入口在设置 › 上下文 · 记忆 · 知识库）。 */
+    onOpenPerformance: () -> Unit = {},
 ) {
     // 对话文字大小：只给对话页提供倍数（消息、思考块、输入框读它），其余页面保持 1f。
     val textScale by vm.settings.collectAsStateWithLifecycle()
     androidx.compose.runtime.CompositionLocalProvider(
         com.iris.localai.ui.theme.LocalChatTextScale provides com.iris.localai.data.ChatTextScale.factor(textScale.chatTextScale),
     ) {
-        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenMemory)
+        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenPerformance)
     }
 }
 
@@ -203,7 +203,7 @@ private fun ChatScreenContent(
     onOpenVoiceSettings: () -> Unit,
     onOpenApi: () -> Unit,
     onOpenToolbox: () -> Unit = {},
-    onOpenMemory: () -> Unit = {},
+    onOpenPerformance: () -> Unit = {},
 ) {
     val c = Iris.colors
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -421,7 +421,10 @@ private fun ChatScreenContent(
                 onImageGen = { leaveViaDrawer(onOpenImageGen) },
                 onToolbox = { leaveViaDrawer(onOpenToolbox) },
                 onCharacters = { leaveViaDrawer(onOpenCharacters) },
-                onProfile = { leaveViaDrawer(onOpenMemory) },
+                onMonitor = { leaveViaDrawer(onOpenPerformance) },
+                monitorReady = ui.readyModel?.displayName,
+                monitorLoading = (ui.engine as? com.iris.localai.engine.EngineState.Loading)?.model?.displayName,
+                monitorGenerating = ui.isGenerating || backgroundRunId != null,
                 runningId = backgroundRunId,
                 open = drawer.targetValue == DrawerValue.Open,
                 trash = trash,
