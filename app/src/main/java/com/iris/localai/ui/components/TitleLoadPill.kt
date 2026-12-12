@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +82,24 @@ object TitleLoad {
     fun lingerOnFinish(seenRunningSerial: Long?, t: TaskProgress.Task?): Boolean =
         t != null && t.finished && seenRunningSerial != null && seenRunningSerial == t.serial
 
+    /**
+     * 3.5.8（灵动岛整理，接 RJ 12-13 00:54「标题胶囊自己展开」）：标题胶囊不只管模型加载，下载和生图也在这里显示，
+     * 有标题胶囊的页面不再在左下角弹黑岛。优先级：模型加载 > 生图 > 下载；[hidden] = 当前页面自己已显示进度的种类。
+     * 没有在跑的 → null（保持上一次的任务，好让「已完成」停留）。
+     */
+    fun pick(active: List<TaskProgress.Task>, hidden: Set<TaskProgress.Kind>): String? {
+        val running = active.filter { !it.finished }
+        running.firstOrNull { it.id == LoadIsland.ID }?.let { return it.id }
+        return running.filter { it.kind in SHOWN && it.kind !in hidden }
+            .sortedWith(compareBy<TaskProgress.Task> { SHOWN.indexOf(it.kind) }.thenBy { it.startedAt })
+            .firstOrNull()?.id
+    }
+    /** 标题胶囊接管的种类（加载属 OTHER，按 id 认）。 */
+    val SHOWN = listOf(TaskProgress.Kind.IMAGE_GEN, TaskProgress.Kind.DOWNLOAD)
+
+    /** 收起时右边的文字：加载中按百分比；结束时「已完成 / 失败」。 */
+    fun isLoad(id: String): Boolean = id == LoadIsland.ID
+
     /** 3.5.6（审查 10）：百分比文字；进度未知（percent < 0）不显示数字。 */
     fun percentText(percent: Int): String? = if (percent < 0) null else "${percent.coerceIn(0, 100)}%"
 }
@@ -93,7 +112,14 @@ object TitleLoad {
 fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
     val c = Iris.colors
     val reduce = LocalReduceMotion.current
-    val t by TaskProgress.slot(LoadIsland.ID).collectAsStateWithLifecycle()
+    // 3.5.8：跟着在跑的任务换槽（模型加载 > 生图 > 下载）；没有在跑的就停在上一个，好让结束状态停留
+    val active by TaskProgress.active.collectAsStateWithLifecycle()
+    val pageHidden = TitlePillHost.hidden
+    var id by remember { mutableStateOf(LoadIsland.ID) }
+    val picked = TitleLoad.pick(active, pageHidden)
+    LaunchedEffect(picked) { if (picked != null) id = picked }
+    DisposableEffect(Unit) { TitlePillHost.shown++; onDispose { TitlePillHost.shown-- } }
+    val t by remember(id) { TaskProgress.slot(id) }.collectAsStateWithLifecycle()
     var lingering by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
     // 3.5.6（审查 1）：记住看到过的「正在跑」那一次，只有 RUNNING→结束 才停留
@@ -161,7 +187,10 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
                                 CircularProgressIndicator(modifier = Modifier.size(14.dp), color = accent, strokeWidth = 2.dp, trackColor = accent.copy(alpha = 0.2f))
                             }
                         } else Text(
-                            I18n.s(if (st == TitleLoad.State.DONE) R.string.v355_load_done else R.string.v355_load_fail),
+                            I18n.s(
+                                if (st == TitleLoad.State.DONE) (if (TitleLoad.isLoad(id)) R.string.v355_load_done else R.string.b358_done)
+                                else (if (TitleLoad.isLoad(id)) R.string.v355_load_fail else R.string.b358_fail),
+                            ),
                             style = IrisType.label, color = accent, maxLines = 1,
                         )
                     }
@@ -169,7 +198,7 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
             }
             AnimatedVisibility(expanded, enter = if (reduce) fadeIn() else fadeIn() + expandVertically(expandFrom = Alignment.Top), exit = if (reduce) fadeOut() else fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)) {
                 Column(Modifier.widthIn(min = 240.dp, max = 300.dp).padding(start = 18.dp, end = 18.dp, bottom = 14.dp)) {
-                    Text(I18n.s(R.string.v355_loading) + " · " + (t?.subtitle ?: ""), style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (TitleLoad.isLoad(id)) I18n.s(R.string.v355_loading) + " · " + (t?.subtitle ?: "") else listOfNotNull(t?.title, t?.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "), style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(accent.copy(alpha = 0.18f))) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).clip(RoundedCornerShape(2.dp)).background(accent))
                     }
@@ -177,7 +206,7 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
                         Text(
                             I18n.s(R.string.v30_island_stop), style = IrisType.label, color = c.danger,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(c.danger.copy(alpha = 0.12f))
-                                .clickable { open = false; TaskProgress.requestStop(LoadIsland.ID) }.padding(horizontal = 16.dp, vertical = 7.dp),
+                                .clickable { open = false; TaskProgress.requestStop(id) }.padding(horizontal = 16.dp, vertical = 7.dp),
                         )
                     }
                 }
@@ -190,4 +219,13 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/**
+ * 3.5.8：标题胶囊在不在屏幕上（[shown] 计数，页面里的 TitleLoadPill 进出时加减），以及当前页面自己已显示进度的种类
+ * （[hidden]，MainActivity 按顶层页面写入）。在的话，左下角黑岛就不再显示生图 / 下载，两边不会重复。
+ */
+object TitlePillHost {
+    var shown by androidx.compose.runtime.mutableIntStateOf(0)
+    var hidden by mutableStateOf<Set<TaskProgress.Kind>>(emptySet())
 }

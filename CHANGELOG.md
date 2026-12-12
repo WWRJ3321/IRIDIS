@@ -2,6 +2,15 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.5.8
+
+- 下载模型和生图的进度也改到页面顶上的标题胶囊里显示：标题旁边转圈和百分比，点一下能看详情或停止；设置等页面不再在左下角弹黑色小岛。
+
+### 3.5.8 第 1 包（3050801）
+
+- 灵动岛整理（接 I-058「标题胶囊自己展开」）：TitleLoadPill 不再只盯 LoadIsland 槽，TitleLoad.pick 按「模型加载 > 生图 > 下载」挑在跑的任务，没有在跑的就停在上一个（结束状态照常停留 1.8 s）；展开卡片的说明、停止按钮跟着任务走（requestStop(id)），结束文字非加载任务用 b358_done / b358_fail。新 TitlePillHost：shown = 屏幕上标题胶囊计数（DisposableEffect 加减），hidden = MainActivity 按顶层页面写入「页面自己显示进度的种类」（生图页 = 生图 + 下载，下载页 = 下载），标题胶囊同样不重复显示。有标题胶囊且不在对话页时，左下角 DynamicIsland 额外隐藏 TitleLoad.SHOWN（生图 / 下载）；对话页仍是小圆点。
+- 测试：新增 V3050801Test；V300ReleaseTest / V310Test 期望 3.5.8。
+
 ## 3.5.7
 
 - 按住左上角菜单按钮往下拉，除了无痕、分享、重命名、删除，上面多了生图、工具箱、文件、设置四个工具；往右拉直接打开聊天记录。

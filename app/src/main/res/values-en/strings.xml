@@ -2686,4 +2686,7 @@
     <string name="b356_collapse">Hide loading details</string>
     <string name="b357_n1">Hold the menu button at the top left and pull down: above Incognito, Share, Rename and Delete you now get Image, Toolbox, Files and Settings. Pull right to open your chat history.</string>
     <string name="b357_n2">The last words of the voice glitch effect no longer get stuck as blocks, the coordinate tags no longer pile up, and the tracking line no longer crosses the text like a strikethrough. Typing or handwriting clears the effect at once.</string>
+    <string name="b358_done">Done</string>
+    <string name="b358_fail">Failed</string>
+    <string name="b358_n1">Model downloads and image generation now show their progress in the title capsule at the top of the page, with a spinner and percentage. Tap it for details or to stop. Settings and other pages no longer pop a black island at the bottom left.</string>
 </resources>

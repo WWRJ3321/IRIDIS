@@ -421,6 +421,13 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTour
     }
     // 3.0 应用内灵动岛：所在页面自己显示进度的任务种类不上岛
     val top = stack.last()
+    // 3.5.8：页面自己显示进度的种类（标题胶囊也不再重复显示）
+    val pageOwn = buildSet {
+        if (top == Route.IMAGEGEN.name) { add(com.iris.localai.task.TaskProgress.Kind.IMAGE_GEN); add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD) }
+        if (top == Route.DOWNLOAD_MODELS.name) add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD)
+    }
+    androidx.compose.runtime.SideEffect { com.iris.localai.ui.components.TitlePillHost.hidden = pageOwn }
+    val titlePill = com.iris.localai.ui.components.TitlePillHost.shown > 0 && top != Route.CHAT.name
     com.iris.localai.ui.island.DynamicIsland(
         enabled = appSettings.dynamicIsland && !tour.active,
         bottomPad = if (top == Route.CHAT.name) 146f else 16f, // 对话页放在输入框卡片上方
@@ -429,6 +436,8 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTour
             if (top == Route.IMAGEGEN.name) { add(com.iris.localai.task.TaskProgress.Kind.IMAGE_GEN); add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD) } // 生图页的模型卡片自己显示下载进度
             if (top == Route.DOWNLOAD_MODELS.name) add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD)
             add(com.iris.localai.task.TaskProgress.Kind.OTHER) // 对话页底部已有加载行；3.5.5 其他页由顶上标题胶囊展开显示加载（RJ），不再上黑岛
+            // 3.5.8：有标题胶囊的页面，生图 / 下载也由标题胶囊显示，不再上黑岛
+            if (titlePill) addAll(com.iris.localai.ui.components.TitleLoad.SHOWN)
         },
         onOpen = { t ->
             when (t.kind) {

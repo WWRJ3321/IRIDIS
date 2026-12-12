@@ -2686,4 +2686,7 @@
     <string name="b356_collapse">Ocultar detalles de carga</string>
     <string name="b357_n1">Mantén el botón de menú arriba a la izquierda y desliza hacia abajo: sobre Incógnito, Compartir, Renombrar y Eliminar ahora tienes Imagen, Herramientas, Archivos y Ajustes. Desliza a la derecha para abrir el historial.</string>
     <string name="b357_n2">En el efecto glitch de voz las últimas letras ya no se quedan como bloques, las etiquetas de coordenadas no se amontonan y la línea de rastreo ya no tacha el texto. Escribir o usar escritura a mano lo quita al instante.</string>
+    <string name="b358_done">Listo</string>
+    <string name="b358_fail">Error</string>
+    <string name="b358_n1">Las descargas de modelos y la generación de imágenes ahora muestran su progreso en la cápsula del título, arriba de la página, con indicador y porcentaje. Tócala para ver detalles o detener. Ajustes y otras páginas ya no muestran la isla negra abajo a la izquierda.</string>
 </resources>

@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.5.8（3.5.x 最后一版）：灵动岛整理——下载 / 生图进度也进标题胶囊。
+        Release("3.5.8", listOf(
+            f(R.string.b358_n1, "下载模型和生图的进度也改到页面顶上的标题胶囊里显示：标题旁边转圈和百分比，点一下能看详情或停止；设置等页面不再在左下角弹黑色小岛。"),
+        )),
         // 3.5.7（RJ 12-13 03:0x）：下拉式侧边栏（右滑历史、下滑工具）+ 修语音故障效果卡住。
         Release("3.5.7", listOf(
             f(R.string.b357_n1, "按住左上角菜单按钮往下拉，除了无痕、分享、重命名、删除，上面多了生图、工具箱、文件、设置四个工具；往右拉直接打开聊天记录。"),
