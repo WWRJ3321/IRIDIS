@@ -998,6 +998,8 @@ private fun ChatScreenContent(
                     unloadEnabled = !(ui.isGenerating || backgroundRunId != null),
                     onUnload = { modelMenu = false; vm.unloadModel() },
                     onLiveParams = { modelMenu = false; liveParams = true },
+                    speedTier = settings.resourceTier,
+                    onSpeedTier = vm::setResourceTier,
                 )
             }
             if (liveParams) {

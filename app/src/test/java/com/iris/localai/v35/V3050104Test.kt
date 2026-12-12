@@ -152,7 +152,9 @@ class V3050104Test {
         val body = card.substringAfter("verticalArrangement = Arrangement.spacedBy(2.dp)")
         // 标题行之下只剩 3 行：CPU、内存、模型（「空闲 / 生成中」并入状态点与模型行）
         val lines = Regex("\n        (com\\.iris\\.localai\\.ui\\.components\\.FitText|Text)\\(").findAll(body).count()
-        assertEquals(3, lines)
+        // 3.5.4（I-051）：去字，改两条进度条
+        assertEquals(0, lines)
+        assertEquals(2, Regex("MonitorBar\\(").findAll(body).count())
         assertFalse(body.contains("FitText(state"))
         assertTrue(card.contains("\$title · \$cpu · \$mem · \$modelLine · \$state")) // 读屏仍是完整读数
         assertTrue(DrawerMonitor.PAD_H_DP in 8..12)

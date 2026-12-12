@@ -993,9 +993,30 @@ private fun MonitorCard(
             StatusDot(dot, active = generating || model == DrawerMonitor.Model.LOADING, size = 7.dp)
         }
         Spacer(Modifier.weight(1f))
-        com.iris.localai.ui.components.FitText(cpu, style = IrisType.micro, color = soft)
-        com.iris.localai.ui.components.FitText(mem, style = IrisType.micro, color = soft)
-        Text(modelLine, style = IrisType.micro.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 3.5.4（I-051）：去字，只留两条进度条（CPU / RAM）；模型状态看右上状态点，完整读数在读屏文字里。
+        MonitorBar("CPU", DrawerMonitor.cpuFraction(snap.cpuPercent), soft, white)
+        Spacer(Modifier.height(IrisDimens.space4))
+        MonitorBar("RAM", DrawerMonitor.memFraction(snap.availMemBytes, snap.totalMemBytes), soft, white)
+    }
+}
+
+/** 3.5.4（I-051）：监控卡里的一条：左标签、右百分比，下面一条圆头进度条（白色、半透明槽）。 */
+@Composable
+private fun MonitorBar(label: String, fraction: Float?, soft: Color, strong: Color) {
+    val anim by androidx.compose.animation.core.animateFloatAsState(fraction ?: 0f, IrisMotion.Color.float(), label = "monBar")
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = IrisType.micro, color = soft, maxLines = 1, modifier = Modifier.weight(1f))
+            Text(DrawerMonitor.percent(fraction), style = IrisType.micro.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = strong, maxLines = 1)
+        }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(DrawerMonitor.BAR_DP.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+            drawRoundRect(strong.copy(alpha = 0.28f), cornerRadius = r)
+            if (fraction != null) {
+                val w = size.width * anim.coerceIn(DrawerMonitor.BAR_MIN, 1f)
+                drawRoundRect(strong, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = r)
+            }
+        }
     }
 }
 

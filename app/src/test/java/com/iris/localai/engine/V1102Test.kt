@@ -80,15 +80,17 @@ class V1102Test {
     @Test fun thinkingAndSpeedStayInTheBottomRow() {
         val b = composerBody
         val d = com.iris.localai.data.HomeLayout.DEFAULT
-        assertEquals(listOf(com.iris.localai.data.HomeItem.THINK, com.iris.localai.data.HomeItem.SPEED), d.start(com.iris.localai.data.HomeLayout.Row.LOWER))
+        // 3.5.4：思考上移到上排，速度进模型菜单；下排只剩语音（与文字区同排）
+        assertTrue(d.start(com.iris.localai.data.HomeLayout.Row.LOWER).isEmpty())
+        assertTrue(com.iris.localai.data.HomeItem.THINK in d.start(com.iris.localai.data.HomeLayout.Row.UPPER))
         assertEquals(listOf(com.iris.localai.data.HomeItem.VOICE), d.end(com.iris.localai.data.HomeLayout.Row.LOWER))
         val field = b.indexOf("BasicTextField(")
         val lower = b.indexOf("LayoutRow(layout, HomeLayout.Row.LOWER")
         assertTrue(field in 1 until lower)
-        // 智能体 + 技能 (2.2) pills + 思考 (ThinkPill) + one speed chip
+        // 智能体 + 技能 (2.2) pills + 思考 (ThinkPill); 3.5.4 no speed chip in the composer
         assertEquals(2, Regex("ComposerPill\\(").findAll(b).count())
         assertEquals(1, Regex("ThinkPill\\(").findAll(b).count())
-        assertEquals(1, Regex("SpeedChip\\(").findAll(b).count())
+        assertEquals(0, Regex("SpeedChip\\(").findAll(b).count())
     }
 
     @Test fun roundActionFollowsTheOldRules() {

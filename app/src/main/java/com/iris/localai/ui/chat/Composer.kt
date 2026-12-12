@@ -351,7 +351,6 @@ fun Composer(
                     icon = IrisIcons.Think,
                     modifier = Modifier.tourTarget(TourId.THINK),
                 )
-                HomeItem.SPEED -> SpeedChip(state.resourceTier, onResourceTier)
                 // one long accent capsule. Tap = 语音通话, long-press = 语音输入 (slide up to cancel);
                 // with text / attachments 发送, while generating 停止.
                 HomeItem.VOICE -> {
@@ -401,7 +400,10 @@ fun Composer(
         // indicator just fades out in place (an overlay, no height of its own), so the field never jumps.
         val dictMode = DictationOverlay.of(recording, state.text)
         val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, IrisMotion.Color.float(), label = "fieldAlpha")
-        Box(Modifier.tourTarget(TourId.INPUT)) {
+        // 3.5.4（I-050）：下排只有右边按钮（默认＝语音）时，文字区和它们同一排——输入框就是上下两层。
+        val inlineLower = layout.start(HomeLayout.Row.LOWER).isEmpty() && !layout.isEmpty(HomeLayout.Row.LOWER)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Box(Modifier.weight(1f).tourTarget(TourId.INPUT)) {
                 // Beta2: hold a TextFieldValue so text set from outside (dictation, translate, draft)
                 // puts the cursor after the last character instead of leaving it at the start.
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
@@ -472,7 +474,17 @@ fun Composer(
             }
         }
 
-        if (!layout.isEmpty(HomeLayout.Row.LOWER)) {
+        if (inlineLower) {
+            Spacer(Modifier.width(IrisSpace.S))
+            Row(
+                Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
+            ) { layout.end(HomeLayout.Row.LOWER).forEach { key(it) { renderItem(it) } } }
+        }
+        }
+
+        if (!inlineLower && !layout.isEmpty(HomeLayout.Row.LOWER)) {
             // the left side scrolls on a very narrow screen instead of squeezing the buttons.
             LayoutRow(layout, HomeLayout.Row.LOWER, Modifier, renderItem)
         }
@@ -542,31 +554,6 @@ fun LevelBars(level: Float, bars: Int = 5, color: Color = Iris.colors.onAccentCo
     }
 }
 
-private val TIERS = ResourceTier.entries
-
-/**
- * the composer sets how much of the phone inference may use (threads, which cores,
- * priority, batch size, whether 自动 may use the GPU); the model then runs as fast as that allows.
- * shown as a speed ([SpeedLevel]) — same setting, same behaviour.
- * 3.2.0: works like 思考 — tap steps to the next speed, long-press opens the 档位条 (slide, release);
- * no arrow and no card any more, the pill itself goes white → blue with the speed.
- */
-@Composable
-private fun SpeedChip(tier: Int, onChange: (Int) -> Unit) {
-    val c = Iris.colors
-    val t = tier.coerceIn(0, TIERS.lastIndex)
-    val speed = SpeedLevel.ofTier(t)
-    LevelPill(
-        speed.label, selected = false, current = t + 1, labels = SpeedLevel.labels,
-        enabled = true, onClick = { onChange((t + 1) % TIERS.size) }, onDisabledClick = null,
-        onPick = { lv -> onChange((lv - 1).coerceIn(0, TIERS.lastIndex)) },
-        icon = Icons.Rounded.Bolt, toggle = false,
-        bg = ComposerPillStyle.speedBackground(t, c.accent, c.surfaceVariant),
-        fg = ComposerPillStyle.speedContent(t, c.onAccent, c.text),
-        modifier = Modifier.tourTarget(TourId.SPEED).semantics { contentDescription = I18n.s(R.string.chat_b9fef6, ComposerText.SPEED, speed.label) },
-    )
-}
-
 /**
  * the resource card sits [gap] above the chip — and above the top of the composer, so it
  * never covers the text field — or [gap] below the chip when it does not fit above. Horizontally
@@ -604,3 +591,8 @@ object ResourcePopupMath {
     }
 }
 
+
+/** 3.5.4（I-050）：文字区与语音按钮同排时，按钮离底边的距离（与单行文字的中线对齐）。 */
+internal object ComposerInline {
+    const val BOTTOM_PAD_DP = 4
+}

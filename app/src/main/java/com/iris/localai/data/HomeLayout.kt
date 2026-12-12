@@ -42,7 +42,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
      * 不同组、目标排已满时原样返回。
      */
     fun move(item: HomeItem, row: Row, end: Boolean, pos: Int): HomeLayout {
-        if (row.group != item.group) return this
+        if (row.group != item.group || item.retired) return this
         val without = rows.mapValues { (_, s) -> Sides(s.start - item, s.end - item) }
         val target = without[row] ?: Sides()
         if (target.all.size >= cap(row)) return this
@@ -68,8 +68,9 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
 
         val DEFAULT = HomeLayout(mapOf(
             Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.NEW_CHAT)),
-            Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS), listOf(HomeItem.ATTACH)),
-            Row.LOWER to Sides(listOf(HomeItem.THINK, HomeItem.SPEED), listOf(HomeItem.VOICE)),
+            // 3.5.4（I-050，RJ 12-12）：输入框两层——上排 智能体 / 技能 / 思考 + 附件，下排 文字区 + 语音；速度移到顶部模型菜单。
+            Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), listOf(HomeItem.ATTACH)),
+            Row.LOWER to Sides(emptyList(), listOf(HomeItem.VOICE)),
         ))
 
         fun rowsOf(group: Group): List<Row> = Row.entries.filter { it.group == group }
@@ -88,7 +89,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
                 if (row in rows) continue
                 val halves = part.substring(colon + 1).split('/')
                 fun items(s: String?): MutableList<HomeItem> = s.orEmpty().split('.').mapNotNull { n ->
-                    HomeItem.entries.firstOrNull { it.name == n }?.takeIf { it.group == row.group && seen.add(it) }
+                    HomeItem.entries.firstOrNull { it.name == n }?.takeIf { !it.retired && it.group == row.group && seen.add(it) }
                 }.toMutableList()
                 val st = items(halves.getOrNull(0)); val en = items(halves.getOrNull(1))
                 while (st.size + en.size > cap(row)) { val drop = if (en.isNotEmpty()) en.removeAt(en.lastIndex) else st.removeAt(st.lastIndex); seen.remove(drop) }
@@ -96,7 +97,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
             }
             var out = HomeLayout(Row.entries.associateWith { rows[it] ?: Sides() })
             for (item in HomeItem.entries) {
-                if (item in seen) continue
+                if (item in seen || item.retired) continue
                 val def = DEFAULT.placeOf(item)!!
                 val tries = listOf(def.row) + rowsOf(item.group).filter { it != def.row }
                 val row = tries.firstOrNull { out.count(it) < cap(it) } ?: return DEFAULT
@@ -109,7 +110,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
 }
 
 /** 主页上能换位置的按钮。 */
-enum class HomeItem(val group: HomeLayout.Group) {
+enum class HomeItem(val group: HomeLayout.Group, val retired: Boolean = false) {
     MENU(HomeLayout.Group.TOP),
     MODEL(HomeLayout.Group.TOP),
     CHARACTER(HomeLayout.Group.TOP),
@@ -118,6 +119,7 @@ enum class HomeItem(val group: HomeLayout.Group) {
     SKILLS(HomeLayout.Group.COMPOSER),
     ATTACH(HomeLayout.Group.COMPOSER),
     THINK(HomeLayout.Group.COMPOSER),
-    SPEED(HomeLayout.Group.COMPOSER),
+    /** 3.5.4：速度移到顶部模型菜单（三档切换），不再是输入框按钮；名字留着，旧布局串里的 SPEED 读回时丢掉。 */
+    SPEED(HomeLayout.Group.COMPOSER, retired = true),
     VOICE(HomeLayout.Group.COMPOSER),
 }

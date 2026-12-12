@@ -42,6 +42,19 @@ internal object DrawerMonitor {
         else -> String.format(Locale.US, "%dM", (b / (1024.0 * 1024)).toLong())
     }
 
+    /**
+     * 3.5.4（I-051，RJ：监控卡太杂，去字）：进度条用的比例 0..1。CPU = 本应用 CPU；RAM = 整机已用（总量 − 可用）/ 总量。
+     * 读不到 → null（画空槽、数字「—」）。
+     */
+    fun cpuFraction(p: Float?): Float? = p?.takeIf { !it.isNaN() }?.let { (it / 100f).coerceIn(0f, 1f) }
+    fun memFraction(avail: Long?, total: Long?): Float? =
+        if (avail == null || total == null || total <= 0 || avail < 0) null else ((total - avail).toFloat() / total).coerceIn(0f, 1f)
+    /** 百分比文字："43%"；null → "—"。 */
+    fun percent(f: Float?): String = if (f == null) "—" else String.format(Locale.US, "%.0f%%", f * 100f)
+    /** 进度条高度（dp）与条里最少画出的长度（有读数但很小时也看得见）。 */
+    const val BAR_DP = 5
+    const val BAR_MIN = 0.04f
+
     /** 模型状态：加载中优先，其次已加载。 */
     fun model(ready: String?, loading: String?): Model = when {
         loading != null -> Model.LOADING

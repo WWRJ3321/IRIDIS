@@ -30,9 +30,8 @@ class V320GridTest {
 
     @Test fun speedHasNoArrowNorCard() {
         val c = src("java/com/iris/localai/ui/chat/Composer.kt")
-        val chip = c.substring(c.indexOf("private fun SpeedChip("), c.indexOf("internal class AbovePopupPosition"))
-        assertTrue(chip.contains("LevelPill("))
-        assertFalse(chip.contains("KeyboardArrowDown"))
+        // 3.5.4：速度胶囊移出输入框，改为模型菜单里的三档分段
+        assertFalse(c.contains("private fun SpeedChip("))
         assertFalse(c.contains("ResourceCard("))
         assertTrue(src("java/com/iris/localai/ui/chat/ChatScreen.kt").contains("horizontal = IrisDimens.screenMargin, vertical = IrisDimens.space8"))
     }

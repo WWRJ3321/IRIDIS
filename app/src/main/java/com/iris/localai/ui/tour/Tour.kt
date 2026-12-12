@@ -120,7 +120,6 @@ object TourSteps {
         TourStep(TourId.SKILLS, TourScreen.CHAT, R.string.tour253_skills_t, R.string.tour253_skills_b),
         TourStep(TourId.ATTACH, TourScreen.CHAT, R.string.tour253_attach_t, R.string.tour253_attach_b),
         TourStep(TourId.THINK, TourScreen.CHAT, R.string.tour253_think_t, R.string.tour253_think_b, passThrough = true),
-        TourStep(TourId.SPEED, TourScreen.CHAT, R.string.tour253_speed_t, R.string.tour253_speed_b),
         TourStep(TourId.VOICE, TourScreen.CHAT, R.string.tour253_voice_t, R.string.tour253_voice_b),
         TourStep(TourId.DRAWER_NAV, TourScreen.DRAWER, R.string.tour253_drawer_t, R.string.tour253_drawer_b),
         // ---- models ----

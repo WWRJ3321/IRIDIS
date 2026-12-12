@@ -18,8 +18,8 @@ class V3050301Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050301")); assertTrue(g.contains("versionName = \"3.5.3\""))
-        val r = UpdateNotes.RELEASES.first()
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050301)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.3" }
         assertEquals("3.5.3", r.version); assertTrue(r.items.size in 1..5)
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
             for (i in 1..5) assertTrue("$d b353_n$i", res("$d/strings.xml").contains("name=\"b353_n$i\""))

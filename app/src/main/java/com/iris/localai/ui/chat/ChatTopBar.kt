@@ -65,6 +65,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Info
@@ -331,6 +334,9 @@ internal fun ModelMorphPanel(
     unloadEnabled: Boolean = true,
     onUnload: () -> Unit = {},
     onLiveParams: () -> Unit = {},
+    /** 3.5.4（I-050）：速度（低速 / 高速 / 极速 = 资源档位 0..2）从输入框挪到这里，三档切换。 */
+    speedTier: Int = 1,
+    onSpeedTier: (Int) -> Unit = {},
 ) {
     val c = Iris.colors
     MorphPanel(progress, expanded, pillInRoot, onDismiss, I18n.s(R.string.chat_def9e9),
@@ -360,6 +366,7 @@ internal fun ModelMorphPanel(
                         }
                         }
                         if (models.isNotEmpty()) MorphHairline()
+                        ModelMenuSpeed(speedTier, enabled = expanded, onSpeedTier)
                         // one entry for the merged 模型与加载 page (models + 档位 + load settings)
                         CompactMenuRow(ModelMenuText.MODELS_AND_LOADING, Icons.Outlined.Tune) { if (expanded) onManage() }
                         // 3.3.6b：即时参数（改了下一条消息就生效，不重载）
@@ -503,5 +510,23 @@ internal fun CompactMenuRow(text: String, icon: androidx.compose.ui.graphics.vec
     ) {
         Icon(icon, null, tint = c.textSecondary.copy(alpha = c.textSecondary.alpha * a), modifier = Modifier.size(18.dp))
         Text(text, style = IrisType.menuItem.copy(fontSize = IrisFontSize.S, lineHeight = 20.sp), color = c.text.copy(alpha = c.text.alpha * a), maxLines = 1, modifier = Modifier.padding(start = IrisSpace.S))
+    }
+}
+
+/** 3.5.4（I-050）：模型菜单里的速度三档（闪电图标 + 分段：低速 / 高速 / 极速），与设置 › 性能与资源同一项。 */
+@Composable
+internal fun ModelMenuSpeed(tier: Int, enabled: Boolean, onChange: (Int) -> Unit) {
+    val c = Iris.colors
+    val t = tier.coerceIn(0, SpeedLevel.entries.lastIndex)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = IrisSpace.L, vertical = IrisSpace.XS)
+            .semantics { contentDescription = I18n.s(R.string.chat_b9fef6, ComposerText.SPEED, SpeedLevel.ofTier(t).label) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Bolt, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(IrisSpace.S))
+        com.iris.localai.ui.components.SegmentedControl(
+            SpeedLevel.labels, t, { if (enabled && it != t) onChange(it) }, Modifier.weight(1f),
+        )
     }
 }

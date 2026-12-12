@@ -2670,4 +2670,7 @@
     <string name="b353_n3">Descargas › Recomendados añade el Nanbeige 4.3 3B oficial (Q4_K_M).</string>
     <string name="b353_n4">En modo oscuro, la pantalla de inicio ahora es negra en lugar de un destello blanco.</string>
     <string name="b353_n5">En móviles Qualcomm con GPU, la caché KV usa F16 automáticamente para que una KV cuantizada ya no lo ralentice ni lo cierre.</string>
+    <string name="b354_n1">El cuadro de entrada ahora tiene dos niveles: arriba Agente, Habilidades, Pensar y adjuntos; abajo el texto y el botón de voz.</string>
+    <string name="b354_n2">Lento / Rápido / Máximo pasa al menú de modelos de arriba, con un selector de tres posiciones.</string>
+    <string name="b354_n3">La tarjeta Monitor de la barra lateral cambia el texto por dos barras, CPU y RAM, legibles de un vistazo.</string>
 </resources>

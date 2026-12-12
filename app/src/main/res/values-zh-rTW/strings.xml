@@ -2670,4 +2670,7 @@
     <string name="b353_n3">下載 › 推薦 新增南北閣官方 Nanbeige 4.3 3B（Q4_K_M）。</string>
     <string name="b353_n4">深色模式下開屏改成黑底，不再一片白閃眼。</string>
     <string name="b353_n5">高通手機用 GPU 跑模型時，KV 快取自動用 F16，避免設成量化 KV 後變慢或閃退。</string>
+    <string name="b354_n1">輸入框改成上下兩層：上面一排是智慧體、技能、思考和附件，下面是打字區和語音按鈕。</string>
+    <string name="b354_n2">低速 / 高速 / 極速 移到頂部模型選單裡，點一下就能三檔切換。</string>
+    <string name="b354_n3">側邊欄「監控」卡去掉了大段文字，改成 CPU 和記憶體兩條進度條，一眼就能看清。</string>
 </resources>

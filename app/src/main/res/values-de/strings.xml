@@ -2670,4 +2670,7 @@
     <string name="b353_n3">Download › Empfohlen: neu ist das offizielle Nanbeige 4.3 3B (Q4_K_M).</string>
     <string name="b353_n4">Im dunklen Modus ist der Startbildschirm jetzt schwarz statt grell weiß.</string>
     <string name="b353_n5">Auf Qualcomm-Handys mit GPU nutzt der KV-Cache jetzt automatisch F16, damit ein quantisierter KV-Cache nicht mehr bremst oder abstürzt.</string>
+    <string name="b354_n1">Das Eingabefeld hat jetzt zwei Ebenen: oben Agent, Skills, Denken und Anhänge, unten Textfeld und Sprachtaste.</string>
+    <string name="b354_n2">Langsam / Schnell / Max ist jetzt im Modellmenü oben, als Dreifach-Umschalter.</string>
+    <string name="b354_n3">Die Monitor-Karte in der Seitenleiste zeigt statt viel Text nur noch zwei Balken für CPU und RAM.</string>
 </resources>

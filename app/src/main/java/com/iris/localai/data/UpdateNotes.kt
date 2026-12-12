@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.5.4（RJ 12-12 18:20 定）：输入框两层 + 速度进模型菜单（I-050）、监控卡进度条（I-051）。
+        Release("3.5.4", listOf(
+            f(R.string.b354_n1, "输入框改成上下两层：上面一排是智能体、技能、思考和附件，下面是打字区和语音按钮。"),
+            f(R.string.b354_n2, "低速 / 高速 / 极速 移到顶部模型菜单里，点一下就能三档切换。"),
+            f(R.string.b354_n3, "侧边栏「监控」卡去掉了大段文字，改成 CPU 和内存两条进度条，一眼就能看清。"),
+        )),
         // 3.5.3（RJ 12-12 定 3.5.x 到 3.5.8）：三个小修 + 南北阁 4.3 + 高通 GPU 量化 KV。
         Release("3.5.3", listOf(
             f(R.string.b353_n1, "回答下面的引用来源收成一个「来源 · 几条」的小按钮，点开才竖着列出来，不再挤成一长排。"),

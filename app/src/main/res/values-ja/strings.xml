@@ -2670,4 +2670,7 @@
     <string name="b353_n3">ダウンロード › おすすめ に Nanbeige 公式の Nanbeige 4.3 3B（Q4_K_M）を追加。</string>
     <string name="b353_n4">ダークモードでは起動画面が黒になり、白く光らなくなりました。</string>
     <string name="b353_n5">Qualcomm 端末で GPU を使うと KV キャッシュは自動で F16 になり、量子化 KV で遅くなったり落ちたりしなくなりました。</string>
+    <string name="b354_n1">入力欄を上下2段に。上段はエージェント・スキル・思考・添付、下段は入力エリアと音声ボタンです。</string>
+    <string name="b354_n2">低速／高速／最速は上部のモデルメニューに移動し、3段階で切り替えられます。</string>
+    <string name="b354_n3">サイドバーの「モニター」カードは文字を減らし、CPUとメモリの2本のバーで一目で分かるようにしました。</string>
 </resources>

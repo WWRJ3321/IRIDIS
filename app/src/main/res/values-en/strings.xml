@@ -2670,4 +2670,7 @@
     <string name="b353_n3">Download › Recommended adds Nanbeige’s official Nanbeige 4.3 3B (Q4_K_M).</string>
     <string name="b353_n4">In dark mode the splash screen is now black instead of a bright white flash.</string>
     <string name="b353_n5">On Qualcomm phones running a model on the GPU, the KV cache now uses F16 automatically, so a quantized KV setting no longer slows it down or crashes.</string>
+    <string name="b354_n1">The input box now has two layers: Agent, Skills, Thinking and attachments on top, the text field and voice button below.</string>
+    <string name="b354_n2">Low / High / Max speed moved into the model menu at the top, as a three-way switch.</string>
+    <string name="b354_n3">The sidebar Monitor card drops the wall of text for two bars, CPU and RAM, readable at a glance.</string>
 </resources>
