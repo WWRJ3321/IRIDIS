@@ -2684,4 +2684,6 @@
     <string name="b356_n3">Beim Sprach-Glitch-Effekt blenden Wörter jetzt sanft ein, auch der letzte transkribierte Satz bekommt den Effekt, und die Spurlinie springt nicht mehr von einer alten Position; aus anderen Apps geteilter Text wird an den Entwurf angehängt statt ihn zu ersetzen.</string>
     <string name="b356_expand">Ladedetails anzeigen</string>
     <string name="b356_collapse">Ladedetails ausblenden</string>
+    <string name="b357_n1">Menütaste oben links halten und nach unten ziehen: Über Inkognito, Teilen, Umbenennen und Löschen gibt es jetzt Bild, Werkzeuge, Dateien und Einstellungen. Nach rechts ziehen öffnet den Verlauf.</string>
+    <string name="b357_n2">Beim Sprach-Glitch-Effekt bleiben die letzten Zeichen nicht mehr als Blöcke stehen, die Koordinaten stapeln sich nicht mehr und die Spurlinie streicht den Text nicht mehr durch. Tippen oder Handschrift beendet den Effekt sofort.</string>
 </resources>

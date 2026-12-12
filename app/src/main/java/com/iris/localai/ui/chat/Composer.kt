@@ -449,7 +449,14 @@ fun Composer(
                 val glitch = rememberGlitch(state.text, typedText, voice = recording, enabled = !reduce)
                 BasicTextField(
                     value = fieldValue,
-                    onValueChange = { v -> tfv = v; typedText = v.text; if (v.text != state.text) onTextChange(v.text) },
+                    onValueChange = { v ->
+                        tfv = v; typedText = v.text
+                        if (v.text != state.text) {
+                            // 3.5.7：自己动手改字（键盘 / 手写 / 删字）时，语音特效立刻收掉，不留方块
+                            if (glitch.active()) glitch.reset()
+                            onTextChange(v.text)
+                        }
+                    },
                     visualTransformation = glitchTransformation(glitch),
                     onTextLayout = { glitch.layout = it },
                     textStyle = IrisType.message.copy(color = c.text, lineHeight = IrisType.row.lineHeight).chatScaled(),

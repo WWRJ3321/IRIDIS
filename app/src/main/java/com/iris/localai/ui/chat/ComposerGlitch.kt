@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.first
 import kotlin.math.max
 import kotlin.math.min
 
@@ -91,6 +92,9 @@ internal object GlitchInput {
         fun counts(now: Long): Boolean = recording || (stoppedAt > 0L && now - stoppedAt <= AFTER_RECORDING_MS)
     }
 
+    /** 进度 0..1；[t0] 在未来（时钟回拨）也按 0 算，超过 [DURATION_MS] 一律 1。 */
+    fun progress(now: Long, t0: Long): Float = ((now - t0).toFloat() / DURATION_MS).coerceIn(0f, 1f)
+
     /** 3.5.6（审查 3）：单字重画用的纯文字（去掉变换里加的透明 span，否则画出来还是透明的）。 */
     fun plainChar(text: CharSequence, i: Int): String = text.subSequence(i, i + 1).toString()
 }
@@ -104,7 +108,10 @@ internal class GlitchState {
     var frame = 0
     /** 上一次出字的位置（画追踪线）。 */
     var last: Offset? = null
-    fun progress(b: Burst): Float = ((now - b.t0).toFloat() / GlitchInput.DURATION_MS).coerceIn(0f, 1f)
+    fun progress(b: Burst): Float = GlitchInput.progress(now, b.t0)
+    /** 墙钟兜底：过期的段不管帧循环有没有跑到都不再藏字 / 画块。 */
+    fun live(): List<Burst> { val t = System.currentTimeMillis(); return bursts.filter { GlitchInput.progress(t, it.t0) < 1f } }
+    fun prune(t: Long) { bursts.removeAll { GlitchInput.progress(t, it.t0) >= 1f } }
     fun active(): Boolean = bursts.isNotEmpty()
     /** 新一次听写 / 清空输入框：追踪线不再从旧位置拉过来。 */
     fun reset() { last = null; bursts.clear() }
@@ -129,11 +136,16 @@ internal fun rememberGlitch(text: String, typed: String?, voice: Boolean, enable
         g.bursts.removeAll { it.end > text.length }
         g.bursts += GlitchState.Burst(r.first, r.last + 1, now, (text.length * 7919 + r.first) and 0xFFFF, from = g.last)
     }
-    LaunchedEffect(g.active()) {
-        while (g.active()) {
-            withFrameNanos { }
-            g.now = System.currentTimeMillis(); g.frame++
-            g.bursts.removeAll { g.progress(it) >= 1f }
+    // 3.5.7：帧循环常驻。旧写法按 active() 当 key 重启，若同一帧里「最后一段刚结束 → 新一段又进来」，
+    // key 没变、循环却已退出，新字就永远停在点阵 / 方块（RJ 12-13 录屏）。
+    LaunchedEffect(Unit) {
+        while (true) {
+            androidx.compose.runtime.snapshotFlow { g.bursts.isNotEmpty() }.first { it }
+            while (g.active()) {
+                withFrameNanos { }
+                g.now = System.currentTimeMillis(); g.frame++
+                g.prune(g.now)
+            }
         }
     }
     return g
@@ -141,9 +153,10 @@ internal fun rememberGlitch(text: String, typed: String?, voice: Boolean, enable
 
 /** 新字按进度渐显（前段透明，让点阵占位）。 */
 internal fun glitchTransformation(g: GlitchState): VisualTransformation = VisualTransformation { text ->
-    if (g.bursts.isEmpty()) return@VisualTransformation TransformedText(text, OffsetMapping.Identity)
+    val live = g.live()
+    if (live.isEmpty()) return@VisualTransformation TransformedText(text, OffsetMapping.Identity)
     val b = AnnotatedString.Builder(text)
-    for (burst in g.bursts) {
+    for (burst in live) {
         val s = burst.start.coerceIn(0, text.length); val e = burst.end.coerceIn(s, text.length)
         if (e > s) b.addStyle(SpanStyle(color = Color.Transparent), s, e)
     }
@@ -161,10 +174,12 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
     return this.drawWithContent {
         drawContent()
         val layout = g.layout ?: return@drawWithContent
-        if (g.bursts.isEmpty()) return@drawWithContent
         @Suppress("UNUSED_VARIABLE") val tick = g.now // 读一下，让每帧重画
+        val live = g.live()
+        if (live.isEmpty()) return@drawWithContent
         val len = layout.layoutInput.text.length
-        for (burst in g.bursts.toList()) {
+        val newest = live.last()
+        for (burst in live) {
             val p = g.progress(burst)
             val oa = GlitchInput.overlayAlpha(p)
             val ga = GlitchInput.glyphAlpha(p)
@@ -212,13 +227,16 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
             }
             val bx = box ?: continue
             if (oa <= 0f) continue
+            // 3.5.7：几段同时在场时只给最新一段挂标签和追踪线，免得标签叠成一串、线横穿已定形的字
+            if (burst !== newest) continue
             // 外框 + 坐标标签
             drawRect(accent.copy(alpha = 0.9f * oa), bx.topLeft, Size(bx.width, bx.height), style = Stroke(1f))
             val tag = measurer.measure(GlitchInput.label(bx.left.toInt(), bx.top.toInt()), tagStyle)
             val ty = if (bx.top - tag.size.height - 2f >= 0f) bx.top - tag.size.height - 2f else bx.bottom + 2f
             drawText(tag, topLeft = Offset(bx.left, ty), alpha = oa)
             // 追踪线：从这段出字时记下的上一次出字处连过来（整段特效期间都在，随 overlay 淡出）
-            val c = bx.center
+            // 3.5.7：锚在字框左下角（贴着行底走），不再从字中间横穿，看着像删除线
+            val c = Offset(bx.left, bx.bottom - 1f)
             burst.from?.let { from -> if (from != c) drawLine(accent.copy(alpha = 0.55f * oa), from, c, strokeWidth = 1f) }
             g.last = c
         }

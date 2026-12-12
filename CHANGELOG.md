@@ -2,6 +2,17 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.5.7
+
+- 按住左上角菜单按钮往下拉，除了无痕、分享、重命名、删除，上面多了生图、工具箱、文件、设置四个工具；往右拉直接打开聊天记录。
+- 修复：语音故障效果的最后几个字不会再一直停在方块上不变成字，坐标标签不再叠成一串，追踪线也不会像删除线一样横穿文字；自己打字或手写时效果马上收掉。
+
+### 3.5.7 第 1 包（3050701）
+
+- 修 RJ 12-13 02:31 录屏（故障输入）：rememberGlitch 的帧循环原来是 LaunchedEffect(g.active())，同一帧里「最后一段刚到期被移除 → 新一段又加进来」时 key 仍是 true、循环却已退出，新段的进度永远停在 0（字一直透明、点阵方块一直在）。改成常驻循环（snapshotFlow 等到有段再跑帧）；另加墙钟兜底 GlitchState.live()：变换（藏字）和叠层都只认没过期的段。几段同时在场时只给最新一段挂坐标标签和追踪线；追踪线锚在字框左下角（贴行底），不再从字中间横穿像删除线。用户自己改字（键盘 / 手写 / 删字）时 glitch.reset()。纯函数 GlitchInput.progress。
+- 下拉式侧边栏（RJ 12-13 03:02 计划「下拉式侧边栏，右滑历史，下滑工具」）：☰ 按住下拉的窄条上方加四个工具（生图 / 工具箱 / 文件 / 设置，图标与名称沿用侧栏便当格 IrisIcons + DrawerNavText），细分隔后是原来的无痕 / 分享 / 重命名 / 删除；按住 ☰ 往右拖（横向为主超过 touchSlop，MenuCapsule.opensHistory）= 打开聊天记录侧栏。MenuCapsule.Kind 增 IMAGE_GEN / TOOLBOX / FILES / SETTINGS（isTool），MenuCapsule.all / dividerBefore；原 entries() 不变。
+- 测试：新增 V3050701Test；V300ReleaseTest / V310Test 期望 3.5.7；V3050601Test 版本用例改为按版本取条目。
+
 ## 3.5.6
 
 - 修复：设置等页面顶上的标题胶囊不再每次进页面都闪一下「已加载」；标题很长时转圈和百分比也不会被挤没，进度未知时只转圈不显示「0%」。

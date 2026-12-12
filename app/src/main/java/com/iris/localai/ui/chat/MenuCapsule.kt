@@ -163,6 +163,7 @@ internal fun MenuCapsuleButton(
                                     val d = ch.position - down.position
                                     when {
                                         MenuCapsule.opensByDrag(d.x, d.y, slop) -> { ch.consume(); 2 }
+                                        MenuCapsule.opensHistory(d.x, d.y, slop) -> { ch.consume(); 3 }
                                         MenuCapsule.abandons(d.x, d.y, slop) -> 1
                                         else -> -1
                                     }
@@ -174,6 +175,8 @@ internal fun MenuCapsuleButton(
                     when (early) {
                         0 -> { interaction.tryEmit(PressInteraction.Release(p)); tap(); return@awaitEachGesture }
                         1 -> { interaction.tryEmit(PressInteraction.Cancel(p)); return@awaitEachGesture }
+                        // 3.5.7：往右拖 = 开聊天记录（同点一下）
+                        3 -> { interaction.tryEmit(PressInteraction.Cancel(p)); haptic.perform(FeedbackEvent.TICK); tap(); return@awaitEachGesture }
                     }
                     interaction.tryEmit(PressInteraction.Cancel(p))
                     haptic.perform(FeedbackEvent.LONG_PRESS)
@@ -277,6 +280,9 @@ internal fun MenuCapsuleOverlay(
                 .padding(MenuCapsule.PAD_DP.dp),
         ) {
             entries.forEachIndexed { i, e ->
+                if (MenuCapsule.dividerBefore(entries, i)) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(1.dp).background(c.outline.copy(alpha = 0.5f)))
+                }
                 CapsuleRow(
                     e, incognito, highlighted = state.hovered == i, accent = accent,
                     modifier = Modifier.onGloballyPositioned { state.rows[i] = it.boundsInRoot() },
@@ -302,6 +308,11 @@ private fun CapsuleRow(
         MenuCapsule.Kind.EXPORT -> Icons.Outlined.IosShare to I18n.s(R.string.cap352_export)
         MenuCapsule.Kind.RENAME -> Icons.Outlined.DriveFileRenameOutline to I18n.s(R.string.cap352_rename)
         MenuCapsule.Kind.DELETE -> Icons.Outlined.DeleteOutline to I18n.s(R.string.cap352_delete)
+        // 3.5.7：工具图标 / 名称与侧栏便当格同一套（IrisIcons + DrawerNavText），风格一致
+        MenuCapsule.Kind.IMAGE_GEN -> com.iris.localai.ui.icons.IrisIcons.Image to DrawerNavText.IMAGEGEN
+        MenuCapsule.Kind.TOOLBOX -> com.iris.localai.ui.icons.IrisIcons.Tool to DrawerNavText.TOOLBOX
+        MenuCapsule.Kind.FILES -> com.iris.localai.ui.icons.IrisIcons.Folder to DrawerNavText.FILES
+        MenuCapsule.Kind.SETTINGS -> com.iris.localai.ui.icons.IrisIcons.Settings to DrawerNavText.SETTINGS
     }
     val base = when {
         !e.enabled -> c.textTertiary.copy(alpha = 0.5f)

@@ -11,7 +11,10 @@ import kotlin.math.abs
  * 界面在 MenuCapsule.kt。
  */
 internal object MenuCapsule {
-    enum class Kind { INCOGNITO, EXPORT, RENAME, DELETE }
+    enum class Kind { IMAGE_GEN, TOOLBOX, FILES, SETTINGS, INCOGNITO, EXPORT, RENAME, DELETE;
+        /** 3.5.7：上半段是工具（跳页），下半段管当前对话。 */
+        val isTool: Boolean get() = ordinal < INCOGNITO.ordinal
+    }
 
     /** 胶囊里的一行。 */
     data class Entry(val kind: Kind, val enabled: Boolean = true)
@@ -41,6 +44,18 @@ internal object MenuCapsule {
             Entry(Kind.RENAME, enabled = hasCurrent),
             Entry(Kind.DELETE, enabled = hasCurrent),
         )
+
+    /** 3.5.7（RJ 12-13「下拉式侧边栏：右滑历史，下滑工具」）：胶囊顶上的四个工具，永远可用。 */
+    val TOOLS: List<Entry> = listOf(Kind.IMAGE_GEN, Kind.TOOLBOX, Kind.FILES, Kind.SETTINGS).map { Entry(it) }
+
+    /** 完整的下拉条：工具在上、对话操作在下（中间一道细分隔，不算一行）。 */
+    fun all(hasCurrent: Boolean, incognito: Boolean, busy: Boolean): List<Entry> = TOOLS + entries(hasCurrent, incognito, busy)
+
+    /** 第 [i] 行上方要不要画分隔：工具段和对话段的交界。 */
+    fun dividerBefore(list: List<Entry>, i: Int): Boolean = i > 0 && list[i - 1].kind.isTool && !list[i].kind.isTool
+
+    /** 3.5.7：按住 ☰ 往右拖（横向为主、超过 touchSlop）= 打开聊天记录侧栏。 */
+    fun opensHistory(dx: Float, dy: Float, slop: Float): Boolean = dx > slop && dx > abs(dy)
 
     /** 按住 ☰ 往下拖多远算「拉出胶囊」：竖向超过 touchSlop 且以向下为主。 */
     fun opensByDrag(dx: Float, dy: Float, slop: Float): Boolean = dy > slop && dy > abs(dx)

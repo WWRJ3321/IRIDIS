@@ -23,9 +23,9 @@ class V3050601Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionName = \"3.5.6\""))
-        assertTrue(g.contains("versionCode = 3050601"))
-        val r = UpdateNotes.RELEASES.first()
+        // 3.5.7 起不再是首位：只核对 3.5.6 那条还在、版本号没倒退
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050601)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.5.6" }
         assertEquals("3.5.6", r.version)
         assertTrue(r.items.size in 1..3)
         assertTrue(r.items.all { it.tag == UpdateNotes.Tag.FIX && it.res != 0 })
@@ -115,7 +115,7 @@ class V3050601Test {
         assertFalse(file("app/src/main/java/com/iris/localai/ui/chat/AttachToggle.kt").exists())
         assertEquals(
             listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
-            MenuCapsule.Kind.values().toList(),
+            MenuCapsule.Kind.values().filterNot { it.isTool }, // 3.5.7 加了工具段；对话段仍是这四个、没有 RECENT
         )
         assertEquals(listOf(true, false, false, false), MenuCapsule.entries(hasCurrent = false, incognito = false, busy = false).map { it.enabled })
         val logic = src("ui/chat/MenuCapsuleLogic.kt")

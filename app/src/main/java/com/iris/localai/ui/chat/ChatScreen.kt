@@ -361,6 +361,11 @@ private fun ChatScreenContent(
             MenuCapsule.Kind.EXPORT -> vm.exportCurrent()
             MenuCapsule.Kind.RENAME -> capsuleRename = true
             MenuCapsule.Kind.DELETE -> capsuleDelete = true
+            // 3.5.7：下滑工具（与侧栏底部四格同一去处）
+            MenuCapsule.Kind.IMAGE_GEN -> onOpenImageGen()
+            MenuCapsule.Kind.TOOLBOX -> onOpenToolbox()
+            MenuCapsule.Kind.FILES -> onOpenFiles()
+            MenuCapsule.Kind.SETTINGS -> onOpenSettings()
         }
     }
     val charMorph = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -1045,7 +1050,7 @@ private fun ChatScreenContent(
             // ---- 3.5.2（I-048）：☰ 下拉胶囊（根 Box 覆盖层，盖在顶栏与消息之上） ----
             LaunchedEffect(capsule.open) { if (capsule.open) hideKeyboard() }
             val capsuleEntries = remember(ui.conversation.messages.isNotEmpty(), incognito, ui.isGenerating, backgroundRunId) {
-                MenuCapsule.entries(
+                MenuCapsule.all(
                     hasCurrent = ui.conversation.messages.isNotEmpty(),
                     incognito = incognito,
                     busy = ui.isGenerating || backgroundRunId != null,
