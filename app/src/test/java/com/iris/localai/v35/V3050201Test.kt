@@ -133,7 +133,7 @@ class V3050201Test {
         assertTrue(menu.contains("onPick = pickCapsule") && menu.contains("TourId.MENU"))
         for (k in listOf("vm.open(it)", "vm.startIncognito()", "vm.stopIncognito()", "vm.exportCurrent()", "capsuleRename = true", "capsuleDelete = true")) assertTrue(k, chat.contains(k))
         assertTrue(chat.contains("MenuCapsuleOverlay(capsule, capsuleEntries, incognito, onPick = pickCapsule)"))
-        assertTrue(chat.contains("MenuCapsule.recent(summaries, ui.conversation.id)"))
+        // 3.5.5：最近对话去掉，胶囊只剩一条图标
         assertTrue(chat.contains("hasCurrent = ui.conversation.messages.isNotEmpty()"))
         assertTrue(chat.contains("IncognitoBadge(") && chat.contains("R.string.cap352_delete_msg") && chat.contains("onConfirm = { vm.delete(conv.id) }"))
         // 手势：长按超时 / 下拖 → 震动 + 打开；滑过高亮轻震；松手按 onRelease

@@ -2674,4 +2674,10 @@
     <string name="b354_n1">输入框加高并改成上下两层：上面一排是智能体、技能、思考，下面是打字区和语音按钮；附件改成输入框右上的小耳朵，点一下或往上拉就能拍照、选图、选文件。</string>
     <string name="b354_n2">低速 / 高速 / 极速 移到顶部模型菜单里，点一下就能三档切换。</string>
     <string name="b354_n3">侧边栏「监控」卡去掉了大段文字，改成 CPU 和内存两条进度条，一眼就能看清。</string>
+    <string name="v355_loading">加载中</string>
+    <string name="v355_load_done">已加载</string>
+    <string name="v355_load_fail">加载失败</string>
+    <string name="b355_n1">语音输入出字时有新的「故障」动效：新字先以点阵和斜线块闪出来，挂着坐标小标签，然后定形成正常的字。</string>
+    <string name="b355_n2">在设置等页面加载模型时，顶上的标题胶囊会自己展开显示进度，点一下能看详情或停止，不再在左下角弹黑色小岛。</string>
+    <string name="b355_n3">长按主页左上角菜单按钮掉出来的快捷操作改成一条窄窄的图标条：无痕、分享、重命名、删除。</string>
 </resources>

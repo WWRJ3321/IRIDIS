@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -192,25 +193,14 @@ fun IrisTopBar(
                 ),
             ),
         )
+        // 3.5.5：标题胶囊在模型加载时自己展开显示进度（TitleLoadPill），可以向下长高，所以栏改成最小高度、顶对齐。
+        val barPad = (IrisDimens.topBarHeight + IrisDimens.space8 - IrisDimens.floatingButton) / 2
         Box(
-            Modifier.fillMaxWidth().statusBarsPadding().height(IrisDimens.topBarHeight + IrisDimens.space8).padding(horizontal = IrisDimens.space16),
-            contentAlignment = Alignment.Center,
+            Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = IrisDimens.topBarHeight + IrisDimens.space8).padding(horizontal = IrisDimens.space16),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Box(
-                Modifier
-                    .padding(horizontal = sideInset)
-                    .then(titleModifier)
-                    .height(IrisDimens.floatingButton)
-                    .glassSurface(IrisRadius.full)
-                    .padding(horizontal = IrisDimens.space16),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    title, style = IrisType.title, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TitleLoadPill(title, Modifier.padding(top = barPad).padding(horizontal = sideInset).then(titleModifier))
+            Row(Modifier.fillMaxWidth().padding(top = barPad), verticalAlignment = Alignment.CenterVertically) {
                 FloatingIconButton(Icons.AutoMirrored.Outlined.ArrowBack, I18n.s(R.string.components_5f4112), onClick = onBack)
                 Spacer(Modifier.weight(1f))
                 var hasActions by remember { mutableStateOf(false) }

@@ -1,5 +1,7 @@
 package com.iris.localai.ui.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -256,8 +258,8 @@ internal fun MenuCapsuleOverlay(
                 ),
         )
         val a = state.anchor
-        // 左边对齐 ☰，放不下就往左挪，留出屏幕边距
-        val leftRoot = minOf(a.left, origin.x + areaW - widthPx - marginPx).coerceAtLeast(origin.x + marginPx * 0.5f)
+        // 3.5.5：窄条对准 ☰ 正下方（居中）
+        val leftRoot = (a.center.x - widthPx / 2f).coerceAtLeast(origin.x + marginPx * 0.5f)
         val topRoot = a.bottom + gapPx
         state.left = leftRoot; state.right = leftRoot + widthPx
         val pivotX = if (widthPx > 0f) ((a.center.x - leftRoot) / widthPx).coerceIn(0f, 1f) else 0f
@@ -279,7 +281,7 @@ internal fun MenuCapsuleOverlay(
         ) {
             entries.forEachIndexed { i, e ->
                 if (i > 0 && e.kind == MenuCapsule.Kind.INCOGNITO && entries[i - 1].kind == MenuCapsule.Kind.RECENT) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(1.dp).background(c.text.copy(alpha = 0.08f)))
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(1.dp).background(c.text.copy(alpha = 0.08f)))
                 }
                 CapsuleRow(
                     e, incognito, highlighted = state.hovered == i, accent = accent,
@@ -322,12 +324,12 @@ private fun CapsuleRow(
             .clip(RoundedCornerShape((MenuCapsule.ROW_DP / 2).dp))
             .background(if (highlighted) (if (e.kind == MenuCapsule.Kind.DELETE) c.danger else accent) else Color.Transparent)
             .clickable(enabled = e.enabled, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .semantics { contentDescription = label },
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(label, style = IrisType.body, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // 3.5.5（RJ）：只留图标，一条窄条
+        Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
     }
 }
 

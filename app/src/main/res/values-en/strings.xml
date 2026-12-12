@@ -2673,4 +2673,10 @@
     <string name="b354_n1">The input box is taller and has two rows: agent, skills and thinking on top, typing and voice below. Attachments now live in a small tab at the top right: tap or pull it up for camera, photos and files.</string>
     <string name="b354_n2">Low / High / Max speed moved into the model menu at the top, as a three-way switch.</string>
     <string name="b354_n3">The sidebar Monitor card drops the wall of text for two bars, CPU and RAM, readable at a glance.</string>
+    <string name="v355_loading">Loading</string>
+    <string name="v355_load_done">Loaded</string>
+    <string name="v355_load_fail">Load failed</string>
+    <string name="b355_n1">Voice input now has a glitch effect: new words flash in as dot-matrix and hatched blocks with tiny coordinate tags, then settle into normal text.</string>
+    <string name="b355_n2">While a model loads on Settings and other pages, the title pill at the top expands to show progress; tap it for details or to stop. No more black island in the bottom-left corner.</string>
+    <string name="b355_n3">Long-pressing the menu button now drops a slim strip of icons: incognito, share, rename, delete.</string>
 </resources>

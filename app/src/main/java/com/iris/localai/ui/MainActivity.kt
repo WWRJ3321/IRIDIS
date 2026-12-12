@@ -427,7 +427,7 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTour
         hidden = buildSet {
             if (top == Route.IMAGEGEN.name) { add(com.iris.localai.task.TaskProgress.Kind.IMAGE_GEN); add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD) } // 生图页的模型卡片自己显示下载进度
             if (top == Route.DOWNLOAD_MODELS.name) add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD)
-            if (top == Route.CHAT.name) add(com.iris.localai.task.TaskProgress.Kind.OTHER) // 对话页底部已有加载行
+            add(com.iris.localai.task.TaskProgress.Kind.OTHER) // 对话页底部已有加载行；3.5.5 其他页由顶上标题胶囊展开显示加载（RJ），不再上黑岛
         },
         onOpen = { t ->
             when (t.kind) {

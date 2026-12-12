@@ -19,9 +19,10 @@ internal object MenuCapsule {
 
     const val MAX_RECENT = 3
     /** 胶囊宽度、行高、圆角（竖向胶囊：圆角 = 内边距 + 行高的一半，上下两头是半圆）、按钮下方的间距。 */
-    const val WIDTH_DP = 236
-    const val ROW_DP = 48
-    const val PAD_DP = 6
+    // 3.5.5（RJ 12-13）：只要「一条」下来——窄竖条，只有图标（无痕 / 导出 / 重命名 / 删除），不再带最近对话。
+    const val WIDTH_DP = 52
+    const val ROW_DP = 44
+    const val PAD_DP = 4
     const val RADIUS_DP = PAD_DP + ROW_DP / 2
     const val GAP_DP = 8
     /** 背后压暗（浅 / 深色）。 */

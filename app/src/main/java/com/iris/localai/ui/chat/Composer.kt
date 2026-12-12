@@ -432,9 +432,14 @@ fun Composer(
                 androidx.compose.runtime.LaunchedEffect(state.text) { fieldToolbar.hide() }
                 androidx.compose.runtime.LaunchedEffect(fieldY) { kotlinx.coroutines.delay(160); fieldToolbar.settle() }
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalTextToolbar provides fieldToolbar) {
+                // 3.5.5（I-057）：语音出字的「故障输入」效果（测试，先只给语音用）
+                var typedText by remember { mutableStateOf<String?>(null) }
+                val glitch = rememberGlitch(state.text, typedText, voice = recording, enabled = !reduce)
                 BasicTextField(
                     value = fieldValue,
-                    onValueChange = { v -> tfv = v; if (v.text != state.text) onTextChange(v.text) },
+                    onValueChange = { v -> tfv = v; typedText = v.text; if (v.text != state.text) onTextChange(v.text) },
+                    visualTransformation = glitchTransformation(glitch),
+                    onTextLayout = { glitch.layout = it },
                     textStyle = IrisType.message.copy(color = c.text, lineHeight = IrisType.row.lineHeight).chatScaled(),
                     cursorBrush = SolidColor(c.text),
                     maxLines = ComposerInput.maxLines(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp, imeOpen),
@@ -456,7 +461,7 @@ fun Composer(
                             if (state.text.isEmpty()) {
                                 Text(if (state.agentMode) ComposerText.AGENT_PLACEHOLDER else ComposerText.PLACEHOLDER, style = IrisType.message.copy(lineHeight = IrisType.row.lineHeight).chatScaled(), color = c.textTertiary)
                             }
-                            inner()
+                            Box(Modifier.glitchOverlay(glitch, c.text, c.accent)) { inner() }
                         }
                     },
                 )

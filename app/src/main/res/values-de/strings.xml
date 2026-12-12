@@ -2673,4 +2673,10 @@
     <string name="b354_n1">Das Eingabefeld ist höher und zweizeilig: oben Agent, Skills und Denken, unten Text und Sprache. Anhänge sitzen jetzt in einem kleinen Reiter oben rechts – antippen oder hochziehen für Kamera, Fotos und Dateien.</string>
     <string name="b354_n2">Langsam / Schnell / Max ist jetzt im Modellmenü oben, als Dreifach-Umschalter.</string>
     <string name="b354_n3">Die Monitor-Karte in der Seitenleiste zeigt statt viel Text nur noch zwei Balken für CPU und RAM.</string>
+    <string name="v355_loading">Lädt</string>
+    <string name="v355_load_done">Geladen</string>
+    <string name="v355_load_fail">Fehlgeschlagen</string>
+    <string name="b355_n1">Spracheingabe mit neuem Glitch-Effekt: Neue Wörter erscheinen als Punktmatrix- und Schraffurblöcke mit kleinen Koordinaten und werden dann zu normalem Text.</string>
+    <string name="b355_n2">Lädt ein Modell in den Einstellungen oder anderen Seiten, zeigt die Titelkapsel oben den Fortschritt; antippen für Details oder Stopp. Keine schwarze Insel mehr unten links.</string>
+    <string name="b355_n3">Langes Drücken der Menütaste zeigt jetzt eine schmale Symbolleiste: Inkognito, Teilen, Umbenennen, Löschen.</string>
 </resources>

@@ -2673,4 +2673,10 @@
     <string name="b354_n1">輸入框加高並改成上下兩層：上面一排是智能體、技能、思考，下面是打字區和語音按鈕；附件改成輸入框右上的小耳朵，點一下或往上拉就能拍照、選圖、選檔案。</string>
     <string name="b354_n2">低速 / 高速 / 極速 移到頂部模型選單裡，點一下就能三檔切換。</string>
     <string name="b354_n3">側邊欄「監控」卡去掉了大段文字，改成 CPU 和記憶體兩條進度條，一眼就能看清。</string>
+    <string name="v355_loading">載入中</string>
+    <string name="v355_load_done">已載入</string>
+    <string name="v355_load_fail">載入失敗</string>
+    <string name="b355_n1">語音輸入出字時有新的「故障」動效：新字先以點陣和斜線塊閃出來，掛著座標小標籤，然後定形成正常的字。</string>
+    <string name="b355_n2">在設定等頁面載入模型時，頂上的標題膠囊會自己展開顯示進度，點一下能看詳情或停止，不再在左下角彈黑色小島。</string>
+    <string name="b355_n3">長按主頁左上角選單按鈕掉出來的快捷操作改成一條窄窄的圖示條：無痕、分享、重新命名、刪除。</string>
 </resources>

@@ -2673,4 +2673,10 @@
     <string name="b354_n1">El cuadro de texto es más alto y tiene dos filas: agente, habilidades y razonamiento arriba; texto y voz abajo. Los adjuntos están en una pestaña arriba a la derecha: tócala o deslízala hacia arriba para cámara, fotos y archivos.</string>
     <string name="b354_n2">Lento / Rápido / Máximo pasa al menú de modelos de arriba, con un selector de tres posiciones.</string>
     <string name="b354_n3">La tarjeta Monitor de la barra lateral cambia el texto por dos barras, CPU y RAM, legibles de un vistazo.</string>
+    <string name="v355_loading">Cargando</string>
+    <string name="v355_load_done">Cargado</string>
+    <string name="v355_load_fail">Error al cargar</string>
+    <string name="b355_n1">La entrada por voz tiene un efecto glitch: las palabras nuevas aparecen como bloques de matriz de puntos y rayados con etiquetas de coordenadas y luego se asientan como texto normal.</string>
+    <string name="b355_n2">Al cargar un modelo en Ajustes y otras páginas, la cápsula del título se expande para mostrar el progreso; tócala para ver detalles o detener. Ya no aparece la isla negra abajo a la izquierda.</string>
+    <string name="b355_n3">Mantener pulsado el botón de menú ahora despliega una tira estrecha de iconos: incógnito, compartir, renombrar y eliminar.</string>
 </resources>

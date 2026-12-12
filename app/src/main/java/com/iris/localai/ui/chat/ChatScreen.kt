@@ -1047,7 +1047,7 @@ private fun ChatScreenContent(
             LaunchedEffect(capsule.open) { if (capsule.open) hideKeyboard() }
             val capsuleEntries = remember(summaries, ui.conversation.id, ui.conversation.messages.isNotEmpty(), incognito, ui.isGenerating, backgroundRunId) {
                 MenuCapsule.entries(
-                    MenuCapsule.recent(summaries, ui.conversation.id),
+                    emptyList(), // 3.5.5（RJ）：只要一条下来，去掉最近对话
                     hasCurrent = ui.conversation.messages.isNotEmpty(),
                     incognito = incognito,
                     busy = ui.isGenerating || backgroundRunId != null,
