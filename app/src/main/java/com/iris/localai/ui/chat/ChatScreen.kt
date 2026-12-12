@@ -338,6 +338,30 @@ private fun ChatScreenContent(
         cameraFile = f.path
         runCatching { takePhoto.launch(uri) }.onFailure { cameraFile = null; vm.showNotice(I18n.s(R.string.b5_no_camera)) }
     }
+    // 3.6.0（RJ 计划「自带相机图库」）：点「拍照」/「相册」先开 App 自带的；没权限或打不开就退回系统
+    var inAppShot by remember { mutableStateOf<java.io.File?>(null) }
+    var inAppGallery by remember { mutableStateOf(false) }
+    fun systemPhotos() = runCatching { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    fun newShotFile(): java.io.File {
+        val dir = java.io.File(context.cacheDir, "camera").apply { mkdirs() }
+        dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
+        return java.io.File(dir, "IMG_" + System.currentTimeMillis() + ".jpg")
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) inAppShot = newShotFile() else launchCamera()
+    }
+    val photosPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (InAppPhotos.granted(r)) inAppGallery = true else systemPhotos()
+    }
+    fun openInAppCamera() {
+        if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) inAppShot = newShotFile()
+        else cameraPermission.launch(Manifest.permission.CAMERA)
+    }
+    fun openInAppGallery() {
+        val perms = InAppPhotos.permissions(android.os.Build.VERSION.SDK_INT)
+        if (perms.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) inAppGallery = true
+        else photosPermission.launch(perms)
+    }
     /** 「查看提示内容」 text (null = closed). */
     var promptView by remember { mutableStateOf<String?>(null) }  // reply id
     // the model pill morphs into the model panel (container transform).
@@ -870,8 +894,10 @@ private fun ChatScreenContent(
                     },
                     onRemoveRef = { r -> refs = refs - r },
                     onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); dictBase?.let { input = it }; dictBase = null } },
-                    onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
-                    onPickPhotos = { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() },
+                    onPickPhotos = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppGallery() },
+                    onTakePhotoSystem = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
+                    onPickPhotosSystem = { systemPhotos() },
                     onPickFiles = { pickFiles.launch(arrayOf("*/*")) },
                     onRemoveAttachment = { a -> pending = pending - a; vm.discardAttachments(listOf(a)) },
                     onMoveAttachment = { from, to -> pending = AttachmentOrder.move(pending, from, to) },
@@ -1066,6 +1092,23 @@ private fun ChatScreenContent(
     }
 
     // 3.5.2（I-048）胶囊里的重命名 / 删除 / 关闭无痕
+    // ---- 3.6.0 自带相机 / 相册 ----
+    inAppShot?.let { f ->
+        InAppCamera(
+            file = f,
+            onDone = { shot -> inAppShot = null; addPicked(listOf(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", shot))) },
+            onCancel = { inAppShot = null; f.delete() },
+            onFallback = { inAppShot = null; f.delete(); launchCamera() },
+        )
+    }
+    if (inAppGallery) {
+        InAppGallery(
+            room = (Attachments.MAX_PER_MESSAGE - pending.size).coerceAtLeast(0),
+            onPick = { uris -> inAppGallery = false; addPicked(uris) },
+            onSystem = { inAppGallery = false; systemPhotos() },
+            onCancel = { inAppGallery = false },
+        )
+    }
     if (capsuleRename) {
         val conv = ui.conversation
         com.iris.localai.ui.components.TextInputDialog(

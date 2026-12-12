@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -198,6 +199,17 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     selectedIndex = ASR_LANGUAGES.indexOfFirst { it.first == s.asrLanguage },
                     onSelect = { i -> vm.update { it.copy(asrLanguage = ASR_LANGUAGES[i].first) } },
                 )
+                Divider()
+                // 3.6.0：语音热词
+                var hotEdit by remember { mutableStateOf(false) }
+                val hotN = remember(s.asrHotwords) { com.iris.localai.voice.Hotwords.count(s.asrHotwords) }
+                SettingsRow(
+                    I18n.s(R.string.b360_hot_title),
+                    subtitle = if (hotN == 0) I18n.s(R.string.b360_hot_sub) else I18n.s(R.string.b360_hot_n, hotN),
+                    onClick = { hotEdit = true },
+                    trailing = { Chevron() },
+                )
+                if (hotEdit) HotwordsDialog(s.asrHotwords, onSave = { v -> vm.update { it.copy(asrHotwords = v) } }, onDismiss = { hotEdit = false })
             }
 
             for ((kind, label) in listOf(VoiceKind.ASR to I18n.s(R.string.settings_a6541c), VoiceKind.TTS to I18n.s(R.string.settings_27eaa4))) {
@@ -559,5 +571,32 @@ private fun ZonosPick(title: String, sub: String, selected: Boolean, onClick: ()
             if (sub.isNotEmpty()) Text(sub, style = IrisType.secondary, color = c.textSecondary)
         }
         if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
+    }
+}
+
+/** 3.6.0：编辑语音热词（一行一个，也可用逗号隔开）。 */
+@Composable
+private fun HotwordsDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val c = Iris.colors
+    var text by remember { mutableStateOf(initial) }
+    com.iris.localai.ui.components.IrisDialog(
+        onDismiss = onDismiss,
+        title = I18n.s(R.string.b360_hot_title),
+        confirmText = I18n.s(R.string.b360_hot_save),
+        onConfirm = { onSave(com.iris.localai.voice.Hotwords.parse(text).joinToString("\n")); onDismiss() },
+    ) {
+        androidx.compose.foundation.layout.Column {
+            Text(I18n.s(R.string.b360_hot_help), style = IrisType.secondary, color = c.textSecondary)
+            androidx.compose.foundation.layout.Spacer(Modifier.height(IrisDimens.space12))
+            OutlinedTextField(
+                text, { text = it },
+                minLines = 4, maxLines = 8,
+                placeholder = { Text(I18n.s(R.string.b360_hot_ph), style = IrisType.secondary, color = c.textTertiary) },
+                textStyle = IrisType.body.copy(color = c.text),
+                shape = IrisRadius.mediumShape,
+                colors = irisTextFieldColors(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

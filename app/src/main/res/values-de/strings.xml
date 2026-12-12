@@ -2689,4 +2689,24 @@
     <string name="b358_done">Fertig</string>
     <string name="b358_fail">Fehlgeschlagen</string>
     <string name="b358_n1">Modell-Downloads und Bilderzeugung zeigen ihren Fortschritt jetzt in der Titelkapsel oben auf der Seite, mit Kreisel und Prozent. Antippen zeigt Details oder stoppt. In den Einstellungen erscheint unten links keine schwarze Insel mehr.</string>
+    <string name="b360_shutter">Foto aufnehmen</string>
+    <string name="b360_flip">Kamera wechseln</string>
+    <string name="b360_retake">Neu</string>
+    <string name="b360_use">Verwenden</string>
+    <string name="b360_use_system">System-App verwenden</string>
+    <string name="b360_gallery_title">Fotos wählen</string>
+    <string name="b360_system_gallery">System-Auswahl</string>
+    <string name="b360_gallery_empty">Keine Fotos vorhanden</string>
+    <string name="b360_photo">Foto</string>
+    <string name="b360_pick_none">Fotos antippen zum Auswählen</string>
+    <string name="b360_pick_n">%1$d hinzufügen</string>
+    <string name="b360_hot_title">Hotwords</string>
+    <string name="b360_hot_sub">Namen und Begriffe, die die Erkennung bevorzugt</string>
+    <string name="b360_hot_n">%1$d festgelegt</string>
+    <string name="b360_hot_save">Speichern</string>
+    <string name="b360_hot_help">Eins pro Zeile (oder mit Kommas getrennt), 2 bis 24 Zeichen. Klingt etwas Erkanntes gleich, wird es durch dein Wort ersetzt.</string>
+    <string name="b360_hot_ph">z. B. IRIDIS, Qwen</string>
+    <string name="b360_n1">„Foto aufnehmen“ in den Anhängen öffnet jetzt die eigene Kamera von IRIDIS: ausrichten, auslösen, Bild prüfen, dann neu oder verwenden. Lange drücken für die System-Kamera.</string>
+    <string name="b360_n2">„Fotos“ in den Anhängen öffnet jetzt das eigene Fotoraster von IRIDIS: neueste Fotos auf einen Blick, antippen wählt sie der Reihe nach. Oben rechts oder lange drücken öffnet weiter die System-Auswahl.</string>
+    <string name="b360_n3">Spracheingabe kennt jetzt Hotwords: Namen und Begriffe unter Einstellungen › Sprache eintragen, gleich klingende Wörter werden durch deine ersetzt.</string>
 </resources>

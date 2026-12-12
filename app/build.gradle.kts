@@ -39,8 +39,8 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3050801
-        versionName = "3.5.8"
+        versionCode = 3060001
+        versionName = "3.6.0"
 
         ndk { abiFilters += "arm64-v8a" }
         if (prebuiltNative == null) externalNativeBuild {
@@ -198,6 +198,11 @@ dependencies {
     implementation(libs.commons.compress)
     // 3.1: PDF text layer for chat attachments and the knowledge base (PdfBox-Android, Apache-2.0).
     implementation(libs.pdfbox.android)
+    // 3.6.0 自带相机（CameraX，Apache-2.0）
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
     // 2.2.3: GUI agent OCR fallback — ML Kit text recognition, Chinese, bundled model (full only).
     "fullImplementation"("com.google.mlkit:text-recognition-chinese:16.0.1")
 

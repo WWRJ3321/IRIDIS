@@ -54,6 +54,12 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
 
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- 3.6.0 自带相机 / 相册：拍照要相机权限；相册网格要读图片（13+ 读图片，14+ 可只选部分，12 读存储）。都不是必需，拒绝就退回系统相机 / 选择器。 -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
         android:name=".IrisApp"

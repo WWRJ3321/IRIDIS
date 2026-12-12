@@ -228,7 +228,12 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         loadedPack = null
     }
 
-    private fun cleanup(text: String): String = SpeechTags.strip(text)
+    private fun cleanup(text: String): String {
+        val t = SpeechTags.strip(text)
+        // 3.6.0：按设置里的热词把读音一样的那段换成用户写的词
+        val words = settings.current.asrHotwords.takeIf { it.isNotBlank() }?.let(Hotwords::parse) ?: return t
+        return runCatching { Hotwords.apply(t, words, IcuPinyin) }.getOrDefault(t)
+    }
 }
 
 /** SenseVoice-style `<|zh|><|NEUTRAL|>` tags that occasionally leak into results. */

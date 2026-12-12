@@ -2689,4 +2689,24 @@
     <string name="b358_done">Done</string>
     <string name="b358_fail">Failed</string>
     <string name="b358_n1">Model downloads and image generation now show their progress in the title capsule at the top of the page, with a spinner and percentage. Tap it for details or to stop. Settings and other pages no longer pop a black island at the bottom left.</string>
+    <string name="b360_shutter">Take photo</string>
+    <string name="b360_flip">Switch camera</string>
+    <string name="b360_retake">Retake</string>
+    <string name="b360_use">Use photo</string>
+    <string name="b360_use_system">Use system app</string>
+    <string name="b360_gallery_title">Choose photos</string>
+    <string name="b360_system_gallery">System picker</string>
+    <string name="b360_gallery_empty">No photos to show</string>
+    <string name="b360_photo">Photo</string>
+    <string name="b360_pick_none">Tap photos to select</string>
+    <string name="b360_pick_n">Add %1$d</string>
+    <string name="b360_hot_title">Hotwords</string>
+    <string name="b360_hot_sub">Names and terms speech recognition should prefer</string>
+    <string name="b360_hot_n">%1$d set</string>
+    <string name="b360_hot_save">Save</string>
+    <string name="b360_hot_help">One per line (or separated by commas), 2 to 24 characters. When recognition hears something that sounds the same, it is replaced with your word.</string>
+    <string name="b360_hot_ph">e.g. IRIDIS, Qwen, Sherpa</string>
+    <string name="b360_n1">Take photo in attachments now opens IRIDIS\'s own camera: frame, shoot, check the shot, then retake or use it. Long-press it to use the system camera.</string>
+    <string name="b360_n2">Photos in attachments now opens IRIDIS\'s own photo grid: see your recent photos at a glance and tap to select them in order. The top-right button or a long-press still opens the system picker.</string>
+    <string name="b360_n3">Voice input now supports hotwords: add names and terms in Settings › Voice, and words that sound the same are replaced with yours.</string>
 </resources>

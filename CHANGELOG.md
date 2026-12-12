@@ -2,6 +2,19 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.6.0
+
+- 附件里的「拍照」改成 App 自带的相机：取景、拍完先看一眼，再选重拍或用这张；长按「拍照」仍用系统相机。
+- 附件里的「相册」改成 App 自带的照片墙：最近的照片一屏看完，点几张就按顺序选上；右上角和长按「相册」仍能用系统相册。
+- 语音输入新增热词：在「设置 › 语音」里写下常用的人名、术语，识别出读音一样的字时会自动换成你写的词。
+
+### 3.6.0 第 1 包（3060001）
+
+- 自带相机 ui/chat/InAppCamera.kt：CameraX 1.4.1（core / camera2 / lifecycle / view，Apache-2.0，THIRD_PARTY_NOTICES 已补）全屏 Dialog 取景（PreviewView FILL_CENTER，黑底白字）、快门（白圈白点，按下缩放 + 轻震）、前后摄切换（没有前摄自动回后摄）、拍后预览「重拍 / 用这张」（按 EXIF 摆正）。照片写 cache/camera/（沿用 24 小时清理），确认后走原 addPicked。首次点按申请 CAMERA，拒绝 → 系统相机；CameraProvider 取不到 / 绑定失败 / 拍照出错 → onFallback 系统相机。长按「拍照」= 系统相机（AttachTray onTakePhotoSystem）。
+- 自带相册 ui/chat/InAppGallery.kt：MediaStore 最近 600 张，4 列网格（loadThumbnail + LruCache 160），点选按先后编号、上限 = 本条还能加的附件数，底部「添加 N 张」；右上「系统相册」、长按「相册」= 系统选择器。权限 InAppPhotos.permissions：14+ READ_MEDIA_IMAGES + READ_MEDIA_VISUAL_USER_SELECTED（只选部分时只列选中的），13 READ_MEDIA_IMAGES，12 READ_EXTERNAL_STORAGE（maxSdk 32）；全拒 → 系统选择器。
+- 语音热词 voice/Hotwords.kt（纯 JVM）+ voice/IcuPinyin.kt：SenseVoice / Paraformer 是离线非流式，sherpa 热词只对 transducer 有效，所以在出字后按拼音纠正（SpeechRecognizer.cleanup，所有识别模型、听写 / 语音对话 / 本地 API 都生效）。读音走系统 ICU Han-Latin（不加包体积）。两字热词只认同音，三字及以上允许近音（zh/z、ch/c、sh/s、n/l、ing/in、eng/en、ang/an）；英文热词不分大小写按词边界换写法；长的先匹配。设置 › 语音 › 识别「热词」（AppSettings.asrHotwords，一行一个，最多 200 个、每个 2–24 字）。
+- 测试：新增 V3060001Test；版本正则放宽到 3.6；V300ReleaseTest / V310Test 期望 3.6.0。
+
 ## 3.5.8
 
 - 下载模型和生图的进度也改到页面顶上的标题胶囊里显示：标题旁边转圈和百分比，点一下能看详情或停止；设置等页面不再在左下角弹黑色小岛。

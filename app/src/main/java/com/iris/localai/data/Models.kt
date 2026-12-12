@@ -270,6 +270,8 @@ data class AppSettings(
     val ttsSpeakerId: Int = 3,
     /** Preferred speech-recognition / speech-synthesis pack ids (VoicePack.id). */
     val asrPack: String = "sense-voice-int8",
+    /** 3.6.0 语音热词（换行 / 逗号分隔）：识别结果里读音一样的那段换成这些词（voice/Hotwords.kt）。 */
+    val asrHotwords: String = "",
     val ttsPack: String = "kokoro-int8-multi-lang-v1_1",
     val ttsSpeed: Float = 1.0f,
     /** Read assistant replies aloud in normal chat (voice mode always speaks). */

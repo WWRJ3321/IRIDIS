@@ -2689,4 +2689,24 @@
     <string name="b358_done">Listo</string>
     <string name="b358_fail">Error</string>
     <string name="b358_n1">Las descargas de modelos y la generación de imágenes ahora muestran su progreso en la cápsula del título, arriba de la página, con indicador y porcentaje. Tócala para ver detalles o detener. Ajustes y otras páginas ya no muestran la isla negra abajo a la izquierda.</string>
+    <string name="b360_shutter">Tomar foto</string>
+    <string name="b360_flip">Cambiar cámara</string>
+    <string name="b360_retake">Repetir</string>
+    <string name="b360_use">Usar foto</string>
+    <string name="b360_use_system">Usar app del sistema</string>
+    <string name="b360_gallery_title">Elegir fotos</string>
+    <string name="b360_system_gallery">Selector del sistema</string>
+    <string name="b360_gallery_empty">No hay fotos para mostrar</string>
+    <string name="b360_photo">Foto</string>
+    <string name="b360_pick_none">Toca fotos para elegir</string>
+    <string name="b360_pick_n">Añadir %1$d</string>
+    <string name="b360_hot_title">Palabras clave</string>
+    <string name="b360_hot_sub">Nombres y términos que el reconocimiento prefiere</string>
+    <string name="b360_hot_n">%1$d definidas</string>
+    <string name="b360_hot_save">Guardar</string>
+    <string name="b360_hot_help">Una por línea (o separadas por comas), de 2 a 24 caracteres. Si el reconocimiento oye algo que suena igual, se reemplaza por tu palabra.</string>
+    <string name="b360_hot_ph">p. ej. IRIDIS, Qwen</string>
+    <string name="b360_n1">Tomar foto en adjuntos abre ahora la cámara propia de IRIDIS: encuadra, dispara, revisa y elige repetir o usarla. Mantén pulsado para usar la cámara del sistema.</string>
+    <string name="b360_n2">Fotos en adjuntos abre ahora la cuadrícula propia de IRIDIS: ves tus fotos recientes de un vistazo y las eliges en orden al tocarlas. El botón de arriba a la derecha o mantener pulsado abre el selector del sistema.</string>
+    <string name="b360_n3">La entrada de voz admite palabras clave: añade nombres y términos en Ajustes › Voz, y lo que suene igual se reemplaza por tus palabras.</string>
 </resources>

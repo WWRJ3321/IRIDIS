@@ -16,7 +16,7 @@
 | sherpa-onnx (k2-fsa) | 1.13.8 AAR | Apache-2.0 | 附许可证 |
 | ONNX Runtime（静态链接于 sherpa-onnx） | — | MIT | 保留声明 |
 | Khronos OpenCL 头文件 | app/src/main/cpp/opencl | Apache-2.0 | 保留 CL/LICENSE |
-| AndroidX / Jetpack Compose / Material Icons | BOM 2024.12.01 | Apache-2.0 | 附许可证 |
+| AndroidX / Jetpack Compose / Material Icons / CameraX | BOM 2024.12.01；CameraX 1.4.1 | Apache-2.0 | 附许可证 |
 | Kotlin stdlib / kotlinx.coroutines / kotlinx.serialization | 2.3.21 / 1.9.0 / 1.7.3 | Apache-2.0 | 附许可证 |
 | Apache Commons Compress | 1.27.1 | Apache-2.0 | 附许可证与 NOTICE（assets/licenses/notice-apache-commons.txt） |
 | Apache Commons IO / Lang3 / Codec（Commons Compress 的传递依赖） | 2.16.1 / 3.16.0 / 1.17.1 | Apache-2.0 | 同上 |

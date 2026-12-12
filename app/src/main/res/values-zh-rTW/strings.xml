@@ -2689,4 +2689,24 @@
     <string name="b358_done">已完成</string>
     <string name="b358_fail">失敗</string>
     <string name="b358_n1">下載模型和生圖的進度也改到頁面頂上的標題膠囊裡顯示：標題旁邊轉圈和百分比，點一下能看詳情或停止；設定等頁面不再在左下角彈黑色小島。</string>
+    <string name="b360_shutter">拍照</string>
+    <string name="b360_flip">切換前後鏡頭</string>
+    <string name="b360_retake">重拍</string>
+    <string name="b360_use">用這張</string>
+    <string name="b360_use_system">用系統應用</string>
+    <string name="b360_gallery_title">選擇照片</string>
+    <string name="b360_system_gallery">系統相簿</string>
+    <string name="b360_gallery_empty">沒有可顯示的照片</string>
+    <string name="b360_photo">照片</string>
+    <string name="b360_pick_none">點照片來選擇</string>
+    <string name="b360_pick_n">加入 %1$d 張</string>
+    <string name="b360_hot_title">熱詞</string>
+    <string name="b360_hot_sub">讓辨識優先寫成你常用的人名、術語</string>
+    <string name="b360_hot_n">已設 %1$d 個</string>
+    <string name="b360_hot_save">儲存</string>
+    <string name="b360_hot_help">一行一個（也可用逗號隔開），2 到 24 個字。辨識出讀音一樣的字時，會換成這裡寫的詞。</string>
+    <string name="b360_hot_ph">例如：鳶尾、IRIDIS、千問</string>
+    <string name="b360_n1">附件裡的「拍照」改成 App 自帶的相機：取景、拍完先看一眼，再選重拍或用這張；長按「拍照」仍用系統相機。</string>
+    <string name="b360_n2">附件裡的「相簿」改成 App 自帶的照片牆：最近的照片一屏看完，點幾張就按順序選上；右上角和長按「相簿」仍能用系統相簿。</string>
+    <string name="b360_n3">語音輸入新增熱詞：在「設定 › 語音」裡寫下常用的人名、術語，辨識出讀音一樣的字時會自動換成你寫的詞。</string>
 </resources>

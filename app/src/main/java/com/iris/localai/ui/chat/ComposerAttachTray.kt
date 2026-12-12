@@ -1,5 +1,7 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.iris.localai.ui.chat
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -123,6 +125,9 @@ internal fun AttachTray(
     backdrop: com.iris.localai.ui.glass.GlassBackdrop,
     start: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** 3.6.0：长按「拍照」/「相册」= 系统相机 / 系统选择器（点按走 App 自带的）。 */
+    onTakePhotoSystem: (() -> Unit)? = null,
+    onPickPhotosSystem: (() -> Unit)? = null,
 ) {
     val c = Iris.colors
     val density = LocalDensity.current
@@ -257,8 +262,8 @@ internal fun AttachTray(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
                     val live = f > 0f
-                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f), live)
-                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f), live)
+                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f), live, onLongClick = onTakePhotoSystem)
+                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f), live, onLongClick = onPickPhotosSystem)
                     TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f), live)
                 }
             }
@@ -268,13 +273,18 @@ internal fun AttachTray(
 }
 
 @Composable
-private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
+private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, onLongClick: (() -> Unit)? = null) {
     val c = Iris.colors
+    val haptic = com.iris.localai.ui.feedback.rememberIrisFeedback()
     Column(
         modifier
             .heightIn(min = AttachTrayStyle.PANEL_ITEM_DP.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .combinedClickable(
+                enabled = enabled, onClick = onClick,
+                onLongClickLabel = if (onLongClick != null) I18n.s(R.string.b360_use_system) else null,
+                onLongClick = onLongClick?.let { l -> { haptic.perform(com.iris.localai.ui.feedback.FeedbackEvent.LONG_PRESS); l() } },
+            )
             .padding(vertical = IrisSpace.XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

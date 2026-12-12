@@ -250,6 +250,9 @@ fun Composer(
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
     onPickFiles: () -> Unit = {},
+    /** 3.6.0：长按拍照 / 相册走系统。 */
+    onTakePhotoSystem: (() -> Unit)? = null,
+    onPickPhotosSystem: (() -> Unit)? = null,
     onRemoveAttachment: (Attachment) -> Unit = {},
     onMoveAttachment: (from: Int, to: Int) -> Unit = { _, _ -> },
     /** a picture edited in the viewer (crop / rotate / doodle) replaces the attachment. */
@@ -288,6 +291,8 @@ fun Composer(
         onTakePhoto = { trayOpen = false; onTakePhoto() },
         onPickPhotos = { trayOpen = false; onPickPhotos() },
         onPickFiles = { trayOpen = false; onPickFiles() },
+        onTakePhotoSystem = onTakePhotoSystem?.let { f -> { trayOpen = false; f() } },
+        onPickPhotosSystem = onPickPhotosSystem?.let { f -> { trayOpen = false; f() } },
         backdrop = backdrop,
         start = trayStart,
         modifier = Modifier.tourTarget(TourId.ATTACH),
