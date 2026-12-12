@@ -825,14 +825,14 @@ private fun ChatScreenContent(
                 val showMeter = messages.isNotEmpty() && ui.context.limit > 0
                 val act = if (ui.isGenerating) activity else warming
                 val trayStart: @Composable () -> Unit = {
-                    Column(verticalArrangement = Arrangement.spacedBy(IrisSpace.XS)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
                         androidx.compose.animation.AnimatedVisibility(
                             visible = showMeter && ui.engine !is EngineState.Loading,
                             enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
                             exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
                         ) {
-                            ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)))
+                            ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
                         }
                     }
                 }

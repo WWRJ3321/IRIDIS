@@ -227,9 +227,13 @@ internal fun ActivityIndicator(
         AnimatedVisibility(visible = shown != null, enter = fadeIn(IrisMotion.enter()), exit = fadeOut(IrisMotion.standard())) {
             Row(
                 Modifier
-                    .glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque))
+                    // RJ 23:24：叠在输入框左上时用实底+细边（不透出后面的聊天文字），和上下文胶囊同高
+                    .then(
+                        if (compact) Modifier.clip(IrisRadius.pillShape).background(c.surface).border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.pillShape)
+                        else Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)),
+                    )
                     .padding(start = IrisSpace.S, end = if (loading != null && loading.applyingTier == null) IrisSpace.XS else IrisSpace.S)
-                    .heightIn(min = 22.dp),
+                    .heightIn(min = if (compact) TrayCapsule.HEIGHT_DP.dp else 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(6.dp).pulse(true, min = 0.35f, periodMs = 1200).clip(CircleShape).background(c.accent))
@@ -318,3 +322,6 @@ internal fun NoticeBanner(notice: String?, backdrop: GlassBackdrop, onDismiss: (
         }
     }
 }
+
+/** 输入框左上叠放的两颗小胶囊（状态 / 上下文）统一尺寸。 */
+internal object TrayCapsule { const val HEIGHT_DP = 28 }

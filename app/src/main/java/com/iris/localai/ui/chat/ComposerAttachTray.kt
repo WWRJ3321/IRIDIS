@@ -1,7 +1,6 @@
 package com.iris.localai.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -49,6 +47,8 @@ import com.iris.localai.ui.icons.IrisIcons
 import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisSpace
+import com.iris.localai.ui.theme.IrisRadius
+import com.iris.localai.ui.glass.glass
 import com.iris.localai.ui.theme.IrisType
 
 /**
@@ -58,13 +58,15 @@ import com.iris.localai.ui.theme.IrisType
  * 抽屉底边藏在输入框后面 [TUCK_DP]（像文件夹的标签），输入框画在它上面。
  */
 internal object AttachTrayStyle {
-    const val TAB_W_DP = 52
+    const val TAB_W_DP = 44
     const val TAB_H_DP = 22
     const val ROW_MIN_DP = 28
-    const val TUCK_DP = 14
+    const val TUCK_DP = 18
+    /** 卡片比输入框左右各窄一点，底角整个藏在输入框后面。 */
+    const val INSET_DP = 10
     /** 耳朵离输入框右边（避开输入框的大圆角）。 */
     const val TAB_END_DP = 24
-    const val PANEL_ITEM_DP = 56
+    const val PANEL_ITEM_DP = 72
     /** 拉动多少算「拉出 / 收回」。 */
     const val DRAG_DP = 16
 
@@ -83,6 +85,7 @@ internal fun AttachTray(
     onTakePhoto: () -> Unit,
     onPickPhotos: () -> Unit,
     onPickFiles: () -> Unit,
+    backdrop: com.iris.localai.ui.glass.GlassBackdrop,
     start: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -90,13 +93,19 @@ internal fun AttachTray(
     val density = LocalDensity.current
     val tuckPx = with(density) { AttachTrayStyle.TUCK_DP.dp.roundToPx() }
     val dragPx = with(density) { AttachTrayStyle.DRAG_DP.dp.toPx() }
-    val fill = c.surfaceVariant
     val edge = c.outline.copy(alpha = 0.55f)
-    val turn by animateFloatAsState(if (open) 180f else 0f, IrisMotion.Color.float(), label = "trayChevron")
+    val dragToggle = Modifier.pointerInput(open) {
+        var total = 0f
+        detectVerticalDragGestures(
+            onDragStart = { total = 0f },
+            onDragEnd = { val next = AttachTrayStyle.afterDrag(open, total, dragPx); if (next != open) onOpenChange(next) },
+            onDragCancel = { total = 0f },
+        ) { ch, dy -> total += dy; ch.consume() }
+    }
     Column(
         Modifier
             .fillMaxWidth()
-            // 底边 [TUCK_DP] 不占高度：伸到下面的输入框后面（输入框后画，盖在上面）
+            // 底边 [TUCK_DP] 不占高度：伸到下面的输入框后面（输入框后画，盖在上面），像从输入框背后升起来
             .layout { m, cs ->
                 val p = m.measure(cs)
                 layout(p.width, (p.height - tuckPx).coerceAtLeast(0)) { p.place(0, 0) }
@@ -105,66 +114,67 @@ internal fun AttachTray(
         // 耳朵这一排（RJ 22:37）：左边叠状态胶囊（上）和上下文胶囊（下），右边专门给耳朵
         Box(Modifier.fillMaxWidth().heightIn(min = AttachTrayStyle.ROW_MIN_DP.dp)) {
             Row(Modifier.fillMaxWidth().align(Alignment.BottomStart), verticalAlignment = Alignment.Bottom) {
-                Box(Modifier.weight(1f).padding(bottom = (AttachTrayStyle.TUCK_DP / 2 + 4).dp), contentAlignment = Alignment.BottomStart) { start?.invoke() }
+                Box(Modifier.weight(1f).padding(bottom = (AttachTrayStyle.TUCK_DP + 8).dp), contentAlignment = Alignment.BottomStart) { start?.invoke() }
                 Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
             }
-            val tabShape = RoundedCornerShape(topStart = 11.dp, topEnd = 11.dp)
-            Box(
-                modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = AttachTrayStyle.TAB_END_DP.dp)
-                    .width(AttachTrayStyle.TAB_W_DP.dp)
-                    .height((AttachTrayStyle.TAB_H_DP + AttachTrayStyle.TUCK_DP).dp)
-                    .clip(tabShape)
-                    .background(fill)
-                    .border(1.dp, edge, tabShape)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = ComposerText.ATTACH
-                        stateDescription = if (open) I18n.s(R.string.chat_9db7a8) else I18n.s(R.string.chat_9c5850)
-                    }
-                    .pointerInput(open) {
-                        var total = 0f
-                        detectVerticalDragGestures(
-                            onDragStart = { total = 0f },
-                            onDragEnd = { val next = AttachTrayStyle.afterDrag(open, total, dragPx); if (next != open) onOpenChange(next) },
-                            onDragCancel = { total = 0f },
-                        ) { ch, dy -> total += dy; ch.consume() }
-                    }
-                    .clickable { onOpenChange(!open) },
-                contentAlignment = Alignment.TopCenter,
+            // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
+            androidx.compose.animation.AnimatedVisibility(
+                visible = !open,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = AttachTrayStyle.TAB_END_DP.dp),
+                enter = androidx.compose.animation.slideInVertically(IrisMotion.Snappy.offset()) { it } + fadeIn(IrisMotion.enter()),
+                exit = androidx.compose.animation.slideOutVertically(IrisMotion.Snappy.offset()) { it } + fadeOut(IrisMotion.standard()),
             ) {
-                Icon(
-                    Icons.Rounded.KeyboardArrowUp, null, tint = c.textSecondary,
-                    modifier = Modifier.padding(top = 2.dp).size(18.dp).graphicsLayer { rotationZ = turn },
-                )
+                val tabShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+                Box(
+                    modifier
+                        .width(AttachTrayStyle.TAB_W_DP.dp)
+                        .height((AttachTrayStyle.TAB_H_DP + AttachTrayStyle.TUCK_DP).dp)
+                        .glass(backdrop, tabShape)
+                        .border(1.dp, edge, tabShape)
+                        .clip(tabShape)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = ComposerText.ATTACH
+                            stateDescription = I18n.s(R.string.chat_9c5850)
+                        }
+                        .then(dragToggle)
+                        .clickable { onOpenChange(true) },
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Icon(Icons.Rounded.KeyboardArrowUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
+                }
             }
         }
         AnimatedVisibility(
             visible = open,
-            enter = expandVertically(IrisMotion.Snappy.size(), expandFrom = Alignment.Bottom) + fadeIn(IrisMotion.enter()),
-            exit = shrinkVertically(IrisMotion.Snappy.size(), shrinkTowards = Alignment.Bottom) + fadeOut(IrisMotion.standard()),
+            // RJ 23:20：整块卡片从输入框背后往上弹出来（平移），不是擦出来；占位高度同步长，卡片贴着输入框上沿走
+            enter = expandVertically(IrisMotion.Snappy.size(), expandFrom = Alignment.Bottom) + androidx.compose.animation.slideInVertically(IrisMotion.Snappy.offset()) { it },
+            exit = shrinkVertically(IrisMotion.Snappy.size(), shrinkTowards = Alignment.Bottom) + androidx.compose.animation.slideOutVertically(IrisMotion.Snappy.offset()) { it },
         ) {
-            val panelShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-            Row(
+            val panelShape = IrisRadius.composerShape
+            Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(panelShape)
-                    .background(fill)
+                    .padding(horizontal = AttachTrayStyle.INSET_DP.dp)
+                    .glass(backdrop, panelShape)
                     .border(1.dp, edge, panelShape)
-                    .pointerInput(Unit) {
-                        var total = 0f
-                        detectVerticalDragGestures(
-                            onDragStart = { total = 0f },
-                            onDragEnd = { if (!AttachTrayStyle.afterDrag(true, total, dragPx)) onOpenChange(false) },
-                        ) { ch, dy -> total += dy; ch.consume() }
-                    }
-                    .padding(start = IrisSpace.S, end = IrisSpace.S, top = IrisSpace.S, bottom = (AttachTrayStyle.TUCK_DP + 4).dp),
-                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
+                    .clip(panelShape)
+                    .then(dragToggle)
+                    .padding(start = IrisSpace.S, end = IrisSpace.S, top = 6.dp, bottom = (AttachTrayStyle.TUCK_DP + 6).dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f))
-                TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f))
-                TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f))
+                // 顶上小横条：点一下或往下拉收回
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClickLabel = I18n.s(R.string.chat_9db7a8)) { onOpenChange(false) }
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                ) { Box(Modifier.width(32.dp).height(4.dp).clip(RoundedCornerShape(50)).background(c.textTertiary.copy(alpha = 0.5f))) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
+                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f))
+                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f))
+                    TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f))
+                }
             }
         }
     }
@@ -182,7 +192,9 @@ private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(22.dp))
+        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.surfaceVariant), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = c.text, modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.height(4.dp))
         Text(label, style = IrisType.labelSmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

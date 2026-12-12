@@ -278,6 +278,7 @@ fun Composer(
         onTakePhoto = { trayOpen = false; onTakePhoto() },
         onPickPhotos = { trayOpen = false; onPickPhotos() },
         onPickFiles = { trayOpen = false; onPickFiles() },
+        backdrop = backdrop,
         start = trayStart,
         modifier = Modifier.tourTarget(TourId.ATTACH),
     )
