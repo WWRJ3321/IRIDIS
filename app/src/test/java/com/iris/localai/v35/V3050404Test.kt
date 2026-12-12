@@ -31,6 +31,16 @@ class V3050404Test {
         assertFalse(VoiceCapsule.cancelArmed(60f * d, d))
     }
 
+    @Test fun trayNeverNegative() { // RJ 00:19 闪退：弹簧冲过头 → 高度负数
+        val s = src("ui/chat/ComposerAttachTray.kt")
+        assertTrue(s.contains("updateBounds(0f, 1f)"))
+        assertTrue(s.contains("coerceIn(0, p.height)"))
+    }
+
+    @Test fun noClipPill() {
+        assertFalse(src("ui/chat/ChatScreen.kt").contains("ClipSuggestPill("))
+    }
+
     @Test fun shareTextIn() {
         assertTrue(root("app/src/main/AndroidManifest.xml").contains("android.intent.action.SEND"))
     }

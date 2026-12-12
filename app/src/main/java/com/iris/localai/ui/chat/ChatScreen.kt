@@ -839,13 +839,7 @@ private fun ChatScreenContent(
                         ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
                     }
                 }
-                // 3.4.0 猜你想贴：剪贴板有新文字 / 图片时，输入框上方提示一次。
-                ClipSuggestPill(
-                    input = input,
-                    enabled = editingId == null,
-                    onText = { t -> input = ClipSuggest.merge(input, t); vm.onUserActivity() },
-                    onImage = { u -> addPicked(listOf(u)) },
-                )
+                // 3.5.4（RJ 12-13 00:20「碍眼，去掉」）：输入框上方的剪贴板提示条不再显示。
                 Composer(
                     focusRequester = inputFocus,
                     state = ComposerState(

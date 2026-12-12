@@ -123,7 +123,8 @@ internal fun AttachTray(
     val dragPx = with(density) { AttachTrayStyle.DRAG_DP.dp.toPx() }
     val edge = c.outline.copy(alpha = 0.55f)
     // RJ 23:55：抽屉跟手。0 = 收起，1 = 打开；按住耳朵或卡片上下拖，卡片实时跟着手指走，松手再弹到位
-    val frac = remember { Animatable(if (open) 1f else 0f) }
+    // 3.5.4（RJ 00:19 闪退）：弹簧会冲过头到 0 以下，高度变负数→毛玻璃层 Size(… x -1) 崩溃；锁死在 0..1
+    val frac = remember { Animatable(if (open) 1f else 0f).apply { updateBounds(0f, 1f) } }
     var panelH by remember { mutableIntStateOf(0) }
     var dragging by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -156,7 +157,7 @@ internal fun AttachTray(
             scope.launch { frac.snapTo((frac.value - dy / h).coerceIn(0f, 1f)) }
         }
     }
-    val f = frac.value
+    val f = frac.value.coerceIn(0f, 1f)
     Column(
         Modifier
             .fillMaxWidth()
@@ -211,7 +212,7 @@ internal fun AttachTray(
                     .layout { m, cs ->
                     val p = m.measure(cs)
                     if (p.height != panelH) panelH = p.height
-                    val shown = (p.height * f).toInt()
+                    val shown = (p.height * f).toInt().coerceIn(0, p.height)
                     layout(p.width, shown) { p.place(0, 0) }
                 },
             ) {

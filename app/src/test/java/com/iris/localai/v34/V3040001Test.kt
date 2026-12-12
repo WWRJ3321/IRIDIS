@@ -55,7 +55,7 @@ class V3040001Test {
 
     @Test fun clipWiring() {
         val chat = src("ui/chat/ChatScreen.kt")
-        assertTrue(chat.contains("ClipSuggestPill("))
+        assertFalse(chat.contains("ClipSuggestPill(")) // 3.5.4 RJ 去掉剪贴板提示条
         val c = src("ui/chat/ClipSuggest.kt")
         // 先看描述，再读正文；需要焦点；敏感内容跳过
         assertTrue(c.indexOf("primaryClipDescription") < c.indexOf("primaryClip?"))
