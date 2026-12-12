@@ -162,7 +162,7 @@
     <string name="chat_72fbb9">智慧代理</string>
     <string name="chat_21d68b">思考</string>
     <string name="chat_e3d835">目前模型不支援思考，換一個支援思考的模型後可開啟</string>
-    <string name="chat_c8bcad">正在聆聽，鬆開結束，上滑取消</string>
+    <string name="chat_c8bcad">聆聽中 · 上滑取消</string>
     <string name="chat_1f31c5">鬆開取消</string>
     <string name="chat_0e89f9">正在辨識…</string>
     <string name="chat_03f385">速度</string>
@@ -2670,7 +2670,7 @@
     <string name="b353_n3">下載 › 推薦 新增南北閣官方 Nanbeige 4.3 3B（Q4_K_M）。</string>
     <string name="b353_n4">深色模式下開屏改成黑底，不再一片白閃眼。</string>
     <string name="b353_n5">高通手機用 GPU 跑模型時，KV 快取自動用 F16，避免設成量化 KV 後變慢或閃退。</string>
-    <string name="b354_n1">輸入框改成上下兩層：上面一排是智慧體、技能、思考和附件，下面是打字區和語音按鈕。</string>
+    <string name="b354_n1">輸入框加高並改成上下兩層：上面一排是智能體、技能、思考，下面是打字區和語音按鈕；附件改成輸入框右上的小耳朵，點一下或往上拉就能拍照、選圖、選檔案。</string>
     <string name="b354_n2">低速 / 高速 / 極速 移到頂部模型選單裡，點一下就能三檔切換。</string>
     <string name="b354_n3">側邊欄「監控」卡去掉了大段文字，改成 CPU 和記憶體兩條進度條，一眼就能看清。</string>
 </resources>

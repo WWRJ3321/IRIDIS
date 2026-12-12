@@ -11,10 +11,11 @@ class V3040501Test {
     private fun src(p: String) = root("app/src/main/java/com/iris/localai/$p")
 
     @Test fun attachMenuIsVerticalListWithoutTranslate() {
-        val c = src("ui/chat/Composer.kt")
-        val cam = c.indexOf("IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera)")
-        val img = c.indexOf("IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image)")
-        val file = c.indexOf("IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder)")
+        // 3.5.4 第 2 包：附件改成输入框背后的抽屉，顺序仍是 拍照 · 相册 · 文件
+        val c = src("ui/chat/ComposerAttachTray.kt")
+        val cam = c.indexOf("TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera")
+        val img = c.indexOf("TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image")
+        val file = c.indexOf("TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder")
         assertTrue(cam in 0 until img && img < file)
         assertFalse(c.contains("AttachTile"))
         assertFalse(c.contains("onTranslateDraft(target)"))

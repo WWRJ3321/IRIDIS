@@ -85,7 +85,7 @@ class V1102Test {
         assertTrue(com.iris.localai.data.HomeItem.THINK in d.start(com.iris.localai.data.HomeLayout.Row.UPPER))
         assertEquals(listOf(com.iris.localai.data.HomeItem.VOICE), d.end(com.iris.localai.data.HomeLayout.Row.LOWER))
         val field = b.indexOf("BasicTextField(")
-        val lower = b.indexOf("LayoutRow(layout, HomeLayout.Row.LOWER")
+        val lower = b.indexOf("lowerEnd.forEach")
         assertTrue(field in 1 until lower)
         // 智能体 + 技能 (2.2) pills + 思考 (ThinkPill); 3.5.4 no speed chip in the composer
         assertEquals(2, Regex("ComposerPill\\(").findAll(b).count())

@@ -261,14 +261,28 @@ fun Composer(
     onRemoveRef: (TurnRef) -> Unit = {},
     /** 3.0.0 Beta6 自定布局. */
     layout: HomeLayout = HomeLayout.DEFAULT,
+    /** 3.5.4 第 2 包：抽屉耳朵那一排左边的小胶囊（状态在上、上下文额度在下）。 */
+    trayStart: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val c = Iris.colors
     val shape = IrisRadius.composerShape
     val reduce = LocalReduceMotion.current
     var composerTop by remember { mutableStateOf(Int.MAX_VALUE) }
+    // 3.5.4 第 2 包：输入框背后左上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
+    var trayOpen by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth()) {
+    AttachTray(
+        open = trayOpen,
+        onOpenChange = { trayOpen = it },
+        onTakePhoto = { trayOpen = false; onTakePhoto() },
+        onPickPhotos = { trayOpen = false; onPickPhotos() },
+        onPickFiles = { trayOpen = false; onPickFiles() },
+        start = trayStart,
+        modifier = Modifier.tourTarget(TourId.ATTACH),
+    )
     Column(
-        modifier
+        Modifier
             .fillMaxWidth()
             // clip = false — the frosted glass clips itself to the outline path; a clipping
             // shadow layer could cut the blurred slice and leave a light fringe at the edge.
@@ -299,8 +313,6 @@ fun Composer(
         var cancelArmed by remember { mutableStateOf(false) }
         var skillSheet by remember { mutableStateOf(false) }
         var catalog by remember { mutableStateOf(RefCatalog.EMPTY) }
-        var attachMenu by remember { mutableStateOf(false) }
-        var attachClosedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         if (skillSheet) SkillPickerSheet(catalog, onPick = { onAddRef(it); skillSheet = false }, onDismiss = { skillSheet = false })
         val renderItem: @Composable (HomeItem) -> Unit = { item ->
             when (item) {
@@ -322,24 +334,6 @@ fun Composer(
                     compact = true,
                     modifier = Modifier.tourTarget(TourId.SKILLS),
                 )
-                // attach pictures / files: a small IRIS menu first (user: not straight into the file manager).
-                HomeItem.ATTACH -> Box {
-                    // 3.3.5：打开时「+」→「−」（转动 + 交叉淡化 + 轻微模糊），再点一下收起。
-                    AttachToggleButton(
-                        open = attachMenu, contentDescription = ComposerText.ATTACH, modifier = Modifier.tourTarget(TourId.ATTACH),
-                        size = ComposerPillStyle.PLUS_SIZE_DP.dp, iconSize = ComposerPillStyle.PLUS_ICON_DP.dp, tint = c.textSecondary,
-                        onClick = {
-                            val now = android.os.SystemClock.uptimeMillis()
-                            attachMenu = AttachToggleMotion.nextOpen(attachMenu, now, attachClosedAt)
-                        },
-                    )
-                    IrisMenu(attachMenu, { attachMenu = false; attachClosedAt = android.os.SystemClock.uptimeMillis() }) {
-                        // 3.4.5（I-014）：仿系统助手，竖排小菜单（图标 + 文字），不再放翻译草稿。
-                        IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { attachMenu = false; onTakePhoto() }
-                        IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }
-                        IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder) { attachMenu = false; onPickFiles() }
-                    }
-                }
                 HomeItem.THINK -> ThinkPill(
                     ComposerText.THINK,
                     thinking = state.deepThinking,
@@ -401,8 +395,17 @@ fun Composer(
         val dictMode = DictationOverlay.of(recording, state.text)
         val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, IrisMotion.Color.float(), label = "fieldAlpha")
         // 3.5.4（I-050）：下排只有右边按钮（默认＝语音）时，文字区和它们同一排——输入框就是上下两层。
-        val inlineLower = layout.start(HomeLayout.Row.LOWER).isEmpty() && !layout.isEmpty(HomeLayout.Row.LOWER)
+        // 3.5.4 第 2 包：下排一律和文字区同排（左边按钮 · 文字区 · 右边按钮），布局页预览同一结构。
+        val lowerStart = layout.start(HomeLayout.Row.LOWER)
+        val lowerEnd = layout.end(HomeLayout.Row.LOWER)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        if (lowerStart.isNotEmpty()) {
+            Row(
+                Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
+            ) { lowerStart.forEach { key(it) { renderItem(it) } } }
+        }
         Box(Modifier.weight(1f).tourTarget(TourId.INPUT)) {
                 // Beta2: hold a TextFieldValue so text set from outside (dictation, translate, draft)
                 // puts the cursor after the last character instead of leaving it at the start.
@@ -412,6 +415,10 @@ fun Composer(
                 // 3.0.1 r3：系统「粘贴」浮条跟着输入框走，键盘收起 / 打字 / 失焦时收掉（见 FieldToolbar）。
                 val sysToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
                 val fieldToolbar = remember(sysToolbar) { FieldToolbar(sysToolbar) }
+                androidx.compose.runtime.DisposableEffect(fieldToolbar) {
+                    ComposerPasteBar.active = fieldToolbar
+                    onDispose { if (ComposerPasteBar.active === fieldToolbar) ComposerPasteBar.active = null }
+                }
                 var fieldY by remember { mutableStateOf(Float.NaN) }
                 val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
                 var imeWasOpen by remember { mutableStateOf(imeOpen) }
@@ -429,7 +436,7 @@ fun Composer(
                     readOnly = recording,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = ComposerInline.FIELD_MIN_DP.dp) // 3.5.4 第 2 包：输入框加高（RJ：做大一点）
                         .graphicsLayer { alpha = fieldAlpha }
                         .onGloballyPositioned { lc ->
                             val y = lc.positionInWindow().y
@@ -474,20 +481,16 @@ fun Composer(
             }
         }
 
-        if (inlineLower) {
+        if (lowerEnd.isNotEmpty()) {
             Spacer(Modifier.width(IrisSpace.S))
             Row(
                 Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-            ) { layout.end(HomeLayout.Row.LOWER).forEach { key(it) { renderItem(it) } } }
+            ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
         }
         }
-
-        if (!inlineLower && !layout.isEmpty(HomeLayout.Row.LOWER)) {
-            // the left side scrolls on a very narrow screen instead of squeezing the buttons.
-            LayoutRow(layout, HomeLayout.Row.LOWER, Modifier, renderItem)
-        }
+    }
     }
 }
 
@@ -526,7 +529,8 @@ private fun ListeningIndicator(level: Float, transcribing: Boolean, cancelArmed:
         Text(
             if (transcribing) ComposerText.TRANSCRIBING else if (cancelArmed) ComposerText.RELEASE_TO_CANCEL else ComposerText.LISTENING,
             style = IrisType.body, color = if (cancelArmed) c.danger else c.textSecondary,
-            modifier = Modifier.pulse(transcribing),
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, // 3.5.4 第 2 包：只占一行
+            modifier = Modifier.weight(1f, fill = false).pulse(transcribing),
         )
     }
 }
@@ -594,5 +598,8 @@ object ResourcePopupMath {
 
 /** 3.5.4（I-050）：文字区与语音按钮同排时，按钮离底边的距离（与单行文字的中线对齐）。 */
 internal object ComposerInline {
+    /** 文字区最小高度（3.5.4 第 2 包 44 → 60 dp，约两行）。 */
+    const val FIELD_MIN_DP = 60
+    /** 语音按钮离底边：与最后一行文字的中线对齐（文字区上下各 12 dp 内边距）。 */
     const val BOTTOM_PAD_DP = 4
 }

@@ -16,7 +16,7 @@ class V300B6Test {
         assertEquals(listOf(HomeItem.NEW_CHAT), d.end(Row.TOP))
         // 3.5.4：思考上移，速度进模型菜单
         assertEquals(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), d.start(Row.UPPER))
-        assertEquals(listOf(HomeItem.ATTACH), d.end(Row.UPPER))
+        assertEquals(emptyList<HomeItem>(), d.end(Row.UPPER)) // 3.5.4 第 2 包：附件改为输入框背后的抽屉
         assertEquals(emptyList<HomeItem>(), d.start(Row.LOWER))
         assertEquals(listOf(HomeItem.VOICE), d.end(Row.LOWER))
         assertEquals("", d.encode())
@@ -36,13 +36,13 @@ class V300B6Test {
 
     @Test fun acrossRowsAndCap() {
         val d = HomeLayout.DEFAULT
-        assertSame(d, d.move(HomeItem.VOICE, Row.UPPER, true, 0)) // upper already has 4 → refused
+        // 3.5.4 第 2 包：下排（与文字区同排）最多 2 个
         val t = d.move(HomeItem.THINK, Row.LOWER, false, 0)
         assertEquals(listOf(HomeItem.THINK), t.start(Row.LOWER))
+        assertSame(t, t.move(HomeItem.SKILLS, Row.LOWER, false, 0)) // 3rd in the lower row → refused
         val a = t.move(HomeItem.VOICE, Row.UPPER, true, 0)
-        assertEquals(listOf(HomeItem.VOICE, HomeItem.ATTACH), a.end(Row.UPPER))
+        assertEquals(listOf(HomeItem.VOICE), a.end(Row.UPPER))
         assertTrue(a.end(Row.LOWER).isEmpty())
-        assertSame(a, a.move(HomeItem.THINK, Row.UPPER, false, 0)) // 5th in a row → refused
         assertSame(d, d.move(HomeItem.SPEED, Row.LOWER, false, 0)) // 3.5.4 retired
     }
 

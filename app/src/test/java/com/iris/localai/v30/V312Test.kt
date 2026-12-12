@@ -99,7 +99,8 @@ class V312Test {
         assertTrue(abs(ComposerPillStyle.COMPACT_FONT_SP - ComposerPillStyle.PILL_FONT_SP) <= 1f)
         assertTrue(abs(ComposerPillStyle.COMPACT_H_PADDING_DP - ComposerPillStyle.PILL_H_PADDING_DP) <= 2f)
         assertTrue(ComposerPillStyle.PLUS_SIZE_DP > 28f && ComposerPillStyle.PLUS_ICON_DP > 22f)
-        assertTrue(src("java/com/iris/localai/ui/chat/Composer.kt").contains("size = ComposerPillStyle.PLUS_SIZE_DP.dp, iconSize = ComposerPillStyle.PLUS_ICON_DP.dp"))
+        // 3.5.4 第 2 包：「+」按钮去掉，附件改为抽屉
+        assertTrue(src("java/com/iris/localai/ui/chat/Composer.kt").contains("AttachTray("))
     }
 
     // ---- 4 依赖 / 发布

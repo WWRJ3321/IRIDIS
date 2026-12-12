@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -213,11 +214,13 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                             .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
                     ) {
                         EditRow(shown, HomeLayout.Row.UPPER, dragging, Modifier.height(40.dp), rowRects, itemRects)
-                        Text(
-                            I18n.s(R.string.b6_layout_input), style = IrisType.body, color = c.textTertiary,
-                            modifier = Modifier.padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space8),
-                        )
-                        EditRow(shown, HomeLayout.Row.LOWER, dragging, Modifier.height(40.dp), rowRects, itemRects)
+                        // 3.5.4 第 2 包：和主页一样——下排按钮与文字区同一排（左按钮 · 文字区 · 右按钮）
+                        EditRowInline(shown, dragging, rowRects, itemRects) {
+                            Text(
+                                I18n.s(R.string.b6_layout_input), style = IrisType.body, color = c.textTertiary, maxLines = 1,
+                                modifier = Modifier.padding(horizontal = IrisDimens.space4),
+                            )
+                        }
                     }
                 }
                 // the button under the finger, floating above everything
@@ -273,6 +276,38 @@ private fun EditRow(
             end = { Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) { layout.end(row).forEach { one(it) } } },
             hasEnd = layout.end(row).isNotEmpty(),
         )
+    }
+}
+
+/** 3.5.4 第 2 包：下排预览——与主页同结构，文字区在中间占满，按钮贴底对齐。 */
+@Composable
+private fun EditRowInline(
+    layout: HomeLayout, dragging: HomeItem?,
+    rowRects: MutableMap<HomeLayout.Row, Rect>, itemRects: MutableMap<HomeItem, Rect>,
+    field: @Composable () -> Unit,
+) {
+    val c = Iris.colors
+    val row = HomeLayout.Row.LOWER
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = com.iris.localai.ui.chat.ComposerInline.FIELD_MIN_DP.dp)
+            .clip(com.iris.localai.ui.theme.IrisRadius.smallShape)
+            .background(if (dragging != null && dragging.group == row.group) c.surfaceVariant.copy(alpha = 0.35f) else Color.Transparent)
+            .onGloballyPositioned { rowRects[row] = it.boundsInRoot() }
+            .padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space4),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        val one: @Composable (HomeItem) -> Unit = { item ->
+            key(item) {
+                Box(
+                    Modifier
+                        .onGloballyPositioned { itemRects[item] = it.boundsInRoot() }
+                        .graphicsLayer { alpha = if (item == dragging) 0.25f else 1f },
+                ) { MiniButton(item, lifted = false) }
+            }
+        }
+        layout.start(row).forEach { one(it); Spacer(Modifier.width(IrisDimens.space8)) }
+        Box(Modifier.weight(1f).align(Alignment.Top).padding(top = IrisDimens.space8)) { field() }
+        layout.end(row).forEach { Spacer(Modifier.width(IrisDimens.space8)); one(it) }
     }
 }
 

@@ -64,12 +64,15 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
         const val MAX_COMPOSER = 4
         private const val PREFIX = "v2|"
 
-        fun cap(row: Row): Int = if (row.group == Group.TOP) HomeItem.entries.size else MAX_COMPOSER
+        /** 3.5.4：下排和文字区同一排，最多放 [MAX_LOWER] 个，不然文字区太窄。 */
+        const val MAX_LOWER = 2
+        fun cap(row: Row): Int = when { row.group == Group.TOP -> HomeItem.entries.size; row == Row.LOWER -> MAX_LOWER; else -> MAX_COMPOSER }
 
         val DEFAULT = HomeLayout(mapOf(
             Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.NEW_CHAT)),
             // 3.5.4（I-050，RJ 12-12）：输入框两层——上排 智能体 / 技能 / 思考 + 附件，下排 文字区 + 语音；速度移到顶部模型菜单。
-            Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), listOf(HomeItem.ATTACH)),
+            // 3.5.4 第 2 包：附件「+」改成输入框背后的抽屉（AttachTray），不再是按钮。
+            Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), emptyList()),
             Row.LOWER to Sides(emptyList(), listOf(HomeItem.VOICE)),
         ))
 
@@ -117,7 +120,8 @@ enum class HomeItem(val group: HomeLayout.Group, val retired: Boolean = false) {
     NEW_CHAT(HomeLayout.Group.TOP),
     AGENT(HomeLayout.Group.COMPOSER),
     SKILLS(HomeLayout.Group.COMPOSER),
-    ATTACH(HomeLayout.Group.COMPOSER),
+    /** 3.5.4 第 2 包：附件改成输入框背后可拉出的抽屉（拍照 / 相册 / 文件），不再占按钮位。 */
+    ATTACH(HomeLayout.Group.COMPOSER, retired = true),
     THINK(HomeLayout.Group.COMPOSER),
     /** 3.5.4：速度移到顶部模型菜单（三档切换），不再是输入框按钮；名字留着，旧布局串里的 SPEED 读回时丢掉。 */
     SPEED(HomeLayout.Group.COMPOSER, retired = true),

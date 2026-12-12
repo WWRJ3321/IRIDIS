@@ -162,7 +162,7 @@
     <string name="chat_72fbb9">Agent</string>
     <string name="chat_21d68b">Denken</string>
     <string name="chat_e3d835">Dieses Modell kann nicht denken. Wechsle zu einem Modell mit Denkmodus, um es einzuschalten</string>
-    <string name="chat_c8bcad">Hört zu – loslassen zum Beenden, nach oben wischen zum Abbrechen</string>
+    <string name="chat_c8bcad">Hört zu · nach oben = Abbruch</string>
     <string name="chat_1f31c5">Loslassen zum Abbrechen</string>
     <string name="chat_0e89f9">Wird erkannt…</string>
     <string name="chat_03f385">Tempo</string>
@@ -2670,7 +2670,7 @@
     <string name="b353_n3">Download › Empfohlen: neu ist das offizielle Nanbeige 4.3 3B (Q4_K_M).</string>
     <string name="b353_n4">Im dunklen Modus ist der Startbildschirm jetzt schwarz statt grell weiß.</string>
     <string name="b353_n5">Auf Qualcomm-Handys mit GPU nutzt der KV-Cache jetzt automatisch F16, damit ein quantisierter KV-Cache nicht mehr bremst oder abstürzt.</string>
-    <string name="b354_n1">Das Eingabefeld hat jetzt zwei Ebenen: oben Agent, Skills, Denken und Anhänge, unten Textfeld und Sprachtaste.</string>
+    <string name="b354_n1">Das Eingabefeld ist höher und zweizeilig: oben Agent, Skills und Denken, unten Text und Sprache. Anhänge sitzen jetzt in einem kleinen Reiter oben rechts – antippen oder hochziehen für Kamera, Fotos und Dateien.</string>
     <string name="b354_n2">Langsam / Schnell / Max ist jetzt im Modellmenü oben, als Dreifach-Umschalter.</string>
     <string name="b354_n3">Die Monitor-Karte in der Seitenleiste zeigt statt viel Text nur noch zwei Balken für CPU und RAM.</string>
 </resources>

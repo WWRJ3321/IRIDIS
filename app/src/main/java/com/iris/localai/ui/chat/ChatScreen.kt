@@ -126,6 +126,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -569,7 +571,16 @@ private fun ChatScreenContent(
             }
 
             // ---- Message list: top-down, newest at the bottom ----
-            Box(Modifier.fillMaxSize().glassBackdrop(haze).glassSource(backdrop, Iris.colors.chatBackground)) {
+            Box(
+                Modifier.fillMaxSize().glassBackdrop(haze).glassSource(backdrop, Iris.colors.chatBackground)
+                    // 3.5.4 第 2 包：点消息区任意处收起输入框的「粘贴」浮条（只看按下，不吃掉手势）
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            ComposerPasteBar.dismiss()
+                        }
+                    },
+            ) {
                 // 外观 › 自定义背景 (inside the glass source so the composer glass blurs it too).
                 // 纯色背景: no picture, blend or glow.
                 val solidBg = settings.solidBackground
@@ -809,20 +820,20 @@ private fun ChatScreenContent(
                 ModelRestoreBanner(vm.modelRestore.collectAsState().value, backdrop, onBack = vm::acceptModelRestore, onDismiss = vm::dismissModelRestore)
                 // 计划卡片 (kept until the plan is done or cleared).
                 PlanCard(currentPlan, backdrop, onClear = vm::clearPlan)
-                // the activity indicator shares the context meter's row right above the
-                // composer (no extra height, so nothing above it moves when it appears).
+                // 3.5.4 第 2 包（RJ 22:37）：状态胶囊与上下文胶囊都放左边、上下叠；右边专门给附件耳朵。
+                // 加载时先只有状态（「加载中…」），加载完上下文胶囊出来，把状态胶囊顶到上面。
                 val showMeter = messages.isNotEmpty() && ui.context.limit > 0
                 val act = if (ui.isGenerating) activity else warming
-                if (showMeter || ui.engine is EngineState.Loading || act != null) {
-                    Row(
-                        // the 1.11.1 fade band behind this row is gone (user: too abrupt); only
-                        // the frosted capsules themselves cover what scrolls underneath.
-                        Modifier.fillMaxWidth().heightIn(min = IrisDimens.activityRowHeight).padding(bottom = IrisSpace.XS), // grows with large font
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, modifier = Modifier.weight(1f))
-                        // frosted capsule so messages scrolling underneath never show through the text.
-                        if (showMeter) ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)))
+                val trayStart: @Composable () -> Unit = {
+                    Column(verticalArrangement = Arrangement.spacedBy(IrisSpace.XS)) {
+                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = showMeter && ui.engine !is EngineState.Loading,
+                            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+                        ) {
+                            ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.glass(backdrop, IrisRadius.pillShape, GlassStyle(tint = Iris.colors.glassTintOpaque)))
+                        }
                     }
                 }
                 // 3.4.0 猜你想贴：剪贴板有新文字 / 图片时，输入框上方提示一次。
@@ -875,6 +886,7 @@ private fun ChatScreenContent(
                     onResourceTier = vm::setResourceTier,
                     onTextChange = { input = it; vm.onUserActivity() },
                     layout = homeLayout,
+                    trayStart = trayStart,
                     onSend = {
                         val askedBefore = settings.askedNotificationPermission || android.os.Build.VERSION.SDK_INT < 33
                         maybeAskNotifications()

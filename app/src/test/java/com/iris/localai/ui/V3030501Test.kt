@@ -86,7 +86,7 @@ class V3030501Test {
         assertTrue(AttachToggleMotion.nextOpen(false, 1000, 0))       // 关着 → 开
         assertFalse(AttachToggleMotion.nextOpen(false, 1100, 1000))   // 刚点外面关掉，不立刻重开
         assertTrue(AttachToggleMotion.nextOpen(false, 2000, 1000))
-        assertTrue(src("ui/chat/Composer.kt").contains("AttachToggleButton("))
+        assertFalse(src("ui/chat/Composer.kt").contains("AttachToggleButton(")) // 3.5.4 第 2 包：换成抽屉
     }
 
     // 7 边缘渐隐

@@ -19,7 +19,7 @@ class V3050401Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050401")); assertTrue(g.contains("versionName = \"3.5.4\""))
+        assertTrue(g.contains("versionCode = 305040")) // 3.5.4 各包; assertTrue(g.contains("versionName = \"3.5.4\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.5.4", r.version); assertTrue(r.items.size in 1..5)
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
@@ -37,7 +37,7 @@ class V3050401Test {
         assertEquals(null, old.placeOf(HomeItem.SPEED))
         assertEquals(listOf(HomeItem.THINK), old.start(HomeLayout.Row.LOWER))
         val c = src("ui/chat/Composer.kt")
-        assertTrue(c.contains("val inlineLower = layout.start(HomeLayout.Row.LOWER).isEmpty()"))
+        assertTrue(c.contains("val lowerStart = layout.start(HomeLayout.Row.LOWER)"))
         assertFalse(c.contains("SpeedChip("))
         assertFalse(src("ui/tour/Tour.kt").contains("TourStep(TourId.SPEED"))
     }

@@ -162,7 +162,7 @@
     <string name="chat_72fbb9">エージェント</string>
     <string name="chat_21d68b">思考</string>
     <string name="chat_e3d835">このモデルは思考に対応していません。対応モデルに切り替えると使えます</string>
-    <string name="chat_c8bcad">聞いています。離すと終了、上にスライドで取り消し</string>
+    <string name="chat_c8bcad">聞き取り中 · 上スライドで取消</string>
     <string name="chat_1f31c5">離して取り消し</string>
     <string name="chat_0e89f9">認識中…</string>
     <string name="chat_03f385">速度</string>
@@ -2670,7 +2670,7 @@
     <string name="b353_n3">ダウンロード › おすすめ に Nanbeige 公式の Nanbeige 4.3 3B（Q4_K_M）を追加。</string>
     <string name="b353_n4">ダークモードでは起動画面が黒になり、白く光らなくなりました。</string>
     <string name="b353_n5">Qualcomm 端末で GPU を使うと KV キャッシュは自動で F16 になり、量子化 KV で遅くなったり落ちたりしなくなりました。</string>
-    <string name="b354_n1">入力欄を上下2段に。上段はエージェント・スキル・思考・添付、下段は入力エリアと音声ボタンです。</string>
+    <string name="b354_n1">入力欄を高くし、上下 2 段に：上はエージェント・スキル・思考、下は入力欄と音声ボタン。添付は右上の小さなタブに移動し、タップか上に引くと撮影・写真・ファイルを選べます。</string>
     <string name="b354_n2">低速／高速／最速は上部のモデルメニューに移動し、3段階で切り替えられます。</string>
     <string name="b354_n3">サイドバーの「モニター」カードは文字を減らし、CPUとメモリの2本のバーで一目で分かるようにしました。</string>
 </resources>

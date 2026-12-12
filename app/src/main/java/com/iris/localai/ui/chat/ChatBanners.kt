@@ -199,11 +199,15 @@ internal fun BannerCard(
  * never flicker. While a model loads it carries 「取消」.
  */
 @Composable
-internal fun ActivityIndicator(engine: EngineState, activity: Activity?, backdrop: GlassBackdrop, onCancelLoad: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ActivityIndicator(
+    engine: EngineState, activity: Activity?, backdrop: GlassBackdrop, onCancelLoad: () -> Unit, modifier: Modifier = Modifier,
+    /** 3.5.4 第 2 包：放在输入框右上的小胶囊——加载时只写「加载中…」，不放闲言碎语。 */
+    compact: Boolean = false,
+) {
     val c = Iris.colors
     val loading = engine as? EngineState.Loading
     val target: String? = when {
-        loading != null -> if (loading.applyingTier != null) I18n.s(R.string.chat_213e62) else loading.model.displayName // Beta3：去掉「正在加载」
+        loading != null -> if (loading.applyingTier != null) I18n.s(R.string.chat_213e62) else if (compact) I18n.s(R.string.mon351_loading) else loading.model.displayName // Beta3：去掉「正在加载」
         else -> activity?.label
     }
     val since = loading?.since ?: activity?.since ?: 0L
@@ -251,7 +255,7 @@ internal fun ActivityIndicator(engine: EngineState, activity: Activity?, backdro
             }
         }
         // Beta3：加载时右边空着的地方放闲言碎语
-        if (loading != null && loading.applyingTier == null) {
+        if (!compact && loading != null && loading.applyingTier == null) {
             Spacer(Modifier.size(IrisSpace.S))
             com.iris.localai.ui.quips.IdleQuip(com.iris.localai.ui.quips.IdleQuips.Scene.LOAD, active = true, modifier = Modifier.weight(1f))
         }

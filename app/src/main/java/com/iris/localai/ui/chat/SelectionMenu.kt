@@ -176,6 +176,15 @@ internal class FieldToolbar(private val sys: TextToolbar) : TextToolbar {
     override val status: TextToolbarStatus get() = if (pending) TextToolbarStatus.Shown else sys.status
 }
 
+/**
+ * 3.5.4 第 2 包（RJ：输入框弹出「粘贴」后关不掉，一直跟着）：当前输入框的浮条。
+ * 聊天页在消息区任意一点按下时调 [dismiss]，浮条收起且不再跟着输入框重画。
+ */
+internal object ComposerPasteBar {
+    @Volatile var active: FieldToolbar? = null
+    fun dismiss() { active?.hide() }
+}
+
 /** 选择区域内的剪贴板：平时直通系统；[grab] 期间截下「复制」的文字。 */
 internal class GrabClipboard(private val system: ClipboardManager) : ClipboardManager {
     private var capture = false
