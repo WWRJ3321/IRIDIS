@@ -2709,4 +2709,6 @@
     <string name="b360_n1">Take photo in attachments now opens IRIDIS\'s own camera: frame, shoot, check the shot, then retake or use it. Long-press it to use the system camera.</string>
     <string name="b360_n2">Photos in attachments now opens IRIDIS\'s own photo grid: see your recent photos at a glance and tap to select them in order. The top-right button or a long-press still opens the system picker.</string>
     <string name="b360_n3">Voice input now supports hotwords: add names and terms in Settings › Voice, and words that sound the same are replaced with yours.</string>
+    <string name="b361_n1">The home logo now moves: it spins in as it appears, floats gently twice and settles. Tap it and it squishes and bounces back.</string>
+    <string name="b361_n2">The home greeting now types itself out letter by letter with a blinking cursor, holiday greetings and easter-egg murmurs included.</string>
 </resources>

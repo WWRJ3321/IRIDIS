@@ -1,5 +1,6 @@
 package com.iris.localai.ui.chat
 
+import androidx.compose.ui.draw.drawWithContent
 import com.iris.localai.I18n
 import com.iris.localai.memory.MemoryTarget
 import com.iris.localai.ui.components.IrisDialog
@@ -170,6 +171,24 @@ internal fun ChatEmptyState(
         var lastTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         var murmur by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
+        // 3.6.1 动态标志（HomeMotion）：出现时转着长出来，轻浮两下就停；点一下压扁再弹起
+        val decorative = com.iris.localai.ui.motion.LocalDecorativeMotion.current
+        val bloom = remember { Animatable(if (reduce) 1f else 0f) }
+        val float = remember { Animatable(0f) }
+        val squish = remember { Animatable(1f) }
+        LaunchedEffect(Unit) {
+            if (reduce) return@LaunchedEffect
+            if (com.iris.localai.ui.splash.SplashHandoff.active) {
+                // 开屏交接正把标志飞过来：不再长一次，等交接结束
+                bloom.snapTo(1f)
+                while (com.iris.localai.ui.splash.SplashHandoff.active) delay(50)
+            } else bloom.animateTo(1f, IrisMotion.Bouncy.float())
+            if (!decorative) return@LaunchedEffect
+            repeat(HomeMotion.FLOAT_CYCLES) {
+                float.animateTo(1f, IrisMotion.loop(HomeMotion.FLOAT_PERIOD_MS))
+                float.animateTo(0f, IrisMotion.loop(HomeMotion.FLOAT_PERIOD_MS))
+            }
+        }
         // 3.5.0 第 2 包：标志放大到 62 dp（原 44 dp ×1.4），并把位置报给开屏交接；开屏飞过来之前先不画，免得两个叠在一起
         androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.iris.localai.ui.splash.SplashHandoff.target = null; com.iris.localai.ui.splash.SplashHandoff.targetCoords = null } }
         // 3.5.1（I-029）：标志改用 LM 渐变（ic_iris_mark_lm，与桌面图标、开屏收尾同一渐变），不再着单色
@@ -183,11 +202,15 @@ internal fun ChatEmptyState(
                     com.iris.localai.ui.splash.SplashHandoff.targetCoords = it
                 }
                 .graphicsLayer {
-                    rotationZ = spin.value
+                    rotationZ = spin.value + (1f - bloom.value) * HomeMotion.BLOOM_FROM_DEG
+                    val sc = (HomeMotion.BLOOM_FROM_SCALE + (1f - HomeMotion.BLOOM_FROM_SCALE) * bloom.value) * squish.value
+                    scaleX = sc; scaleY = sc
+                    translationY = -float.value * HomeMotion.FLOAT_DP.dp.toPx()
                     alpha = if (com.iris.localai.ui.splash.SplashHandoff.active) 0f else 1f
                 }
                 .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                     val now = System.currentTimeMillis()
+                    if (!reduce) scope.launch { squish.snapTo(HomeMotion.SQUISH); squish.animateTo(1f, IrisMotion.Rebound.float()) }
                     taps = if (now - lastTap < 600) taps + 1 else 1
                     lastTap = now
                     if (taps >= 7) {
@@ -206,9 +229,52 @@ internal fun ChatEmptyState(
         Spacer(Modifier.height(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_GAP_DP.dp))
         // 3.2.0 节日彩蛋：节日当天换成节日问候。
         val greet = remember { com.iris.localai.ui.quips.Holidays.greeting(java.time.LocalDate.now(), I18n.uiLang()) ?: I18n.s(R.string.chat_61295b) }
-        Text(murmur ?: greet, style = IrisType.display, color = c.text, textAlign = TextAlign.Center)
+        // 3.6.1：问候一个字一个字打出来（HomeMotion），碎碎念 / 节日问候也一样
+        TypewriterGreeting(murmur ?: greet)
         GetStartedCard(engine)
     }
+}
+
+/**
+ * 3.6.1 打字机问候：整句先按透明排好版（换行、居中都不跳），已打出的字逐个显色；光标是一条主色细竖线，
+ * 画在下一个字的位置（不占排版宽度），打完闪三下消失。读屏一直读整句。系统关动画时直接整句。
+ */
+@Composable
+private fun TypewriterGreeting(text: String) {
+    val c = Iris.colors
+    val reduce = LocalReduceMotion.current
+    val end = remember(text) { HomeMotion.duration(text) + HomeMotion.CARET_BLINK_MS * 2 * HomeMotion.CARET_BLINKS }
+    var elapsed by remember(text) { mutableLongStateOf(if (reduce) end else 0L) }
+    LaunchedEffect(text, reduce) {
+        if (reduce) { elapsed = end; return@LaunchedEffect }
+        val start = androidx.compose.runtime.withFrameMillis { it }
+        while (elapsed < end) androidx.compose.runtime.withFrameMillis { elapsed = (it - start).coerceAtMost(end) }
+    }
+    val n = HomeMotion.visible(text, elapsed).coerceAtMost(text.length)
+    val caret = !reduce && HomeMotion.caret(text, elapsed)
+    var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    val shown = androidx.compose.ui.text.buildAnnotatedString {
+        append(text.substring(0, n))
+        if (n < text.length) {
+            pushStyle(androidx.compose.ui.text.SpanStyle(color = androidx.compose.ui.graphics.Color.Transparent))
+            append(text.substring(n))
+            pop()
+        }
+    }
+    val accent = c.accent
+    Text(
+        shown, style = IrisType.display, color = c.text, textAlign = TextAlign.Center,
+        onTextLayout = { layout = it },
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            val l = layout ?: return@drawWithContent
+            if (!caret) return@drawWithContent
+            val r = runCatching { l.getCursorRect(n.coerceIn(0, l.layoutInput.text.length)) }.getOrNull() ?: return@drawWithContent
+            val w = 2.dp.toPx()
+            val inset = r.height * 0.14f
+            drawRect(accent, androidx.compose.ui.geometry.Offset(r.left, r.top + inset), androidx.compose.ui.geometry.Size(w, r.height - inset * 2))
+        },
+    )
 }
 
 /** 3.0.0 Beta4：空对话页一步上手——没模型就一键下载本机推荐；r2 去掉「加载 X」（发消息时自动加载）。 */

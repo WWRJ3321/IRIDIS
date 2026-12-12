@@ -2709,4 +2709,6 @@
     <string name="b360_n1">Tomar foto en adjuntos abre ahora la cámara propia de IRIDIS: encuadra, dispara, revisa y elige repetir o usarla. Mantén pulsado para usar la cámara del sistema.</string>
     <string name="b360_n2">Fotos en adjuntos abre ahora la cuadrícula propia de IRIDIS: ves tus fotos recientes de un vistazo y las eliges en orden al tocarlas. El botón de arriba a la derecha o mantener pulsado abre el selector del sistema.</string>
     <string name="b360_n3">La entrada de voz admite palabras clave: añade nombres y términos en Ajustes › Voz, y lo que suene igual se reemplaza por tus palabras.</string>
+    <string name="b361_n1">El logo de inicio ahora se mueve: aparece girando, flota suavemente dos veces y se detiene. Tócalo y se aplasta y rebota.</string>
+    <string name="b361_n2">El saludo de inicio ahora se escribe letra a letra con un cursor parpadeante, incluidos los saludos festivos y los murmullos ocultos.</string>
 </resources>

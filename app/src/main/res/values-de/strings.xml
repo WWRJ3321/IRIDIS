@@ -2709,4 +2709,6 @@
     <string name="b360_n1">„Foto aufnehmen“ in den Anhängen öffnet jetzt die eigene Kamera von IRIDIS: ausrichten, auslösen, Bild prüfen, dann neu oder verwenden. Lange drücken für die System-Kamera.</string>
     <string name="b360_n2">„Fotos“ in den Anhängen öffnet jetzt das eigene Fotoraster von IRIDIS: neueste Fotos auf einen Blick, antippen wählt sie der Reihe nach. Oben rechts oder lange drücken öffnet weiter die System-Auswahl.</string>
     <string name="b360_n3">Spracheingabe kennt jetzt Hotwords: Namen und Begriffe unter Einstellungen › Sprache eintragen, gleich klingende Wörter werden durch deine ersetzt.</string>
+    <string name="b361_n1">Das Logo auf der Startseite bewegt sich jetzt: Es dreht sich beim Erscheinen herein, schwebt zweimal sanft und kommt zur Ruhe. Antippen lässt es zusammendrücken und zurückfedern.</string>
+    <string name="b361_n2">Die Begrüßung auf der Startseite tippt sich jetzt Zeichen für Zeichen mit blinkendem Cursor, auch Feiertagsgrüße und Easter-Egg-Sprüche.</string>
 </resources>

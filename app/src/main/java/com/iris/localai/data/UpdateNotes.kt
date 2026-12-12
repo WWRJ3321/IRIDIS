@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.6.1（RJ 12-13 计划）：动态主页标志 + 打字机问候。
+        Release("3.6.1", listOf(
+            f(R.string.b361_n1, "主页标志会动了：出现时转着长出来，轻轻浮两下就停下；点它会压扁再弹起来。"),
+            f(R.string.b361_n2, "主页问候改成打字机效果：一个字一个字打出来，后面跟着一条闪动的光标；节日问候和彩蛋碎碎念也一样。"),
+        )),
         // 3.6.0（RJ 12-13 计划）：自带相机 / 相册 + 语音热词。
         Release("3.6.0", listOf(
             f(R.string.b360_n1, "附件里的「拍照」改成 App 自带的相机：取景、拍完先看一眼，再选重拍或用这张；长按「拍照」仍用系统相机。"),
