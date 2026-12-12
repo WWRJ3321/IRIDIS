@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Iris" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
-        <!-- 3.5.0：系统开屏只给白底（夜间也白底，RJ 定），无图标、无字标；随后接 Compose 开屏动画 -->
+        <!-- 3.5.0：系统开屏只给白底（夜间见 values-night，3.5.3 起黑底），无图标、无字标；随后接 Compose 开屏动画 -->
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/iridis_splash_blank</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>

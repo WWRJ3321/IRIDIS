@@ -2665,4 +2665,9 @@
     <string name="b351_n11">La animación de inicio ya no da un salto al llegar a la pantalla principal y el logotipo usa el mismo degradado que el icono de la app. El huevo de Pascua de la pantalla principal ahora dice «IRIDIS significa iris, la flor».</string>
     <string name="b352_n1">Mantén pulsado el botón de menú arriba a la izquierda de la pantalla principal (o mantén y arrastra hacia abajo) para desplegar una cápsula de acciones rápidas: ir a un chat reciente, activar el modo incógnito (el chat no se guarda) o compartir, renombrar o eliminar el chat actual.</string>
     <string name="b352_n2">Al desplazarte rápido por el historial de chats de la barra lateral, el texto ya no se ve apagado ni en blanco, y los encabezados como «Hoy» y «Ayer» se muestran bien. El historial aparece en cuanto abres la barra lateral.</string>
+    <string name="b353_n1">Las fuentes bajo una respuesta se agrupan en un pequeño botón «Fuentes · n»; al tocarlo se listan una por línea en vez de en una fila larga.</string>
+    <string name="b353_n2">El número de voz y la interrupción por voz en Ajustes › Voz ya no están escondidos en «Avanzado».</string>
+    <string name="b353_n3">Descargas › Recomendados añade el Nanbeige 4.3 3B oficial (Q4_K_M).</string>
+    <string name="b353_n4">En modo oscuro, la pantalla de inicio ahora es negra en lugar de un destello blanco.</string>
+    <string name="b353_n5">En móviles Qualcomm con GPU, la caché KV usa F16 automáticamente para que una KV cuantizada ya no lo ralentice ni lo cierre.</string>
 </resources>

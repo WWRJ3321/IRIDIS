@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import com.iris.localai.ui.theme.LocalIrisColors
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -91,10 +92,13 @@ fun IridisSplash(onFinished: () -> Unit) {
     }
     val paths = remember { SplashSpec.PIECES.map { PathParser().parsePathString(it.d).toPath() } }
     val blurOk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    // 3.5.3：深色模式下底色跟主题走（黑底），浅色仍白底
+    val iris = LocalIrisColors.current
+    val backdrop = if (iris.isDark) iris.chatBackground else Color(SplashSpec.BACKGROUND)
     Box(
         Modifier.fillMaxSize()
             // 白底在飞入时退掉，露出下面的主页（主页的淡入就是这一步）
-            .drawBehind { drawRect(Color(SplashSpec.BACKGROUND), alpha = SplashSpec.backdropAlpha(ms)) }
+            .drawBehind { drawRect(backdrop, alpha = SplashSpec.backdropAlpha(ms)) }
             // 播放期间挡住点按，免得点到下面的界面
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
         contentAlignment = Alignment.Center,

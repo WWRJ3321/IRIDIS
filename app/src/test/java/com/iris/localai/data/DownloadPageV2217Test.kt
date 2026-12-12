@@ -17,7 +17,7 @@ import java.io.File
 class DownloadPageV2217Test {
     @Test fun sectionsAndFeaturedCoder() {
         assertEquals(listOf("对话", "特色模型", "生图", "语音", "翻译", "知识库嵌入模型"), Section.entries.map { it.title })
-        assertEquals(46, RecommendedCatalog.section(Section.CHAT).size) // 3.3.3 重排; vc344: Q3 → APEX; vc341: 普通 MiniCPM5 Q4 / Q3 恢复 + LCO（实验）; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 LCO; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B; 2.6.5: +Edge0-35B; 3.2.5: +MiniCPM5 Q4/Q3
+        assertEquals(47, RecommendedCatalog.section(Section.CHAT).size) // 3.5.3: +南北阁 4.3; 3.3.3 重排; vc344: Q3 → APEX; vc341: 普通 MiniCPM5 Q4 / Q3 恢复 + LCO（实验）; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 LCO; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B; 2.6.5: +Edge0-35B; 3.2.5: +MiniCPM5 Q4/Q3
         // 3.4.6（D-05）：特色模型 5 条已删，分区保留但为空。
         assertTrue(RecommendedCatalog.section(Section.FEATURED).isEmpty())
         assertTrue(RecommendedCatalog.section(Section.SPEECH).isNotEmpty())

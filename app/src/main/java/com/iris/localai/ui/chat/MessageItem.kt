@@ -781,25 +781,59 @@ private fun MemorySuggestionChip(text: String, onAccept: () -> Unit, onDismiss: 
 private fun WebSourceChips(sources: List<Citations.Source>) {
     val c = Iris.colors
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
-    Row(
-        Modifier.fillMaxWidth().padding(top = IrisDimens.space4).horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
-    ) {
-        Text(I18n.s(R.string.chat_26ca20), style = IrisType.caption, color = c.textTertiary)
+    // 3.5.3：来源不再横排一行，改成「来源 · N ▾」折叠，展开后一条一行
+    SourceFold(sources.size) {
         sources.forEach { s ->
-            Text(
-                "${s.n} · ${s.title.take(18)}${if (s.title.length > 18) "…" else ""} · ${s.domain}",
-                style = IrisType.caption, color = c.textSecondary, maxLines = 1,
-                modifier = Modifier
-                    .widthIn(max = 260.dp)
-                    .clip(IrisRadius.pillShape)
-                    .background(c.surfaceVariant)
-                    .clickable { runCatching { uri.openUri(s.url) } }
-                    .heightIn(min = 32.dp)
-                    .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
+            SourceLine("${s.n}", s.title, s.domain) { runCatching { uri.openUri(s.url) } }
+        }
+    }
+}
+
+/** 3.5.3：引用来源折叠块，默认收起；点标题展开成竖排列表。 */
+@Composable
+private fun SourceFold(count: Int, content: @Composable () -> Unit) {
+    val c = Iris.colors
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, label = "srcFold")
+    Column(Modifier.fillMaxWidth().padding(top = IrisDimens.space4)) {
+        Row(
+            Modifier
+                .clip(IrisRadius.pillShape)
+                .background(c.surfaceVariant)
+                .clickable { open = !open }
+                .heightIn(min = 32.dp)
+                .padding(start = IrisDimens.space12, end = IrisDimens.space8, top = IrisDimens.space4, bottom = IrisDimens.space4),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("${I18n.s(R.string.chat_26ca20)} · $count", style = IrisType.caption, color = c.textSecondary, maxLines = 1)
+            Icon(
+                Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary,
+                modifier = Modifier.padding(start = 2.dp).size(16.dp).graphicsLayer { rotationZ = turn },
             )
         }
+        AnimatedVisibility(open, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            Column(Modifier.fillMaxWidth().padding(top = IrisDimens.space4)) { content() }
+        }
+    }
+}
+
+@Composable
+private fun SourceLine(num: String, title: String, sub: String?, onClick: () -> Unit) {
+    val c = Iris.colors
+    Row(
+        Modifier.fillMaxWidth().clip(IrisRadius.pillShape).clickable(onClick = onClick)
+            .heightIn(min = 36.dp).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(num, style = IrisType.caption, color = c.textTertiary, modifier = Modifier.widthIn(min = 20.dp))
+        Text(
+            title, style = IrisType.caption, color = c.text, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (!sub.isNullOrEmpty()) Text(
+            "  ·  $sub", style = IrisType.caption, color = c.textTertiary, maxLines = 1,
+        )
     }
 }
 
@@ -808,26 +842,11 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
     val c = Iris.colors
     val context = androidx.compose.ui.platform.LocalContext.current
     var open by remember { mutableStateOf<String?>(null) }
-    // 3.0.1 r3：和网页来源一样一行：「来源」+ 编号小胶囊，不再每条都写「出处：」。
-    Row(
-        Modifier.fillMaxWidth().padding(top = IrisDimens.space4).horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
-    ) {
-        Text(I18n.s(R.string.chat_26ca20), style = IrisType.caption, color = c.textTertiary)
+    // 3.5.3：和网页来源一样改成折叠，展开后一条一行
+    SourceFold(sources.size) {
         sources.forEach { label ->
             val n = all.indexOf(label) + 1
-            Text(
-                if (n > 0) "$n · $label" else label, style = IrisType.caption, color = c.textSecondary, maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = 260.dp)
-                    .clip(IrisRadius.pillShape)
-                    .background(c.surfaceVariant)
-                    .clickable { open = label }
-                    .heightIn(min = 32.dp)
-                    .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
-            )
+            SourceLine(if (n > 0) "$n" else "·", label, null) { open = label }
         }
     }
     open?.let { label ->

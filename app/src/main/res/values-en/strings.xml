@@ -2665,4 +2665,9 @@
     <string name="b351_n11">The opening animation no longer jumps when it lands on the home screen, and the logo uses the same gradient as the app icon. The home-screen easter egg now says “IRIDIS means iris, the flower”.</string>
     <string name="b352_n1">Long-press the menu button at the top left of the home screen (or hold and pull down) to drop down a quick-actions capsule: jump to a recent chat, go incognito (the chat isn\'t saved), or share, rename or delete the current chat.</string>
     <string name="b352_n2">Scrolling quickly through chat history in the sidebar no longer leaves the text faded or blank, and group headers like “Today” and “Yesterday” show up properly. Your history is there as soon as the sidebar opens.</string>
+    <string name="b353_n1">Sources under an answer now fold into a small “Sources · n” button; tap it to list them one per line instead of a long row.</string>
+    <string name="b353_n2">Voice number and voice interruption in Settings › Voice are no longer hidden under “Advanced”.</string>
+    <string name="b353_n3">Download › Recommended adds Nanbeige’s official Nanbeige 4.3 3B (Q4_K_M).</string>
+    <string name="b353_n4">In dark mode the splash screen is now black instead of a bright white flash.</string>
+    <string name="b353_n5">On Qualcomm phones running a model on the GPU, the KV cache now uses F16 automatically, so a quantized KV setting no longer slows it down or crashes.</string>
 </resources>

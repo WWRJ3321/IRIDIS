@@ -6,6 +6,8 @@ import com.iris.localai.engine.Backend
 import com.iris.localai.engine.ChannelThink
 import com.iris.localai.engine.LengthRule
 import com.iris.localai.engine.KvPrefixCache
+import com.iris.localai.engine.AdrenoKv
+import com.iris.localai.engine.GpuPolicy
 import com.iris.localai.engine.LesNote
 import com.iris.localai.engine.resources.LiveApply
 import com.iris.localai.engine.resources.LiveResourcePolicy
@@ -111,10 +113,12 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
             // LES（只在 CPU/GPU 库；manifest 写在 cache/les）
             val lesDir = context?.let { java.io.File(it.cacheDir, "les").apply { mkdirs() }.path }
             jni.setLes(h, config.les && !npu && lesDir != null, (lesDir ?: "").toByteArray(Charsets.UTF_8))
+            // 3.5.3：高通 GPU（OpenCL）上量化 KV 会让注意力退回 CPU 来回搬，慢且偶发闪退 → 这条路一律用 F16 KV
+            val kvType = AdrenoKv.effective(config.flashAttention, config.kvCacheType, gpu, npu, GpuPolicy.qualcomm)
             val err = jni.load(
                 h, path, config.contextLength, config.threads, config.batchSize.coerceIn(32, 2048),
                 config.flashAttention, if (gpu) GPU_ALL_LAYERS else 0,
-                if (config.flashAttention) config.kvCacheType.coerceIn(0, 2) else 0, config.useMmap, listener,
+                kvType, config.useMmap, listener,
             )
             if (err != null) throw EngineException(err)
             loaded = true
@@ -123,9 +127,9 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
             if (config.mtpDraft > 0) android.util.Log.i(LOG_TAG, "MTP ${model.fileName}: $mtp")
             lesStatus = if (config.les && !npu) jni.lesStatus(h) else "off"
             // 3.1：系统提示 KV 落盘；标签含模型文件与 KV 设置，换任何一项就是另一份缓存
-            val pcDir = config.prefixCacheDir?.takeIf { !npu && KvPrefixCache.supported(gpu, config.flashAttention, config.kvCacheType) }
+            val pcDir = config.prefixCacheDir?.takeIf { !npu && KvPrefixCache.supported(gpu, config.flashAttention, kvType) }
             jni.setPrefixCache(h, (pcDir ?: "").toByteArray(Charsets.UTF_8),
-                KvPrefixCache.tag(model.path, java.io.File(model.path).let { it.length() to it.lastModified() }, config.kvCacheType, config.flashAttention, gpu, config.mtpDraft,
+                KvPrefixCache.tag(model.path, java.io.File(model.path).let { it.length() to it.lastModified() }, kvType, config.flashAttention, gpu, config.mtpDraft,
                     // 换原生库（App 升级换了 llama.cpp）或激活专家数，旧 KV 都不能再用
                     config.expertUsed, "${com.iris.localai.BuildConfig.VERSION_CODE}-${LlamaNative.loadedLibrary ?: ""}",
                     // 专家按需加载开 / 关是两种加载方式，不共用提示缓存

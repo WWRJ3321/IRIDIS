@@ -80,6 +80,8 @@ object DownloadSources {
             listOf("0.8B", "2B", "4B").map { "Jackrong/Qwen3.5-$it-Claude-4.6-Opus-Reasoning-Distilled-GGUF" }).forEach { put(it, MsRepo(it)) }
         // 南北阁 bartowski 仓库魔搭同名，Q4_K_M 大小一致（2026-11-14）
         put("bartowski/Nanbeige_Nanbeige4.2-3B-GGUF", MsRepo("bartowski/Nanbeige_Nanbeige4.2-3B-GGUF"))
+        // 3.5.3：南北阁官方 4.3，魔搭同名仓库 Q4_K_M 同大小同 sha256（13e6af49…，2026-12-12 查 API）
+        put("Nanbeige/Nanbeige4.3-3B-GGUF", MsRepo("Nanbeige/Nanbeige4.3-3B-GGUF"))
         // 3.2.5：魔搭 OpenBMB 官方同名仓库，Q4_K_M 与 HF 同一文件（sha256 658e7b69…，2026-12-03 查 API）
         put("openbmb/MiniCPM5-15B-A2.5B-GGUF", MsRepo("OpenBMB/MiniCPM5-15B-A2.5B-GGUF"))
         // 3.2.5 vc340：官方 Q3_gud LCO，魔搭 OpenBMB 同名仓库同一文件（sha256 eaf2ebe8…，2026-12-05 查 API）

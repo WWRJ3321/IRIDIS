@@ -117,6 +117,8 @@ object RecommendedCatalog {
     /** Edge0-35B 资产目录总大小（转换产物 assets.tsv 合计）。 */
     const val EDGE0_BYTES = 22_000_000_000L
     const val NANBEIGE_REPO = "bartowski/Nanbeige_Nanbeige4.2-3B-GGUF"
+    /** 3.5.3：南北阁官方 4.3 3B（Apache 2.0，官方只出 Q4_K_M / Q6_K / Q8_0，没有 Q4_0）。 */
+    const val NANBEIGE43_REPO = "Nanbeige/Nanbeige4.3-3B-GGUF"
 
     /**
      * 3.2.5 vc340：MiniCPM5-15B-A2.5B 只推荐官方 Q3_gud LCO（OpenBMB，minicpm5_moe，160 专家激活 16 + 1 共享，会思考，Apache-2.0）。
@@ -168,6 +170,11 @@ object RecommendedCatalog {
         mnn("Qwen3-VL 8B Thinking", "Qwen3-VL-8B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 5.454).v("MNN"),
         *pair("Spark X2.6 1.7B", "bartowski/Spark-X2.6-1.7B-GGUF", "Spark-X2.6-1.7B", 1_038_105_504L, 1_088_465_824L, I18n.s(R.string.data_7c8f8e)),
         *pair("Spark X2.6 4B", "bartowski/Spark-X2.6-4B-GGUF", "Spark-X2.6-4B", 2_412_137_088L, 2_621_104_768L, I18n.s(R.string.data_aca2d5), top = true),
+        // 3.5.3：南北阁 Nanbeige4.3 3B 官方 GGUF（同 nanbeige 架构，b12939 可读；Q4_K_M 为官方量化感知训练档，2026-12-12 HF / 魔搭同大小同 sha256 13e6af49…）
+        Item(
+            "$NANBEIGE43_REPO#Q4_K_M", Section.CHAT, "Nanbeige 4.3 3B", I18n.s(R.string.v255_nanbeige_purpose), 2_793_675_360L, Engine.GGUF,
+            Kind.Gguf(NANBEIGE43_REPO, "Nanbeige4.3-3B-Q4_K_M.gguf", 2_793_675_360L, null, 0), false, quant = "Q4_K_M", licence = APACHE, variant = "Q4_K_M",
+        ),
         // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix。
         *pair("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B", 2_540_524_704L, 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
         // MoE：MiniCPM5 一张卡（Q4_0 bartowski / APEX-I-Compact / 官方 LCO），Edge0-35B 一张卡。

@@ -27,9 +27,10 @@ class V3050201Test {
     // ---- A 版本号与更新说明拆分 ----
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 3050201")); assertTrue(g.contains("versionName = \"3.5.2\""))
-        assertEquals("3.5.2", UpdateNotes.RELEASES.first().version)
-        assertEquals("3.5.1", UpdateNotes.RELEASES[1].version)
+        // 3.5.3 起版本号继续往上走（V3050301Test 管当前版本）
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050201)
+        val v = UpdateNotes.RELEASES.map { it.version }
+        assertEquals(v.indexOf("3.5.2") + 1, v.indexOf("3.5.1"))
         assertEquals("3.5.2", UpdateNotes.find("3.5.2-full")!!.version)
     }
 

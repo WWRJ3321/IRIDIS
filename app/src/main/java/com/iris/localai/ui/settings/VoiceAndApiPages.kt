@@ -217,41 +217,40 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     }
                 }
             }
+            // 3.5.3：音色编号与打断不再收在「高级」折叠里，直接显示在语音包下面
+            val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
+            val customAdv = remember(s.ttsPack, customList) { vm.activeCustomTts() }
+            // an imported multi-voice model (Kokoro, multi-speaker VITS) uses the same 音色编号 (clamped to its voices).
+            if (((customAdv == null && ttsActive?.singleSpeaker == false && ttsActive.genderOnly == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA))) {
+                GroupGap()
+                SettingsGroup {
+                    SliderRow(I18n.s(R.string.settings_966b10), s.ttsSpeakerId.toFloat(), 0f..102f, "#${s.ttsSpeakerId}") { v -> vm.update { it.copy(ttsSpeakerId = v.toInt()) } }
+                }
+            }
+            SectionTitle(I18n.s(R.string.settings_8d7696))
+            SettingsGroup {
+                // vc339：语音聊天样式改由语音按钮决定（单击 = 对话条，双击 = 全屏），这里不再设置。
+                SegmentedRow(
+                    I18n.s(R.string.settings_3a1c52),
+                    options = listOf(I18n.s(R.string.settings_19ac67), I18n.s(R.string.settings_aed1df), I18n.s(R.string.settings_4296d7)),
+                    selectedIndex = s.bargeInSensitivity,
+                    onSelect = { i -> vm.update { it.copy(bargeInSensitivity = i) } },
+                    subtitle = when (s.bargeInSensitivity) {
+                        0 -> I18n.s(R.string.settings_f51084)
+                        2 -> I18n.s(R.string.settings_372984)
+                        else -> I18n.s(R.string.settings_d68e5f)
+                    } + I18n.s(R.string.settings_906f6a),
+                )
+                Divider()
+                SwitchRow(
+                    I18n.s(R.string.settings_959016), s.bargeInVoiceComm,
+                    subtitle = I18n.s(R.string.settings_02fac3),
+                ) { on -> vm.update { it.copy(bargeInVoiceComm = on) } }
+            }
             CustomTtsSection(vm)
             CloneVoiceSection(vm)
             TranslateSection(vm, s)
 
-            SectionFold("voice-adv", I18n.s(R.string.settings_9efdd4)) {
-                val ttsActive = remember(packs, s.ttsPack) { vm.activePack(VoiceKind.TTS) }
-                val customAdv = remember(s.ttsPack, customList) { vm.activeCustomTts() }
-                // an imported multi-voice model (Kokoro, multi-speaker VITS) uses the same 音色编号 (clamped to its voices).
-                if (((customAdv == null && ttsActive?.singleSpeaker == false && ttsActive.genderOnly == false) || (customAdv != null && customAdv.model.spec.type != CustomTtsType.MATCHA))) {
-                    GroupGap()
-                    SettingsGroup {
-                        SliderRow(I18n.s(R.string.settings_966b10), s.ttsSpeakerId.toFloat(), 0f..102f, "#${s.ttsSpeakerId}") { v -> vm.update { it.copy(ttsSpeakerId = v.toInt()) } }
-                    }
-                }
-                SectionTitle(I18n.s(R.string.settings_8d7696))
-                SettingsGroup {
-                    // vc339：语音聊天样式改由语音按钮决定（单击 = 对话条，双击 = 全屏），这里不再设置。
-                    SegmentedRow(
-                        I18n.s(R.string.settings_3a1c52),
-                        options = listOf(I18n.s(R.string.settings_19ac67), I18n.s(R.string.settings_aed1df), I18n.s(R.string.settings_4296d7)),
-                        selectedIndex = s.bargeInSensitivity,
-                        onSelect = { i -> vm.update { it.copy(bargeInSensitivity = i) } },
-                        subtitle = when (s.bargeInSensitivity) {
-                            0 -> I18n.s(R.string.settings_f51084)
-                            2 -> I18n.s(R.string.settings_372984)
-                            else -> I18n.s(R.string.settings_d68e5f)
-                        } + I18n.s(R.string.settings_906f6a),
-                    )
-                    Divider()
-                    SwitchRow(
-                        I18n.s(R.string.settings_959016), s.bargeInVoiceComm,
-                        subtitle = I18n.s(R.string.settings_02fac3),
-                    ) { on -> vm.update { it.copy(bargeInVoiceComm = on) } }
-                }
-            }
         }
     }
 }

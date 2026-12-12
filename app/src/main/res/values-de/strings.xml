@@ -2665,4 +2665,9 @@
     <string name="b351_n11">Die Startanimation springt beim Übergang zum Startbildschirm nicht mehr, und das Logo nutzt denselben Verlauf wie das App-Symbol. Das Easter Egg auf dem Startbildschirm sagt jetzt „IRIDIS heißt Iris – wie die Blume“.</string>
     <string name="b352_n1">Halte die Menütaste oben links auf dem Startbildschirm gedrückt (oder zieh sie nach unten): Eine Kapsel mit Schnellaktionen klappt auf – zu einem der letzten Chats wechseln, Inkognito starten (der Chat wird nicht gespeichert) oder den aktuellen Chat teilen, umbenennen oder löschen.</string>
     <string name="b352_n2">Beim schnellen Scrollen durch den Chatverlauf in der Seitenleiste wird der Text nicht mehr blass oder leer, und Überschriften wie „Heute“ und „Gestern“ werden richtig angezeigt. Der Verlauf ist sofort da, wenn du die Seitenleiste öffnest.</string>
+    <string name="b353_n1">Quellen unter einer Antwort sind jetzt in einer kleinen Schaltfläche „Quellen · n“ zusammengefasst; antippen listet sie untereinander statt in einer langen Reihe.</string>
+    <string name="b353_n2">Stimmennummer und Sprachunterbrechung unter Einstellungen › Sprache sind nicht mehr unter „Erweitert“ versteckt.</string>
+    <string name="b353_n3">Download › Empfohlen: neu ist das offizielle Nanbeige 4.3 3B (Q4_K_M).</string>
+    <string name="b353_n4">Im dunklen Modus ist der Startbildschirm jetzt schwarz statt grell weiß.</string>
+    <string name="b353_n5">Auf Qualcomm-Handys mit GPU nutzt der KV-Cache jetzt automatisch F16, damit ein quantisierter KV-Cache nicht mehr bremst oder abstürzt.</string>
 </resources>
