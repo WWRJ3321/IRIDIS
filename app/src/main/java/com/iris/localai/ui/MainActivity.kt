@@ -263,10 +263,11 @@ class MainActivity : ComponentActivity() {
         }
         // 系统分享目标：其它 App 分享的文本 → 预填当前对话输入框
         if (intent?.action == android.content.Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
-            val sharedText = intent.getStringExtra(android.content.Intent.EXTRA_TEXT)
+            // 3.5.6（审查 9）：富文本也收（getStringExtra 遇到 Spanned 会拿到 null）；有草稿时接在后面
+            val sharedText = intent.getCharSequenceExtra(android.content.Intent.EXTRA_TEXT)?.toString()
             if (!sharedText.isNullOrBlank()) {
                 intent.removeExtra(android.content.Intent.EXTRA_TEXT)
-                chat.setDraft(sharedText)
+                chat.appendDraft(sharedText)
             }
             return
         }

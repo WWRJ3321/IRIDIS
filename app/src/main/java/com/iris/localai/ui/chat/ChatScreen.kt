@@ -293,7 +293,7 @@ private fun ChatScreenContent(
     }
     val translator = rememberTranslator()
     val draft by vm.draft.collectAsStateWithLifecycle()
-    LaunchedEffect(draft) { draft?.let { input = it; vm.setDraft(null) } }
+    LaunchedEffect(draft) { draft?.let { input = if (vm.draftAppend) ShareDraft.merge(input, it) else it; vm.setDraft(null) } }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     // 2.0.x: 「记住这条」 dialog for this message (null = closed).
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
@@ -353,7 +353,6 @@ private fun ChatScreenContent(
     var capsuleCloseIncognito by remember { mutableStateOf(false) }
     val pickCapsule: (MenuCapsule.Entry) -> Unit = { e ->
         when (e.kind) {
-            MenuCapsule.Kind.RECENT -> e.id?.let { vm.open(it) }
             MenuCapsule.Kind.INCOGNITO -> when {
                 !incognito -> vm.startIncognito()
                 ui.conversation.messages.isNotEmpty() -> capsuleCloseIncognito = true
@@ -1045,9 +1044,8 @@ private fun ChatScreenContent(
             }
             // ---- 3.5.2（I-048）：☰ 下拉胶囊（根 Box 覆盖层，盖在顶栏与消息之上） ----
             LaunchedEffect(capsule.open) { if (capsule.open) hideKeyboard() }
-            val capsuleEntries = remember(summaries, ui.conversation.id, ui.conversation.messages.isNotEmpty(), incognito, ui.isGenerating, backgroundRunId) {
+            val capsuleEntries = remember(ui.conversation.messages.isNotEmpty(), incognito, ui.isGenerating, backgroundRunId) {
                 MenuCapsule.entries(
-                    emptyList(), // 3.5.5（RJ）：只要一条下来，去掉最近对话
                     hasCurrent = ui.conversation.messages.isNotEmpty(),
                     incognito = incognito,
                     busy = ui.isGenerating || backgroundRunId != null,

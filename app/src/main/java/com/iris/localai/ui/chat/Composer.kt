@@ -63,6 +63,7 @@ import com.iris.localai.ui.components.floatingSurface
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
@@ -269,12 +270,16 @@ fun Composer(
     val shape = IrisRadius.composerShape
     val reduce = LocalReduceMotion.current
     var composerTop by remember { mutableStateOf(Int.MAX_VALUE) }
-    // 3.5.4 第 2 包：输入框背后左上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
+    // 3.5.4 第 2 包：输入框背后右上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
     var trayOpen by remember { mutableStateOf(false) }
     androidx.compose.runtime.DisposableEffect(Unit) {
         val closer = { trayOpen = false }
         ComposerTray.close = closer
-        onDispose { if (ComposerTray.close === closer) ComposerTray.close = null }
+        onDispose {
+            if (ComposerTray.close === closer) ComposerTray.close = null
+            // 3.5.6（审查 11）：离开时把抽屉露出高度清零，免得空白页按旧值错位
+            ComposerTray.shownPx.intValue = 0
+        }
     }
     Column(modifier.fillMaxWidth()) {
     AttachTray(
@@ -404,15 +409,22 @@ fun Composer(
         // 3.5.4 第 2 包：下排一律和文字区同排（左边按钮 · 文字区 · 右边按钮），布局页预览同一结构。
         val lowerStart = layout.start(HomeLayout.Row.LOWER)
         val lowerEnd = layout.end(HomeLayout.Row.LOWER)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        // 3.5.6（审查 7）：下排按钮多时文字区至少留 [ComposerInline.TEXT_MIN_DP]；左组超出部分横向滑动
+        var lowerRowPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var lowerEndPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val lowerDensity = androidx.compose.ui.platform.LocalDensity.current
+        val startCap = if (lowerRowPx <= 0) Modifier else with(lowerDensity) {
+            Modifier.widthIn(max = ComposerInline.startMaxDp(lowerRowPx.toDp().value, lowerEndPx.toDp().value).dp)
+        }
+        Row(Modifier.fillMaxWidth().onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
         if (lowerStart.isNotEmpty()) {
             Row(
-                Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
+                startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) { lowerStart.forEach { key(it) { renderItem(it) } } }
         }
-        Box(Modifier.weight(1f).tourTarget(TourId.INPUT)) {
+        Box(Modifier.weight(1f).widthIn(min = ComposerInline.TEXT_MIN_DP.dp).tourTarget(TourId.INPUT)) {
                 // Beta2: hold a TextFieldValue so text set from outside (dictation, translate, draft)
                 // puts the cursor after the last character instead of leaving it at the start.
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
@@ -493,9 +505,8 @@ fun Composer(
         }
 
         if (lowerEnd.isNotEmpty()) {
-            Spacer(Modifier.width(IrisSpace.S))
             Row(
-                Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp),
+                Modifier.onSizeChanged { lowerEndPx = it.width }.padding(start = IrisSpace.S, bottom = ComposerInline.BOTTOM_PAD_DP.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
@@ -613,4 +624,8 @@ internal object ComposerInline {
     const val FIELD_MIN_DP = 60
     /** 语音按钮离底边：与最后一行文字的中线对齐（文字区上下各 12 dp 内边距）。 */
     const val BOTTOM_PAD_DP = 4
+    /** 3.5.6（审查 7）：文字区保底宽度。 */
+    const val TEXT_MIN_DP = 120
+    /** 左组按钮最多能占多宽（dp）：整排减去右组和文字区保底；不够就是 0（左组整组横滑）。 */
+    fun startMaxDp(rowDp: Float, endDp: Float, textMinDp: Int = TEXT_MIN_DP): Float = (rowDp - endDp - textMinDp).coerceAtLeast(0f)
 }

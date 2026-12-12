@@ -2,6 +2,17 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.5.6（未发布）
+
+- 修复：设置等页面顶上的标题胶囊不再每次进页面都闪一下「已加载」；标题很长时转圈和百分比也不会被挤没，进度未知时只转圈不显示「0%」。
+- 修复：收起的附件抽屉不会再被误点到拍照或选文件，读屏也不再读出藏着的按钮；按钮多时输入框的打字区不会再被挤没。
+- 修复：语音故障效果里的字会慢慢显现，转写最后一句也有效果，追踪线不再从上一次的位置乱拉；从其它 App 分享过来的文字会接在草稿后面，不会覆盖。
+
+### 3.5.6 第 1 包（3050601）
+
+- 按 12-13 代码审查（3.5.3–3.5.5）修 12 条：TitleLoadPill 只在亲眼看到 RUNNING→结束 才停留「已加载」（TitleLoad.lingerOnFinish 按任务序号判定）、长标题 Text weight(1f, fill=false)、胶囊加 Role.Button + onClickLabel（b356_expand / b356_collapse）、进度未知只转圈（TitleLoad.percentText）；附件抽屉卡片 graphicsLayer clip（挡住范围外点按）、收起 / 已关未拖时 clearAndSetSemantics、按钮 f==0 时不可点，耳朵 stateDescription 按 open 切换、打开或拉过一半移出读屏树；ComposerGlitch 单字重画用去掉透明 span 的纯文字（真字渐显生效）、语音窗口改 GlitchInput.VoiceWindow 记停止时刻、追踪线起点存进 Burst（新听写 / 清空时重置）；下排左组按钮限宽可横滑，文字区保底 120 dp（ComposerInline.startMaxDp）；系统分享用 getCharSequenceExtra 收富文本、有草稿时换行接在后面（ShareDraft.merge）；删死代码 AttachToggle.kt、MenuCapsule 最近对话（recent / MAX_RECENT / Kind.RECENT / RECENT 分隔线 / ChatScreen remember key 里的 summaries）、MenuCapsule 与 ChatTopBar 的 areaW；Composer 离开时 ComposerTray.shownPx 清零；改两处注释（耳朵在右上、胶囊不再有最近对话）。
+- 测试：新增 V3050601Test；V300ReleaseTest / V310Test 期望 3.5.6；V3050201Test 去掉最近对话断言；V3030501Test 的 +/− 用例改为确认 AttachToggle.kt 已删除；修 gradle 单测（CI）编译错误与旧失败用例。
+
 ## 3.5.5（未发布）
 
 - 语音输入出字时有新的「故障」动效：新字先以点阵和斜线块闪出来，挂着坐标小标签，然后定形成正常的字（测试版，先只用在语音上）。

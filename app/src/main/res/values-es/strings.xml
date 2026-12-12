@@ -2679,4 +2679,9 @@
     <string name="b355_n1">La entrada por voz tiene un efecto glitch: las palabras nuevas aparecen como bloques de matriz de puntos y rayados con etiquetas de coordenadas y luego se asientan como texto normal.</string>
     <string name="b355_n2">Al cargar un modelo en Ajustes y otras páginas, la cápsula del título se expande para mostrar el progreso; tócala para ver detalles o detener. Ya no aparece la isla negra abajo a la izquierda.</string>
     <string name="b355_n3">Mantener pulsado el botón de menú ahora despliega una tira estrecha de iconos: incógnito, compartir, renombrar y eliminar.</string>
+    <string name="b356_n1">La cápsula del título en Ajustes y otras páginas ya no parpadea «Cargado» cada vez que abres una página; los títulos largos ya no ocultan el indicador y el porcentaje, y si el progreso es desconocido solo se ve el indicador en lugar de «0 %».</string>
+    <string name="b356_n2">El cajón de adjuntos cerrado ya no se puede tocar por error (cámara o archivos) y los lectores de pantalla ya no leen sus botones ocultos; con muchos botones, el área de escritura ya no queda aplastada.</string>
+    <string name="b356_n3">En el efecto glitch de voz, las palabras aparecen poco a poco, la última frase transcrita también tiene el efecto y la línea de seguimiento ya no salta desde una posición antigua; el texto compartido desde otras apps se añade tras tu borrador en lugar de reemplazarlo.</string>
+    <string name="b356_expand">Mostrar detalles de carga</string>
+    <string name="b356_collapse">Ocultar detalles de carga</string>
 </resources>

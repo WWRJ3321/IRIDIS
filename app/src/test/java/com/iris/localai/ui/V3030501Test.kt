@@ -1,7 +1,6 @@
 package com.iris.localai.ui
 
 import com.iris.localai.ui.chat.ActionIcons
-import com.iris.localai.ui.chat.AttachToggleMotion
 import com.iris.localai.ui.chat.DrawerNavText
 import com.iris.localai.ui.chat.EmptyPick
 import com.iris.localai.ui.chat.TextPick
@@ -72,21 +71,10 @@ class V3030501Test {
         assertFalse(st.contains("R.string.settings_b7050e), titleColor"))
     }
 
-    // 6 附件 + / −
+    // 6 附件 + / −：3.5.4 第 2 包换成抽屉，3.5.6（审查 11）删掉了 AttachToggle.kt 死代码，这里只确认它没回来
     @Test fun plusMinus() {
-        assertEquals(1f, AttachToggleMotion.plusAlpha(0f), 0f); assertEquals(0f, AttachToggleMotion.plusAlpha(1f), 0f)
-        assertEquals(1f, AttachToggleMotion.minusAlpha(1f), 0f)
-        assertEquals(90f, AttachToggleMotion.plusRotation(1f), 0f); assertEquals(0f, AttachToggleMotion.minusRotation(1f), 0f)
-        assertEquals(0f, AttachToggleMotion.blurDp(0f), 0f); assertEquals(0f, AttachToggleMotion.blurDp(1f), 0f)
-        assertEquals(AttachToggleMotion.MAX_BLUR_DP, AttachToggleMotion.blurDp(0.5f), 1e-4f)
-        assertTrue(AttachToggleMotion.MAX_BLUR_DP <= 3f)
-        assertTrue(AttachToggleMotion.blurSupported(31)); assertFalse(AttachToggleMotion.blurSupported(30))
-        assertTrue(AttachToggleMotion.DURATION_MS in 180..260)
-        assertFalse(AttachToggleMotion.nextOpen(true, 1000, 0))       // 开着 → 关
-        assertTrue(AttachToggleMotion.nextOpen(false, 1000, 0))       // 关着 → 开
-        assertFalse(AttachToggleMotion.nextOpen(false, 1100, 1000))   // 刚点外面关掉，不立刻重开
-        assertTrue(AttachToggleMotion.nextOpen(false, 2000, 1000))
-        assertFalse(src("ui/chat/Composer.kt").contains("AttachToggleButton(")) // 3.5.4 第 2 包：换成抽屉
+        assertFalse(File("app/src/main/java/com/iris/localai/ui/chat/AttachToggle.kt").exists() || File("../app/src/main/java/com/iris/localai/ui/chat/AttachToggle.kt").exists())
+        assertFalse(src("ui/chat/Composer.kt").contains("AttachToggleButton("))
     }
 
     // 7 边缘渐隐

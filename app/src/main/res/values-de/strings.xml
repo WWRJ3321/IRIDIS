@@ -2679,4 +2679,9 @@
     <string name="b355_n1">Spracheingabe mit neuem Glitch-Effekt: Neue Wörter erscheinen als Punktmatrix- und Schraffurblöcke mit kleinen Koordinaten und werden dann zu normalem Text.</string>
     <string name="b355_n2">Lädt ein Modell in den Einstellungen oder anderen Seiten, zeigt die Titelkapsel oben den Fortschritt; antippen für Details oder Stopp. Keine schwarze Insel mehr unten links.</string>
     <string name="b355_n3">Langes Drücken der Menütaste zeigt jetzt eine schmale Symbolleiste: Inkognito, Teilen, Umbenennen, Löschen.</string>
+    <string name="b356_n1">Die Titelkapsel oben in den Einstellungen und auf anderen Seiten blinkt nicht mehr bei jedem Öffnen „Geladen“; lange Titel verdrängen Ladekreis und Prozentangabe nicht mehr, und bei unbekanntem Fortschritt erscheint nur der Ladekreis statt „0 %“.</string>
+    <string name="b356_n2">Die geschlossene Anhang-Schublade lässt sich nicht mehr versehentlich antippen (Kamera oder Dateien), Screenreader lesen ihre verborgenen Tasten nicht mehr vor, und bei vielen Tasten wird das Eingabefeld nicht mehr zusammengedrückt.</string>
+    <string name="b356_n3">Beim Sprach-Glitch-Effekt blenden Wörter jetzt sanft ein, auch der letzte transkribierte Satz bekommt den Effekt, und die Spurlinie springt nicht mehr von einer alten Position; aus anderen Apps geteilter Text wird an den Entwurf angehängt statt ihn zu ersetzen.</string>
+    <string name="b356_expand">Ladedetails anzeigen</string>
+    <string name="b356_collapse">Ladedetails ausblenden</string>
 </resources>

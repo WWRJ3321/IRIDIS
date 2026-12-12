@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -104,6 +105,12 @@ internal object AttachTrayStyle {
         velocity <= -FLING_FRAC_PER_S -> false
         else -> frac >= 0.5f
     }
+
+    /** 3.5.6（审查 2）：卡片不给读屏 / 不可点：完全收起，或已关且没在拖。 */
+    fun panelHidden(open: Boolean, frac: Float, dragging: Boolean): Boolean = frac <= 0f || (!open && !dragging)
+
+    /** 3.5.6（审查 8）：耳朵移出读屏树：抽屉开着，或已拉过一半（耳朵这时也点不了）。 */
+    fun earHidden(open: Boolean, frac: Float): Boolean = open || frac >= 0.5f
 }
 
 @Composable
@@ -175,8 +182,10 @@ internal fun AttachTray(
             }
             // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
             // 关着时只露耳朵；拉开时耳朵跟着往下沉、变淡，由卡片顶上的横条接手（一直挂着，拖到一半也不断手）
+            // 3.5.6（审查 8）：抽屉打开（或拉过一半）时耳朵退场，移出读屏树，由卡片顶上的收回条接手
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = AttachTrayStyle.TAB_END_DP.dp)
+                    .then(if (AttachTrayStyle.earHidden(open, f)) Modifier.clearAndSetSemantics { } else Modifier)
                     .graphicsLayer {
                         alpha = (1f - f * 2.5f).coerceIn(0f, 1f)
                         translationY = f * (AttachTrayStyle.TAB_H_DP + AttachTrayStyle.TUCK_DP).dp.toPx()
@@ -193,7 +202,7 @@ internal fun AttachTray(
                         .semantics {
                             role = Role.Button
                             contentDescription = ComposerText.ATTACH
-                            stateDescription = I18n.s(R.string.chat_9c5850)
+                            stateDescription = I18n.s(if (open) R.string.chat_9db7a8 else R.string.chat_9c5850)
                         }
                         .then(dragToggle)
                         .clickable(enabled = f < 0.5f) { onOpenChange(true) },
@@ -207,7 +216,9 @@ internal fun AttachTray(
         // 一直量着高度（关着时不画），这样第一次从关着往上拉就能按真实高度跟手
         run {
             Box(
-                Modifier.fillMaxWidth().graphicsLayer { alpha = if (f > 0f) 1f else 0f }
+                // 3.5.6（审查 2）：裁到露出的高度（clip 同时挡住范围外的点按），收起时整块移出读屏树
+                Modifier.fillMaxWidth().graphicsLayer { alpha = if (f > 0f) 1f else 0f; clip = true }
+                    .then(if (AttachTrayStyle.panelHidden(open, f, dragging)) Modifier.clearAndSetSemantics { } else Modifier)
                     .onSizeChanged { ComposerTray.shownPx.intValue = it.height }
                     .layout { m, cs ->
                     val p = m.measure(cs)
@@ -245,9 +256,10 @@ internal fun AttachTray(
                     )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
-                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f))
-                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f))
-                    TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f))
+                    val live = f > 0f
+                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f), live)
+                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f), live)
+                    TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f), live)
                 }
             }
             }
@@ -256,13 +268,13 @@ internal fun AttachTray(
 }
 
 @Composable
-private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier) {
+private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
     val c = Iris.colors
     Column(
         modifier
             .heightIn(min = AttachTrayStyle.PANEL_ITEM_DP.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = IrisSpace.XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.IosShare
@@ -34,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -238,13 +236,12 @@ internal fun MenuCapsuleOverlay(
     androidx.activity.compose.BackHandler(enabled = state.open) { state.close() }
     if (!state.open && p.value <= 0f) return
     var origin by remember { mutableStateOf(Offset.Zero) }
-    var areaW by remember { mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val widthPx = with(density) { MenuCapsule.WIDTH_DP.dp.toPx() }
     val gapPx = with(density) { MenuCapsule.GAP_DP.dp.toPx() }
     val marginPx = with(density) { IrisDimens.screenMargin.toPx() }
     val shape = RoundedCornerShape(MenuCapsule.RADIUS_DP.dp)
-    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot(); areaW = it.size.width.toFloat() }) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         // 背后轻压暗 + 点外面收起（只在打开时接触摸）
         Box(
             Modifier
@@ -280,9 +277,6 @@ internal fun MenuCapsuleOverlay(
                 .padding(MenuCapsule.PAD_DP.dp),
         ) {
             entries.forEachIndexed { i, e ->
-                if (i > 0 && e.kind == MenuCapsule.Kind.INCOGNITO && entries[i - 1].kind == MenuCapsule.Kind.RECENT) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(1.dp).background(c.text.copy(alpha = 0.08f)))
-                }
                 CapsuleRow(
                     e, incognito, highlighted = state.hovered == i, accent = accent,
                     modifier = Modifier.onGloballyPositioned { state.rows[i] = it.boundsInRoot() },
@@ -304,7 +298,6 @@ private fun CapsuleRow(
 ) {
     val c = Iris.colors
     val (icon, label) = when (e.kind) {
-        MenuCapsule.Kind.RECENT -> Icons.AutoMirrored.Outlined.Chat to e.title.ifBlank { I18n.s(R.string.chat_1ac07a) }
         MenuCapsule.Kind.INCOGNITO -> Icons.Outlined.VisibilityOff to I18n.s(if (incognito) R.string.cap352_incog_off else R.string.cap352_incog_on)
         MenuCapsule.Kind.EXPORT -> Icons.Outlined.IosShare to I18n.s(R.string.cap352_export)
         MenuCapsule.Kind.RENAME -> Icons.Outlined.DriveFileRenameOutline to I18n.s(R.string.cap352_rename)

@@ -367,7 +367,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** C: text to put into the chat input (下载模型 › 「试一试」); the screen takes it and clears it. */
     internal val _draft = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val draft = _draft.asStateFlow()
-    fun setDraft(text: String?) { _draft.value = text }
+    fun setDraft(text: String?) { draftAppend = false; _draft.value = text }
+    /** 3.5.6（审查 9）：取走 [draft] 时是接在已有草稿后面（系统分享进来的文字），而不是覆盖。 */
+    @Volatile var draftAppend = false; private set
+    fun appendDraft(text: String) { draftAppend = true; _draft.value = text }
     /** Beta2：工具箱 语音转文本 选识别模型。 */
     fun useAsrPack(id: String) = c.settings.update { it.copy(asrPack = id) }
     /** Beta3：工具箱里的悬浮窗设置。 */
@@ -1641,5 +1644,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         const val AGENT_MAX_NEW = 1536
         const val WARM_DELAY_MS = 600L
         val ATTACH_NO_VISION: String get() = I18n.s(R.string.chat_5e0b54)
+    }
+}
+
+/** 3.5.6（审查 9）：系统分享进来的文字接到草稿后面（换行连接），草稿为空就直接放进去。纯 JVM（单测）。 */
+internal object ShareDraft {
+    fun merge(existing: String, shared: String): String = when {
+        existing.isBlank() -> shared
+        shared.isBlank() -> existing
+        else -> existing.trimEnd('\n') + "\n" + shared
     }
 }

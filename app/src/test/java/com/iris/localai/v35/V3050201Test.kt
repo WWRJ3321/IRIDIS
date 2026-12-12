@@ -63,29 +63,20 @@ class V3050201Test {
     }
 
     // ---- B 胶囊：纯逻辑 ----
-    @Test fun recentThree() {
-        val list = listOf(s("a", 10), s("b", 50), s("cur", 99), s("c", 30), s("d", 40), s("e", 5))
-        assertEquals(listOf("b", "d", "c"), MenuCapsule.recent(list, "cur").map { it.id })
-        assertEquals(listOf("b", "d"), MenuCapsule.recent(list.take(2) + s("d", 40), null).map { it.id }.take(2))
-        assertTrue(MenuCapsule.recent(listOf(s("cur", 1)), "cur").isEmpty())
-        assertEquals(3, MenuCapsule.MAX_RECENT)
-    }
-
     @Test fun entriesAndGreyOut() {
-        val r = listOf(s("x", 2, "X"), s("y", 1, "Y"))
-        val e = MenuCapsule.entries(r, hasCurrent = true, incognito = false, busy = false)
+        // 3.5.5 起去掉最近对话，3.5.6 删掉相关死代码：只剩 ① 无痕 ② 导出 ③ 重命名 ④ 删除
+        val e = MenuCapsule.entries(hasCurrent = true, incognito = false, busy = false)
         assertEquals(
-            listOf(MenuCapsule.Kind.RECENT, MenuCapsule.Kind.RECENT, MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
+            listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
             e.map { it.kind },
         )
         assertTrue(e.all { it.enabled })
-        assertEquals("x", e[0].id)
-        // 没有当前对话：③④⑤ 置灰，① ② 照常
-        val none = MenuCapsule.entries(r, hasCurrent = false, incognito = false, busy = false)
-        assertEquals(listOf(true, true, true, false, false, false), none.map { it.enabled })
+        // 没有当前对话：②③④ 置灰，① 照常
+        val none = MenuCapsule.entries(hasCurrent = false, incognito = false, busy = false)
+        assertEquals(listOf(true, false, false, false), none.map { it.enabled })
         // 回复进行中不能新开无痕；已在无痕时随时能关
-        assertFalse(MenuCapsule.entries(emptyList(), true, incognito = false, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)
-        assertTrue(MenuCapsule.entries(emptyList(), true, incognito = true, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)
+        assertFalse(MenuCapsule.entries(true, incognito = false, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)
+        assertTrue(MenuCapsule.entries(true, incognito = true, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)
     }
 
     @Test fun gestureRules() {

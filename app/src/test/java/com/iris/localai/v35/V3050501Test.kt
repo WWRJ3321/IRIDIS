@@ -19,9 +19,9 @@ class V3050501Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionName = \"3.5.5\""))
+        // 3.5.6 起版本号往后走，这里只查 3.5.5 的条目还在
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050501)
-        assertEquals("3.5.5", UpdateNotes.RELEASES.first().version)
+        assertEquals("3.5.5", UpdateNotes.RELEASES.first { it.version == "3.5.5" }.version)
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
             for (i in 1..3) assertTrue("$d b355_n$i", root("app/src/main/res/$d/strings.xml").contains("name=\"b355_n$i\""))
     }
@@ -59,7 +59,7 @@ class V3050501Test {
     @Test fun menuStrip() {
         assertEquals(52, MenuCapsule.WIDTH_DP)
         val chat = src("ui/chat/ChatScreen.kt")
-        assertFalse(chat.contains("MenuCapsule.recent(summaries, ui.conversation.id),"))
+        assertFalse(chat.contains("MenuCapsule.recent("))
         val ui = src("ui/chat/MenuCapsule.kt")
         assertTrue(ui.contains("semantics { contentDescription = label }"))
     }

@@ -7,6 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 
@@ -17,6 +19,12 @@ import java.io.File
 class V337McpmLeakTest {
     private fun root(p: String) = File(p).let { if (it.exists()) it else File("../$p") }.readText()
     private fun call(r: ParsedReply) = (r as ParsedReply.Call).call
+    // 3.5.6：AgentLoop 会改全局 ToolCallParser.knownTools；Gradle 跑全量单测时别的用例留下的工具表里没有 web_search，
+    // 这里固定用默认工具表（含 web_search），结束后还原。
+    private var savedKnown: Set<String> = emptySet()
+    @Before fun pinKnownTools() { savedKnown = ToolCallParser.knownTools; ToolCallParser.knownTools = emptySet() }
+    @After fun restoreKnownTools() { ToolCallParser.knownTools = savedKnown }
+
     private val think = "<think>\n用户想看新闻，搜一下。\n</think>\n\n"
 
     @Test fun jsonBodyInFunctionTag() {

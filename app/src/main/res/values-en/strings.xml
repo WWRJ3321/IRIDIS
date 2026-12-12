@@ -2679,4 +2679,9 @@
     <string name="b355_n1">Voice input now has a glitch effect: new words flash in as dot-matrix and hatched blocks with tiny coordinate tags, then settle into normal text.</string>
     <string name="b355_n2">While a model loads on Settings and other pages, the title pill at the top expands to show progress; tap it for details or to stop. No more black island in the bottom-left corner.</string>
     <string name="b355_n3">Long-pressing the menu button now drops a slim strip of icons: incognito, share, rename, delete.</string>
+    <string name="b356_n1">The title pill at the top of Settings and other pages no longer flashes \"Loaded\" every time you open a page; long titles no longer push out the spinner and percentage, and unknown progress shows just a spinner instead of \"0%\".</string>
+    <string name="b356_n2">The closed attachment drawer can no longer be tapped by accident (camera or files), and screen readers no longer read its hidden buttons; with many buttons the typing area no longer gets squeezed away.</string>
+    <string name="b356_n3">In the voice glitch effect, words now fade in gradually, the final transcribed sentence gets the effect too, and the tracking line no longer jumps from an old position; text shared from other apps is added after your draft instead of replacing it.</string>
+    <string name="b356_expand">Show loading details</string>
+    <string name="b356_collapse">Hide loading details</string>
 </resources>

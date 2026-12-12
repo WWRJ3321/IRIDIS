@@ -226,12 +226,11 @@ internal fun MorphPanel(
     val conf = androidx.compose.ui.platform.LocalConfiguration.current
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var areaH by remember { mutableStateOf(0) }
-    var areaW by remember { mutableStateOf(0) }
     var contentH by remember { mutableStateOf(0) }
     val p = progress()
     Box(
         Modifier.fillMaxSize().onGloballyPositioned {
-            origin = it.positionInRoot(); areaH = it.size.height; areaW = it.size.width
+            origin = it.positionInRoot(); areaH = it.size.height
         },
     ) {
         // Light dim + tap catcher (only takes touches while open).

@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -72,6 +73,16 @@ object TitleLoad {
         t.phase == TaskProgress.Phase.FAILED -> State.FAILED
         else -> State.TITLE // 停止：直接回到标题
     }
+
+    /**
+     * 3.5.6（审查 1）：结束后要不要停留显示「已加载 / 加载失败」——只有这个胶囊亲眼看到过这次任务在跑
+     * （[seenRunningSerial] = 看到 RUNNING 时记下的序号）才停留；进页面时槽里早就是结束状态的旧任务，不再闪。
+     */
+    fun lingerOnFinish(seenRunningSerial: Long?, t: TaskProgress.Task?): Boolean =
+        t != null && t.finished && seenRunningSerial != null && seenRunningSerial == t.serial
+
+    /** 3.5.6（审查 10）：百分比文字；进度未知（percent < 0）不显示数字。 */
+    fun percentText(percent: Int): String? = if (percent < 0) null else "${percent.coerceIn(0, 100)}%"
 }
 
 /**
@@ -85,9 +96,18 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
     val t by TaskProgress.slot(LoadIsland.ID).collectAsStateWithLifecycle()
     var lingering by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
+    // 3.5.6（审查 1）：记住看到过的「正在跑」那一次，只有 RUNNING→结束 才停留
+    var seenRunning by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(t?.serial, t?.phase) {
         val cur = t
-        if (cur != null && cur.finished) { lingering = true; open = false; delay(TitleLoad.LINGER_MS); lingering = false } else lingering = false
+        when {
+            cur != null && !cur.finished -> { seenRunning = cur.serial; lingering = false }
+            TitleLoad.lingerOnFinish(seenRunning, cur) -> {
+                seenRunning = null; lingering = true; open = false
+                delay(TitleLoad.LINGER_MS); lingering = false
+            }
+            else -> { lingering = false; open = false }
+        }
     }
     LaunchedEffect(open) { if (open) { delay(TitleLoad.AUTO_CLOSE_MS); open = false } }
     val st = TitleLoad.state(t, lingering)
@@ -97,14 +117,20 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
     val radius by animateDpAsState(if (expanded) TitleLoad.OPEN_RADIUS_DP.dp else IrisDimens.floatingButton / 2, if (reduce) snap() else spring, label = "titleRadius")
     val shape = RoundedCornerShape(radius)
     val accent = when (st) { TitleLoad.State.DONE -> c.success; TitleLoad.State.FAILED -> c.danger; else -> c.accent }
-    val pct = (t?.percent ?: -1).coerceAtLeast(0)
+    val rawPct = t?.percent ?: -1
+    val pctText = TitleLoad.percentText(rawPct)
+    val pct = rawPct.coerceAtLeast(0)
     val frac by animateFloatAsState(pct / 100f, if (reduce) snap() else spring(stiffness = 300f), label = "titlePct")
     Box(
         modifier
             .heightIn(min = IrisDimens.floatingButton)
             .glassSurface(shape)
             .clip(shape)
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = loading) { open = !open }
+            .clickable(
+                remember { MutableInteractionSource() }, indication = null, enabled = loading,
+                role = Role.Button,
+                onClickLabel = I18n.s(if (expanded) R.string.b356_collapse else R.string.b356_expand),
+            ) { open = !open }
             .animateContentSize(if (reduce) snap() else spring(dampingRatio = 0.82f, stiffness = 420f))
             .widthIn(min = if (expanded) 240.dp else 0.dp),
     ) {
@@ -114,7 +140,8 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Text(title, style = IrisType.title, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                // 3.5.6（审查 6）：标题长（德 / 西）时让出位置给转圈和百分比
+                Text(title, style = IrisType.title, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
                 AnimatedVisibility(
                     st != TitleLoad.State.TITLE,
                     enter = if (reduce) fadeIn() else fadeIn() + androidx.compose.animation.expandHorizontally(expandFrom = Alignment.Start),
@@ -125,9 +152,14 @@ fun TitleLoadPill(title: String, modifier: Modifier = Modifier) {
                         Box(Modifier.width(1.dp).height(14.dp).background(c.textSecondary.copy(alpha = 0.3f)))
                         Spacer(Modifier.width(10.dp))
                         if (st == TitleLoad.State.LOADING) {
-                            CircularProgressIndicator(progress = { frac }, modifier = Modifier.size(14.dp), color = accent, strokeWidth = 2.dp, trackColor = accent.copy(alpha = 0.2f))
-                            Spacer(Modifier.width(6.dp))
-                            Text("$pct%", style = IrisType.label, color = accent, maxLines = 1)
+                            if (pctText != null) {
+                                CircularProgressIndicator(progress = { frac }, modifier = Modifier.size(14.dp), color = accent, strokeWidth = 2.dp, trackColor = accent.copy(alpha = 0.2f))
+                                Spacer(Modifier.width(6.dp))
+                                Text(pctText, style = IrisType.label, color = accent, maxLines = 1)
+                            } else {
+                                // 进度未知：只转圈，不显示「0%」
+                                CircularProgressIndicator(modifier = Modifier.size(14.dp), color = accent, strokeWidth = 2.dp, trackColor = accent.copy(alpha = 0.2f))
+                            }
                         } else Text(
                             I18n.s(if (st == TitleLoad.State.DONE) R.string.v355_load_done else R.string.v355_load_fail),
                             style = IrisType.label, color = accent, maxLines = 1,

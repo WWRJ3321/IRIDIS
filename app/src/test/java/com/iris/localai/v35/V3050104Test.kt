@@ -168,6 +168,17 @@ class V3050104Test {
         return hex
     }
 
+    /** HSB 色相（0..1），与 java.awt.Color.RGBtoHSB(...)[0] 同算法。 */
+    private fun hue01(r: Int, g: Int, b: Int): Float {
+        val max = maxOf(r, g, b); val min = minOf(r, g, b)
+        if (max == 0 || max == min) return 0f
+        val d = (max - min).toFloat()
+        val rc = (max - r) / d; val gc = (max - g) / d; val bc = (max - b) / d
+        var h = when (max) { r -> bc - gc; g -> 2f + rc - bc; else -> 4f + gc - rc } / 6f
+        if (h < 0f) h += 1f
+        return h
+    }
+
     @Test fun accentFollowsTheme() {
         val accents = paletteAccents()
         assertTrue(accents.size >= 12)
@@ -177,7 +188,8 @@ class V3050104Test {
             // 已够深的主色原样用；不够深的只同色相压深（各通道同比例），不换成别的颜色
             if (AccentFill.contrast(0xFFFFFFFFL, a) >= 4.5) assertEquals(a or 0xFF000000L, f)
             else {
-                fun hue(c: Long) = java.awt.Color.RGBtoHSB(((c shr 16) and 0xFF).toInt(), ((c shr 8) and 0xFF).toInt(), (c and 0xFF).toInt(), null)[0]
+                // 3.5.6：不用 java.awt.Color（Gradle 单测按 android.jar 编译，没有 java.awt；CI 报 Unresolved reference 'Color'）
+                fun hue(c: Long) = hue01(((c shr 16) and 0xFF).toInt(), ((c shr 8) and 0xFF).toInt(), (c and 0xFF).toInt())
                 val dh = kotlin.math.abs(hue(f) - hue(a)).let { minOf(it, 1f - it) }
                 assertTrue(java.lang.Long.toHexString(a) + " hue " + dh, dh < 0.02f)
                 assertTrue(AccentFill.contrast(0xFFFFFFFFL, AccentFill.darken(a, 0.0)) < 4.5)

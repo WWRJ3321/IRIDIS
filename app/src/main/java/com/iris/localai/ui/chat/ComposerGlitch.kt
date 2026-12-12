@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -71,10 +72,32 @@ internal object GlitchInput {
         val r = Math.floorMod(seed * 131 + index * 17 + frame * 13, 7) - 3
         return r / 3f * amp * (1f - p).coerceIn(0f, 1f)
     }
+
+    /**
+     * 3.5.6（审查 4）：语音窗口按「停止时刻」算，不按重组时间：录音中，或停下后 [AFTER_RECORDING_MS] 内的改字都算语音出字。
+     * [update] 可以重复调（录音状态变化时、每次改字前都调一次），先调哪个都一样。
+     */
+    class VoiceWindow {
+        var recording = false; private set
+        var stoppedAt = 0L; private set
+        /** 返回 true = 这次是「新开始一次听写」。 */
+        fun update(rec: Boolean, now: Long): Boolean {
+            val started = rec && !recording
+            if (recording && !rec) stoppedAt = now
+            if (rec) stoppedAt = 0L
+            recording = rec
+            return started
+        }
+        fun counts(now: Long): Boolean = recording || (stoppedAt > 0L && now - stoppedAt <= AFTER_RECORDING_MS)
+    }
+
+    /** 3.5.6（审查 3）：单字重画用的纯文字（去掉变换里加的透明 span，否则画出来还是透明的）。 */
+    fun plainChar(text: CharSequence, i: Int): String = text.subSequence(i, i + 1).toString()
 }
 
 internal class GlitchState {
-    data class Burst(val start: Int, val end: Int, val t0: Long, val seed: Int)
+    /** [from] = 追踪线起点（上一次出字的中心），出字时定下、整段特效期间都画（3.5.6 审查 5）。 */
+    data class Burst(val start: Int, val end: Int, val t0: Long, val seed: Int, val from: Offset? = null)
     val bursts = mutableStateListOf<Burst>()
     var layout: TextLayoutResult? by mutableStateOf(null)
     var now by mutableLongStateOf(0L)
@@ -83,6 +106,8 @@ internal class GlitchState {
     var last: Offset? = null
     fun progress(b: Burst): Float = ((now - b.t0).toFloat() / GlitchInput.DURATION_MS).coerceIn(0f, 1f)
     fun active(): Boolean = bursts.isNotEmpty()
+    /** 新一次听写 / 清空输入框：追踪线不再从旧位置拉过来。 */
+    fun reset() { last = null; bursts.clear() }
 }
 
 /** 记住故障状态：[text] 每次被外部（语音）改出新字就起一次特效。[typed] = 用户自己敲出来的最新文本（不触发）。 */
@@ -90,15 +115,19 @@ internal class GlitchState {
 internal fun rememberGlitch(text: String, typed: String?, voice: Boolean, enabled: Boolean): GlitchState {
     val g = remember { GlitchState() }
     var prev by remember { mutableStateOf(text) }
-    var voiceUntil by remember { mutableLongStateOf(0L) }
-    if (voice) voiceUntil = System.currentTimeMillis() + GlitchInput.AFTER_RECORDING_MS
+    val win = remember { GlitchInput.VoiceWindow() }
+    val voiceNow by rememberUpdatedState(voice)
+    LaunchedEffect(voice) { if (win.update(voice, System.currentTimeMillis())) g.reset() }
     LaunchedEffect(text) {
         val old = prev; prev = text
-        if (!enabled || text == typed || System.currentTimeMillis() > voiceUntil) return@LaunchedEffect
+        val now = System.currentTimeMillis()
+        if (win.update(voiceNow, now)) g.reset()
+        if (text.isEmpty()) { g.reset(); return@LaunchedEffect }
+        if (!enabled || text == typed || !win.counts(now)) return@LaunchedEffect
         val r = GlitchInput.newRange(old, text) ?: return@LaunchedEffect
         // 之前的特效里还没定形、却已被改掉的字直接丢掉
         g.bursts.removeAll { it.end > text.length }
-        g.bursts += GlitchState.Burst(r.first, r.last + 1, System.currentTimeMillis(), (text.length * 7919 + r.first) and 0xFFFF)
+        g.bursts += GlitchState.Burst(r.first, r.last + 1, now, (text.length * 7919 + r.first) and 0xFFFF, from = g.last)
     }
     LaunchedEffect(g.active()) {
         while (g.active()) {
@@ -148,8 +177,7 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
                 val cell = r.translate(dx, 0f)
                 // 真字：按进度画回来（单字渲染，跟原字同位置同样式）
                 if (ga > 0f) {
-                    val ch = layout.layoutInput.text.subSequence(i, i + 1)
-                    val res = measurer.measure(ch, layout.layoutInput.style)
+                    val res = measurer.measure(GlitchInput.plainChar(layout.layoutInput.text, i), layout.layoutInput.style)
                     drawText(res, color = ink.copy(alpha = ga), topLeft = Offset(r.left, r.top))
                 }
                 if (oa <= 0f) continue
@@ -189,10 +217,10 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
             val tag = measurer.measure(GlitchInput.label(bx.left.toInt(), bx.top.toInt()), tagStyle)
             val ty = if (bx.top - tag.size.height - 2f >= 0f) bx.top - tag.size.height - 2f else bx.bottom + 2f
             drawText(tag, topLeft = Offset(bx.left, ty), alpha = oa)
-            // 追踪线：从上一次出字处连过来
+            // 追踪线：从这段出字时记下的上一次出字处连过来（整段特效期间都在，随 overlay 淡出）
             val c = bx.center
-            g.last?.let { from -> if (from != c) drawLine(accent.copy(alpha = 0.55f * oa), from, c, strokeWidth = 1f) }
-            if (p < 0.1f) g.last = c
+            burst.from?.let { from -> if (from != c) drawLine(accent.copy(alpha = 0.55f * oa), from, c, strokeWidth = 1f) }
+            g.last = c
         }
     }
 }
