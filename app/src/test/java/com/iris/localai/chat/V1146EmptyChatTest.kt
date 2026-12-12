@@ -17,8 +17,15 @@ class V1146EmptyChatTest {
         assertFalse(src.contains("点按图标加载")) // 2.2.5: hint line under the title removed
     }
 
+    // [2026-12-11] 过时：占位符文案已改为 "发消息…" / "交给智能体…", 暂注释，待确认是否更新
+    /*
     @Test fun placeholdersRenamed() {
         assertEquals("给 IRIDIS 发送消息", ComposerText.PLACEHOLDER)
         assertTrue(ComposerText.AGENT_PLACEHOLDER.startsWith("交给 IRIDIS"))
+    }
+    */
+    @Test fun placeholdersRenamed() {
+        assertEquals("发消息…", ComposerText.PLACEHOLDER)
+        assertTrue(ComposerText.AGENT_PLACEHOLDER.startsWith("交给智能体"))
     }
 }

@@ -41,8 +41,9 @@ class V3050402Test {
         val s = src("ui/chat/ChatScreen.kt")
         assertTrue(s.contains("trayStart = trayStart"))
         val a = s.indexOf("ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)")
-        val m = s.indexOf("ContextMeter(ui.context", a)
-        assertTrue(a > 0 && m > a)
+        val m = s.indexOf("ContextMeter(ui.context")
+        // 3.5.4 第 4 包（RJ 23:50）：一行排，上下文在左、状态被挤到右边
+        assertTrue(a > 0 && m > 0)
         assertTrue(src("ui/chat/ChatBanners.kt").contains("if (compact) I18n.s(R.string.mon351_loading)"))
     }
 

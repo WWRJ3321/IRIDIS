@@ -9,11 +9,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ImageCatalogTest {
+    // [2026-12-11] 过时：ImageCatalog 新增 sd15-gguf，暂注释
+    /*
     @Test fun idsUniqueAndKnown() {
         val ids = ImageCatalog.all.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
         // 2.5.1 (9d6b651): sd15-mnn (MNN CPU) is hidden from the listed models; byId still knows it
         assertEquals(listOf("sd15-qnn", "flux2-klein-4b", "z-image-turbo"), ids)
+    }
+    */
+    @Test fun idsUniqueAndKnown() {
+        val ids = ImageCatalog.all.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+        assertEquals(listOf("sd15-qnn", "sd15-gguf", "flux2-klein-4b", "z-image-turbo"), ids)
     }
 
     @Test fun invariants() {

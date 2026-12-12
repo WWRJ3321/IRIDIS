@@ -85,8 +85,8 @@ class V2217DTest {
         val d = 3f
         // finger still, capsule moved down 300 px (keyboard closed): not armed
         assertFalse(VoiceCapsule.cancelArmed(40f, 1500f, 340f, 1200f, d))
-        // finger 200 px up, far outside the 48 dp capsule: armed
-        assertTrue(VoiceCapsule.cancelArmed(40f, 1500f, -160f, 1500f, d))
+        // finger 320 px (~107 dp) up: armed（3.5.4：阈值 96 dp，稍微动一下不算）
+        assertTrue(VoiceCapsule.cancelArmed(40f, 1500f, -280f, 1500f, d))
     }
 
     // ---------------------------------------------------------------- 3 最近提示

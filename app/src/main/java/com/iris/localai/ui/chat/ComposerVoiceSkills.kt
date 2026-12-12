@@ -86,8 +86,8 @@ enum class CapsuleTap { STOP, SEND, CALL }
 object VoiceCapsule {
     const val WIDTH_DP = 72f
     const val HEIGHT_DP = 40f
-    /** Slide this far up while holding → release cancels the dictation. */
-    const val CANCEL_DRAG_DP = 56f
+    /** Slide this far up while holding → release cancels the dictation. 3.5.4（RJ 23:53）：56 → 96，稍微动一下不再算取消。 */
+    const val CANCEL_DRAG_DP = 96f
     /** Scale while dictating (the capsule swells a little). */
     const val HOLD_SCALE = 1.08f
 

@@ -578,6 +578,7 @@ private fun ChatScreenContent(
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                             ComposerPasteBar.dismiss()
+                            ComposerTray.dismiss()
                         }
                     },
             ) {
@@ -594,7 +595,8 @@ private fun ChatScreenContent(
                         modelName = ui.readyModel?.displayName,
                         engine = ui.engine,
                         topPadding = with(density) { topBarHeight.toDp() },
-                        bottomPadding = with(density) { composerHeight.toDp() },
+                        // RJ 23:56：减掉抽屉露出的部分，拉开附件抽屉时标志和问候不跟着上下抽动
+                        bottomPadding = with(density) { (composerHeight - ComposerTray.shownPx.intValue).coerceAtLeast(0).toDp() },
                     )
                 } else {
                     val lastAssistantId = messages.lastOrNull { it.role == Role.ASSISTANT }?.id
@@ -825,15 +827,16 @@ private fun ChatScreenContent(
                 val showMeter = messages.isNotEmpty() && ui.context.limit > 0
                 val act = if (ui.isGenerating) activity else warming
                 val trayStart: @Composable () -> Unit = {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                    // RJ 23:50：两颗不叠——上下文胶囊出现在左边，把状态胶囊挤到它右边
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = showMeter && ui.engine !is EngineState.Loading,
-                            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-                            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+                            enter = androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn(),
+                            exit = androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut(),
                         ) {
                             ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
                         }
+                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
                     }
                 }
                 // 3.4.0 猜你想贴：剪贴板有新文字 / 图片时，输入框上方提示一次。
@@ -900,6 +903,7 @@ private fun ChatScreenContent(
                         if (ok) {
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
+                            ComposerTray.dismiss()
                             input = ""
                             editingId = null
                         }

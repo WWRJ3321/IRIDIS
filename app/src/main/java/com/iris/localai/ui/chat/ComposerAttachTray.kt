@@ -23,16 +23,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -58,15 +73,17 @@ import com.iris.localai.ui.theme.IrisType
  * 抽屉底边藏在输入框后面 [TUCK_DP]（像文件夹的标签），输入框画在它上面。
  */
 internal object AttachTrayStyle {
-    const val TAB_W_DP = 44
-    const val TAB_H_DP = 22
+    const val TAB_W_DP = 52
+    const val TAB_H_DP = 24
+    /** 抽屉顶上可点收回的那一条。 */
+    const val HANDLE_DP = 26
     const val ROW_MIN_DP = 28
     const val TUCK_DP = 18
     /** 卡片比输入框左右各窄一点，底角整个藏在输入框后面。 */
     const val INSET_DP = 10
     /** 耳朵离输入框右边（避开输入框的大圆角）。 */
     const val TAB_END_DP = 24
-    const val PANEL_ITEM_DP = 72
+    const val PANEL_ITEM_DP = 64
     /** 拉动多少算「拉出 / 收回」。 */
     const val DRAG_DP = 16
 
@@ -75,6 +92,17 @@ internal object AttachTrayStyle {
         totalDy <= -thresholdPx -> true
         totalDy >= thresholdPx -> false
         else -> open
+    }
+
+    /**
+     * RJ 23:55：按住就跟手。松手时 [frac]（0 关 1 开）+ 速度（每秒多少个「整块高度」，正 = 往上开）决定停哪边：
+     * 甩得快看方向，慢慢放看过没过一半。
+     */
+    const val FLING_FRAC_PER_S = 1.5f
+    fun settle(frac: Float, velocity: Float): Boolean = when {
+        velocity >= FLING_FRAC_PER_S -> true
+        velocity <= -FLING_FRAC_PER_S -> false
+        else -> frac >= 0.5f
     }
 }
 
@@ -94,14 +122,41 @@ internal fun AttachTray(
     val tuckPx = with(density) { AttachTrayStyle.TUCK_DP.dp.roundToPx() }
     val dragPx = with(density) { AttachTrayStyle.DRAG_DP.dp.toPx() }
     val edge = c.outline.copy(alpha = 0.55f)
-    val dragToggle = Modifier.pointerInput(open) {
-        var total = 0f
+    // RJ 23:55：抽屉跟手。0 = 收起，1 = 打开；按住耳朵或卡片上下拖，卡片实时跟着手指走，松手再弹到位
+    val frac = remember { Animatable(if (open) 1f else 0f) }
+    var panelH by remember { mutableIntStateOf(0) }
+    var dragging by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val openNow by rememberUpdatedState(open)
+    val onChange by rememberUpdatedState(onOpenChange)
+    val settleSpec = spring<Float>(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+    LaunchedEffect(open) { if (!dragging) frac.animateTo(if (open) 1f else 0f, settleSpec) }
+    val dragToggle = Modifier.pointerInput(Unit) {
+        val tracker = VelocityTracker()
+        var pos = 0f
         detectVerticalDragGestures(
-            onDragStart = { total = 0f },
-            onDragEnd = { val next = AttachTrayStyle.afterDrag(open, total, dragPx); if (next != open) onOpenChange(next) },
-            onDragCancel = { total = 0f },
-        ) { ch, dy -> total += dy; ch.consume() }
+            onDragStart = { dragging = true; tracker.resetTracking(); pos = 0f },
+            onDragEnd = {
+                val h = panelH.coerceAtLeast(1).toFloat()
+                val v = -tracker.calculateVelocity().y / h
+                val target = AttachTrayStyle.settle(frac.value, v)
+                dragging = false
+                scope.launch { frac.animateTo(if (target) 1f else 0f, settleSpec, initialVelocity = v) }
+                if (target != openNow) onChange(target)
+            },
+            onDragCancel = {
+                dragging = false
+                scope.launch { frac.animateTo(if (openNow) 1f else 0f, settleSpec) }
+            },
+        ) { ch, dy ->
+            ch.consume()
+            pos += dy
+            tracker.addPosition(ch.uptimeMillis, androidx.compose.ui.geometry.Offset(0f, pos))
+            val h = panelH.coerceAtLeast(1).toFloat()
+            scope.launch { frac.snapTo((frac.value - dy / h).coerceIn(0f, 1f)) }
+        }
     }
+    val f = frac.value
     Column(
         Modifier
             .fillMaxWidth()
@@ -118,11 +173,13 @@ internal fun AttachTray(
                 Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
             }
             // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !open,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = AttachTrayStyle.TAB_END_DP.dp),
-                enter = androidx.compose.animation.slideInVertically(IrisMotion.Snappy.offset()) { it } + fadeIn(IrisMotion.enter()),
-                exit = androidx.compose.animation.slideOutVertically(IrisMotion.Snappy.offset()) { it } + fadeOut(IrisMotion.standard()),
+            // 关着时只露耳朵；拉开时耳朵跟着往下沉、变淡，由卡片顶上的横条接手（一直挂着，拖到一半也不断手）
+            Box(
+                Modifier.align(Alignment.BottomEnd).padding(end = AttachTrayStyle.TAB_END_DP.dp)
+                    .graphicsLayer {
+                        alpha = (1f - f * 2.5f).coerceIn(0f, 1f)
+                        translationY = f * (AttachTrayStyle.TAB_H_DP + AttachTrayStyle.TUCK_DP).dp.toPx()
+                    },
             ) {
                 val tabShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
                 Box(
@@ -138,19 +195,26 @@ internal fun AttachTray(
                             stateDescription = I18n.s(R.string.chat_9c5850)
                         }
                         .then(dragToggle)
-                        .clickable { onOpenChange(true) },
+                        .clickable(enabled = f < 0.5f) { onOpenChange(true) },
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Icon(Icons.Rounded.KeyboardArrowUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
                 }
             }
         }
-        AnimatedVisibility(
-            visible = open,
-            // RJ 23:20：整块卡片从输入框背后往上弹出来（平移），不是擦出来；占位高度同步长，卡片贴着输入框上沿走
-            enter = expandVertically(IrisMotion.Snappy.size(), expandFrom = Alignment.Bottom) + androidx.compose.animation.slideInVertically(IrisMotion.Snappy.offset()) { it },
-            exit = shrinkVertically(IrisMotion.Snappy.size(), shrinkTowards = Alignment.Bottom) + androidx.compose.animation.slideOutVertically(IrisMotion.Snappy.offset()) { it },
-        ) {
+        // RJ 23:20 / 23:55：整块卡片从输入框背后往上推出来，位置 = 手指 / 动画给的 [f]；占位高度同步长，卡片贴着输入框上沿走
+        // 一直量着高度（关着时不画），这样第一次从关着往上拉就能按真实高度跟手
+        run {
+            Box(
+                Modifier.fillMaxWidth().graphicsLayer { alpha = if (f > 0f) 1f else 0f }
+                    .onSizeChanged { ComposerTray.shownPx.intValue = it.height }
+                    .layout { m, cs ->
+                    val p = m.measure(cs)
+                    if (p.height != panelH) panelH = p.height
+                    val shown = (p.height * f).toInt()
+                    layout(p.width, shown) { p.place(0, 0) }
+                },
+            ) {
             val panelShape = IrisRadius.composerShape
             Column(
                 Modifier
@@ -160,21 +224,31 @@ internal fun AttachTray(
                     .border(1.dp, edge, panelShape)
                     .clip(panelShape)
                     .then(dragToggle)
-                    .padding(start = IrisSpace.S, end = IrisSpace.S, top = 6.dp, bottom = (AttachTrayStyle.TUCK_DP + 6).dp),
+                    .padding(start = IrisSpace.S, end = IrisSpace.S, top = 2.dp, bottom = (AttachTrayStyle.TUCK_DP + 4).dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // 顶上小横条：点一下或往下拉收回
+                // 顶上一整条都能点收回：中间小横条，右边「⌄」正好在耳朵原来的位置（RJ 23:50 嫌不顺手：耳朵一开就没了，找不到关的地方）
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(50))
-                        .clickable(onClickLabel = I18n.s(R.string.chat_9db7a8)) { onOpenChange(false) }
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                ) { Box(Modifier.width(32.dp).height(4.dp).clip(RoundedCornerShape(50)).background(c.textTertiary.copy(alpha = 0.5f))) }
+                        .fillMaxWidth()
+                        .height(AttachTrayStyle.HANDLE_DP.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClickLabel = I18n.s(R.string.chat_9db7a8)) { onOpenChange(false) },
+                ) {
+                    Box(Modifier.align(Alignment.Center).width(32.dp).height(4.dp).clip(RoundedCornerShape(50)).background(c.textTertiary.copy(alpha = 0.5f)))
+                    Icon(
+                        Icons.Rounded.KeyboardArrowDown, null, tint = c.textSecondary,
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                            .padding(end = (AttachTrayStyle.TAB_END_DP - AttachTrayStyle.INSET_DP - IrisSpace.S.value.toInt() + (AttachTrayStyle.TAB_W_DP - 22) / 2).coerceAtLeast(0).dp)
+                            .size(22.dp),
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
                     TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f))
                     TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f))
                     TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f))
                 }
+            }
             }
         }
     }
@@ -192,10 +266,18 @@ private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.surfaceVariant), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.surfaceVariant), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = c.text, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(4.dp))
         Text(label, style = IrisType.labelSmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** 点消息区 / 发送时收起附件抽屉（和粘贴浮条一样）。 */
+internal object ComposerTray {
+    @Volatile var close: (() -> Unit)? = null
+    /** RJ 23:56：抽屉此刻露出的高度（px）。空白页的标志和问候按「输入框减去它」居中，抽屉拉开时不再跟着跳。 */
+    val shownPx = androidx.compose.runtime.mutableIntStateOf(0)
+    fun dismiss() { close?.invoke() }
 }

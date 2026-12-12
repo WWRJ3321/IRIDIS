@@ -271,6 +271,11 @@ fun Composer(
     var composerTop by remember { mutableStateOf(Int.MAX_VALUE) }
     // 3.5.4 第 2 包：输入框背后左上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
     var trayOpen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val closer = { trayOpen = false }
+        ComposerTray.close = closer
+        onDispose { if (ComposerTray.close === closer) ComposerTray.close = null }
+    }
     Column(modifier.fillMaxWidth()) {
     AttachTray(
         open = trayOpen,
