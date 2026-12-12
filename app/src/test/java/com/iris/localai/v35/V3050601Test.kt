@@ -34,7 +34,7 @@ class V3050601Test {
             for (k in listOf("b356_n1", "b356_n2", "b356_n3", "b356_expand", "b356_collapse")) assertTrue("$d $k", x.contains("name=\"$k\""))
         }
         val ch = root("CHANGELOG.md")
-        assertTrue(ch.indexOf("## 3.5.6（未发布）") in 0 until ch.indexOf("## 3.5.5（未发布）"))
+        assertTrue(ch.indexOf("## 3.5.6\n") in 0 until ch.indexOf("## 3.5.5\n"))
     }
 
     // 1 / 10：标题胶囊只在亲眼看到在跑的那一次结束时停留；进度未知不显示数字
