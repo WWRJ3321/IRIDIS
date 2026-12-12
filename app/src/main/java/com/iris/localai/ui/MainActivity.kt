@@ -261,6 +261,15 @@ class MainActivity : ComponentActivity() {
             com.iris.localai.service.ImageGenMonitor.requestOpen()
             return
         }
+        // 系统分享目标：其它 App 分享的文本 → 预填当前对话输入框
+        if (intent?.action == android.content.Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+            val sharedText = intent.getStringExtra(android.content.Intent.EXTRA_TEXT)
+            if (!sharedText.isNullOrBlank()) {
+                intent.removeExtra(android.content.Intent.EXTRA_TEXT)
+                chat.setDraft(sharedText)
+            }
+            return
+        }
         val id = intent?.getStringExtra(GenerationService.EXTRA_CONVERSATION) ?: return
         intent.removeExtra(GenerationService.EXTRA_CONVERSATION)
         chat.openFromNotification(id)

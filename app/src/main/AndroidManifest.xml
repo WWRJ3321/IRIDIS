@@ -81,7 +81,14 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
+            <!-- 系统分享目标：接收其它 App 分享的文本 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <!-- 3.1.1 起启动入口是这几个 alias。3.5.0 起桌面图标只有一张（新图标深混色），设置里的切换已去掉；
              三个 alias 保留且都指向同一图标，选过「夜色 / 极光」的老用户桌面入口不丢、不用重新放。 -->
