@@ -76,4 +76,42 @@ class V3060201Test {
         assertTrue(src("ui/chat/ComposerAttachTray.kt").contains("R.string.b362_use_inapp"))
         assertTrue(src("data/UpdateNotes.kt").contains("R.string.b362_n4"))
     }
+
+    @Test fun cameraSmoothAndFullScreen() {
+        // 平滑：一帧只走一部分，足够多帧后到位；不越过目标
+        val a = CameraZoom.follow(1f, 2f, 16f)
+        assertTrue(a > 1f && a < 2f)
+        var z = 1f; repeat(120) { z = CameraZoom.follow(z, 2f, 16f) }
+        assertEquals(2f, z, 1e-6f)
+        assertTrue(CameraZoom.follow(2f, 1f, 16f) in 1f..2f)
+        // 跨 1× 才算换镜头；没有超广角不算
+        assertTrue(CameraZoom.lensSwitch(0.9f, 1.05f, 0.6f)); assertFalse(CameraZoom.lensSwitch(1.2f, 1.5f, 0.6f)); assertFalse(CameraZoom.lensSwitch(0.99f, 1.01f, 1f))
+        val c = src("ui/chat/InAppCamera.kt")
+        assertTrue(c.contains("DialogWindowProvider") && c.contains("MATCH_PARENT") && c.contains("navigationBarsPadding()"))
+        assertTrue(c.contains("CameraZoom.follow(") && c.contains("CameraZoom.lensSwitch(") && c.contains("ImplementationMode.COMPATIBLE"))
+        assertTrue(c.contains("zoomState.observe("))
+    }
+
+    @Test fun nonThinkingModels() {
+        val E = com.iris.localai.engine.ThinkSupport
+        val S = com.iris.localai.engine.ThinkSwitch
+        // VisionPsy2 修正后的模板：注释里提到 enable_thinking，但永远填空思考块
+        val vp = "{%- if add_generation_prompt %}\n    {#- VisionPsy2 is a non-thinking model: always pre-fill an empty think block, regardless of enable_thinking. #}\n    {{- '<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n' }}\n{%- endif %}"
+        assertTrue(E.nonThinking(vp, null))
+        assertFalse(S.supports(true, vp))
+        assertFalse(E.templateThinks(vp))
+        // 名字带 VisionPsy（旧模板也算）
+        assertFalse(S.supports(true, "{%- if enable_thinking %}<think>{% endif %}", "VisionPsy2-850M-q4_k_m-imat.gguf"))
+        // Qwen3 正常模板：有真开关 → 仍可思考
+        val q3 = "{%- if enable_thinking is defined and enable_thinking is false %}{{- '<think>\\n\\n</think>\\n\\n' }}{%- endif %}"
+        assertFalse(E.nonThinking(q3, "Qwen3-4B.gguf"))
+        assertTrue(S.supports(true, q3, "Qwen3-4B.gguf"))
+        assertTrue(src("data/UpdateNotes.kt").contains("R.string.b362_n5"))
+    }
+
+    @Test fun layoutPreviewMatchesHome() {
+        val l = src("ui/settings/LayoutPage.kt")
+        assertTrue(l.contains("glassSurface(shape, state = null)") && l.contains("IrisDimens.topBarControl") && l.contains("VoiceCapsule.WIDTH_DP"))
+        assertFalse(l.contains("KeyboardArrowDown, null"))
+    }
 }

@@ -63,6 +63,20 @@ internal object CameraZoom {
     fun crossed(from: Float, to: Float, presets: List<Float>): Float? =
         presets.firstOrNull { p -> (from < p && to >= p) || (from > p && to <= p) }
 
+    /**
+     * 3.6.2 第二包（RJ 录屏「变焦不顺滑」）：显示倍数每帧向目标倍数靠拢（对数空间指数平滑），
+     * 相机拿到的是一串连续的小步，而不是手势的跳变。[dtMs] 这一帧的毫秒数，[tauMs] 时间常数。
+     */
+    fun follow(cur: Float, target: Float, dtMs: Float, tauMs: Float = 70f): Float {
+        if (cur <= 0f || target <= 0f) return target
+        val k = 1f - exp(-dtMs.coerceAtLeast(0f) / tauMs)
+        val v = exp(ln(cur) + (ln(target) - ln(cur)) * k)
+        return if (abs(v - target) / target < 0.002f) target else v
+    }
+
+    /** 这一步会不会换物理镜头（有超广角时跨过 1×），换的时候盖一层定格画面渐隐，遮住硬切。 */
+    fun lensSwitch(from: Float, to: Float, min: Float): Boolean = min < 0.95f && ((from < 1f) != (to < 1f))
+
     fun focalMm(z: Float): Int = (MAIN_MM * z).roundToInt()
 
     private fun round1(v: Float): Float = (v * 10f).roundToInt() / 10f

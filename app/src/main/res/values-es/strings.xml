@@ -2720,4 +2720,5 @@
     <string name="b362_n3">Motor actualizado: llama.cpp integrado pasa a b13171 y GenieX para NPU Snapdragon a 0.13.0 (vuelve a descargar el runtime de NPU en Ajustes).</string>
     <string name="b362_use_inapp">Usar el de IRIDIS</string>
     <string name="b362_n4">Cámara y Fotos abren ahora las apps del sistema por defecto. Mantén pulsado el botón para usar las integradas.</string>
+    <string name="b362_n5">La cámara integrada ocupa toda la pantalla y el obturador ya no queda tapado abajo. El zoom es más suave, con una transición suave al cambiar de lente en 1×. La vista previa de «Diseño de inicio» en Ajustes ahora se ve igual que la pantalla de inicio. En los modelos que no pueden pensar (como VisionPsy2), el botón Pensar aparece en gris en lugar de no hacer nada.</string>
 </resources>

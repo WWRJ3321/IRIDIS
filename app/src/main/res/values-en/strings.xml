@@ -2720,4 +2720,5 @@
     <string name="b362_n3">Engine update: built-in llama.cpp is now b13171 and GenieX for Snapdragon NPUs is 0.13.0 (download the NPU runtime once more in Settings).</string>
     <string name="b362_use_inapp">Use IRIDIS\'s own</string>
     <string name="b362_n4">Camera and Photos now open your phone\'s own apps by default. Long-press the button to use the built-in ones.</string>
+    <string name="b362_n5">The built-in camera now fills the screen and the shutter is no longer covered at the bottom. Zooming is smoother, with a soft transition when the lens switches at 1×. The Home layout preview in Settings now matches the home screen. Models that can\'t think (such as VisionPsy2) now show the Think button greyed out instead of doing nothing.</string>
 </resources>

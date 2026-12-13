@@ -23,7 +23,27 @@ object ThinkSupport {
         return open >= 0 && prompt.indexOf("</think>", open) < 0 && prompt.substring(open + 7).isBlank()
     }
 
-    fun templateThinks(template: String?): Boolean = template != null && MARKERS.any { it in template }
+    fun templateThinks(template: String?): Boolean = template != null && !nonThinking(template, null) && MARKERS.any { it in stripComments(template) }
+
+    /** 去掉 jinja 注释 `{# … #}`（VisionPsy2 的注释里写着 enable_thinking，会被误当成开关）。 */
+    fun stripComments(t: String): String = t.replace(Regex("""\{#.*?#\}""", RegexOption.DOT_MATCHES_ALL), "")
+
+    /**
+     * 3.6.2 第二包（RJ：VisionPsy2 850M 开思考没反应）：不会思考的模型——
+     * 模板不管开关都先填一个空的思考块（`<think>\n\n</think>`）且没有任何真开关，或模型卡写明只用非思考模式（VisionPsy2）。
+     * 这类模型思考按钮置灰，不再假装能开。
+     */
+    fun nonThinking(template: String?, modelName: String?): Boolean {
+        if (modelName != null && NON_THINKING_NAMES.any { modelName.contains(it, ignoreCase = true) }) return true
+        if (template == null) return false
+        val t = stripComments(template)
+        val emptyBlock = "<think>\\n\\n</think>" in t || "<think>\n\n</think>" in t
+        val switch = listOf("enable_thinking", "/no_think", "detailed thinking", "reasoning_effort", "thinking_mode").any { it in t }
+        return emptyBlock && !switch
+    }
+
+    /** 模型卡写明「只用非思考模式」的系列（文件名里带）。 */
+    private val NON_THINKING_NAMES = listOf("VisionPsy")
 
     /** Template of [model] (a .gguf file, or a bundle folder with json / jinja files), or null. */
     fun templateOf(model: File): String? = runCatching {
@@ -38,6 +58,7 @@ object ThinkSupport {
 
     /** Template first; the old name rule only when the file carries no template at all. */
     fun supports(model: File, nameRule: (String) -> Boolean): Boolean {
+        if (nonThinking(null, model.name)) return false
         val t = templateOf(model)
         return if (t != null) templateThinks(t) else nameRule(model.name)
     }

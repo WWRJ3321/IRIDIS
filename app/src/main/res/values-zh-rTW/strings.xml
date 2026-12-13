@@ -2720,4 +2720,5 @@
     <string name="b362_n3">推理引擎升級：內建 llama.cpp 升到 b13171，高通 NPU 的 GenieX 升到 0.13.0（需要在設定裡重新下載一次 NPU 執行庫）。</string>
     <string name="b362_use_inapp">用 IRIDIS 內建的</string>
     <string name="b362_n4">「拍照」和「相簿」預設開啟手機系統的相機和相簿；想用內建的，長按按鈕即可。</string>
+    <string name="b362_n5">內建相機鋪滿全螢幕，快門不再被底部擋住；變焦更順暢，經過 1× 換鏡頭時有柔和過渡。設定裡「主頁佈局」的預覽和主頁長得一樣了。不會思考的模型（例如 VisionPsy2）思考按鈕會變灰，不再開了沒反應。</string>
 </resources>

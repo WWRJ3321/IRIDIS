@@ -15,7 +15,7 @@ object ThinkSwitch {
     private val SWITCHES = listOf("enable_thinking", "/no_think", "detailed thinking", "<|think|>", "thinking_mode", "reasoning_effort")
 
     /** 模板里有真正的开关（jinja 变量或系统旗标）。 */
-    fun hasSwitch(template: String?): Boolean = template != null && SWITCHES.any { it in template }
+    fun hasSwitch(template: String?): Boolean = template != null && ThinkSupport.stripComments(template).let { t -> SWITCHES.any { it in t } }
 
     /**
      * 关不掉思考：模板在回复开头强制打开推理且没有开关；或只能调档（gpt-oss）。
@@ -37,8 +37,8 @@ object ThinkSwitch {
      * 2.7.3：只带 enable_thinking 等 jinja 开关的模板（如 Qwen3.5/3.6-35B-A3B）同样算支持，
      * 与设置页（[ThinkSupport.templateThinks]）一致；开/关仍经 disableThinking 传给引擎，关时 [hideThinking] 兜底。
      */
-    fun supports(nativeSupports: Boolean, template: String?): Boolean =
-        nativeSupports || softSwitch(template, true) != null || hasSwitch(template)
+    fun supports(nativeSupports: Boolean, template: String?, modelName: String? = null): Boolean =
+        !ThinkSupport.nonThinking(template, modelName) && (nativeSupports || softSwitch(template, true) != null || hasSwitch(template))
 
     /** 把旗标放到系统消息开头（没有系统消息就加一条）；已有同一旗标不重复。 */
     fun applySoft(history: List<PromptMessage>, template: String?, on: Boolean): List<PromptMessage> {

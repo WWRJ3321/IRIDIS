@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.Layout
 import androidx.compose.animation.core.animateFloatAsState
 import com.iris.localai.ui.theme.glyph
+import com.iris.localai.ui.components.glassSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Menu
@@ -202,7 +204,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     },
             ) {
                 Column(Modifier.fillMaxWidth().padding(IrisDimens.space12)) { // 3.2.0 栅格：与主页同一套 4/8/12/16
-                    EditRow(shown, HomeLayout.Row.TOP, dragging, Modifier.height(40.dp), rowRects, itemRects)
+                    EditRow(shown, HomeLayout.Row.TOP, dragging, Modifier.height(IrisDimens.topBarControl + 6.dp), rowRects, itemRects)
                     Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                         Text(I18n.s(R.string.b6_layout_chat), style = IrisType.secondary, color = c.textTertiary)
                     }
@@ -210,10 +212,10 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                         Modifier.fillMaxWidth()
                             .clip(IrisRadius.composerShape)
                             .background(c.surface)
-                            .border(1.dp, c.outline.copy(alpha = 0.6f), IrisRadius.composerShape)
+                            .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.composerShape) // 和主页输入框同一条边
                             .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
                     ) {
-                        EditRow(shown, HomeLayout.Row.UPPER, dragging, Modifier.height(40.dp), rowRects, itemRects)
+                        EditRow(shown, HomeLayout.Row.UPPER, dragging, Modifier.height((com.iris.localai.ui.chat.ComposerPillStyle.COMPACT_HEIGHT_DP + 8f).dp), rowRects, itemRects)
                         // 3.5.4 第 2 包：和主页一样——下排按钮与文字区同一排（左按钮 · 文字区 · 右按钮）
                         EditRowInline(shown, dragging, rowRects, itemRects) {
                             Text(
@@ -335,36 +337,52 @@ private fun RowScope.FitRow(start: @Composable () -> Unit, end: @Composable () -
     }
 }
 
-/** a small copy of the real button: round icon buttons, pills with a label, the blue voice pill. */
+/**
+ * a copy of the real button at the home page's own size and look (3.6.2 第二包，RJ「调布局时还是跟主页不一样」)：
+ * 顶栏 = 46 dp 玻璃圆钮 / 玻璃胶囊（模型、角色没有下拉尖头，和主页 3.4.3 起一样）；
+ * 输入框 = 32 dp 小胶囊（图标 15 dp、字 13 sp）；语音 = 72×40 主题色胶囊。尺寸都取主页用的同一组常量。
+ */
 @Composable
 private fun MiniButton(item: HomeItem, lifted: Boolean) {
     val c = Iris.colors
-    val accent = item == HomeItem.VOICE
-    val bg = when { accent -> c.accent; lifted -> c.surface; else -> c.surfaceVariant.copy(alpha = 0.7f) }
-    val fg = if (accent) c.onAccent else c.text
-    val round = item == HomeItem.MENU || item == HomeItem.NEW_CHAT || item == HomeItem.ATTACH
+    val top = item.group == HomeLayout.Group.TOP
+    if (top) {
+        val round = item == HomeItem.MENU || item == HomeItem.NEW_CHAT
+        val shape = CircleShape
+        Box(
+            Modifier
+                .height(IrisDimens.topBarControl)
+                .then(if (round) Modifier.width(IrisDimens.topBarControl) else Modifier)
+                .glassSurface(shape, state = null)
+                .then(if (lifted) Modifier.border(1.5.dp, c.accent, shape) else Modifier)
+                .padding(horizontal = if (round) 0.dp else IrisDimens.space12),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (round) Icon(LayoutText.icon(item), null, tint = c.text, modifier = Modifier.size(IrisDimens.topBarIcon))
+            else Text(LayoutText.label(item), style = IrisType.pillTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Clip)
+        }
+        return
+    }
+    val voice = item == HomeItem.VOICE
+    val P = com.iris.localai.ui.chat.ComposerPillStyle
     val shape = CircleShape
     Box(
         Modifier
-            .height(32.dp)
-            .then(if (round) Modifier.width(32.dp) else if (accent) Modifier.width(56.dp) else Modifier)
+            .then(
+                if (voice) Modifier.size(com.iris.localai.ui.chat.VoiceCapsule.WIDTH_DP.dp, com.iris.localai.ui.chat.VoiceCapsule.HEIGHT_DP.dp)
+                else Modifier.height(P.COMPACT_HEIGHT_DP.dp).widthIn(min = P.COMPACT_MIN_WIDTH_DP.dp)
+            )
             .clip(shape)
-            .background(bg)
+            .background(if (voice) c.accent else if (lifted) c.surface else c.surfaceVariant)
             .then(if (lifted) Modifier.border(1.5.dp, c.accent, shape) else Modifier)
-            .padding(horizontal = if (round || accent) 0.dp else 12.dp),
+            .padding(horizontal = if (voice) 0.dp else P.COMPACT_H_PADDING_DP.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            val iconOnly = round || accent
-            if (item != HomeItem.MODEL && item != HomeItem.CHARACTER) {
-                Icon(LayoutText.icon(item), null, tint = fg, modifier = Modifier.size(16.dp))
-            }
-            if (!iconOnly) {
-                Text(LayoutText.label(item), color = fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Clip)
-                if (item == HomeItem.MODEL || item == HomeItem.CHARACTER) { // 3.2.0：速度不再有箭头
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(14.dp))
-                }
-            }
+        val fg = if (voice) c.onAccent else c.text
+        if (voice) Icon(LayoutText.icon(item), null, tint = fg, modifier = Modifier.size(22.dp))
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space4)) {
+            Icon(LayoutText.icon(item), null, tint = fg, modifier = Modifier.size(P.COMPACT_ICON_DP.dp))
+            Text(LayoutText.label(item), style = IrisType.labelSmall.copy(fontSize = P.COMPACT_FONT_SP.sp), color = fg, maxLines = 1, overflow = TextOverflow.Clip)
         }
     }
 }
