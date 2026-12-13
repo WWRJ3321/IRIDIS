@@ -105,6 +105,8 @@ data class AgentSettings(
         const val MAX_STEPS = 20
         /** 3.6.3（RJ 12-14「工具调用限制次数可以调至无限」）：滑块最右一格 = 无限（存成 21）。 */
         const val UNLIMITED = MAX_STEPS + 1
+        /** 3.6.4：同一工具、同样参数连续这么多次就收尾（防小模型原地打转）。 */
+        const val REPEAT_STOP = 4
         fun effective(steps: Int): Int = if (steps >= UNLIMITED) Int.MAX_VALUE else steps
     }
 }

@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -113,12 +114,19 @@ internal object InAppPhotos {
 
     fun uri(id: Long): Uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
 
-    private val thumbs by lazy { android.util.LruCache<Long, Bitmap>(160) } // lazy：单测里没有 Android 实现
+    // lazy：单测里没有 Android 实现。3.6.4（审查 7）：按字节算（可用内存 1/8），key 带尺寸，免得相机小图和网格大图串用
+    private val thumbs by lazy {
+        object : android.util.LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
+            override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+        }
+    }
+    fun thumbKey(id: Long, px: Int) = "$id@$px"
     suspend fun thumb(context: Context, id: Long, px: Int): Bitmap? {
-        thumbs.get(id)?.let { return it }
+        val key = thumbKey(id, px)
+        thumbs.get(key)?.let { return it }
         return withContext(Dispatchers.IO) {
             runCatching { context.contentResolver.loadThumbnail(uri(id), android.util.Size(px, px), null) }.getOrNull()
-        }?.also { thumbs.put(id, it) }
+        }?.also { thumbs.put(key, it) }
     }
 }
 
@@ -163,7 +171,7 @@ internal fun InAppGallery(room: Int, onPick: (List<Uri>) -> Unit, onSystem: () -
                             Box(
                                 Modifier.aspectRatio(1f).background(c.surfaceVariant)
                                     .clickable { sel = InAppPhotos.toggle(sel, id, room) }
-                                    .semantics { selected = order >= 0; contentDescription = I18n.s(R.string.b360_photo) },
+                                    .semantics { selected = order >= 0; contentDescription = I18n.s(R.string.b360_photo); if (order >= 0) stateDescription = I18n.s(R.string.b364_picked_n, order + 1) },
                             ) {
                                 bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                                 if (order >= 0) Box(Modifier.fillMaxSize().background(c.accent.copy(alpha = 0.18f)))

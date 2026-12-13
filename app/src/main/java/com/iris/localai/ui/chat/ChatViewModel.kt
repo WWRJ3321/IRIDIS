@@ -948,7 +948,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             uris.take(Attachments.MAX_PER_MESSAGE).mapNotNull { u ->
                 runCatching { Attachments.import(getApplication(), u) }
                     .onFailure { notice.value = it.message ?: I18n.s(R.string.chat_d85dac) }.getOrNull()
-            }.map { a -> if (a.kind == AttachmentKind.AUDIO) transcribeIfDeaf(a) else a }
+            }.map { a -> if (a.kind == AttachmentKind.AUDIO || a.kind == AttachmentKind.VIDEO) transcribeIfDeaf(a) else a }
         }
 
     /** 3.6.3：当前模型听不见音频 → 用本机语音识别转成文字（装了识别模型时）；听得见就原样交给模型。 */
@@ -961,7 +961,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             c.recognizer.prepare(c.settings.current.asrLanguage)
             val t = c.recognizer.transcribeLong(samples, com.iris.localai.server.ApiVoice::join).trim()
             if (t.isEmpty()) a else a.copy(text = t)
-        }.onFailure { notice.value = I18n.s(R.string.b363_audio_fail, it.message ?: it.javaClass.simpleName) }.getOrDefault(a)
+        }.onFailure { if (a.kind == AttachmentKind.AUDIO) notice.value = I18n.s(R.string.b363_audio_fail, it.message ?: it.javaClass.simpleName) }.getOrDefault(a) // 没声轨的视频不提示
     }
 
     /** 生图 「发到聊天」: a PNG path waiting to join the composer's attachments (ChatScreen consumes it). */

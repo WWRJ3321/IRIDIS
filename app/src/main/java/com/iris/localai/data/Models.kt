@@ -109,7 +109,7 @@ data class MessageVersion(
 )
 
 @Serializable
-enum class AttachmentKind { IMAGE, TEXT, FILE, /** 3.6.3 */ AUDIO }
+enum class AttachmentKind { IMAGE, TEXT, FILE, /** 3.6.3 */ AUDIO, /** 3.6.4 */ VIDEO }
 
 /** one attached file. [text] = its text for the prompt (TEXT only, capped). */
 @Serializable

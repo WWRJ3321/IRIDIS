@@ -44,7 +44,7 @@ class V3050701Test {
         assertTrue(s.contains("val live = g.live()"))
         assertTrue(s.indexOf("val live = g.live()") != s.lastIndexOf("val live = g.live()"))
         // 3.6.2：只最新一段画光标 / 细线
-        assertTrue(s.contains("if (burst !== newest || p >= 1f"))
+        assertTrue(s.contains("if (burst !== newest || p >= 1f) continue"))
         // 自己改字时收掉
         assertTrue(src("ui/chat/Composer.kt").contains("if (glitch.active()) glitch.reset()"))
     }

@@ -2731,4 +2731,10 @@
     <string name="b363_n2">The glitch effect for dictated text is back to its original feel: new characters appear as framed dot-matrix, hatched and inverted blocks with coordinates and tracking lines, then settle into glowing dot-matrix letters.</string>
     <string name="b363_n3">New in Appearance: Swimming fish — dot-matrix fish drift behind the empty home screen. The agent\'s tool-call limit can now be set to Unlimited.</string>
     <string name="b363_n4">The mini capsule from long-pressing ☰ now grows out of the button like the model capsule instead of popping up; the attachment tray keeps a single collapse arrow.</string>
+    <string name="b364_cam_denied">No camera permission, can\'t take photos</string>
+    <string name="b364_picked_n">Selected, #%d</string>
+    <string name="b364_n1">You can now send videos: a few frames, in order, go to models that can see; models that can hear get the sound, others get a transcript.</string>
+    <string name="b364_n2">Voice typing effect is back to the 3.6.2 \"decode\" style, with a faint outline, coordinates and tracking line; no more blocks covering the text.</string>
+    <string name="b364_n3">The built-in camera now shows your latest photo in the bottom-left corner; tap it to open the gallery.</string>
+    <string name="b364_n4">Fixed a batch of small issues: camera not opening without permission, the system camera popping up after closing the built-in one, a stutter after taking a photo, gallery thumbnails using too much memory, and the agent looping forever with unlimited steps.</string>
 </resources>

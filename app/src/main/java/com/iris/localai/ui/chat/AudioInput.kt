@@ -34,3 +34,30 @@ internal object AudioInput {
     fun media(images: List<String>, audios: List<String>, vision: Boolean, audio: Boolean): List<String> =
         (if (vision) images else emptyList()) + (if (audio) audios else emptyList())
 }
+
+/**
+ * 3.6.4（RJ 12-13「3.6.x 加入视频输入」）：视频怎么交给模型。不用 ffmpeg：
+ * 画面用系统 MediaMetadataRetriever 按时间均匀抽帧，当多张图给看得见的模型；声轨走 [AudioInput]（听得见就听，听不见就转写）。
+ */
+internal object VideoInput {
+    /** 一条消息里所有视频合计最多抽这么多帧（每帧都是一整张图的 token）。 */
+    const val MAX_FRAMES = 8
+    /** 大约每秒一帧。 */
+    const val SEC_PER_FRAME = 1f
+
+    /** 一段 [durationMs] 长的视频抽几帧（[budget] = 分给它的上限）。 */
+    fun frameCount(durationMs: Long, budget: Int): Int {
+        if (budget <= 0) return 0
+        val byLen = kotlin.math.ceil(durationMs / 1000f / SEC_PER_FRAME).toInt()
+        return byLen.coerceIn(1, budget)
+    }
+
+    /** 第 [i] 帧（共 [n] 帧）的取帧时刻（微秒）：每段的中点，避开片头黑场。 */
+    fun frameTimeUs(durationMs: Long, i: Int, n: Int): Long = ((i + 0.5) / n * durationMs * 1000).toLong()
+
+    /** 每个视频分到的帧数：平均分，余数给前面的。 */
+    fun budgets(videos: Int, total: Int = MAX_FRAMES): List<Int> =
+        if (videos <= 0) emptyList() else List(videos) { i -> total / videos + if (i < total % videos) 1 else 0 }
+
+    fun framePath(original: String, i: Int): String = java.io.File(original).let { java.io.File(it.parentFile, it.nameWithoutExtension + ".f$i.jpg").path }
+}

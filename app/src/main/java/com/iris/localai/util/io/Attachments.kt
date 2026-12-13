@@ -32,6 +32,10 @@ object Attachments {
     )
     private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")
     /** 3.6.3：音频输入。 */
+    /** 3.6.4：视频输入。 */
+    val VIDEO_EXT = setOf("mp4", "mov", "mkv", "webm", "m4v", "avi", "3g2")
+    /** 视频上限（流式拷贝，不进内存）。 */
+    const val MAX_VIDEO_BYTES = 300L * 1024 * 1024
     val AUDIO_EXT = setOf("mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "amr", "3gp", "wma")
 
     fun ext(name: String): String = name.substringAfterLast('.', "").lowercase()
@@ -41,7 +45,9 @@ object Attachments {
         val e = ext(name)
         return when {
             m.startsWith("image/") || e in IMAGE_EXT -> AttachmentKind.IMAGE
-            m.startsWith("audio/") || e in AUDIO_EXT -> AttachmentKind.AUDIO
+            m.startsWith("audio/") -> AttachmentKind.AUDIO // audio/webm 不能当视频
+            m.startsWith("video/") || e in VIDEO_EXT -> AttachmentKind.VIDEO
+            e in AUDIO_EXT -> AttachmentKind.AUDIO
             m.startsWith("text/") || e in TEXT_EXT || m in setOf("application/json", "application/xml", "application/x-yaml", "application/javascript") -> AttachmentKind.TEXT
             else -> AttachmentKind.FILE
         }
@@ -82,6 +88,11 @@ object Attachments {
                 }
                 // 3.6.3：音频。模型听得见时本身就带声音；听不见时附上本机语音识别的转写
                 a.kind == AttachmentKind.AUDIO -> if (a.text != null) "<audio name=\"${a.name}\" transcript=\"true\">\n${a.text.trimEnd()}\n</audio>" else "[音频：${a.name}]"
+                // 3.6.4：视频。看得见时画面按时间先后抽成几张图一起给；声音能听就听，听不见附转写
+                a.kind == AttachmentKind.VIDEO -> buildString {
+                    append(if (vision) "[视频：${a.name}，画面按时间先后抽成了几张图]" else "[用户附上了视频 ${a.name}，但当前模型看不到画面]")
+                    if (a.text != null) append("\n<video_audio name=\"${a.name}\" transcript=\"true\">\n").append(a.text.trimEnd()).append("\n</video_audio>")
+                }
                 a.kind == AttachmentKind.IMAGE -> if (vision) "[图片：${a.name}]" else "[用户附上了图片 ${a.name}，但当前模型看不到图片内容]"
                 else -> "[用户附上了文件 ${a.name}（${sizeLabel(a.sizeBytes)}），这种格式无法读取内容]"
             }
@@ -109,7 +120,7 @@ object Attachments {
         }
         val mime = cr.getType(uri)
         val kind = kindOf(name, mime)
-        val limit = if (kind == AttachmentKind.IMAGE) MAX_IMAGE_BYTES else MAX_FILE_BYTES
+        val limit = when (kind) { AttachmentKind.IMAGE -> MAX_IMAGE_BYTES; AttachmentKind.VIDEO -> MAX_VIDEO_BYTES; else -> MAX_FILE_BYTES }
         if (size > limit) throw IllegalArgumentException("「$name」太大（${sizeLabel(size)}），上限 ${sizeLabel(limit)}")
         val safe = name.replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1f]"), "_").take(80).ifBlank { "file" }
         val out = File(dir(context), UUID.randomUUID().toString().take(8) + "-" + safe)
@@ -129,7 +140,7 @@ object Attachments {
         var text: String? = null
         var truncated = false
         var finalKind = kind
-        if (kind != AttachmentKind.IMAGE && kind != AttachmentKind.AUDIO) {
+        if (kind != AttachmentKind.IMAGE && kind != AttachmentKind.AUDIO && kind != AttachmentKind.VIDEO) {
             val bytes = out.readBytes()
             // 3.1：文档先抽文字；其它按文本读（编码自动识别）
             val full = if (isDocument(name)) documentText(name, bytes) else fullTextOf(bytes)
@@ -140,6 +151,12 @@ object Attachments {
         return Attachment(name = name, path = out.path, mime = mime, sizeBytes = copied, kind = finalKind, text = text, truncated = truncated)
     }
 
+    /** [candidate] 是不是 [original] 派生出来的 .hear.wav / .f<i>.jpg。 */
+    fun isDerivedMedia(original: String, candidate: String): Boolean {
+        val base = original.substringBeforeLast('.', original)
+        return candidate == "$base.hear.wav" || Regex(Regex.escape(base) + "\\.f\\d+\\.jpg").matches(candidate)
+    }
+
     fun delete(list: List<Attachment>) {
         list.forEach { a ->
             runCatching {
@@ -147,6 +164,8 @@ object Attachments {
                 f.delete()
                 // Every scaled copy (one per long-side limit, see visionPathFor).
                 f.parentFile?.listFiles { c -> isVisionCopyOf(f.name, c.name) }?.forEach { it.delete() }
+                // 3.6.3/3.6.4：给模型听的 WAV、视频抽出的帧
+                f.parentFile?.listFiles { c -> isDerivedMedia(f.name, c.name) }?.forEach { it.delete() }
             }
         }
     }

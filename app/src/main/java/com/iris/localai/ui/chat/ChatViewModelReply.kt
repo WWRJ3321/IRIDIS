@@ -95,8 +95,14 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
     val lastUser = conversation.value.messages.lastOrNull { it.role == Role.USER } ?: return messages
     val originals = if (vision) lastUser.attachments.filter { it.kind == AttachmentKind.IMAGE }.map { it.path } else emptyList()
     // 3.6.3：音频附件转成 16 kHz WAV 交给听得见的模型
+    // 3.6.4：视频画面抽帧（看得见时）
+    val videos = lastUser.attachments.filter { it.kind == AttachmentKind.VIDEO }
+    val frames = if (vision && videos.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val fs = VisionPrompt.maxSide(ready.details.visionMaxSide, c.settings.current.visionSide)
+        videos.zip(VideoInput.budgets(videos.size)).flatMap { (a, budget) -> videoFrames(a.path, budget, fs) }
+    } else emptyList()
     val sounds = if (hear) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        lastUser.attachments.filter { it.kind == AttachmentKind.AUDIO }.mapNotNull { a ->
+        lastUser.attachments.filter { it.kind == AttachmentKind.AUDIO || it.kind == AttachmentKind.VIDEO }.mapNotNull { a ->
             runCatching {
                 val out = java.io.File(AudioInput.hearPath(a.path))
                 if (!out.exists()) {
@@ -107,20 +113,49 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
             }.onFailure { android.util.Log.w(GEN_TAG, "audio ${a.name}: ${it.message}") }.getOrNull()
         }
     } else emptyList()
-    if (originals.isEmpty() && sounds.isEmpty()) return messages
+    if (originals.isEmpty() && frames.isEmpty() && sounds.isEmpty()) return messages
     // hand the model a scaled copy (2.1.1: per engine; 2.1.7: 「识图清晰度」 384/512/1024, MNN capped at 512).
     val side = VisionPrompt.maxSide(ready.details.visionMaxSide, c.settings.current.visionSide)
     // 3.3.6（3030603）：外部模型给原图路径，RemoteEngine 自己缩到长边 1568 + JPEG 85（不受「识图清晰度」限制）。
-    val imgs = if (ready.model.isRemote) originals else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    val imgs = (if (ready.model.isRemote) originals else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         originals.map { Attachments.visionCopy(it, side) }
-    }
-    val text = TurnRefs.userText(lastUser.content, Attachments.promptBlock(lastUser.attachments, true), lastUser.refs)
+    }) + frames
+    // 3.6.4：只听不看的模型不能被告知「有画面」
+    val text = TurnRefs.userText(lastUser.content, Attachments.promptBlock(lastUser.attachments, vision), lastUser.refs)
     val i = VisionPrompt.targetIndex(messages, text)
     if (i < 0) {
         android.util.Log.w(GEN_TAG, "withImages: newest user message not found in the prompt → ${imgs.size} picture(s) not sent")
         return messages
     }
     return messages.toMutableList().also { it[i] = it[i].copy(images = imgs + sounds) }
+}
+
+/** 3.6.4：按时间均匀抽 [budget] 帧存成 JPEG（长边不超过识图清晰度上限）；已抽过就直接用。 */
+internal fun videoFrames(path: String, budget: Int, side: Int = Attachments.VISION_MAX_SIDE): List<String> {
+    if (budget <= 0) return emptyList()
+    val r = android.media.MediaMetadataRetriever()
+    return try {
+        r.setDataSource(path)
+        val dur = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+        val n = VideoInput.frameCount(dur, budget)
+        (0 until n).mapNotNull { i ->
+            val out = java.io.File(VideoInput.framePath(path, i))
+            if (out.exists() && out.length() > 0) return@mapNotNull out.path
+            val t = VideoInput.frameTimeUs(dur, i, n)
+            val bmp = r.getScaledFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST, side, side)
+                ?: r.getFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)?.let { big ->
+                    // 兜底帧是原尺寸（4K 就 3840 宽），先缩到 side 再存
+                    val k = side.toFloat() / maxOf(big.width, big.height)
+                    if (k >= 1f) big else android.graphics.Bitmap.createScaledBitmap(big, (big.width * k).toInt().coerceAtLeast(1), (big.height * k).toInt().coerceAtLeast(1), true).also { big.recycle() }
+                } ?: return@mapNotNull null
+            out.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+            bmp.recycle()
+            out.path
+        }
+    } catch (t: Throwable) {
+        android.util.Log.w(GEN_TAG, "video frames ${java.io.File(path).name}: ${t.message}")
+        emptyList()
+    } finally { runCatching { r.release() } }
 }
 
 /**

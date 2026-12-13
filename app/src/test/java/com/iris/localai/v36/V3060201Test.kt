@@ -47,8 +47,9 @@ class V3060201Test {
         assertEquals(0f, GlitchInput.realAlpha(0.2f, 0, 5), 0f)
         assertTrue(GlitchInput.scramble(3, 2, 7) in GlitchInput.SCRAMBLE)
         val s = src("ui/chat/ComposerGlitch.kt")
-        assertTrue("3.6.3 起坐标标签回来了", s.contains("GlitchInput.label("))
-        assertTrue(s.contains("GlitchInput.dotPitch(") && s.contains("cellKind("))
+        // 3.6.4：解码为主，坐标标签只做淡淡的点缀
+        assertTrue(s.contains("GlitchInput.traceAlpha(") && s.contains("GlitchInput.label("))
+        assertTrue(s.contains("GlitchInput.scramble("))
     }
 
     @Test fun dictationKeepsTail() {

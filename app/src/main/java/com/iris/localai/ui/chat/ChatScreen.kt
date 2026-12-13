@@ -330,7 +330,18 @@ private fun ChatScreenContent(
         if (ok && f != null && f.length() > 0) addPicked(listOf(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", f)))
         else f?.delete()
     }
+    // 3.6.4（审查 1）：清单里声明了 CAMERA，没授权时系统相机 ACTION_IMAGE_CAPTURE 会直接抛 SecurityException → 先要权限
+    var sysCameraAfterGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val sysCameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val go = sysCameraAfterGrant; sysCameraAfterGrant = null
+        if (ok) go?.invoke() else vm.showNotice(I18n.s(R.string.b364_cam_denied))
+    }
     fun launchCamera() {
+        if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            sysCameraAfterGrant = { launchCamera() }
+            runCatching { sysCameraPermission.launch(Manifest.permission.CAMERA) }
+            return
+        }
         val dir = java.io.File(context.cacheDir, "camera").apply { mkdirs() }
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
         val f = java.io.File(dir, "IMG_" + System.currentTimeMillis() + ".jpg")
@@ -348,7 +359,7 @@ private fun ChatScreenContent(
         return java.io.File(dir, "IMG_" + System.currentTimeMillis() + ".jpg")
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) inAppShot = newShotFile() else launchCamera()
+        if (ok) inAppShot = newShotFile() else vm.showNotice(I18n.s(R.string.b364_cam_denied)) // 拒绝了就别再拉系统相机（它同样要这个权限）
     }
     val photosPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (InAppPhotos.granted(r)) inAppGallery = true else systemPhotos()
@@ -1102,6 +1113,7 @@ private fun ChatScreenContent(
             onDone = { shot -> inAppShot = null; addPicked(listOf(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", shot))) },
             onCancel = { inAppShot = null; f.delete() },
             onFallback = { inAppShot = null; f.delete(); launchCamera() },
+            onGallery = { inAppShot = null; f.delete(); openInAppGallery() },
         )
     }
     if (inAppGallery) {

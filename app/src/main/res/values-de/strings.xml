@@ -2731,4 +2731,10 @@
     <string name="b363_n2">Der Glitch-Effekt beim Diktieren hat seinen ursprünglichen Look zurück: neue Zeichen erscheinen als gerahmte Punkt-, Schraffur- und Inversblöcke mit Koordinaten und Tracking-Linien und werden dann zu leuchtenden Punktbuchstaben.</string>
     <string name="b363_n3">Neu unter Darstellung: Schwimmende Fische auf dem leeren Startbildschirm. Das Tool-Limit des Agenten lässt sich auf Unbegrenzt stellen.</string>
     <string name="b363_n4">Die Mini-Kapsel per langem Druck auf ☰ wächst jetzt wie die Modellkapsel aus dem Knopf heraus; die Anhangleiste hat nur noch einen Pfeil zum Einklappen.</string>
+    <string name="b364_cam_denied">Keine Kameraberechtigung – Fotografieren nicht möglich</string>
+    <string name="b364_picked_n">Ausgewählt, Nr. %d</string>
+    <string name="b364_n1">Videos senden: Einige Bilder in zeitlicher Reihenfolge gehen an Modelle mit Bildverständnis; der Ton geht direkt an Modelle, die hören können, sonst als Transkript.</string>
+    <string name="b364_n2">Der Spracheingabe-Effekt basiert wieder auf dem „Dekodieren“ aus 3.6.2, mit dezentem Rahmen, Koordinaten und Spurlinie; keine Blöcke mehr über dem Text.</string>
+    <string name="b364_n3">Die eingebaute Kamera zeigt unten links dein neuestes Foto; antippen öffnet die Galerie.</string>
+    <string name="b364_n4">Kleinere Fehler behoben: Kamera öffnete ohne Berechtigung nicht, Systemkamera erschien nach dem Schließen der eingebauten, Ruckler nach dem Foto, Galerie-Vorschaubilder brauchten zu viel Speicher, Agent lief bei unbegrenzten Schritten endlos im Kreis.</string>
 </resources>

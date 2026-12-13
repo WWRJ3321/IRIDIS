@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FlipCameraAndroid
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +85,7 @@ import java.io.File
  * 点画面对焦（黄色角框）；左上角闪光灯 关 / 自动 / 开。
  */
 @Composable
-internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Unit, onFallback: () -> Unit) {
+internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Unit, onFallback: () -> Unit, onGallery: (() -> Unit)? = null) {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val haptic = rememberIrisFeedback()
@@ -118,7 +119,8 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     var animating by remember { mutableStateOf(false) }
     val stab = remember { CameraStab.State() }
     var stabTick by remember { mutableStateOf(0) } // 陀螺仪每来一帧 +1，只让取景那一层重画
-    DisposableEffect(Unit) {
+    DisposableEffect(shot == null) { // 3.6.4：预览照片时停掉陀螺仪
+        if (shot != null) return@DisposableEffect onDispose {}
         val sm = context.getSystemService(Context.SENSOR_SERVICE) as? android.hardware.SensorManager
         val g = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE)
         var lastNs = 0L
@@ -141,14 +143,20 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     var focus by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
     var focusAt by remember { mutableStateOf(0L) }
 
+    // 3.6.4（审查 5/6）：关掉之后的拍照失败回调不能再拉系统相机；变焦观察者挂在聊天页上，要自己摘掉
+    val disposed = remember { booleanArrayOf(false) }
     DisposableEffect(Unit) {
         val f = ProcessCameraProvider.getInstance(context)
-        f.addListener({ provider = runCatching { f.get() }.getOrNull() ?: run { onFallback(); null } }, ContextCompat.getMainExecutor(context))
-        onDispose { runCatching { provider?.unbindAll() } }
+        f.addListener({ if (!disposed[0]) provider = runCatching { f.get() }.getOrNull() ?: run { onFallback(); null } }, ContextCompat.getMainExecutor(context))
+        onDispose {
+            disposed[0] = true
+            runCatching { camera?.cameraInfo?.zoomState?.removeObservers(owner) }
+            runCatching { provider?.unbindAll() }
+        }
     }
     LaunchedEffect(provider, front, shot) {
         val p = provider ?: return@LaunchedEffect
-        if (shot != null) { runCatching { p.unbindAll() }; camera = null; return@LaunchedEffect }
+        if (shot != null) { runCatching { camera?.cameraInfo?.zoomState?.removeObservers(owner) }; runCatching { p.unbindAll() }; camera = null; return@LaunchedEffect }
         val sel = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
         val ok = runCatching {
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
@@ -180,11 +188,11 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     }
     // 每帧：zoom 向 target 平滑靠拢，变了才交给相机（不再把手势的跳变直接丢给相机）
     // 3.6.2 第三次：点档位的曲线动画直接走（不再叠一层跟随延迟）；拖动跟随更紧（40 ms）
-    LaunchedEffect(Unit) {
+    LaunchedEffect(shot == null) {
         var last = 0L
         var sent = 0f
         var sentNs = 0L
-        while (true) {
+        while (shot == null) {
             androidx.compose.runtime.withFrameNanos { now ->
                 val dt = if (last == 0L) 16f else (now - last) / 1e6f
                 last = now
@@ -247,7 +255,10 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             ContextCompat.getMainExecutor(context),
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(r: ImageCapture.OutputFileResults) { busy = false; shot = file }
-                override fun onError(e: ImageCaptureException) { busy = false; file.delete(); onFallback() }
+                override fun onError(e: ImageCaptureException) {
+                    busy = false; file.delete()
+                    if (!disposed[0] && e.imageCaptureError != ImageCapture.ERROR_CAMERA_CLOSED) onFallback()
+                }
             },
         )
     }
@@ -258,7 +269,7 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
         scope.launch {
             // 稳拍：等手稳住再按下（最多 0.4 s）
             kotlinx.coroutines.withTimeoutOrNull(CameraStab.STEADY_WAIT_MS) { while (!CameraStab.steady(stab.rate)) kotlinx.coroutines.delay(10) }
-            shoot()
+            if (!disposed[0]) shoot()
         }
     }
     val dialShown = dialAt != 0L || dragging
@@ -376,7 +387,8 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (s == null) {
-                    Box(Modifier.size(48.dp))
+                    // 3.6.4：左下缩略图（RJ 12-13 录屏）：手机里最新一张照片，点开自带相册
+                    if (onGallery != null) LatestThumb(context, shot, onGallery) else Box(Modifier.size(48.dp))
                     // 快门：白圈套白点，按下缩一下
                     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     Box(
@@ -487,8 +499,32 @@ private fun FlatGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 
 @Composable
 private fun ShotPreview(context: Context, f: File) {
-    val bmp = remember(f) { InAppPhotos.decodeOriented(f, 2048) }
+    // 3.6.4：大图解码挪到后台，拍完不卡一下
+    val state = androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, f) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { InAppPhotos.decodeOriented(f, 2048) } }
+    val bmp = state.value
     if (bmp != null) androidx.compose.foundation.Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+}
+
+/** 左下缩略图：有读照片权限时显示手机里最新一张（打开相机时查），没有时是相册图标；点了打开相册。 */
+@Composable
+private fun LatestThumb(context: android.content.Context, shot: File?, onClick: () -> Unit) {
+    val label = I18n.s(R.string.b360_gallery_title)
+    val granted = remember { InAppPhotos.permissions(android.os.Build.VERSION.SDK_INT).any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED } }
+    var bmp by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(shot, granted) {
+        if (!granted) return@LaunchedEffect
+        val id = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { InAppPhotos.query(context).firstOrNull() } ?: return@LaunchedEffect
+        bmp = InAppPhotos.thumb(context, id, 144)
+    }
+    val b = bmp
+    if (b == null) { RoundGlyph(Icons.Outlined.PhotoLibrary, label, onClick); return }
+    androidx.compose.foundation.Image(
+        b.asImageBitmap(), label,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .border(2.dp, Color.White, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = label, onClick = onClick),
+    )
 }
 
 @Composable

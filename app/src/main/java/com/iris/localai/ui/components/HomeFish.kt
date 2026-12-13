@@ -29,6 +29,8 @@ import kotlin.math.sqrt
  * 几条点阵鱼在问候和输入框后面慢慢游；中间一圈背景色光晕把它们压淡，字永远看得清。纯几何在 [FishSwim]（单测）。
  */
 internal object FishSwim {
+    /** 3.6.4：每秒重算 / 重画次数。 */
+    const val FPS = 20f
     /** 脊椎点（不用 Compose 的 Offset，单测里没有 Compose）。 */
     data class P(val x: Float, val y: Float) { fun dist(o: P) = hypot(x - o.x, y - o.y) }
     /** 一条鱼：头的位置、朝向、速度、身长、最大半宽、一串脊椎点（头 → 尾）。 */
@@ -122,7 +124,7 @@ fun HomeFish(modifier: Modifier = Modifier) {
                 last = now
                 acc += dt
                 val sz = size[0]
-                if (sz.width > 0f && acc >= 1f / 30f) {
+                if (sz.width > 0f && acc >= 1f / FishSwim.FPS) { // 3.6.4（审查 8）：30→20 帧，省电
                     if (school.isEmpty()) {
                         val u = sz.width
                         repeat(4) { i ->

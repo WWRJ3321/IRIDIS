@@ -286,6 +286,8 @@ class AgentLoop(
         val msgs = base.toMutableList()
         var fixed = base.size
         var calls = 0
+        // 3.6.4（审查 16）：步数设「无限」时的熔断——同一工具、同样参数连续 [AgentSettings.REPEAT_STOP] 次就收尾
+        var lastSig = ""; var repeats = 0
         var retried = false
         var unknownRetried = false
         var echoRetried = false
@@ -388,6 +390,9 @@ class AgentLoop(
                     retried = false
                     failedRaw.clear()
                     if (calls >= maxSteps) return finishAtLimit(msgs, fixed, p)
+                    val sig = p.call.name + "|" + p.call.args.toString()
+                    repeats = if (sig == lastSig) repeats + 1 else 1; lastSig = sig
+                    if (repeats >= AgentSettings.REPEAT_STOP) return finishAtLimit(msgs, fixed, p)
                     calls++
                     var call = p.call
                     // a misnamed call (ls/cat/…) is fixed to a real tool silently.

@@ -27,6 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Audiotrack
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -228,7 +230,12 @@ private fun FileChip(a: Attachment) {
     ) {
         Box(Modifier.size(32.dp).background(c.accentContainer, CircleShape), contentAlignment = Alignment.Center) {
             Icon(
-                if (a.kind == AttachmentKind.TEXT) Icons.Outlined.Description else Icons.Outlined.InsertDriveFile,
+                when (a.kind) {
+                    AttachmentKind.TEXT -> Icons.Outlined.Description
+                    AttachmentKind.AUDIO -> Icons.Outlined.Audiotrack // 3.6.3
+                    AttachmentKind.VIDEO -> Icons.Outlined.Movie // 3.6.4
+                    else -> Icons.Outlined.InsertDriveFile
+                },
                 null, tint = c.onAccentContainer, modifier = Modifier.size(17.dp),
             )
         }

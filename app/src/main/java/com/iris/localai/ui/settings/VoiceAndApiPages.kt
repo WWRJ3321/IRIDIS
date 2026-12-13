@@ -591,6 +591,7 @@ private fun HotwordsDialog(initial: String, onSave: (String) -> Unit, onDismiss:
             OutlinedTextField(
                 text, { text = it },
                 minLines = 4, maxLines = 8,
+                label = { Text(I18n.s(R.string.b360_hot_title)) }, // 3.6.4：读屏有名字
                 placeholder = { Text(I18n.s(R.string.b360_hot_ph), style = IrisType.secondary, color = c.textTertiary) },
                 textStyle = IrisType.body.copy(color = c.text),
                 shape = IrisRadius.mediumShape,

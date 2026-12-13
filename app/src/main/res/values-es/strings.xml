@@ -2731,4 +2731,10 @@
     <string name="b363_n2">El efecto glitch del dictado recupera su estilo original: los caracteres nuevos aparecen como bloques enmarcados de puntos, rayas e invertidos con coordenadas y líneas de seguimiento, y luego se asientan en letras de puntos brillantes.</string>
     <string name="b363_n3">Nuevo en Apariencia: peces nadando tras la pantalla de inicio vacía. El límite de llamadas a herramientas del agente puede ponerse en Sin límite.</string>
     <string name="b363_n4">La minicápsula al mantener ☰ ahora crece desde el botón como la del modelo en vez de aparecer de golpe; la bandeja de adjuntos conserva solo una flecha para cerrar.</string>
+    <string name="b364_cam_denied">Sin permiso de cámara, no se pueden hacer fotos</string>
+    <string name="b364_picked_n">Seleccionada, n.º %d</string>
+    <string name="b364_n1">Ya puedes enviar vídeos: algunos fotogramas, en orden, van a los modelos que ven imágenes; el sonido lo escuchan los modelos que oyen y, si no, se transcribe.</string>
+    <string name="b364_n2">El efecto del dictado vuelve al estilo «descifrar» de 3.6.2, con un marco tenue, coordenadas y línea de seguimiento; ya no hay bloques tapando el texto.</string>
+    <string name="b364_n3">La cámara integrada muestra tu foto más reciente abajo a la izquierda; tócala para abrir la galería.</string>
+    <string name="b364_n4">Corregidos varios fallos: la cámara no abría sin permiso, aparecía la cámara del sistema al cerrar la integrada, tirón tras hacer la foto, miniaturas de la galería con demasiada memoria y el agente dando vueltas sin fin con pasos ilimitados.</string>
 </resources>
