@@ -1,6 +1,6 @@
 # native-patches
 
-对 llama.cpp（b12939 = 0df4073，3.2.5 起；此前 v1.1.0 = 1715275、bee2332 / b12099；编译脚本 LLAMA_DIR）的本地补丁，编译原生库前在 llama.cpp 目录 `git apply <patch>`。
+对 llama.cpp（b13171 = 88405c1，3.6.2 起；b12939 = 0df4073，3.2.5 起；此前 v1.1.0 = 1715275、bee2332 / b12099；编译脚本 LLAMA_DIR）的本地补丁，编译原生库前在 llama.cpp 目录 `git apply <patch>`。
 
 - `llama-mmap-prefetch.patch`（2.5.1）：新增 `llama_set_mmap_prefetch(bool)`（全局开关，默认 true，`LLAMA_HAS_MMAP_PREFETCH` 宏标识）。false 时加载 `init_mappings(false)`（无 MAP_POPULATE / WILLNEED），整文件 `posix_fadvise` 与 `posix_madvise` 均为 RANDOM，供 MoE「专家按需加载」使用；iris_engine.cpp 在加载前设置、加载后复位为 true。
 - `llama-les.patch`（2.5.4）：LES 前瞻专家调度，移植自 OpenBMB/llama.cpp-omni a64932e（MIT，`src/llama-moe-slot.*`、`src/llama-moe-experts.*`、`tools/moe/*`）。相对 bee2332 的完整 diff（先打本补丁，再打 `llama-mmap-prefetch.patch`）。IRIDIS 改动：① CPU 用 `ggml_backend_cpu_buffer_type_alloc_only()`（CPU_LES，不被 mmap 包住）放专家槽位；② 图把阶段（prefill / decode 窗口）传给槽位运行时，修复 prefill 末层只剩输出行时按行数误判阶段、读错专家的问题；③ 支持「原地 manifest」（直接指向原 GGUF，stride = 每专家字节，按家族逐段读），手机上不必另存专家文件；④ Linux/Android 无 F_NOCACHE，改 posix_fadvise。主机 aarch64 用随机小 qwen35moe 模型验证：开关 LES、解码窗口、前瞻预取、A2 拆分、剥离 GGUF、原地 manifest 的 logits 与基线逐位一致。
@@ -20,3 +20,5 @@
   - 主机验证：`scripts/les-lco-host-test.sh [真实 LCO.gguf]`（`native-test/les_lco_host_test.cpp` + `native-test/lco/*.py`，含 omni 官方打包脚本 `convert_les_gguf.py` 生成的小 MiniCPM5 LCO）：槽位 0 / 非 0、预测器开关、窗口 / 深度、线程数、n_ubatch 上限的 token 与全部 logits 逐字节一致；15 种损坏文件均报错不崩；加载 / 取消 / 卸载循环；qwen35moe 原地 LES 回归。真实 6.8 GB LCO 文件：bank 160 + 预测器、bank 160 无预测器与 bank 0 输出一致。未在 Android 真机验证性能与稳定性。
 
 - `llama-lco-inplace.patch`（3.2.5 vc341，最后打；顺序 les → mmap-prefetch → sched-overlap → les-lco → lco-inplace）：LCO 文件不用槽位、专家原地映射时（内存放得下），中间模式的 WILLNEED（ggml-cpu MUL_MAT_ID）与专家预读（llama_moe_prefetch_op）按「一个专家自己的字节数」（nb[1]×ne[1]）发，不再按 nb[2]（packed carrier 里 nb[2] = 专家 stride，会把下一个专家的一部分也读进来）；普通 GGUF（nb[2] 正好是一个专家）结果不变。激活专家数对 LCO 用上下文级 `llama_set_n_expert_used`（llama-les.patch 已有），文件布局仍按文件自带 top-k 校验。主机：小 LCO 模型原地 + WILLNEED、top-k 2（运行时）与普通 GGUF top-k 2（加载覆盖）、槽位 + 预测器 top-k 2 逐字节一致；真实 6.8 GB LCO 对比见 work 记录。
+
+- 3.6.2 rebase 到 b13171（88405c1）：`llama-les.patch` 在 `src/llama-graph.cpp` 一处冲突，取 IRIDIS 的 `selected_experts_mm` 槽位分支，并把 `up_exps_b || gate_exps_b || gate_up_exps_b` 补回 moe_cache 的 build_lookup 参数；上游 #33698 新加了 `llama_file::path()`（返回 `const char *`），`llama-les-lco.patch` 删掉自己那份 `std::string path()`。`ggml-sched-host-overlap.patch` 上游仍未收录（b13171 的 ggml-backend.cpp 没有这段检查），照旧打。宿主机 `scripts/les-lco-host-test.sh` 61 项全过。

@@ -3,7 +3,7 @@
 #  - libiris_lhtp.so: our JNI + llama.cpp (third_party/llama.cpp, see fetch-deps.sh) built with the NDK, CPU only,
 #    ggml-base exported.
 #  - libiris-hexagon.so + libiris-htp-v73..v85.so: ggml-hexagon host + HTP skels from the official
-#    llama.cpp release b12939 (0df4073; 3.2.5), the same commit as fetch-deps.sh, built by
+#    llama.cpp release b13171 (88405c1; 3.6.2, b12939 = 0df4073 since 3.2.5), the same commit as fetch-deps.sh, built by
 #    upstream CI with the Hexagon SDK (b12099 / bee2332 from 2.3.6 to 3.2.4). Renamed so they never collide with GenieX's older copies:
 #    host soname libggml-hexagon.so -> libiris-hexagon.so, NEEDED libggml-base.so -> libiris_lhtp.so,
 #    skel URI/soname libggml-htp-vNN.so -> libiris-htp-vNN.so (same length, in-place; since b12939 the host
@@ -12,7 +12,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 NDK="${NDK:?set NDK=/path/to/android-ndk}"
-REL=b12939
+REL=b13171
 BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
 B=build-native-htp; rm -rf "$B"
 cmake -G Ninja -S app/src/main/cpp -B "$B" \
