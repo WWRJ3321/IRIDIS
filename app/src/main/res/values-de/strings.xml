@@ -2718,4 +2718,6 @@
     <string name="b362_n1">Neue eigene Kamera: 3:4-Sucher mit Raster und Zoomstufen darunter. Stufe halten und seitlich ziehen öffnet ein Zoomrad für stufenloses Zoomen, Zwei-Finger-Zoom geht auch. Tippen zum Fokussieren, Blitz oben links.</string>
     <string name="b362_n2">Spracheingabe zeigt jetzt einen Decode-Effekt: Neue Wörter erscheinen als flackernde Zeichen und werden von links nach rechts zu Text, ohne Blöcke oder Koordinaten. Außerdem gehen die letzten Wörter nicht mehr verloren, wenn man beim Sprechen loslässt.</string>
     <string name="b362_n3">Engine-Update: integriertes llama.cpp jetzt b13171, GenieX für Snapdragon-NPUs 0.13.0 (NPU-Laufzeit in den Einstellungen einmal neu laden).</string>
+    <string name="b362_use_inapp">IRIDIS-eigene verwenden</string>
+    <string name="b362_n4">Kamera und Fotos öffnen jetzt standardmäßig die System-Apps. Für die eingebauten Versionen die Taste lange drücken.</string>
 </resources>

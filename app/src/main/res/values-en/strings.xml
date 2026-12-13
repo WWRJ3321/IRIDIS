@@ -2718,4 +2718,6 @@
     <string name="b362_n1">The built-in camera has a new look: a 3:4 viewfinder with a grid and a row of zoom steps. Hold a step and drag sideways for a smooth zoom dial, or pinch. Tap to focus; flash is at the top left.</string>
     <string name="b362_n2">Voice typing now shows a decode effect: new words start as flickering symbols and resolve into text left to right, with no more blocks or coordinates. Also fixed the last words being dropped when you let go while still talking.</string>
     <string name="b362_n3">Engine update: built-in llama.cpp is now b13171 and GenieX for Snapdragon NPUs is 0.13.0 (download the NPU runtime once more in Settings).</string>
+    <string name="b362_use_inapp">Use IRIDIS\'s own</string>
+    <string name="b362_n4">Camera and Photos now open your phone\'s own apps by default. Long-press the button to use the built-in ones.</string>
 </resources>

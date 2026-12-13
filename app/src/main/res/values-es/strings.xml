@@ -2718,4 +2718,6 @@
     <string name="b362_n1">Cámara integrada renovada: visor 3:4 con cuadrícula y niveles de zoom debajo. Mantén un nivel y arrastra para un dial de zoom suave, o pellizca. Toca para enfocar; el flash está arriba a la izquierda.</string>
     <string name="b362_n2">El dictado muestra un efecto de decodificación: las palabras nuevas empiezan como símbolos que parpadean y se convierten en texto de izquierda a derecha, sin bloques ni coordenadas. También se corrigió que se perdieran las últimas palabras al soltar mientras hablabas.</string>
     <string name="b362_n3">Motor actualizado: llama.cpp integrado pasa a b13171 y GenieX para NPU Snapdragon a 0.13.0 (vuelve a descargar el runtime de NPU en Ajustes).</string>
+    <string name="b362_use_inapp">Usar el de IRIDIS</string>
+    <string name="b362_n4">Cámara y Fotos abren ahora las apps del sistema por defecto. Mantén pulsado el botón para usar las integradas.</string>
 </resources>

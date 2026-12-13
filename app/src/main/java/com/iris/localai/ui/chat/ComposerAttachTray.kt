@@ -282,7 +282,7 @@ private fun TrayItem(label: String, icon: ImageVector, onClick: () -> Unit, modi
             .clip(RoundedCornerShape(14.dp))
             .combinedClickable(
                 enabled = enabled, onClick = onClick,
-                onLongClickLabel = if (onLongClick != null) I18n.s(R.string.b360_use_system) else null,
+                onLongClickLabel = if (onLongClick != null) I18n.s(R.string.b362_use_inapp) else null,
                 onLongClick = onLongClick?.let { l -> { haptic.perform(com.iris.localai.ui.feedback.FeedbackEvent.LONG_PRESS); l() } },
             )
             .padding(vertical = IrisSpace.XS),
