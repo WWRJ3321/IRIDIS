@@ -181,6 +181,7 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
                 thinkAlways = ThinkSwitch.alwaysThinks(template, m.supportsThinking, m.thinkingPrefilled, m.thinkEffort),
                 hasChatTemplate = m.hasChatTemplate,
                 supportsVision = vision && vm.vision,
+                supportsAudio = vision && vm.audio,
                 // vc340：LES 请求了但没启用 → 让用户看到原因（不只写 logcat）
                 fallbackNote = listOfNotNull(visionNote, LesNote.skipNote(config.les && !npu, lesStatus)).joinToString("\n").ifEmpty { null },
                 backend = when {
@@ -382,6 +383,8 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
         val thinkEffort: String = "",
         val vision: Boolean = false,
         val visionGpu: Boolean = false,
+        /** 3.6.3：旧运行库没有这个键 → false。 */
+        val audio: Boolean = false,
     )
 
     @Serializable

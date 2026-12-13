@@ -1394,6 +1394,12 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     icon = IrisIcons.Blend,
                 ) { on -> vm.update { it.copy(dynamicBlend = on) } }
                 Divider()
+                SwitchRow(
+                    I18n.s(R.string.b363_fish), s.homeFish, enabled = !s.solidBackground,
+                    subtitle = I18n.s(R.string.b363_fish_sub),
+                    icon = IrisIcons.Blend,
+                ) { on -> vm.update { it.copy(homeFish = on) } }
+                Divider()
                 SettingsRow(
                     I18n.s(R.string.settings_ac429c),
                     subtitle = when { bgFailed -> AppearanceText.BACKGROUND_FAILED; hasBg -> AppearanceText.BACKGROUND_SET; else -> AppearanceText.BACKGROUND_NONE },

@@ -86,6 +86,8 @@ data class ModelDetails(
     val supportsThinking: Boolean,
     /** the loaded model can read attached images. */
     val supportsVision: Boolean = false,
+    /** 3.6.3：the loaded model can hear attached audio (mmproj with an audio encoder). */
+    val supportsAudio: Boolean = false,
     /**
      * longest side of the picture copy handed to this engine (0 = Attachments.VISION_MAX_SIDE).
      * MNN's Qwen-VL encoders keep the picture's own size, so 1024 px meant ~3000 ViT patches on the CPU.

@@ -302,7 +302,7 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
             permissionOf = { t -> c.agent.settings.current.permission(t) },
             env = c.agent.env(convId, setOfNotNull(conversation.value.messages.lastOrNull { it.role == Role.USER }?.id, reply.id),
                 llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools),
-            callbacks = callbacks, maxSteps = ag.maxSteps,
+            callbacks = callbacks, maxSteps = ag.stepLimit,
             contextBudget = budget,
             answerOf = { ThinkParser.parse(it, expectThinking = prefix.isNotEmpty()).answer },
             // 可取消：停止生成时中断工具线程（浏览器等待、网络读取会立即抛出），不再空等到 sleep 结束。

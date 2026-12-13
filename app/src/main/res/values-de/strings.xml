@@ -2723,4 +2723,12 @@
     <string name="b362_n5">Die eingebaute Kamera füllt jetzt den ganzen Bildschirm, der Auslöser wird unten nicht mehr verdeckt. Zoomen ist flüssiger, mit sanftem Übergang beim Objektivwechsel bei 1×. Die Vorschau „Startseiten-Layout“ in den Einstellungen sieht jetzt aus wie die Startseite. Bei Modellen, die nicht nachdenken können (z. B. VisionPsy2), ist die Denken-Taste ausgegraut statt wirkungslos.</string>
     <string name="b362_n6">Kein weißer Streifen mehr oben in der Kamera. Das Zoomrad reagiert direkter, schon kurzes Ziehen reicht weiter. Ein Tipp auf eine Zoomstufe gleitet sanft dorthin, und beim Objektivwechsel wird erst eingeblendet, wenn Helligkeit und Farbe stabil sind – weniger Sprung und Flackern.</string>
     <string name="b362_n7">Der weiße Streifen oben in der Kamera ist endgültig weg. Eine eigene Stabilisierung beruhigt den Sucher, und der Auslöser wartet, bis die Hand ruhig ist. Das Zoomen ruckelt nicht mehr.</string>
+    <string name="b363_unlimited">Unbegrenzt</string>
+    <string name="b363_fish">Schwimmende Fische</string>
+    <string name="b363_fish_sub">Punktmatrix-Fische schwimmen auf dem leeren Startbildschirm hinter Begrüßung und Eingabefeld</string>
+    <string name="b363_audio_fail">Audio konnte nicht transkribiert werden: %1$s</string>
+    <string name="b363_n1">Du kannst jetzt Audio senden: Audiodatei als Anhang wählen. Modelle, die hören können (Gemma 4, Qwen2.5-Omni, Voxtral …), hören direkt zu; für andere wird es vorher auf dem Gerät transkribiert.</string>
+    <string name="b363_n2">Der Glitch-Effekt beim Diktieren hat seinen ursprünglichen Look zurück: neue Zeichen erscheinen als gerahmte Punkt-, Schraffur- und Inversblöcke mit Koordinaten und Tracking-Linien und werden dann zu leuchtenden Punktbuchstaben.</string>
+    <string name="b363_n3">Neu unter Darstellung: Schwimmende Fische auf dem leeren Startbildschirm. Das Tool-Limit des Agenten lässt sich auf Unbegrenzt stellen.</string>
+    <string name="b363_n4">Die Mini-Kapsel per langem Druck auf ☰ wächst jetzt wie die Modellkapsel aus dem Knopf heraus; die Anhangleiste hat nur noch einen Pfeil zum Einklappen.</string>
 </resources>

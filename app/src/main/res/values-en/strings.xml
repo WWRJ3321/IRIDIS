@@ -2723,4 +2723,12 @@
     <string name="b362_n5">The built-in camera now fills the screen and the shutter is no longer covered at the bottom. Zooming is smoother, with a soft transition when the lens switches at 1×. The Home layout preview in Settings now matches the home screen. Models that can\'t think (such as VisionPsy2) now show the Think button greyed out instead of doing nothing.</string>
     <string name="b362_n6">No more white strip at the top of the camera. The zoom dial is more responsive, so a short drag goes further. Tapping a zoom level now glides there on a smooth curve, and switching lenses waits for the new view\'s brightness and color to settle before fading in, with less jump and flicker.</string>
     <string name="b362_n7">The white strip at the top of the camera is gone for good. Built-in stabilization now steadies the viewfinder, and the shutter waits for your hand to settle before taking the shot. Zooming no longer stutters.</string>
+    <string name="b363_unlimited">Unlimited</string>
+    <string name="b363_fish">Swimming fish</string>
+    <string name="b363_fish_sub">Dot-matrix fish drift behind the greeting and input box on the empty home screen</string>
+    <string name="b363_audio_fail">Couldn\'t transcribe the audio: %1$s</string>
+    <string name="b363_n1">You can now send audio: pick an audio file as an attachment. Models that can hear (Gemma 4, Qwen2.5-Omni, Voxtral…) listen to it directly; for others it is transcribed on the phone first.</string>
+    <string name="b363_n2">The glitch effect for dictated text is back to its original feel: new characters appear as framed dot-matrix, hatched and inverted blocks with coordinates and tracking lines, then settle into glowing dot-matrix letters.</string>
+    <string name="b363_n3">New in Appearance: Swimming fish — dot-matrix fish drift behind the empty home screen. The agent\'s tool-call limit can now be set to Unlimited.</string>
+    <string name="b363_n4">The mini capsule from long-pressing ☰ now grows out of the button like the model capsule instead of popping up; the attachment tray keeps a single collapse arrow.</string>
 </resources>

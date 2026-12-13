@@ -1139,9 +1139,10 @@ bool Engine::init_mmproj(bool use_gpu, std::string &error) {
     mp.warmup = false;
     mtmd_ = mtmd_init_from_file(mmproj_path_.c_str(), model_, mp);
     mtmd_gpu_ = mtmd_ != nullptr && use_gpu;
-    if (mtmd_ && !mtmd_support_vision(mtmd_)) {
+    // 3.6.3：纯音频的 mmproj（Voxtral / Qwen3-ASR / Ultravox）也收
+    if (mtmd_ && !mtmd_support_vision(mtmd_) && !mtmd_support_audio(mtmd_)) {
         free_mmproj();
-        error = "该 mmproj 不含视觉编码器";
+        error = "该 mmproj 不含视觉或音频编码器";
         return false;
     }
     if (!mtmd_) error = "无法加载 mmproj（与模型不匹配、文件损坏或内存不足）";
@@ -1149,6 +1150,22 @@ bool Engine::init_mmproj(bool use_gpu, std::string &error) {
 #else
     (void) use_gpu;
     error = "此运行库不支持 mmproj";
+    return false;
+#endif
+}
+
+bool Engine::has_vision() const {
+#ifdef IRIS_MTMD
+    return mtmd_ != nullptr && mtmd_support_vision(mtmd_);
+#else
+    return false;
+#endif
+}
+
+bool Engine::has_audio() const {
+#ifdef IRIS_MTMD
+    return mtmd_ != nullptr && mtmd_support_audio(mtmd_);
+#else
     return false;
 #endif
 }
@@ -1479,7 +1496,7 @@ bool Engine::prefill_media(const std::string &prompt, const std::vector<std::str
             if (!w.bitmap) {
                 free_bitmaps();
                 st.stop = StopReason::Error;
-                st.error = "图片读取失败：" + path;
+                st.error = "媒体读取失败：" + path;
                 return false;
             }
             bitmaps.push_back(w.bitmap);
@@ -1527,7 +1544,7 @@ bool Engine::prefill_media(const std::string &prompt, const std::vector<std::str
             const int32_t r = mtmd_helper_eval_chunk_single(mtmd_, ctx_, ch, n_past, 0, n_batch_, c + 1 == n_chunks, &np);
             if (r != 0) {
                 if (cancelled_.load()) st.stop = StopReason::Cancelled;
-                else { st.stop = StopReason::Error; st.error = "图片编码/解码失败 (" + std::to_string(r) + ")"; media_failed = !is_text; }
+                else { st.stop = StopReason::Error; st.error = "媒体编码/解码失败 (" + std::to_string(r) + ")"; media_failed = !is_text; }
                 break;
             }
             if (is_text) {

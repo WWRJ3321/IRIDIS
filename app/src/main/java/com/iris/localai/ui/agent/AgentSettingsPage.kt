@@ -225,9 +225,9 @@ fun AgentSettingsPage(
                 }
                 Divider()
                 SliderRow(
-                    I18n.s(R.string.agent_c3e1c1), s.maxSteps.toFloat(), AgentSettings.MIN_STEPS.toFloat()..AgentSettings.MAX_STEPS.toFloat(),
-                    I18n.s(R.string.agent_8fdb54, s.maxSteps), subtitle = AgentText.STEPS,
-                    steps = AgentSettings.MAX_STEPS - AgentSettings.MIN_STEPS - 1,
+                    I18n.s(R.string.agent_c3e1c1), s.maxSteps.toFloat(), AgentSettings.MIN_STEPS.toFloat()..AgentSettings.UNLIMITED.toFloat(),
+                    if (s.unlimitedSteps) I18n.s(R.string.b363_unlimited) else I18n.s(R.string.agent_8fdb54, s.maxSteps), subtitle = AgentText.STEPS,
+                    steps = AgentSettings.UNLIMITED - AgentSettings.MIN_STEPS - 1,
                 ) { v -> agent.settings.update { it.copy(maxSteps = v.toInt()) } }
                 // 2.0.x: the less-used switches fold away.
                 Divider()

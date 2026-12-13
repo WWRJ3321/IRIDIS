@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,6 +92,8 @@ internal class MenuCapsuleState {
     /** ☰ 按钮在根坐标里的位置（胶囊从这里掉下来）。 */
     var anchor by mutableStateOf(Rect.Zero)
     internal val rows = HashMap<Int, Rect>()
+    /** 竖条内容的完整高度（像素），展开动画按它插值。 */
+    var contentH by mutableIntStateOf(0)
     internal var left = 0f
     internal var right = 0f
     var entries: List<MenuCapsule.Entry> = emptyList()
@@ -243,7 +247,6 @@ internal fun MenuCapsuleOverlay(
     val widthPx = with(density) { MenuCapsule.WIDTH_DP.dp.toPx() }
     val gapPx = with(density) { MenuCapsule.GAP_DP.dp.toPx() }
     val marginPx = with(density) { IrisDimens.screenMargin.toPx() }
-    val shape = RoundedCornerShape(MenuCapsule.RADIUS_DP.dp)
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         // 背后轻压暗 + 点外面收起（只在打开时接触摸）
         Box(
@@ -262,21 +265,32 @@ internal fun MenuCapsuleOverlay(
         val leftRoot = (a.center.x - widthPx / 2f).coerceAtLeast(origin.x + marginPx * 0.5f)
         val topRoot = a.bottom + gapPx
         state.left = leftRoot; state.right = leftRoot + widthPx
-        val pivotX = if (widthPx > 0f) ((a.center.x - leftRoot) / widthPx).coerceIn(0f, 1f) else 0f
-        Column(
+        // 3.6.3（RJ 12-14「应该像模型那些胶囊一样延展出来，而不是凭空出现」）：
+        // 不再整块缩放淡入，而是从 ☰ 按钮本身「长」出来——位置、宽高、圆角都从按钮插值到竖条，内容裁在里面、后半程渐显。
+        val v = p.value
+        val lin = v.coerceIn(0f, 1f)
+        val left = a.left + (leftRoot - a.left) * lin
+        val top = a.top + (topRoot - a.top) * lin
+        val w = (a.width + (widthPx - a.width) * v).coerceAtLeast(1f)
+        val fullH = state.contentH.toFloat().takeIf { it > 0f } ?: (a.height * 4f)
+        val h = (a.height + (fullH - a.height) * v).coerceAtLeast(1f)
+        val btnR = minOf(a.width, a.height) / 2f
+        val radius = btnR + (with(density) { MenuCapsule.RADIUS_DP.dp.toPx() } - btnR) * lin
+        val shape = RoundedCornerShape(with(density) { radius.toDp() })
+        Box(
             Modifier
-                .offset { IntOffset((leftRoot - origin.x).toInt(), (topRoot - origin.y).toInt()) }
-                .width(MenuCapsule.WIDTH_DP.dp)
-                .graphicsLayer {
-                    val v = p.value
-                    transformOrigin = TransformOrigin(pivotX, 0f)
-                    scaleY = MenuCapsule.START_SCALE_Y + (1f - MenuCapsule.START_SCALE_Y) * v
-                    scaleX = MenuCapsule.START_SCALE_X + (1f - MenuCapsule.START_SCALE_X) * v.coerceAtMost(1f)
-                    alpha = (v * 1.6f).coerceIn(0f, 1f)
-                }
+                .offset { IntOffset((left - origin.x).toInt(), (top - origin.y).toInt()) }
+                .size(with(density) { w.toDp() }, with(density) { h.toDp() })
                 .largeSurface(shape, IrisElevation.menu)
                 .background(bento.card, shape)
-                .clip(shape)
+                .clip(shape),
+        ) {
+        Column(
+            Modifier
+                .wrapContentSize(Alignment.TopStart, unbounded = true)
+                .width(MenuCapsule.WIDTH_DP.dp)
+                .onSizeChanged { state.contentH = it.height }
+                .graphicsLayer { alpha = ((p.value - 0.3f) / 0.7f).coerceIn(0f, 1f) }
                 .padding(MenuCapsule.PAD_DP.dp),
         ) {
             entries.forEachIndexed { i, e ->
@@ -289,6 +303,7 @@ internal fun MenuCapsuleOverlay(
                     onClick = { if (state.open && !state.holding && e.enabled) { state.close(); onPick(e) } },
                 )
             }
+        }
         }
     }
 }

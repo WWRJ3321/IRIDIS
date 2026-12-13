@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -35,7 +36,7 @@ import kotlin.math.min
  * 纯逻辑在 [GlitchInput]（单测）。
  */
 internal object GlitchInput {
-    const val DURATION_MS = 650L
+    const val DURATION_MS = 900L
     /** 一次最多只特效这么多字（长句一次出来时只做末尾一段，免得整框乱闪）。 */
     const val MAX_CHARS = 14
     /** 语音结束后这么久内的外部改字（转写最终结果）也算语音出字。 */
@@ -96,8 +97,19 @@ internal object GlitchInput {
      */
     const val SCRAMBLE = "01#%&*+=<>/?!@\$アイウエオカキクケコサシスセソ"
 
-    /** 段内第 [k] 个字（共 [n] 个）开始变成真字的进度：0.3 起，最后一个在 0.75。 */
-    fun resolveAt(k: Int, n: Int): Float = 0.3f + 0.45f * k / max(1, n - 1).toFloat()
+    /** 段内第 [k] 个字（共 [n] 个）开始变成真字的进度：0.35 起，最后一个在 0.75。 */
+    fun resolveAt(k: Int, n: Int): Float = 0.35f + 0.4f * k / max(1, n - 1).toFloat()
+
+    /**
+     * 3.6.3（RJ 12-14「现在也不错但是没有当初那种感觉」，参考 ff-tracking 录屏）：回到「追踪」感——
+     * 未定形的字是带细框的块：点阵字 / 斜线块 / 反白块三种轮换；最新的块挂「x: y:」坐标、拉出细追踪线；
+     * 定形时先是 LED 点阵字带一点辉光，再慢慢变回正常字。
+     */
+    /** 点阵间距（像素）：约字高的 1/9，至少 3 px。 */
+    fun dotPitch(lineHeight: Float): Float = max(3f, lineHeight / 9f)
+
+    /** 定形后点阵纹理还剩多少（0 = 正常字）。 */
+    fun dotAmount(ra: Float): Float = (1f - ra).coerceIn(0f, 1f)
 
     /** 真字的显现程度 0..1（解码后 0.15 的进度内渐显）。 */
     fun realAlpha(p: Float, k: Int, n: Int): Float = ((p - resolveAt(k, n)) / 0.15f).coerceIn(0f, 1f)
@@ -174,12 +186,13 @@ internal fun glitchTransformation(g: GlitchState): VisualTransformation = Visual
 }
 
 /**
- * 在输入框文字层上画「解码」：未解出的字是主题色乱码（底下一层很淡的主题色格子），按顺序解成真字；
- * 最新一段末尾有一根闪动的主题色光标，下面一条细线随解码往右缩短。真字在 [glitchTransformation] 里先藏住，这里按进度画回来。
+ * 在输入框文字层上画「追踪」故障：未定形的字是细框块（点阵字 / 斜线块 / 反白块轮换、带横向抖动），
+ * 最新一段的块挂坐标标签并拉出细追踪线；按顺序定形成 LED 点阵字，再淡回正常字。真字在 [glitchTransformation] 里先藏住。
  */
 @Composable
 internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): Modifier {
     val measurer = rememberTextMeasurer()
+    val labelStyle = TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(8f, androidx.compose.ui.unit.TextUnitType.Sp), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
     return this.drawWithContent {
         drawContent()
         val layout = g.layout ?: return@drawWithContent
@@ -189,40 +202,92 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
         val len = layout.layoutInput.text.length
         val style = layout.layoutInput.style
         val newest = live.last()
+        val hair = 1f
+        fun layer(r: Rect, body: () -> Unit) {
+            drawContext.canvas.saveLayer(r.inflate(2f), androidx.compose.ui.graphics.Paint())
+            body()
+            drawContext.canvas.restore()
+        }
+        /** 在层里把字挖成点阵：按间距擦掉横竖细线。 */
+        fun dots(r: Rect, pitch: Float, amount: Float) {
+            if (amount <= 0f) return
+            val k = androidx.compose.ui.graphics.Color.Black.copy(alpha = amount)
+            val w = pitch * 0.42f
+            var y = r.top - (r.top % pitch); while (y < r.bottom) { drawLine(k, Offset(r.left - 2f, y), Offset(r.right + 2f, y), w, blendMode = androidx.compose.ui.graphics.BlendMode.DstOut); y += pitch }
+            var x = r.left - (r.left % pitch); while (x < r.right) { drawLine(k, Offset(x, r.top - 2f), Offset(x, r.bottom + 2f), w, blendMode = androidx.compose.ui.graphics.BlendMode.DstOut); x += pitch }
+        }
+        fun hatch(r: Rect, color: Color, pitch: Float) {
+            clipRect(r.left, r.top, r.right, r.bottom) {
+                var x = r.left - r.height
+                while (x < r.right) { drawLine(color, Offset(x, r.bottom), Offset(x + r.height, r.top), 1.2f); x += pitch }
+            }
+        }
         for (burst in live) {
             val p = g.progress(burst)
             val end = min(burst.end, len)
             val n = end - burst.start
             if (n <= 0) continue
-            var box: Rect? = null
-            var pendingLeft = Float.NaN
+            val oa = GlitchInput.overlayAlpha(p)
+            var first: Rect? = null; var lastBox: Rect? = null
             for (i in burst.start until end) {
-                val r = layout.getBoundingBox(i)
-                if (r.width <= 0f) continue
-                box = box?.let { Rect(min(it.left, r.left), min(it.top, r.top), max(it.right, r.right), max(it.bottom, r.bottom)) } ?: r
+                val r0 = layout.getBoundingBox(i)
+                if (r0.width <= 0f) continue
                 val k = i - burst.start
                 val ra = GlitchInput.realAlpha(p, k, n)
+                val pitch = GlitchInput.dotPitch(r0.height)
+                val ch = GlitchInput.plainChar(layout.layoutInput.text, i)
                 if (ra < 1f) {
-                    if (pendingLeft.isNaN()) pendingLeft = r.left
-                    val sa = 1f - ra
-                    drawRect(accent.copy(alpha = 0.10f * sa), r.topLeft, r.size)
-                    val dx = GlitchInput.jitter(burst.seed, i, g.frame, ra, r.width * 0.08f)
-                    val sym = measurer.measure(GlitchInput.scramble(burst.seed, i, g.frame).toString(), style)
-                    drawText(sym, color = accent.copy(alpha = 0.9f * sa),
-                        topLeft = Offset(r.left + (r.width - sym.size.width) / 2f + dx, r.top + (r.height - sym.size.height) / 2f))
+                    val dx = GlitchInput.jitter(burst.seed, i, g.frame, ra, r0.width * 0.12f)
+                    val r = Rect(r0.left + dx - 1.5f, r0.top + r0.height * 0.08f, r0.right + dx + 1.5f, r0.bottom - r0.height * 0.08f)
+                    if (first == null) first = r
+                    lastBox = r
+                    val a = 1f - ra
+                    val glyph = measurer.measure(ch, style)
+                    val gl = Offset(r0.left + dx, r0.top)
+                    when (GlitchInput.cellKind(burst.seed, i, g.frame)) {
+                        0 -> layer(r) { // 点阵字 + 淡淡的底格
+                            drawRect(ink.copy(alpha = 0.10f * a), r.topLeft, r.size)
+                            drawText(glyph, color = ink.copy(alpha = a), topLeft = gl)
+                            dots(r, pitch, 1f)
+                        }
+                        1 -> hatch(r, ink.copy(alpha = 0.75f * a), pitch * 1.3f) // 斜线块
+                        else -> layer(r) { // 反白块：亮块里把字挖空，再点阵化
+                            drawRect(ink.copy(alpha = 0.85f * a), r.topLeft, r.size)
+                            drawText(glyph, color = Color.Black, topLeft = gl, blendMode = androidx.compose.ui.graphics.BlendMode.DstOut)
+                            dots(r, pitch, 0.8f)
+                        }
+                    }
+                    drawRect(ink.copy(alpha = 0.8f * a), r.topLeft, r.size, style = androidx.compose.ui.graphics.drawscope.Stroke(hair))
                 }
                 if (ra > 0f) {
-                    val res = measurer.measure(GlitchInput.plainChar(layout.layoutInput.text, i), style)
-                    drawText(res, color = androidx.compose.ui.graphics.lerp(accent, ink, ra).copy(alpha = ra), topLeft = Offset(r.left, r.top))
+                    // 定形：LED 点阵字（主题色辉光）→ 正常字
+                    val res = measurer.measure(ch, style)
+                    val d = GlitchInput.dotAmount(ra)
+                    if (d > 0f) drawText(res, color = accent.copy(alpha = 0.35f * d * ra), topLeft = Offset(r0.left - 1.2f, r0.top))
+                    layer(r0) {
+                        drawText(res, color = androidx.compose.ui.graphics.lerp(accent, ink, 0.4f + 0.6f * ra).copy(alpha = ra), topLeft = Offset(r0.left, r0.top))
+                        dots(r0, GlitchInput.dotPitch(r0.height), d * 0.9f)
+                    }
                 }
             }
-            val bx = box ?: continue
-            if (burst !== newest || p >= 1f) continue
-            val oa = GlitchInput.overlayAlpha(p)
-            // 未解出部分下面的细线（随解码往右缩短）
-            if (!pendingLeft.isNaN()) drawLine(accent.copy(alpha = 0.7f), Offset(pendingLeft, bx.bottom - 1f), Offset(bx.right, bx.bottom - 1f), strokeWidth = 2f)
-            // 末尾闪动的光标
-            if ((g.frame / 8) % 2 == 0) drawRect(accent.copy(alpha = 0.9f * oa), Offset(bx.right + 2f, bx.top + bx.height * 0.15f), Size(3f, bx.height * 0.7f))
+            if (burst !== newest || p >= 1f || oa <= 0f) continue
+            val f = first ?: continue
+            val l = lastBox ?: f
+            val line = ink.copy(alpha = 0.45f * oa)
+            // 追踪线：从块的角拉向画面外（被输入框边裁掉，像录屏里那样「飞出去」），再从上一次出字处连过来
+            drawLine(line, Offset(f.left, f.bottom), Offset(f.left - size.width, f.bottom + size.width * 0.35f), hair)
+            drawLine(line, Offset(l.right, l.bottom), Offset(l.right + size.width * 0.4f, l.bottom + size.width), hair)
+            burst.from?.let { drawLine(line, it, f.center, hair) }
+            // 坐标标签：第一个块左上、最后一个块右下
+            val la = ink.copy(alpha = 0.85f * oa)
+            val t1 = measurer.measure(GlitchInput.label(f.left.toInt(), f.top.toInt()), labelStyle)
+            drawText(t1, color = la, topLeft = Offset(f.left, f.top - t1.size.height))
+            if (l !== f) {
+                val t2 = measurer.measure(GlitchInput.label(l.right.toInt(), l.bottom.toInt()), labelStyle)
+                drawText(t2, color = la, topLeft = Offset(l.right - t2.size.width, l.bottom))
+            }
         }
+        // 下一段的追踪线从这次出字的位置连过来
+        layout.let { lay -> if (newest.end <= len && newest.end > 0) { val r = lay.getBoundingBox(newest.end - 1); if (r.width > 0f) g.last = r.center } }
     }
 }

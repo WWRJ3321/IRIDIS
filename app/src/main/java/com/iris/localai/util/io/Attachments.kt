@@ -31,6 +31,8 @@ object Attachments {
         "swift", "sh", "bat", "sql", "gradle", "properties", "srt", "vtt", "tex", "rtf", "env", "gitignore",
     )
     private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")
+    /** 3.6.3：音频输入。 */
+    val AUDIO_EXT = setOf("mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "amr", "3gp", "wma")
 
     fun ext(name: String): String = name.substringAfterLast('.', "").lowercase()
 
@@ -39,6 +41,7 @@ object Attachments {
         val e = ext(name)
         return when {
             m.startsWith("image/") || e in IMAGE_EXT -> AttachmentKind.IMAGE
+            m.startsWith("audio/") || e in AUDIO_EXT -> AttachmentKind.AUDIO
             m.startsWith("text/") || e in TEXT_EXT || m in setOf("application/json", "application/xml", "application/x-yaml", "application/javascript") -> AttachmentKind.TEXT
             else -> AttachmentKind.FILE
         }
@@ -77,6 +80,8 @@ object Attachments {
                     if (a.truncated) append("\n…[文件较长，只附上前 ${a.text.length} 字]")
                     append("\n</attachment>")
                 }
+                // 3.6.3：音频。模型听得见时本身就带声音；听不见时附上本机语音识别的转写
+                a.kind == AttachmentKind.AUDIO -> if (a.text != null) "<audio name=\"${a.name}\" transcript=\"true\">\n${a.text.trimEnd()}\n</audio>" else "[音频：${a.name}]"
                 a.kind == AttachmentKind.IMAGE -> if (vision) "[图片：${a.name}]" else "[用户附上了图片 ${a.name}，但当前模型看不到图片内容]"
                 else -> "[用户附上了文件 ${a.name}（${sizeLabel(a.sizeBytes)}），这种格式无法读取内容]"
             }
@@ -124,7 +129,7 @@ object Attachments {
         var text: String? = null
         var truncated = false
         var finalKind = kind
-        if (kind != AttachmentKind.IMAGE) {
+        if (kind != AttachmentKind.IMAGE && kind != AttachmentKind.AUDIO) {
             val bytes = out.readBytes()
             // 3.1：文档先抽文字；其它按文本读（编码自动识别）
             val full = if (isDocument(name)) documentText(name, bytes) else fullTextOf(bytes)

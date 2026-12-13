@@ -80,6 +80,9 @@ data class AgentSettings(
     val search: SearchProvider get() = SearchProvider.parse(searchProvider)
     /** 生效的低内存模式（用户设过用用户的，否则按本机内存）。 */
     val imageLowMemOn: Boolean get() = com.iris.localai.imagegen.ImageLowMem.effective(imageLowMemSet, imageLowMem)
+    /** 实际上限：设成「无限」时不封顶（用户随时能停）。 */
+    val stepLimit: Int get() = AgentSettings.effective(maxSteps)
+    val unlimitedSteps: Boolean get() = maxSteps >= UNLIMITED
     val workspaceLocation: WorkspaceLocation get() = WorkspaceLocation.parse(workspace)
 
     fun isEnabled(tool: AgentTool): Boolean = enabled[tool.name] ?: tool.defaultEnabled
@@ -90,7 +93,7 @@ data class AgentSettings(
         if (!searchProviderChosen && searchProvider == SearchProvider.AUTO.name) copy(searchProvider = SearchProvider.DEFAULT.name) else this
 
     fun sanitized(): AgentSettings = copy(
-        maxSteps = maxSteps.coerceIn(MIN_STEPS, MAX_STEPS),
+        maxSteps = maxSteps.coerceIn(MIN_STEPS, UNLIMITED),
         enabled = enabled.filterKeys { AgentTools.byName(it) != null },
         permissions = permissions.filter { (k, v) -> AgentTools.byName(k) != null && Permission.parse(v) != null },
         workspace = WorkspaceLocation.parse(workspace).name,
@@ -100,6 +103,9 @@ data class AgentSettings(
         const val DEFAULT_MAX_STEPS = 8
         const val MIN_STEPS = 1
         const val MAX_STEPS = 20
+        /** 3.6.3（RJ 12-14「工具调用限制次数可以调至无限」）：滑块最右一格 = 无限（存成 21）。 */
+        const val UNLIMITED = MAX_STEPS + 1
+        fun effective(steps: Int): Int = if (steps >= UNLIMITED) Int.MAX_VALUE else steps
     }
 }
 

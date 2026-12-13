@@ -2723,4 +2723,12 @@
     <string name="b362_n5">La cámara integrada ocupa toda la pantalla y el obturador ya no queda tapado abajo. El zoom es más suave, con una transición suave al cambiar de lente en 1×. La vista previa de «Diseño de inicio» en Ajustes ahora se ve igual que la pantalla de inicio. En los modelos que no pueden pensar (como VisionPsy2), el botón Pensar aparece en gris en lugar de no hacer nada.</string>
     <string name="b362_n6">Ya no hay una franja blanca arriba en la cámara. El dial de zoom responde mejor y un arrastre corto llega más lejos. Al tocar un nivel de zoom se desliza con una curva suave, y al cambiar de lente espera a que el brillo y el color se estabilicen antes de fundir, con menos saltos y parpadeos.</string>
     <string name="b362_n7">La franja blanca de arriba en la cámara desaparece del todo. La estabilización propia calma el visor y el disparador espera a que la mano esté quieta antes de hacer la foto. El zoom ya no se traba.</string>
+    <string name="b363_unlimited">Sin límite</string>
+    <string name="b363_fish">Peces nadando</string>
+    <string name="b363_fish_sub">Peces de puntos nadan tras el saludo y el cuadro de texto en la pantalla de inicio vacía</string>
+    <string name="b363_audio_fail">No se pudo transcribir el audio: %1$s</string>
+    <string name="b363_n1">Ya puedes enviar audio: elige un archivo de audio como adjunto. Los modelos que oyen (Gemma 4, Qwen2.5-Omni, Voxtral…) lo escuchan directamente; para los demás se transcribe antes en el teléfono.</string>
+    <string name="b363_n2">El efecto glitch del dictado recupera su estilo original: los caracteres nuevos aparecen como bloques enmarcados de puntos, rayas e invertidos con coordenadas y líneas de seguimiento, y luego se asientan en letras de puntos brillantes.</string>
+    <string name="b363_n3">Nuevo en Apariencia: peces nadando tras la pantalla de inicio vacía. El límite de llamadas a herramientas del agente puede ponerse en Sin límite.</string>
+    <string name="b363_n4">La minicápsula al mantener ☰ ahora crece desde el botón como la del modelo en vez de aparecer de golpe; la bandeja de adjuntos conserva solo una flecha para cerrar.</string>
 </resources>

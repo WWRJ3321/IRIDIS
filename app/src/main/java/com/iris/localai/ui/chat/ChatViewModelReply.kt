@@ -89,10 +89,25 @@ import com.iris.localai.ui.chat.ChatViewModel.Companion.PERSIST_MS
  */
 internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): List<PromptMessage> {
     val ready = c.engine.state.value as? EngineState.Ready ?: return messages
-    if (ready.details.supportsVision != true) return messages
+    val vision = ready.details.supportsVision == true
+    val hear = ready.details.supportsAudio == true
+    if (!vision && !hear) return messages
     val lastUser = conversation.value.messages.lastOrNull { it.role == Role.USER } ?: return messages
-    val originals = lastUser.attachments.filter { it.kind == AttachmentKind.IMAGE }.map { it.path }
-    if (originals.isEmpty()) return messages
+    val originals = if (vision) lastUser.attachments.filter { it.kind == AttachmentKind.IMAGE }.map { it.path } else emptyList()
+    // 3.6.3：音频附件转成 16 kHz WAV 交给听得见的模型
+    val sounds = if (hear) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        lastUser.attachments.filter { it.kind == AttachmentKind.AUDIO }.mapNotNull { a ->
+            runCatching {
+                val out = java.io.File(AudioInput.hearPath(a.path))
+                if (!out.exists()) {
+                    val pcm = com.iris.localai.voice.AudioFileDecoder.decode(getApplication(), android.net.Uri.fromFile(java.io.File(a.path)), maxSec = AudioInput.MAX_HEAR_SEC)
+                    out.writeBytes(AudioInput.wav(com.iris.localai.voice.CloneAudio.resample(pcm.samples, pcm.sampleRate, AudioInput.RATE)))
+                }
+                out.path
+            }.onFailure { android.util.Log.w(GEN_TAG, "audio ${a.name}: ${it.message}") }.getOrNull()
+        }
+    } else emptyList()
+    if (originals.isEmpty() && sounds.isEmpty()) return messages
     // hand the model a scaled copy (2.1.1: per engine; 2.1.7: 「识图清晰度」 384/512/1024, MNN capped at 512).
     val side = VisionPrompt.maxSide(ready.details.visionMaxSide, c.settings.current.visionSide)
     // 3.3.6（3030603）：外部模型给原图路径，RemoteEngine 自己缩到长边 1568 + JPEG 85（不受「识图清晰度」限制）。
@@ -105,7 +120,7 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
         android.util.Log.w(GEN_TAG, "withImages: newest user message not found in the prompt → ${imgs.size} picture(s) not sent")
         return messages
     }
-    return messages.toMutableList().also { it[i] = it[i].copy(images = imgs) }
+    return messages.toMutableList().also { it[i] = it[i].copy(images = imgs + sounds) }
 }
 
 /**

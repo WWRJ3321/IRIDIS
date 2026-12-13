@@ -161,7 +161,9 @@ public:
     /// libiris_llama (IRIS_MTMD); elsewhere returns false with a message. GPU first when the model
     /// itself is on the GPU and `prefer_gpu`, then CPU. Empty path = drop the projector.
     bool load_mmproj(const std::string &path, bool prefer_gpu, std::string &error);
-    bool has_vision() const { return mtmd_ != nullptr; }
+    bool has_vision() const;
+    /// 3.6.3: the projector takes audio (wav/mp3/flac via miniaudio; Gemma 4, Qwen2.5-Omni, Voxtral, Qwen3-ASR, Ultravox…).
+    bool has_audio() const;
     bool vision_on_gpu() const { return mtmd_gpu_; }
     /// Like generate(), with `images` (file paths) placed in front of message `image_msg`.
     GenerateStats generate_vision(const std::vector<ChatMessage> &messages, const SamplingParams &sp,

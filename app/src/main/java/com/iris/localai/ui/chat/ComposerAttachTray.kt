@@ -252,7 +252,7 @@ internal fun AttachTray(
                         .clip(RoundedCornerShape(12.dp))
                         .clickable(onClickLabel = I18n.s(R.string.chat_9db7a8)) { onOpenChange(false) },
                 ) {
-                    Box(Modifier.align(Alignment.Center).width(32.dp).height(4.dp).clip(RoundedCornerShape(50)).background(c.textTertiary.copy(alpha = 0.5f)))
+                    // 3.6.3（RJ 12-14「附件展开栏上有两个指示标，只留一个箭头」）：去掉中间小横条，只留「⌄」
                     Icon(
                         Icons.Rounded.KeyboardArrowDown, null, tint = c.textSecondary,
                         modifier = Modifier.align(Alignment.CenterEnd)

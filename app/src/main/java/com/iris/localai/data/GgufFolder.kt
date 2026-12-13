@@ -51,7 +51,7 @@ object GgufFolder {
     fun headerIsProjector(head: ByteArray): Boolean {
         val s = String(head, Charsets.ISO_8859_1)
         if (!s.startsWith("GGUF")) return false
-        if ("clip.vision." in s || "clip.has_vision_encoder" in s || "clip.projector_type" in s) return true
+        if ("clip.vision." in s || "clip.has_vision_encoder" in s || "clip.projector_type" in s || "clip.audio." in s || "clip.has_audio_encoder" in s) return true
         val i = s.indexOf("general.type")
         return i >= 0 && "mmproj" in s.substring(i, minOf(s.length, i + 40))
     }

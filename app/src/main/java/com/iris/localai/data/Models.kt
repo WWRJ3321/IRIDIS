@@ -109,7 +109,7 @@ data class MessageVersion(
 )
 
 @Serializable
-enum class AttachmentKind { IMAGE, TEXT, FILE }
+enum class AttachmentKind { IMAGE, TEXT, FILE, /** 3.6.3 */ AUDIO }
 
 /** one attached file. [text] = its text for the prompt (TEXT only, capped). */
 @Serializable
@@ -417,6 +417,8 @@ data class AppSettings(
     val backgroundScrim: Int = 40,
     /** 外观 ›「动态混色背景」: drifting theme-colour blobs at the home top. Default off. */
     val dynamicBlend: Boolean = false,
+    /** 3.6.3：外观 ›「游鱼背景」：主页空白时点阵鱼在后面游。默认关。 */
+    val homeFish: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */
     val solidBackground: Boolean = false,
     /** 语音 › 朗读引擎: "local" (本机模型 / 克隆音色) or "system" (Android 系统 TTS). */

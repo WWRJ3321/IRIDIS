@@ -618,6 +618,8 @@ private fun ChatScreenContent(
                 if (!solidBg && settings.dynamicBlend && settings.backgroundImage.isEmpty()) HomeDynamicBlend()
                 // the soft top glow stays once a conversation starts (it used to show on the empty home only).
                 if (!solidBg && settings.backgroundImage.isEmpty() && !settings.dynamicBlend) HomeAmbientGlow()
+                // 3.6.3：游鱼背景（只在空白主页）
+                if (!solidBg && settings.homeFish && messages.isEmpty()) com.iris.localai.ui.components.HomeFish()
                 if (messages.isEmpty()) {
                     ChatEmptyState(
                         modelName = ui.readyModel?.displayName,

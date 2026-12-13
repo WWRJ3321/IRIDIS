@@ -255,7 +255,7 @@ class V190Test {
         assertFalse(PermissionPolicy.mayRun(Permission.ASK, UserDecision.DENY))
         assertTrue(PermissionPolicy.mayRun(Permission.ASK, UserDecision.ALLOW_ONCE))
         val bad = AgentSettings(maxSteps = 99, enabled = mapOf("rm_rf" to true), permissions = mapOf("read_file" to "maybe", "bash" to "ALLOW")).sanitized()
-        assertEquals(AgentSettings.MAX_STEPS, bad.maxSteps)
+        assertEquals(AgentSettings.UNLIMITED, bad.maxSteps) // 3.6.3：最右一格 = 无限
         assertTrue(bad.enabled.isEmpty()); assertTrue(bad.permissions.isEmpty())
         assertEquals(1, AgentSettings(maxSteps = 0).sanitized().maxSteps)
         // stored apart from AppSettings, unknown keys tolerated

@@ -36,7 +36,9 @@ object MmprojPairing {
         siblings.filter { it != modelFile && isProjector(it) }.sorted()
 
     private val VLM_HINTS = listOf("vl", "vision", "llava", "omni", "gemma-3", "gemma3", "gemma-4", "gemma4",
-        "minicpm-v", "smolvlm", "pixtral", "internvl", "moondream", "lfm2-vl")
+        "minicpm-v", "smolvlm", "pixtral", "internvl", "moondream", "lfm2-vl",
+        // 3.6.3：听得见的模型（纯音频 mmproj）
+        "voxtral", "ultravox", "qwen3-asr", "audio")
 
     /** Index of the message whose pictures go to mtmd: the last one carrying images, or -1. */
     fun imageMessage(images: List<List<String>>): Int = images.indexOfLast { it.isNotEmpty() }

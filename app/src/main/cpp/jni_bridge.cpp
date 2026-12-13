@@ -271,6 +271,7 @@ IRIS_JNI(nativeMeta)(JNIEnv *env, jobject, jlong h) {
     j += "\"thinkEffort\":\"" + json_escape(m.think_effort) + "\",";
     j += "\"gpu\":\"" + json_escape(m.gpu) + "\",";
     j += std::string("\"vision\":") + (e && e->has_vision() ? "true" : "false") + ",";
+    j += std::string("\"audio\":") + (e && e->has_audio() ? "true" : "false") + ",";
     j += std::string("\"visionGpu\":") + (e && e->vision_on_gpu() ? "true" : "false");
     j += "}";
     return utf8_to_jstring(env, j);
