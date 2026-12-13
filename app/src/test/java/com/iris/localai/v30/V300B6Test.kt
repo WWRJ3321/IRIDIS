@@ -13,7 +13,8 @@ class V300B6Test {
     @Test fun defaultMatchesBeta5() {
         val d = HomeLayout.DEFAULT
         assertEquals(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), d.start(Row.TOP))
-        assertEquals(listOf(HomeItem.NEW_CHAT), d.end(Row.TOP))
+        // 3.6：顶栏新增 AUTO_SPEAK 圆按钮
+        assertEquals(listOf(HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT), d.end(Row.TOP))
         // 3.5.4：思考上移，速度进模型菜单
         assertEquals(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), d.start(Row.UPPER))
         assertEquals(emptyList<HomeItem>(), d.end(Row.UPPER)) // 3.5.4 第 2 包：附件改为输入框背后的抽屉
@@ -30,7 +31,8 @@ class V300B6Test {
         assertEquals(listOf(HomeItem.SKILLS, HomeItem.AGENT, HomeItem.THINK), a.start(Row.UPPER))
         val b = HomeLayout.DEFAULT.move(HomeItem.CHARACTER, Row.TOP, true, 0)
         assertEquals(listOf(HomeItem.MENU, HomeItem.MODEL), b.start(Row.TOP))
-        assertEquals(listOf(HomeItem.CHARACTER, HomeItem.NEW_CHAT), b.end(Row.TOP))
+        // 3.6：移动 CHARACTER 到右端，AUTO_SPEAK 和 NEW_CHAT 顺延
+        assertEquals(listOf(HomeItem.CHARACTER, HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT), b.end(Row.TOP))
         assertEquals(b, HomeLayout.parse(b.encode()))
     }
 

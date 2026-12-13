@@ -98,6 +98,7 @@ object LayoutText {
         HomeItem.MODEL -> R.string.b6_item_model
         HomeItem.CHARACTER -> R.string.b6_item_character
         HomeItem.NEW_CHAT -> R.string.b6_item_new
+        HomeItem.AUTO_SPEAK -> R.string.autospeak_label
         HomeItem.AGENT -> R.string.b6_item_agent
         HomeItem.SKILLS -> R.string.b6_item_skills
         HomeItem.ATTACH -> R.string.b6_item_attach
@@ -111,6 +112,7 @@ object LayoutText {
         HomeItem.MODEL -> IrisIcons.Cube
         HomeItem.CHARACTER -> IrisIcons.Person
         HomeItem.NEW_CHAT -> Icons.Outlined.EditNote
+        HomeItem.AUTO_SPEAK -> IrisIcons.Speaker
         HomeItem.AGENT -> IrisIcons.Agent
         HomeItem.SKILLS -> IrisIcons.Skill
         HomeItem.ATTACH -> IrisIcons.Plus
@@ -347,7 +349,7 @@ private fun MiniButton(item: HomeItem, lifted: Boolean) {
     val c = Iris.colors
     val top = item.group == HomeLayout.Group.TOP
     if (top) {
-        val round = item == HomeItem.MENU || item == HomeItem.NEW_CHAT
+        val round = item == HomeItem.MENU || item == HomeItem.NEW_CHAT || item == HomeItem.ATTACH || item == HomeItem.AUTO_SPEAK
         val shape = CircleShape
         Box(
             Modifier
