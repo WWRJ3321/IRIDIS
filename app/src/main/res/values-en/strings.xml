@@ -2212,7 +2212,6 @@
     <string name="v30_egg_about">You found an easter egg ✦</string>
     <string name="v30_island">In-app island</string>
     <string name="v30_quips">Idle chatter</string>
-    <string name="v30_quips_sub">A short line while you wait</string>
     <string name="touchpad_scroll">Composer touchpad (Experimental)</string>
     <string name="touchpad_scroll_sub">Long-press anywhere in the composer to jump to one of your messages</string>
     <string name="v30_copy_sd_log">Copy image log</string>

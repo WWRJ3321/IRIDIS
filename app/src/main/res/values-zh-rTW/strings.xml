@@ -2212,7 +2212,6 @@
     <string name="v30_egg_about">你找到了一個彩蛋 ✦</string>
     <string name="v30_island">應用內靈動島</string>
     <string name="v30_quips">閒言碎語</string>
-    <string name="v30_quips_sub">等待時輪換一句小話</string>
     <string name="touchpad_scroll">輸入框觸控板（實驗）</string>
     <string name="touchpad_scroll_sub">長按輸入框任意區域拖動，快速跳到你的某條訊息</string>
     <string name="v30_copy_sd_log">複製生圖日誌</string>
