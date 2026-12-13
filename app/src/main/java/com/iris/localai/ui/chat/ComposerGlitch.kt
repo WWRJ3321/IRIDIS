@@ -127,6 +127,11 @@ internal class GlitchState {
     var frame = 0
     /** 上一次出字的位置（画追踪线）。 */
     var last: Offset? = null
+    /**
+     * 3.6.4（RJ 录屏「你好啊有什么      你」）：变换里当前藏住的范围。BasicTextField 只在 text 或变换对象变了才重算变换，
+     * 段结束后透明 span 会残留到下次重组，字就成了空格。浮层把这些「藏着却已不在特效里」的字照常画回来兜底。
+     */
+    var hidden: List<IntRange> = emptyList()
     fun progress(b: Burst): Float = GlitchInput.progress(now, b.t0)
     /** 墙钟兜底：过期的段不管帧循环有没有跑到都不再藏字 / 画块。 */
     fun live(): List<Burst> { val t = System.currentTimeMillis(); return bursts.filter { GlitchInput.progress(t, it.t0) < 1f } }
@@ -134,6 +139,8 @@ internal class GlitchState {
     fun active(): Boolean = bursts.isNotEmpty()
     /** 新一次听写 / 清空输入框：追踪线不再从旧位置拉过来。 */
     fun reset() { last = null; bursts.clear() }
+    /** 让外层在段增减时重组，换一个新的变换对象（否则 BasicTextField 不重算，透明 span 残留）。 */
+    val revision: Int get() = bursts.size
 }
 
 /** 记住故障状态：[text] 每次被外部（语音）改出新字就起一次特效。[typed] = 用户自己敲出来的最新文本（不触发）。 */
@@ -173,12 +180,14 @@ internal fun rememberGlitch(text: String, typed: String?, voice: Boolean, enable
 /** 新字按进度渐显（前段透明，让点阵占位）。 */
 internal fun glitchTransformation(g: GlitchState): VisualTransformation = VisualTransformation { text ->
     val live = g.live()
-    if (live.isEmpty()) return@VisualTransformation TransformedText(text, OffsetMapping.Identity)
+    if (live.isEmpty()) { g.hidden = emptyList(); return@VisualTransformation TransformedText(text, OffsetMapping.Identity) }
     val b = AnnotatedString.Builder(text)
+    val hid = ArrayList<IntRange>()
     for (burst in live) {
         val s = burst.start.coerceIn(0, text.length); val e = burst.end.coerceIn(s, text.length)
-        if (e > s) b.addStyle(SpanStyle(color = Color.Transparent), s, e)
+        if (e > s) { b.addStyle(SpanStyle(color = Color.Transparent), s, e); hid += s until e }
     }
+    g.hidden = hid
     TransformedText(b.toAnnotatedString(), OffsetMapping.Identity)
 }
 
@@ -196,9 +205,16 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
         val layout = g.layout ?: return@drawWithContent
         @Suppress("UNUSED_VARIABLE") val tick = g.now // 读一下，让每帧重画
         val live = g.live()
-        if (live.isEmpty()) return@drawWithContent
         val len = layout.layoutInput.text.length
         val style = layout.layoutInput.style
+        // 兜底：变换还藏着、但已不在任何进行中特效里的字，照常画出来（不留空格）
+        for (h in g.hidden) for (i in h) {
+            if (i >= len || live.any { i >= it.start && i < it.end }) continue
+            val r = layout.getBoundingBox(i)
+            if (r.width <= 0f) continue
+            drawText(measurer.measure(GlitchInput.plainChar(layout.layoutInput.text, i), style), color = ink, topLeft = Offset(r.left, r.top))
+        }
+        if (live.isEmpty()) return@drawWithContent
         val newest = live.last()
         for (burst in live) {
             val p = g.progress(burst)

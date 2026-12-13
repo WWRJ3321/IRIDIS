@@ -2736,5 +2736,8 @@
     <string name="b364_n1">You can now send videos: a few frames, in order, go to models that can see; models that can hear get the sound, others get a transcript.</string>
     <string name="b364_n2">Voice typing effect is back to the 3.6.2 \"decode\" style, with a faint outline, coordinates and tracking line; no more blocks covering the text.</string>
     <string name="b364_n3">The built-in camera now shows your latest photo in the bottom-left corner; tap it to open the gallery.</string>
-    <string name="b364_n4">Fixed a batch of small issues: camera not opening without permission, the system camera popping up after closing the built-in one, a stutter after taking a photo, gallery thumbnails using too much memory, and the agent looping forever with unlimited steps.</string>
+    <string name="b364_n4">Fixed a batch of issues: text briefly blanking when dictation corrects itself, camera not opening without permission, the system camera popping up after closing the built-in one, missing shutter in landscape, photos wider than the viewfinder, Back in photo preview discarding the photo, long audio/video running out of memory when transcribed, confusing errors when attachments overflow the context, audio content lost after switching models, memory suggestions saved in incognito, and the agent looping forever.</string>
+    <string name="b364_agent_repeat">Stopped: the same tool kept being called with the same input</string>
+    <string name="b364_deaf_no_asr">This model can\'t hear audio. Install a speech recognition model and it will be transcribed automatically</string>
+    <string name="b364_audio_cut">Long audio: only the first %d minutes were used</string>
 </resources>

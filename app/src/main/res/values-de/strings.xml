@@ -2736,5 +2736,8 @@
     <string name="b364_n1">Videos senden: Einige Bilder in zeitlicher Reihenfolge gehen an Modelle mit Bildverständnis; der Ton geht direkt an Modelle, die hören können, sonst als Transkript.</string>
     <string name="b364_n2">Der Spracheingabe-Effekt basiert wieder auf dem „Dekodieren“ aus 3.6.2, mit dezentem Rahmen, Koordinaten und Spurlinie; keine Blöcke mehr über dem Text.</string>
     <string name="b364_n3">Die eingebaute Kamera zeigt unten links dein neuestes Foto; antippen öffnet die Galerie.</string>
-    <string name="b364_n4">Kleinere Fehler behoben: Kamera öffnete ohne Berechtigung nicht, Systemkamera erschien nach dem Schließen der eingebauten, Ruckler nach dem Foto, Galerie-Vorschaubilder brauchten zu viel Speicher, Agent lief bei unbegrenzten Schritten endlos im Kreis.</string>
+    <string name="b364_n4">Eine Reihe von Fehlern behoben: Text verschwand kurz, wenn die Spracherkennung sich korrigierte; Kamera ohne Berechtigung; Systemkamera nach dem Schließen der eingebauten; fehlender Auslöser im Querformat; Fotos größer als der Sucher; Zurück in der Vorschau verwarf das Foto; Speichermangel beim Transkribieren langer Aufnahmen; unverständliche Fehler bei zu vielen Anhängen; Audioinhalt ging nach Modellwechsel verloren; Erinnerungsvorschläge im Inkognito-Modus; Agent lief endlos im Kreis.</string>
+    <string name="b364_agent_repeat">Gestoppt: Dasselbe Werkzeug wurde wiederholt mit denselben Eingaben aufgerufen</string>
+    <string name="b364_deaf_no_asr">Dieses Modell kann keinen Ton hören. Installiere ein Spracherkennungsmodell, dann wird automatisch transkribiert</string>
+    <string name="b364_audio_cut">Langes Audio: nur die ersten %d Minuten wurden verwendet</string>
 </resources>

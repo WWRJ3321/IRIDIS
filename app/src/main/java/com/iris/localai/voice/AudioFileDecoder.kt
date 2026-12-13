@@ -11,10 +11,14 @@ import java.nio.ByteOrder
 
 /** Decodes any platform-supported audio file (mp3, m4a/aac, wav, ogg, flac, amr…) to mono float PCM. */
 object AudioFileDecoder {
-    data class Pcm(val samples: FloatArray, val sampleRate: Int)
+    /** [truncated] = 读到 maxSec 就停了，后面还有（3.6.4）。 */
+    data class Pcm(val samples: FloatArray, val sampleRate: Int, val truncated: Boolean = false)
 
     /** Stops after [maxSec] seconds of audio so a long file never fills memory. */
-    fun decode(context: Context, uri: Uri, maxSec: Float = 30f): Pcm {
+    /**
+     * [targetRate] > 0（3.6.4，审查 OOM）：边解码边降采样到这个采样率（盒式平均），长音频不再先整段存 48 kHz。
+     */
+    fun decode(context: Context, uri: Uri, maxSec: Float = 30f, targetRate: Int = 0): Pcm {
         val ex = MediaExtractor()
         try {
             ex.setDataSource(context, uri, null)
@@ -28,6 +32,16 @@ object AudioFileDecoder {
             var channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             val codec = MediaCodec.createDecoderByType(mime)
             val out = FloatArrayBuilder()
+            // 降采样：每来一个单声道样本 phase+=1，满 rate/targetRate 就吐一个平均值
+            var acc = 0f; var accN = 0; var phase = 0.0
+            fun emit(v: Float) {
+                if (targetRate <= 0 || targetRate >= rate) { out.add(v); return }
+                acc += v; accN++; phase += 1.0
+                val step = rate.toDouble() / targetRate
+                if (phase >= step) { out.add(acc / accN); acc = 0f; accN = 0; phase -= step }
+            }
+            fun outRate() = if (targetRate in 1 until rate) targetRate else rate
+            var truncated = false
             var encoding = AudioFormat.ENCODING_PCM_16BIT
             try {
                 codec.configure(fmt, null, null, 0)
@@ -35,7 +49,7 @@ object AudioFileDecoder {
                 val info = MediaCodec.BufferInfo()
                 var inputDone = false
                 var outputDone = false
-                val limit = { (maxSec * rate).toInt() }
+                val limit = { (maxSec * outRate()).toInt() }
                 while (!outputDone) {
                     if (!inputDone) {
                         val i = codec.dequeueInputBuffer(10_000)
@@ -65,16 +79,17 @@ object AudioFileDecoder {
                             if (encoding == AudioFormat.ENCODING_PCM_FLOAT) {
                                 val fb = buf.asFloatBuffer()
                                 while (fb.remaining() >= channels) {
-                                    var s = 0f; repeat(channels) { s += fb.get() }; out.add(s / channels)
+                                    var s = 0f; repeat(channels) { s += fb.get() }; emit(s / channels)
                                 }
                             } else {
                                 val sb = buf.asShortBuffer()
                                 while (sb.remaining() >= channels) {
-                                    var s = 0f; repeat(channels) { s += sb.get() / 32768f }; out.add(s / channels)
+                                    var s = 0f; repeat(channels) { s += sb.get() / 32768f }; emit(s / channels)
                                 }
                             }
                             codec.releaseOutputBuffer(o, false)
-                            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 || out.size >= limit()) outputDone = true
+                            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
+                            else if (out.size >= limit()) { outputDone = true; truncated = true }
                         }
                     }
                 }
@@ -83,7 +98,8 @@ object AudioFileDecoder {
                 codec.release()
             }
             if (out.size == 0) throw IOException("无法解码这个音频文件")
-            return Pcm(out.toArray(), rate)
+            val r = outRate()
+            return Pcm(out.toArray().let { if (it.size > (maxSec * r).toInt()) it.copyOf((maxSec * r).toInt()) else it }, r, truncated)
         } finally {
             ex.release()
         }

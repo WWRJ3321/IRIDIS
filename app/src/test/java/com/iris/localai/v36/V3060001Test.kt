@@ -85,7 +85,7 @@ class V3060001Test {
     @Test fun cameraAndGalleryWired() {
         val cs = src("ui/chat/ChatScreen.kt")
         assertTrue(cs.contains("openInAppCamera()") && cs.contains("openInAppGallery()"))
-        assertTrue(cs.contains("onTakePhotoSystem = {") && cs.contains("onPickPhotosSystem = {"))
+        assertTrue(cs.contains("onTakePhotoLong = {") && cs.contains("onPickPhotosLong = {"))
         assertTrue(cs.contains("onFallback = { inAppShot = null; f.delete(); launchCamera() }"))
         val m = root("app/src/main/AndroidManifest.xml")
         assertTrue(m.contains("android.permission.CAMERA") && m.contains("READ_MEDIA_IMAGES") && m.contains("android:maxSdkVersion=\"32\""))

@@ -254,7 +254,14 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             ImageCapture.OutputFileOptions.Builder(file).build(),
             ContextCompat.getMainExecutor(context),
             object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(r: ImageCapture.OutputFileResults) { busy = false; shot = file }
+                override fun onImageSaved(r: ImageCapture.OutputFileResults) {
+                    if (front) { busy = false; shot = file; return }
+                    // 3.6.4：后置取景放大了一圈防抖余量，照片同样居中裁掉，所见即所得
+                    scope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CameraStab.cropOverscan(file) }
+                        busy = false; if (!disposed[0]) shot = file
+                    }
+                }
                 override fun onError(e: ImageCaptureException) {
                     busy = false; file.delete()
                     if (!disposed[0] && e.imageCaptureError != ImageCapture.ERROR_CAMERA_CLOSED) onFallback()
@@ -305,6 +312,8 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                 androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false }
             }
         }
+        // 3.6.4（审查）：预览照片时按返回 = 重拍（和系统相机一样），不再直接关相机丢照片
+        androidx.activity.compose.BackHandler(enabled = shot != null) { shot?.delete(); shot = null }
         androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Color.Black)) {
             val s = shot
             // 顶部：关闭 · 闪光灯
@@ -326,14 +335,20 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                 }
             }
             // 取景 3:4
-            Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(androidx.compose.ui.graphics.RectangleShape)) {
+            // 3.6.4（审查）：横屏 / 折叠屏内屏时 3:4 满宽会把快门挤没——按「宽」和「剩余高度」取小的，快门区至少留 160dp
+            val conf = androidx.compose.ui.platform.LocalConfiguration.current
+            val vfW = minOf(conf.screenWidthDp.toFloat(), (conf.screenHeightDp - 52 - 160).coerceAtLeast(160) * 0.75f).dp
+            Box(Modifier.align(Alignment.CenterHorizontally).size(vfW, vfW * 4f / 3f).clip(androidx.compose.ui.graphics.RectangleShape)) {
                 if (s == null) {
                     AndroidView({ previewView }, Modifier.fillMaxSize().graphicsLayer {
                         stabTick // 读一下：陀螺仪更新时只重画这一层
+                        // 3.6.4：横屏时陀螺仪轴跟着转了，补偿会反向——只在竖屏补偿
                         if (!front) {
-                            val (dx, dy, rot) = CameraStab.offset(stab, size.width, size.height, zoom)
                             scaleX = CameraStab.OVERSCAN; scaleY = CameraStab.OVERSCAN
-                            translationX = dx; translationY = dy; rotationZ = rot
+                            if (view.display?.rotation.let { it == null || it == android.view.Surface.ROTATION_0 }) {
+                                val (dx, dy, rot) = CameraStab.offset(stab, size.width, size.height, zoom)
+                                translationX = dx; translationY = dy; rotationZ = rot
+                            }
                         }
                     })
                     Box(

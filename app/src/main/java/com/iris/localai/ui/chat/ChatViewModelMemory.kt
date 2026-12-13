@@ -186,6 +186,7 @@ internal fun ChatViewModel.saveMemoryItem(entry: String, kind: MemoryItem.Kind, 
 internal fun ChatViewModel.suggestMemory(convId: String, replyId: String) {
     val ms = c.agent.memorySettings.current
     if (!ms.enabled || !ms.suggest) return
+    if (IncognitoRule.blocksSave(convId, incognitoId.value)) return // 3.6.4：无痕不落盘记忆建议
     val conv = conversation.value
     if (conv.id != convId) return
     val idx = conv.messages.indexOfFirst { it.id == replyId }

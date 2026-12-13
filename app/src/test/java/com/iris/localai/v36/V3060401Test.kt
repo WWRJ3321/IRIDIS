@@ -34,7 +34,9 @@ class V3060401Test {
         assertEquals(8, VideoInput.budgets(5).sum())
         assertEquals(500_000L, VideoInput.frameTimeUs(4_000, 0, 4))
         assertEquals(3_500_000L, VideoInput.frameTimeUs(4_000, 3, 4))
-        assertEquals("/d/v.f2.jpg", VideoInput.framePath("/d/v.mp4", 2))
+        assertEquals("/d/v.f2s512.jpg", VideoInput.framePath("/d/v.mp4", 2, 512))
+        assertTrue(Attachments.isDerivedMedia("v.mp4", "v.f0s1024.jpg") && Attachments.isDerivedMedia("a.m4a", "a.hear.wav.cut"))
+        assertEquals(8, VideoInput.framesFor(0)); assertEquals(3, VideoInput.framesFor(4096)); assertEquals(8, VideoInput.framesFor(32768)); assertEquals(1, VideoInput.framesFor(512))
         assertTrue(Attachments.isDerivedMedia("v.mp4", "v.f0.jpg"))
         assertTrue(Attachments.isDerivedMedia("a.m4a", "a.hear.wav"))
         assertFalse(Attachments.isDerivedMedia("v.mp4", "vv.f0.jpg"))
@@ -58,6 +60,8 @@ class V3060401Test {
         val g = src("ui/chat/ComposerGlitch.kt")
         assertTrue(g.contains("rememberTextMeasurer(cacheSize = 64)"))
         assertFalse("不再用色块盖字", g.contains("cellKind(burst"))
+        assertTrue("段结束后不留空格", g.contains("for (h in g.hidden)") && g.contains("g.hidden = hid"))
+        assertTrue(src("ui/chat/Composer.kt").contains("glitch.revision.let { glitchTransformation(glitch) }"))
     }
 
     @Test fun cameraFixes() {
@@ -71,6 +75,21 @@ class V3060401Test {
         assertTrue(s.contains("onGallery = {"))
         assertTrue(src("ui/chat/InAppGallery.kt").contains("thumbKey(id, px)"))
     }
+
+    @Test fun auditAll() {
+        assertTrue(src("ui/chat/ChatViewModelMemory.kt").contains("IncognitoRule.blocksSave(convId, incognitoId.value)) return"))
+        assertTrue(src("ui/chat/ChatViewModelAgent.kt").contains("AgentStop.REPEATED"))
+        assertTrue(src("ui/chat/ChatViewModelReply.kt").contains("ensureTranscripts()") && src("ui/chat/ChatViewModelAgent.kt").contains("ensureTranscripts()"))
+        assertFalse(src("ui/chat/ChatViewModel.kt").contains("transcribeIfDeaf"))
+        assertTrue(src("voice/AudioFileDecoder.kt").contains("targetRate"))
+        assertTrue(src("ui/chat/InAppCamera.kt").contains("BackHandler(enabled = shot != null)") && src("ui/chat/InAppCamera.kt").contains("CameraStab.cropOverscan(file)"))
+        val r = CameraStabCrop.rect(1080, 1440); assertEquals(999, r.first); assertEquals(1333, r.second)
+        assertTrue(src("util/io/StorageUsage.kt").contains("!derived(f.name)"))
+        assertTrue(src("ui/chat/AudioInput.kt").contains("fun cutNote"))
+        assertTrue(Attachments.promptBlock(listOf(Attachment("a.mp3", "/x/a.mp3", kind = AttachmentKind.AUDIO, text = " "))).contains("[音频：a.mp3]"))
+    }
+
+    private object CameraStabCrop { fun rect(w: Int, h: Int) = (w / com.iris.localai.ui.chat.CameraStab.OVERSCAN).toInt() to (h / com.iris.localai.ui.chat.CameraStab.OVERSCAN).toInt() }
 
     @Test fun agentRepeatStop() {
         assertEquals(4, AgentSettings.REPEAT_STOP)

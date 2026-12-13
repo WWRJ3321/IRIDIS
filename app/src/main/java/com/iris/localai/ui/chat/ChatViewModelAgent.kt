@@ -110,6 +110,7 @@ internal fun ChatViewModel.agentPreview(tool: AgentTool, call: ToolCall): String
  * into later turns' history (small context windows).
  */
 internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: ((String) -> Unit)? = null, only: Set<String>? = null) {
+    ensureTranscripts() // 3.6.4
     GenerateImageTool.imageStyle = cardOf(conversation.value)?.bindImageStyle.orEmpty()
     val s = c.settings.current
     val ag = c.agent.settings.current
@@ -320,7 +321,8 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
         // already went out while it streamed; finish speaks what is still unsaid, once.
         voiceStream?.finish(ThinkParser.parse(o.finalText, expectThinking = prefix.isNotEmpty()).answer)
         android.util.Log.i(GEN_TAG, "agent: stop=${o.stop} steps=${o.steps.size} tools=${tools.size}" + (o.error?.let { " error=$it" } ?: ""))
-        if (o.stop == AgentStop.MAX_STEPS) notice.value = I18n.s(R.string.chat_18bd6b, ag.maxSteps)
+        if (o.stop == AgentStop.MAX_STEPS && !ag.unlimitedSteps) notice.value = I18n.s(R.string.chat_18bd6b, ag.maxSteps)
+        if (o.stop == AgentStop.REPEATED) notice.value = I18n.s(R.string.b364_agent_repeat) // 3.6.4
     } catch (e: kotlinx.coroutines.CancellationException) {
         cancelled = true
         throw e

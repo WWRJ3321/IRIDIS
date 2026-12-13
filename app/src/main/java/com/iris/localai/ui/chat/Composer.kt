@@ -250,9 +250,9 @@ fun Composer(
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
     onPickFiles: () -> Unit = {},
-    /** 3.6.0：长按拍照 / 相册走系统。 */
-    onTakePhotoSystem: (() -> Unit)? = null,
-    onPickPhotosSystem: (() -> Unit)? = null,
+    /** 长按拍照 / 相册（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
+    onTakePhotoLong: (() -> Unit)? = null,
+    onPickPhotosLong: (() -> Unit)? = null,
     onRemoveAttachment: (Attachment) -> Unit = {},
     onMoveAttachment: (from: Int, to: Int) -> Unit = { _, _ -> },
     /** a picture edited in the viewer (crop / rotate / doodle) replaces the attachment. */
@@ -291,8 +291,8 @@ fun Composer(
         onTakePhoto = { trayOpen = false; onTakePhoto() },
         onPickPhotos = { trayOpen = false; onPickPhotos() },
         onPickFiles = { trayOpen = false; onPickFiles() },
-        onTakePhotoSystem = onTakePhotoSystem?.let { f -> { trayOpen = false; f() } },
-        onPickPhotosSystem = onPickPhotosSystem?.let { f -> { trayOpen = false; f() } },
+        onTakePhotoLong = onTakePhotoLong?.let { f -> { trayOpen = false; f() } },
+        onPickPhotosLong = onPickPhotosLong?.let { f -> { trayOpen = false; f() } },
         backdrop = backdrop,
         start = trayStart,
         modifier = Modifier.tourTarget(TourId.ATTACH),
@@ -462,7 +462,7 @@ fun Composer(
                             onTextChange(v.text)
                         }
                     },
-                    visualTransformation = glitchTransformation(glitch),
+                    visualTransformation = glitch.revision.let { glitchTransformation(glitch) }, // 3.6.4：段增减时换新对象，透明 span 不残留
                     onTextLayout = { glitch.layout = it },
                     textStyle = IrisType.message.copy(color = c.text, lineHeight = IrisType.row.lineHeight).chatScaled(),
                     cursorBrush = SolidColor(c.text),

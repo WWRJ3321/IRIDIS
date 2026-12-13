@@ -125,9 +125,9 @@ internal fun AttachTray(
     backdrop: com.iris.localai.ui.glass.GlassBackdrop,
     start: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** 3.6.0：长按「拍照」/「相册」= 系统相机 / 系统选择器（点按走 App 自带的）。 */
-    onTakePhotoSystem: (() -> Unit)? = null,
-    onPickPhotosSystem: (() -> Unit)? = null,
+    /** 长按「拍照」/「相册」（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
+    onTakePhotoLong: (() -> Unit)? = null,
+    onPickPhotosLong: (() -> Unit)? = null,
 ) {
     val c = Iris.colors
     val density = LocalDensity.current
@@ -262,8 +262,8 @@ internal fun AttachTray(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
                     val live = f > 0f
-                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f), live, onLongClick = onTakePhotoSystem)
-                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f), live, onLongClick = onPickPhotosSystem)
+                    TrayItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera, onTakePhoto, Modifier.weight(1f), live, onLongClick = onTakePhotoLong)
+                    TrayItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image, onPickPhotos, Modifier.weight(1f), live, onLongClick = onPickPhotosLong)
                     TrayItem(ComposerText.ATTACH_FILES, IrisIcons.Folder, onPickFiles, Modifier.weight(1f), live)
                 }
             }

@@ -87,11 +87,11 @@ object Attachments {
                     append("\n</attachment>")
                 }
                 // 3.6.3：音频。模型听得见时本身就带声音；听不见时附上本机语音识别的转写
-                a.kind == AttachmentKind.AUDIO -> if (a.text != null) "<audio name=\"${a.name}\" transcript=\"true\">\n${a.text.trimEnd()}\n</audio>" else "[音频：${a.name}]"
+                a.kind == AttachmentKind.AUDIO -> a.text?.takeIf { it.isNotBlank() }?.let { "<audio name=\"${a.name}\" transcript=\"true\">\n${it.trimEnd()}\n</audio>" } ?: "[音频：${a.name}]"
                 // 3.6.4：视频。看得见时画面按时间先后抽成几张图一起给；声音能听就听，听不见附转写
                 a.kind == AttachmentKind.VIDEO -> buildString {
                     append(if (vision) "[视频：${a.name}，画面按时间先后抽成了几张图]" else "[用户附上了视频 ${a.name}，但当前模型看不到画面]")
-                    if (a.text != null) append("\n<video_audio name=\"${a.name}\" transcript=\"true\">\n").append(a.text.trimEnd()).append("\n</video_audio>")
+                    if (!a.text.isNullOrBlank()) append("\n<video_audio name=\"${a.name}\" transcript=\"true\">\n").append(a.text.trimEnd()).append("\n</video_audio>")
                 }
                 a.kind == AttachmentKind.IMAGE -> if (vision) "[图片：${a.name}]" else "[用户附上了图片 ${a.name}，但当前模型看不到图片内容]"
                 else -> "[用户附上了文件 ${a.name}（${sizeLabel(a.sizeBytes)}），这种格式无法读取内容]"
@@ -154,7 +154,7 @@ object Attachments {
     /** [candidate] 是不是 [original] 派生出来的 .hear.wav / .f<i>.jpg。 */
     fun isDerivedMedia(original: String, candidate: String): Boolean {
         val base = original.substringBeforeLast('.', original)
-        return candidate == "$base.hear.wav" || Regex(Regex.escape(base) + "\\.f\\d+\\.jpg").matches(candidate)
+        return candidate == "$base.hear.wav" || candidate == "$base.hear.wav.cut" || Regex(Regex.escape(base) + "\\.f\\d+(s\\d+)?\\.jpg").matches(candidate)
     }
 
     fun delete(list: List<Attachment>) {

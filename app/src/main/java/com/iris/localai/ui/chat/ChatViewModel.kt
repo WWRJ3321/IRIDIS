@@ -948,20 +948,39 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             uris.take(Attachments.MAX_PER_MESSAGE).mapNotNull { u ->
                 runCatching { Attachments.import(getApplication(), u) }
                     .onFailure { notice.value = it.message ?: I18n.s(R.string.chat_d85dac) }.getOrNull()
-            }.map { a -> if (a.kind == AttachmentKind.AUDIO || a.kind == AttachmentKind.VIDEO) transcribeIfDeaf(a) else a }
+            }
+            // 3.6.4（审查）：导入只拷文件，附件立刻出现；转写挪到发送 / 生成前（[ensureTranscripts]），按那时的模型决定
         }
 
-    /** 3.6.3：当前模型听不见音频 → 用本机语音识别转成文字（装了识别模型时）；听得见就原样交给模型。 */
-    private suspend fun transcribeIfDeaf(a: Attachment): Attachment {
-        val ready = c.engine.state.value as? EngineState.Ready
-        if (ready?.details?.supportsAudio == true || !c.recognizer.isAvailable) return a
-        return runCatching {
-            val pcm = com.iris.localai.voice.AudioFileDecoder.decode(getApplication(), android.net.Uri.fromFile(java.io.File(a.path)), maxSec = AudioInput.MAX_TRANSCRIBE_SEC)
-            val samples = com.iris.localai.voice.CloneAudio.resample(pcm.samples, pcm.sampleRate, AudioInput.RATE)
-            c.recognizer.prepare(c.settings.current.asrLanguage)
-            val t = c.recognizer.transcribeLong(samples, com.iris.localai.server.ApiVoice::join).trim()
-            if (t.isEmpty()) a else a.copy(text = t)
-        }.onFailure { if (a.kind == AttachmentKind.AUDIO) notice.value = I18n.s(R.string.b363_audio_fail, it.message ?: it.javaClass.simpleName) }.getOrDefault(a) // 没声轨的视频不提示
+    /**
+     * 3.6.4：生成前，最新一条用户消息里还没转写的音频 / 视频——当前模型听不见就用本机语音识别转成文字并写回消息（下次不用再转）；
+     * 听不见又没装识别模型 → 提示一次。
+     */
+    internal suspend fun ensureTranscripts() {
+        val ready = c.engine.state.value as? EngineState.Ready ?: return
+        if (ready.details.supportsAudio == true) return
+        val conv = conversation.value
+        val user = conv.messages.lastOrNull { it.role == Role.USER } ?: return
+        val todo = user.attachments.filter { (it.kind == AttachmentKind.AUDIO || it.kind == AttachmentKind.VIDEO) && it.text == null }
+        if (todo.isEmpty()) return
+        if (!c.recognizer.isAvailable) { notice.value = I18n.s(R.string.b364_deaf_no_asr); return }
+        val done = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            todo.associate { a ->
+                a.path to runCatching {
+                    val pcm = com.iris.localai.voice.AudioFileDecoder.decode(getApplication(), android.net.Uri.fromFile(java.io.File(a.path)), maxSec = AudioInput.MAX_TRANSCRIBE_SEC, targetRate = AudioInput.RATE)
+                    val samples = com.iris.localai.voice.CloneAudio.resample(pcm.samples, pcm.sampleRate, AudioInput.RATE)
+                    c.recognizer.prepare(c.settings.current.asrLanguage)
+                    val t = c.recognizer.transcribeLong(samples, com.iris.localai.server.ApiVoice::join).trim()
+                    if (pcm.truncated && t.isNotEmpty()) notice.value = I18n.s(R.string.b364_audio_cut, (AudioInput.MAX_TRANSCRIBE_SEC / 60).toInt())
+                    t + if (pcm.truncated && t.isNotEmpty()) AudioInput.cutNote(AudioInput.MAX_TRANSCRIBE_SEC) else ""
+                }.onFailure { if (a.kind == AttachmentKind.AUDIO) notice.value = I18n.s(R.string.b363_audio_fail, it.message ?: it.javaClass.simpleName) }.getOrNull()
+            }
+        }
+        if (conversation.value.id != conv.id) return
+        conversation.update { cv -> cv.copy(messages = cv.messages.map { m ->
+            if (m.id != user.id) m else m.copy(attachments = m.attachments.map { a -> done[a.path]?.let { a.copy(text = it) } ?: a })
+        }) }
+        persist()
     }
 
     /** 生图 「发到聊天」: a PNG path waiting to join the composer's attachments (ChatScreen consumes it). */

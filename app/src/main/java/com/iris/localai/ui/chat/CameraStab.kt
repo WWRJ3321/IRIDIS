@@ -12,6 +12,26 @@ import kotlin.math.sqrt
  */
 internal object CameraStab {
     const val OVERSCAN = 1.08f
+
+    /** 3.6.4（审查）：取景放大了 [OVERSCAN]，存下的照片居中裁掉同样一圈，所见即所得。中心裁切与 EXIF 方向无关，保留方向标记。 */
+    fun cropRect(w: Int, h: Int): android.graphics.Rect {
+        val cw = (w / OVERSCAN).toInt(); val ch = (h / OVERSCAN).toInt()
+        val l = (w - cw) / 2; val t = (h - ch) / 2
+        return android.graphics.Rect(l, t, l + cw, t + ch)
+    }
+
+    fun cropOverscan(f: java.io.File) {
+        runCatching {
+            val o = android.media.ExifInterface(f.path).getAttribute(android.media.ExifInterface.TAG_ORIENTATION)
+            @Suppress("DEPRECATION") val dec = android.graphics.BitmapRegionDecoder.newInstance(f.path, false) ?: return
+            val bmp = try { dec.decodeRegion(cropRect(dec.width, dec.height), null) } finally { dec.recycle() } ?: return
+            val tmp = java.io.File(f.path + ".tmp")
+            tmp.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
+            bmp.recycle()
+            if (o != null) android.media.ExifInterface(tmp.path).apply { setAttribute(android.media.ExifInterface.TAG_ORIENTATION, o); saveAttributes() }
+            tmp.renameTo(f)
+        }
+    }
     const val SMOOTH_MS = 350f
     const val STEADY_RAD_S = 0.12f
     const val STEADY_WAIT_MS = 400L

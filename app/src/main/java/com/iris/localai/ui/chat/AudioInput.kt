@@ -16,6 +16,9 @@ internal object AudioInput {
     const val MAX_TRANSCRIBE_SEC = 600f
     const val RATE = 16_000
 
+    /** 3.6.4：截断时告诉模型（它否则会当成全部内容）。 */
+    fun cutNote(sec: Float): String = "\n（只附上了前 ${(sec / 60).toInt()} 分钟，后面的没有）"
+
     /** 16-bit PCM 单声道 WAV。 */
     fun wav(samples: FloatArray, rate: Int = RATE): ByteArray {
         val data = samples.size * 2
@@ -59,5 +62,9 @@ internal object VideoInput {
     fun budgets(videos: Int, total: Int = MAX_FRAMES): List<Int> =
         if (videos <= 0) emptyList() else List(videos) { i -> total / videos + if (i < total % videos) 1 else 0 }
 
-    fun framePath(original: String, i: Int): String = java.io.File(original).let { java.io.File(it.parentFile, it.nameWithoutExtension + ".f$i.jpg").path }
+    /** 3.6.4：文件名带边长，换识图清晰度后不复用旧尺寸的帧。 */
+    fun framePath(original: String, i: Int, side: Int): String = java.io.File(original).let { java.io.File(it.parentFile, it.nameWithoutExtension + ".f${i}s$side.jpg").path }
+
+    /** 3.6.4：按上下文大小限制帧数（每帧按约 300 token 算，最多用掉上下文的四分之一）。 */
+    fun framesFor(contextTokens: Int): Int = if (contextTokens <= 0) MAX_FRAMES else (contextTokens / 4 / 300).coerceIn(1, MAX_FRAMES)
 }

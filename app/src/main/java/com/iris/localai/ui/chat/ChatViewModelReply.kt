@@ -99,16 +99,24 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
     val videos = lastUser.attachments.filter { it.kind == AttachmentKind.VIDEO }
     val frames = if (vision && videos.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val fs = VisionPrompt.maxSide(ready.details.visionMaxSide, c.settings.current.visionSide)
-        videos.zip(VideoInput.budgets(videos.size)).flatMap { (a, budget) -> videoFrames(a.path, budget, fs) }
+        val ctx = ready.details.contextLength.takeIf { it > 0 } ?: c.engine.effective(ready.model).contextLength
+        videos.zip(VideoInput.budgets(videos.size, VideoInput.framesFor(ctx))).flatMap { (a, budget) -> videoFrames(a.path, budget, fs) }
     } else emptyList()
+    var cut = false
     val sounds = if (hear) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         lastUser.attachments.filter { it.kind == AttachmentKind.AUDIO || it.kind == AttachmentKind.VIDEO }.mapNotNull { a ->
             runCatching {
                 val out = java.io.File(AudioInput.hearPath(a.path))
+                val cutMark = java.io.File(out.path + ".cut")
                 if (!out.exists()) {
-                    val pcm = com.iris.localai.voice.AudioFileDecoder.decode(getApplication(), android.net.Uri.fromFile(java.io.File(a.path)), maxSec = AudioInput.MAX_HEAR_SEC)
-                    out.writeBytes(AudioInput.wav(com.iris.localai.voice.CloneAudio.resample(pcm.samples, pcm.sampleRate, AudioInput.RATE)))
+                    val pcm = com.iris.localai.voice.AudioFileDecoder.decode(getApplication(), android.net.Uri.fromFile(java.io.File(a.path)), maxSec = AudioInput.MAX_HEAR_SEC, targetRate = AudioInput.RATE)
+                    // 3.6.4：先写 .tmp 再改名，写到一半被杀不会留下坏文件
+                    val tmp = java.io.File(out.path + ".tmp")
+                    tmp.writeBytes(AudioInput.wav(com.iris.localai.voice.CloneAudio.resample(pcm.samples, pcm.sampleRate, AudioInput.RATE)))
+                    if (pcm.truncated) cutMark.writeText("1") else cutMark.delete()
+                    tmp.renameTo(out)
                 }
+                if (cutMark.exists()) cut = true
                 out.path
             }.onFailure { android.util.Log.w(GEN_TAG, "audio ${a.name}: ${it.message}") }.getOrNull()
         }
@@ -127,7 +135,8 @@ internal suspend fun ChatViewModel.withImages(messages: List<PromptMessage>): Li
         android.util.Log.w(GEN_TAG, "withImages: newest user message not found in the prompt → ${imgs.size} picture(s) not sent")
         return messages
     }
-    return messages.toMutableList().also { it[i] = it[i].copy(images = imgs + sounds) }
+    if (cut) notice.value = I18n.s(R.string.b364_audio_cut, (AudioInput.MAX_HEAR_SEC / 60).toInt())
+    return messages.toMutableList().also { it[i] = it[i].copy(images = imgs + sounds, content = it[i].content + if (cut) AudioInput.cutNote(AudioInput.MAX_HEAR_SEC) else "") }
 }
 
 /** 3.6.4：按时间均匀抽 [budget] 帧存成 JPEG（长边不超过识图清晰度上限）；已抽过就直接用。 */
@@ -139,7 +148,7 @@ internal fun videoFrames(path: String, budget: Int, side: Int = Attachments.VISI
         val dur = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
         val n = VideoInput.frameCount(dur, budget)
         (0 until n).mapNotNull { i ->
-            val out = java.io.File(VideoInput.framePath(path, i))
+            val out = java.io.File(VideoInput.framePath(path, i, side))
             if (out.exists() && out.length() > 0) return@mapNotNull out.path
             val t = VideoInput.frameTimeUs(dur, i, n)
             val bmp = r.getScaledFrameAtTime(t, android.media.MediaMetadataRetriever.OPTION_CLOSEST, side, side)
@@ -148,8 +157,10 @@ internal fun videoFrames(path: String, budget: Int, side: Int = Attachments.VISI
                     val k = side.toFloat() / maxOf(big.width, big.height)
                     if (k >= 1f) big else android.graphics.Bitmap.createScaledBitmap(big, (big.width * k).toInt().coerceAtLeast(1), (big.height * k).toInt().coerceAtLeast(1), true).also { big.recycle() }
                 } ?: return@mapNotNull null
-            out.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+            val tmp = java.io.File(out.path + ".tmp")
+            tmp.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
             bmp.recycle()
+            tmp.renameTo(out)
             out.path
         }
     } catch (t: Throwable) {
@@ -423,6 +434,7 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
  * avoidable battery cost of a chat app.
  */
 internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMessage, onAnswerDelta: ((String) -> Unit)?) {
+        ensureTranscripts() // 3.6.4：听不见的模型，生成前把音视频转成文字
         val s = c.settings.current
         val details = (c.engine.state.value as? EngineState.Ready)?.details
         val disableThinking = requester == Requester.VOICE || !c.engine.effective().thinking

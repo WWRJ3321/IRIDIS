@@ -461,8 +461,11 @@ object StorageUsage {
      */
     fun orphanAttachments(dir: File, referenced: Set<String>, now: Long, minAgeMs: Long = ATTACHMENT_MIN_AGE_MS): List<File> {
         val refs = referenced.map { File(it).absolutePath }.toSet()
+        // 3.6.4（审查）：还在用的附件派生出来的缓存（识图缩小图、视频帧、给模型听的 wav）不算孤立
+        val names = refs.map { File(it).name }
+        fun derived(n: String) = names.any { o -> Attachments.isVisionCopyOf(o, n) || Attachments.isDerivedMedia(o, n) }
         return dir.listFiles().orEmpty().filter { f ->
-            f.isFile && f.absolutePath !in refs && now - f.lastModified() >= minAgeMs
+            f.isFile && f.absolutePath !in refs && now - f.lastModified() >= minAgeMs && !derived(f.name)
         }
     }
 

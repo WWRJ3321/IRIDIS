@@ -40,7 +40,7 @@ class V3050501Test {
         assertEquals(0f, GlitchInput.jitter(7, 3, 5, 1f, 10f))
         val composer = src("ui/chat/Composer.kt")
         assertTrue(composer.contains("rememberGlitch(state.text, typedText, voice = recording, enabled = !reduce)"))
-        assertTrue(composer.contains("visualTransformation = glitchTransformation(glitch)") && composer.contains("glitchOverlay(glitch"))
+        assertTrue(composer.contains("glitchTransformation(glitch)") && composer.contains("glitchOverlay(glitch"))
     }
 
     @Test fun titleLoad() {

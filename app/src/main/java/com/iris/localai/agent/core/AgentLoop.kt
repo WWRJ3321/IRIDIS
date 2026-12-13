@@ -229,7 +229,7 @@ interface AgentCallbacks {
     suspend fun beforeTool(tool: AgentTool, call: ToolCall) {}
 }
 
-enum class AgentStop { DONE, MAX_STEPS, ERROR }
+enum class AgentStop { DONE, MAX_STEPS, ERROR, /** 3.6.4：同一工具同样参数反复调用而停下。 */ REPEATED }
 
 data class AgentOutcome(
     /** Raw text of the final turn (think tags kept; the UI parses them). */
@@ -392,7 +392,7 @@ class AgentLoop(
                     if (calls >= maxSteps) return finishAtLimit(msgs, fixed, p)
                     val sig = p.call.name + "|" + p.call.args.toString()
                     repeats = if (sig == lastSig) repeats + 1 else 1; lastSig = sig
-                    if (repeats >= AgentSettings.REPEAT_STOP) return finishAtLimit(msgs, fixed, p)
+                    if (repeats >= AgentSettings.REPEAT_STOP) return finishAtLimit(msgs, fixed, p, AgentStop.REPEATED)
                     calls++
                     var call = p.call
                     // a misnamed call (ls/cat/…) is fixed to a real tool silently.
@@ -522,7 +522,7 @@ class AgentLoop(
     }
 
     /** Step limit hit: one last turn without tools for a summary (a stray call in it is dropped). */
-    private suspend fun finishAtLimit(msgs: MutableList<PromptMessage>, fixed: Int, p: ParsedReply.Call): AgentOutcome {
+    private suspend fun finishAtLimit(msgs: MutableList<PromptMessage>, fixed: Int, p: ParsedReply.Call, stop: AgentStop = AgentStop.MAX_STEPS): AgentOutcome {
         msgs += PromptMessage(PromptMessage.ASSISTANT, p.call.canonical())
         msgs += PromptMessage(PromptMessage.USER, AgentPrompt.STEP_LIMIT)
         fit(msgs, fixed)
@@ -537,7 +537,7 @@ class AgentLoop(
         val said = if (r is ParsedReply.Final) r.text else text
         if (turn.error == null && said.isBlank()) text = closeThink(turn.text.takeIf { r is ParsedReply.Final }.orEmpty()) + fallbackAnswer(steps)
         if (carry.isNotBlank()) { text = AgentCarry.join(carry, text); carry = "" }
-        return AgentOutcome(text, steps.toList(), AgentStop.MAX_STEPS, turn.error,
+        return AgentOutcome(text, steps.toList(), stop, turn.error,
             transcript = msgs + PromptMessage(PromptMessage.ASSISTANT, answerOf(text).trim()))
     }
 

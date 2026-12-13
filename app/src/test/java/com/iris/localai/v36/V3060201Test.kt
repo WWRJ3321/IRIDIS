@@ -72,7 +72,7 @@ class V3060201Test {
     @Test fun systemFirstLongPressInApp() {
         val cs = src("ui/chat/ChatScreen.kt")
         assertTrue(cs.contains("else launchCamera() },\n                    onPickPhotos = {"))
-        assertTrue(cs.contains("onTakePhotoSystem = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() }"))
+        assertTrue(cs.contains("onTakePhotoLong = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() }"))
         assertTrue(cs.contains("else openInAppGallery() }"))
         assertTrue(src("ui/chat/ComposerAttachTray.kt").contains("R.string.b362_use_inapp"))
         assertTrue(src("data/UpdateNotes.kt").contains("R.string.b362_n4"))

@@ -1519,6 +1519,14 @@ bool Engine::prefill_media(const std::string &prompt, const std::vector<std::str
         }
         const size_t n_chunks = mtmd_input_chunks_size(chunks);
         st.prompt_tokens = (int32_t) mtmd_helper_get_n_tokens(chunks);
+        // 3.6.4（审查）：图片 / 视频帧 / 音频编码后要占几百到几千个位置，先和上下文比一下，别等 KV 塞满才报「媒体编码失败」
+        if (st.prompt_tokens + 16 > n_ctx_) {
+            mtmd_input_chunks_free(chunks);
+            st.stop = StopReason::Error;
+            st.error = "附件约占 " + std::to_string(st.prompt_tokens) + " 个位置，超出上下文（" + std::to_string(n_ctx_) +
+                       "）。请少附几张图、缩短音视频，或在设置里调大上下文";
+            return false;
+        }
         // Leading text chunk: same KV prefix reuse as text-only turns (system prompt stays cached).
         size_t first = 0;
         if (n_chunks > 0 && mtmd_input_chunk_get_type(mtmd_input_chunks_get(chunks, 0)) == MTMD_INPUT_CHUNK_TYPE_TEXT) {
@@ -1541,9 +1549,11 @@ bool Engine::prefill_media(const std::string &prompt, const std::vector<std::str
             const mtmd_input_chunk *ch = mtmd_input_chunks_get(chunks, c);
             const bool is_text = mtmd_input_chunk_get_type(ch) == MTMD_INPUT_CHUNK_TYPE_TEXT;
             llama_pos np = n_past;
+            const bool full = n_past + (llama_pos) mtmd_input_chunk_get_n_tokens(ch) > n_ctx_;
             const int32_t r = mtmd_helper_eval_chunk_single(mtmd_, ctx_, ch, n_past, 0, n_batch_, c + 1 == n_chunks, &np);
             if (r != 0) {
                 if (cancelled_.load()) st.stop = StopReason::Cancelled;
+                else if (full) { st.stop = StopReason::Error; st.error = "上下文满了，放不下这些图片 / 音视频。请少附一些，或在设置里调大上下文"; }  // 不当成媒体失败，免得白走一遍 CPU 重试
                 else { st.stop = StopReason::Error; st.error = "媒体编码/解码失败 (" + std::to_string(r) + ")"; media_failed = !is_text; }
                 break;
             }

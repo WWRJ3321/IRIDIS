@@ -305,8 +305,13 @@ private fun ChatScreenContent(
     fun addPicked(uris: List<android.net.Uri>) {
         if (uris.isNotEmpty()) scope.launch {
             val room = Attachments.MAX_PER_MESSAGE - pending.size
-            if (room <= 0) { vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)); return@launch }
-            pending = pending + vm.importAttachments(uris.take(room))
+            if (room <= 0 || uris.size > room) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) // 3.6.4：多出来的不再悄悄丢
+            if (room <= 0) return@launch
+            val got = vm.importAttachments(uris.take(room))
+            // 3.6.4：两批同时导入时落地再截一次，多出来的删掉
+            val all = pending + got
+            pending = all.take(Attachments.MAX_PER_MESSAGE)
+            if (all.size > Attachments.MAX_PER_MESSAGE) Attachments.delete(all.drop(Attachments.MAX_PER_MESSAGE))
         }
     }
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { addPicked(it) }
@@ -910,8 +915,8 @@ private fun ChatScreenContent(
                     // 3.6.2（RJ 12-13「默认用系统，长按才用我们的」）：点 = 系统相机 / 系统相册，长按 = 自带的
                     onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
                     onPickPhotos = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else systemPhotos() },
-                    onTakePhotoSystem = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() },
-                    onPickPhotosSystem = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppGallery() },
+                    onTakePhotoLong = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() },
+                    onPickPhotosLong = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppGallery() },
                     onPickFiles = { pickFiles.launch(arrayOf("*/*")) },
                     onRemoveAttachment = { a -> pending = pending - a; vm.discardAttachments(listOf(a)) },
                     onMoveAttachment = { from, to -> pending = AttachmentOrder.move(pending, from, to) },
