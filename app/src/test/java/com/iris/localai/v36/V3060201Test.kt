@@ -125,4 +125,9 @@ class V3060201Test {
         val c = src("ui/chat/InAppCamera.kt")
         assertTrue(c.contains("LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID") && c.contains("CameraZoom.logLerp(") && c.contains("as? androidx.compose.ui.window.DialogWindowProvider) ?:"))
     }
+
+    @Test fun cameraStabilizeAndFullWindow() {
+        val c = src("ui/chat/InAppCamera.kt")
+        assertTrue(c.contains("setPreviewStabilizationEnabled(true)") && c.contains("LENS_OPTICAL_STABILIZATION_MODE_ON") && c.contains("fitInsetsTypes = 0") && c.contains("FLAG_LAYOUT_NO_LIMITS"))
+    }
 }

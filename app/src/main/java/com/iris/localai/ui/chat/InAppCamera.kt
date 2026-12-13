@@ -137,6 +137,7 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
             val pb = Preview.Builder().setResolutionSelector(ratio)
             watchPhysicalLens(pb) { id, ok -> lensId = id; settled = ok }
+            stabilize(pb, p.getCameraInfo(sel))
             val preview = pb.build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             camera?.cameraInfo?.zoomState?.removeObservers(owner)
             p.unbindAll()
@@ -252,6 +253,11 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             // 3.6.2 第三次（RJ 截图：顶上还是一条白）：Dialog 里的 LocalView 自己就是 DialogWindowProvider，之前取 parent 取空了，设置全没生效
             ((dv as? androidx.compose.ui.window.DialogWindowProvider) ?: (dv.parent as? androidx.compose.ui.window.DialogWindowProvider))?.window?.let { w ->
                 w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+                // 3.6.2 第四包（RJ 截图：顶上还是白的）：Dialog 是「浮动窗口」，系统默认把它摆在状态栏下面；
+                // 让它不避让任何系统栏、可以画到屏幕外沿
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+                w.setGravity(android.view.Gravity.TOP)
+                if (android.os.Build.VERSION.SDK_INT >= 30) w.attributes = w.attributes.apply { fitInsetsTypes = 0; fitInsetsSides = 0 }
                 w.decorView.setBackgroundColor(android.graphics.Color.BLACK)
                 w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
                 w.setDimAmount(0f)
@@ -517,5 +523,21 @@ private fun watchPhysicalLens(b: Preview.Builder, onLens: (String, Boolean) -> U
                 if (id != last || okNow != lastOk) { last = id; lastOk = okNow; main.post { onLens(id, okNow) } }
             }
         })
+    }
+}
+
+/**
+ * 3.6.2 第四包（RJ「没有防抖吗」）：取景开防抖。手机支持预览防抖（电子防抖）就开；不支持但镜头有光学防抖就把光学防抖打开。
+ * 拍照本身的防抖由手机相机系统默认处理。
+ */
+@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+private fun stabilize(b: Preview.Builder, info: androidx.camera.core.CameraInfo) {
+    runCatching {
+        if (Preview.getPreviewCapabilities(info).isStabilizationSupported) { b.setPreviewStabilizationEnabled(true); return }
+        val modes = androidx.camera.camera2.interop.Camera2CameraInfo.from(info)
+            .getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
+        if (modes?.contains(android.hardware.camera2.CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true)
+            androidx.camera.camera2.interop.Camera2Interop.Extender(b).setCaptureRequestOption(
+                android.hardware.camera2.CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, android.hardware.camera2.CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON)
     }
 }
