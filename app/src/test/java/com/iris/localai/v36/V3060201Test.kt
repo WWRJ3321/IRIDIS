@@ -128,6 +128,24 @@ class V3060201Test {
 
     @Test fun cameraStabilizeAndFullWindow() {
         val c = src("ui/chat/InAppCamera.kt")
-        assertTrue(c.contains("setPreviewStabilizationEnabled(true)") && c.contains("LENS_OPTICAL_STABILIZATION_MODE_ON") && c.contains("fitInsetsTypes = 0") && c.contains("FLAG_LAYOUT_NO_LIMITS"))
+        assertTrue(c.contains("LENS_OPTICAL_STABILIZATION_MODE_ON") && c.contains("fitInsetsTypes = 0") && c.contains("FLAG_LAYOUT_NO_LIMITS"))
+    }
+
+    @Test fun cameraOwnStabilization() {
+        val st = com.iris.localai.ui.chat.CameraStab.State()
+        // 静止：不补偿
+        repeat(50) { com.iris.localai.ui.chat.CameraStab.feed(st, floatArrayOf(0f, 0f, 0f), 16f) }
+        assertEquals(0f, com.iris.localai.ui.chat.CameraStab.offset(st, 1000f, 1333f, 1f).first, 1e-3f)
+        // 突然向左转一下（绕 y 正转）：画面要往左挪回去（dx < 0），并且不超过放大留出的余量
+        com.iris.localai.ui.chat.CameraStab.feed(st, floatArrayOf(0f, 2f, 0f), 16f)
+        val (dx, _, _) = com.iris.localai.ui.chat.CameraStab.offset(st, 1000f, 1333f, 1f)
+        assertTrue(dx < 0f && dx >= -1000f * (com.iris.localai.ui.chat.CameraStab.OVERSCAN - 1f) / 2f - 1e-3f)
+        assertFalse(com.iris.localai.ui.chat.CameraStab.steady(st.rate))
+        // 慢慢平移（有意移动）：补偿逐渐回零
+        repeat(300) { com.iris.localai.ui.chat.CameraStab.feed(st, floatArrayOf(0f, 0f, 0f), 16f) }
+        assertEquals(0f, com.iris.localai.ui.chat.CameraStab.offset(st, 1000f, 1333f, 1f).first, 0.5f)
+        assertTrue(com.iris.localai.ui.chat.CameraStab.steady(st.rate))
+        val c = src("ui/chat/InAppCamera.kt")
+        assertTrue(c.contains("CameraStab.offset(") && c.contains("CameraStab.steady(") && c.contains("ZoomPresetRow(") && c.contains("smallShot("))
     }
 }

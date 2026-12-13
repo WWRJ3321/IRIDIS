@@ -2722,5 +2722,5 @@
     <string name="b362_n4">Cámara y Fotos abren ahora las apps del sistema por defecto. Mantén pulsado el botón para usar las integradas.</string>
     <string name="b362_n5">La cámara integrada ocupa toda la pantalla y el obturador ya no queda tapado abajo. El zoom es más suave, con una transición suave al cambiar de lente en 1×. La vista previa de «Diseño de inicio» en Ajustes ahora se ve igual que la pantalla de inicio. En los modelos que no pueden pensar (como VisionPsy2), el botón Pensar aparece en gris en lugar de no hacer nada.</string>
     <string name="b362_n6">Ya no hay una franja blanca arriba en la cámara. El dial de zoom responde mejor y un arrastre corto llega más lejos. Al tocar un nivel de zoom se desliza con una curva suave, y al cambiar de lente espera a que el brillo y el color se estabilicen antes de fundir, con menos saltos y parpadeos.</string>
-    <string name="b362_n7">La franja blanca de arriba en la cámara desaparece del todo, y el visor usa estabilización si tu teléfono la admite.</string>
+    <string name="b362_n7">La franja blanca de arriba en la cámara desaparece del todo. La estabilización propia calma el visor y el disparador espera a que la mano esté quieta antes de hacer la foto. El zoom ya no se traba.</string>
 </resources>

@@ -2722,5 +2722,5 @@
     <string name="b362_n4">Kamera und Fotos öffnen jetzt standardmäßig die System-Apps. Für die eingebauten Versionen die Taste lange drücken.</string>
     <string name="b362_n5">Die eingebaute Kamera füllt jetzt den ganzen Bildschirm, der Auslöser wird unten nicht mehr verdeckt. Zoomen ist flüssiger, mit sanftem Übergang beim Objektivwechsel bei 1×. Die Vorschau „Startseiten-Layout“ in den Einstellungen sieht jetzt aus wie die Startseite. Bei Modellen, die nicht nachdenken können (z. B. VisionPsy2), ist die Denken-Taste ausgegraut statt wirkungslos.</string>
     <string name="b362_n6">Kein weißer Streifen mehr oben in der Kamera. Das Zoomrad reagiert direkter, schon kurzes Ziehen reicht weiter. Ein Tipp auf eine Zoomstufe gleitet sanft dorthin, und beim Objektivwechsel wird erst eingeblendet, wenn Helligkeit und Farbe stabil sind – weniger Sprung und Flackern.</string>
-    <string name="b362_n7">Der weiße Streifen oben in der Kamera ist endgültig weg, und der Sucher nutzt die Bildstabilisierung, wenn dein Handy sie unterstützt.</string>
+    <string name="b362_n7">Der weiße Streifen oben in der Kamera ist endgültig weg. Eine eigene Stabilisierung beruhigt den Sucher, und der Auslöser wartet, bis die Hand ruhig ist. Das Zoomen ruckelt nicht mehr.</string>
 </resources>
