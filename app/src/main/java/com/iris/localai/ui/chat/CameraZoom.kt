@@ -11,9 +11,10 @@ import kotlin.math.roundToInt
  */
 internal object CameraZoom {
     /** 刻度盘：每个 ln 单位对应的角度（弧度）。ln(2)≈0.69 → 约 36°。 */
-    const val RAD_PER_LN = 0.9f
+    const val RAD_PER_LN = 0.5f
     /** 拖动：多少像素走一个 ln 单位（按屏宽给，见 [dragTo]）。 */
-    const val WIDTH_PER_LN = 0.55f
+    // 3.6.2 第三次（RJ「轮盘滑动比较慢，灵敏度低」）：0.55 → 0.31，满屏一划约 ×25；刻度盘角度同步压到 0.5，手指和刻度仍一比一
+    const val WIDTH_PER_LN = 0.31f
     /** 主摄等效焦距（mm），用来标「24mm」那种小字。 */
     const val MAIN_MM = 24
 
@@ -76,6 +77,16 @@ internal object CameraZoom {
 
     /** 这一步会不会换物理镜头（有超广角时跨过 1×），换的时候盖一层定格画面渐隐，遮住硬切。 */
     fun lensSwitch(from: Float, to: Float, min: Float): Boolean = min < 0.95f && ((from < 1f) != (to < 1f))
+
+    /**
+     * 3.6.2 第三次（RJ「要苹果那种曲线变焦」）：点档位时按对数插值走（0.6→5 前后段速度一样，不会前面冲后面拖），
+     * [t] 已经过缓动曲线（0..1）。
+     */
+    fun logLerp(from: Float, to: Float, t: Float): Float =
+        if (from <= 0f || to <= 0f) to else exp(ln(from) + (ln(to) - ln(from)) * t.coerceIn(0f, 1f))
+
+    /** 快到换镜头的区间（0.8×~1.25×）时，提前留一张画面备用，真换镜头那一帧拿它来叠化。 */
+    fun nearSwitch(z: Float, min: Float): Boolean = min < 0.95f && z in 0.8f..1.25f
 
     fun focalMm(z: Float): Int = (MAIN_MM * z).roundToInt()
 

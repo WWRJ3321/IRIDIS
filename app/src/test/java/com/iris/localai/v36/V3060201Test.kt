@@ -114,4 +114,15 @@ class V3060201Test {
         assertTrue(l.contains("glassSurface(shape, state = null)") && l.contains("IrisDimens.topBarControl") && l.contains("VoiceCapsule.WIDTH_DP"))
         assertFalse(l.contains("KeyboardArrowDown, null"))
     }
+
+    @Test fun cameraCurveZoomAndCrossfade() {
+        // 对数插值：中点是几何平均
+        assertEquals(kotlin.math.sqrt(0.6f * 5f), CameraZoom.logLerp(0.6f, 5f, 0.5f), 1e-3f)
+        assertEquals(5f, CameraZoom.logLerp(0.6f, 5f, 1f), 1e-4f)
+        assertTrue(CameraZoom.nearSwitch(0.95f, 0.6f)); assertFalse(CameraZoom.nearSwitch(2f, 0.6f)); assertFalse(CameraZoom.nearSwitch(1f, 1f))
+        // 灵敏度：同样拖 1/3 屏宽，倍数变化 ≥ ×2.5
+        assertTrue(CameraZoom.dragTo(1f, -1000f / 3f, 1000f, 0.6f, 20f) > 2.5f)
+        val c = src("ui/chat/InAppCamera.kt")
+        assertTrue(c.contains("LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID") && c.contains("CameraZoom.logLerp(") && c.contains("as? androidx.compose.ui.window.DialogWindowProvider) ?:"))
+    }
 }

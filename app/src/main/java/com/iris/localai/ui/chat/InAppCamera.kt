@@ -110,6 +110,13 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     var zoom by remember { mutableStateOf(1f) } // 显示 / 交给相机的倍数（每帧向 target 平滑靠拢）
     var target by remember { mutableStateOf(1f) } // 手势和档位改的目标倍数
     var freeze by remember { mutableStateOf<android.graphics.Bitmap?>(null) } // 换镜头时的定格画面
+    var freezeZoom by remember { mutableStateOf(1f) } // 定格画面拍下时的倍数（叠化时按 zoom/freezeZoom 放大，跟着继续变焦）
+    var spare by remember { mutableStateOf<android.graphics.Bitmap?>(null) } // 接近换镜头区间时提前留的画面
+    var spareZoom by remember { mutableStateOf(1f) }
+    var spareAt by remember { mutableStateOf(0L) }
+    var lensId by remember { mutableStateOf<String?>(null) } // 当前真正在出图的物理镜头（相机支持时）
+    var animating by remember { mutableStateOf(false) }
+    var settled by remember { mutableStateOf(true) } // 当前镜头亮度 / 色温已经稳住（换镜头后的「闪」就是没稳）
     val freezeAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
     val anim = remember { androidx.compose.animation.core.Animatable(1f) }
     var dialAt by remember { mutableStateOf(0L) } // 刻度盘最后一次被拖的时刻（0 = 收起）
@@ -128,7 +135,9 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
         val sel = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
         val ok = runCatching {
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
-            val preview = Preview.Builder().setResolutionSelector(ratio).build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+            val pb = Preview.Builder().setResolutionSelector(ratio)
+            watchPhysicalLens(pb) { id, ok -> lensId = id; settled = ok }
+            val preview = pb.build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             camera?.cameraInfo?.zoomState?.removeObservers(owner)
             p.unbindAll()
             val cam = p.bindToLifecycle(owner, sel, preview, capture)
@@ -137,11 +146,22 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             zMin = zs?.minZoomRatio ?: 1f; zMax = zs?.maxZoomRatio ?: 1f
             // 刚绑定时范围可能还是 1~1，相机真正打开后再更新一次
             cam.cameraInfo.zoomState.observe(owner) { st -> if (st != null) { zMin = st.minZoomRatio; zMax = st.maxZoomRatio } }
-            zoom = 1f.coerceIn(zMin, zMax); target = zoom; anim.snapTo(zoom)
+            zoom = 1f.coerceIn(zMin, zMax); target = zoom; lensId = null
         }.isSuccess
         if (!ok) onFallback()
     }
+    fun startCrossfade(b: android.graphics.Bitmap?, at: Float) {
+        if (b == null || freeze != null) return
+        freeze = b; freezeZoom = at
+        scope.launch {
+            freezeAlpha.snapTo(1f); kotlinx.coroutines.delay(60)
+            // 3.6.2 第三次（RJ「降掉突切和闪」）：等新镜头亮度、色温稳了再淡出，最多等 450 ms
+            if (lensId != null) kotlinx.coroutines.withTimeoutOrNull(450) { while (!settled) kotlinx.coroutines.delay(16) }
+            freezeAlpha.animateTo(0f, androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.LinearOutSlowInEasing)); freeze = null
+        }
+    }
     // 每帧：zoom 向 target 平滑靠拢，变了才交给相机（不再把手势的跳变直接丢给相机）
+    // 3.6.2 第三次：点档位的曲线动画直接走（不再叠一层跟随延迟）；拖动跟随更紧（40 ms）
     LaunchedEffect(Unit) {
         var last = 0L
         var sent = 0f
@@ -149,21 +169,27 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             androidx.compose.runtime.withFrameNanos { now ->
                 val dt = if (last == 0L) 16f else (now - last) / 1e6f
                 last = now
-                val nz = CameraZoom.follow(zoom, target, dt)
+                val nz = if (animating) target else CameraZoom.follow(zoom, target, dt, if (dragging) 40f else 70f)
                 if (nz != zoom) {
-                    if (CameraZoom.lensSwitch(zoom, nz, zMin) && freeze == null) {
-                        freeze = runCatching { previewView.bitmap }.getOrNull()
-                        if (freeze != null) scope.launch {
-                            freezeAlpha.snapTo(1f); kotlinx.coroutines.delay(140)
-                            freezeAlpha.animateTo(0f, androidx.compose.animation.core.tween(260)); freeze = null
-                        }
+                    // 接近换镜头区间：每 150 ms 留一张备用画面
+                    if (CameraZoom.nearSwitch(zoom, zMin) && freeze == null && System.currentTimeMillis() - spareAt > 150) {
+                        spare = runCatching { previewView.bitmap }.getOrNull(); spareZoom = zoom; spareAt = System.currentTimeMillis()
                     }
+                    // 相机不告诉我们换没换镜头时，跨过 1× 就盖一层
+                    if (lensId == null && CameraZoom.lensSwitch(zoom, nz, zMin)) startCrossfade(runCatching { previewView.bitmap }.getOrNull(), zoom)
                     zoom = nz
                 }
                 val cam = camera
                 if (cam != null && kotlin.math.abs(zoom - sent) > 1e-4f) { sent = zoom; runCatching { cam.cameraControl.setZoomRatio(zoom) } }
             }
         }
+    }
+    // 真换了物理镜头（主摄 ↔ 超广角）：用换之前留的画面叠化过去（交叉渐变 + 少量模糊，像 iPhone）
+    var prevLens by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(lensId) {
+        val id = lensId ?: return@LaunchedEffect
+        val was = prevLens; prevLens = id
+        if (was != null && was != id && freeze == null) startCrossfade(spare, spareZoom)
     }
     // 刻度盘：松手 1.2 s 后收起
     LaunchedEffect(dialAt, dragging) {
@@ -179,9 +205,16 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
         target = nz
     }
     fun animateTo(to: Float) {
+        val from = zoom
+        val dest = CameraZoom.clamp(to, zMin, zMax)
         scope.launch {
-            anim.snapTo(target)
-            anim.animateTo(CameraZoom.clamp(to, zMin, zMax), androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { target = value }
+            animating = true
+            anim.snapTo(0f)
+            // iOS 那种先快后稳的曲线，按对数插值
+            anim.animateTo(1f, androidx.compose.animation.core.tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f))) {
+                target = CameraZoom.logLerp(from, dest, value)
+            }
+            target = dest; animating = false
         }
         haptic.perform(FeedbackEvent.TOGGLE)
     }
@@ -205,7 +238,7 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     // 档位行 + 刻度盘上的横向拖动
     val dragZoom = Modifier.pointerInput(zMin, zMax) {
         detectHorizontalDragGestures(
-            onDragStart = { dragging = true; dialAt = System.currentTimeMillis(); scope.launch { anim.stop() } },
+            onDragStart = { dragging = true; dialAt = System.currentTimeMillis(); scope.launch { anim.stop(); animating = false } },
             onDragEnd = { dragging = false; dialAt = System.currentTimeMillis() },
             onDragCancel = { dragging = false; dialAt = System.currentTimeMillis() },
         ) { ch, dx -> ch.consume(); setZoom(CameraZoom.dragTo(target, dx, view.width.toFloat().coerceAtLeast(size.width.toFloat()), zMin, zMax)) }
@@ -216,7 +249,10 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
         // 窗口拉满全屏、系统栏透明，再自己按 insets 留边。
         val dv = androidx.compose.ui.platform.LocalView.current
         androidx.compose.runtime.SideEffect {
-            (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+            // 3.6.2 第三次（RJ 截图：顶上还是一条白）：Dialog 里的 LocalView 自己就是 DialogWindowProvider，之前取 parent 取空了，设置全没生效
+            ((dv as? androidx.compose.ui.window.DialogWindowProvider) ?: (dv.parent as? androidx.compose.ui.window.DialogWindowProvider))?.window?.let { w ->
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+                w.decorView.setBackgroundColor(android.graphics.Color.BLACK)
                 w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
                 w.setDimAmount(0f)
                 androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
@@ -271,7 +307,10 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                     freeze?.let { b ->
                         androidx.compose.foundation.Image(
                             b.asImageBitmap(), null,
-                            Modifier.fillMaxSize().graphicsLayer { alpha = freezeAlpha.value }.blur(14.dp),
+                            Modifier.fillMaxSize().graphicsLayer {
+                                alpha = freezeAlpha.value
+                                val k = (zoom / freezeZoom).coerceIn(0.5f, 2f); scaleX = k; scaleY = k
+                            }.blur((4f + 10f * (1f - freezeAlpha.value)).dp),
                             contentScale = ContentScale.Crop,
                         )
                     }
@@ -452,5 +491,31 @@ private fun PillButton(icon: androidx.compose.ui.graphics.vector.ImageVector, la
         val fg = if (primary) Color.Black else Color.White
         Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
         Text("  $label", style = IrisType.label, color = fg)
+    }
+}
+
+/**
+ * 3.6.2 第三次（RJ「换镜头还是割裂」）：读每帧结果里真正在出图的物理镜头（Android 10+ 多摄逻辑相机才有），
+ * 换镜头的那一刻才叠化，不再靠「跨过 1×」去猜。拿不到就保持 null，退回按 1× 猜。
+ */
+@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+private fun watchPhysicalLens(b: Preview.Builder, onLens: (String, Boolean) -> Unit) {
+    if (android.os.Build.VERSION.SDK_INT < 29) return
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
+    var last: String? = null
+    var lastOk = true
+    runCatching {
+        androidx.camera.camera2.interop.Camera2Interop.Extender(b).setSessionCaptureCallback(object : android.hardware.camera2.CameraCaptureSession.CaptureCallback() {
+            override fun onCaptureCompleted(session: android.hardware.camera2.CameraCaptureSession, request: android.hardware.camera2.CaptureRequest, result: android.hardware.camera2.TotalCaptureResult) {
+                val id = result.get(android.hardware.camera2.CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID) ?: return
+                val ae = result.get(android.hardware.camera2.CaptureResult.CONTROL_AE_STATE)
+                val awb = result.get(android.hardware.camera2.CaptureResult.CONTROL_AWB_STATE)
+                val ok = (ae == null || ae != android.hardware.camera2.CaptureResult.CONTROL_AE_STATE_SEARCHING) &&
+                    (awb == null || awb != android.hardware.camera2.CaptureResult.CONTROL_AWB_STATE_SEARCHING)
+                // 刚换镜头那一帧一律当没稳
+                val okNow = ok && id == last
+                if (id != last || okNow != lastOk) { last = id; lastOk = okNow; main.post { onLens(id, okNow) } }
+            }
+        })
     }
 }
