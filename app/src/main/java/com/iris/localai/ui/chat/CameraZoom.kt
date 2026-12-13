@@ -17,11 +17,11 @@ internal object CameraZoom {
     /** 主摄等效焦距（mm），用来标「24mm」那种小字。 */
     const val MAIN_MM = 24
 
-    /** 下面一排的档位：超广角（有的话）、1、2、5、10，超出设备范围的不给。 */
+    /** 下面一排的档位：0.6（超广角，有的话；设备最小倍数比 0.6 大就用设备最小）、1、2、2.5、5，超出设备范围的不给。 */
     fun presets(min: Float, max: Float): List<Float> {
         val out = ArrayList<Float>()
-        if (min < 0.95f) out += round1(min)
-        for (p in listOf(1f, 2f, 5f, 10f)) if (p >= min - 0.01f && p <= max + 0.01f) out += p
+        if (min < 0.95f) out += maxOf(0.6f, round1(min))
+        for (p in listOf(1f, 2f, 2.5f, 5f)) if (p >= min - 0.01f && p <= max + 0.01f) out += p
         return out.distinct()
     }
 

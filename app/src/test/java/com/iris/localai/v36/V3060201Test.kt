@@ -16,8 +16,8 @@ class V3060201Test {
     private fun src(rel: String) = File("src/main/java/com/iris/localai/$rel").let { if (it.exists()) it else File("app/" + it.path) }.readText()
 
     @Test fun zoomPresets() {
-        assertEquals(listOf(0.6f, 1f, 2f, 5f, 10f), CameraZoom.presets(0.6f, 20f))
-        assertEquals(listOf(1f, 2f, 5f), CameraZoom.presets(1f, 8f))
+        assertEquals(listOf(0.6f, 1f, 2f, 2.5f, 5f), CameraZoom.presets(0.6f, 20f))
+        assertEquals(listOf(1f, 2f, 2.5f, 5f), CameraZoom.presets(1f, 8f))
         assertEquals(listOf(1f), CameraZoom.presets(1f, 1f))
         assertEquals("1×", CameraZoom.label(1f, true)); assertEquals("2.5", CameraZoom.label(2.5f)); assertEquals("0.6", CameraZoom.label(0.6f))
         assertEquals(0, CameraZoom.selected(1.02f, listOf(1f, 2f))); assertEquals(-1, CameraZoom.selected(1.5f, listOf(1f, 2f)))
@@ -35,7 +35,7 @@ class V3060201Test {
         assertEquals(CameraZoom.angle(2f, 1f), CameraZoom.angle(10f, 5f), 1e-5f)
         val t = CameraZoom.ticks(0.6f, 10f)
         assertTrue(t.first().first == 0.6f && t.last().first == 10f)
-        assertTrue(t.filter { it.second }.map { it.first }.containsAll(listOf(0.6f, 1f, 2f, 5f, 10f)))
+        assertTrue(t.filter { it.second }.map { it.first }.containsAll(listOf(0.6f, 1f, 2f, 2.5f, 5f)))
         assertEquals(2f, CameraZoom.crossed(1.8f, 2.1f, listOf(1f, 2f)))
         assertNull(CameraZoom.crossed(1.2f, 1.5f, listOf(1f, 2f)))
     }
