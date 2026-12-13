@@ -1,6 +1,6 @@
 package com.iris.localai.ui.chat
 
-// 3.4.4：输入框触摸板（实验）：长按输入框上下拖，快速跳到自己某条消息。
+// 3.6：输入框触摸板（实验）：长按输入框上下拖，快速跳到自己某条消息。
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

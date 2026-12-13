@@ -474,7 +474,7 @@ data class AppSettings(
     /** 用户选了「忽略此版本」的 tag（如 v3.3.0）。 */
     val skippedUpdateTag: String = "",
 
-    // ---- 3.4.4 ----
+    // ---- 3.6 ----
     /** 外观 ›「输入框触摸板（实验）」：长按输入框任意区域上下拖，快速跳到自己某条消息。默认关。 */
     val composerTouchpadScroll: Boolean = false,
 )
