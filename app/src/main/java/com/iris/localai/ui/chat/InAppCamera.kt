@@ -8,6 +8,22 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.outlined.FlashAuto
+import androidx.compose.material.icons.outlined.FlashOff
+import androidx.compose.material.icons.outlined.FlashOn
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,21 +74,43 @@ import com.iris.localai.ui.theme.IrisType
 import java.io.File
 
 /**
- * 3.6.0（RJ 12-13 计划「自带相机」）：附件抽屉「拍照」先开 App 自己的相机（全屏取景 → 快门 → 预览「重拍 / 用这张」），
+ * 3.6.0（RJ 12-13 计划「自带相机」）：附件抽屉「拍照」先开 App 自己的相机（取景 → 快门 → 预览「重拍 / 用这张」），
  * 不再跳到系统相机；长按「拍照」仍用系统相机。相机打不开（没有相机、被占用、绑定失败）时 [onFallback] 交给系统相机。
  * 照片写到 [file]（cache/camera/），确认后 [onDone]。界面固定黑底白字（取景器惯例，不跟主题）。
+ *
+ * 3.6.2（RJ 12-13 录屏：小米相机那样，丝滑变焦）：3:4 取景 + 九宫格；取景下面一排倍数（[CameraZoom.presets]），
+ * 点一下平滑切过去；按住倍数左右拖（或在刻度盘上拖）弹出半圆刻度盘连续变焦，越过档位轻震；双指捏合也能变焦；
+ * 点画面对焦（黄色角框）；左上角闪光灯 关 / 自动 / 开。
  */
 @Composable
 internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Unit, onFallback: () -> Unit) {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val haptic = rememberIrisFeedback()
+    val view = androidx.compose.ui.platform.LocalView.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val accent = com.iris.localai.ui.theme.Iris.colors.accent
     var front by remember { mutableStateOf(false) }
     var shot by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build() }
+    var flash by remember { mutableStateOf(ImageCapture.FLASH_MODE_OFF) }
+    val ratio = remember {
+        androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+            .setAspectRatioStrategy(androidx.camera.core.resolutionselector.AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
+    }
+    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setResolutionSelector(ratio).build() }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     var provider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    var camera by remember { mutableStateOf<androidx.camera.core.Camera?>(null) }
+    // 变焦：zoom 是目标倍数（拖动 / 捏合直接改，点档位时动画过去），每次变化交给相机
+    var zMin by remember { mutableStateOf(1f) }
+    var zMax by remember { mutableStateOf(1f) }
+    var zoom by remember { mutableStateOf(1f) }
+    val anim = remember { androidx.compose.animation.core.Animatable(1f) }
+    var dialAt by remember { mutableStateOf(0L) } // 刻度盘最后一次被拖的时刻（0 = 收起）
+    var dragging by remember { mutableStateOf(false) }
+    var focus by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
+    var focusAt by remember { mutableStateOf(0L) }
 
     DisposableEffect(Unit) {
         val f = ProcessCameraProvider.getInstance(context)
@@ -81,15 +119,42 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
     }
     LaunchedEffect(provider, front, shot) {
         val p = provider ?: return@LaunchedEffect
-        if (shot != null) { runCatching { p.unbindAll() }; return@LaunchedEffect }
+        if (shot != null) { runCatching { p.unbindAll() }; camera = null; return@LaunchedEffect }
         val sel = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
         val ok = runCatching {
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
-            val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+            val preview = Preview.Builder().setResolutionSelector(ratio).build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             p.unbindAll()
-            p.bindToLifecycle(owner, sel, preview, capture)
+            val cam = p.bindToLifecycle(owner, sel, preview, capture)
+            camera = cam
+            val zs = cam.cameraInfo.zoomState.value
+            zMin = zs?.minZoomRatio ?: 1f; zMax = zs?.maxZoomRatio ?: 1f
+            zoom = 1f.coerceIn(zMin, zMax); anim.snapTo(zoom)
         }.isSuccess
         if (!ok) onFallback()
+    }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { zoom to camera }.collect { (z, cam) -> runCatching { cam?.cameraControl?.setZoomRatio(z) } }
+    }
+    // 刻度盘：松手 1.2 s 后收起
+    LaunchedEffect(dialAt, dragging) {
+        if (dialAt == 0L || dragging) return@LaunchedEffect
+        kotlinx.coroutines.delay(1200); dialAt = 0L
+    }
+    LaunchedEffect(focusAt) { if (focusAt != 0L) { kotlinx.coroutines.delay(1300); focus = null } }
+    capture.flashMode = flash
+    val presets = remember(zMin, zMax) { CameraZoom.presets(zMin, zMax) }
+    fun setZoom(z: Float) {
+        val nz = CameraZoom.clamp(z, zMin, zMax)
+        if (CameraZoom.crossed(zoom, nz, presets) != null) view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        zoom = nz
+    }
+    fun animateTo(target: Float) {
+        scope.launch {
+            anim.snapTo(zoom)
+            anim.animateTo(CameraZoom.clamp(target, zMin, zMax), androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { zoom = value }
+        }
+        haptic.perform(FeedbackEvent.TOGGLE)
     }
     fun take() {
         if (busy) return
@@ -105,18 +170,99 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             },
         )
     }
+    val dialShown = dialAt != 0L || dragging
+    val dialAlpha by androidx.compose.animation.core.animateFloatAsState(if (dialShown) 1f else 0f, androidx.compose.animation.core.tween(180), label = "dial")
+    val zoomLabel = I18n.s(R.string.b362_zoom, CameraZoom.label(zoom))
+    // 档位行 + 刻度盘上的横向拖动
+    val dragZoom = Modifier.pointerInput(zMin, zMax) {
+        detectHorizontalDragGestures(
+            onDragStart = { dragging = true; dialAt = System.currentTimeMillis(); scope.launch { anim.stop() } },
+            onDragEnd = { dragging = false; dialAt = System.currentTimeMillis() },
+            onDragCancel = { dragging = false; dialAt = System.currentTimeMillis() },
+        ) { ch, dx -> ch.consume(); setZoom(CameraZoom.dragTo(zoom, dx, size.width.toFloat(), zMin, zMax)) }
+    }
 
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Color.Black)) {
             val s = shot
-            if (s == null) AndroidView({ previewView }, Modifier.fillMaxSize())
-            else ShotPreview(context, s)
-            // 顶部：关闭
-            Box(Modifier.statusBarsPadding().padding(12.dp)) {
-                RoundGlyph(Icons.Outlined.Close, I18n.s(R.string.chat_625fb2)) { onCancel() }
-            }
+            // 顶部：关闭 · 闪光灯
             Row(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 28.dp, end = 28.dp, bottom = 28.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FlatGlyph(Icons.Outlined.Close, I18n.s(R.string.chat_625fb2)) { onCancel() }
+                if (s == null && !front) {
+                    val (icon, label) = when (flash) {
+                        ImageCapture.FLASH_MODE_AUTO -> Icons.Outlined.FlashAuto to I18n.s(R.string.b362_flash_auto)
+                        ImageCapture.FLASH_MODE_ON -> Icons.Outlined.FlashOn to I18n.s(R.string.b362_flash_on)
+                        else -> Icons.Outlined.FlashOff to I18n.s(R.string.b362_flash_off)
+                    }
+                    FlatGlyph(icon, label, tint = if (flash == ImageCapture.FLASH_MODE_OFF) Color.White else accent) {
+                        flash = when (flash) { ImageCapture.FLASH_MODE_OFF -> ImageCapture.FLASH_MODE_AUTO; ImageCapture.FLASH_MODE_AUTO -> ImageCapture.FLASH_MODE_ON; else -> ImageCapture.FLASH_MODE_OFF }
+                        haptic.perform(FeedbackEvent.TOGGLE)
+                    }
+                }
+            }
+            // 取景 3:4
+            Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(androidx.compose.ui.graphics.RectangleShape)) {
+                if (s == null) {
+                    AndroidView({ previewView }, Modifier.fillMaxSize())
+                    Box(
+                        Modifier.fillMaxSize()
+                            .pointerInput(zMin, zMax) {
+                                detectTransformGestures { _, _, z, _ ->
+                                    if (z != 1f) { setZoom(zoom * z); dialAt = System.currentTimeMillis() }
+                                }
+                            }
+                            .pointerInput(camera) {
+                                detectTapGestures { pt ->
+                                    val cam = camera ?: return@detectTapGestures
+                                    val mp = previewView.meteringPointFactory.createPoint(pt.x, pt.y)
+                                    runCatching { cam.cameraControl.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(mp).build()) }
+                                    focus = pt; focusAt = System.currentTimeMillis()
+                                    haptic.perform(FeedbackEvent.TICK)
+                                }
+                            }
+                            .drawBehind { drawGrid() },
+                    )
+                    focus?.let { FocusBox(it) }
+                    if (dialAlpha > 0f) {
+                        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.3f).graphicsLayer { alpha = dialAlpha }.then(dragZoom)) {
+                            ZoomDial(zoom, zMin, zMax, accent, Modifier.fillMaxSize())
+                        }
+                    }
+                } else ShotPreview(context, s)
+            }
+            // 倍数档位
+            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+                if (s == null && presets.size > 1) {
+                    Row(
+                        Modifier.then(dragZoom).semantics { contentDescription = zoomLabel },
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val sel = CameraZoom.selected(zoom, presets)
+                        // 不在档位上时，最近的较小档显示当前倍数（像小米那样「1.8×」）
+                        val near = if (sel >= 0) sel else presets.indexOfLast { it <= zoom }.coerceAtLeast(0)
+                        presets.forEachIndexed { i, p ->
+                            val on = i == near
+                            Box(
+                                Modifier.size(40.dp).clip(CircleShape).background(if (on) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+                                    .clickable(onClickLabel = I18n.s(R.string.b362_zoom, CameraZoom.label(p))) { animateTo(p) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    if (on) CameraZoom.label(if (sel >= 0) p else zoom, selected = true) else CameraZoom.label(p),
+                                    style = IrisType.label, color = if (on) accent else Color.White.copy(alpha = 0.85f), maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth())
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 32.dp, end = 32.dp, bottom = 28.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -129,8 +275,12 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                             .clickable(interaction, indication = null, enabled = !busy) { take() }
                             .semantics { contentDescription = I18n.s(R.string.b360_shutter) },
                         contentAlignment = Alignment.Center,
-                    ) { Box(Modifier.size(60.dp).clip(CircleShape).background(if (busy) Color.White.copy(alpha = 0.5f) else Color.White)) }
-                    RoundGlyph(Icons.Outlined.FlipCameraAndroid, I18n.s(R.string.b360_flip)) { front = !front }
+                    ) { Box(Modifier.size(62.dp).clip(CircleShape).background(if (busy) Color.White.copy(alpha = 0.5f) else Color.White)) }
+                    var turns by remember { mutableStateOf(0f) }
+                    val rot by androidx.compose.animation.core.animateFloatAsState(turns, androidx.compose.animation.core.tween(380), label = "flip")
+                    Box(Modifier.graphicsLayer { rotationZ = rot }) {
+                        RoundGlyph(Icons.Outlined.FlipCameraAndroid, I18n.s(R.string.b360_flip)) { front = !front; turns += 180f }
+                    }
                 } else {
                     PillButton(Icons.Outlined.Refresh, I18n.s(R.string.b360_retake)) { s.delete(); shot = null }
                     PillButton(Icons.Outlined.Check, I18n.s(R.string.b360_use), primary = true) { onDone(s) }
@@ -138,6 +288,90 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             }
         }
     }
+}
+
+/** 九宫格细线。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrid() {
+    val c = Color.White.copy(alpha = 0.22f)
+    for (k in 1..2) {
+        val x = size.width * k / 3f; val y = size.height * k / 3f
+        drawLine(c, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), strokeWidth = 1f)
+        drawLine(c, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = 1f)
+    }
+}
+
+/** 对焦框：黄色四角，出现时从大缩到正常。 */
+@Composable
+private fun FocusBox(at: androidx.compose.ui.geometry.Offset) {
+    val sc = remember(at) { androidx.compose.animation.core.Animatable(1.4f) }
+    LaunchedEffect(at) { sc.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f)) }
+    val yellow = Color(0xFFFFC53D)
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        val half = 36.dp.toPx() * sc.value
+        val arm = 12.dp.toPx() * sc.value
+        val w = 1.5.dp.toPx()
+        val l = at.x - half; val t = at.y - half; val r = at.x + half; val b = at.y + half
+        fun seg(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(yellow, androidx.compose.ui.geometry.Offset(x1, y1), androidx.compose.ui.geometry.Offset(x2, y2), strokeWidth = w)
+        seg(l, t, l + arm, t); seg(l, t, l, t + arm)
+        seg(r, t, r - arm, t); seg(r, t, r, t + arm)
+        seg(l, b, l + arm, b); seg(l, b, l, b - arm)
+        seg(r, b, r - arm, b); seg(r, b, r, b - arm)
+    }
+}
+
+/**
+ * 半圆刻度盘：圆心在取景下边以下，露出上半段弧。刻度按对数排（[CameraZoom.angle]），档位是长刻度 + 倍数 + 焦距小字，
+ * 正上方是当前倍数（主题色）。随 [zoom] 转动。
+ */
+@Composable
+private fun ZoomDial(zoom: Float, min: Float, max: Float, accent: Color, modifier: Modifier) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val ticks = remember(min, max) { CameraZoom.ticks(min, max) }
+    val big = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = Color.White)
+    val small = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = Color.White.copy(alpha = 0.7f))
+    val cur = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+    androidx.compose.foundation.Canvas(modifier) {
+        val r = size.width * 0.62f
+        val cx = size.width / 2f
+        val cy = size.height * 0.28f + r // 弧顶在盘区约 28% 高处
+        drawCircle(Color.Black.copy(alpha = 0.45f), radius = r, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        drawCircle(Color.White.copy(alpha = 0.18f), radius = r, center = androidx.compose.ui.geometry.Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
+        val limit = 1.3f
+        for ((v, major) in ticks) {
+            val a = CameraZoom.angle(v, zoom)
+            if (kotlin.math.abs(a) > limit) continue
+            val sin = kotlin.math.sin(a); val cos = kotlin.math.cos(a)
+            val len = if (major) 14.dp.toPx() else 7.dp.toPx()
+            val o = androidx.compose.ui.geometry.Offset(cx + sin * r, cy - cos * r)
+            val i = androidx.compose.ui.geometry.Offset(cx + sin * (r - len), cy - cos * (r - len))
+            drawLine(Color.White.copy(alpha = if (major) 0.9f else 0.45f), o, i, strokeWidth = if (major) 1.6f else 1f)
+            if (major && kotlin.math.abs(a) > 0.12f) {
+                val tr = r - 26.dp.toPx()
+                val lab = measurer.measure(CameraZoom.label(v), big)
+                val mm = measurer.measure("${CameraZoom.focalMm(v)}mm", small)
+                val px = cx + sin * tr; val py = cy - cos * tr
+                rotate(Math.toDegrees(a.toDouble()).toFloat(), androidx.compose.ui.geometry.Offset(px, py)) {
+                    drawText(lab, topLeft = androidx.compose.ui.geometry.Offset(px - lab.size.width / 2f, py - lab.size.height / 2f))
+                    drawText(mm, topLeft = androidx.compose.ui.geometry.Offset(px - mm.size.width / 2f, py + lab.size.height / 2f))
+                }
+            }
+        }
+        // 正上方：当前倍数
+        val top = androidx.compose.ui.geometry.Offset(cx, cy - r)
+        drawLine(accent, top, androidx.compose.ui.geometry.Offset(cx, cy - r + 18.dp.toPx()), strokeWidth = 2.5f)
+        val now = measurer.measure(CameraZoom.label(zoom, selected = true), cur)
+        val nmm = measurer.measure("${CameraZoom.focalMm(zoom)}mm", small.copy(color = accent))
+        drawText(now, topLeft = androidx.compose.ui.geometry.Offset(cx - now.size.width / 2f, cy - r + 22.dp.toPx()))
+        drawText(nmm, topLeft = androidx.compose.ui.geometry.Offset(cx - nmm.size.width / 2f, cy - r + 22.dp.toPx() + now.size.height))
+    }
+}
+
+@Composable
+private fun FlatGlyph(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp)) }
 }
 
 @Composable

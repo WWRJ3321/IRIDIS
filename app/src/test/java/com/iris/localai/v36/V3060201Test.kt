@@ -1,0 +1,70 @@
+package com.iris.localai.v36
+
+import com.iris.localai.ui.chat.CameraZoom
+import com.iris.localai.ui.chat.GlitchInput
+import com.iris.localai.voice.DictationText
+import com.iris.localai.engine.geniex.GenieX
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** 3.6.2：相机变焦逻辑、语音「解码」效果、听写末尾不丢字、GenieX 0.13.0。 */
+class V3060201Test {
+    private fun src(rel: String) = File("src/main/java/com/iris/localai/$rel").let { if (it.exists()) it else File("app/" + it.path) }.readText()
+
+    @Test fun zoomPresets() {
+        assertEquals(listOf(0.6f, 1f, 2f, 5f, 10f), CameraZoom.presets(0.6f, 20f))
+        assertEquals(listOf(1f, 2f, 5f), CameraZoom.presets(1f, 8f))
+        assertEquals(listOf(1f), CameraZoom.presets(1f, 1f))
+        assertEquals("1×", CameraZoom.label(1f, true)); assertEquals("2.5", CameraZoom.label(2.5f)); assertEquals("0.6", CameraZoom.label(0.6f))
+        assertEquals(0, CameraZoom.selected(1.02f, listOf(1f, 2f))); assertEquals(-1, CameraZoom.selected(1.5f, listOf(1f, 2f)))
+        assertEquals(24, CameraZoom.focalMm(1f)); assertEquals(60, CameraZoom.focalMm(2.5f))
+    }
+
+    @Test fun zoomDragAndDial() {
+        // 左拖放大、右拖缩小，夹在范围内
+        assertTrue(CameraZoom.dragTo(1f, -100f, 1000f, 0.6f, 10f) > 1f)
+        assertTrue(CameraZoom.dragTo(1f, 100f, 1000f, 0.6f, 10f) < 1f)
+        assertEquals(10f, CameraZoom.dragTo(9f, -100000f, 1000f, 0.6f, 10f), 1e-4f)
+        assertEquals(0f, CameraZoom.angle(2f, 2f), 1e-6f)
+        assertTrue(CameraZoom.angle(4f, 2f) > 0f && CameraZoom.angle(1f, 2f) < 0f)
+        // 对数：1→2 和 5→10 角度一样
+        assertEquals(CameraZoom.angle(2f, 1f), CameraZoom.angle(10f, 5f), 1e-5f)
+        val t = CameraZoom.ticks(0.6f, 10f)
+        assertTrue(t.first().first == 0.6f && t.last().first == 10f)
+        assertTrue(t.filter { it.second }.map { it.first }.containsAll(listOf(0.6f, 1f, 2f, 5f, 10f)))
+        assertEquals(2f, CameraZoom.crossed(1.8f, 2.1f, listOf(1f, 2f)))
+        assertNull(CameraZoom.crossed(1.2f, 1.5f, listOf(1f, 2f)))
+    }
+
+    @Test fun decodeGlitch() {
+        // 从左到右依次解出，最后一个也在动画结束前完全显出
+        assertTrue(GlitchInput.resolveAt(0, 5) < GlitchInput.resolveAt(4, 5))
+        assertEquals(1f, GlitchInput.realAlpha(0.95f, 4, 5), 0f)
+        assertEquals(0f, GlitchInput.realAlpha(0.2f, 0, 5), 0f)
+        assertTrue(GlitchInput.scramble(3, 2, 7) in GlitchInput.SCRAMBLE)
+        val s = src("ui/chat/ComposerGlitch.kt")
+        assertFalse("不再画坐标标签", s.contains("GlitchInput.label("))
+        assertTrue(s.contains("GlitchInput.scramble("))
+    }
+
+    @Test fun dictationKeepsTail() {
+        assertEquals(1000, DictationText.tailStart(true, 1000, 1000 + 16000, 16000))
+        assertEquals(-1, DictationText.tailStart(false, 1000, 30000, 16000))
+        assertEquals(-1, DictationText.tailStart(true, 1000, 1000 + 4000, 16000))
+        // 定稿只是实时文字的开头一截 → 保留实时文字
+        assertEquals("你好呀有什么我可以帮你的吗", DictationText.pickFinal("你好呀有什么我", "你好呀有什么我可以帮你的吗"))
+        assertEquals("你好呀，有什么可以帮你？", DictationText.pickFinal("你好呀，有什么可以帮你？", "你好呀有什么可以帮你"))
+        assertEquals("实时", DictationText.pickFinal("", "实时"))
+        assertEquals("改写了", DictationText.pickFinal("改写了", "别的字"))
+        assertTrue(src("ui/chat/ChatScreen.kt").contains("DictationText.pickFinal(text, shown)"))
+    }
+
+    @Test fun geniex013() {
+        assertEquals("0.13.0", GenieX.VERSION)
+        assertEquals("2.51", GenieX.QAIRT_VERSION)
+    }
+}

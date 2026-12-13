@@ -43,9 +43,8 @@ class V3050701Test {
         // 藏字和叠层都只认没过期的段
         assertTrue(s.contains("val live = g.live()"))
         assertTrue(s.indexOf("val live = g.live()") != s.lastIndexOf("val live = g.live()"))
-        // 只最新一段挂标签 / 追踪线，线贴行底
-        assertTrue(s.contains("if (burst !== newest) continue"))
-        assertTrue(s.contains("Offset(bx.left, bx.bottom - 1f)"))
+        // 3.6.2：只最新一段画光标 / 细线
+        assertTrue(s.contains("if (burst !== newest || p >= 1f) continue"))
         // 自己改字时收掉
         assertTrue(src("ui/chat/Composer.kt").contains("if (glitch.active()) glitch.reset()"))
     }

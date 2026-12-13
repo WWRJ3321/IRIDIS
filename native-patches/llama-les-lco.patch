@@ -1,5 +1,5 @@
 diff --git a/include/llama.h b/include/llama.h
-index 54f7e78..297d848 100644
+index 0ebbf5b1ee02b9a7bbc3dbc96b075fcd5dcf21b5..f1720523d3a10bd9556af7084d7d00af2a83d0f1 100644
 --- a/include/llama.h
 +++ b/include/llama.h
 @@ -363,6 +363,12 @@ extern "C" {
@@ -41,7 +41,7 @@ index 54f7e78..297d848 100644
      LLAMA_API void llama_set_mmap_prefetch(bool on);
  
 diff --git a/src/llama-arch.cpp b/src/llama-arch.cpp
-index 7ce297e..05f7cd1 100644
+index 7ce297e19a85b2b48c5004ccf92b582a3d8f376e..05f7cd12b8f2a2ca1ec6ae844f0a485e45cd61c9 100644
 --- a/src/llama-arch.cpp
 +++ b/src/llama-arch.cpp
 @@ -561,6 +561,8 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
@@ -63,7 +63,7 @@ index 7ce297e..05f7cd1 100644
      {LLM_TENSOR_SSM_X,                      {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
      {LLM_TENSOR_SSM_DT,                     {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
 diff --git a/src/llama-arch.h b/src/llama-arch.h
-index 9e7eb99..9887249 100644
+index 9e7eb99aaea9e6da9f5cc5a4be9f299b3d2ae907..9887249f35faf79d3a2a489a12bfbc7564b16085 100644
 --- a/src/llama-arch.h
 +++ b/src/llama-arch.h
 @@ -594,6 +594,8 @@ enum llm_tensor {
@@ -76,10 +76,10 @@ index 9e7eb99..9887249 100644
      LLM_TENSOR_FFN_NORM,
      LLM_TENSOR_FFN_POST_NORM,
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index 8b30d22..f2df51f 100644
+index 2160514a0035e633d80a88c6f25a77a0b0692970..d8fd9c8857b8acd44c5b9d6b5ecca294113dc666 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
-@@ -322,6 +322,22 @@ llama_context::llama_context(
+@@ -332,6 +332,22 @@ llama_context::llama_context(
  
      cparams.n_ubatch = std::min(cparams.n_batch, params.n_ubatch == 0 ? params.n_batch : params.n_ubatch);
  
@@ -102,7 +102,7 @@ index 8b30d22..f2df51f 100644
      cparams.n_outputs_max = params.n_outputs_max == 0 || llama_model_has_encoder(&model) ? cparams.n_batch : params.n_outputs_max;
      cparams.n_outputs_max_per_seq = params.n_outputs_max_per_seq == 0 ?
              cparams.n_outputs_max : std::min(params.n_outputs_max_per_seq, cparams.n_outputs_max);
-@@ -2025,6 +2041,15 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
+@@ -2045,6 +2061,15 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
          ret = status;
          return nullptr;
      }
@@ -119,18 +119,10 @@ index 8b30d22..f2df51f 100644
      ret = GGML_STATUS_SUCCESS;
  
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index c98f97e..ec20f7f 100644
+index 081333d2ae57fbc7b1e44f28100938cbe3943238..7ed7d4f9a467cca239f60d9cf08ece05c8a4ebcd 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
-@@ -659,6 +659,7 @@ llama_file::~llama_file() = default;
- 
- size_t llama_file::tell() const { return pimpl->tell(); }
- size_t llama_file::size() const { return pimpl->size; }
-+std::string llama_file::path() const { return pimpl->fname; }
- 
- size_t llama_file::read_alignment() const { return pimpl->read_alignment(); }
- bool llama_file::has_direct_io() const { return pimpl->has_direct_io(); }
-@@ -736,7 +737,9 @@ struct llama_mmap::impl {
+@@ -738,7 +738,9 @@ struct llama_mmap::impl {
                      strerror(errno));
          }
          // MAP_POPULATE would fault in the lazy ranges too
@@ -142,7 +134,7 @@ index c98f97e..ec20f7f 100644
          addr = mmap(NULL, file->size(), PROT_READ, flags, fd, 0);
          if (addr == MAP_FAILED) {
 diff --git a/src/llama-mmap.h b/src/llama-mmap.h
-index c5829f0..eab7dd9 100644
+index 580df5295f96bb4046738faf574c736ff153bd5e..2104d7382449f7d3b87094226047017b37d38d78 100644
 --- a/src/llama-mmap.h
 +++ b/src/llama-mmap.h
 @@ -3,6 +3,7 @@
@@ -153,17 +145,16 @@ index c5829f0..eab7dd9 100644
  #include <vector>
  #include <cstdio>
  
-@@ -24,6 +25,8 @@ struct llama_file {
+@@ -24,6 +25,7 @@ struct llama_file {
  
      size_t tell() const;
      size_t size() const;
-+    // IRIDIS LCO: path this file was opened from (the LES slot runtime preadv()s it by path)
-+    std::string path() const;
++    // IRIDIS LCO: path() (upstream since #33698) is the path the LES slot runtime preadv()s
  
      int file_id() const; // fileno overload
  
 diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
-index 3662037..d46f58f 100644
+index 36620376f31e753e21209735a1ab357b2ba52042..d46f58f06ce668c5aae815813d33d3e3cc3b9f71 100644
 --- a/src/llama-model-loader.cpp
 +++ b/src/llama-model-loader.cpp
 @@ -1737,7 +1737,81 @@ void llama_model_loader::done_getting_tensors(bool partial) const {
@@ -259,7 +250,7 @@ index 3662037..d46f58f 100644
              std::unique_ptr<llama_mmap> mapping = std::make_unique<llama_mmap>(file.get(), prefetch_size, is_numa,
                      lazy.for_file(idx));
 diff --git a/src/llama-model-loader.h b/src/llama-model-loader.h
-index cf8b68a..78bafc2 100644
+index cf8b68a88f0d0bcfc7af4cc4aed759130a90aba5..78bafc2845bd3d025a4ea568ca440b21a3f781d7 100644
 --- a/src/llama-model-loader.h
 +++ b/src/llama-model-loader.h
 @@ -28,6 +28,16 @@ enum llama_fver {
@@ -308,10 +299,10 @@ index cf8b68a..78bafc2 100644
      // byte range within a mapped file
      struct mapping_range {
 diff --git a/src/llama-model.cpp b/src/llama-model.cpp
-index aed5009..08945df 100644
+index d718c56010843fa5d8681198c793360dcbcea6c9..c31010b2745ad7ea0f13d8568d3bf081b2c6e3d9 100644
 --- a/src/llama-model.cpp
 +++ b/src/llama-model.cpp
-@@ -1513,6 +1513,9 @@ struct llama_model::impl {
+@@ -1534,6 +1534,9 @@ struct llama_model::impl {
  
      bool has_tensor_overrides;
      std::unique_ptr<llama_moe_experts> moe_experts;
@@ -321,7 +312,7 @@ index aed5009..08945df 100644
  
      std::vector<float> tensor_split_owned;
  };
-@@ -1590,7 +1593,8 @@ llama_model::llama_model(const llama_model_params & params) : params(params), pi
+@@ -1611,7 +1614,8 @@ llama_model::llama_model(const llama_model_params & params) : params(params), pi
  
      const bool has_experts = params.moe_experts_path && params.moe_experts_path[0] != '\0';
      const bool has_slots = params.moe_slot_bank > 0;
@@ -331,7 +322,7 @@ index aed5009..08945df 100644
          throw std::invalid_argument("MoE experts path and slot bank size must be set together");
      }
      if (has_experts) {
-@@ -1832,9 +1836,12 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
+@@ -1853,9 +1857,12 @@ void llama_model_base::load_hparams(llama_model_loader & ml) {
      // per-arch hparams
      load_arch_hparams(ml);
  
@@ -346,7 +337,7 @@ index aed5009..08945df 100644
          }
          if (pimpl->moe_experts->expert_count() != (int32_t) hparams.n_expert ||
              pimpl->moe_experts->expert_used_count() != (int32_t) hparams.n_expert_used()) {
-@@ -2089,7 +2096,9 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+@@ -2110,7 +2117,9 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
  
      load_prec_policy(ml);
  
@@ -357,7 +348,7 @@ index aed5009..08945df 100644
      pimpl->mappings.reserve(ml.mappings.size());
  
      // create the backend buffers
-@@ -2238,6 +2247,12 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+@@ -2259,6 +2268,12 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
          if (!ml.load_all_data(ctx, bufs, use_mlock ? &pimpl->mlock_mmaps : NULL, params.progress_callback, params.progress_callback_user_data)) {
              return false;
          }
@@ -370,7 +361,7 @@ index aed5009..08945df 100644
      }
  
      if (use_mmap_buffer) {
-@@ -3148,6 +3163,245 @@ float llama_model::get_yarn_attn_factor(const llama_cparams & cparams) const {
+@@ -3186,6 +3201,245 @@ float llama_model::get_yarn_attn_factor(const llama_cparams & cparams) const {
      return yarn;
  }
  
@@ -616,7 +607,7 @@ index aed5009..08945df 100644
  bool llama_model::moe_slot_bank_enabled() const {
      return pimpl->moe_experts != nullptr;
  }
-@@ -3959,6 +4213,7 @@ llama_model_params llama_model_default_params() {
+@@ -3997,6 +4251,7 @@ llama_model_params llama_model_default_params() {
          /*.kv_overrides                =*/ nullptr,
          /*.moe_experts_path            =*/ nullptr,
          /*.moe_slot_bank               =*/ 0,
@@ -625,7 +616,7 @@ index aed5009..08945df 100644
          /*.check_tensors               =*/ false,
          /*.use_extra_bufts             =*/ true,
 diff --git a/src/llama-model.h b/src/llama-model.h
-index 59eddf2..ab6a1b9 100644
+index 1b66feb718932ecd7bbe44be35900c44ac521bb1..162f0963ebe42a4761d66d39716db01aacd108bf 100644
 --- a/src/llama-model.h
 +++ b/src/llama-model.h
 @@ -365,6 +365,9 @@ struct llama_layer {
@@ -638,7 +629,7 @@ index 59eddf2..ab6a1b9 100644
      struct ggml_tensor * ffn_gate_exps     = nullptr;
      struct ggml_tensor * ffn_down_exps     = nullptr;
      struct ggml_tensor * ffn_up_exps       = nullptr;
-@@ -1071,6 +1074,10 @@ struct llama_model {
+@@ -1081,6 +1084,10 @@ struct llama_model {
      virtual float get_yarn_attn_factor(const llama_cparams & cparams) const;
  
      bool moe_slot_bank_enabled() const;
@@ -649,7 +640,7 @@ index 59eddf2..ab6a1b9 100644
      int32_t moe_slot_bank_size() const;
      /// 每层 decode 窗口宽度（slot 数），0 = 未启用。
      /// 由 `LLAMA_MOE_DECODE_WINDOW` 决定（`auto` = bank / MoE 层数）。
-@@ -1174,6 +1181,9 @@ struct llama_model_base : public llama_model {
+@@ -1184,6 +1191,9 @@ struct llama_model_base : public llama_model {
      /// experts manifest 里的形状/类型建出来。仍然放在「自己分配」的 buft 上，
      /// 理由与 create_tensor_own_alloc 相同。
      ggml_tensor * create_expert_tensor_from_manifest(llama_model_loader & ml, const LLM_TN_IMPL & tn, const std::initializer_list<int64_t> & ne, enum ggml_type type);
@@ -660,7 +651,7 @@ index 59eddf2..ab6a1b9 100644
      // helper: try merged gate_up_exps first, fall back to separate gate and up
      void create_tensor_gate_up_exps(llama_layer & layer, int bid, int64_t n_embd_,
 diff --git a/src/llama-moe-experts.cpp b/src/llama-moe-experts.cpp
-index 316631b..770e731 100644
+index 316631ba50f8ed832bd9be8b3c7813e200bc164f..770e731e7fcb98b09bc1c56a438b024d414e1356 100644
 --- a/src/llama-moe-experts.cpp
 +++ b/src/llama-moe-experts.cpp
 @@ -170,3 +170,220 @@ int32_t llama_moe_experts::layer_count() const {
@@ -885,7 +876,7 @@ index 316631b..770e731 100644
 +    return layer >= 0 && (size_t) layer < n_ff_exp_layer.size() ? n_ff_exp_layer[(size_t) layer] : 0;
 +}
 diff --git a/src/llama-moe-experts.h b/src/llama-moe-experts.h
-index b06f765..63e7bf1 100644
+index b06f7650d8a62ace84e1a97c26e67393461b2cb6..63e7bf104ec2bd305fc6d77229f43038a24c23d5 100644
 --- a/src/llama-moe-experts.h
 +++ b/src/llama-moe-experts.h
 @@ -4,13 +4,19 @@
@@ -946,7 +937,7 @@ index b06f765..63e7bf1 100644
      std::unordered_map<std::string, llama_moe_experts_entry> entries;
  };
 diff --git a/src/llama-moe-slot.cpp b/src/llama-moe-slot.cpp
-index f6fded8..59fb282 100644
+index f6fded8d473d1ee57d1bb552184e3dee38869ae7..59fb282cf0b4d7c7e8993dc34858a3ab1a7b9e00 100644
 --- a/src/llama-moe-slot.cpp
 +++ b/src/llama-moe-slot.cpp
 @@ -1,6 +1,7 @@
@@ -1585,7 +1576,7 @@ index f6fded8..59fb282 100644
 +    return true;
 +}
 diff --git a/src/llama-moe-slot.h b/src/llama-moe-slot.h
-index a6d0992..b9b7667 100644
+index a6d09929ba923a57e1a4ed1ee7fa1ff9e0398bb7..b9b7667276d2af1758f55c3b5f620dea451c3f2d 100644
 --- a/src/llama-moe-slot.h
 +++ b/src/llama-moe-slot.h
 @@ -1,8 +1,10 @@
@@ -1640,7 +1631,7 @@ index a6d0992..b9b7667 100644
          ggml_tensor * dst,
          const ggml_tensor * src,
 diff --git a/src/models/minicpm5-moe.cpp b/src/models/minicpm5-moe.cpp
-index cf0ceba..d44e799 100644
+index cf0ceba0d37b80902a16df135331275c7828487e..d44e799b76fff958af8404a1434c66a9bea059cb 100644
 --- a/src/models/minicpm5-moe.cpp
 +++ b/src/models/minicpm5-moe.cpp
 @@ -1,4 +1,6 @@

@@ -15,18 +15,18 @@ class V241GenieXTest {
     private fun file(p: String) = listOf(File(p), File("app/$p")).first { it.exists() }
 
     @Test fun runtimeIsPinnedToTheNewAar() {
-        assertEquals("0.12.0", GenieX.VERSION)
+        assertEquals("0.13.0", GenieX.VERSION)
         assertEquals("2.51", GenieX.QAIRT_VERSION)
-        assertEquals(91_968_331L, GenieXLibs.AAR_BYTES)
-        assertEquals("a758c08c5a5e6ad93cead3ff933c91fb64ff13bb8dd91054c3238ebe6da4b645", GenieXLibs.AAR_SHA256)
-        assertTrue(GenieXLibs.AAR_URLS.all { "/geniex-android/0.12.0/geniex-android-0.12.0.aar" in it })
+        assertEquals(95_441_574L, GenieXLibs.AAR_BYTES)
+        assertEquals("c17fbc62efd09f2c56e4dbd1147e71319a56781b2ceb40e3654642904462cafe", GenieXLibs.AAR_SHA256)
+        assertTrue(GenieXLibs.AAR_URLS.all { "/geniex-android/0.13.0/geniex-android-0.13.0.aar" in it })
         assertEquals(27, GenieXLibs.PINS.size)
         assertTrue(GenieXLibs.PINS.values.all { it.sha256.matches(Regex("[0-9a-f]{64}")) && it.size > 10_000 })
         assertEquals(4158224L, GenieXLibs.PINS.getValue("libQnnHtp.so").size)
         for (a in listOf(73, 75, 79, 81)) GenieXLibs.forArch(a) // every arch resolves all its pins
         val mb = GenieXLibs.installedBytes(81) / (1 shl 20)
         assertTrue("installed $mb MB", mb in 40..60)
-        assertTrue(file("../gradle/libs.versions.toml").readText().contains("geniex = \"0.12.0\""))
+        assertTrue(file("../gradle/libs.versions.toml").readText().contains("geniex = \"0.13.0\""))
     }
 
     @Test fun olderRuntimeAsksForADownload() {

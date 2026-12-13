@@ -1,8 +1,8 @@
 diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
-index 515e202..36916e3 100644
+index dea615bd631efa4939358da2562c56b48fad6e28..b55958989874052b5693e0ead98916556f6fa63b 100644
 --- a/ggml/src/ggml-backend.cpp
 +++ b/ggml/src/ggml-backend.cpp
-@@ -2229,6 +2229,20 @@ static bool ggml_backend_sched_copy_input(ggml_backend_sched_t sched, struct ggm
+@@ -2297,6 +2297,20 @@ static bool ggml_backend_sched_copy_input(ggml_backend_sched_t sched, struct ggm
      return false;
  }
  
@@ -23,7 +23,7 @@ index 515e202..36916e3 100644
  // the inputs of the next split that are computed on the backend of this split before it, and copied to host memory,
  // are copied before this split computes, so that the next split waits for these copies instead of this split
  // e.g. a CPU split runs while a GPU split computes, if it reads only the results of the earlier splits
-@@ -2271,6 +2285,20 @@ static void ggml_backend_sched_prefetch_inputs(ggml_backend_sched_t sched, int s
+@@ -2339,6 +2353,20 @@ static void ggml_backend_sched_prefetch_inputs(ggml_backend_sched_t sched, int s
              continue;
          }
  

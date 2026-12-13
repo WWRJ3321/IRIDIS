@@ -2711,4 +2711,11 @@
     <string name="b360_n3">Spracheingabe kennt jetzt Hotwords: Namen und Begriffe unter Einstellungen › Sprache eintragen, gleich klingende Wörter werden durch deine ersetzt.</string>
     <string name="b361_n1">Das Logo auf der Startseite bewegt sich jetzt: Es dreht sich beim Erscheinen herein, schwebt zweimal sanft und kommt zur Ruhe. Antippen lässt es zusammendrücken und zurückfedern.</string>
     <string name="b361_n2">Die Begrüßung auf der Startseite tippt sich jetzt Zeichen für Zeichen mit blinkendem Cursor, auch Feiertagsgrüße und Easter-Egg-Sprüche.</string>
+    <string name="b362_flash_off">Blitz: aus</string>
+    <string name="b362_flash_auto">Blitz: automatisch</string>
+    <string name="b362_flash_on">Blitz: an</string>
+    <string name="b362_zoom">Zoom %1$s×</string>
+    <string name="b362_n1">Neue eigene Kamera: 3:4-Sucher mit Raster und Zoomstufen darunter. Stufe halten und seitlich ziehen öffnet ein Zoomrad für stufenloses Zoomen, Zwei-Finger-Zoom geht auch. Tippen zum Fokussieren, Blitz oben links.</string>
+    <string name="b362_n2">Spracheingabe zeigt jetzt einen Decode-Effekt: Neue Wörter erscheinen als flackernde Zeichen und werden von links nach rechts zu Text, ohne Blöcke oder Koordinaten. Außerdem gehen die letzten Wörter nicht mehr verloren, wenn man beim Sprechen loslässt.</string>
+    <string name="b362_n3">Engine-Update: integriertes llama.cpp jetzt b13171, GenieX für Snapdragon-NPUs 0.13.0 (NPU-Laufzeit in den Einstellungen einmal neu laden).</string>
 </resources>

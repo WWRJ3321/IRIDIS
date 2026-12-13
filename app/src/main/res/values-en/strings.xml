@@ -2711,4 +2711,11 @@
     <string name="b360_n3">Voice input now supports hotwords: add names and terms in Settings › Voice, and words that sound the same are replaced with yours.</string>
     <string name="b361_n1">The home logo now moves: it spins in as it appears, floats gently twice and settles. Tap it and it squishes and bounces back.</string>
     <string name="b361_n2">The home greeting now types itself out letter by letter with a blinking cursor, holiday greetings and easter-egg murmurs included.</string>
+    <string name="b362_flash_off">Flash: off</string>
+    <string name="b362_flash_auto">Flash: auto</string>
+    <string name="b362_flash_on">Flash: on</string>
+    <string name="b362_zoom">Zoom %1$s×</string>
+    <string name="b362_n1">The built-in camera has a new look: a 3:4 viewfinder with a grid and a row of zoom steps. Hold a step and drag sideways for a smooth zoom dial, or pinch. Tap to focus; flash is at the top left.</string>
+    <string name="b362_n2">Voice typing now shows a decode effect: new words start as flickering symbols and resolve into text left to right, with no more blocks or coordinates. Also fixed the last words being dropped when you let go while still talking.</string>
+    <string name="b362_n3">Engine update: built-in llama.cpp is now b13171 and GenieX for Snapdragon NPUs is 0.13.0 (download the NPU runtime once more in Settings).</string>
 </resources>

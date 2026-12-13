@@ -966,7 +966,7 @@ private fun ChatScreenContent(
                                 }
                                 dictBase = null
                                 // 定稿：整段识别结果替换实时文字；整段没认出时保留实时文字。
-                                input = com.iris.localai.voice.DictationText.join(base, text.ifBlank { shown.orEmpty() })
+                                input = com.iris.localai.voice.DictationText.join(base, com.iris.localai.voice.DictationText.pickFinal(text, shown))
                             }
                         }
                     },

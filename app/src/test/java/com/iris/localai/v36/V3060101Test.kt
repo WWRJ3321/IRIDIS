@@ -16,9 +16,8 @@ class V3060101Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(g.contains("versionName = \"3.6.1\"") && g.contains("versionCode = 3060101"))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.6.1", r.version)
+        assertTrue(Regex("versionCode = 306\\d{4}").containsMatchIn(g)) // 3.6.2 起不再是第一条
+        val r = UpdateNotes.RELEASES.first { it.version == "3.6.1" }
         assertTrue(r.items.all { it.res != 0 })
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val x = root("app/src/main/res/$d/strings.xml")

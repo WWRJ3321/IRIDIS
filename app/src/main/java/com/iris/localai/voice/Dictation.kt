@@ -135,6 +135,7 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         val segments = withContext(Dispatchers.Default) {
             val vad = recognizer.newVad(minSilenceSec = 0.4f)
             val found = ArrayList<FloatArray>()
+            var lastEnd = 0
             try {
                 val window = FloatArray(VAD_WINDOW)
                 var i = 0
@@ -142,10 +143,15 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
                     clip.copyInto(window, 0, i, i + VAD_WINDOW)
                     vad.acceptWaveform(window)
                     i += VAD_WINDOW
-                    while (!vad.empty()) { found.add(vad.front().samples); vad.pop() }
+                    while (!vad.empty()) { val f = vad.front(); found.add(f.samples); lastEnd = maxOf(lastEnd, f.start + f.samples.size); vad.pop() }
                 }
+                val speaking = vad.isSpeechDetected()
                 vad.flush()
-                while (!vad.empty()) { found.add(vad.front().samples); vad.pop() }
+                while (!vad.empty()) { val f = vad.front(); found.add(f.samples); lastEnd = maxOf(lastEnd, f.start + f.samples.size); vad.pop() }
+                // 3.6.2（RJ 12-13 录屏：松手时还在说，末尾「可以帮你的吗」丢了）：VAD 没把最后一段吐出来时，
+                // 把最后一段之后的音频（最多 15 s）也送去识别。
+                val tail = DictationText.tailStart(speaking, lastEnd, clip.size, ASR_SAMPLE_RATE)
+                if (tail >= 0) found.add(clip.copyOfRange(maxOf(tail, clip.size - MAX_TENTATIVE), clip.size))
             } finally {
                 vad.release()
             }
@@ -199,6 +205,25 @@ class LivePartial {
 
 /** 把听写文字接到输入框原有内容后面。 */
 object DictationText {
+    /**
+     * 3.6.2：松手时还在说话（VAD 仍判为说话）而最后吐出的一段离结尾还差 0.5 s 以上 → 从那里起的尾巴要补识别，返回起点；否则 -1。
+     * 什么都没吐出（[lastEnd] = 0）时整段从 0 开始。
+     */
+    fun tailStart(speaking: Boolean, lastEnd: Int, size: Int, rate: Int): Int =
+        if (speaking && size - lastEnd > rate / 2) lastEnd else -1
+
+    /**
+     * 3.6.2：定稿用哪段字。整段识别结果为空、或只是实时文字的开头一截（明显更短）时，保留实时文字，不让松手后字变少。
+     * 比较时忽略标点和空白。
+     */
+    fun pickFinal(final: String, shown: String?): String {
+        val live = shown.orEmpty()
+        if (final.isBlank()) return live
+        fun core(t: String) = t.filter { it.isLetterOrDigit() }
+        val f = core(final); val l = core(live)
+        return if (l.length > f.length + 1 && l.startsWith(f)) live else final
+    }
+
     fun join(base: String, add: String): String = when {
         add.isBlank() -> base
         base.isBlank() -> add

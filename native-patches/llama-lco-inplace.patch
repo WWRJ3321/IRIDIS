@@ -1,5 +1,5 @@
 diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
-index 9ba38f1..3036890 100644
+index c6c4f0d16b7d5e44def568ffeeb0bc7ce6be02b8..284e0afbd939c3a2ee2631739194fe48354433ed 100644
 --- a/ggml/src/ggml-cpu/ggml-cpu.c
 +++ b/ggml/src/ggml-cpu/ggml-cpu.c
 @@ -1711,12 +1711,18 @@ static void ggml_cpu_moe_willneed(const struct ggml_tensor * src0, const int64_t
@@ -23,10 +23,10 @@ index 9ba38f1..3036890 100644
              (void) madvise((void *) beg, end - beg, MADV_WILLNEED); // advisory: errors are ignored
          }
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index ec20f7f..6d6a9d0 100644
+index 7ed7d4f9a467cca239f60d9cf08ece05c8a4ebcd..8d9fced082c36b20e5de745e92a9f35647fc358f 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
-@@ -1256,12 +1256,19 @@ void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * us
+@@ -1257,12 +1257,19 @@ void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * us
              if (w->data == nullptr || w->ne[2] != n_as) {
                  continue;
              }

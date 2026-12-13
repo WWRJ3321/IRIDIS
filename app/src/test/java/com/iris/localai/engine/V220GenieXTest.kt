@@ -194,7 +194,7 @@ class V220GenieXTest {
         assertTrue(GenieXLibs.AAR_URLS[0].startsWith("https://repo1.maven.org/maven2/com/qualcomm/qti/geniex-android/${GenieX.VERSION}/"))
         assertTrue(GenieXLibs.AAR_URLS[1].startsWith("https://maven.aliyun.com/"))
         assertEquals(64, GenieXLibs.AAR_SHA256.length)
-        assertEquals(91_968_331L, GenieXLibs.AAR_BYTES)
+        assertEquals(95_441_574L, GenieXLibs.AAR_BYTES)
     }
 
     @Test fun adspPathPutsOursFirstWithSemicolons() {

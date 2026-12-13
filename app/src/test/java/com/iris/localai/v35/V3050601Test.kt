@@ -87,7 +87,7 @@ class V3050601Test {
         assertEquals("b", GlitchInput.plainChar(StringBuilder("abc"), 1))
         val g = src("ui/chat/ComposerGlitch.kt")
         assertFalse(g.contains("voiceUntil"))
-        assertTrue(g.contains("from = g.last") && g.contains("burst.from?.let") && g.contains("fun reset()"))
+        assertTrue(g.contains("from = g.last") && g.contains("fun reset()")) // 3.6.2：追踪线拿掉
     }
 
     // 7：文字区保底宽度

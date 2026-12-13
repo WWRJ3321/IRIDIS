@@ -409,7 +409,7 @@ fun Composer(
         // 2.7.4: with dictated (or existing) text the field stays visible while recording and the
         // indicator just fades out in place (an overlay, no height of its own), so the field never jumps.
         val dictMode = DictationOverlay.of(recording, state.text)
-        val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, IrisMotion.Color.float(), label = "fieldAlpha")
+        val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, androidx.compose.animation.core.tween(90), label = "fieldAlpha")
         // 3.5.4（I-050）：下排只有右边按钮（默认＝语音）时，文字区和它们同一排——输入框就是上下两层。
         // 3.5.4 第 2 包：下排一律和文字区同排（左边按钮 · 文字区 · 右边按钮），布局页预览同一结构。
         val lowerStart = layout.start(HomeLayout.Row.LOWER)
@@ -493,7 +493,8 @@ fun Composer(
             androidx.compose.animation.AnimatedVisibility(
                 visible = dictMode == DictationOverlay.Mode.FULL,
                 enter = fadeIn(IrisMotion.enter()),
-                exit = fadeOut(IrisMotion.exit()),
+                // 3.6.2：第一批字出来时提示立刻收掉，不再和解码效果叠在一起（RJ 12-13 录屏）
+                exit = fadeOut(androidx.compose.animation.core.tween(90)),
                 modifier = Modifier.matchParentSize(),
             ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {

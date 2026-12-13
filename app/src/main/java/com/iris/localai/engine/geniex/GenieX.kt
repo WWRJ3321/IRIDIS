@@ -12,7 +12,7 @@ import com.iris.localai.engine.NpuState
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Qualcomm GenieX (com.qualcomm.qti:geniex-android; 0.12.0 = QAIRT 2.51 since 3.1.4) as the fourth engine, full flavour only.
+ * Qualcomm GenieX (com.qualcomm.qti:geniex-android; 0.13.0 since 3.6.2, still QAIRT 2.51; 0.12.0 since 3.1.4) as the fourth engine, full flavour only.
  * Two runtimes inside one SDK:
  *  - `llama_cpp`: GGUF files on the Hexagon NPU / Adreno GPU / CPU (Q4_0 is best on Hexagon);
  *  - `qairt`: Qualcomm AI Hub pre-compiled bundles (a folder: genie_config.json + *.bin + tokenizer.json), NPU only.
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
  * (设置 › 模型与加载), like the LiteRT NPU runtime. Everything in this file is pure and unit-tested.
  */
 object GenieX {
-    const val VERSION = "0.12.0"
+    const val VERSION = "0.13.0"
     /** QAIRT (QNN) version of the runtime GenieX [VERSION] ships (libQnnHtp.so v2.51.0). */
     const val QAIRT_VERSION = "2.51"
     const val LABEL = "GenieX"
@@ -92,7 +92,7 @@ object GenieX {
 }
 
 /**
- * Hexagon generation of a Snapdragon SoC and the GenieX libraries it needs. The 0.12.0 AAR ships
+ * Hexagon generation of a Snapdragon SoC and the GenieX libraries it needs. The 0.13.0 AAR ships
  * 52 libraries (≈ 92 MB); a phone needs at most 20 of them: the HTP skel/stub of its own Hexagon
  * generation only, no HTA / SNPE / LPAI, no profiling readers / Optrace, no PlatformValidator /
  * calculator samples, no NetRun tools, no libQnnHtpPrepare (online graph compiler — GGUF does not use
@@ -105,8 +105,8 @@ object GenieXLibs {
     data class Lib(val entry: String, val path: String, val pin: Pin)
 
     const val AAR_NAME = "geniex-android-${GenieX.VERSION}.aar"
-    const val AAR_BYTES = 91_968_331L
-    const val AAR_SHA256 = "a758c08c5a5e6ad93cead3ff933c91fb64ff13bb8dd91054c3238ebe6da4b645"
+    const val AAR_BYTES = 95_441_574L
+    const val AAR_SHA256 = "c17fbc62efd09f2c56e4dbd1147e71319a56781b2ceb40e3654642904462cafe"
     val AAR_URLS = listOf(
         "https://repo1.maven.org/maven2/com/qualcomm/qti/geniex-android/${GenieX.VERSION}/$AAR_NAME",
         "https://maven.aliyun.com/repository/central/com/qualcomm/qti/geniex-android/${GenieX.VERSION}/$AAR_NAME",
@@ -115,31 +115,31 @@ object GenieXLibs {
     /** GenieX's registry scans `<GENIEX_PLUGIN_PATH>/<id>/libgeniex_plugin.so` at init. */
     const val PLUGIN_FILE = "libgeniex_plugin.so"
 
-    /** Size + SHA-256 of every library we may install, taken from the Maven Central 0.12.0 AAR (same 52 entries and NEEDED lists as 0.10.0). */
+    /** Size + SHA-256 of every library we may install, taken from the Maven Central 0.13.0 AAR (3.6.2; same 52 entries and NEEDED lists as 0.10.0 / 0.12.0). */
     val PINS: Map<String, Pin> = mapOf(
-        "libnpu_jni.so" to Pin(479752L, "56940eb6cf714cc260cc4ad891e5c95662bd0b9e0ae66040de9f0f091d079673"),
-        "libgeniex.so" to Pin(5184792L, "784f088ae8decb09c666ad1ad74c808216eeabc8483f6debfcf7760c6511b1f4"),
-        "libggml-base.so" to Pin(1043016L, "be1c454389d5f156c6d0ed15c15d224be53c16fb32c385e90830c0d653ede2be"),
-        "libggml-cpu.so" to Pin(874312L, "90337cf6867012ee27cce8fce6daa79c1933738896ad55500d87565da7a136cc"),
-        "libggml-opencl.so" to Pin(4503720L, "7a2df28577fb55fa36641358817ae3e5b8fe6ec44c56815a1bfd1d954ceb89fe"),
-        "libggml-hexagon.so" to Pin(1036328L, "61bb650ae7ef205a4279cd318a56ec94026b0a3dd1c64de561893bce14456051"),
-        "libggml.so" to Pin(30464L, "deb46c2a9ab56691ac680014eba771c8c18d8bbf90668bf33e7e8bf495d2f49f"),
-        "libllama.so" to Pin(4265600L, "e1ad3f2823f3db000ae1c141cd34095557308f80853decea88f4653fb2f426e4"),
-        "libllama-common.so" to Pin(4108472L, "f2b5ab373eba3617f26c9e2d93c8a95c31416f449e117074ad88ab73d2f268fa"),
-        "libmtmd.so" to Pin(1558440L, "8ca566f3bf9b679a98ad187e1b24be48dfda2ca2bd3434a889439ab0554f6d40"),
-        "libgeniex_plugin_llama_cpp.so" to Pin(361192L, "e1e90dc11b300c907f65e5aef6fc9609f9bd9d42195e38e67460a66f00af041c"),
-        "libgeniex-proc.so" to Pin(7175808L, "43bccaaf627fe8d374bbcf754798a2e37d5725538bb9deab6faee09fc449f55b"),
-        "libgeniex-proc-vision.so" to Pin(525920L, "f6bcc5f4b2848e1089911ae6cfee9e847a6de8b522a99b66e462572e4cfcf3c5"),
-        "libgeniex_core.so" to Pin(1205400L, "19c985c9250d6431b1432ecdf028f6c16c303f00d099b94a7ade93f8d0c5872d"),
+        "libnpu_jni.so" to Pin(480096L, "85904fdd47c94f0da0de3c445728be366c70ad1ed4900311b596b41ce7a928d4"),
+        "libgeniex.so" to Pin(5191872L, "5f0f73a3f3e48a36dd0f8e77754121dfd74d68f13a7fa82ce59b55ff78c33b8c"),
+        "libggml-base.so" to Pin(1064976L, "4c13ee2d24b9783c95946944681976b6e0f074af16ff8276d26e90e33f1ff0ff"),
+        "libggml-cpu.so" to Pin(898688L, "b4dcf0ef76f5cf7f9b912e0abb8de3538dbfa59bf04e6078d9d6c822ed137ead"),
+        "libggml-opencl.so" to Pin(4829432L, "28dd8cf3a83b1deade63734140dcbb76821dfa8f0240bc03e610bae1d60b7a8e"),
+        "libggml-hexagon.so" to Pin(1177864L, "fecd2378fe3cfb27c72fb0a87befe2233d3fb338623ec87d2fb664e76aba9c25"),
+        "libggml.so" to Pin(30480L, "a20514e249b324a609e8c3664d1518bf2c64c542085dcaf258f75b40fb0f5d47"),
+        "libllama.so" to Pin(4452696L, "5a023502fa2d897a52e8eac74aadb587320480ad91efb02abc4acdd0d289e7a0"),
+        "libllama-common.so" to Pin(4347192L, "d30c9ba96dac79cd8f21537215314452e07058a438b4dcce0366ded103d8a512"),
+        "libmtmd.so" to Pin(2080200L, "a9fb2999e0c44ec30c404de18ceea4f371021795db472788560c6d694f3a6cee"),
+        "libgeniex_plugin_llama_cpp.so" to Pin(367776L, "ff120065363d4166b826dcb21343adf0351ac30298b342d8527fecd114413e43"),
+        "libgeniex-proc.so" to Pin(7194960L, "17fd9c2d34cae938337d737f8258c3bf9eb0b1f3dfb565a304bacb8fe79d0dbd"),
+        "libgeniex-proc-vision.so" to Pin(525920L, "dbc2a80903c6cf2210afd38544ac285ed10be58a1a12782be63181e182b8a5b8"),
+        "libgeniex_core.so" to Pin(1206240L, "2a6fa187d5ca143b5c3afa8d7fa81f5fd0ee8fdcfea94590f9fc3b48985b51e8"),
         "libgeniex_vlm.so" to Pin(362240L, "6ce29c27f29d072661bb00d957f474165243057e107f710eb91d4a1f171eadc2"),
-        "libgeniex_plugin_qairt.so" to Pin(324552L, "54df6f8120bae8c158b07f1e32396d3d09cec5c50a8588830289afa748650004"),
+        "libgeniex_plugin_qairt.so" to Pin(325008L, "54f9da24e165447bca16bfa84ba95aa707c53bf0c462d745a7e7211bd9478172"),
         "libQnnSystem.so" to Pin(4125232L, "199371bf2d3e61188bdfd19fbc6c34273d53ba11794444d85ef60e482807ce54"),
         "libQnnHtp.so" to Pin(4158224L, "06bd420b3e8f19a6ab0e8181d1aac37d7fccd55b5958a102458b4125bbd7373f"),
         "libQnnHtpNetRunExtensions.so" to Pin(1102816L, "bb08211c70be8433cb3d7825a4511ba4ca016015a56176d6effc3984d0802b83"),
-        "libggml-htp-v73.so" to Pin(930632L, "bc160b448013a62af877fe50a78c546a652b41d9bbe2f4130f701b541ce54b63"),
-        "libggml-htp-v75.so" to Pin(934728L, "ed7c5df9fe2e52fa55219fd54ad8b90c5490ded65a6bbfb420ebb872e183a681"),
-        "libggml-htp-v79.so" to Pin(951184L, "bdf408aa124a57a282440358d77adb0760ec915a96d3ea2a75a25bbbaa2b99c6"),
-        "libggml-htp-v81.so" to Pin(967572L, "82144b0bd100faeba0e86797b37befc52d0b77e51f0945cb442217ded73fa71b"),
+        "libggml-htp-v73.so" to Pin(1856444L, "2b89f52fa4a78872ccc879072a5952278c3c5b90b392a5865a6299e374318053"),
+        "libggml-htp-v75.so" to Pin(1860540L, "c9a0cb88ff9daa2ce4a9df5453d2377af101f80a076d40a815de747c95e7064a"),
+        "libggml-htp-v79.so" to Pin(1856564L, "6e833345dc8f7d324b1544dabb960b1d187b8ca0961e0d1a1fe31b61b25ee350"),
+        "libggml-htp-v81.so" to Pin(1881144L, "73bdb4c877a379dd0953ca8098ede7892d392725edbcbf3941c2407c3a850670"),
         "libQnnHtpV79Stub.so" to Pin(802632L, "bb7deaf56f7a507bffd2b125e1064cdcb8d82dfefeb03678f2f140c6992fa05f"),
         "libQnnHtpV79Skel.so" to Pin(13215784L, "df007e8507b4fe8c4d7177384bf645df582f674dbbaa299903368ee3750f7494"),
         "libQnnHtpV81Stub.so" to Pin(827056L, "d26d6ba50964d0fcaead5a518b34360feb728e09bb0742dfc54c65eeb56f20c8"),
