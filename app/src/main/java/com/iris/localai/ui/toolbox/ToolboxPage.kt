@@ -11,6 +11,8 @@ import androidx.compose.ui.draw.clip
 
 import androidx.compose.foundation.horizontalScroll
 
+import com.iris.localai.projection.ProjectionAuthActivity
+import com.iris.localai.projection.ProjectionCaptureService
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -186,12 +188,50 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
             com.iris.localai.floating.FloatingLogic.Mode.TRANSLATE to I18n.s(R.string.v31_fl_tr_screen),
             com.iris.localai.floating.FloatingLogic.Mode.SCREEN to I18n.s(R.string.v30_fl_screen),
             com.iris.localai.floating.FloatingLogic.Mode.ASK to I18n.s(R.string.v30_fl_ask),
+            com.iris.localai.floating.FloatingLogic.Mode.PROJECTION to I18n.s(R.string.v36_fl_menu_projection),
         )
         com.iris.localai.floating.FloatingLogic.MENU.forEach { m ->
             SwitchRow(names.getValue(m), m.name in st.floatItems) { on ->
                 chat.updateSettings { it.copy(floatItems = if (on) it.floatItems + m.name else it.floatItems - m.name) }
             }
         }
+    }
+    SectionTitle(I18n.s(R.string.v36_fl_proj_settings))
+    SettingsGroup {
+        var projAuth by remember { mutableStateOf(ProjectionCaptureService.isAuthorized()) }
+        LaunchedEffect(tick) { projAuth = ProjectionCaptureService.isAuthorized() }
+        SwitchRow(I18n.s(R.string.v36_fl_proj_auth), projAuth) { on ->
+            if (on && !projAuth) {
+                // 授权前先确保悬浮球已开启
+                if (!running) {
+                    if (FloatingService.canDraw(ctx)) FloatingService.start(ctx) else runCatching { ctx.startActivity(FloatingService.permissionIntent(ctx)) }
+                }
+                ctx.startActivity(Intent(ctx, ProjectionAuthActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else if (!on) {
+                ctx.stopService(Intent(ctx, ProjectionCaptureService::class.java))
+                projAuth = false
+            }
+        }
+        SwitchRow(I18n.s(R.string.v36_fl_proj_double_tap), st.projectionDoubleTapOcr) { on ->
+            chat.updateSettings { it.copy(projectionDoubleTapOcr = on) }
+        }
+        SwitchRow(I18n.s(R.string.v36_fl_proj_preload_tts), st.projectionPreloadTts) { on ->
+            chat.updateSettings { it.copy(projectionPreloadTts = on) }
+        }
+        SliderRow(I18n.s(R.string.v36_fl_proj_alpha), st.projectionCardAlpha, 0f..1f, "${(st.projectionCardAlpha * 100).toInt()}%", steps = 10) { v ->
+            chat.updateSettings { it.copy(projectionCardAlpha = v) }
+        }
+        SliderRow(I18n.s(R.string.v36_fl_proj_height), st.projectionCardHeightRatio, 0.3f..0.9f, "${(st.projectionCardHeightRatio * 100).toInt()}%", steps = 6) { v ->
+            chat.updateSettings { it.copy(projectionCardHeightRatio = v) }
+        }
+        // 3.6：行间合并阈值 +/- 调节
+    Row(Modifier.fillMaxWidth().padding(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
+            Text(I18n.s(R.string.v36_fl_proj_line_gap), style = IrisType.row, color = Iris.colors.text, modifier = Modifier.weight(1f))
+            IrisButton("-", { chat.updateSettings { it.copy(projectionLineGapDp = (st.projectionLineGapDp - 1).coerceIn(1, 100)) } }, compact = true, style = IrisButtonStyle.Tonal)
+            Text(" ${st.projectionLineGapDp} dp ", style = IrisType.secondary, color = Iris.colors.text)
+            IrisButton("+", { chat.updateSettings { it.copy(projectionLineGapDp = (st.projectionLineGapDp + 1).coerceIn(1, 100)) } }, compact = true, style = IrisButtonStyle.Tonal)
+        }
+        Text(I18n.s(R.string.v36_fl_proj_line_gap_desc), style = IrisType.caption, color = Iris.colors.textTertiary, modifier = Modifier.padding(start = IrisDimens.rowPadding, bottom = IrisDimens.space8))
     }
     if (!a11y) {
         Spacer(Modifier.height(IrisDimens.space12))

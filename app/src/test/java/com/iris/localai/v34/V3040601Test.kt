@@ -167,7 +167,7 @@ class V3040601Test {
     @Test fun d12UnreachableBranchesRemoved() {
         assertEquals(setOf("new_chat", "voice", "imagegen", "toolbox"), QuickNav.ALL)
         QuickNav.open("guide"); assertNull(QuickNav.pending.value) // 旧动作名被忽略
-        assertEquals(listOf("TRANSLATE", "SCREEN", "ASK"), com.iris.localai.floating.FloatingLogic.Mode.entries.map { it.name })
+        assertEquals(listOf("TRANSLATE", "SCREEN", "ASK", "PROJECTION"), com.iris.localai.floating.FloatingLogic.Mode.entries.map { it.name })
         assertFalse(src("ui/toolbox/ToolboxPage.kt").contains("onOpenImageGen"))
     }
 

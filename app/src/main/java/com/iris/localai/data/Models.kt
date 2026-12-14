@@ -446,7 +446,18 @@ data class AppSettings(
     /** Beta3 悬浮窗：小球直径（dp）。 */
     val floatSize: Int = 48,
     /** Beta3 悬浮窗：菜单里显示哪些功能（[com.iris.localai.floating.FloatingLogic.Mode] 名）。 */
-    val floatItems: Set<String> = setOf("TRANSLATE", "SCREEN", "ASK"),
+    val floatItems: Set<String> = setOf("TRANSLATE", "SCREEN", "ASK", "PROJECTION"),
+    /** 3.6 投影翻译：双击悬浮球取字（OCR 文本列表）。 */
+    val projectionDoubleTapOcr: Boolean = false,
+    /** 3.6 投影翻译：卡片背景透明度 0f..1f。 */
+    // 3.6：投影翻译设置
+    val projectionCardAlpha: Float = 0.88f,
+    /** 3.6 投影翻译：卡片高度占屏幕比例 0.3f..0.9f。 */
+    val projectionCardHeightRatio: Float = 0.5f,
+    /** 3.6 投影翻译：OCR 块合并为句子的最大垂直间距（dp）。超出则拆分。 */
+    val projectionLineGapDp: Int = 11,
+    /** 3.6 投影翻译：授权后预载入 TTS 引擎，避免首次朗读等待。默认关，用户可开。 */
+    val projectionPreloadTts: Boolean = false,
     /** 自定义提示词：键 = [com.iris.localai.prompts.PromptKey.id]，值 = 用户改写的文本（空 = 用默认）。 */
     val promptOverrides: Map<String, String> = emptyMap(),
     /** 彩蛋：已发现的彩蛋 id。 */

@@ -47,7 +47,8 @@ class V300B3Test {
     @Test fun overlaySplitsTranslationPerBlock() {
         val a = com.iris.localai.agent.gui.OcrLine("Deploy", com.iris.localai.agent.gui.PxRect(0, 0, 100, 40))
         val b = com.iris.localai.agent.gui.OcrLine("Copy to\nbucket", com.iris.localai.agent.gui.PxRect(0, 50, 100, 90))
-        assertEquals("Deploy\nCopy to bucket", FloatingLogic.joinBlocks(listOf(a, b)))
+        // gap = 50 - 40 = 10dp <= 11, so merged
+        assertEquals(listOf("Deploy Copy to bucket"), FloatingLogic.mergeSentences(listOf(a, b), 11))
         assertEquals(listOf("部署"), FloatingLogic.splitTranslated("部署\n复制到", 2, done = false))
         assertEquals(listOf("部署", "复制到存储桶"), FloatingLogic.splitTranslated("1. 部署\n2. 复制到存储桶\n", 2, done = true))
         val root = com.iris.localai.agent.gui.UiNode(children = listOf(
