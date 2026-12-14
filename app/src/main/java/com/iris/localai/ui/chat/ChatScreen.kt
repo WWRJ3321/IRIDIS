@@ -888,6 +888,7 @@ private fun ChatScreenContent(
                 // 3.5.4（RJ 12-13 00:20「碍眼，去掉」）：输入框上方的剪贴板提示条不再显示。
                 Composer(
                     focusRequester = inputFocus,
+                    modern = !settings.classicComposer, // 3.6.5 方案 E
                     state = ComposerState(
                         text = input,
                         editing = editingId != null,

@@ -2740,4 +2740,7 @@
     <string name="b364_agent_repeat">Stopped: the same tool kept being called with the same input</string>
     <string name="b364_deaf_no_asr">This model can\'t hear audio. Install a speech recognition model and it will be transcribed automatically</string>
     <string name="b364_audio_cut">Long audio: only the first %d minutes were used</string>
+    <string name="b365_classic">Classic composer</string>
+    <string name="b365_classic_sub">Use the old two-row input box</string>
+    <string name="b365_n1">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Modes that are on light up as small blue capsules with their name in dot-matrix letters. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
 </resources>

@@ -128,6 +128,8 @@ internal fun AttachTray(
     /** 长按「拍照」/「相册」（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
     onTakePhotoLong: (() -> Unit)? = null,
     onPickPhotosLong: (() -> Unit)? = null,
+    /** 3.6.5：新输入框用工具行里的「＋」开抽屉，不再露背后的小耳朵。 */
+    showEar: Boolean = true,
 ) {
     val c = Iris.colors
     val density = LocalDensity.current
@@ -188,7 +190,7 @@ internal fun AttachTray(
             // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
             // 关着时只露耳朵；拉开时耳朵跟着往下沉、变淡，由卡片顶上的横条接手（一直挂着，拖到一半也不断手）
             // 3.5.6（审查 8）：抽屉打开（或拉过一半）时耳朵退场，移出读屏树，由卡片顶上的收回条接手
-            Box(
+            if (showEar) Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = AttachTrayStyle.TAB_END_DP.dp)
                     .then(if (AttachTrayStyle.earHidden(open, f)) Modifier.clearAndSetSemantics { } else Modifier)
                     .graphicsLayer {

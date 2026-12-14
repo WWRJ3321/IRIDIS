@@ -2740,4 +2740,7 @@
     <string name="b364_agent_repeat">Gestoppt: Dasselbe Werkzeug wurde wiederholt mit denselben Eingaben aufgerufen</string>
     <string name="b364_deaf_no_asr">Dieses Modell kann keinen Ton hören. Installiere ein Spracherkennungsmodell, dann wird automatisch transkribiert</string>
     <string name="b364_audio_cut">Langes Audio: nur die ersten %d Minuten wurden verwendet</string>
+    <string name="b365_classic">Klassisches Eingabefeld</string>
+    <string name="b365_classic_sub">Altes zweizeiliges Eingabefeld verwenden</string>
+    <string name="b365_n1">Neues Eingabefeld: größerer Schreibbereich, +, Agent, Denken und Skills in einer Reihe darunter. Aktive Modi leuchten als kleine blaue Kapseln mit Namen in Punktschrift. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
 </resources>

@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.6.5（RJ 12-15 选方案 E）：新输入框。
+        Release("3.6.5", listOf(
+            f(R.string.b365_n1, "输入框换了新样子：打字区更大，＋、智能体、思考、技能排成一排放在下面；开着的模式会亮成蓝色小胶囊，用点阵字写出名字。点 ＋ 打开拍照、相册、文件，不再需要背后的小耳朵。想用旧的，在「外观」里打开「经典输入框」。"),
+        )),
         // 3.6.4（RJ 12-14）：视频输入、语音效果融合、相机缩略图、审查修复。
         Release("3.6.4", listOf(
             f(R.string.b364_n1, "可以发视频了：画面按时间先后抽几张给能识图的模型看；声音模型听得见就直接听，听不见就先转成文字。"),

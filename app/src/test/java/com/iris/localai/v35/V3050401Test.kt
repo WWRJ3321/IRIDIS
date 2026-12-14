@@ -37,7 +37,7 @@ class V3050401Test {
         assertEquals(null, old.placeOf(HomeItem.SPEED))
         assertEquals(listOf(HomeItem.THINK), old.start(HomeLayout.Row.LOWER))
         val c = src("ui/chat/Composer.kt")
-        assertTrue(c.contains("val lowerStart = layout.start(HomeLayout.Row.LOWER)"))
+        assertTrue(c.contains("layout.start(HomeLayout.Row.LOWER)")) // 3.6.5：新输入框分支在前
         assertFalse(c.contains("SpeedChip("))
         assertFalse(src("ui/tour/Tour.kt").contains("TourStep(TourId.SPEED"))
     }

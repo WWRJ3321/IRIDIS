@@ -2740,4 +2740,7 @@
     <string name="b364_agent_repeat">同じツールが同じ引数で繰り返し呼ばれたため停止しました</string>
     <string name="b364_deaf_no_asr">このモデルは音声を聞けません。音声認識モデルを入れると自動で文字に起こします</string>
     <string name="b364_audio_cut">音声が長いため、最初の %d 分だけを使いました</string>
+    <string name="b365_classic">クラシック入力欄</string>
+    <string name="b365_classic_sub">以前の2段の入力欄に戻す</string>
+    <string name="b365_n1">入力欄を一新：入力エリアが広くなり、＋・エージェント・思考・スキルが下に一列で並びます。オンのモードは青い小さなカプセルになり、ドット文字で名前を表示。＋でカメラ・写真・ファイルを開けます。以前の形は「外観」の「クラシック入力欄」で。</string>
 </resources>

@@ -2740,4 +2740,7 @@
     <string name="b364_agent_repeat">同一個工具反覆用同樣的參數呼叫，已停下</string>
     <string name="b364_deaf_no_asr">目前模型聽不見聲音，安裝語音辨識模型後會自動轉成文字</string>
     <string name="b364_audio_cut">音訊較長，只用了前 %d 分鐘</string>
+    <string name="b365_classic">經典輸入框</string>
+    <string name="b365_classic_sub">換回上下兩層的舊輸入框</string>
+    <string name="b365_n1">輸入框換了新樣子：打字區更大，＋、智慧體、思考、技能排成一排放在下面；開著的模式會亮成藍色小膠囊，用點陣字寫出名字。點 ＋ 打開拍照、相簿、檔案，不再需要背後的小耳朵。想用舊的，在「外觀」裡打開「經典輸入框」。</string>
 </resources>

@@ -2740,4 +2740,7 @@
     <string name="b364_agent_repeat">Detenido: la misma herramienta se llamaba una y otra vez con los mismos datos</string>
     <string name="b364_deaf_no_asr">Este modelo no puede oír audio. Instala un modelo de reconocimiento de voz y se transcribirá automáticamente</string>
     <string name="b364_audio_cut">Audio largo: solo se usaron los primeros %d minutos</string>
+    <string name="b365_classic">Cuadro clásico</string>
+    <string name="b365_classic_sub">Usar el cuadro antiguo de dos filas</string>
+    <string name="b365_n1">Nuevo cuadro de texto: área de escritura más grande, con +, Agente, Pensar y Habilidades en una fila debajo. Los modos activos se iluminan como cápsulas azules con su nombre en letras de puntos. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
 </resources>

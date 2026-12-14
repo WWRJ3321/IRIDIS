@@ -419,6 +419,8 @@ data class AppSettings(
     val dynamicBlend: Boolean = false,
     /** 3.6.3：外观 ›「游鱼背景」：主页空白时点阵鱼在后面游。默认关。 */
     val homeFish: Boolean = false,
+    /** 3.6.5：外观 ›「经典输入框」：换回上下两层的旧输入框（默认关 = 新输入框，工具一排在下）。 */
+    val classicComposer: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */
     val solidBackground: Boolean = false,
     /** 语音 › 朗读引擎: "local" (本机模型 / 克隆音色) or "system" (Android 系统 TTS). */

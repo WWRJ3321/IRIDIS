@@ -267,6 +267,8 @@ fun Composer(
     layout: HomeLayout = HomeLayout.DEFAULT,
     /** 3.5.4 第 2 包：抽屉耳朵那一排左边的小胶囊（状态在上、上下文额度在下）。 */
     trayStart: (@Composable () -> Unit)? = null,
+    /** 3.6.5（RJ 选方案 E）：新输入框——文字在上，＋ / 智能体 / 思考 / 技能 一排在下；false = 经典两层。 */
+    modern: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val c = Iris.colors
@@ -296,6 +298,7 @@ fun Composer(
         backdrop = backdrop,
         start = trayStart,
         modifier = Modifier.tourTarget(TourId.ATTACH),
+        showEar = !modern,
     )
     Column(
         Modifier
@@ -385,7 +388,7 @@ fun Composer(
                 else -> {}
             }
         }
-        if (!layout.isEmpty(HomeLayout.Row.UPPER)) {
+        if (!modern && !layout.isEmpty(HomeLayout.Row.UPPER)) {
             LayoutRow(layout, HomeLayout.Row.UPPER, Modifier, renderItem)
         }
         AnimatedVisibility(
@@ -412,8 +415,8 @@ fun Composer(
         val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, androidx.compose.animation.core.tween(90), label = "fieldAlpha")
         // 3.5.4（I-050）：下排只有右边按钮（默认＝语音）时，文字区和它们同一排——输入框就是上下两层。
         // 3.5.4 第 2 包：下排一律和文字区同排（左边按钮 · 文字区 · 右边按钮），布局页预览同一结构。
-        val lowerStart = layout.start(HomeLayout.Row.LOWER)
-        val lowerEnd = layout.end(HomeLayout.Row.LOWER)
+        val lowerStart = if (modern) emptyList() else layout.start(HomeLayout.Row.LOWER)
+        val lowerEnd = if (modern) emptyList() else layout.end(HomeLayout.Row.LOWER)
         // 3.5.6（审查 7）：下排按钮多时文字区至少留 [ComposerInline.TEXT_MIN_DP]；左组超出部分横向滑动
         var lowerRowPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         var lowerEndPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -524,6 +527,38 @@ fun Composer(
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
         }
+        }
+        // 3.6.5 方案 E：工具一排在下——＋ · 细分隔 · 模式按钮（开着才展开成点阵胶囊）· 右边语音 / 发送
+        if (modern) {
+            Row(Modifier.fillMaxWidth().padding(top = IrisSpace.XS, bottom = IrisSpace.XS), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    AttachPlus(onClick = { trayOpen = !trayOpen })
+                    ToolDivider()
+                    ComposerModernStyle.tools(layout).forEach { item -> key(item) {
+                        when (item) {
+                            HomeItem.AGENT -> ModeChip(IrisIcons.Agent, ComposerText.AGENT, state.agentMode, onToggleAgent, Modifier.tourTarget(TourId.AGENT))
+                            HomeItem.THINK -> ThinkModeChip(
+                                ComposerText.THINK, thinking = state.deepThinking, level = state.thinkLevel,
+                                enabled = state.thinkingSupported, onClick = onToggleThinking,
+                                onDisabledClick = onThinkingUnsupported, onPick = onThinkLevel,
+                                icon = IrisIcons.Think, modifier = Modifier.tourTarget(TourId.THINK),
+                            )
+                            HomeItem.SKILLS -> ModeChip(
+                                IrisIcons.Skill, ComposerText.SKILLS, state.refs.isNotEmpty(),
+                                onClick = { catalog = refCatalog(); skillSheet = true },
+                                modifier = Modifier.tourTarget(TourId.SKILLS), toggle = false,
+                            )
+                            else -> {}
+                        }
+                    } }
+                }
+                Spacer(Modifier.width(IrisSpace.S))
+                renderItem(HomeItem.VOICE)
+            }
         }
     }
     }
