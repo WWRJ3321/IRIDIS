@@ -474,7 +474,7 @@ fun Composer(
                     readOnly = recording,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = ComposerInline.FIELD_MIN_DP.dp) // 3.5.4 第 2 包：输入框加高（RJ：做大一点）
+                        .heightIn(min = (if (modern) ComposerInline.FIELD_MIN_MODERN_DP else ComposerInline.FIELD_MIN_DP).dp) // 3.6.5 第三包：新输入框文字区矮一点； 3.5.4 第 2 包：输入框加高（RJ：做大一点）
                         .graphicsLayer { alpha = fieldAlpha }
                         .onGloballyPositioned { lc ->
                             val y = lc.positionInWindow().y
@@ -537,25 +537,25 @@ fun Composer(
                     horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
                 ) {
                     // 3.6.5 第二包（RJ「做成一坨了，不符合软件风格」）：全用原来的胶囊按钮——关着是同色小圆钮只有图标，开着才是蓝色胶囊带字
-                    val grow = if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size())
+                    val grow = Modifier // 3.6.5 第三包：点了不再展开（RJ），开着只变蓝
                     ComposerPill(ComposerText.ATTACH, selected = false, toggle = false, onClick = { trayOpen = !trayOpen }, icon = IrisIcons.Plus, compact = true, showText = false)
                     ComposerModernStyle.tools(layout).forEach { item -> key(item) {
                         when (item) {
                             HomeItem.AGENT -> ComposerPill(
                                 ComposerText.AGENT, selected = state.agentMode, onClick = onToggleAgent, icon = IrisIcons.Agent,
-                                compact = true, showText = state.agentMode, modifier = grow.tourTarget(TourId.AGENT),
+                                compact = true, showText = false, modifier = grow.tourTarget(TourId.AGENT),
                             )
                             HomeItem.THINK -> ThinkPill(
                                 ComposerText.THINK, thinking = state.deepThinking, level = state.thinkLevel,
                                 enabled = state.thinkingSupported, onClick = onToggleThinking,
                                 onDisabledClick = onThinkingUnsupported, onPick = onThinkLevel,
                                 icon = IrisIcons.Think, modifier = grow.tourTarget(TourId.THINK),
-                                showText = state.deepThinking && state.thinkingSupported,
+                                showText = false,
                             )
                             HomeItem.SKILLS -> ComposerPill(
                                 ComposerText.SKILLS, selected = state.refs.isNotEmpty(), toggle = false,
                                 onClick = { catalog = refCatalog(); skillSheet = true }, icon = IrisIcons.Skill,
-                                compact = true, showText = state.refs.isNotEmpty(), modifier = grow.tourTarget(TourId.SKILLS),
+                                compact = true, showText = false, modifier = grow.tourTarget(TourId.SKILLS),
                             )
                             else -> {}
                         }
@@ -675,6 +675,7 @@ object ResourcePopupMath {
 internal object ComposerInline {
     /** 文字区最小高度（3.5.4 第 2 包 44 → 60 dp，约两行）。 */
     const val FIELD_MIN_DP = 60
+    const val FIELD_MIN_MODERN_DP = 48
     /** 语音按钮离底边：与最后一行文字的中线对齐（文字区上下各 12 dp 内边距）。 */
     const val BOTTOM_PAD_DP = 4
     /** 3.5.6（审查 7）：文字区保底宽度。 */

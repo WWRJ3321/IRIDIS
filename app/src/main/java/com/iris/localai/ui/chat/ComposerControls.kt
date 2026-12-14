@@ -77,6 +77,9 @@ object ComposerPillStyle {
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
     const val COMPACT_HEIGHT_DP = 32f
+    /** 3.6.5 新输入框只有图标的圆钮。 */
+    const val ICON_ONLY_DP = 38f
+    const val ICON_ONLY_ICON_DP = 20f
     const val COMPACT_MIN_WIDTH_DP = 48f
     const val COMPACT_H_PADDING_DP = 12f
     // 3.1.2：输入框下方四个按钮（智能体、技能、速度、思考）统一尺寸——智能体 / 技能放大，速度 / 思考缩小。
@@ -162,10 +165,11 @@ internal fun ComposerPill(
     val clickable = (enabled || onDisabledClick != null) && !customGesture
     Row(
         modifier
-            .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
             .then(
-                if (showText) Modifier.widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
-                else Modifier.width((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
+                if (showText) Modifier
+                    .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
+                    .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
+                else Modifier.size(ComposerPillStyle.ICON_ONLY_DP.dp) // 3.6.5 第三包：新输入框圆钮大一点
             )
             .pressScale(interaction, 0.95f)
             .clip(IrisRadius.pillShape)
@@ -195,7 +199,7 @@ internal fun ComposerPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) IrisSpace.XS else IrisSpace.XS, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size(if (!showText) 18.dp else (if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
+        if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size(if (!showText) ComposerPillStyle.ICON_ONLY_ICON_DP.dp else (if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
         if (showText) Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fgC.copy(alpha = a), maxLines = 1)
         if (trailingIcon != null) Icon(trailingIcon, null, tint = fgC.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
     }

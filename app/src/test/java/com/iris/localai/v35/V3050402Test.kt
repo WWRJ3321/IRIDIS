@@ -17,7 +17,7 @@ class V3050402Test {
 
     @Test fun taller() {
         assertTrue(ComposerInline.FIELD_MIN_DP >= 56)
-        assertTrue(src("ui/chat/Composer.kt").contains("heightIn(min = ComposerInline.FIELD_MIN_DP.dp)"))
+        assertTrue(src("ui/chat/Composer.kt").contains("ComposerInline.FIELD_MIN_DP).dp)"))
     }
 
     @Test fun attachRetiredAndTray() {
