@@ -79,10 +79,11 @@ internal fun ThinkPill(
     onPick: (Int) -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector?,
     modifier: Modifier = Modifier,
+    showText: Boolean = true,
 ) = LevelPill(
     text, selected = thinking, current = ThinkLevelBar.current(thinking, level), labels = ThinkLevelBar.labels(),
     enabled = enabled, onClick = onClick, onDisabledClick = onDisabledClick,
-    onPick = { lv -> ThinkToggle.onRelease(true, lv)?.let(onPick) }, icon = icon, modifier = modifier,
+    onPick = { lv -> ThinkToggle.onRelease(true, lv)?.let(onPick) }, icon = icon, modifier = modifier, showText = showText,
 )
 
 /**
@@ -105,6 +106,7 @@ internal fun LevelPill(
     toggle: Boolean = true,
     bg: androidx.compose.ui.graphics.Color? = null,
     fg: androidx.compose.ui.graphics.Color? = null,
+    showText: Boolean = true,
 ) {
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
@@ -121,7 +123,7 @@ internal fun LevelPill(
         // 点按被吞掉、思考关不掉）；这里只在长按弹出档位条后跟踪滑动，松手时应用。
         ComposerPill(
             text, selected = selected, enabled = enabled, onClick = onClick, icon = icon,
-            onDisabledClick = onDisabledClick, toggle = toggle, bg = bg, fg = fg,
+            onDisabledClick = onDisabledClick, toggle = toggle, bg = bg, fg = fg, showText = showText,
             onLongClick = {
                 sel = cur
                 open = true

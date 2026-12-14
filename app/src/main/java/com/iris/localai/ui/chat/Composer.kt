@@ -534,23 +534,28 @@ fun Composer(
                 Row(
                     Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
                 ) {
-                    AttachPlus(onClick = { trayOpen = !trayOpen })
-                    ToolDivider()
+                    // 3.6.5 第二包（RJ「做成一坨了，不符合软件风格」）：全用原来的胶囊按钮——关着是同色小圆钮只有图标，开着才是蓝色胶囊带字
+                    val grow = if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size())
+                    ComposerPill(ComposerText.ATTACH, selected = false, toggle = false, onClick = { trayOpen = !trayOpen }, icon = IrisIcons.Plus, compact = true, showText = false)
                     ComposerModernStyle.tools(layout).forEach { item -> key(item) {
                         when (item) {
-                            HomeItem.AGENT -> ModeChip(IrisIcons.Agent, ComposerText.AGENT, state.agentMode, onToggleAgent, Modifier.tourTarget(TourId.AGENT))
-                            HomeItem.THINK -> ThinkModeChip(
+                            HomeItem.AGENT -> ComposerPill(
+                                ComposerText.AGENT, selected = state.agentMode, onClick = onToggleAgent, icon = IrisIcons.Agent,
+                                compact = true, showText = state.agentMode, modifier = grow.tourTarget(TourId.AGENT),
+                            )
+                            HomeItem.THINK -> ThinkPill(
                                 ComposerText.THINK, thinking = state.deepThinking, level = state.thinkLevel,
                                 enabled = state.thinkingSupported, onClick = onToggleThinking,
                                 onDisabledClick = onThinkingUnsupported, onPick = onThinkLevel,
-                                icon = IrisIcons.Think, modifier = Modifier.tourTarget(TourId.THINK),
+                                icon = IrisIcons.Think, modifier = grow.tourTarget(TourId.THINK),
+                                showText = state.deepThinking && state.thinkingSupported,
                             )
-                            HomeItem.SKILLS -> ModeChip(
-                                IrisIcons.Skill, ComposerText.SKILLS, state.refs.isNotEmpty(),
-                                onClick = { catalog = refCatalog(); skillSheet = true },
-                                modifier = Modifier.tourTarget(TourId.SKILLS), toggle = false,
+                            HomeItem.SKILLS -> ComposerPill(
+                                ComposerText.SKILLS, selected = state.refs.isNotEmpty(), toggle = false,
+                                onClick = { catalog = refCatalog(); skillSheet = true }, icon = IrisIcons.Skill,
+                                compact = true, showText = state.refs.isNotEmpty(), modifier = grow.tourTarget(TourId.SKILLS),
                             )
                             else -> {}
                         }

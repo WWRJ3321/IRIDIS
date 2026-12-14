@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -145,6 +147,10 @@ internal fun ComposerPill(
     /** 3.2.0: colour overrides (速度 is tinted by level instead of on / off). */
     bg: Color? = null,
     fg: Color? = null,
+    /** 3.6.5 新输入框：false = 只显示图标的圆钮（关着的模式），开着时再展开出文字。 */
+    showText: Boolean = true,
+    /** 读屏用的名字（只显示图标时用）。 */
+    label: String? = null,
 ) {
     val c = Iris.colors
     val dark = c.isDark
@@ -157,7 +163,10 @@ internal fun ComposerPill(
     Row(
         modifier
             .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
-            .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
+            .then(
+                if (showText) Modifier.widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
+                else Modifier.width((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
+            )
             .pressScale(interaction, 0.95f)
             .clip(IrisRadius.pillShape)
             .drawBehind { drawRect(bgC.copy(alpha = bgC.alpha * a)) }
@@ -166,6 +175,7 @@ internal fun ComposerPill(
                     role = Role.Switch
                     stateDescription = if (on) I18n.s(R.string.chat_9db7a8) else if (enabled) I18n.s(R.string.chat_9c5850) else I18n.s(R.string.chat_d1e4a7)
                 }
+                if (!showText) contentDescription = label ?: text
             }
             .then(
                 if (onLongClick != null) Modifier.combinedClickable(
@@ -181,12 +191,12 @@ internal fun ComposerPill(
                     onClick = { if (enabled) onClick() else onDisabledClick?.invoke() },
                 )
             )
-            .padding(horizontal = (if (compact) ComposerPillStyle.COMPACT_H_PADDING_DP else ComposerPillStyle.PILL_H_PADDING_DP).dp),
+            .padding(horizontal = if (showText) (if (compact) ComposerPillStyle.COMPACT_H_PADDING_DP else ComposerPillStyle.PILL_H_PADDING_DP).dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) IrisSpace.XS else IrisSpace.XS, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size((if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
-        Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fgC.copy(alpha = a), maxLines = 1)
+        if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size(if (!showText) 18.dp else (if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
+        if (showText) Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fgC.copy(alpha = a), maxLines = 1)
         if (trailingIcon != null) Icon(trailingIcon, null, tint = fgC.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
     }
 }

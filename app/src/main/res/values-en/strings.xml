@@ -2743,4 +2743,5 @@
     <string name="b365_classic">Classic composer</string>
     <string name="b365_classic_sub">Use the old two-row input box</string>
     <string name="b365_n1">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Modes that are on light up as small blue capsules with their name in dot-matrix letters. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
+    <string name="b365_n2">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Off they show just an icon; on they turn into a blue capsule with their name. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
 </resources>

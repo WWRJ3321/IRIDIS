@@ -21,14 +21,9 @@ class V3060501Test {
         assertEquals(3, ComposerModernStyle.tools(HomeLayout(emptyMap())).size)
     }
 
-    @Test fun dotMask() {
-        val m = ComposerModernStyle.mask(3, 2, { x, y -> if (x == y) 255 else 0 })
-        assertTrue(m[0][0] && !m[0][1] && m[1][1] && !m[1][2])
-    }
-
     @Test fun wired() {
         val c = src("ui/chat/Composer.kt")
-        assertTrue(c.contains("modern: Boolean = false") && c.contains("showEar = !modern") && c.contains("AttachPlus("))
+        assertTrue(c.contains("modern: Boolean = false") && c.contains("showEar = !modern") && c.contains("showText = state.agentMode") && !src("ui/chat/ComposerModern.kt").contains("DotText"))
         assertTrue(src("ui/chat/ChatScreen.kt").contains("modern = !settings.classicComposer"))
         assertTrue(src("ui/chat/ComposerAttachTray.kt").contains("if (showEar) Box("))
         assertTrue(src("data/Models.kt").contains("val classicComposer: Boolean = false"))
