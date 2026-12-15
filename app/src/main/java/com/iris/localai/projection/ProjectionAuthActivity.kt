@@ -12,7 +12,7 @@ import com.iris.localai.IrisApp
 import com.iris.localai.floating.FloatingLogic
 
 /**
- * 3.6 投影翻译：代理系统应用共享授权弹窗，拿到结果后启动
+ * 3.6.8 投影翻译：代理系统应用共享授权弹窗，拿到结果后启动
  * [ProjectionCaptureService]，然后立即 finish()。
  * 授权成功后自动在悬浮球菜单启用「投影翻译」。
  */

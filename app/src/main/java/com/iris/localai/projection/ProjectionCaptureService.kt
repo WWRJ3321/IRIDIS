@@ -33,7 +33,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * 3.6 投影翻译：持有一次 MediaProjection 授权，提供 [capture] 单帧截屏。
+ * 3.6.8 投影翻译：持有一次 MediaProjection 授权，提供 [capture] 单帧截屏。
  *
  * 约束（Android 规范）：
  *  1. 先 startForeground（类型 mediaProjection），再 getMediaProjection()。

@@ -2764,3 +2764,4 @@
     <string name="b366_n4">Card opacity and height are adjustable in settings and kept after restart.</string>
     <string name="b366_n5">If authorization expires, tapping projection re-opens the system prompt instead of failing silently.</string>
     <string name="v36_fl_tr_projection">Projection Translate</string>
+</resources>

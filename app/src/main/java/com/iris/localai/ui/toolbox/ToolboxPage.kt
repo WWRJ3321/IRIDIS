@@ -224,7 +224,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
         SliderRow(I18n.s(R.string.v36_fl_proj_height), st.projectionCardHeightRatio, 0.3f..0.9f, "${(st.projectionCardHeightRatio * 100).toInt()}%", steps = 6) { v ->
             chat.updateSettings { it.copy(projectionCardHeightRatio = v) }
         }
-        // 3.6：行间合并阈值 +/- 调节
+        // 3.6.8：行间合并阈值 +/- 调节
     Row(Modifier.fillMaxWidth().padding(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
             Text(I18n.s(R.string.v36_fl_proj_line_gap), style = IrisType.row, color = Iris.colors.text, modifier = Modifier.weight(1f))
             IrisButton("-", { chat.updateSettings { it.copy(projectionLineGapDp = (st.projectionLineGapDp - 1).coerceIn(1, 100)) } }, compact = true, style = IrisButtonStyle.Tonal)

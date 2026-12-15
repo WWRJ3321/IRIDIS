@@ -169,7 +169,7 @@ enum class ModelFormat(val label: String, val extensions: Set<String>) {
     QAIRT("GenieX · QAIRT", emptySet()),
     /** 实验: an Edge0 asset folder (model.json + base/lora/prerouter.gguf + assets.tsv), run by edge0-infer, CPU only. */
     EDGE0("Edge0", emptySet()),
-    /** 3.3.6：外部模型（OpenAI 兼容 API），不是文件；条目来自 [com.iris.localai.engine.remote.RemoteProviders]。 */
+    /** 3.3.6.8：外部模型（OpenAI 兼容 API），不是文件；条目来自 [com.iris.localai.engine.remote.RemoteProviders]。 */
     REMOTE("API", emptySet());
 
     companion object {
@@ -201,7 +201,7 @@ data class LocalModel(
         else -> ModelNames.display(fileName)
     }
     val quantization: String? get() = if (isFolder || format == ModelFormat.REMOTE) null else ModelNames.quantization(fileName)
-    /** 3.3.6：外部模型（API）。 */
+    /** 3.3.6.8：外部模型（API）。 */
     val isRemote: Boolean get() = format == ModelFormat.REMOTE
     val isFolder: Boolean get() = format == ModelFormat.MNN || format == ModelFormat.QAIRT || format == ModelFormat.EDGE0
 }
@@ -447,16 +447,16 @@ data class AppSettings(
     val floatSize: Int = 48,
     /** Beta3 悬浮窗：菜单里显示哪些功能（[com.iris.localai.floating.FloatingLogic.Mode] 名）。 */
     val floatItems: Set<String> = setOf("TRANSLATE", "SCREEN", "ASK", "PROJECTION"),
-    /** 3.6 投影翻译：双击悬浮球取字（OCR 文本列表）。 */
+    /** 3.6.8 投影翻译：双击悬浮球取字（OCR 文本列表）。 */
     val projectionDoubleTapOcr: Boolean = false,
-    /** 3.6 投影翻译：卡片背景透明度 0f..1f。 */
-    // 3.6：投影翻译设置
+    /** 3.6.8 投影翻译：卡片背景透明度 0f..1f。 */
+    // 3.6.8：投影翻译设置
     val projectionCardAlpha: Float = 0.88f,
-    /** 3.6 投影翻译：卡片高度占屏幕比例 0.3f..0.9f。 */
+    /** 3.6.8 投影翻译：卡片高度占屏幕比例 0.3f..0.9f。 */
     val projectionCardHeightRatio: Float = 0.5f,
-    /** 3.6 投影翻译：OCR 块合并为句子的最大垂直间距（dp）。超出则拆分。 */
+    /** 3.6.8 投影翻译：OCR 块合并为句子的最大垂直间距（dp）。超出则拆分。 */
     val projectionLineGapDp: Int = 11,
-    /** 3.6 投影翻译：授权后预载入 TTS 引擎，避免首次朗读等待。默认关，用户可开。 */
+    /** 3.6.8 投影翻译：授权后预载入 TTS 引擎，避免首次朗读等待。默认关，用户可开。 */
     val projectionPreloadTts: Boolean = false,
     /** 自定义提示词：键 = [com.iris.localai.prompts.PromptKey.id]，值 = 用户改写的文本（空 = 用默认）。 */
     val promptOverrides: Map<String, String> = emptyMap(),

@@ -11,7 +11,7 @@ import java.io.File
 import java.util.Random
 
 /**
- * 3.6 投影翻译：让投影通道也提供与无障碍通道相同的观察结果（GuiObservation），
+ * 3.6.8 投影翻译：让投影通道也提供与无障碍通道相同的观察结果（GuiObservation），
  * 上层流程就能共用（tree = null，投影通道没有无障碍树）。
  */
 class ProjectionDevice(private val context: Context) {

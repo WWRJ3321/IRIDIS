@@ -5,7 +5,7 @@ import android.speech.tts.TextToSpeech
 import java.util.Locale
 
 /**
- * 3.6 投影翻译：双击取字的轻量 TextToSpeech 封装。
+ * 3.6.8 投影翻译：双击取字的轻量 TextToSpeech 封装。
  * 逐段朗读，朗读中再次点击停止；不与已有翻译管线耦合。
  */
 object ProjectionSpeak {

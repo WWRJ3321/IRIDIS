@@ -143,7 +143,7 @@ object FloatingLogic {
     fun joinBlocks(blocks: List<OcrLine>): String = blocks.joinToString("\n") { it.text.replace(Regex("\\s*\n\\s*"), " ") }
 
     /** 将 OCR 块按垂直间距合并为句子：相邻块垂直距离小于 [lineGapDp] 时合并。 */
-    // 3.6：将 OCR 块按垂直间距合并为完整句子，避免按视觉行截断
+    // 3.6.8：将 OCR 块按垂直间距合并为完整句子，避免按视觉行截断
     fun mergeSentences(blocks: List<OcrLine>, lineGapDp: Int): List<String> {
         val sorted = blocks.sortedBy { it.bounds.top }
         val out = ArrayList<String>()
@@ -570,7 +570,7 @@ class FloatingService : Service() {
             // Beta3：搜索并进问 AI（面板里有「搜索」按钮）
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_spark, I18n.s(R.string.v30_fl_ask), { openMode(FloatingLogic.Mode.ASK) }),
         ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on }
-        // 3.6 投影翻译：与其他菜单项同开关；lite flavor 无 OCR 引擎时不出该入口
+        // 3.6.8 投影翻译：与其他菜单项同开关；lite flavor 无 OCR 引擎时不出该入口
         val ocrAvailable = GuiOcrProvider.get(this)?.let { true } ?: false
         val projectionItem = if (FloatingLogic.Mode.PROJECTION.name in on && ocrAvailable) {
             listOf(Triple(R.drawable.w31_ic_translate, I18n.s(R.string.v36_fl_menu_projection)) { hideMenu(); overlayTranslateProjection() })
@@ -1126,7 +1126,7 @@ class FloatingService : Service() {
     }
 
     /** 投影翻译卡片：贴底、高度由设置 projectionCardHeightRatio 决定、透明度由 projectionCardAlpha 决定。 */
-    // 3.6：投影翻译卡片——高度自适应内容，不超过设定上限
+    // 3.6.8：投影翻译卡片——高度自适应内容，不超过设定上限
     private fun showProjectionCard(blocks: List<OcrLine>) {
         closeProjectionCard()
         val l = look()
@@ -1170,7 +1170,7 @@ class FloatingService : Service() {
         val (uniq, map) = FloatingLogic.dedupe(srcTexts)
         val translations = arrayOfNulls<String>(uniq.size)
         val trViews = ArrayList<TextView>(sentences.size)
-        // 3.6：句子块——左文右按钮竖直排列，复制/朗读原文，重译
+        // 3.6.8：句子块——左文右按钮竖直排列，复制/朗读原文，重译
         sentences.forEachIndexed { si, sentence ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -1319,7 +1319,7 @@ class FloatingService : Service() {
     }
 
     /** 识别文字卡片（双击取字）：只显示原文，每段可复制 / 朗读，顶栏有「全部复制」。 */
-    // 3.6：识别文字卡片——OCR 结果按句子分块，顶栏显示引擎名
+    // 3.6.8：识别文字卡片——OCR 结果按句子分块，顶栏显示引擎名
     private fun showTextListCard(blocks: List<OcrLine>) {
         closeProjectionCard()
         val l = look()
@@ -1364,7 +1364,7 @@ class FloatingService : Service() {
         }
         val lineGapDp = container.settings.current.projectionLineGapDp
         val sentences = FloatingLogic.mergeSentences(blocks, lineGapDp)
-        // 3.6：句子块——左文右按钮竖直排列
+        // 3.6.8：句子块——左文右按钮竖直排列
         sentences.forEach { sentence ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
