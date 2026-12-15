@@ -2,7 +2,6 @@ package com.iris.localai.projection
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import com.iris.localai.agent.gui.GuiObservation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -20,7 +19,7 @@ class ProjectionDevice(private val context: Context) {
             ?: throw IllegalStateException("投影通道未授权")
         com.iris.localai.agent.gui.android.GuiOverlay.setHiddenForCapture(true)
         try {
-            kotlinx.coroutines.delay(40)
+            delay(40)
             val bmp = service.capture() ?: return GuiObservation(null, 0, 0, null)
             // 深拷贝一份给 OCR 专用，避免原 bitmap 被 GC/替换导致 "cannot use recycled source"
             val ocrBmp = bmp.copy(Bitmap.Config.ARGB_8888, false)
@@ -40,7 +39,7 @@ class ProjectionDevice(private val context: Context) {
 }
 
 /**
- * Bitmap 落盘：最长边缩放至多 1280px、JPEG 质量 85、存入 cacheDir/gui/、只保留最近几张。
+ * Bitmap 落盘：最长边缩放至多 1280px、JPEG 质量 85、存入 cacheDir/gui/、只保留最近 2 张。
  * 返回 Pair<文件, 实际宽高>：OCR 的宽高必须传落盘后图片的尺寸，否则坐标系不一致。
  */
 suspend fun saveBitmapForOcr(context: Context, bmp: Bitmap): Pair<File, Pair<Int, Int>> =

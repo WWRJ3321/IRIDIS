@@ -2,6 +2,8 @@ package com.iris.localai.projection
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import com.iris.localai.translate.LangDetect
+import com.iris.localai.translate.TransLang
 import java.util.Locale
 
 /**
@@ -14,13 +16,7 @@ object ProjectionSpeak {
 
     fun prepare(context: Context) {
         if (ready && tts != null) return
-        val holder = arrayOfNulls<TextToSpeech>(1)
-        val t = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                holder[0]?.let { runCatching { it.setLanguage(Locale.SIMPLIFIED_CHINESE) } }
-            }
-        }
-        holder[0] = t
+        val t = TextToSpeech(context.applicationContext) { _ -> }
         tts = t
         ready = true
     }
@@ -28,7 +24,9 @@ object ProjectionSpeak {
     fun speak(text: String) {
         val t = tts ?: return
         runCatching { t.stop() }
-        runCatching { t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "proj-${System.currentTimeMillis()}") }
+        runCatching {
+            t.setLanguage(if (LangDetect.detect(text) == TransLang.ZH) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH)
+            t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "proj-${System.currentTimeMillis()}") }
     }
 
     fun stop() { runCatching { tts?.stop() } }

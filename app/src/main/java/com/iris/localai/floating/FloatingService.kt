@@ -139,9 +139,6 @@ object FloatingLogic {
         return if (o.sumOf { it.text.length } > tree.sumOf { it.text.length } * 6 / 5 + 10) o else tree.ifEmpty { o }
     }
 
-    /** 一块一行送去翻译：块内换行压成空格。 */
-    fun joinBlocks(blocks: List<OcrLine>): String = blocks.joinToString("\n") { it.text.replace(Regex("\\s*\n\\s*"), " ") }
-
     /** 将 OCR 块按垂直间距合并为句子：相邻块垂直距离小于 [lineGapDp] 时合并。 */
     // 3.6.8：将 OCR 块按垂直间距合并为完整句子，避免按视觉行截断
     fun mergeSentences(blocks: List<OcrLine>, lineGapDp: Int): List<String> {
@@ -571,7 +568,7 @@ class FloatingService : Service() {
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_spark, I18n.s(R.string.v30_fl_ask), { openMode(FloatingLogic.Mode.ASK) }),
         ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on }
         // 3.6.8 投影翻译：与其他菜单项同开关；lite flavor 无 OCR 引擎时不出该入口
-        val ocrAvailable = GuiOcrProvider.get(this)?.let { true } ?: false
+        val ocrAvailable = GuiOcrProvider.get(this) != null
         val projectionItem = if (FloatingLogic.Mode.PROJECTION.name in on && ocrAvailable) {
             listOf(Triple(R.drawable.w31_ic_translate, I18n.s(R.string.projection_menu)) { hideMenu(); overlayTranslateProjection() })
         } else emptyList<Triple<Int, String, () -> Unit>>()
@@ -793,6 +790,7 @@ class FloatingService : Service() {
                     FloatingLogic.Mode.TRANSLATE -> translateScreen()
                     FloatingLogic.Mode.ASK -> if (text.isNotEmpty()) ask(Prompts.get(PromptKey.FLOAT_ASK), text)
                     FloatingLogic.Mode.SCREEN -> readScreen()
+                    // 投影翻译不走面板流程，入口见 overlayTranslateProjection()，此处仅为穷举占位
                     FloatingLogic.Mode.PROJECTION -> {}
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -838,7 +836,7 @@ class FloatingService : Service() {
         hidePanel()
     }
 
-    /** 截屏前把自己的窗口藏起来。 */
+    /** 截屏前藏起小球/面板/菜单并等 160ms 生效，截完恢复；提示条、覆盖层不在此列。 */
     private suspend fun <T> hidden(block: suspend () -> T): T {
         val views = listOf(bubble, panel, menu)
         views.forEach { it?.visibility = View.INVISIBLE }
@@ -870,6 +868,7 @@ class FloatingService : Service() {
     private var overlayJob: kotlinx.coroutines.Job? = null
     private var projectionJob: kotlinx.coroutines.Job? = null
     private var projectionCard: android.view.View? = null
+    private val projectionRetryJobs = java.util.concurrent.CopyOnWriteArraySet<Job>()
     private var lastTapUpTime = 0L
     private var tapDebounceJob: kotlinx.coroutines.Job? = null
     private var overlayText = ""
@@ -1012,6 +1011,15 @@ class FloatingService : Service() {
 
     // ---------------------------------------------------------------- 3.6.8 投影翻译
 
+    /** 投影截帧+OCR 公共流：返回识别块（最多 [maxBlocks]）；截图为空返回 null，异常上抛由调用方记录。截帧前经 hidden() 藏起小球/面板/菜单。 */
+    private suspend fun captureProjectionBlocks(maxBlocks: Int): List<OcrLine>? {
+        val obs = hidden { ProjectionDevice(this@FloatingService).observe() }
+        val shot = obs.screenshot ?: return null
+        val ocr = GuiOcrProvider.get(this@FloatingService)
+            ?.recognize(shot, obs.width, obs.height).orEmpty()
+        return FloatingLogic.pickBlocks(emptyList(), ocr).take(maxBlocks)
+    }
+
     /** 投影翻译：截屏 → OCR → 双语对照卡片。未授权时直接拉系统授权弹窗。 */
     private fun overlayTranslateProjection() {
         projectionJob?.cancel()
@@ -1024,12 +1032,7 @@ class FloatingService : Service() {
         }
         projectionJob = scope.launch {
             try {
-                // 截屏前隐藏悬浮球 / 面板 / 菜单，防止拍进截图
-                val obs = hidden { ProjectionDevice(this@FloatingService).observe() }
-                val shot = obs.screenshot ?: run { showProjectionHint("投影授权可能仅限单一应用，请在该应用中使用，或重新授权为全屏捕获"); return@launch }
-                val ocr = GuiOcrProvider.get(this@FloatingService)
-                    ?.recognize(shot, obs.width, obs.height).orEmpty()
-                val blocks = FloatingLogic.pickBlocks(emptyList(), ocr).take(120)
+                val blocks = captureProjectionBlocks(120) ?: run { showProjectionHint(I18n.s(R.string.projection_hint_single_app)); return@launch }
                 if (blocks.isEmpty()) { showProjectionHint(I18n.s(R.string.v30_fl_nothing)); return@launch }
                 showProjectionCard(blocks)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1044,20 +1047,16 @@ class FloatingService : Service() {
     /** 双击取字：截屏 → OCR → 原文列表卡片（逐段复制 / 朗读 / 全部复制）。 */
     private fun onBallDoubleTap() {
         if (!ProjectionCaptureService.isAuthorized()) {
-            showProjectionHint("未授权投影，点击授权")
+            showProjectionHint(I18n.s(R.string.projection_hint_unauthorized))
             startActivity(Intent(this@FloatingService, ProjectionAuthActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
         }
         projectionJob?.cancel()
         closeProjectionCard()
-        scope.launch {
+        projectionJob = scope.launch {
             try {
-                val obs = hidden { ProjectionDevice(this@FloatingService).observe() }
-                val shot = obs.screenshot ?: run { showProjectionHint("投影授权可能仅限单一应用，请在该应用中使用，或重新授权为全屏捕获"); return@launch }
-                val ocr = GuiOcrProvider.get(this@FloatingService)
-                    ?.recognize(shot, obs.width, obs.height).orEmpty()
-                val blocks = FloatingLogic.pickBlocks(emptyList(), ocr)
+                val blocks = captureProjectionBlocks(Int.MAX_VALUE) ?: run { showProjectionHint(I18n.s(R.string.projection_hint_single_app)); return@launch }
                 if (blocks.isEmpty()) { showProjectionHint(I18n.s(R.string.v30_fl_nothing)); return@launch }
                 showTextListCard(blocks)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1226,7 +1225,7 @@ class FloatingService : Service() {
                 }
             }
             val retryBtn = TextView(this).apply {
-                text = "重译"
+                text = I18n.s(R.string.projection_retry)
                 setTextColor(l.accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
@@ -1234,19 +1233,23 @@ class FloatingService : Service() {
                 setOnClickListener {
                     val ui = map[si]
                     val src = uniq[ui]
-                    scope.launch {
+                    val retryJob = scope.launch {
                         trView.text = "…"
                         try {
                             var t = ""
                             container.translator.translate(src).collect { t = it }
                             translations[ui] = FloatingLogic.oneLine(t)
                             trView.text = translations[ui]
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
                         } catch (e: Throwable) {
                             Log.w(TAG, "retry translate failed", e)
                             showProjectionHint(e.message ?: I18n.s(R.string.v30_fl_failed))
                             trView.text = e.message ?: I18n.s(R.string.v30_fl_failed)
                         }
                     }
+                    projectionRetryJobs.add(retryJob)
+                    retryJob.invokeOnCompletion { projectionRetryJobs.remove(retryJob) }
                 }
             }
             btnCol.addView(speakBtn)
@@ -1311,6 +1314,8 @@ class FloatingService : Service() {
                     }
                     paint()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (t: Throwable) {
                 Log.w(TAG, "projection translate failed", t)
                 showProjectionHint(t.message ?: I18n.s(R.string.v30_fl_failed))
@@ -1448,6 +1453,8 @@ class FloatingService : Service() {
 
     private fun closeProjectionCard() {
         projectionJob?.cancel(); projectionJob = null
+        projectionRetryJobs.forEach { it.cancel() }
+        projectionRetryJobs.clear()
         projectionCard?.let { v -> runCatching { wm.removeView(v) } }
         projectionCard = null
     }

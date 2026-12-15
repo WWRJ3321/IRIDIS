@@ -450,7 +450,6 @@ data class AppSettings(
     /** 3.6.8 投影翻译：双击悬浮球取字（OCR 文本列表）。 */
     val projectionDoubleTapOcr: Boolean = false,
     /** 3.6.8 投影翻译：卡片背景透明度 0f..1f。 */
-    // 3.6.8：投影翻译设置
     val projectionCardAlpha: Float = 0.88f,
     /** 3.6.8 投影翻译：卡片高度占屏幕比例 0.3f..0.9f。 */
     val projectionCardHeightRatio: Float = 0.5f,

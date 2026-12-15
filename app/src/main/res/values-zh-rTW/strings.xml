@@ -2758,4 +2758,7 @@
     <string name="projection_notif">投影翻譯</string>
     <string name="projection_running">投影翻譯正在運行</string>
     <string name="projection_translate">投影翻譯</string>
+    <string name="projection_hint_single_app">投影授權可能僅限單一應用，請在該應用程式中使用，或重新授權為全螢幕擷取</string>
+    <string name="projection_hint_unauthorized">未授權投影</string>
+    <string name="projection_retry">重譯</string>
 </resources>

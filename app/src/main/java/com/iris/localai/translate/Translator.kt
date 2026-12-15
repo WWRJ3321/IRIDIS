@@ -65,7 +65,7 @@ class Translator(
 
     fun modelReady(): Boolean = engine.state.value is EngineState.Ready
 
-    /** 当前实际会用的翻译引擎种类（用于 UI 显示）。有任意离线包 + 引擎可用 = 显示 Offline。 */
+    /** 当前实际会用的翻译引擎种类（用于 UI 显示）。遵循 translateEngine 偏好：模型=仅 MODEL，离线=仅 OFFLINE，自动=模型就绪优先 MODEL，否则 OFFLINE。 */
     fun currentEngineKind(): TranslateEngineKind? {
         val s = settings.current
         val modelReady = modelReady()

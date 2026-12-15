@@ -2758,4 +2758,7 @@
     <string name="projection_notif">Projektionsübersetzung</string>
     <string name="projection_running">Projektionsübersetzung läuft</string>
     <string name="projection_translate">Projektionsübersetzung</string>
+    <string name="projection_hint_single_app">Die Projektionsberechtigung gilt möglicherweise nur für eine einzelne App. Verwenden Sie sie in dieser App oder autorisieren Sie erneut für Vollbildaufnahme.</string>
+    <string name="projection_hint_unauthorized">Projektion nicht autorisiert</string>
+    <string name="projection_retry">Erneut übersetzen</string>
 </resources>

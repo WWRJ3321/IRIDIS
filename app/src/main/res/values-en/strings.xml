@@ -2758,4 +2758,7 @@
     <string name="projection_notif">Projection Translate</string>
     <string name="projection_running">Projection translate running</string>
     <string name="projection_translate">Projection Translate</string>
+    <string name="projection_hint_single_app">Projection permission may be limited to a single app. Use it in that app, or re-authorize for full-screen capture.</string>
+    <string name="projection_hint_unauthorized">Projection not authorized</string>
+    <string name="projection_retry">Retranslate</string>
 </resources>

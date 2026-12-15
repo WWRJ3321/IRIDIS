@@ -15,7 +15,6 @@ import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
@@ -28,7 +27,6 @@ import androidx.core.app.ServiceCompat
 import com.iris.localai.I18n
 import com.iris.localai.R
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicReference
 
@@ -163,23 +161,10 @@ class ProjectionCaptureService : Service() {
         frame
     }
 
-    private fun imageToBitmap(image: Image, width: Int, height: Int): Bitmap? {
-        val plane = image.planes.getOrNull(0) ?: return null
-        val buffer = plane.buffer
-        val pixelStride = plane.pixelStride
-        val rowStride = plane.rowStride
-        val rowPadding = rowStride - pixelStride * width
-        val bmpWidth = width + rowPadding / pixelStride
-        val bmp = Bitmap.createBitmap(bmpWidth, height, Bitmap.Config.ARGB_8888)
-        bmp.copyPixelsFromBuffer(buffer)
-        return if (rowPadding == 0) bmp
-        else {
-            val cropped = Bitmap.createBitmap(bmp, 0, 0, width, height)
-            if (cropped !== bmp) bmp.recycle()
-            cropped
-        }
-    }
-
+    /**
+     * ImageReader 的 plane 按 rowStride 对齐，copyPixelsFromBuffer 只连续拷贝、不跳行，
+     * 先按 rowStride 宽建位图拷满再裁掉行尾填充，避免画面逐行错位。
+     */
     private fun imageToBitmap(image: Image): Bitmap? {
         val plane = image.planes.getOrNull(0) ?: return null
         val buffer = plane.buffer

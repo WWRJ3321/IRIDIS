@@ -43,6 +43,9 @@ class ProjectionAuthActivity : ComponentActivity() {
             if (!ballOn) {
                 FloatingService.start(applicationContext)
             }
+            if (st.projectionPreloadTts) {
+                ProjectionSpeak.prepare(applicationContext)
+            }
         }
         // 授权失败/拒绝：不做任何联动，保持现状
         finish()
@@ -51,6 +54,7 @@ class ProjectionAuthActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
+        // API 34+ 可让用户在系统弹窗里选全屏或单个应用；低版本只能全屏
         val intent = if (Build.VERSION.SDK_INT >= 34) {
             mgr.createScreenCaptureIntent(
                 android.media.projection.MediaProjectionConfig.createConfigForUserChoice()

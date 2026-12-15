@@ -2758,4 +2758,7 @@
     <string name="projection_notif">投影翻訳</string>
     <string name="projection_running">投影翻訳実行中</string>
     <string name="projection_translate">投影翻訳</string>
+    <string name="projection_hint_single_app">投影の許可が単一アプリに限定されている可能性があります。そのアプリ内で使用するか、全画面キャプチャ用に再許可してください。</string>
+    <string name="projection_hint_unauthorized">投影が許可されていません</string>
+    <string name="projection_retry">再翻訳</string>
 </resources>
