@@ -48,8 +48,16 @@ object ThinkLevelBar {
     const val GAP_DP = 8
 
     /** Level (1 低 .. 3 高) under the finger, [x] in px from the pill's left edge (the bar starts there too). */
-    fun indexAt(x: Float, segmentPx: Float): Int =
-        if (segmentPx <= 0f || x < 0f) 1 else (x / segmentPx).toInt().coerceIn(0, SEGMENTS - 1) + 1
+    fun indexAt(x: Float, segmentPx: Float, count: Int = SEGMENTS): Int =
+        if (segmentPx <= 0f || x < 0f) 1 else (x / segmentPx).toInt().coerceIn(0, count - 1) + 1
+
+    /**
+     * 3.6.5 第五包（RJ「长按之后前面再加一个可以关闭的选项」）：思考的档位条最前面多一格「关」。
+     * 条上第 1 格 = 关，2..4 = 低 中 高。[barCurrent] 把开关 + 档位换成条上的格子；[barPick] 把格子换回来：0 = 关，1..3 = 档位。
+     */
+    fun barLabels(): List<String> = listOf(I18n.s(R.string.think_lv_off)) + labels()
+    fun barCurrent(thinking: Boolean, level: Int): Int = if (thinking) current(thinking, level) + 1 else 1
+    fun barPick(index: Int): Int = (index - 1).coerceIn(0, SEGMENTS)
 
     /** Level shown as current: the chosen one (中 when none), whether thinking is on or off. */
     @Suppress("UNUSED_PARAMETER")
@@ -81,9 +89,13 @@ internal fun ThinkPill(
     modifier: Modifier = Modifier,
     showText: Boolean = true,
 ) = LevelPill(
-    text, selected = thinking, current = ThinkLevelBar.current(thinking, level), labels = ThinkLevelBar.labels(),
+    text, selected = thinking, current = ThinkLevelBar.barCurrent(thinking, level), labels = ThinkLevelBar.barLabels(),
     enabled = enabled, onClick = onClick, onDisabledClick = onDisabledClick,
-    onPick = { lv -> ThinkToggle.onRelease(true, lv)?.let(onPick) }, icon = icon, modifier = modifier, showText = showText,
+    onPick = { i ->
+        val lv = ThinkLevelBar.barPick(i)
+        if (lv == 0) { if (thinking) onClick() } // 滑到「关」= 关掉思考（已关就不动）
+        else ThinkToggle.onRelease(true, lv)?.let(onPick)
+    }, icon = icon, modifier = modifier, showText = showText,
 )
 
 /**
@@ -117,6 +129,7 @@ internal fun LevelPill(
     val cur by rememberUpdatedState(current)
     val en by rememberUpdatedState(enabled)
     val pick by rememberUpdatedState(onPick)
+    val labelsNow by rememberUpdatedState(labels)
 
     Box(modifier) {
         // Beta4 r3：点按交给 ComposerPill 自己的点击（和旁边「智能体」「高速」同一套，之前自定义手势在部分机型上
@@ -139,7 +152,7 @@ internal fun LevelPill(
                         if (open) {
                             if (!moved && (abs(ch.position.x - down.position.x) > slopPx || abs(ch.position.y - down.position.y) > slopPx)) moved = true
                             if (moved) {
-                                val i = ThinkLevelBar.indexAt(ch.position.x, segPx)
+                                val i = ThinkLevelBar.indexAt(ch.position.x, segPx, labelsNow.size)
                                 if (i != sel) { sel = i; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
                             }
                         }

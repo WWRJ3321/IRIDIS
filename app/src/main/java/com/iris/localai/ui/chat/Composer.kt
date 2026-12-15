@@ -361,7 +361,7 @@ fun Composer(
                     onClick = onToggleThinking,
                     onDisabledClick = onThinkingUnsupported,
                     onPick = onThinkLevel,
-                    icon = IrisIcons.Think,
+                    icon = IrisIcons.think(state.deepThinking && state.thinkingSupported, state.thinkLevel),
                     modifier = Modifier.tourTarget(TourId.THINK),
                 )
                 // one long accent capsule. Tap = 语音通话, long-press = 语音输入 (slide up to cancel);
@@ -549,7 +549,7 @@ fun Composer(
                                 ComposerText.THINK, thinking = state.deepThinking, level = state.thinkLevel,
                                 enabled = state.thinkingSupported, onClick = onToggleThinking,
                                 onDisabledClick = onThinkingUnsupported, onPick = onThinkLevel,
-                                icon = IrisIcons.Think, modifier = grow.tourTarget(TourId.THINK),
+                                icon = IrisIcons.think(state.deepThinking && state.thinkingSupported, state.thinkLevel), modifier = grow.tourTarget(TourId.THINK),
                                 showText = false,
                             )
                             HomeItem.SKILLS -> ComposerPill(

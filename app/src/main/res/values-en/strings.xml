@@ -2746,4 +2746,6 @@
     <string name="b365_n2">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Off they show just an icon; on they turn into a blue capsule with their name. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
     <string name="b365_n3">New input box: typing area on top, with +, Agent, Think and Skills as a row of round buttons below; the ones that are on turn blue. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
     <string name="b365_n4">Gentler voice-typing effect: the scrambled symbols change more slowly, and each new character gathers from a cloud of dots, then sharpens from a blur.</string>
+    <string name="think_lv_off">Off</string>
+    <string name="b365_n5">Thinking button: the long-press level bar now starts with Off, and when thinking is on the bulb shows more rays for higher levels (one, three, five). The home layout page now previews the new input box, and you can drag the round buttons to reorder them.</string>
 </resources>

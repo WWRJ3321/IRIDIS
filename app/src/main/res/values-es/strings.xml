@@ -2746,4 +2746,6 @@
     <string name="b365_n2">Nuevo cuadro de texto: área de escritura más grande, con +, Agente, Pensar y Habilidades en una fila debajo. Apagados muestran solo un icono; encendidos se vuelven una cápsula azul con su nombre. Mantén pulsado Pensar para elegir la profundidad. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
     <string name="b365_n3">Nuevo cuadro de texto: arriba el área de escritura y debajo +, Agente, Pensar y Habilidades como botones redondos; los activos se vuelven azules. Mantén pulsado Pensar para elegir la profundidad. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
     <string name="b365_n4">Efecto de dictado más suave: los símbolos cambian más despacio y cada letra nueva se forma a partir de puntos que se juntan y pasa de borrosa a nítida.</string>
+    <string name="think_lv_off">No</string>
+    <string name="b365_n5">Botón de pensar: la barra de niveles al mantener pulsado empieza ahora con «No», y cuando está activo la bombilla muestra más rayos según el nivel (uno, tres, cinco). La vista previa del diseño de inicio muestra ya el nuevo cuadro de texto y puedes arrastrar los botones redondos para reordenarlos.</string>
 </resources>

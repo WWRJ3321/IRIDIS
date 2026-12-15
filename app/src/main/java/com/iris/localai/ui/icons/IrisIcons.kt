@@ -33,6 +33,20 @@ object IrisIcons {
     /** 深度思考 */
     val Think: ImageVector by lazy { icon("Think", "M9.5 18h5 M10.5 21h3 M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z") }
 
+    /**
+     * 3.6.5 第五包（RJ「灯泡按思考强度设置亮点」）：开着思考时，灯泡外面的光芒按档位多少——低 1 道、中 3 道、高 5 道。
+     * 灯泡稍缩小给光芒留位置，线宽同一套。
+     */
+    private const val BULB = "M10 18.5h4 M10.8 21h2.4 M12 6.2a4.8 4.8 0 0 0-2.9 8.6c.5.4.8 1 .8 1.6v.1h4.2v-.1c0-.6.3-1.2.8-1.6A4.8 4.8 0 0 0 12 6.2z"
+    private const val RAY_TOP = "M12 1.8v2"
+    private const val RAY_DIAG = "M5.6 4.4l1.4 1.4 M18.4 4.4l-1.4 1.4"
+    private const val RAY_SIDE = "M3 11h2 M19 11h2"
+    val ThinkLow: ImageVector by lazy { icon("ThinkLow", BULB, RAY_TOP) }
+    val ThinkMid: ImageVector by lazy { icon("ThinkMid", BULB, RAY_TOP, RAY_DIAG) }
+    val ThinkHigh: ImageVector by lazy { icon("ThinkHigh", BULB, RAY_TOP, RAY_DIAG, RAY_SIDE) }
+    /** 思考按钮用哪个图标：关着 = 普通灯泡；开着按档位（0 当中档）。 */
+    fun think(on: Boolean, level: Int): ImageVector = if (!on) Think else when (level) { 1 -> ThinkLow; 3 -> ThinkHigh; else -> ThinkMid }
+
     /** 3.1.1 思考：一大一小两颗星芒（替换消息里的灯泡）。 */
     val Reason: ImageVector by lazy { icon("Reason", "M10 6.5c.5 3.4 2.6 5.5 6 6-3.4.5-5.5 2.6-6 6-.5-3.4-2.6-5.5-6-6 3.4-.5 5.5-2.6 6-6z", "M18 3c.25 1.6 1.4 2.75 3 3-1.6.25-2.75 1.4-3 3-.25-1.6-1.4-2.75-3-3 1.6-.25 2.75-1.4 3-3z") }
 

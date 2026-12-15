@@ -135,8 +135,13 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
     // 3.0.0：rect 一律存 root 坐标；手势里用 down.position + 当时的 origin 比较（不再依赖组合时捕获的旧 origin）
-    val rowRects = remember { mutableStateMapOf<HomeLayout.Row, Rect>() }
-    val itemRects = remember { mutableStateMapOf<HomeItem, Rect>() }
+    // 3.6.5 第五包：新输入框（默认）时预览也按新输入框画——文字区在上，＋ · 工具圆钮 · 语音在下
+    val modern = !s.classicComposer
+    val modernNow by rememberUpdatedState(modern)
+    val rowRects = remember(modern) { mutableStateMapOf<HomeLayout.Row, Rect>() }
+    val itemRects = remember(modern) { mutableStateMapOf<HomeItem, Rect>() }
+    val itemRectsNow by rememberUpdatedState(itemRects)
+    val rowRectsNow by rememberUpdatedState(rowRects)
     var origin by remember { mutableStateOf(Offset.Zero) }
     var dragging by remember { mutableStateOf<HomeItem?>(null) }
     var grabRect by remember { mutableStateOf(Rect.Zero) }
@@ -153,6 +158,14 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
     }
 
     fun target(item: HomeItem, p: Offset, base: HomeLayout): HomeLayout {
+        val itemRects = itemRectsNow; val rowRects = rowRectsNow
+        if (modernNow && com.iris.localai.ui.chat.ComposerModernStyle.isTool(item)) {
+            // 新输入框：工具只有一排，按手指横向位置决定排第几
+            val others = com.iris.localai.ui.chat.ComposerModernStyle.tools(savedNow).filter { it != item && itemRects[it] != null }
+            val idx = others.count { o -> (itemRects[o]?.center?.x ?: Float.MAX_VALUE) < p.x }
+            full = false
+            return com.iris.localai.ui.chat.ComposerModernStyle.reorder(savedNow, item, idx)
+        }
         val rows = HomeLayout.rowsOf(item.group).mapNotNull { r -> rowRects[r]?.let { r to it } }
         val (row, rr) = rows.minByOrNull { (_, rect) ->
             val dy = when { p.y < rect.top -> rect.top - p.y; p.y > rect.bottom -> p.y - rect.bottom; else -> 0f }; dy
@@ -185,11 +198,11 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
-                            val hit = itemRects.entries.firstOrNull { it.value.inflate(6f).contains(down.position + origin) }?.key
+                            val hit = itemRectsNow.entries.firstOrNull { it.value.inflate(6f).contains(down.position + origin) }?.key
                                 ?: return@awaitEachGesture
                             val slop = awaitTouchSlopOrCancellation(down.id) { ch, _ -> ch.consume() }
                                 ?: return@awaitEachGesture
-                            dragging = hit; grabRect = itemRects[hit] ?: Rect.Zero
+                            dragging = hit; grabRect = itemRectsNow[hit] ?: Rect.Zero
                             drag = slop.position - down.position; preview = savedNow; full = false
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             val ok = drag(slop.id) { ch ->
@@ -208,6 +221,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                         Text(I18n.s(R.string.b6_layout_chat), style = IrisType.secondary, color = c.textTertiary)
                     }
+                    if (modern) ModernComposerPreview(shown, dragging, itemRects) else
                     Column(
                         Modifier.fillMaxWidth()
                             .clip(IrisRadius.composerShape)
@@ -235,7 +249,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                             .size(with(density) { grabRect.width.toDp() }, with(density) { grabRect.height.toDp() })
                             .graphicsLayer { scaleX = 1.08f; scaleY = 1.08f; shadowElevation = 12f; shape = CircleShape; clip = false },
                         contentAlignment = Alignment.Center,
-                    ) { MiniButton(d, lifted = true) }
+                    ) { if (modern && d.group != HomeLayout.Group.TOP) MiniRound(d, lifted = true) else MiniButton(d, lifted = true) }
                 }
             }
             Spacer(Modifier.height(IrisDimens.space16))
@@ -384,5 +398,58 @@ private fun MiniButton(item: HomeItem, lifted: Boolean) {
             Icon(LayoutText.icon(item), null, tint = fg, modifier = Modifier.size(P.COMPACT_ICON_DP.dp))
             Text(LayoutText.label(item), style = IrisType.labelSmall.copy(fontSize = P.COMPACT_FONT_SP.sp), color = fg, maxLines = 1, overflow = TextOverflow.Clip)
         }
+    }
+}
+
+/** 3.6.5 第五包：新输入框的预览，和主页同结构——文字区（48 dp）在上，下面 ＋ · 工具圆钮（按布局顺序，可拖动换序）· 语音胶囊。 */
+@Composable
+private fun ModernComposerPreview(layout: HomeLayout, dragging: HomeItem?, itemRects: MutableMap<HomeItem, Rect>) {
+    val c = Iris.colors
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(IrisRadius.composerShape)
+            .background(c.surface)
+            .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.composerShape)
+            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
+    ) {
+        Box(Modifier.fillMaxWidth().heightIn(min = com.iris.localai.ui.chat.ComposerInline.FIELD_MIN_MODERN_DP.dp).padding(horizontal = IrisDimens.space4, vertical = IrisDimens.space8)) {
+            Text(I18n.s(R.string.b6_layout_input), style = IrisType.body, color = c.textTertiary, maxLines = 1)
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(IrisRadius.smallShape)
+                .background(if (dragging != null && com.iris.localai.ui.chat.ComposerModernStyle.isTool(dragging)) c.surfaceVariant.copy(alpha = 0.35f) else Color.Transparent),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
+        ) {
+            MiniRound(HomeItem.ATTACH, lifted = false)
+            com.iris.localai.ui.chat.ComposerModernStyle.tools(layout).forEach { item ->
+                key(item) {
+                    Box(
+                        Modifier
+                            .onGloballyPositioned { itemRects[item] = it.boundsInRoot() }
+                            .graphicsLayer { alpha = if (item == dragging) 0.25f else 1f },
+                    ) { MiniRound(item, lifted = false) }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            MiniButton(HomeItem.VOICE, lifted = false)
+        }
+    }
+}
+
+/** 新输入框的小圆钮：和主页 ComposerPill(showText = false) 同尺寸同色（38 dp、图标 20 dp、关着的底色）。 */
+@Composable
+private fun MiniRound(item: HomeItem, lifted: Boolean) {
+    val c = Iris.colors
+    val P = com.iris.localai.ui.chat.ComposerPillStyle
+    Box(
+        Modifier.size(P.ICON_ONLY_DP.dp)
+            .clip(CircleShape)
+            .background(if (lifted) c.surface else P.background(false, c.isDark, c.accent, c.surfaceVariant))
+            .then(if (lifted) Modifier.border(1.5.dp, c.accent, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(LayoutText.icon(item), null, tint = P.content(false, c.isDark, c.onAccent, c.text), modifier = Modifier.size(P.ICON_ONLY_ICON_DP.dp))
     }
 }

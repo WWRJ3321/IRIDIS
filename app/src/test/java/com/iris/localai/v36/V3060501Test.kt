@@ -44,4 +44,22 @@ class V3060501Test {
         val src = src("ui/chat/ComposerGlitch.kt")
         assertTrue(src.contains("BlurMaskFilter") && src.contains("GlyphDots.of(") && !src.contains("frame / 2"))
     }
+
+    /** 3.6.5 第五包：思考条「关」、灯泡光芒按档位、布局页工具换序。 */
+    @Test fun thinkOffAndLayoutReorder() {
+        val T = com.iris.localai.ui.chat.ThinkLevelBar
+        assertEquals(1, T.barCurrent(false, 3)); assertEquals(4, T.barCurrent(true, 3)); assertEquals(3, T.barCurrent(true, 0))
+        assertEquals(0, T.barPick(1)); assertEquals(3, T.barPick(4))
+        assertEquals(4, T.indexAt(999f, 100f, 4)); assertEquals(3, T.indexAt(999f, 100f))
+        val l = HomeLayout.DEFAULT
+        val before = ComposerModernStyle.tools(l)
+        val moved = ComposerModernStyle.reorder(l, before.last(), 0)
+        val after = ComposerModernStyle.tools(moved)
+        assertEquals(before.last(), after.first()); assertEquals(before.toSet(), after.toSet())
+        for (r in HomeLayout.Row.entries) assertEquals(l.count(r), moved.count(r))
+        assertEquals(l, ComposerModernStyle.reorder(l, before.first(), 0))
+        assertEquals(l, ComposerModernStyle.reorder(l, HomeItem.VOICE, 0))
+        val icons = src("ui/icons/IrisIcons.kt"); assertTrue(icons.contains("ThinkHigh") && icons.contains("fun think("))
+        assertTrue(src("ui/settings/LayoutPage.kt").contains("ModernComposerPreview("))
+    }
 }
