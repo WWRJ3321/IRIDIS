@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.iris.localai.IrisApp
 import com.iris.localai.floating.FloatingLogic
+import com.iris.localai.floating.FloatingService
 
 /**
  * 3.6.8 投影翻译：代理系统应用共享授权弹窗，拿到结果后启动
@@ -25,20 +26,22 @@ class ProjectionAuthActivity : ComponentActivity() {
             val st = app.container.settings.current
             val menuOn = FloatingLogic.Mode.PROJECTION.name in st.floatItems
             val serviceOn = ProjectionCaptureService.isAuthorized()
-            // 授权时判断两个开关：开着就不管；授权成功时关着就一起打开
-            if (!menuOn || !serviceOn) {
-                if (!menuOn) {
-                    app.container.settings.update { s ->
-                        s.copy(floatItems = s.floatItems + FloatingLogic.Mode.PROJECTION.name)
-                    }
+            val ballOn = FloatingService.running.value
+            // 授权成功：开着就不管，关着就一起打开
+            if (!menuOn) {
+                app.container.settings.update { s ->
+                    s.copy(floatItems = s.floatItems + FloatingLogic.Mode.PROJECTION.name)
                 }
-                if (!serviceOn) {
-                    val svc = Intent(this, ProjectionCaptureService::class.java).apply {
-                        putExtra("resultCode", result.resultCode)
-                        putExtra("resultData", result.data)
-                    }
-                    ContextCompat.startForegroundService(this, svc)
+            }
+            if (!serviceOn) {
+                val svc = Intent(this, ProjectionCaptureService::class.java).apply {
+                    putExtra("resultCode", result.resultCode)
+                    putExtra("resultData", result.data)
                 }
+                ContextCompat.startForegroundService(this, svc)
+            }
+            if (!ballOn) {
+                FloatingService.start(applicationContext)
             }
         }
         // 授权失败/拒绝：不做任何联动，保持现状
