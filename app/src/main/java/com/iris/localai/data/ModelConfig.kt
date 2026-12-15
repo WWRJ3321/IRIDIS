@@ -133,12 +133,16 @@ data class EffectiveModelConfig(
     val les: Boolean? = null,
 ) {
     companion object {
+        /** 3.6.6：外部模型默认上下文（与 RemoteEngine.CONTEXT 相同）。 */
+        const val REMOTE_CONTEXT = 65536
+
         fun resolve(s: AppSettings, format: ModelFormat?, o: ModelOverrides?): EffectiveModelConfig {
             val m = o ?: ModelOverrides()
             val formatDefault = format?.let { Backend.parse(s.defaultBackends[it.name]) }
             return EffectiveModelConfig(
                 backend = Backend.parse(m.backend) ?: formatDefault,
-                contextLength = m.contextLength ?: s.contextLength,
+                // 3.6.6：外部模型不跟本机的全局上下文（默认 4096）走：没单独设过就按 64K，单独设了按设的（最多 512K）
+                contextLength = m.contextLength ?: if (format == ModelFormat.REMOTE) REMOTE_CONTEXT else s.contextLength,
                 maxNewTokens = m.maxNewTokens ?: s.maxNewTokens,
                 temperature = m.temperature ?: s.temperature,
                 topP = m.topP ?: s.topP,

@@ -112,7 +112,8 @@ object AgentText {
     val FILES_DESC: String get() = I18n.s(R.string.v250_tool_files_sub)
     /** read_file, write_file, search_local — one switch and one permission value in settings. */
     val FILE_TOOLS: List<AgentTool> get() = listOf(
-        ReadFileTool, WriteFileTool, SearchLocalTool,
+        // 3.6.6：list_dir / edit_file 跟读写文件同一行开关
+        ReadFileTool, WriteFileTool, SearchLocalTool, com.iris.localai.agent.tools.ListDirTool, com.iris.localai.agent.tools.EditFileTool,
     )
     /** Tools shown on their own row: not the merged file tools, not 长期记忆 (on 上下文、记忆和知识库), not the internal 载入工具. */
     /** one short line per tool in 设置 (the model still gets the full [AgentTool.description]). */

@@ -2748,4 +2748,6 @@
     <string name="b365_n4">Sanfterer Effekt beim Diktieren: Die Zeichen wechseln langsamer, neue Buchstaben sammeln sich aus Punkten und werden aus der Unschärfe scharf.</string>
     <string name="think_lv_off">Aus</string>
     <string name="b365_n5">Denken-Taste: Die Stufenleiste beim langen Drücken beginnt jetzt mit „Aus“, und eingeschaltet zeigt die Glühbirne je nach Stufe mehr Strahlen (eins, drei, fünf). Die Vorschau im Startseiten-Layout zeigt jetzt das neue Eingabefeld; runde Tasten lassen sich per Ziehen umsortieren.</string>
+    <string name="b366_n1">Der Agent muss Dateien nicht mehr komplett neu schreiben: Er kann nur einen Teil ändern oder vor einer bestimmten Zeile Zeilen einfügen, damit große Dateien nicht beschädigt werden. Außerdem kann er vorher auflisten, was in einem Arbeitsordner liegt.</string>
+    <string name="b366_n2">Cloud-Modelle bekommen nicht mehr denselben kleinen Kontext wie lokale: standardmäßig 64K, in den Modelleinstellungen bis 512K einstellbar. Beim Lesen von Dateien und Webseiten sieht der Agent mit größerem Fenster mehr auf einmal.</string>
 </resources>

@@ -430,8 +430,8 @@ class AgentContainer(context: Context) {
     fun memoryChanged() { _memoryRevision.value++ }
 
     /** Tool environment of one agent reply in [conversationId]. */
-    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList()): ToolEnv = ToolEnv(
-        sandbox, undo, fetcher = fetcher,
+    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList(), outputTokens: Int = 900): ToolEnv = ToolEnv(
+        sandbox, undo, fetcher = fetcher, outputTokens = outputTokens,
         history = history?.let { HistorySearchAdapter(it) },
         memory = memoryDocs.takeIf { memorySettings.current.enabled },
         memoryOn = { memorySettings.current.enabled },

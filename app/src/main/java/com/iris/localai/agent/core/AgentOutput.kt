@@ -29,6 +29,12 @@ object AgentOutput {
     fun maxNew(userMax: Int, contextTokens: Int): Int =
         if (userMax in 1 until BASE) userMax else (contextTokens.toLong() * 3 / 8).toInt().coerceIn(BASE, MAX)
 
+    /**
+     * 3.6.6：一次工具结果最多占多少 token。原来固定 900（按 4K 本地窗口定的），云端 64K 窗口也只给 900，
+     * 读文件 / 网页总被截断。现在 = 窗口 / 16，900..8000：4K–14K 仍 900，32K 2048，64K 4096。
+     */
+    fun toolTokens(contextTokens: Int): Int = (contextTokens / 16).coerceIn(900, 8000)
+
     /** Tools whose payload is long text the model writes itself. */
     val WRITE_TOOLS = setOf("write_file")
 

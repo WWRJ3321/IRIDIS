@@ -2748,4 +2748,6 @@
     <string name="b365_n4">Gentler voice-typing effect: the scrambled symbols change more slowly, and each new character gathers from a cloud of dots, then sharpens from a blur.</string>
     <string name="think_lv_off">Off</string>
     <string name="b365_n5">Thinking button: the long-press level bar now starts with Off, and when thinking is on the bulb shows more rays for higher levels (one, three, five). The home layout page now previews the new input box, and you can drag the round buttons to reorder them.</string>
+    <string name="b366_n1">The agent no longer has to rewrite a whole file to change it: it can edit just one part or insert lines before a given line, so big files are much less likely to get mangled. It can also list what\'s in a workspace folder before it starts.</string>
+    <string name="b366_n2">Cloud models no longer get the same small context as on-device ones: 64K by default, adjustable up to 512K in the model settings. When the agent reads files or web pages, it now sees more at once with a bigger window.</string>
 </resources>

@@ -302,7 +302,7 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
             model = model, tools = tools,
             permissionOf = { t -> c.agent.settings.current.permission(t) },
             env = c.agent.env(convId, setOfNotNull(conversation.value.messages.lastOrNull { it.role == Role.USER }?.id, reply.id),
-                llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools),
+                llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools, outputTokens = AgentOutput.toolTokens(ctxTokens)),
             callbacks = callbacks, maxSteps = ag.stepLimit,
             contextBudget = budget,
             answerOf = { ThinkParser.parse(it, expectThinking = prefix.isNotEmpty()).answer },

@@ -147,7 +147,7 @@ object ToolCallParser {
     )
     /** first positional argument of other tools in Python-style calls. */
     private val POSITIONAL = MAIN_ARG + mapOf(
-        "read_file" to "path", "write_file" to "path", "skill" to "name",
+        "read_file" to "path", "write_file" to "path", "edit_file" to "path", "list_dir" to "path", "skill" to "name",
         "web_fetch" to "url", "kb_search" to "query", "memory" to "action", "plan" to "title", "activate" to "tool",
         "calculator" to "expression",
     )

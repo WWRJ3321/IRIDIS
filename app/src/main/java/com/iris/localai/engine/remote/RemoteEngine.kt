@@ -152,7 +152,9 @@ class RemoteEngine(context: Context) : InferenceEngine {
         onProgress(1f)
         return ModelDetails(
             description = p.name, parameterCount = 0L,
-            contextLength = CONTEXT, trainContextLength = CONTEXT,
+            // 3.6.6：用这个模型自己设的上下文（没设 = 64K），上限 512K（原来固定 64K，改了也不生效）
+            contextLength = config.contextLength.takeIf { it >= 2048 }?.coerceAtMost(com.iris.localai.data.CtxScale.MAX) ?: CONTEXT,
+            trainContextLength = com.iris.localai.data.CtxScale.MAX,
             supportsThinking = false, hasChatTemplate = true,
             // 3.3.6（3030603）：外部模型按 OpenAI 多模态格式发图；模型不看图时服务端回 400 → 「这个模型不支持看图」
             supportsVision = true, visionMaxSide = RemoteImages.MAX_SIDE,

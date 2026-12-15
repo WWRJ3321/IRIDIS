@@ -2748,4 +2748,6 @@
     <string name="b365_n4">Efecto de dictado más suave: los símbolos cambian más despacio y cada letra nueva se forma a partir de puntos que se juntan y pasa de borrosa a nítida.</string>
     <string name="think_lv_off">No</string>
     <string name="b365_n5">Botón de pensar: la barra de niveles al mantener pulsado empieza ahora con «No», y cuando está activo la bombilla muestra más rayos según el nivel (uno, tres, cinco). La vista previa del diseño de inicio muestra ya el nuevo cuadro de texto y puedes arrastrar los botones redondos para reordenarlos.</string>
+    <string name="b366_n1">El agente ya no tiene que reescribir un archivo entero para cambiarlo: puede editar solo una parte o insertar líneas antes de una línea concreta, así los archivos grandes se estropean mucho menos. También puede ver qué hay en una carpeta del espacio de trabajo antes de empezar.</string>
+    <string name="b366_n2">Los modelos en la nube ya no tienen el mismo contexto pequeño que los locales: 64K por defecto, ajustable hasta 512K en los ajustes del modelo. Al leer archivos o páginas web, el agente ve más de una vez cuanto mayor es la ventana.</string>
 </resources>
