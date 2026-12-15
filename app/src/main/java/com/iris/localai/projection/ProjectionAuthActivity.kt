@@ -21,17 +21,27 @@ class ProjectionAuthActivity : ComponentActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            val svc = Intent(this, ProjectionCaptureService::class.java).apply {
-                putExtra("resultCode", result.resultCode)
-                putExtra("resultData", result.data)
-            }
-            ContextCompat.startForegroundService(this, svc)
-            // 授权成功：自动把 PROJECTION 加入悬浮球菜单
-            (application as IrisApp).container.settings.update { st ->
-                if (FloatingLogic.Mode.PROJECTION.name in st.floatItems) st
-                else st.copy(floatItems = st.floatItems + FloatingLogic.Mode.PROJECTION.name)
+            val app = application as IrisApp
+            val st = app.container.settings.current
+            val menuOn = FloatingLogic.Mode.PROJECTION.name in st.floatItems
+            val serviceOn = ProjectionCaptureService.isAuthorized()
+            // 授权时判断两个开关：开着就不管；授权成功时关着就一起打开
+            if (!menuOn || !serviceOn) {
+                if (!menuOn) {
+                    app.container.settings.update { s ->
+                        s.copy(floatItems = s.floatItems + FloatingLogic.Mode.PROJECTION.name)
+                    }
+                }
+                if (!serviceOn) {
+                    val svc = Intent(this, ProjectionCaptureService::class.java).apply {
+                        putExtra("resultCode", result.resultCode)
+                        putExtra("resultData", result.data)
+                    }
+                    ContextCompat.startForegroundService(this, svc)
+                }
             }
         }
+        // 授权失败/拒绝：不做任何联动，保持现状
         finish()
     }
 

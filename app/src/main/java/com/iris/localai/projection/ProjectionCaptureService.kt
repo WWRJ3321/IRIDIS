@@ -201,12 +201,12 @@ class ProjectionCaptureService : Service() {
 
     private fun startForegroundCompat() {
         val nm = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel("projection", I18n.s(R.string.v36_fl_projection_notif), NotificationManager.IMPORTANCE_LOW)
+        val channel = NotificationChannel("projection", I18n.s(R.string.projection_notif), NotificationManager.IMPORTANCE_LOW)
         nm.createNotificationChannel(channel)
         val n = NotificationCompat.Builder(this, "projection")
             .setSmallIcon(R.drawable.ic_iris_mark)
-            .setContentTitle(I18n.s(R.string.v36_fl_projection_notif))
-            .setContentText(I18n.s(R.string.v36_fl_projection_running))
+            .setContentTitle(I18n.s(R.string.projection_notif))
+            .setContentText(I18n.s(R.string.projection_running))
             .setOngoing(true)
             .build()
         ServiceCompat.startForeground(this, 4101, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)

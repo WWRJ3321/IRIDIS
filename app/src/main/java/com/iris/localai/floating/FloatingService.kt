@@ -573,7 +573,7 @@ class FloatingService : Service() {
         // 3.6.8 投影翻译：与其他菜单项同开关；lite flavor 无 OCR 引擎时不出该入口
         val ocrAvailable = GuiOcrProvider.get(this)?.let { true } ?: false
         val projectionItem = if (FloatingLogic.Mode.PROJECTION.name in on && ocrAvailable) {
-            listOf(Triple(R.drawable.w31_ic_translate, I18n.s(R.string.v36_fl_menu_projection)) { hideMenu(); overlayTranslateProjection() })
+            listOf(Triple(R.drawable.w31_ic_translate, I18n.s(R.string.projection_menu)) { hideMenu(); overlayTranslateProjection() })
         } else emptyList<Triple<Int, String, () -> Unit>>()
         val allItems = items + projectionItem + listOf(
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_open, I18n.s(R.string.v31_fl_app), { hideMenu(); runCatching { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }),
@@ -748,7 +748,7 @@ class FloatingService : Service() {
         FloatingLogic.Mode.TRANSLATE -> I18n.s(R.string.v31_fl_tr_screen)
         FloatingLogic.Mode.SCREEN -> I18n.s(R.string.v30_fl_screen)
         FloatingLogic.Mode.ASK -> I18n.s(R.string.v30_fl_ask)
-        FloatingLogic.Mode.PROJECTION -> I18n.s(R.string.v36_fl_tr_projection)
+        FloatingLogic.Mode.PROJECTION -> I18n.s(R.string.projection_translate)
     }
 
     private fun pasteWhenFocused(root: View) {
@@ -1144,7 +1144,7 @@ class FloatingService : Service() {
             setPadding(dp(16f), dp(8f), dp(8f), dp(8f))
         }
         TextView(this).apply {
-            text = I18n.s(R.string.v36_fl_proj_title) + " · " + (container.translator.currentEngineKind()?.let { if (it == TranslateEngineKind.MODEL) "Model" else "Offline" } ?: "Unavailable")
+            text = I18n.s(R.string.projection_title) + " · " + (container.translator.currentEngineKind()?.let { if (it == TranslateEngineKind.MODEL) "Model" else "Offline" } ?: "Unavailable")
             setTextColor(l.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         }.also(topBar::addView)
@@ -1152,7 +1152,7 @@ class FloatingService : Service() {
             topBar.addView(it, LinearLayout.LayoutParams(0, 1, 1f))
         }
         TextView(this).apply {
-            text = I18n.s(R.string.v36_fl_proj_close)
+            text = I18n.s(R.string.projection_close)
             setTextColor(l.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
@@ -1205,7 +1205,7 @@ class FloatingService : Service() {
                 setPadding(dp(6f), 0, 0, 0)
             }
             val speakBtn = TextView(this).apply {
-                text = I18n.s(R.string.v36_fl_proj_speak)
+                text = I18n.s(R.string.projection_speak)
                 setTextColor(l.accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
@@ -1216,7 +1216,7 @@ class FloatingService : Service() {
                 }
             }
             val copyBtn = TextView(this).apply {
-                text = I18n.s(R.string.v36_fl_proj_copy)
+                text = I18n.s(R.string.projection_copy)
                 setTextColor(l.accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
@@ -1336,12 +1336,12 @@ class FloatingService : Service() {
             setPadding(dp(16f), dp(8f), dp(8f), dp(8f))
         }
         TextView(this).apply {
-            text = I18n.s(R.string.v36_fl_proj_list_title) + " · ML Kit OCR"
+            text = I18n.s(R.string.projection_list_title) + " · ML Kit OCR"
             setTextColor(l.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         }.also(topBar::addView)
         TextView(this).apply {
-            text = I18n.s(R.string.v36_fl_proj_copy_all)
+            text = I18n.s(R.string.projection_copy_all)
             setTextColor(l.accent)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
@@ -1351,7 +1351,7 @@ class FloatingService : Service() {
             }
         }.also(topBar::addView)
         TextView(this).apply {
-            text = I18n.s(R.string.v36_fl_proj_close)
+            text = I18n.s(R.string.projection_close)
             setTextColor(l.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
@@ -1393,7 +1393,7 @@ class FloatingService : Service() {
                 setPadding(dp(6f), 0, 0, 0)
             }
             val speakBtn = TextView(this).apply {
-                text = I18n.s(R.string.v36_fl_proj_speak)
+                text = I18n.s(R.string.projection_speak)
                 setTextColor(l.accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
@@ -1404,7 +1404,7 @@ class FloatingService : Service() {
                 }
             }
             val copyBtn = TextView(this).apply {
-                text = I18n.s(R.string.v36_fl_proj_copy)
+                text = I18n.s(R.string.projection_copy)
                 setTextColor(l.accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
