@@ -197,7 +197,7 @@ class V178Test {
             assertEquals("default of $k", v, now[k].toString())
         }
         // 3.5.6：补 3.5.1 新增的 splashAnimation（开屏动画开关）
-        // 3.6：composerTouchpadScroll（输入框触摸板实验功能）
+        // 3.6.5：composerTouchpadScroll（输入框触摸板实验功能）
         assertEquals(setOf("agentDefaultModelFile", "agentReset292", "autoFoldThinking", "autoThreads", "backgroundBlur", "backgroundImage", "backgroundScrim", "chatDefaultModelFile", "chatTextScale", "contextHintShown", "coolPauseC", "coolStopNow", "crashReportPopup", "defaultModelFile", "developerMode", "downloadSourceMigrated", "dynamicBlend", "dynamicIsland", "eggsFound", "fileViewStyle", "floatItems", "floatPeek", "floatSize", "foldThinkingByDefault", "ggufEngine", "haptics", "homeLayout", "idleQuips", "knowledgeInChat", "kvDiskCache", "lastGoodSource", "loadNetworkImages", "mnnForceNoMmap", "mnnNoVisual", "notes_seen", "promptOverrides", "renderHtml", "showStatusRack", "solidBackground", "sound", "themePalette", "thermalCutoffC", "thermalLimitC", "thinkLevel", "thinkingBudget", "tierProfiles", "tour253_done", "translateEngine", "translateTarget", "ttsEngine", "uiStyle", "visionGpu", "visionSide", "warnPopups", "welcomeAccepted", "zonosVoice", "zonosClone", "autoUpdateCheck", "lastUpdateCheck", "skippedUpdateTag", "splashAnimation", "composerTouchpadScroll"), now.keys - DEFAULTS_177.map { it.first }.toSet() - setOf("askedBatteryExemption"))
     }
 

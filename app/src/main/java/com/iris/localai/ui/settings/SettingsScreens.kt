@@ -1379,7 +1379,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 )
             }
             GroupGap()
-            // 3.6：输入框触摸板（实验）：长按输入框任意区域上下拖，快速跳到自己某条消息。
+            // 3.6.5：输入框触摸板（实验）：长按输入框任意区域上下拖，快速跳到自己某条消息。
             SettingsGroup {
                 SwitchRow(
                     I18n.s(R.string.touchpad_scroll), s.composerTouchpadScroll,
