@@ -16,6 +16,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -35,7 +39,8 @@ import kotlin.math.min
  * 纯逻辑在 [GlitchInput]（单测）。
  */
 internal object GlitchInput {
-    const val DURATION_MS = 650L
+    /** 3.6.5（RJ 12-15「刷新过高、没有模糊、加粒子聚合」）：650 → 900ms，给粒子聚拢和由糊变清留时间。 */
+    const val DURATION_MS = 900L
     /** 一次最多只特效这么多字（长句一次出来时只做末尾一段，免得整框乱闪）。 */
     const val MAX_CHARS = 14
     /** 语音结束后这么久内的外部改字（转写最终结果）也算语音出字。 */
@@ -97,13 +102,45 @@ internal object GlitchInput {
     const val SCRAMBLE = "01#%&*+=<>/?!@\$アイウエオカキクケコサシスセソ"
 
     /** 段内第 [k] 个字（共 [n] 个）开始变成真字的进度：0.3 起，最后一个在 0.75。 */
-    fun resolveAt(k: Int, n: Int): Float = 0.3f + 0.45f * k / max(1, n - 1).toFloat()
+    fun resolveAt(k: Int, n: Int): Float = 0.3f + 0.35f * k / max(1, n - 1).toFloat()
 
     /** 真字的显现程度 0..1（解码后 0.15 的进度内渐显）。 */
-    fun realAlpha(p: Float, k: Int, n: Int): Float = ((p - resolveAt(k, n)) / 0.15f).coerceIn(0f, 1f)
+    fun realAlpha(p: Float, k: Int, n: Int): Float = ((p - resolveAt(k, n)) / REVEAL).coerceIn(0f, 1f)
+    /** 3.6.5：由糊变清的那段进度（原 0.15，加长才看得出模糊）。 */
+    const val REVEAL = 0.25f
 
-    /** 这一帧这个位置显示的乱码符号（每 2 帧换一个）。 */
-    fun scramble(seed: Int, index: Int, frame: Int): Char = SCRAMBLE[Math.floorMod(seed * 31 + index * 7 + (frame / 2) * 13, SCRAMBLE.length)]
+    /**
+     * 这一刻这个位置显示的乱码符号。3.6.5：按时间换（每 [SCRAMBLE_MS] 换一次），不再按帧——
+     * 原来每 2 帧一换，120Hz 屏上一秒跳 60 次，RJ 嫌刷新太高。[tick] 用 [scrambleTick] 算。
+     */
+    fun scramble(seed: Int, index: Int, tick: Int): Char = SCRAMBLE[Math.floorMod(seed * 31 + index * 7 + tick * 13, SCRAMBLE.length)]
+    const val SCRAMBLE_MS = 120L
+    fun scrambleTick(now: Long, t0: Long): Int = (max(0L, now - t0) / SCRAMBLE_MS).toInt()
+
+    /** 3.6.5 模糊：最糊时的半径（像素，按字号比例），解出时降到 0。 */
+    const val BLUR_MAX = 0.28f
+    fun blurRadius(ra: Float, fontPx: Float): Float = BLUR_MAX * fontPx * (1f - ra).coerceIn(0f, 1f)
+
+    /**
+     * 3.6.5 粒子聚合：每个新字一团小点，从四周散开的位置聚拢到字形上，字由糊变清时点淡掉（像微信语音转文字）。
+     * [gather] = 聚拢进度 0..1：在该字开始解码前 [GATHER] 的进度里完成。
+     */
+    const val GATHER = 0.32f
+    const val PARTICLES = 22
+    fun gather(p: Float, k: Int, n: Int): Float {
+        val end = resolveAt(k, n); val start = max(0f, end - GATHER)
+        return ((p - start) / max(1e-3f, end - start)).coerceIn(0f, 1f)
+    }
+    fun easeOut(t: Float): Float { val u = 1f - t.coerceIn(0f, 1f); return 1f - u * u * u }
+    /** 第 [j] 个粒子起点相对字中心的方向和距离（距离按字高的 0.6～1.5 倍），种子定死，同一个字每帧一样。 */
+    fun scatter(seed: Int, index: Int, j: Int): Pair<Float, Float> {
+        val h = (seed * 73856093) xor (index * 19349663) xor (j * 83492791)
+        val ang = Math.floorMod(h, 3600) / 3600f * (2 * Math.PI).toFloat()
+        val dist = 0.6f + Math.floorMod(h ushr 7, 900) / 1000f
+        return Pair(kotlin.math.cos(ang) * dist, kotlin.math.sin(ang) * dist)
+    }
+    /** 粒子不透明度：聚拢开头快速出现，字变清时淡掉。 */
+    fun particleAlpha(g: Float, ra: Float): Float = (g / 0.2f).coerceIn(0f, 1f) * (1f - ra).coerceIn(0f, 1f)
 
     /**
      * 3.6.4（RJ 12-14「这两种效果微调融合一下」）：以 3.6.2 的「解码」为主，只借 3.6.3 的「追踪」点缀——
@@ -203,8 +240,9 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
     return this.drawWithContent {
         drawContent()
         val layout = g.layout ?: return@drawWithContent
-        @Suppress("UNUSED_VARIABLE") val tick = g.now // 读一下，让每帧重画
+        val nowT = g.now // 读一下，让每帧重画
         val live = g.live()
+        val fontPx = layout.layoutInput.style.fontSize.let { if (it.isSp) it.toPx() else 16.dp.toPx() }
         val len = layout.layoutInput.text.length
         val style = layout.layoutInput.style
         // 兜底：变换还藏着、但已不在任何进行中特效里的字，照常画出来（不留空格）
@@ -218,6 +256,7 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
         val newest = live.last()
         for (burst in live) {
             val p = g.progress(burst)
+            val tick = GlitchInput.scrambleTick(nowT, burst.t0)
             val end = min(burst.end, len)
             val n = end - burst.start
             if (n <= 0) continue
@@ -229,18 +268,37 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
                 box = box?.let { Rect(min(it.left, r.left), min(it.top, r.top), max(it.right, r.right), max(it.bottom, r.bottom)) } ?: r
                 val k = i - burst.start
                 val ra = GlitchInput.realAlpha(p, k, n)
+                val ch = GlitchInput.plainChar(layout.layoutInput.text, i)
+                val baseline = layout.getLineBaseline(layout.getLineForOffset(i))
+                // 3.6.5 粒子聚合：点从四周聚到字形上
+                val gp = GlitchInput.gather(p, k, n)
+                val pa = GlitchInput.particleAlpha(gp, ra)
+                if (pa > 0.01f) {
+                    val dots = GlyphDots.of(ch)
+                    val sz = r.height * 0.87f
+                    val e = GlitchInput.easeOut(gp)
+                    val dotR = max(1.2f, fontPx * 0.06f)
+                    val cnt = min(GlitchInput.PARTICLES, dots.size / 2)
+                    for (j in 0 until cnt) {
+                        val tx = r.center.x + (dots[j * 2] - 0.5f) * sz
+                        val ty = r.center.y + (dots[j * 2 + 1] - 0.5f) * sz
+                        val (sx, sy) = GlitchInput.scatter(burst.seed, i, j)
+                        val x = tx + sx * r.height * (1f - e); val y = ty + sy * r.height * (1f - e)
+                        drawCircle(accent.copy(alpha = 0.85f * pa), dotR * (1.6f - 0.6f * e), Offset(x, y))
+                    }
+                }
                 if (ra < 1f) {
                     if (pendingLeft.isNaN()) pendingLeft = r.left
-                    val sa = 1f - ra
-                    drawRect(accent.copy(alpha = 0.10f * sa), r.topLeft, r.size)
-                    val dx = GlitchInput.jitter(burst.seed, i, g.frame, ra, r.width * 0.08f)
-                    val sym = measurer.measure(GlitchInput.scramble(burst.seed, i, g.frame).toString(), style)
-                    drawText(sym, color = accent.copy(alpha = 0.9f * sa),
-                        topLeft = Offset(r.left + (r.width - sym.size.width) / 2f + dx, r.top + (r.height - sym.size.height) / 2f))
+                    val sa = (1f - ra) * gp
+                    if (sa > 0.01f) {
+                        val dx = GlitchInput.jitter(burst.seed, i, tick, ra, r.width * 0.06f)
+                        val sym = GlitchInput.scramble(burst.seed, i, tick).toString()
+                        blurText(sym, r.left + dx, baseline, fontPx, GlitchInput.blurRadius(0f, fontPx), accent.copy(alpha = 0.55f * sa), center = r.width)
+                    }
                 }
                 if (ra > 0f) {
-                    val res = measurer.measure(GlitchInput.plainChar(layout.layoutInput.text, i), style)
-                    drawText(res, color = androidx.compose.ui.graphics.lerp(accent, ink, ra).copy(alpha = ra), topLeft = Offset(r.left, r.top))
+                    // 3.6.5 模糊：真字由糊变清
+                    blurText(ch, r.left, baseline, fontPx, GlitchInput.blurRadius(ra, fontPx), androidx.compose.ui.graphics.lerp(accent, ink, ra).copy(alpha = ra), center = 0f)
                 }
             }
             val bx = box ?: continue
@@ -259,7 +317,52 @@ internal fun Modifier.glitchOverlay(g: GlitchState, ink: Color, accent: Color): 
             // 未解出部分下面的细线（随解码往右缩短）
             if (!pendingLeft.isNaN()) drawLine(accent.copy(alpha = 0.7f), Offset(pendingLeft, bx.bottom - 1f), Offset(bx.right, bx.bottom - 1f), strokeWidth = 2f)
             // 末尾闪动的光标
-            if ((g.frame / 8) % 2 == 0) drawRect(accent.copy(alpha = 0.9f * oa), Offset(bx.right + 2f, bx.top + bx.height * 0.15f), Size(3f, bx.height * 0.7f))
+            if ((nowT / 400L) % 2L == 0L) drawRect(accent.copy(alpha = 0.9f * oa), Offset(bx.right + 2f, bx.top + bx.height * 0.15f), Size(3f, bx.height * 0.7f))
         }
+    }
+}
+
+/** 3.6.5：用系统字体画一个带模糊的字（BlurMaskFilter，API 28+ 硬件加速支持）。[center] > 0 时在该宽度里居中。 */
+private val blurPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+private val blurCache = HashMap<Int, android.graphics.BlurMaskFilter>()
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.blurText(s: String, x: Float, baseline: Float, sizePx: Float, radius: Float, color: Color, center: Float) {
+    if (color.alpha <= 0.01f) return
+    drawIntoCanvas { c ->
+        val p = blurPaint
+        p.textSize = sizePx
+        p.typeface = android.graphics.Typeface.DEFAULT
+        p.color = color.toArgb()
+        val q = (radius * 2f).toInt() // 半像素一档，缓存滤镜
+        p.maskFilter = if (q <= 0) null else blurCache.getOrPut(q) { android.graphics.BlurMaskFilter(q / 2f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        val dx = if (center > 0f) (center - p.measureText(s)) / 2f else 0f
+        c.nativeCanvas.drawText(s, x + dx, baseline, p)
+    }
+}
+
+/** 3.6.5 粒子聚合用：把一个字画到 32×32 的小图上，取笔画上的点（0..1 坐标），按字缓存。 */
+internal object GlyphDots {
+    private const val N = 32
+    private val cache = object : LinkedHashMap<String, FloatArray>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FloatArray>?) = size > 256
+    }
+    fun of(s: String): FloatArray = cache.getOrPut(s) { sample(s) }
+    private fun sample(s: String): FloatArray {
+        if (s.isBlank()) return FloatArray(0)
+        val bmp = android.graphics.Bitmap.createBitmap(N, N, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = N * 0.85f; textAlign = android.graphics.Paint.Align.CENTER; color = android.graphics.Color.BLACK }
+        val fm = p.fontMetrics
+        c.drawText(s, N / 2f, N / 2f - (fm.ascent + fm.descent) / 2f, p)
+        val px = IntArray(N * N); bmp.getPixels(px, 0, N, 0, 0, N, N); bmp.recycle()
+        val pts = ArrayList<Int>()
+        for (i in px.indices) if ((px[i] ushr 24) > 128) pts += i
+        if (pts.isEmpty()) return FloatArray(0)
+        val want = min(GlitchInput.PARTICLES, pts.size)
+        val out = FloatArray(want * 2)
+        for (j in 0 until want) {
+            val idx = pts[(j * pts.size / want + (j * 7) % max(1, pts.size / want)).coerceAtMost(pts.size - 1)]
+            out[j * 2] = (idx % N + 0.5f) / N; out[j * 2 + 1] = (idx / N + 0.5f) / N
+        }
+        return out
     }
 }

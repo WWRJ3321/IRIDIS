@@ -2745,4 +2745,5 @@
     <string name="b365_n1">Neues Eingabefeld: größerer Schreibbereich, +, Agent, Denken und Skills in einer Reihe darunter. Aktive Modi leuchten als kleine blaue Kapseln mit Namen in Punktschrift. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
     <string name="b365_n2">Neues Eingabefeld: größerer Schreibbereich, +, Agent, Denken und Skills in einer Reihe darunter. Aus zeigen sie nur ein Symbol, an werden sie zur blauen Kapsel mit Namen. Denken lange drücken, um die Tiefe zu wählen. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
     <string name="b365_n3">Neues Eingabefeld: oben der Schreibbereich, darunter +, Agent, Denken und Skills als runde Knöpfe; aktive werden blau. Denken lange drücken, um die Tiefe zu wählen. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
+    <string name="b365_n4">Sanfterer Effekt beim Diktieren: Die Zeichen wechseln langsamer, neue Buchstaben sammeln sich aus Punkten und werden aus der Unschärfe scharf.</string>
 </resources>

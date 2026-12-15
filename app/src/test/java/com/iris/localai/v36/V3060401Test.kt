@@ -56,7 +56,7 @@ class V3060401Test {
         assertEquals(0f, GlitchInput.traceAlpha(0f), 0f)
         assertEquals(GlitchInput.TRACE_ALPHA, GlitchInput.traceAlpha(0.3f), 1e-4f)
         assertEquals(0f, GlitchInput.traceAlpha(0.95f), 0f)
-        assertEquals(650L, GlitchInput.DURATION_MS)
+        assertEquals(900L, GlitchInput.DURATION_MS)
         val g = src("ui/chat/ComposerGlitch.kt")
         assertTrue(g.contains("rememberTextMeasurer(cacheSize = 64)"))
         assertFalse("不再用色块盖字", g.contains("cellKind(burst"))
