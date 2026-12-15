@@ -765,7 +765,7 @@ private fun ChatScreenContent(
                     Modifier.fillMaxWidth().height(IrisDimens.topBarHeight + 14.dp).padding(horizontal = IrisDimens.screenMargin), // 3.4.3：按钮 40 → 46，顶栏同加 6 dp
                     contentAlignment = Alignment.Center,
                 ) {
-                    // 3.6：AUTO_SPEAK 也是圆按钮，同样占顶栏宽度（窄屏先缩胶囊而不是溢出）
+                    // 3.6.6：AUTO_SPEAK 也是圆按钮，同样占顶栏宽度（窄屏先缩胶囊而不是溢出）
                     val roundCount = listOf(HomeItem.MENU, HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT).size
                     val pillRoom = maxWidth - (IrisDimens.topBarControl + IrisDimens.space8) * roundCount
                     val compactChar = CharacterPick.compact(pillRoom.value.toInt(), character != null)
@@ -795,7 +795,7 @@ private fun ChatScreenContent(
                                     .graphicsLayer { alpha = if (charMenu || charMorph.value > 0f) 0f else 1f },
                                 expanded = { charMorph.value },
                             ) { hideKeyboard(); modelMenu = false; charMenu = !charMenu }
-                            // 3.6：自动朗读开关 — 开时高亮，生成中也能点（关即停合成）
+                            // 3.6.6：自动朗读开关 — 开时高亮，生成中也能点（关即停合成）
                             HomeItem.AUTO_SPEAK -> FloatingIconButton(
                                 IrisIcons.Speaker,
                                 I18n.s(if (settings.autoSpeak) R.string.autospeak_desc_on else R.string.autospeak_desc_off),

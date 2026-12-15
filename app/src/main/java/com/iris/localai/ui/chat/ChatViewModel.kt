@@ -396,7 +396,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal var speakPlayer: PcmPlayer? = null
     internal var speakToken: Any? = null
 
-    /** 3.6：普通聊天自动朗读的流式会话（runReply 期间非空，见 ChatViewModelAutoSpeak）。按回话捕获引用，避免并发回话互相覆盖。 */
+    /** 3.6.6：普通聊天自动朗读的流式会话（runReply 期间非空，见 ChatViewModelAutoSpeak）。按回话捕获引用，避免并发回话互相覆盖。 */
     internal var autoSpeakSession: AutoSpeakSession? = null
 
     // 3.3.4：回收站清除钩子存成字段，删附件走应用级 scope（ViewModel 销毁后仍能删完），onCleared 时只摘自己的钩子。

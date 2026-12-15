@@ -3,7 +3,7 @@ package com.iris.localai.voice
 import com.iris.localai.util.streaming.SentenceSplitter
 
 /**
- * 3.6：普通聊天自动朗读的流式分句闸门 — answer deltas in, speakable sentences out.
+ * 3.6.6：普通聊天自动朗读的流式分句闸门 — answer deltas in, speakable sentences out.
  * Pure and unit-tested.
  *
  * While disabled, deltas are dropped without reaching the splitter, so turning

@@ -13,11 +13,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
-// 3.6：普通聊天自动朗读 — 边生成边读（answer deltas of runReply 句子化后逐条送到合成/播放，
+// 3.6.6：普通聊天自动朗读 — 边生成边读（answer deltas of runReply 句子化后逐条送到合成/播放，
 // 而不是在生成完毕后再调用 speak()）。
 
 /**
- * 3.6：一次自动朗读会话的容器。每个 reply 各持一个实例，由 runReply 捕获后传给
+ * 3.6.6：一次自动朗读会话的容器。每个 reply 各持一个实例，由 runReply 捕获后传给
  * startAutoSpeakJob / finishAutoSpeak，避免快速切换对话时，旧回话的 finishAutoSpeak
  * 把新回话的 channel/job 误清。
  */
@@ -30,7 +30,7 @@ internal class AutoSpeakSession(
 }
 
 /**
- * 3.6：为正在运行的回复启动自动朗读的合成/播放协程。句子抵达 [session.sentences]；
+ * 3.6.6：为正在运行的回复启动自动朗读的合成/播放协程。句子抵达 [session.sentences]；
  * 合成与播放解耦（第 N+1 句在合成时第 N 句正在播放），镜像 VoiceController.replyInner。
  * 准备合成器与回复的 prefill 重叠，而不是在最后再加载。
  */
@@ -84,7 +84,7 @@ internal fun ChatViewModel.startAutoSpeakJob(replyId: String?, session: AutoSpea
 }
 
 /**
- * 3.6：顶栏自动朗读开关。关时立即停止合成并丢弃缓冲；无语音模型时打开下载提示，
+ * 3.6.6：顶栏自动朗读开关。关时立即停止合成并丢弃缓冲；无语音模型时打开下载提示，
  * 设置保持关闭。回复生成中途打开，只读随后产生的句子（会话已把之前的丢掉）。
  */
 fun ChatViewModel.setAutoSpeak(on: Boolean) {
@@ -113,7 +113,7 @@ fun ChatViewModel.setAutoSpeak(on: Boolean) {
 }
 
 /**
- * 3.6：为纯聊天回复创建自动朗读会话及其 delta 沉槽。返回 null 给语音/智能体回复（各自走原路径）。
+ * 3.6.6：为纯聊天回复创建自动朗读会话及其 delta 沉槽。返回 null 给语音/智能体回复（各自走原路径）。
  * 沉槽由 runReply 喂正文增量，思考块不进入朗读队列。
  */
 internal fun ChatViewModel.autoSpeakSink(
@@ -130,7 +130,7 @@ internal fun ChatViewModel.autoSpeakSink(
 }
 
 /**
- * 3.6：结束自动朗读会话。已入队的完整句子仍会播放完；尾片段正常结束时补发一次，
+ * 3.6.6：结束自动朗读会话。已入队的完整句子仍会播放完；尾片段正常结束时补发一次，
  * 取消/失败则丢弃。仅 CANCELLED 立即停播放（点了停止生成就应立刻安静）；ERROR 不打断，
  * 让已合成待播的句子自然播完。
  * 仅当传入的会话仍是当前活跃会话时，才会清空字段——防止前一条回复迟收尾覆盖掉后一条。

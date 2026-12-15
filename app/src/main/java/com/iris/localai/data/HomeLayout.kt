@@ -72,7 +72,7 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
             Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT)),
             // 3.5.4（I-050，RJ 12-12）：输入框两层——上排 智能体 / 技能 / 思考 + 附件，下排 文字区 + 语音；速度移到顶部模型菜单。
             // 3.5.4 第 2 包：附件「+」改成输入框背后的抽屉（AttachTray），不再是按钮。
-            // 3.6：顶栏新增 AUTO_SPEAK 圆按钮
+            // 3.6.6：顶栏新增 AUTO_SPEAK 圆按钮
             Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), emptyList()),
             Row.LOWER to Sides(emptyList(), listOf(HomeItem.VOICE)),
         ))

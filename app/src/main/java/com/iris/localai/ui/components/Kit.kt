@@ -73,7 +73,7 @@ fun FloatingIconButton(
     size: androidx.compose.ui.unit.Dp = IrisDimens.floatingButton,
     enabled: Boolean = true,
     iconSize: androidx.compose.ui.unit.Dp = IrisDimens.iconMedium,
-    // 3.6：开关型圆按钮的高亮态（自动朗读开时图标染强调色，一眼可辨）
+    // 3.6.6：开关型圆按钮的高亮态（自动朗读开时图标染强调色，一眼可辨）
     active: Boolean = false,
     onClick: () -> Unit,
 ) {
