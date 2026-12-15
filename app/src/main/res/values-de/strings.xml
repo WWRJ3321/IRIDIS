@@ -2740,4 +2740,25 @@
     <string name="b364_agent_repeat">Gestoppt: Dasselbe Werkzeug wurde wiederholt mit denselben Eingaben aufgerufen</string>
     <string name="b364_deaf_no_asr">Dieses Modell kann keinen Ton hören. Installiere ein Spracherkennungsmodell, dann wird automatisch transkribiert</string>
     <string name="b364_audio_cut">Langes Audio: nur die ersten %d Minuten wurden verwendet</string>
+    <string name="projection_settings">Projektionseinstellungen</string>
+    <string name="projection_menu">Projektionsübersetzung</string>
+    <string name="projection_line_gap_desc">Nachbar-OCR-Blöcke werden zusammengeführt, wenn der vertikale Abstand kleiner als dieser Wert ist. Standard 11.</string>
+    <string name="projection_line_gap">Zeilenabstand-Schwellenwert (dp)</string>
+    <string name="projection_auth">Projektionsberechtigung</string>
+    <string name="projection_double_tap">Doppeltippen OCR</string>
+    <string name="projection_preload_tts">TTS nach Auth. vorladen</string>
+    <string name="projection_alpha">Kartenopacity</string>
+    <string name="projection_height">Kartenhöhe</string>
+    <string name="projection_title">Projektionsübersetzung</string>
+    <string name="projection_list_title">Erkannter Text</string>
+    <string name="projection_copy_all">Alle kopieren</string>
+    <string name="projection_copy">Kopieren</string>
+    <string name="projection_speak">Vorlesen</string>
+    <string name="projection_close">Schließen</string>
+    <string name="projection_notif">Projektionsübersetzung</string>
+    <string name="projection_running">Projektionsübersetzung läuft</string>
+    <string name="projection_translate">Projektionsübersetzung</string>
+    <string name="projection_hint_single_app">Die Projektionsberechtigung gilt möglicherweise nur für eine einzelne App. Verwenden Sie sie in dieser App oder autorisieren Sie erneut für Vollbildaufnahme.</string>
+    <string name="projection_hint_unauthorized">Projektion nicht autorisiert</string>
+    <string name="projection_retry">Erneut übersetzen</string>
 </resources>

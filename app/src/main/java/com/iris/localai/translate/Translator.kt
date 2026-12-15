@@ -24,13 +24,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** libiris_bergamot.so (bergamot-translator, MPL-2.0). [available] = false when the library is missing or fails to load. */
+/** libiris_bergamot.so (bergamot-translator, MPL-2.0). */
 object BergamotNative {
-    val available: Boolean by lazy {
-        runCatching { System.loadLibrary("iris_bergamot"); true }
-            .onFailure { Log.w("IrisTranslate", "libiris_bergamot unavailable: ${it.message}") }
-            .getOrDefault(false)
-    }
+    /** 每次检查都尝试加载，不缓存失败结果（模型加载时内存紧张可能首次失败）。 */
+    fun isAvailable(): Boolean = runCatching { System.loadLibrary("iris_bergamot"); true }
+        .onFailure { Log.w("IrisTranslate", "libiris_bergamot load failed: ${it.message}") }
+        .getOrDefault(false)
 
     @JvmStatic external fun nativeLoad(config: String): Long
     @JvmStatic external fun nativeTranslate(handle: Long, text: ByteArray): String?
@@ -66,10 +65,27 @@ class Translator(
 
     fun modelReady(): Boolean = engine.state.value is EngineState.Ready
 
+    /** 当前实际会用的翻译引擎种类（用于 UI 显示）。遵循 translateEngine 偏好：模型=仅 MODEL，离线=仅 OFFLINE，自动=模型就绪优先 MODEL，否则 OFFLINE。 */
+    fun currentEngineKind(): TranslateEngineKind? {
+        val s = settings.current
+        val modelReady = modelReady()
+        val offlineEngine = BergamotNative.isAvailable()
+        // 是否有任意方向的离线包已安装
+        val anyOfflinePack = TranslatePack.entries.any { pack ->
+            packs.installed(pack)
+        }
+        val offlinePack = anyOfflinePack && offlineEngine
+        // 用中英互译作为代表方向做选择，仅用于显示
+        val source = TransLang.EN
+        val target = TransLang.ZH
+        return EngineSelect.choose(s.translateEngine, modelReady, offlinePack, offlineEngine, source, target)
+            .let { if (it is EngineChoice.Use) it.kind else null }
+    }
+
     fun choose(source: TransLang, target: TransLang): EngineChoice = EngineSelect.choose(
         settings.current.translateEngine, modelReady(),
         TranslatePack.of(source, target)?.let { packs.installed(it) } == true,
-        BergamotNative.available, source, target,
+        BergamotNative.isAvailable(), source, target,
     )
 
     /**

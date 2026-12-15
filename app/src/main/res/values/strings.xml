@@ -2741,4 +2741,25 @@
     <string name="b364_agent_repeat">同一个工具反复用同样的参数调用，已停下</string>
     <string name="b364_deaf_no_asr">当前模型听不见声音，装一个语音识别模型后会自动转成文字</string>
     <string name="b364_audio_cut">音频较长，只用了前 %d 分钟</string>
+    <string name="projection_settings">投影翻译设置</string>
+    <string name="projection_menu">投影翻译</string>
+    <string name="projection_auth">投影授权</string>
+    <string name="projection_double_tap">双击取字</string>
+    <string name="projection_preload_tts">授权后预载入 TTS</string>
+    <string name="projection_alpha">卡片透明度</string>
+    <string name="projection_height">卡片高度</string>
+    <string name="projection_line_gap">行间合并阈值(dp)</string>
+    <string name="projection_line_gap_desc">相邻 OCR 块垂直间距小于此值时合并为一句，默认 11。</string>
+    <string name="projection_title">投影翻译</string>
+    <string name="projection_list_title">识别文字</string>
+    <string name="projection_copy_all">全部复制</string>
+    <string name="projection_copy">复制</string>
+    <string name="projection_speak">朗读</string>
+    <string name="projection_close">关闭</string>
+    <string name="projection_notif">投影翻译</string>
+    <string name="projection_running">投影翻译正在运行</string>
+    <string name="projection_translate">投影翻译</string>
+    <string name="projection_hint_single_app">投影授权可能仅限单一应用，请在该应用中使用，或重新授权为全屏捕获</string>
+    <string name="projection_hint_unauthorized">未授权投影</string>
+    <string name="projection_retry">重译</string>
 </resources>

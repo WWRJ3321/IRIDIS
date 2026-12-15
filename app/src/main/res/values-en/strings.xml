@@ -2740,4 +2740,25 @@
     <string name="b364_agent_repeat">Stopped: the same tool kept being called with the same input</string>
     <string name="b364_deaf_no_asr">This model can\'t hear audio. Install a speech recognition model and it will be transcribed automatically</string>
     <string name="b364_audio_cut">Long audio: only the first %d minutes were used</string>
+    <string name="projection_settings">Projection settings</string>
+    <string name="projection_menu">Projection Translate</string>
+    <string name="projection_auth">Projection authorization</string>
+<string name="projection_double_tap">Double-tap OCR</string>
+    <string name="projection_preload_tts">Preload TTS after auth</string>
+    <string name="projection_alpha">Card opacity</string>
+    <string name="projection_height">Card height</string>
+    <string name="projection_line_gap">Line gap threshold (dp)</string>
+    <string name="projection_line_gap_desc">Merge adjacent OCR blocks when vertical gap is below this value. Default 11.</string>
+    <string name="projection_title">Projection Translation</string>
+    <string name="projection_list_title">Recognized text</string>
+    <string name="projection_copy_all">Copy all</string>
+    <string name="projection_copy">Copy</string>
+    <string name="projection_speak">Read aloud</string>
+    <string name="projection_close">Close</string>
+    <string name="projection_notif">Projection Translate</string>
+    <string name="projection_running">Projection translate running</string>
+    <string name="projection_translate">Projection Translate</string>
+    <string name="projection_hint_single_app">Projection permission may be limited to a single app. Use it in that app, or re-authorize for full-screen capture.</string>
+    <string name="projection_hint_unauthorized">Projection not authorized</string>
+    <string name="projection_retry">Retranslate</string>
 </resources>

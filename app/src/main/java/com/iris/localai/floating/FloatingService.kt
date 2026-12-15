@@ -20,6 +20,7 @@ import android.media.MediaRecorder
 import android.net.Uri
 import android.os.IBinder
 import android.provider.Settings
+import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.util.TypedValue
@@ -34,8 +35,12 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.graphics.Color
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.app.NotificationCompat
 import androidx.core.graphics.ColorUtils
 import com.iris.localai.I18n
 import com.iris.localai.IrisApp
@@ -44,7 +49,12 @@ import com.iris.localai.agent.gui.OcrLine
 import com.iris.localai.agent.gui.UiNode
 import com.iris.localai.agent.gui.android.AccessibilityGuiDevice
 import com.iris.localai.agent.gui.android.GuiOcrProvider
+import com.iris.localai.projection.ProjectionAuthActivity
+import com.iris.localai.projection.ProjectionCaptureService
+import com.iris.localai.projection.ProjectionDevice
+import com.iris.localai.projection.ProjectionSpeak
 import com.iris.localai.agent.gui.android.IrisAccessibilityService
+import com.iris.localai.translate.TranslateEngineKind
 import com.iris.localai.data.ThemeMode
 import com.iris.localai.engine.EngineState
 import com.iris.localai.engine.GenEvent
@@ -76,7 +86,7 @@ object FloatingLogic {
     /** 小球被推出屏幕超过自身 1/4。 */
     fun pushedOut(x: Int, size: Int, screenW: Int): Boolean = x < -size / 4 || x > screenW - size + size / 4
     /** 3.4.6：「搜索」模式已删（Beta3 并进问 AI）；旧设置 floatItems 里残留的 "SEARCH" 只是不匹配，不影响。 */
-    enum class Mode { TRANSLATE, SCREEN, ASK }
+    enum class Mode { TRANSLATE, SCREEN, ASK, PROJECTION }
 
     /** Beta3 卡片（菜单 / 面板）贴在小球旁边、顶部和小球等高（小球在卡片右上或左上），夹在屏幕内（px）。
      *  贴底放不下时卡片往上收，调用方把小球也挪到返回的 y，保持等高。 */
@@ -103,7 +113,7 @@ object FloatingLogic {
 
     /** Beta2：松手后贴向较近的一边。 */
     /** Beta3 菜单里的功能（顺序即菜单顺序）；搜索已并进问 AI。 */
-    val MENU = listOf(Mode.TRANSLATE, Mode.SCREEN, Mode.ASK)
+    val MENU = listOf(Mode.TRANSLATE, Mode.SCREEN, Mode.ASK, Mode.PROJECTION)
 
     fun dockLeft(x: Int, size: Int, screenW: Int): Boolean = x + size / 2 < screenW / 2
 
@@ -129,8 +139,33 @@ object FloatingLogic {
         return if (o.sumOf { it.text.length } > tree.sumOf { it.text.length } * 6 / 5 + 10) o else tree.ifEmpty { o }
     }
 
-    /** 一块一行送去翻译：块内换行压成空格。 */
-    fun joinBlocks(blocks: List<OcrLine>): String = blocks.joinToString("\n") { it.text.replace(Regex("\\s*\n\\s*"), " ") }
+    /** 将 OCR 块按垂直间距合并为句子：相邻块垂直距离小于 [lineGapDp] 时合并。 */
+    // 3.6.8：将 OCR 块按垂直间距合并为完整句子，避免按视觉行截断
+    fun mergeSentences(blocks: List<OcrLine>, lineGapDp: Int): List<String> {
+        val sorted = blocks.sortedBy { it.bounds.top }
+        val out = ArrayList<String>()
+        val buf = StringBuilder()
+        var lastBottom: Int? = null
+        for (b in sorted) {
+            val t = b.text.trim().replace(Regex("\\s*\n\\s*"), " ")
+            if (t.isEmpty()) continue
+            if (buf.isNotEmpty() && lastBottom != null) {
+                val gap = b.bounds.top - lastBottom
+                if (gap <= lineGapDp) {
+                    buf.append(' ')
+                    buf.append(t)
+                    lastBottom = b.bounds.bottom
+                    continue
+                }
+            }
+            if (buf.isNotEmpty()) out += buf.toString()
+            buf.clear()
+            buf.append(t)
+            lastBottom = b.bounds.bottom
+        }
+        if (buf.isNotEmpty()) out += buf.toString()
+        return out.ifEmpty { blocks.map { it.text.trim().replace(Regex("\\s*\n\\s*"), " ") }.filter { it.isNotEmpty() } }
+    }
 
     /** 译文按行拆回各块；[done] 前最后一行可能还没写完，不用。r5：模型多插的空行不算一块。 */
     fun splitTranslated(out: String, n: Int, done: Boolean): List<String> {
@@ -257,6 +292,7 @@ class FloatingService : Service() {
         scope.cancel()
         peekJob?.cancel(); slide?.cancel()
         closeOverlay()
+        closeProjectionCard()
         listOf(panel, menu, bubble, dismissBox ?: dismissView).forEach { v -> v?.let { runCatching { wm.removeView(it) } } }
         _running.value = false
         super.onDestroy()
@@ -328,7 +364,28 @@ class FloatingService : Service() {
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate().scaleX(1f).scaleY(1f).setInterpolator(OvershootInterpolator(2.4f)).setDuration(260).start()
-                    if (!moved) { if (e.actionMasked == MotionEvent.ACTION_UP) togglePanel() else schedulePeek() }
+                    if (!moved) {
+                        if (e.actionMasked == MotionEvent.ACTION_UP) {
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (container.settings.current.projectionDoubleTapOcr && lastTapUpTime > 0 && now - lastTapUpTime < 300) {
+                                // 双击：取消待开的菜单，走双击取字流程
+                                tapDebounceJob?.cancel(); tapDebounceJob = null
+                                hideMenu()
+                                scope.launch { onBallDoubleTap() }
+                            } else if (container.settings.current.projectionDoubleTapOcr) {
+                                // 等 300ms 确认不是双击再开菜单
+                                tapDebounceJob?.cancel()
+                                tapDebounceJob = scope.launch {
+                                    delay(300)
+                                    lastTapUpTime = 0
+                                    togglePanel()
+                                }
+                            } else {
+                                togglePanel()
+                            }
+                            lastTapUpTime = now
+                        } else schedulePeek()
+                    }
                     else {
                         val hit = dismissHit(bubbleLp.x + size / 2f, bubbleLp.y + size / 2f)
                         hideDismiss()
@@ -453,7 +510,7 @@ class FloatingService : Service() {
 
     /** 丢进关闭圈：小球缩小淡出，然后停服务。 */
     private fun closeAll() {
-        hideMenu(); hidePanel()
+        hideMenu(); hidePanel(); closeProjectionCard()
         val v = bubble
         if (v == null) { stopSelf(); return }
         v.animate().alpha(0f).scaleX(0.2f).scaleY(0.2f).setDuration(200).withEndAction { stopSelf() }.start()
@@ -509,7 +566,13 @@ class FloatingService : Service() {
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_screen, I18n.s(R.string.v30_fl_screen), { openMode(FloatingLogic.Mode.SCREEN) }),
             // Beta3：搜索并进问 AI（面板里有「搜索」按钮）
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_spark, I18n.s(R.string.v30_fl_ask), { openMode(FloatingLogic.Mode.ASK) }),
-        ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on } + listOf(
+        ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on }
+        // 3.6.8 投影翻译：与其他菜单项同开关；lite flavor 无 OCR 引擎时不出该入口
+        val ocrAvailable = GuiOcrProvider.get(this) != null
+        val projectionItem = if (FloatingLogic.Mode.PROJECTION.name in on && ocrAvailable) {
+            listOf(Triple(R.drawable.w31_ic_translate, I18n.s(R.string.projection_menu)) { hideMenu(); overlayTranslateProjection() })
+        } else emptyList<Triple<Int, String, () -> Unit>>()
+        val allItems = items + projectionItem + listOf(
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_open, I18n.s(R.string.v31_fl_app), { hideMenu(); runCatching { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }),
         )
         val root = LinearLayout(this).apply {
@@ -519,7 +582,7 @@ class FloatingService : Service() {
             elevation = dp(8f).toFloat()
         }
         val rowH = dp(48f)
-        for ((icon, label, act) in items) {
+        for ((icon, label, act) in allItems) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 val ph = dp(14f); setPadding(ph, 0, dp(22f), 0)
@@ -674,7 +737,7 @@ class FloatingService : Service() {
         input?.visibility = if (m == FloatingLogic.Mode.SCREEN || m == FloatingLogic.Mode.TRANSLATE) View.GONE else View.VISIBLE
         output?.text = when (m) {
             FloatingLogic.Mode.SCREEN, FloatingLogic.Mode.TRANSLATE -> if (IrisAccessibilityService.connected) I18n.s(R.string.v30_fl_screen_tip) else I18n.s(R.string.v30_fl_need_a11y)
-            else -> ""
+            FloatingLogic.Mode.ASK, FloatingLogic.Mode.PROJECTION -> ""
         }
     }
 
@@ -682,6 +745,7 @@ class FloatingService : Service() {
         FloatingLogic.Mode.TRANSLATE -> I18n.s(R.string.v31_fl_tr_screen)
         FloatingLogic.Mode.SCREEN -> I18n.s(R.string.v30_fl_screen)
         FloatingLogic.Mode.ASK -> I18n.s(R.string.v30_fl_ask)
+        FloatingLogic.Mode.PROJECTION -> I18n.s(R.string.projection_translate)
     }
 
     private fun pasteWhenFocused(root: View) {
@@ -726,6 +790,8 @@ class FloatingService : Service() {
                     FloatingLogic.Mode.TRANSLATE -> translateScreen()
                     FloatingLogic.Mode.ASK -> if (text.isNotEmpty()) ask(Prompts.get(PromptKey.FLOAT_ASK), text)
                     FloatingLogic.Mode.SCREEN -> readScreen()
+                    // 投影翻译不走面板流程，入口见 overlayTranslateProjection()，此处仅为穷举占位
+                    FloatingLogic.Mode.PROJECTION -> {}
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -770,7 +836,7 @@ class FloatingService : Service() {
         hidePanel()
     }
 
-    /** 截屏前把自己的窗口藏起来。 */
+    /** 截屏前藏起小球/面板/菜单并等 160ms 生效，截完恢复；提示条、覆盖层不在此列。 */
     private suspend fun <T> hidden(block: suspend () -> T): T {
         val views = listOf(bubble, panel, menu)
         views.forEach { it?.visibility = View.INVISIBLE }
@@ -800,6 +866,11 @@ class FloatingService : Service() {
     private var overlay: android.widget.FrameLayout? = null
     private var overlayBar: View? = null
     private var overlayJob: kotlinx.coroutines.Job? = null
+    private var projectionJob: kotlinx.coroutines.Job? = null
+    private var projectionCard: android.view.View? = null
+    private val projectionRetryJobs = java.util.concurrent.CopyOnWriteArraySet<Job>()
+    private var lastTapUpTime = 0L
+    private var tapDebounceJob: kotlinx.coroutines.Job? = null
     private var overlayText = ""
 
     /** r5：译过的块（目标语言|原文 → 译文），同一屏再点一次不用重译；最多留 400 条。 */
@@ -936,6 +1007,456 @@ class FloatingService : Service() {
         overlayJob?.cancel(); overlayJob = null
         listOf(overlay, overlayBar).forEach { v -> v?.let { runCatching { wm.removeView(it) } } }
         overlay = null; overlayBar = null; overlayText = ""
+    }
+
+    // ---------------------------------------------------------------- 3.6.8 投影翻译
+
+    /** 投影截帧+OCR 公共流：返回识别块（最多 [maxBlocks]）；截图为空返回 null，异常上抛由调用方记录。截帧前经 hidden() 藏起小球/面板/菜单。 */
+    private suspend fun captureProjectionBlocks(maxBlocks: Int): List<OcrLine>? {
+        val obs = hidden { ProjectionDevice(this@FloatingService).observe() }
+        val shot = obs.screenshot ?: return null
+        val ocr = GuiOcrProvider.get(this@FloatingService)
+            ?.recognize(shot, obs.width, obs.height).orEmpty()
+        return FloatingLogic.pickBlocks(emptyList(), ocr).take(maxBlocks)
+    }
+
+    /** 投影翻译：截屏 → OCR → 双语对照卡片。未授权时直接拉系统授权弹窗。 */
+    private fun overlayTranslateProjection() {
+        projectionJob?.cancel()
+        closeProjectionCard()
+        if (!ProjectionCaptureService.isAuthorized()) {
+            // 未授权：拉起系统授权弹窗，不占 job
+            startActivity(Intent(this@FloatingService, ProjectionAuthActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        projectionJob = scope.launch {
+            try {
+                val blocks = captureProjectionBlocks(120) ?: run { showProjectionHint(I18n.s(R.string.projection_hint_single_app)); return@launch }
+                if (blocks.isEmpty()) { showProjectionHint(I18n.s(R.string.v30_fl_nothing)); return@launch }
+                showProjectionCard(blocks)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.w(TAG, "projection translate failed", t)
+                showProjectionHint(t.message ?: I18n.s(R.string.v30_fl_failed))
+            }
+        }
+    }
+
+    /** 双击取字：截屏 → OCR → 原文列表卡片（逐段复制 / 朗读 / 全部复制）。 */
+    private fun onBallDoubleTap() {
+        if (!ProjectionCaptureService.isAuthorized()) {
+            showProjectionHint(I18n.s(R.string.projection_hint_unauthorized))
+            startActivity(Intent(this@FloatingService, ProjectionAuthActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        projectionJob?.cancel()
+        closeProjectionCard()
+        projectionJob = scope.launch {
+            try {
+                val blocks = captureProjectionBlocks(Int.MAX_VALUE) ?: run { showProjectionHint(I18n.s(R.string.projection_hint_single_app)); return@launch }
+                if (blocks.isEmpty()) { showProjectionHint(I18n.s(R.string.v30_fl_nothing)); return@launch }
+                showTextListCard(blocks)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.w(TAG, "double tap ocr failed", t)
+                showProjectionHint(t.message ?: I18n.s(R.string.v30_fl_failed))
+            }
+        }
+    }
+
+    /** 投影翻译提示：蓝底白字浮动卡片，底部居中，2.5 秒自动消失。 */
+    private var hintCard: View? = null
+    private var hintJob: Job? = null
+    private fun showProjectionHint(msg: String?) {
+        if (msg.isNullOrBlank()) return
+        hintJob?.cancel()
+        closeHintCard()
+        val l = look()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+            background = GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(l.accent, 0xE6))
+                cornerRadius = dp(12f).toFloat()
+            }
+            elevation = dp(8f).toFloat()
+        }
+        ImageView(this).apply {
+            setImageResource(R.drawable.ic_iris_mark)
+            setColorFilter(android.graphics.Color.WHITE)
+            setPadding(0, 0, dp(10f), 0)
+        }.also(root::addView)
+        TextView(this).apply {
+            text = msg
+            setTextColor(android.graphics.Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }.also(root::addView)
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.CENTER }
+        runCatching { wm.addView(root, lp) }
+        hintCard = root
+        root.alpha = 0f
+        root.translationY = dp(20f).toFloat()
+        root.animate().alpha(1f).translationY(0f).setDuration(200).start()
+        hintJob = scope.launch {
+            delay(2500)
+            closeHintCard()
+        }
+    }
+
+    private fun closeHintCard() {
+        hintJob?.cancel()
+        hintJob = null
+        hintCard?.let { v ->
+            v.animate().alpha(0f).translationY(dp(20f).toFloat()).setDuration(150).withEndAction { runCatching { wm.removeView(v) } }.start()
+            hintCard = null
+        }
+    }
+
+    /** 投影翻译卡片：贴底、高度由设置 projectionCardHeightRatio 决定、透明度由 projectionCardAlpha 决定。 */
+    // 3.6.8：投影翻译卡片——高度自适应内容，不超过设定上限
+    private fun showProjectionCard(blocks: List<OcrLine>) {
+        closeProjectionCard()
+        val l = look()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(l.surface, (container.settings.current.projectionCardAlpha * 255).toInt()))
+                cornerRadius = dp(16f).toFloat()
+            }
+        }
+        // 顶栏：固定标题 + 关闭
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16f), dp(8f), dp(8f), dp(8f))
+        }
+        TextView(this).apply {
+            text = I18n.s(R.string.projection_title) + " · " + (container.translator.currentEngineKind()?.let { if (it == TranslateEngineKind.MODEL) "Model" else "Offline" } ?: "Unavailable")
+            setTextColor(l.text)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        }.also(topBar::addView)
+        View(this).also {
+            topBar.addView(it, LinearLayout.LayoutParams(0, 1, 1f))
+        }
+        TextView(this).apply {
+            text = I18n.s(R.string.projection_close)
+            setTextColor(l.text)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            setOnClickListener { closeProjectionCard() }
+        }.also(topBar::addView)
+        // 滚动列表：每块原文行 + 译文行，块间分隔
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(4f), dp(16f), dp(12f))
+        }
+        val lineGapDp = container.settings.current.projectionLineGapDp
+        val sentences = FloatingLogic.mergeSentences(blocks, lineGapDp)
+        val srcTexts = sentences
+        val (uniq, map) = FloatingLogic.dedupe(srcTexts)
+        val translations = arrayOfNulls<String>(uniq.size)
+        val trViews = ArrayList<TextView>(sentences.size)
+        // 3.6.8：句子块——左文右按钮竖直排列，复制/朗读原文，重译
+        sentences.forEachIndexed { si, sentence ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+                background = GradientDrawable().apply {
+                    setColor(ColorUtils.setAlphaComponent(l.chip, 180))
+                    cornerRadius = dp(10f).toFloat()
+                }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(6f)
+                }
+            }
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            TextView(this).apply {
+                text = sentence
+                setTextColor(l.sub)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            }.also(textCol::addView)
+            val trView = TextView(this).apply {
+                text = "…"
+                setTextColor(l.text)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            }.also(textCol::addView)
+            trViews.add(trView)
+            card.addView(textCol)
+            // 右边竖直按钮列
+            val btnCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(6f), 0, 0, 0)
+            }
+            val speakBtn = TextView(this).apply {
+                text = I18n.s(R.string.projection_speak)
+                setTextColor(l.accent)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
+                background = GradientDrawable().apply { setColor(ColorUtils.setAlphaComponent(l.accent, 40)); cornerRadius = dp(4f).toFloat() }
+                setOnClickListener {
+                    ProjectionSpeak.prepare(this@FloatingService)
+                    ProjectionSpeak.speak(sentence)
+                }
+            }
+            val copyBtn = TextView(this).apply {
+                text = I18n.s(R.string.projection_copy)
+                setTextColor(l.accent)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
+                background = GradientDrawable().apply { setColor(ColorUtils.setAlphaComponent(l.accent, 40)); cornerRadius = dp(4f).toFloat() }
+                setOnClickListener {
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("IRIDIS", sentence))
+                }
+            }
+            val retryBtn = TextView(this).apply {
+                text = I18n.s(R.string.projection_retry)
+                setTextColor(l.accent)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
+                background = GradientDrawable().apply { setColor(ColorUtils.setAlphaComponent(l.accent, 40)); cornerRadius = dp(4f).toFloat() }
+                setOnClickListener {
+                    val ui = map[si]
+                    val src = uniq[ui]
+                    val retryJob = scope.launch {
+                        trView.text = "…"
+                        try {
+                            var t = ""
+                            container.translator.translate(src).collect { t = it }
+                            translations[ui] = FloatingLogic.oneLine(t)
+                            trView.text = translations[ui]
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "retry translate failed", e)
+                            showProjectionHint(e.message ?: I18n.s(R.string.v30_fl_failed))
+                            trView.text = e.message ?: I18n.s(R.string.v30_fl_failed)
+                        }
+                    }
+                    projectionRetryJobs.add(retryJob)
+                    retryJob.invokeOnCompletion { projectionRetryJobs.remove(retryJob) }
+                }
+            }
+            btnCol.addView(speakBtn)
+            btnCol.addView(copyBtn)
+            btnCol.addView(retryBtn)
+            card.addView(btnCol)
+            list.addView(card)
+        }
+        scroll.addView(list)
+        root.addView(topBar)
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val maxH = cardHeight()
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.BOTTOM or Gravity.START }
+        runCatching { wm.addView(root, lp) }
+        root.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                root.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                if (root.height > maxH) {
+                    lp.height = maxH
+                    runCatching { wm.updateViewLayout(root, lp) }
+                }
+            }
+        })
+        projectionCard = root
+        // 异步翻译：复用 r5 的缓存 / 分批 / 对齐规则
+        projectionJob = scope.launch {
+            val target = container.settings.current.translateTarget
+            fun paint() {
+                map.forEachIndexed { bi, ui ->
+                    translations[ui]?.takeIf { it.isNotBlank() }?.let { t -> trViews[bi].text = t }
+                }
+            }
+            val todo = uniq.indices.filter { i ->
+                overlayCache["$target|${uniq[i]}"]?.also { translations[i] = it } == null
+            }
+            paint()
+            try {
+                for (r in FloatingLogic.chunks(todo.map { uniq[it] })) {
+                    val idx = todo.subList(r.first, r.last + 1)
+                    val src = idx.map { uniq[it] }
+                    var last = ""
+                    container.translator.translate(src.joinToString("\n")).collect { o ->
+                        last = o
+                        FloatingLogic.splitTranslated(o, src.size, done = false)
+                            .forEachIndexed { k, t -> translations[idx[k]] = t }
+                        paint()
+                    }
+                    val aligned = FloatingLogic.align(last, src.size)
+                    if (aligned != null) aligned.forEachIndexed { k, t -> translations[idx[k]] = t }
+                    else for ((k, one) in src.withIndex()) {
+                        var t = ""
+                        container.translator.translate(one).collect { t = it }
+                        translations[idx[k]] = FloatingLogic.oneLine(t)
+                        paint()
+                    }
+                    idx.forEach { i ->
+                        translations[i]?.takeIf { it.isNotBlank() }
+                            ?.let { cacheOverlay("$target|${uniq[i]}", it) }
+                    }
+                    paint()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.w(TAG, "projection translate failed", t)
+                showProjectionHint(t.message ?: I18n.s(R.string.v30_fl_failed))
+            }
+        }
+    }
+
+    /** 识别文字卡片（双击取字）：只显示原文，每段可复制 / 朗读，顶栏有「全部复制」。 */
+    // 3.6.8：识别文字卡片——OCR 结果按句子分块，顶栏显示引擎名
+    private fun showTextListCard(blocks: List<OcrLine>) {
+        closeProjectionCard()
+        val l = look()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(l.surface, (container.settings.current.projectionCardAlpha * 255).toInt()))
+                cornerRadius = dp(16f).toFloat()
+            }
+        }
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16f), dp(8f), dp(8f), dp(8f))
+        }
+        TextView(this).apply {
+            text = I18n.s(R.string.projection_list_title) + " · ML Kit OCR"
+            setTextColor(l.text)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        }.also(topBar::addView)
+        TextView(this).apply {
+            text = I18n.s(R.string.projection_copy_all)
+            setTextColor(l.accent)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            setOnClickListener {
+                val all = blocks.joinToString("\n") { it.text }
+                getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("IRIDIS", all))
+            }
+        }.also(topBar::addView)
+        TextView(this).apply {
+            text = I18n.s(R.string.projection_close)
+            setTextColor(l.text)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            setOnClickListener { closeProjectionCard() }
+        }.also(topBar::addView)
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(4f), dp(16f), dp(12f))
+        }
+        val lineGapDp = container.settings.current.projectionLineGapDp
+        val sentences = FloatingLogic.mergeSentences(blocks, lineGapDp)
+        // 3.6.8：句子块——左文右按钮竖直排列
+        sentences.forEach { sentence ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+                background = GradientDrawable().apply {
+                    setColor(ColorUtils.setAlphaComponent(l.chip, 180))
+                    cornerRadius = dp(10f).toFloat()
+                }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(6f)
+                }
+            }
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val t = TextView(this).apply {
+                text = sentence
+                setTextColor(l.text)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            }
+            textCol.addView(t)
+            card.addView(textCol)
+            val btnCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(6f), 0, 0, 0)
+            }
+            val speakBtn = TextView(this).apply {
+                text = I18n.s(R.string.projection_speak)
+                setTextColor(l.accent)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
+                background = GradientDrawable().apply { setColor(ColorUtils.setAlphaComponent(l.accent, 40)); cornerRadius = dp(4f).toFloat() }
+                setOnClickListener {
+                    ProjectionSpeak.prepare(this@FloatingService)
+                    ProjectionSpeak.speak(sentence)
+                }
+            }
+            val copyBtn = TextView(this).apply {
+                text = I18n.s(R.string.projection_copy)
+                setTextColor(l.accent)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setPadding(dp(6f), dp(3f), dp(6f), dp(3f))
+                background = GradientDrawable().apply { setColor(ColorUtils.setAlphaComponent(l.accent, 40)); cornerRadius = dp(4f).toFloat() }
+                setOnClickListener {
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("IRIDIS", sentence))
+                }
+            }
+            btnCol.addView(speakBtn)
+            btnCol.addView(copyBtn)
+            card.addView(btnCol)
+            list.addView(card)
+        }
+        scroll.addView(list)
+        root.addView(topBar)
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val maxH = cardHeight()
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.BOTTOM or Gravity.START }
+        runCatching { wm.addView(root, lp) }
+        root.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                root.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                if (root.height > maxH) {
+                    lp.height = maxH
+                    runCatching { wm.updateViewLayout(root, lp) }
+                }
+            }
+        })
+        projectionCard = root
+    }
+
+    /** 投影卡片高度：设置 projectionCardHeightRatio（默认 0.5）限制在屏幕内。 */
+    private fun cardHeight(): Int {
+        val screenH = wm.currentWindowMetrics.bounds.height()
+        val ratio = container.settings.current.projectionCardHeightRatio.coerceIn(0.3f, 0.9f)
+        return ((screenH * ratio).toInt()).coerceIn(dp(200f), screenH)
+    }
+
+    private fun closeProjectionCard() {
+        projectionJob?.cancel(); projectionJob = null
+        projectionRetryJobs.forEach { it.cancel() }
+        projectionRetryJobs.clear()
+        projectionCard?.let { v -> runCatching { wm.removeView(v) } }
+        projectionCard = null
     }
 
     private suspend fun readScreen() {

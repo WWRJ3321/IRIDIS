@@ -217,7 +217,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun downloadTranslate(pack: TranslatePack) = c.translator.packs.start(c.scope, pack, c.settings.current.downloadSource) // 3.3.4：Job 交给 TranslatePackStore 单例，与模型页共用。
     fun cancelTranslate(pack: TranslatePack) = c.translator.packs.cancel(pack)
     fun deleteTranslate(pack: TranslatePack) { c.translator.release(); c.translator.packs.delete(pack) }
-    val offlineEngineAvailable: Boolean get() = BergamotNative.available
+    val offlineEngineAvailable: Boolean get() = BergamotNative.isAvailable()
 
     fun deletePack(pack: VoicePack) = viewModelScope.launch {
         if (pack.kind == VoiceKind.ASR) c.recognizer.release() else c.synthesizer.release()

@@ -2740,4 +2740,25 @@
     <string name="b364_agent_repeat">Detenido: la misma herramienta se llamaba una y otra vez con los mismos datos</string>
     <string name="b364_deaf_no_asr">Este modelo no puede oír audio. Instala un modelo de reconocimiento de voz y se transcribirá automáticamente</string>
     <string name="b364_audio_cut">Audio largo: solo se usaron los primeros %d minutos</string>
+    <string name="projection_settings">Ajustes de proyección</string>
+    <string name="projection_menu">Traducción de proyección</string>
+    <string name="projection_line_gap_desc">Fusionar bloques OCR adyacentes cuando el espacio vertical está por debajo de este valor. Por defecto 11.</string>
+    <string name="projection_line_gap">Umbral de espacio entre líneas (dp)</string>
+    <string name="projection_auth">Autorización de proyección</string>
+    <string name="projection_double_tap">OCR por doble toque</string>
+    <string name="projection_preload_tts">Precargar TTS tras auth.</string>
+    <string name="projection_alpha">Opacidad de tarjeta</string>
+    <string name="projection_height">Altura de tarjeta</string>
+    <string name="projection_title">Traducción de proyección</string>
+    <string name="projection_list_title">Texto reconocido</string>
+    <string name="projection_copy_all">Copiar todo</string>
+    <string name="projection_copy">Copiar</string>
+    <string name="projection_speak">Leer en voz alta</string>
+    <string name="projection_close">Cerrar</string>
+    <string name="projection_notif">Traducción de proyección</string>
+    <string name="projection_running">Traducción de proyección en ejecución</string>
+    <string name="projection_translate">Traducción de proyección</string>
+    <string name="projection_hint_single_app">El permiso de proyección puede estar limitado a una sola app. Úsalo en esa app o vuelve a autorizar para captura de pantalla completa.</string>
+    <string name="projection_hint_unauthorized">Proyección sin autorizar</string>
+    <string name="projection_retry">Volver a traducir</string>
 </resources>
