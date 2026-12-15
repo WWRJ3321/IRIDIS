@@ -202,19 +202,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
         LaunchedEffect(tick) { projAuth = ProjectionCaptureService.isAuthorized() }
         SwitchRow(I18n.s(R.string.projection_auth), projAuth) { on ->
             if (on && !projAuth) {
-                // 判断两个开关：开着就不管；授权成功时关着就一起打开；失败不做联动
-                val menuOn = com.iris.localai.floating.FloatingLogic.Mode.PROJECTION.name in st.floatItems
-                val serviceOn = ProjectionCaptureService.isAuthorized()
-                val ballOn = running
-                if (!menuOn) {
-                    chat.updateSettings { s ->
-                        s.copy(floatItems = s.floatItems + com.iris.localai.floating.FloatingLogic.Mode.PROJECTION.name)
-                    }
-                }
-                if (!ballOn) {
-                    if (FloatingService.canDraw(ctx)) FloatingService.start(ctx) else runCatching { ctx.startActivity(FloatingService.permissionIntent(ctx)) }
-                }
-                if (!serviceOn) {
+                if (!ProjectionCaptureService.isAuthorized()) {
                     ctx.startActivity(Intent(ctx, ProjectionAuthActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             } else if (!on) {
