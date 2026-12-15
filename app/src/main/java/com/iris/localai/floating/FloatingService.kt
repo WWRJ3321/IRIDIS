@@ -1010,7 +1010,7 @@ class FloatingService : Service() {
         overlay = null; overlayBar = null; overlayText = ""
     }
 
-    // ---------------------------------------------------------------- 3.6 投影翻译
+    // ---------------------------------------------------------------- 3.6.8 投影翻译
 
     /** 投影翻译：截屏 → OCR → 双语对照卡片。未授权时直接拉系统授权弹窗。 */
     private fun overlayTranslateProjection() {
