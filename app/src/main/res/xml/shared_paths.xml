@@ -8,4 +8,9 @@
     <external-path name="iridis" path="Download/IRIDIS/" />
     <!-- 3.0 工具箱 · 找文件：打开用户点选的那一个文件（只读授权）。 -->
     <external-path name="found" path="." />
+    <!-- 3.7.0 聊天文件管理：预览 / 分享本对话的附件（filesDir/attachments）和智能体私有工作区文件（只读授权）。 -->
+    <files-path name="attachments" path="attachments/" />
+    <files-path name="workspace" path="workspace/" />
+    <!-- 3.7.0 App 内更新：下好的安装包（filesDir/updates）交给系统安装器。 -->
+    <files-path name="updates" path="updates/" />
 </paths>

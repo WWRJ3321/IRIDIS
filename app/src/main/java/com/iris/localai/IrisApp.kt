@@ -19,7 +19,6 @@ import com.iris.localai.engine.EngineState
 import com.iris.localai.engine.NpuIds
 import com.iris.localai.engine.load.LoadKeepAlivePolicy
 import com.iris.localai.engine.load.LoadTelemetry
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.engine.resources.ThermalCutoff
 import com.iris.localai.engine.resources.ThermalGovernor
 import com.iris.localai.imagegen.ImageGenDownloader
@@ -195,10 +194,6 @@ class IrisApp : Application() {
             }
             registerReceiver(r, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))?.let { r.onReceive(this, it) }
         }
-        CoolDown.poll = {
-            runCatching { registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) }
-                .getOrNull()?.takeIf { it != Int.MIN_VALUE }?.let { it / 10f } ?: Float.NaN
-        }
         // remember the download source that last worked (自动 tries it first).
         DownloadSources.lastGood = DownloadSource.byName(container.settings.current.lastGoodSource)
         DownloadSources.onLastGood = { src -> container.settings.update { it.copy(lastGoodSource = src.name) } }
@@ -206,7 +201,6 @@ class IrisApp : Application() {
             container.settings.settings.collect {
                 ThermalGovernor.setLimit(it.thermalLimitC)
                 ThermalCutoff.setCutoff(it.thermalCutoffC)
-                CoolDown.setLimit(it.coolPauseC, it.coolStopNow)
             }
         }
         // 终止温度: battery broadcasts can be sparse, so also poll (cheap: sticky intent +

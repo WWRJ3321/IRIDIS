@@ -14,7 +14,6 @@ import com.iris.localai.engine.BackendCapabilities
 import com.iris.localai.engine.LengthRule
 import com.iris.localai.engine.ThinkLevel
 import com.iris.localai.engine.ThinkSwitch
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.knowledge.KbChat
 import com.iris.localai.service.GenerationMonitor
 import com.iris.localai.service.GenerationService
@@ -509,7 +508,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
         // reasoning budget on top of the answer's limit (0 = shared limit, ≤ 1.7.7).
         val eff0 = c.engine.effective()
         val budget = if (!disableThinking && details?.supportsThinking == true) ThinkLevel.budget(s.thinkLevel, s.thinkingBudget, details.thinkEffort)
-            .let { b -> if (details.thinkEffort.isEmpty()) CoolDown.thinkBudget(b, CoolDown.hotNow()) else b } else 0 // 少算
+ else 0
         var thinkBudgetHit = false
 
         /**

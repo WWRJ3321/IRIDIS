@@ -11,7 +11,7 @@ import kotlin.math.abs
  * 界面在 MenuCapsule.kt。
  */
 internal object MenuCapsule {
-    enum class Kind { IMAGE_GEN, TOOLBOX, FILES, SETTINGS, INCOGNITO, EXPORT, RENAME, DELETE;
+    enum class Kind { IMAGE_GEN, TOOLBOX, FILES, SETTINGS, INCOGNITO, EXPORT, /** 3.7.0 本对话的文件 */ CHAT_FILES, RENAME, DELETE;
         /** 3.5.7：上半段是工具（跳页），下半段管当前对话。 */
         val isTool: Boolean get() = ordinal < INCOGNITO.ordinal
     }
@@ -38,6 +38,8 @@ internal object MenuCapsule {
         listOf(
             Entry(Kind.INCOGNITO, enabled = incognito || !busy),
             Entry(Kind.EXPORT, enabled = hasCurrent),
+            // 3.7.0 聊天文件管理：这个对话里发过的附件和生成的文件
+            Entry(Kind.CHAT_FILES, enabled = hasCurrent),
             Entry(Kind.RENAME, enabled = hasCurrent),
             Entry(Kind.DELETE, enabled = hasCurrent),
         )

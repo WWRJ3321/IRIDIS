@@ -141,6 +141,9 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val rowRects = remember(modern) { mutableStateMapOf<HomeLayout.Row, Rect>() }
     val itemRects = remember(modern) { mutableStateMapOf<HomeItem, Rect>() }
     val itemRectsNow by rememberUpdatedState(itemRects)
+    // 3.7.0：顶栏三区（左 / 中 / 右）各自现在的位置（中区空时是拖动中才出现的占位格）
+    val zoneRects = remember(modern) { mutableStateMapOf<HomeLayout.Zone, Rect>() }
+    val zoneRectsNow by rememberUpdatedState(zoneRects)
     val rowRectsNow by rememberUpdatedState(rowRects)
     var origin by remember { mutableStateOf(Offset.Zero) }
     var dragging by remember { mutableStateOf<HomeItem?>(null) }
@@ -166,6 +169,18 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
             full = false
             return com.iris.localai.ui.chat.ComposerModernStyle.reorder(savedNow, item, idx)
         }
+        if (item.group == HomeLayout.Group.TOP) {
+            // 3.7.0：顶栏拖到离手指最近的区，再按横向位置排第几
+            val z = zoneRectsNow
+            val zone = com.iris.localai.data.TopZones.nearest(
+                p.x, z[HomeLayout.Zone.START]?.let { it.left..it.right }, z[HomeLayout.Zone.CENTER]?.let { it.left..it.right },
+                z[HomeLayout.Zone.END]?.let { it.left..it.right },
+            )
+            val inZone = base.zone(HomeLayout.Row.TOP, zone).filter { it != item }
+            val pos = inZone.count { o -> (itemRects[o]?.center?.x ?: Float.MAX_VALUE) < p.x }
+            full = false
+            return savedNow.move(item, HomeLayout.Row.TOP, zone, pos)
+        }
         val rows = HomeLayout.rowsOf(item.group).mapNotNull { r -> rowRects[r]?.let { r to it } }
         val (row, rr) = rows.minByOrNull { (_, rect) ->
             val dy = when { p.y < rect.top -> rect.top - p.y; p.y > rect.bottom -> p.y - rect.bottom; else -> 0f }; dy
@@ -183,7 +198,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
     SubpageScaffold(I18n.s(R.string.b6_layout), onBack) {
         ScrollBody {
             Text(
-                I18n.s(if (full) R.string.b6r2_layout_full else R.string.b6r2_layout_hint),
+                I18n.s(if (full) R.string.b6r2_layout_full else R.string.b370_layout_hint),
                 style = IrisType.secondary, color = if (full) c.danger else c.textSecondary, minLines = 2,
                 modifier = Modifier.padding(horizontal = IrisDimens.pageGutter, vertical = IrisDimens.space8),
             )
@@ -217,7 +232,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     },
             ) {
                 Column(Modifier.fillMaxWidth().padding(IrisDimens.space12)) { // 3.2.0 栅格：与主页同一套 4/8/12/16
-                    EditRow(shown, HomeLayout.Row.TOP, dragging, Modifier.height(IrisDimens.topBarControl + 6.dp), rowRects, itemRects)
+                    TopEditRow(shown, dragging, Modifier.height(IrisDimens.topBarControl + 6.dp), rowRects, itemRects, zoneRects)
                     Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                         Text(I18n.s(R.string.b6_layout_chat), style = IrisType.secondary, color = c.textTertiary)
                     }
@@ -292,6 +307,93 @@ private fun EditRow(
             end = { Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) { layout.end(row).forEach { one(it) } } },
             hasEnd = layout.end(row).isNotEmpty(),
         )
+    }
+}
+
+/**
+ * 3.7.0：顶栏预览分 左 / 中 / 右 三区，摆法和主页 [com.iris.localai.ui.chat.TopBarZones] 同一套（[com.iris.localai.data.TopZones]）；
+ * 放不下时整行等比缩小。拖顶栏按钮时中区若空，正中出现一个虚线占位格，可以拖进去。
+ */
+@Composable
+private fun TopEditRow(
+    layout: HomeLayout, dragging: HomeItem?, modifier: Modifier,
+    rowRects: MutableMap<HomeLayout.Row, Rect>, itemRects: MutableMap<HomeItem, Rect>,
+    zoneRects: MutableMap<HomeLayout.Zone, Rect>,
+) {
+    val c = Iris.colors
+    val row = HomeLayout.Row.TOP
+    val draggingTop = dragging != null && dragging.group == HomeLayout.Group.TOP
+    val centerItems = layout.center(row)
+    val showSlot = draggingTop && centerItems.isEmpty()
+    val one: @Composable (HomeItem) -> Unit = { item ->
+        key(item) {
+            Box(
+                Modifier
+                    .onGloballyPositioned { itemRects[item] = it.boundsInRoot() }
+                    .graphicsLayer { alpha = if (item == dragging) 0.25f else 1f },
+            ) { MiniButton(item, lifted = false) }
+        }
+    }
+    @Composable
+    fun zone(z: HomeLayout.Zone, items: List<HomeItem>) {
+        Row(
+            Modifier.onGloballyPositioned { zoneRects[z] = it.boundsInRoot() },
+            horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalAlignment = Alignment.CenterVertically,
+        ) { items.forEach { one(it) } }
+    }
+    androidx.compose.runtime.SideEffect { if (!showSlot && centerItems.isEmpty()) zoneRects.remove(HomeLayout.Zone.CENTER) }
+    Row(
+        modifier.fillMaxWidth()
+            .clip(com.iris.localai.ui.theme.IrisRadius.smallShape)
+            .background(if (draggingTop) c.surfaceVariant.copy(alpha = 0.35f) else Color.Transparent)
+            .onGloballyPositioned { rowRects[row] = it.boundsInRoot() }
+            .padding(horizontal = IrisDimens.space4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FitRow3(
+            start = { zone(HomeLayout.Zone.START, layout.start(row)) },
+            center = {
+                if (centerItems.isNotEmpty()) zone(HomeLayout.Zone.CENTER, centerItems)
+                else if (showSlot) Box(
+                    Modifier
+                        .onGloballyPositioned { zoneRects[HomeLayout.Zone.CENTER] = it.boundsInRoot() }
+                        .height(IrisDimens.topBarControl).width(IrisDimens.topBarControl + IrisDimens.space16)
+                        .border(1.dp, c.accent.copy(alpha = 0.6f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Text(I18n.s(R.string.b370_layout_center), style = IrisType.labelSmall, color = c.accent, maxLines = 1) }
+            },
+            end = { zone(HomeLayout.Zone.END, layout.end(row)) },
+            hasCenter = centerItems.isNotEmpty() || showSlot,
+            hasEnd = layout.end(row).isNotEmpty(),
+        )
+    }
+}
+
+/** 左区 · 正中的中区 · 右区，原尺寸摆（同 [com.iris.localai.data.TopZones]）；放不下就整行等比缩小。 */
+@Composable
+private fun RowScope.FitRow3(start: @Composable () -> Unit, center: @Composable () -> Unit, end: @Composable () -> Unit, hasCenter: Boolean, hasEnd: Boolean) {
+    val gapPx = with(LocalDensity.current) { IrisDimens.space8.roundToPx() }
+    Layout(contents = listOf(start, center, end), modifier = Modifier.weight(1f)) { (s, ce, e), cs ->
+        val free = cs.copy(minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0)
+        val ps = s.firstOrNull()?.measure(free)
+        val pc = ce.firstOrNull()?.measure(free)
+        val pe = e.firstOrNull()?.measure(free)
+        val sw = ps?.width ?: 0; val cw = if (hasCenter) pc?.width ?: 0 else 0; val ew = if (hasEnd) pe?.width ?: 0 else 0
+        val need = sw + cw + ew + gapPx * ((if (hasCenter) 2 else 0) + (if (hasEnd && !hasCenter) 1 else 0))
+        val max = cs.maxWidth
+        val k = if (need > max) max.toFloat() / need else 1f
+        // 在缩放后的坐标里摆：宽度按 1/k 放大来算，摆完整体乘 k
+        val vw = (max / k).roundToInt()
+        val cx = com.iris.localai.data.TopZones.centerX(vw, cw, ew, gapPx, hasCenter, hasEnd).coerceAtLeast(if (hasCenter) sw + gapPx else 0)
+        val h = maxOf(ps?.height ?: 0, pc?.height ?: 0, pe?.height ?: 0)
+        val outH = (h * k).roundToInt().coerceAtLeast(cs.minHeight)
+        layout(max, outH) {
+            val cy = outH / 2
+            val origin = TransformOrigin(0f, 0.5f)
+            ps?.placeWithLayer(0, cy - ps.height / 2) { scaleX = k; scaleY = k; transformOrigin = origin }
+            if (hasCenter) pc?.placeWithLayer((cx * k).roundToInt(), cy - pc.height / 2) { scaleX = k; scaleY = k; transformOrigin = origin }
+            pe?.placeWithLayer(max - (ew * k).roundToInt(), cy - pe.height / 2) { scaleX = k; scaleY = k; transformOrigin = origin }
+        }
     }
 }
 

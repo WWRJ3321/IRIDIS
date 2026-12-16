@@ -2,6 +2,26 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.0
+
+- 可以在 App 里直接更新了：发现新版本时会显示更新内容，点「下载并安装」就在 App 里下载（能看进度、能暂停接着下），下好会检查是不是官方安装包，再交给系统安装，聊天记录和设置都不会丢。GitHub 慢的话，可以在「关于」里填一个下载镜像。
+- 新增语义控制板（设置 › 生成，每个模型自己的参数里也有）：在方块上拖一个圆点，往右回答更放得开、往左更稳，往上更不爱说重复的话，一次就调好温度等七项；正中间是默认。原来的逐项滑块还在「高级」里。
+- 主页布局：顶栏分成左、中、右三段，按钮可以拖到正中间了，主页顶栏也按同样的三段摆。以前的布局照常保留。
+- 新增「本对话的文件」：长按 ☰ 往下拉就能找到，这个对话里发过的图片、音视频、文档和智能体做出来的文件都集中在一起，可以预览、分享、删除（删除前会再问一次）。
+- 新手引导补上了新功能：新输入框、会转的背景、语义控制板、本对话的文件和 App 内更新。看过旧引导的人只会补看这几步，一次。
+- 「性能与资源」里的发热设置简化成两根滑块：「限速温度」到点放慢生成，「终止温度」到点立刻停止并卸载模型；拉到最右边就是「无限制」，不再有开关。原来的「过热暂停」去掉了；以前关着的设置现在显示为「无限制」，开着的温度不变。
+
+### 3.7.0 技术说明（3070001）
+
+- App 内更新：UpdateCheck 解析 Release 的 assets / body；pickAsset 按本机变体（nativeLibraryDir 里有 libiris_llama_compat.so = 兼容版）挑 apk（名字带 compat / legacy 的给兼容版，去掉 source / debug / lite）；没有匹配的退回打开发布页。AppUpdater 用 HttpDownload.fetchOnce 下到 filesDir/updates/<名>.part（断点续传，取消保留 .part 可继续），进度通知（app_update 频道，带「取消下载」广播 UpdateCancelReceiver）；sha256 先看 SHA256SUMS(.txt)，再看 GitHub asset digest；再用 PackageManager.getPackageArchiveInfo(GET_SIGNING_CERTIFICATES) 核对包名 = 本 App、versionCode 更大、证书全部 = 54219777…3ea4（UpdateCheck.CERT_SHA256），任一不符删文件。安装：FileProvider（files-path updates/）+ REQUEST_INSTALL_PACKAGES；canRequestPackageInstalls() 为假时弹窗引导 ACTION_MANAGE_UNKNOWN_APP_SOURCES，回来自动续装。下载镜像 AppSettings.updateMirror（默认空 = 只用 GitHub，https:// 前缀或含 {url}），镜像优先、失败回 GitHub；App 内不写死任何镜像。弹窗显示 Release 说明（notesText 去 Markdown 记号）。
+- 远程内容：RemoteNotice 读 raw.githubusercontent.com/WWRJ3321/IRIDIS/main/docs/remote.json（公告：id / 多语言 title、body / https url / minVersion / maxVersion / until），跟自动检查更新同一开关、24 小时一次；404 / 坏 JSON 静默；只显示文字，不下发代码。仓库加 docs/remote.json（空列表）。不做代码热修复。
+- 二维语义控制板：data/SemanticPad.kt（三点分段线性：x 温度 0.2/0.7/1.3、Top-P 0.80/0.95/1.00、Top-K 20/40/100、Min-P 0.10/0.05/0.01；y 重复惩罚 1.00/1.10/1.30、窗口 32/64/256、Presence 0/0/0.6），中心 = 默认；落点吸到温度 / 重复惩罚刻度，invert 精确反算，不在曲线上 = 自定义。界面 SemanticPadCard 放在 设置 › 生成 与单模型参数页（按引擎支持项 Mask 只写支持的覆盖）。频率惩罚不在板上。
+- 主页顶栏三区：HomeLayout.Zone（START / CENTER / END，中区只给顶栏）；没用中区时仍编码 v2，用了写 v3「左/中/右」；v2 读回中区为空。主页 TopBarZones 与布局页 TopEditRow / FitRow3 共用 TopZones（中区正中、不压右区，左区拿中区左边剩余）；拖动按最近区落位，中区空时拖动中显示虚线占位格。
+- 聊天文件管理：data/ChatFiles.kt 收集消息（含旧版本、版本分支）附件、智能体步骤图片、write_file / edit_file / move_file 目标、回复里 Markdown 本地图片；ChatFilesSheet（☰ 下拉新增 Kind.CHAT_FILES）按图片 / 音视频 / 文档 / 工作区分组，预览（图片、文本在 App 内，其余 ACTION_VIEW）、分享、删除（ConfirmDialog）；shared_paths 加 files-path attachments/ workspace/。只读现有存储，不改聊天记录格式。
+- 新手引导：TourId 加 COMPOSER_TOOLS / SOLAR / SEMANTIC_PAD / CHAT_FILES / APP_UPDATE，TourScreen 加 ABOUT；AppSettings.tour370Done（tour370_done）；TourLogic.mode：没看过 → 完整，看过旧的 → 只补 NEW_370 一次；「此次更新」等补看结束后再弹。
+- 发热设置（RJ 12-16）：性能与资源只留「限速温度」「终止温度」两根滑块（CompactTempRow，标题 + 值 + 状态一行，滑块紧跟），最右端 = 无限制 = 存 0（ThermalSlider），存储不变所以老设置自动迁移。删除「过热暂停」：CoolDown.kt、AppSettings.coolPauseC / coolStopNow、EngineManager 的 awaitCool / 立即停止 / 接近上限缩短输出与降思考档、ChatViewModelReply 的思考预算收紧、cool267_* 文案（六语）；性能浮窗温度改按限速温度标色（PerfTone 差 2°C 内橙）。
+- 测试：新增 v37/V3070001Test；V267Test 去掉 CoolDown 用例；V3050201 / V3050601 / V3050701 胶囊多一行；V3060701/2/3 release 断言改按 find("3.6.7")；v32 / v35 / V320Zonos 的版本正则放宽到 3.7。
+
 ## 3.6.7
 
 - 接云端模型（API）时思考按钮能用了：点一下开关思考，长按选深浅。DeepSeek、硅基流动、OpenRouter、智谱等常见服务都按各自的方式打开，思考过程照常折叠显示；服务不支持时会自动按普通方式回答。

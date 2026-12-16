@@ -209,8 +209,10 @@ class MainActivity : ComponentActivity() {
                             // 3.5.0 第 2 包：开屏标志飞向主页时，主页其余部分从下方 12 dp 轻轻上移到位（淡入由开屏白底退掉带出）
                             .graphicsLayer { translationY = (1f - com.iris.localai.ui.splash.SplashHandoff.homeEnter) * 12.dp.toPx() },
                     ) {
-                        val tourUp = TourLogic.shouldShow(settings.welcomeAccepted, settings.tour253Done)
-                        val notesUp = UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done, settings.notesSeen, BuildConfig.VERSION_NAME)
+                        // 3.7.0：看过旧导览、没看过新增步骤的用户只补看新增几步（之后才弹「此次更新」）
+                        val tourMode = TourLogic.mode(settings.welcomeAccepted, settings.tour253Done, settings.tour370Done)
+                        val tourUp = tourMode != TourLogic.Mode.NONE
+                        val notesUp = UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done && settings.tour370Done, settings.notesSeen, BuildConfig.VERSION_NAME)
                         // 主页上压着引导 / 崩溃提示时，开屏标志不飞过去，原地缩小淡出。
                         // 3.5.1 第 2 包：「此次更新」改成等开屏落位后再弹，不再挡住飞入。
                         com.iris.localai.ui.splash.SplashHandoff.blocked = tourUp || crashText != null
@@ -225,8 +227,9 @@ class MainActivity : ComponentActivity() {
                         AppNavigation(
                             chat,
                             showTour = tourUp,
+                            tourSteps = TourLogic.steps(tourMode),
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
-                            onTourDone = { container.settings.update { it.copy(tour253Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
+                            onTourDone = { container.settings.update { it.copy(tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
                         )
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
@@ -329,7 +332,7 @@ private fun CrashExportButton() {
 }
 
 @Composable
-private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTourDone: () -> Unit = {}) {
+private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSteps: List<com.iris.localai.ui.tour.TourStep> = com.iris.localai.ui.tour.TourSteps.ALL, onTourDone: () -> Unit = {}) {
     var stack by rememberSaveable { mutableStateOf(listOf(Route.CHAT.name)) }
     fun push(r: Route) { if (stack.last() != r.name) stack = stack + r.name }
     fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
@@ -383,7 +386,7 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, onTour
     // 新手引导: the tour drives this stack (normal push / pop transitions) and overlays everything.
     val tour = remember { TourController() }
     tour.onFinish = { stack = listOf(Route.CHAT.name); onTourDone() }
-    LaunchedEffect(showTour) { if (showTour) { if (!tour.active) tour.start() } else { tour.active = false } }
+    LaunchedEffect(showTour) { if (showTour) { if (!tour.active) tour.start(tourSteps) } else { tour.active = false } }
     fun tourNavigate(screen: TourScreen) {
         val target = tourStack(screen).map { it.name }
         if (stack != target) stack = target
@@ -463,6 +466,7 @@ private fun tourStack(screen: TourScreen): List<Route> = when (screen) {
     TourScreen.VOICE -> listOf(Route.CHAT, Route.SETTINGS, Route.VOICE)
     TourScreen.CONTEXT -> listOf(Route.CHAT, Route.SETTINGS, Route.MEMORY)
     TourScreen.AGENT -> listOf(Route.CHAT, Route.SETTINGS, Route.AGENT)
+    TourScreen.ABOUT -> listOf(Route.CHAT, Route.SETTINGS, Route.ABOUT)
 }
 
 @Composable

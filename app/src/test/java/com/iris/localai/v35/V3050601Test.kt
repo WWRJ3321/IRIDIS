@@ -114,10 +114,10 @@ class V3050601Test {
     @Test fun deadCodeGone() {
         assertFalse(file("app/src/main/java/com/iris/localai/ui/chat/AttachToggle.kt").exists())
         assertEquals(
-            listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
+            listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.CHAT_FILES, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE) /* 3.7.0 加「本对话的文件」 */,
             MenuCapsule.Kind.values().filterNot { it.isTool }, // 3.5.7 加了工具段；对话段仍是这四个、没有 RECENT
         )
-        assertEquals(listOf(true, false, false, false), MenuCapsule.entries(hasCurrent = false, incognito = false, busy = false).map { it.enabled })
+        assertEquals(listOf(true, false, false, false, false), MenuCapsule.entries(hasCurrent = false, incognito = false, busy = false).map { it.enabled })
         val logic = src("ui/chat/MenuCapsuleLogic.kt")
         assertFalse(logic.contains("MAX_RECENT") || logic.contains("最近 3 个对话"))
         assertFalse(src("ui/chat/MenuCapsule.kt").contains("areaW"))

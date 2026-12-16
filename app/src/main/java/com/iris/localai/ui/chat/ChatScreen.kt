@@ -391,6 +391,7 @@ private fun ChatScreenContent(
     var capsuleRename by remember { mutableStateOf(false) }
     var capsuleDelete by remember { mutableStateOf(false) }
     var capsuleCloseIncognito by remember { mutableStateOf(false) }
+    var capsuleFiles by remember { mutableStateOf(false) } // 3.7.0 聊天文件管理
     val pickCapsule: (MenuCapsule.Entry) -> Unit = { e ->
         when (e.kind) {
             MenuCapsule.Kind.INCOGNITO -> when {
@@ -399,6 +400,7 @@ private fun ChatScreenContent(
                 else -> vm.stopIncognito()
             }
             MenuCapsule.Kind.EXPORT -> vm.exportCurrent()
+            MenuCapsule.Kind.CHAT_FILES -> capsuleFiles = true
             MenuCapsule.Kind.RENAME -> capsuleRename = true
             MenuCapsule.Kind.DELETE -> capsuleDelete = true
             // 3.5.7：下滑工具（与侧栏底部四格同一去处）
@@ -776,7 +778,7 @@ private fun ChatScreenContent(
                         when (item) {
                             // 3.5.2（I-048）：点一下仍开侧边栏；长按 / 按住往下拖 = 掉出当前对话的快捷胶囊
                             HomeItem.MENU -> MenuCapsuleButton(
-                                capsule, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU),
+                                capsule, I18n.s(R.string.chat_f8dce1), Modifier.tourTarget(TourId.MENU).tourTarget(TourId.CHAT_FILES), // 3.7.0：聊天文件管理在 ☰ 下拉里
                                 size = IrisDimens.topBarControl, iconSize = IrisDimens.topBarIcon,
                                 onTap = { hideKeyboard(); scope.launch { drawer.open() } },
                                 onPick = pickCapsule,
@@ -802,22 +804,27 @@ private fun ChatScreenContent(
                             else -> {}
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8),
-                        ) {
-                            homeLayout.start(HomeLayout.Row.TOP).forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.weight(1f, fill = false)) } }
-                        }
-                        val endItems = homeLayout.end(HomeLayout.Row.TOP)
-                        if (endItems.isNotEmpty()) {
-                            Spacer(Modifier.width(IrisDimens.space8))
+                    // 3.7.0：顶栏分 左 / 中 / 右 三区（主页布局页同一套），中区在顶栏正中；左区里的胶囊让出中区后再缩
+                    TopBarZones(
+                        start = {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
-                                endItems.forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.widthIn(max = 150.dp)) } }
+                                homeLayout.start(HomeLayout.Row.TOP).forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.weight(1f, fill = false)) } }
                             }
-                        }
-                    }
+                        },
+                        center = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                                homeLayout.center(HomeLayout.Row.TOP).forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.widthIn(max = 150.dp)) } }
+                            }
+                        },
+                        end = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                                homeLayout.end(HomeLayout.Row.TOP).forEach { androidx.compose.runtime.key(it) { topItem(it, Modifier.widthIn(max = 150.dp)) } }
+                            }
+                        },
+                        hasCenter = homeLayout.center(HomeLayout.Row.TOP).isNotEmpty(),
+                        hasEnd = homeLayout.end(HomeLayout.Row.TOP).isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 // 3.5.2（I-048）：无痕模式时顶栏下方一枚明显的强调色胶囊，点一下关闭无痕
                 if (incognito) {
@@ -1154,6 +1161,7 @@ private fun ChatScreenContent(
             onDismiss = { capsuleDelete = false },
         )
     }
+    if (capsuleFiles) ChatFilesSheet(ui.conversation, onDismiss = { capsuleFiles = false })
     if (capsuleCloseIncognito) {
         ConfirmDialog(
             title = I18n.s(R.string.cap352_close_title),

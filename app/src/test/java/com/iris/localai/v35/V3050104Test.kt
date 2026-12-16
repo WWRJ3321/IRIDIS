@@ -34,7 +34,7 @@ class V3050104Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"3\\.[56]\\.[0-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"3\\.[567]\\.[0-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
         // 3.5.2 拆分：第 4 包的白话条目挪到 3.5.2（侧栏减负并进 b352_n2）
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.2" }
         assertEquals(5, r.items.size)

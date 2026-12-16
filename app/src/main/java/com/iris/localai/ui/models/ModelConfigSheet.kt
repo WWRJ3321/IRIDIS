@@ -337,6 +337,15 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
             SectionFold("model-adv-" + model.id, I18n.s(R.string.models_528fa3)) {
                 // ---- Sampling ----
                 SectionTitle(I18n.s(R.string.models_42ac9b))
+                // 3.7.0 二维语义控制板：只写这个引擎支持的项（单模型覆盖）
+                val padMask = com.iris.localai.data.SemanticPad.Mask(
+                    minP = features.minP, repeatPenalty = features.repeatPenalty,
+                    repeatLastN = model.format == ModelFormat.GGUF, presence = features.presenceFrequency,
+                )
+                SettingsGroup {
+                    com.iris.localai.ui.settings.SemanticPadCard(com.iris.localai.data.SemanticPad.of(eff), padMask, onChange = { p -> set { com.iris.localai.data.SemanticPad.apply(it, p, padMask) } })
+                }
+                com.iris.localai.ui.components.GroupGap()
                 SettingsGroup {
                     OvSlider(I18n.s(R.string.settings_c9bf0b), eff.temperature, o.temperature == null, 0f..2f, f2(eff.temperature),
                         onChange = { v -> set { it.copy(temperature = (v * 20).toInt() / 20f) } }, onReset = { set { it.copy(temperature = null) } })

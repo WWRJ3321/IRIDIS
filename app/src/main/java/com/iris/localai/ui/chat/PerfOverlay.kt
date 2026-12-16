@@ -2,7 +2,6 @@ package com.iris.localai.ui.chat
 
 import com.iris.localai.I18n
 import com.iris.localai.R
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.engine.resources.ThermalGovernor
 import com.iris.localai.ui.theme.IrisSpace
 import com.iris.localai.ui.theme.IrisDimens
@@ -79,25 +78,25 @@ fun PerfOverlay(vm: ChatViewModel, generating: Boolean, modifier: Modifier = Mod
         Text(I18n.s(R.string.chat_bcf4c8) + (r?.rssBytes?.let { Format.bytes(it) } ?: "—"), style = style, color = c.textSecondary)
         // 电池温度（系统广播，约每次变化 0.1 °C 时更新）
         val temp = ThermalGovernor.tempC
-        // 按「过热暂停」上限标色：接近（少算）橙、到上限红；降温中加标记
+        // 3.7.0：按「限速温度」标色（「过热暂停」已删）：差 2°C 内橙、到点红；没设限速时 42°C 起标红
         if (!temp.isNaN()) {
-            val lim = CoolDown.limitC
+            val lim = ThermalGovernor.limitC
             val tone = PerfTone.of(temp, lim)
-            Text(I18n.s(R.string.pf259_temp, String.format(Locale.US, "%.1f", temp)) +
-                (if (CoolDown.cooling) " · " + I18n.s(R.string.cool267_short) else ""),
+            Text(I18n.s(R.string.pf259_temp, String.format(Locale.US, "%.1f", temp)),
                 style = style, color = when (tone) { 2 -> c.danger; 1 -> c.warning; else -> c.textSecondary })
         }
         r?.gpuPercent?.let { Text(I18n.s(R.string.chat_4cb9bb, it), style = style, color = c.textSecondary) }
     }
 }
 
-/** 温度标色 0 正常 / 1 接近上限（已在少算）/ 2 到上限。上限关时沿用 42 °C 标红。纯函数。 */
+/** 温度标色 0 正常 / 1 接近上限（差 [NEAR_C] 内）/ 2 到上限。上限关时沿用 42 °C 标红。纯函数。 */
 internal object PerfTone {
+    const val NEAR_C = 2f
     fun of(tempC: Float, limitC: Int): Int = when {
         tempC.isNaN() -> 0
         limitC <= 0 -> if (tempC >= 42f) 2 else 0
         tempC >= limitC -> 2
-        CoolDown.hot(tempC, limitC) -> 1
+        tempC >= limitC - NEAR_C -> 1
         else -> 0
     }
 }

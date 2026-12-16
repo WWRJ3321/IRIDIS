@@ -67,13 +67,13 @@ class V3050201Test {
         // 3.5.5 起去掉最近对话，3.5.6 删掉相关死代码：只剩 ① 无痕 ② 导出 ③ 重命名 ④ 删除
         val e = MenuCapsule.entries(hasCurrent = true, incognito = false, busy = false)
         assertEquals(
-            listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
+            listOf(MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.CHAT_FILES, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE) /* 3.7.0 加「本对话的文件」 */,
             e.map { it.kind },
         )
         assertTrue(e.all { it.enabled })
         // 没有当前对话：②③④ 置灰，① 照常
         val none = MenuCapsule.entries(hasCurrent = false, incognito = false, busy = false)
-        assertEquals(listOf(true, false, false, false), none.map { it.enabled })
+        assertEquals(listOf(true, false, false, false, false), none.map { it.enabled })
         // 回复进行中不能新开无痕；已在无痕时随时能关
         assertFalse(MenuCapsule.entries(true, incognito = false, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)
         assertTrue(MenuCapsule.entries(true, incognito = true, busy = true).first { it.kind == MenuCapsule.Kind.INCOGNITO }.enabled)

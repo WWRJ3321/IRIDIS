@@ -203,11 +203,11 @@ class V3060702Test {
     }
 
     @Test fun release() {
-        assertEquals("3.6.7", UpdateNotes.RELEASES.first().version)
-        val items = UpdateNotes.RELEASES.first().items
+        assertEquals("3.6.7", UpdateNotes.find("3.6.7")!!.version) // 3.7.0 起不再是第一条
+        val items = UpdateNotes.find("3.6.7")!!.items
         assertTrue(items.last().text.contains("方块行星") && items.last().text.contains("聊天页也有淡淡的一层"))
         assertFalse(items.any { it.text.contains("游鱼背景、") })
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 306070") && g.contains("versionName = \"3.6.7\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3060702) // 3.7.0 起往上走
     }
 }

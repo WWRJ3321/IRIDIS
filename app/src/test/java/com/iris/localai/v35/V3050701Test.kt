@@ -53,7 +53,7 @@ class V3050701Test {
         val all = MenuCapsule.all(hasCurrent = true, incognito = false, busy = false)
         assertEquals(
             listOf(MenuCapsule.Kind.IMAGE_GEN, MenuCapsule.Kind.TOOLBOX, MenuCapsule.Kind.FILES, MenuCapsule.Kind.SETTINGS,
-                MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE),
+                MenuCapsule.Kind.INCOGNITO, MenuCapsule.Kind.EXPORT, MenuCapsule.Kind.CHAT_FILES, MenuCapsule.Kind.RENAME, MenuCapsule.Kind.DELETE), // 3.7.0 加「本对话的文件」
             all.map { it.kind },
         )
         assertTrue(all.take(4).all { it.enabled && it.kind.isTool })
@@ -63,8 +63,8 @@ class V3050701Test {
         assertFalse(empty[5].enabled)
         // 分隔只在工具段和对话段之间
         assertEquals(listOf(4), all.indices.filter { MenuCapsule.dividerBefore(all, it) })
-        // 原 entries() 不变（3.5.5 的四个）
-        assertEquals(4, MenuCapsule.entries(true, false, false).size)
+        // entries()：3.5.5 的四个 + 3.7.0「本对话的文件」
+        assertEquals(5, MenuCapsule.entries(true, false, false).size)
     }
 
     @Test fun pullRightOpensHistory() {

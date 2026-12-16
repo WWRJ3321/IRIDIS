@@ -8,7 +8,6 @@ import com.iris.localai.engine.remote.RemoteEngine
 import com.iris.localai.engine.remote.RemoteRequest
 import com.iris.localai.engine.remote.RemoteThinking
 import com.iris.localai.engine.remote.RemoteThinking.Style
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.ui.chat.ThinkToggle
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -96,11 +95,11 @@ class V3060701Test {
         // 档位原样给服务端；本机不按 token 截断思考
         assertEquals(0, ThinkLevel.budget(ThinkLevel.LOW, 2048, RemoteEngine.THINK_KIND))
         assertEquals(2, ThinkLevel.effort(ThinkLevel.MID, RemoteEngine.THINK_KIND))
-        assertEquals(3, CoolDown.effort(3, hasLevels = false, hot = true))
+        // 3.7.0：「过热暂停 / 少算」(CoolDown) 删除，档位不再随温度变
         val eng = src("engine/remote/RemoteEngine.kt")
         assertTrue(eng.contains("supportsThinking = true, thinkEffort = THINK_KIND"))
         assertTrue(eng.contains("RemoteThinking.retryWithout(code)") && eng.contains("noThinkParams += thinkKey"))
-        assertTrue(src("engine/EngineManager.kt").contains("RemoteEngine.THINK_KIND, CoolDown.hotNow()"))
+        assertTrue(src("engine/EngineManager.kt").contains("thinkEffort = if (disableThinking) 0 else ThinkLevel.effort(settings.current.thinkLevel, readyDetails?.thinkEffort.orEmpty())"))
     }
 
     // ---- 通知小图标统一白色单色
@@ -138,10 +137,10 @@ class V3060701Test {
     }
 
     @Test fun release() {
-        assertEquals("3.6.7", UpdateNotes.RELEASES.first().version)
-        assertEquals(4, UpdateNotes.RELEASES.first().items.size) // 第 2 包加 b367_n4
+        assertEquals("3.6.7", UpdateNotes.find("3.6.7")!!.version) // 3.7.0 起不再是第一条
+        assertEquals(4, UpdateNotes.find("3.6.7")!!.items.size) // 第 2 包加 b367_n4
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 306070") && g.contains("versionName = \"3.6.7\"")) // 3.6.7 各包
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3060701) // 3.6.7 起往上走
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
             for (k in listOf("b367_n1", "b367_n2", "b367_n3")) assertTrue("$d $k", res("$d/strings.xml").contains("name=\"$k\""))
     }

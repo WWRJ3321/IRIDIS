@@ -530,7 +530,7 @@ fun Composer(
         }
         // 3.6.5 方案 E：工具一排在下——＋ · 细分隔 · 模式按钮（开着才展开成点阵胶囊）· 右边语音 / 发送
         if (modern) {
-            Row(Modifier.fillMaxWidth().padding(top = IrisSpace.XS, bottom = IrisSpace.XS), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().tourTarget(TourId.COMPOSER_TOOLS).padding(top = IrisSpace.XS, bottom = IrisSpace.XS), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,

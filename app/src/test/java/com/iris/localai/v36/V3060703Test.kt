@@ -213,9 +213,9 @@ class V3060703Test {
 
     @Test fun release() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3060703") && g.contains("versionName = \"3.6.7\""))
-        assertEquals("3.6.7", UpdateNotes.RELEASES.first().version)
-        val n4 = UpdateNotes.RELEASES.first().items.last().text
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3060703) // 3.7.0 起往上走
+        assertEquals("3.6.7", UpdateNotes.find("3.6.7")!!.version)
+        val n4 = UpdateNotes.find("3.6.7")!!.items.last().text
         assertTrue(n4.startsWith("主页背景换成了绕着 LOGO 慢慢转动的黑白方块行星（替代原来的游鱼），聊天页也有淡淡的一层，默认打开；不想要可以在 设置 › 外观 里关掉。"))
         assertTrue(n4.endsWith("在主页空白处长按两秒可以上下拖动调整位置。"))
         val zh = res("values/strings.xml")

@@ -3,7 +3,6 @@ package com.iris.localai.data
 import com.iris.localai.engine.Backend
 import com.iris.localai.engine.geniex.GenieX
 import com.iris.localai.engine.geniex.GgufEngineRule
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.engine.resources.ResourcePlanner
 import com.iris.localai.engine.resources.ResourceTier
 import com.iris.localai.engine.resources.ThermalCutoff
@@ -124,7 +123,6 @@ fun AppSettings.sanitized(): AppSettings {
         targetTps = targetTps.coerceIn(0, 60),
         thermalLimitC = ThermalGovernor.sanitize(thermalLimitC),
         thermalCutoffC = ThermalCutoff.sanitize(thermalCutoffC),
-        coolPauseC = CoolDown.sanitize(coolPauseC),
         liteRtBackend = liteRtBackend.coerceIn(0, 2),
         mnnBackend = mnnBackend.coerceIn(0, 1),
         idleUnloadMinutes = idleUnloadMinutes.coerceIn(0, 240),

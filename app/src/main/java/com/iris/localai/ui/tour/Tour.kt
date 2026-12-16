@@ -96,10 +96,12 @@ import kotlinx.coroutines.launch
 enum class TourId {
     MENU, MODEL, CHARACTER, NEW_CHAT, INPUT, AGENT, SKILLS, ATTACH, THINK, SPEED, VOICE,
     DRAWER_NAV, DOWNLOAD, IMPORT, MODEL_LIST, TEMPERATURE, PERF_TIER, VOICE_TTS, KB, AGENT_MODE, MCP, LAYOUT, REPLAY,
+    // 3.7.0：新输入框的工具排、太阳系背景、二维语义板、聊天文件管理、App 内更新
+    COMPOSER_TOOLS, SOLAR, SEMANTIC_PAD, CHAT_FILES, APP_UPDATE,
 }
 
 /** Where a step's target lives; MainActivity maps each one onto its route stack. DRAWER = chat with the drawer open. */
-enum class TourScreen { CHAT, DRAWER, MODELS, GENERATION, PERFORMANCE, VOICE, CONTEXT, AGENT, SETTINGS }
+enum class TourScreen { CHAT, DRAWER, MODELS, GENERATION, PERFORMANCE, VOICE, CONTEXT, AGENT, SETTINGS, /** 3.7.0 设置 › 关于 */ ABOUT }
 
 /**
  * One step. [passThrough] = a tap inside the hole reaches the real control (it is pressed) and the tour
@@ -112,10 +114,13 @@ object TourSteps {
     val ALL: List<TourStep> = listOf(
         // ---- home: every control of the chat screen ----
         TourStep(TourId.MENU, TourScreen.CHAT, R.string.tour253_menu_t, R.string.tour253_menu_b),
+        TourStep(TourId.CHAT_FILES, TourScreen.CHAT, R.string.tour370_files_t, R.string.tour370_files_b),
         TourStep(TourId.MODEL, TourScreen.CHAT, R.string.tour253_model_t, R.string.tour253_model_b),
         TourStep(TourId.CHARACTER, TourScreen.CHAT, R.string.tour253_character_t, R.string.tour253_character_b),
         TourStep(TourId.NEW_CHAT, TourScreen.CHAT, R.string.tour253_newchat_t, R.string.tour253_newchat_b),
+        TourStep(TourId.SOLAR, TourScreen.CHAT, R.string.tour370_solar_t, R.string.tour370_solar_b),
         TourStep(TourId.INPUT, TourScreen.CHAT, R.string.tour253_input_t, R.string.tour253_input_b),
+        TourStep(TourId.COMPOSER_TOOLS, TourScreen.CHAT, R.string.tour370_composer_t, R.string.tour370_composer_b),
         TourStep(TourId.AGENT, TourScreen.CHAT, R.string.tour253_agent_t, R.string.tour253_agent_b, passThrough = true),
         TourStep(TourId.SKILLS, TourScreen.CHAT, R.string.tour253_skills_t, R.string.tour253_skills_b),
         TourStep(TourId.ATTACH, TourScreen.CHAT, R.string.tour253_attach_t, R.string.tour253_attach_b),
@@ -127,6 +132,7 @@ object TourSteps {
         TourStep(TourId.IMPORT, TourScreen.MODELS, R.string.tour253_import_t, R.string.tour253_import_b),
         TourStep(TourId.MODEL_LIST, TourScreen.MODELS, R.string.tour253_models_t, R.string.tour253_models_b),
         // ---- settings ----
+        TourStep(TourId.SEMANTIC_PAD, TourScreen.GENERATION, R.string.tour370_pad_t, R.string.tour370_pad_b),
         TourStep(TourId.TEMPERATURE, TourScreen.GENERATION, R.string.tour253_temp_t, R.string.tour253_temp_b),
         TourStep(TourId.PERF_TIER, TourScreen.PERFORMANCE, R.string.tour253_perf_t, R.string.tour253_perf_b),
         TourStep(TourId.VOICE_TTS, TourScreen.VOICE, R.string.tour253_tts_t, R.string.tour253_tts_b),
@@ -135,7 +141,12 @@ object TourSteps {
         TourStep(TourId.MCP, TourScreen.AGENT, R.string.tour253_mcp_t, R.string.tour253_mcp_b),
         TourStep(TourId.LAYOUT, TourScreen.SETTINGS, R.string.v316_tour_layout_t, R.string.v316_tour_layout_b),
         TourStep(TourId.REPLAY, TourScreen.SETTINGS, R.string.tour253_replay_t, R.string.tour253_replay_b),
+        TourStep(TourId.APP_UPDATE, TourScreen.ABOUT, R.string.tour370_update_t, R.string.tour370_update_b),
     )
+
+    /** 3.7.0 新增的步骤（看过旧导览的用户只补看这几步，按 [ALL] 里的顺序）。 */
+    val NEW_370_IDS: Set<TourId> = setOf(TourId.COMPOSER_TOOLS, TourId.SOLAR, TourId.SEMANTIC_PAD, TourId.CHAT_FILES, TourId.APP_UPDATE)
+    val NEW_370: List<TourStep> get() = ALL.filter { it.id in NEW_370_IDS }
 }
 
 /** Plain rectangle for the pure geometry helpers (unit-tested without Compose). */
@@ -149,6 +160,21 @@ data class TourRect(val left: Float, val top: Float, val right: Float, val botto
 object TourLogic {
     /** Due once after the welcome (disclaimer first) until finished or skipped; replay sets the flag back. */
     fun shouldShow(welcomeAccepted: Boolean, tourDone: Boolean): Boolean = welcomeAccepted && !tourDone
+
+    /** 3.7.0：要放哪种导览。 */
+    enum class Mode { NONE, FULL, NEW_ONLY }
+
+    /**
+     * 没看过（全新安装 / 设置里点了重看）→ 完整导览；看过旧的但没看过 3.7.0 新增步骤 → 只补看新增几步一次；都看过 → 不放。
+     */
+    fun mode(welcomeAccepted: Boolean, tourDone: Boolean, tour370Done: Boolean): Mode = when {
+        !welcomeAccepted -> Mode.NONE
+        !tourDone -> Mode.FULL
+        !tour370Done -> Mode.NEW_ONLY
+        else -> Mode.NONE
+    }
+
+    fun steps(mode: Mode): List<TourStep> = when (mode) { Mode.FULL -> TourSteps.ALL; Mode.NEW_ONLY -> TourSteps.NEW_370; Mode.NONE -> emptyList() }
 
     fun next(index: Int, count: Int): Int? = if (index >= count - 1) null else (index + 1).coerceAtLeast(0)
     fun prev(index: Int): Int? = if (index <= 0) null else index - 1
@@ -204,7 +230,10 @@ object TourLogic {
  * Tour state. Lives in AppNavigation; targets always report their bounds (a plain map, no snapshot
  * writes from layout), the overlay polls it while a step waits for its target to settle.
  */
-class TourController(val steps: List<TourStep> = TourSteps.ALL) {
+class TourController(steps: List<TourStep> = TourSteps.ALL) {
+    /** 3.7.0：每次 [start] 可换一套步骤（完整 / 只看新增）。 */
+    var steps: List<TourStep> = steps
+        private set
     var active by mutableStateOf(false)
     var index by mutableIntStateOf(0)
         private set
@@ -221,7 +250,7 @@ class TourController(val steps: List<TourStep> = TourSteps.ALL) {
     fun unregister(id: TourId, token: Any) { if (rects[id]?.first === token) rects.remove(id) }
     fun rectOf(id: TourId): Rect? = rects[id]?.second
 
-    fun start() { direction = 1; index = 0; active = true }
+    fun start(list: List<TourStep> = steps) { if (list.isNotEmpty()) steps = list; direction = 1; index = 0; active = true }
     fun next() { direction = 1; TourLogic.next(index, steps.size)?.let { index = it } ?: finish() }
     fun back() { direction = -1; TourLogic.prev(index)?.let { index = it } ?: finish() }
     fun finish() { if (active) { active = false; onFinish() } }

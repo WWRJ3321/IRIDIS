@@ -126,6 +126,7 @@ import com.iris.localai.ui.glass.glass
 import com.iris.localai.ui.glass.glassSource
 import com.iris.localai.ui.glass.rememberGlassBackdrop
 import com.iris.localai.ui.theme.Iris
+import com.iris.localai.ui.tour.tourTarget
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.IrisRadius
@@ -209,6 +210,8 @@ internal fun ChatEmptyState(
                     logoCoords = it
                     if (appear.value >= 1f || com.iris.localai.ui.components.SolarAnchor.spot == null) reportSolarLogo(it)
                 }
+                // 3.7.0 新手引导：太阳系背景（长按空白处调位置）指着 LOGO
+                .tourTarget(com.iris.localai.ui.tour.TourId.SOLAR)
                 .graphicsLayer {
                     rotationZ = spin.value + (1f - bloom.value) * HomeMotion.BLOOM_FROM_DEG
                     val sc = (HomeMotion.BLOOM_FROM_SCALE + (1f - HomeMotion.BLOOM_FROM_SCALE) * bloom.value) * squish.value
@@ -436,4 +439,38 @@ internal fun QueuedBubble(q: QueuedMessage, modifier: Modifier = Modifier, onCan
 /** the home model menu's single entry to the merged page (unit-tested). */
 object ModelMenuText {
     val MODELS_AND_LOADING: String get() = I18n.s(R.string.chat_035516)
+}
+
+/**
+ * 3.7.0 主页顶栏三区：右区按原尺寸贴右；中区按原尺寸放在顶栏正中（左右放不下时往没东西的一边让）；
+ * 左区占中区左边剩下的地方（里面的胶囊 weight(fill = false) 自己缩）。中区空时左区一直到右区前 8 dp，和 3.6 一样。
+ * 位置算法在 [TopZones.place]（纯函数，主页布局页的预览同一套）。
+ */
+@Composable
+internal fun TopBarZones(
+    start: @Composable () -> Unit,
+    center: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+    hasCenter: Boolean,
+    hasEnd: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { IrisDimens.space8.roundToPx() }
+    androidx.compose.ui.layout.Layout(contents = listOf(start, center, end), modifier = modifier) { (s, c, e), cs ->
+        val w = cs.maxWidth
+        val free = cs.copy(minWidth = 0, minHeight = 0)
+        val pe = e.firstOrNull()?.measure(free.copy(maxWidth = w))
+        val ew = if (hasEnd) pe?.width ?: 0 else 0
+        val pc = c.firstOrNull()?.measure(free.copy(maxWidth = (w - ew - 2 * gapPx).coerceAtLeast(0)))
+        val cw = if (hasCenter) pc?.width ?: 0 else 0
+        val cx = com.iris.localai.data.TopZones.centerX(w, cw, ew, gapPx, hasCenter, hasEnd)
+        val startMax = com.iris.localai.data.TopZones.startMax(w, cx, ew, gapPx, hasCenter, hasEnd)
+        val ps = s.firstOrNull()?.measure(free.copy(maxWidth = startMax.coerceAtLeast(0)))
+        val h = maxOf(ps?.height ?: 0, pc?.height ?: 0, pe?.height ?: 0).coerceAtLeast(cs.minHeight)
+        layout(w, h) {
+            ps?.place(0, (h - ps.height) / 2)
+            if (hasCenter) pc?.place(cx, (h - pc.height) / 2)
+            if (hasEnd) pe?.place(w - ew, (h - pe.height) / 2)
+        }
+    }
 }

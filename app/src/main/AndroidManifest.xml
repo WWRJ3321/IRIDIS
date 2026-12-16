@@ -60,6 +60,8 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- 3.7.0 App 内更新：下载并校验好的 IRIDIS 安装包交给系统安装器（首次要用户在系统里允许「安装未知应用」）。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".IrisApp"
@@ -220,6 +222,8 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/iris_quick_widget" />
         </receiver>
+        <!-- 3.7.0：App 内更新下载通知上的「取消下载」。 -->
+        <receiver android:name=".data.UpdateCancelReceiver" android:exported="false" />
         <!-- 2.2: shares a chat image (a copy in cache/shared) and files of Download/IRIDIS picked on the 文件 page. -->
         <provider
             android:name="androidx.core.content.FileProvider"

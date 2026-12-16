@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.IosShare
@@ -347,6 +348,7 @@ private fun CapsuleRow(
     val (icon, label) = when (e.kind) {
         MenuCapsule.Kind.INCOGNITO -> Icons.Outlined.VisibilityOff to I18n.s(if (incognito) R.string.cap352_incog_off else R.string.cap352_incog_on)
         MenuCapsule.Kind.EXPORT -> Icons.Outlined.IosShare to I18n.s(R.string.cap352_export)
+        MenuCapsule.Kind.CHAT_FILES -> Icons.Outlined.AttachFile to I18n.s(R.string.b370_files_entry)
         MenuCapsule.Kind.RENAME -> Icons.Outlined.DriveFileRenameOutline to I18n.s(R.string.cap352_rename)
         MenuCapsule.Kind.DELETE -> Icons.Outlined.DeleteOutline to I18n.s(R.string.cap352_delete)
         // 3.5.7：工具图标 / 名称与侧栏便当格同一套（IrisIcons + DrawerNavText），风格一致

@@ -907,12 +907,11 @@ class EngineManager(
             topK = cfg.topK,
             minP = cfg.minP,
             repeatPenalty = cfg.repeatPenalty,
-            // 少算: close to the cool-down limit → shorter replies and 低 reasoning effort.
-            maxNewTokens = CoolDown.maxNew(TokenLimit.resolve(cfg.maxNewTokens, cfg.contextLength, readyModel?.format == ModelFormat.GGUF), CoolDown.hotNow()),
+            // 3.7.0：「过热暂停」及其「接近上限少算」整套删除（RJ 12-16），输出上限不再随温度收紧
+            maxNewTokens = TokenLimit.resolve(cfg.maxNewTokens, cfg.contextLength, readyModel?.format == ModelFormat.GGUF),
             disableThinking = disableThinking,
             // 3.6.7：外部模型（thinkEffort = "remote"）的档位原样交给服务端，手机发热不影响云端
-            thinkEffort = if (disableThinking) 0 else CoolDown.effort(ThinkLevel.effort(settings.current.thinkLevel, readyDetails?.thinkEffort.orEmpty()),
-                !readyDetails?.thinkEffort.isNullOrEmpty() && readyDetails?.thinkEffort != com.iris.localai.engine.remote.RemoteEngine.THINK_KIND, CoolDown.hotNow()),
+            thinkEffort = if (disableThinking) 0 else ThinkLevel.effort(settings.current.thinkLevel, readyDetails?.thinkEffort.orEmpty()),
             threads = plan.threads,
             repeatLastN = cfg.repeatLastN,
             presencePenalty = cfg.presencePenalty,
@@ -949,8 +948,6 @@ class EngineManager(
         owner: GenOwner = GenOwner(requester.name),
     ): Flow<GenEvent> = flow {
         ThermalCutoff.startOrRefuse()?.let { msg -> emit(GenEvent.Done(StopReason.ERROR, null, msg)); return@flow }
-        // 过热断续: over the limit → wait here (before any work) until cooled; cancellable.
-        CoolDown.awaitCool { msg -> Log.i(GEN_TAG, "cool-down wait ($requester): $msg"); _notices.tryEmit(msg) }
         gate.request(onWaiting = { w ->
             if (w) Log.i(RES_TAG, "request ($requester) queued: tier reload in progress, starts when it ends")
             else Log.i(RES_TAG, "request ($requester) released: tier reload finished, state=${state.value.javaClass.simpleName}")
@@ -991,13 +988,6 @@ class EngineManager(
                         stopped = true
                         Log.w(GEN_TAG, "memory guard: low memory mid-reply → stop")
                         _notices.tryEmit(I18n.s(R.string.v341_lowmem_stop))
-                        runCatching { engine?.cancel() }
-                    }
-                    // 立即停止 (option): over the limit mid-reply → ask the engine to stop (keeps what was said).
-                    if (!stopped && ev is GenEvent.Piece && CoolDown.stopNowHit()) {
-                        stopped = true
-                        Log.i(GEN_TAG, "cool-down: stop now at ${ThermalGovernor.tempC}°C")
-                        _notices.tryEmit(CoolDown.waitingText())
                         runCatching { engine?.cancel() }
                     }
                     emit(ev)

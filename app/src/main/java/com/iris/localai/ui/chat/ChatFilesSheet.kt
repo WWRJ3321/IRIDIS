@@ -1,0 +1,248 @@
+package com.iris.localai.ui.chat
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import com.iris.localai.I18n
+import com.iris.localai.IrisApp
+import com.iris.localai.R
+import com.iris.localai.data.ChatFiles
+import com.iris.localai.data.Conversation
+import com.iris.localai.data.Format
+import com.iris.localai.ui.components.ConfirmDialog
+import com.iris.localai.ui.components.IrisDialog
+import com.iris.localai.ui.components.IrisSheet
+import com.iris.localai.ui.components.PressableIcon
+import com.iris.localai.ui.components.SheetHeader
+import com.iris.localai.ui.icons.IrisIcons
+import com.iris.localai.ui.markdown.ImageRefs
+import com.iris.localai.ui.theme.Iris
+import com.iris.localai.ui.theme.IrisDimens
+import com.iris.localai.ui.theme.IrisRadius
+import com.iris.localai.ui.theme.IrisType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** 一个文件在手机上解析好的样子。 */
+private data class Found(val ref: ChatFiles.Ref, val file: File)
+
+/** 引用 → 手机上的文件：只认附件目录、智能体工作区（当前位置 / 私有目录）里的；找不到 → null。 */
+private fun resolve(ctx: Context, ref: ChatFiles.Ref): File? = runCatching {
+    val app = ctx.applicationContext as? IrisApp ?: return null
+    val agent = app.container.agent
+    ImageRefs.resolveLocal(ref.path, agent.workspace.value.root, listOf(agent.privateRoot, File(ctx.filesDir, "attachments")))
+}.getOrNull()
+
+private fun mime(name: String): String =
+    android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ChatFiles.ext(name)) ?: "application/octet-stream"
+
+private fun uriOf(ctx: Context, f: File) = runCatching { FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f) }.getOrNull()
+
+private fun share(ctx: Context, f: Found) {
+    val uri = uriOf(ctx, f.file) ?: return
+    val i = Intent(Intent.ACTION_SEND).setType(mime(f.ref.name)).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    runCatching { ctx.startActivity(Intent.createChooser(i, f.ref.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+private fun openExternal(ctx: Context, f: Found): Boolean {
+    val uri = uriOf(ctx, f.file) ?: return false
+    val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime(f.ref.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    return runCatching { ctx.startActivity(i); true }.getOrDefault(false)
+}
+
+/**
+ * 3.7.0 聊天文件管理（☰ 下拉 › 本对话的文件）：按 图片 / 音频与视频 / 文档 / 智能体工作区 分组列出这个对话里
+ * 发过的附件和生成的文件。点一下预览（图片、文本在 App 里看，其余交给别的应用），右边分享、删除（删除要确认）。
+ * 只读现有存储，不改聊天记录：删掉的附件在聊天里显示为已不在。
+ */
+@Composable
+internal fun ChatFilesSheet(conv: Conversation, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = Iris.colors
+    var reload by remember { mutableIntStateOf(0) }
+    val data by produceState<Pair<List<Pair<ChatFiles.Group, List<Found>>>, Int>?>(null, conv.id, conv.messages.size, reload) {
+        value = withContext(Dispatchers.IO) {
+            val refs = ChatFiles.collect(conv)
+            val found = refs.mapNotNull { r -> resolve(ctx, r)?.let { Found(r, it) } }
+            val byRef = found.associateBy { it.ref }
+            ChatFiles.grouped(found.map { it.ref }).map { (g, list) -> g to list.mapNotNull { byRef[it] } } to (refs.size - found.size)
+        }
+    }
+    var preview by remember { mutableStateOf<Found?>(null) }
+    var deleting by remember { mutableStateOf<Found?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    IrisSheet(onDismiss) {
+        SheetHeader(I18n.s(R.string.b370_files_title))
+        val d = data
+        when {
+            d == null -> Box(Modifier.fillMaxWidth().padding(IrisDimens.space24), contentAlignment = Alignment.Center) {
+                com.iris.localai.ui.components.TypingDots()
+            }
+            d.first.isEmpty() -> Text(
+                I18n.s(R.string.b370_files_empty) + if (d.second > 0) "\n" + I18n.s(R.string.b370_files_missing, d.second) else "",
+                style = IrisType.secondary, color = c.textSecondary,
+                modifier = Modifier.padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space16),
+            )
+            else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
+                for ((g, list) in d.first) {
+                    item(key = "h-" + g.name) {
+                        Text(
+                            groupTitle(g) + " · " + list.size, style = IrisType.label, color = c.textTertiary,
+                            modifier = Modifier.padding(start = IrisDimens.space16, end = IrisDimens.space16, top = IrisDimens.space12, bottom = IrisDimens.space4),
+                        )
+                    }
+                    items(list, key = { "f-" + it.file.path }) { f ->
+                        FileRow(f, onOpen = {
+                            if (ChatFiles.isImage(f.ref.name) || ChatFiles.textPreviewable(f.ref.name)) preview = f
+                            else if (!openExternal(ctx, f)) message = I18n.s(R.string.b370_files_open_fail)
+                        }, onShare = { share(ctx, f) }, onDelete = { deleting = f })
+                    }
+                }
+                if (d.second > 0) item(key = "missing") {
+                    Text(
+                        I18n.s(R.string.b370_files_missing, d.second), style = IrisType.rowSummary, color = c.textTertiary,
+                        modifier = Modifier.padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space12),
+                    )
+                }
+            }
+        }
+    }
+    preview?.let { f -> PreviewDialog(f, onDismiss = { preview = null }, onExternal = { if (!openExternal(ctx, f)) message = I18n.s(R.string.b370_files_open_fail) }) }
+    deleting?.let { f ->
+        ConfirmDialog(
+            title = I18n.s(R.string.b370_files_del_title),
+            message = I18n.s(R.string.b370_files_del_msg, f.ref.name),
+            confirmText = I18n.s(R.string.b370_files_delete),
+            onConfirm = { runCatching { f.file.delete() }; reload++ },
+            onDismiss = { deleting = null },
+        )
+    }
+    message?.let { m ->
+        IrisDialog(onDismiss = { message = null }, title = m, confirmText = I18n.s(R.string.b370_notice_ok), onConfirm = { message = null }, dismissText = null)
+    }
+}
+
+private fun groupTitle(g: ChatFiles.Group): String = I18n.s(when (g) {
+    ChatFiles.Group.IMAGE -> R.string.b370_files_g_image
+    ChatFiles.Group.MEDIA -> R.string.b370_files_g_media
+    ChatFiles.Group.DOC -> R.string.b370_files_g_doc
+    ChatFiles.Group.WORKSPACE -> R.string.b370_files_g_ws
+})
+
+/** 图片的小缩略图（IO 线程按 2 的幂缩小解码）。 */
+@Composable
+private fun thumb(file: File, side: Int): ImageBitmap? {
+    val v by produceState<ImageBitmap?>(null, file.path) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.path, o)
+                val opts = BitmapFactory.Options().apply { inSampleSize = ImageRefs.sampleSize(o.outWidth, o.outHeight, side) }
+                BitmapFactory.decodeFile(file.path, opts)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    return v
+}
+
+@Composable
+private fun FileRow(f: Found, onOpen: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+    val c = Iris.colors
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).clip(IrisRadius.smallShape).background(c.surfaceVariant), contentAlignment = Alignment.Center) {
+            val bmp = if (ChatFiles.isImage(f.ref.name)) thumb(f.file, 132) else null
+            if (bmp != null) Image(bmp, null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp))
+            else Icon(
+                when (f.ref.group) {
+                    ChatFiles.Group.IMAGE -> IrisIcons.Image
+                    ChatFiles.Group.MEDIA -> IrisIcons.Voice
+                    ChatFiles.Group.DOC -> IrisIcons.File
+                    ChatFiles.Group.WORKSPACE -> IrisIcons.Folder
+                }, null, tint = c.textSecondary, modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(Modifier.width(IrisDimens.space12))
+        Column(Modifier.weight(1f)) {
+            Text(f.ref.name, style = IrisType.row, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                I18n.s(if (f.ref.origin == ChatFiles.Origin.SENT) R.string.b370_files_sent else R.string.b370_files_made) + " · " + Format.bytes(f.file.length()),
+                style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1,
+            )
+        }
+        PressableIcon(Icons.Outlined.IosShare, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { onShare() }
+        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.b370_files_delete), size = 40.dp, iconSize = 20.dp) { onDelete() }
+    }
+}
+
+/** 图片：整张看；文本：前 8000 字。都可以「用其他应用打开」。 */
+@Composable
+private fun PreviewDialog(f: Found, onDismiss: () -> Unit, onExternal: () -> Unit) {
+    val c = Iris.colors
+    val image = ChatFiles.isImage(f.ref.name)
+    val text by produceState<String?>(null, f.file.path) {
+        if (!image) value = withContext(Dispatchers.IO) {
+            runCatching { f.file.inputStream().use { s -> val buf = ByteArray(32 * 1024); var n = 0; while (n < buf.size) { val r = s.read(buf, n, buf.size - n); if (r < 0) break; n += r }; buf.copyOf(n).decodeToString() }.take(8000) }.getOrDefault("")
+        }
+    }
+    IrisDialog(
+        onDismiss = onDismiss, title = f.ref.name,
+        confirmText = I18n.s(R.string.b370_files_open_with), onConfirm = { onExternal(); onDismiss() },
+        dismissText = I18n.s(R.string.b370_notice_ok),
+    ) {
+        if (image) {
+            val bmp = thumb(f.file, 1440)
+            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 480.dp), contentAlignment = Alignment.Center) {
+                if (bmp != null) Image(bmp, f.ref.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().clip(IrisRadius.mediumShape))
+                else com.iris.localai.ui.components.TypingDots()
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(text ?: "", style = IrisType.monoSmall, color = c.textSecondary)
+            }
+        }
+    }
+}

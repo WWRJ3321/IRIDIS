@@ -7,7 +7,6 @@ import com.iris.localai.data.DownloadSource.*
 import com.iris.localai.data.DownloadSources
 import com.iris.localai.data.ModelDirs
 import com.iris.localai.data.UpdateNotes
-import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.engine.ThinkLevel
 import com.iris.localai.ui.agent.ImageGenLive
 import com.iris.localai.ui.chat.PerfTone
@@ -127,49 +126,18 @@ class V267Test {
 
 
 
-    // ---- 7 过热暂停 + 少算
-    @Test fun coolDownHysteresis() {
-        assertFalse(CoolDown.next(false, 44.9f, 45))
-        assertTrue(CoolDown.next(false, 45f, 45))
-        assertTrue(CoolDown.next(true, 43f, 45))
-        assertFalse(CoolDown.next(true, 42f, 45))
-        assertFalse(CoolDown.next(true, 60f, 0))
-        assertFalse(CoolDown.next(false, Float.NaN, 45))
-        assertEquals(0, CoolDown.sanitize(-1)); assertEquals(38, CoolDown.sanitize(20)); assertEquals(55, CoolDown.sanitize(90))
-        assertEquals(45, AppSettings().coolPauseC); assertFalse(AppSettings().coolStopNow)
-    }
-
-    @Test fun computeLessWhenHot() {
-        assertFalse(CoolDown.hot(42.9f, 45)); assertTrue(CoolDown.hot(43f, 45)); assertFalse(CoolDown.hot(50f, 0))
-        assertEquals(ThinkLevel.LOW_TOKENS, CoolDown.thinkBudget(0, true))
-        assertEquals(ThinkLevel.LOW_TOKENS, CoolDown.thinkBudget(4096, true))
-        assertEquals(512, CoolDown.thinkBudget(512, true))
-        assertEquals(4096, CoolDown.thinkBudget(4096, false))
-        assertEquals(CoolDown.HOT_MAX_NEW, CoolDown.maxNew(8192, true))
-        assertEquals(300, CoolDown.maxNew(300, true))
-        assertEquals(8192, CoolDown.maxNew(8192, false))
-        assertEquals(ThinkLevel.LOW, CoolDown.effort(3, hasLevels = true, hot = true))
-        assertEquals(0, CoolDown.effort(0, hasLevels = false, hot = true))
-        assertTrue(CoolDown.shouldStop(true, 45f, 45)); assertFalse(CoolDown.shouldStop(false, 50f, 45)); assertFalse(CoolDown.shouldStop(true, 44f, 45))
-    }
-
-
-    @Test fun awaitCoolReturnsAtOnceWhenNotCooling() = runBlocking<Unit> {
-        CoolDown.setLimit(0, false)
-        var waited = false
-        CoolDown.awaitCool { waited = true }
-        assertFalse(waited)
-    }
+    // ---- 7 过热暂停 + 少算：3.7.0（RJ 12-16）整套删除（CoolDown、coolPauseC / coolStopNow、cool267_* 文案），测试随之去掉；
+    // 发热只留 限速温度 / 终止温度 两根滑块（V3070001Test.thermalSliders）。
 
     @Test fun perfTone() {
+        // 3.7.0：按限速温度标色，差 2°C 内橙（原「少算」区间）
         assertEquals(0, PerfTone.of(40f, 45)); assertEquals(1, PerfTone.of(43.5f, 45)); assertEquals(2, PerfTone.of(45f, 45))
         assertEquals(2, PerfTone.of(42f, 0)); assertEquals(0, PerfTone.of(Float.NaN, 45))
     }
 
 
     @Test fun stringsInSevenLanguages() {
-        val keys = listOf("dl267_speed", "s267_fold", "s267_fold_sub", "s267_ask", "s267_ask_sub", "cool267_title", "cool267_off", "cool267_on",
-            "cool267_limit", "cool267_note", "cool267_stop", "cool267_stop_sub", "cool267_wait", "cool267_short")
+        val keys = listOf("dl267_speed", "s267_fold", "s267_fold_sub", "s267_ask", "s267_ask_sub") // 3.7.0：cool267_* 随「过热暂停」删除
         listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es").forEach { d ->
             val x = src("src/main/res/$d/strings.xml")
             keys.forEach { k -> assertTrue("$d $k", x.contains("name=\"$k\"")) }
