@@ -2719,8 +2719,6 @@
     <string name="b362_n6">Ya no hay una franja blanca arriba en la cámara. El dial de zoom responde mejor y un arrastre corto llega más lejos. Al tocar un nivel de zoom se desliza con una curva suave, y al cambiar de lente espera a que el brillo y el color se estabilicen antes de fundir, con menos saltos y parpadeos.</string>
     <string name="b362_n7">La franja blanca de arriba en la cámara desaparece del todo. La estabilización propia calma el visor y el disparador espera a que la mano esté quieta antes de hacer la foto. El zoom ya no se traba.</string>
     <string name="b363_unlimited">Sin límite</string>
-    <string name="b363_fish">Peces nadando</string>
-    <string name="b363_fish_sub">Peces de puntos nadan tras el saludo y el cuadro de texto en la pantalla de inicio vacía</string>
     <string name="b363_audio_fail">No se pudo transcribir el audio: %1$s</string>
     <string name="b363_n1">Ya puedes enviar audio: elige un archivo de audio como adjunto. Los modelos que oyen (Gemma 4, Qwen2.5-Omni, Voxtral…) lo escuchan directamente; para los demás se transcribe antes en el teléfono.</string>
     <string name="b363_n2">El efecto glitch del dictado recupera su estilo original: los caracteres nuevos aparecen como bloques enmarcados de puntos, rayas e invertidos con coordenadas y líneas de seguimiento, y luego se asientan en letras de puntos brillantes.</string>
@@ -2745,5 +2743,8 @@
     <string name="b366_n2">Los modelos en la nube ya no tienen el mismo contexto pequeño que los locales: 64K por defecto, ajustable hasta 512K en los ajustes del modelo. Al leer archivos o páginas web, el agente ve más de una vez cuanto mayor es la ventana.</string>
     <string name="b367_n1">El botón Pensar ya funciona con modelos en la nube (API): toca para activar o desactivar el razonamiento y mantén pulsado para elegir la profundidad. Servicios habituales como DeepSeek, SiliconFlow, OpenRouter y Zhipu se activan cada uno a su manera, el razonamiento se muestra plegado como siempre y los servicios que no lo admiten responden con normalidad.</string>
     <string name="b367_n2">Los iconos pequeños de las notificaciones de la ventana flotante y de las descargas de modelos usan ahora la misma nueva marca de IRIDIS que el resto.</string>
-    <string name="b367_n3">El fondo de peces de la pantalla de inicio y la pequeña cápsula que se abre al mantener pulsado ☰ gastan menos batería y se mueven con más fluidez.</string>
+    <string name="b367_n3">La pequeña cápsula que se abre al mantener pulsado ☰ gasta menos batería y se mueve con más fluidez.</string>
+    <string name="b367_solar">Sistema solar</string>
+    <string name="b367_solar_sub">Un sistema solar de píxeles que gira despacio tras el inicio y los chats</string>
+    <string name="b367_n4">El fondo de inicio ahora es un sistema solar de píxeles en blanco y negro que gira despacio (en lugar de los peces), con una capa tenue también detrás de los chats. Viene activado; puedes desactivarlo en Ajustes › Apariencia.</string>
 </resources>

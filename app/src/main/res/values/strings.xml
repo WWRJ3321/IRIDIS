@@ -2720,8 +2720,6 @@
     <string name="b362_n6">相机顶上不再有一条白边；变焦刻度盘更跟手，拖一下走得更远；点倍数按苹果那样的曲线过去；换镜头时等新画面亮度颜色稳了再淡出，少了突切和闪。</string>
     <string name="b362_n7">相机顶上的白边彻底去掉；加了自带防抖：取景时抵消手抖，按快门会等手稳住那一瞬间再拍；变焦不再卡顿。</string>
     <string name="b363_unlimited">无限</string>
-    <string name="b363_fish">游鱼背景</string>
-    <string name="b363_fish_sub">空白主页上，点阵小鱼在问候和输入框后面慢慢游</string>
     <string name="b363_audio_fail">音频转文字失败：%1$s</string>
     <string name="b363_n1">可以发音频了：在附件里选音频文件。模型听得见（比如 Gemma 4、Qwen2.5-Omni、Voxtral）就直接听；听不见就先用本机语音识别转成文字再发。</string>
     <string name="b363_n2">语音出字的故障效果找回当初的感觉：新字先是带细框的点阵块、斜线块和反白块，挂着坐标、拉出追踪线，再定形成发光的点阵字。</string>
@@ -2746,5 +2744,8 @@
     <string name="b366_n2">云端模型的上下文不再跟本地模型一样小：默认 64K，可以在模型设置里调到最多 512K；智能体读文件、网页时一次能看到的内容也跟着窗口变大。</string>
     <string name="b367_n1">接云端模型（API）时思考按钮能用了：点一下开关思考，长按选深浅。DeepSeek、硅基流动、OpenRouter、智谱等常见服务都按各自的方式打开，思考过程照常折叠显示；服务不支持时会自动按普通方式回答。</string>
     <string name="b367_n2">通知栏里悬浮窗、模型下载的小图标换成了和其他通知一样的新 IRIDIS 标志。</string>
-    <string name="b367_n3">主页的游鱼背景、长按 ☰ 展开的小胶囊更省电，动起来更顺。</string>
+    <string name="b367_n3">长按 ☰ 展开的小胶囊更省电，动起来更顺。</string>
+    <string name="b367_solar">太阳系背景</string>
+    <string name="b367_solar_sub">主页和聊天背后慢慢转的方块太阳系</string>
+    <string name="b367_n4">主页背景换成了会慢慢转动的黑白方块太阳系（替代原来的游鱼），聊天页也有淡淡的一层，默认打开；不想要可以在 设置 › 外观 里关掉。</string>
 </resources>

@@ -10,7 +10,6 @@ import com.iris.localai.engine.remote.RemoteThinking
 import com.iris.localai.engine.remote.RemoteThinking.Style
 import com.iris.localai.engine.resources.CoolDown
 import com.iris.localai.ui.chat.ThinkToggle
-import com.iris.localai.ui.components.FishSwim
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,10 +22,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.pow
-import kotlin.math.sqrt
 
 /** 3.6.7：云端模型思考（GitHub #34）、通知小图标、游鱼 / ☰ 胶囊省电、删掉的多余代码。 */
 class V3060701Test {
@@ -120,50 +115,7 @@ class V3060701Test {
         assertTrue(res("drawable/ic_stat_iris.xml").contains("#FFFFFFFF"))
     }
 
-    // ---- 游鱼：分段缓存 + 外框跳过，结果与逐段全算完全一样
-    private fun reference(f: FishSwim.Fish, px: Float, py: Float): Float {
-        val s = f.sampled
-        if (s.size < 2) return 0f
-        var best = Float.MAX_VALUE; var bestT = 0f; var side = 0f; var acc = 0f
-        val total = run { var t = 0f; for (i in 1 until s.size) t += s[i].dist(s[i - 1]); max(t, 1f) }
-        for (i in 1 until s.size) {
-            val a = s[i - 1]; val b = s[i]
-            val abx = b.x - a.x; val aby = b.y - a.y; val l2 = abx * abx + aby * aby; val seg = sqrt(l2)
-            val u = if (l2 > 0f) (((px - a.x) * abx + (py - a.y) * aby) / l2).coerceIn(0f, 1f) else 0f
-            val d = hypot(px - (a.x + abx * u), py - (a.y + aby * u))
-            if (d < best) { best = d; bestT = (acc + seg * u) / total; side = (abx * (py - a.y) - aby * (px - a.x)) }
-            acc += seg
-        }
-        val hw = FishSwim.halfWidth(bestT, f.width)
-        if (hw <= 0f || best > hw) return 0f
-        val lat = (best / hw) * (if (side >= 0f) 1f else -1f)
-        val spot = if (Math.floorMod((px * 0.37f).toInt() * 73 + (py * 0.41f).toInt() * 151 + f.seed, 11) == 0) 0.35f else 0f
-        return (0.55f - 0.35f * lat + spot).coerceIn(0.15f, 1f) * (1f - 0.5f * (best / hw).pow(4))
-    }
-
-    @Test fun fishSameAsBruteForce() {
-        val f = FishSwim.Fish(200f, 300f, 0.7f, 40f, 160f, 14f, 5, 1)
-        var hits = 0
-        repeat(6) { round ->
-            repeat(60) { FishSwim.step(f, 1f / 20f, 600f, 900f, { n -> FishSwim.hash01(n + round) }) }
-            assertEquals(f.sampled.size - 1, f.segAx.size)
-            var y = f.minY - 20f
-            while (y <= f.maxY + 20f) {
-                var x = f.minX - 20f
-                while (x <= f.maxX + 20f) {
-                    val a = FishSwim.density(f, x, y); val b = reference(f, x, y)
-                    assertEquals("($x,$y)", b, a, 1e-4f)
-                    if (a > 0f) hits++
-                    x += 3f
-                }
-                y += 3f
-            }
-        }
-        assertTrue(hits > 100)
-        // 外框一定盖住身体最宽处（halfWidth ≤ reach）
-        for (i in 0..100) assertTrue(FishSwim.halfWidth(i / 100f, 10f) <= FishSwim.reach(10f))
-        assertTrue(src("ui/components/HomeFish.kt").contains("prepare(f)"))
-    }
+    // ---- 游鱼：3.6.7 第 2 包整个换成太阳系背景（HomeFish.kt 已删，逐点对比测试随之去掉，见 V3060702Test）
 
     // ---- ☰ 胶囊：动画值不在组合里读
     @Test fun capsuleNoPerFrameRecompose() {
@@ -187,9 +139,9 @@ class V3060701Test {
 
     @Test fun release() {
         assertEquals("3.6.7", UpdateNotes.RELEASES.first().version)
-        assertEquals(3, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(4, UpdateNotes.RELEASES.first().items.size) // 第 2 包加 b367_n4
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3060701") && g.contains("versionName = \"3.6.7\""))
+        assertTrue(g.contains("versionCode = 306070") && g.contains("versionName = \"3.6.7\"")) // 3.6.7 各包
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
             for (k in listOf("b367_n1", "b367_n2", "b367_n3")) assertTrue("$d $k", res("$d/strings.xml").contains("name=\"$k\""))
     }

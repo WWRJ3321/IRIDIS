@@ -2719,8 +2719,6 @@
     <string name="b362_n6">Kein weißer Streifen mehr oben in der Kamera. Das Zoomrad reagiert direkter, schon kurzes Ziehen reicht weiter. Ein Tipp auf eine Zoomstufe gleitet sanft dorthin, und beim Objektivwechsel wird erst eingeblendet, wenn Helligkeit und Farbe stabil sind – weniger Sprung und Flackern.</string>
     <string name="b362_n7">Der weiße Streifen oben in der Kamera ist endgültig weg. Eine eigene Stabilisierung beruhigt den Sucher, und der Auslöser wartet, bis die Hand ruhig ist. Das Zoomen ruckelt nicht mehr.</string>
     <string name="b363_unlimited">Unbegrenzt</string>
-    <string name="b363_fish">Schwimmende Fische</string>
-    <string name="b363_fish_sub">Punktmatrix-Fische schwimmen auf dem leeren Startbildschirm hinter Begrüßung und Eingabefeld</string>
     <string name="b363_audio_fail">Audio konnte nicht transkribiert werden: %1$s</string>
     <string name="b363_n1">Du kannst jetzt Audio senden: Audiodatei als Anhang wählen. Modelle, die hören können (Gemma 4, Qwen2.5-Omni, Voxtral …), hören direkt zu; für andere wird es vorher auf dem Gerät transkribiert.</string>
     <string name="b363_n2">Der Glitch-Effekt beim Diktieren hat seinen ursprünglichen Look zurück: neue Zeichen erscheinen als gerahmte Punkt-, Schraffur- und Inversblöcke mit Koordinaten und Tracking-Linien und werden dann zu leuchtenden Punktbuchstaben.</string>
@@ -2745,5 +2743,8 @@
     <string name="b366_n2">Cloud-Modelle bekommen nicht mehr denselben kleinen Kontext wie lokale: standardmäßig 64K, in den Modelleinstellungen bis 512K einstellbar. Beim Lesen von Dateien und Webseiten sieht der Agent mit größerem Fenster mehr auf einmal.</string>
     <string name="b367_n1">Die Denken-Taste funktioniert jetzt auch mit Cloud-Modellen (API): Tippen schaltet das Denken ein oder aus, langes Drücken wählt die Tiefe. Gängige Dienste wie DeepSeek, SiliconFlow, OpenRouter und Zhipu werden jeweils passend angesprochen, der Denkprozess erscheint wie gewohnt eingeklappt, und Dienste ohne Unterstützung antworten einfach normal.</string>
     <string name="b367_n2">Die kleinen Symbole der Benachrichtigungen für das schwebende Fenster und Modell-Downloads zeigen jetzt dasselbe neue IRIDIS-Zeichen wie die übrigen Benachrichtigungen.</string>
-    <string name="b367_n3">Der Fische-Hintergrund der Startseite und die kleine Kapsel, die sich bei langem Drücken auf ☰ öffnet, sparen Strom und laufen flüssiger.</string>
+    <string name="b367_n3">Die kleine Kapsel, die sich bei langem Drücken auf ☰ öffnet, spart Strom und läuft flüssiger.</string>
+    <string name="b367_solar">Sonnensystem</string>
+    <string name="b367_solar_sub">Langsam drehendes Pixel-Sonnensystem hinter Startseite und Chats</string>
+    <string name="b367_n4">Der Startbildschirm-Hintergrund ist jetzt ein sich langsam drehendes Pixel-Sonnensystem in Schwarz-Weiß (statt der Fische), im Chat als ganz blasse Ebene. Standardmäßig an; ausschalten unter Einstellungen › Darstellung.</string>
 </resources>

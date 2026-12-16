@@ -1381,10 +1381,10 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 ) { on -> vm.update { it.copy(dynamicBlend = on) } }
                 Divider()
                 SwitchRow(
-                    I18n.s(R.string.b363_fish), s.homeFish, enabled = !s.solidBackground,
-                    subtitle = I18n.s(R.string.b363_fish_sub),
+                    I18n.s(R.string.b367_solar), s.homeSolar, enabled = !s.solidBackground,
+                    subtitle = I18n.s(R.string.b367_solar_sub),
                     icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(homeFish = on) } }
+                ) { on -> vm.update { it.copy(homeSolar = on) } }
                 Divider()
                 SwitchRow(
                     I18n.s(R.string.b365_classic), s.classicComposer,

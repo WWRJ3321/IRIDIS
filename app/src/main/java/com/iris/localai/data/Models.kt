@@ -417,8 +417,11 @@ data class AppSettings(
     val backgroundScrim: Int = 40,
     /** 外观 ›「动态混色背景」: drifting theme-colour blobs at the home top. Default off. */
     val dynamicBlend: Boolean = false,
-    /** 3.6.3：外观 ›「游鱼背景」：主页空白时点阵鱼在后面游。默认关。 */
-    val homeFish: Boolean = false,
+    /**
+     * 3.6.7 第 2 包：外观 ›「太阳系背景」：主页黑白方块太阳系在后面转，聊天页淡淡一层。默认开（RJ 12-16）。
+     * 取代 3.6.3 的 homeFish（默认关）；新键名，老用户存档里没有这个键 → 读成 true；旧 homeFish 键被 ignoreUnknownKeys 忽略。
+     */
+    val homeSolar: Boolean = true,
     /** 3.6.5：外观 ›「经典输入框」：换回上下两层的旧输入框（默认关 = 新输入框，工具一排在下）。 */
     val classicComposer: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */

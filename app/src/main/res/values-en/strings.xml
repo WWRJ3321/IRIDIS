@@ -2719,8 +2719,6 @@
     <string name="b362_n6">No more white strip at the top of the camera. The zoom dial is more responsive, so a short drag goes further. Tapping a zoom level now glides there on a smooth curve, and switching lenses waits for the new view\'s brightness and color to settle before fading in, with less jump and flicker.</string>
     <string name="b362_n7">The white strip at the top of the camera is gone for good. Built-in stabilization now steadies the viewfinder, and the shutter waits for your hand to settle before taking the shot. Zooming no longer stutters.</string>
     <string name="b363_unlimited">Unlimited</string>
-    <string name="b363_fish">Swimming fish</string>
-    <string name="b363_fish_sub">Dot-matrix fish drift behind the greeting and input box on the empty home screen</string>
     <string name="b363_audio_fail">Couldn\'t transcribe the audio: %1$s</string>
     <string name="b363_n1">You can now send audio: pick an audio file as an attachment. Models that can hear (Gemma 4, Qwen2.5-Omni, Voxtral…) listen to it directly; for others it is transcribed on the phone first.</string>
     <string name="b363_n2">The glitch effect for dictated text is back to its original feel: new characters appear as framed dot-matrix, hatched and inverted blocks with coordinates and tracking lines, then settle into glowing dot-matrix letters.</string>
@@ -2745,5 +2743,8 @@
     <string name="b366_n2">Cloud models no longer get the same small context as on-device ones: 64K by default, adjustable up to 512K in the model settings. When the agent reads files or web pages, it now sees more at once with a bigger window.</string>
     <string name="b367_n1">The Think button now works with cloud models (API): tap to turn thinking on or off, long-press to pick how deep. Common services such as DeepSeek, SiliconFlow, OpenRouter and Zhipu each get their own switch, the thinking shows folded as usual, and services that don\'t support it simply answer normally.</string>
     <string name="b367_n2">The small icons of the floating window and model download notifications now use the same new IRIDIS mark as the other notifications.</string>
-    <string name="b367_n3">The swimming-fish home background and the small capsule that opens when you long-press ☰ use less power and move more smoothly.</string>
+    <string name="b367_n3">The small capsule that opens when you long-press ☰ uses less power and moves more smoothly.</string>
+    <string name="b367_solar">Solar system</string>
+    <string name="b367_solar_sub">A slowly turning pixel solar system behind home and chats</string>
+    <string name="b367_n4">The home background is now a slowly turning black-and-white pixel solar system (replacing the swimming fish), with a faint layer behind chats too. It is on by default; you can turn it off in Settings › Appearance.</string>
 </resources>
