@@ -72,8 +72,6 @@ enum class SpeedLevel(val label: String, val tier: ResourceTier) {
  */
 object ComposerPillStyle {
     const val HEIGHT_DP = 36f
-    const val MIN_WIDTH_DP = 52f
-    const val H_PADDING_DP = 14f
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
     const val COMPACT_HEIGHT_DP = 32f
@@ -109,17 +107,6 @@ object ComposerPillStyle {
         else -> off ?: if (dark) OFF_DARK else OFF_LIGHT
     }
 
-    /**
-     * 3.2.0 速度 pill: white → blue by level (0 省电 = the off grey, 1 = 45 % accent, 2 = full accent),
-     * no arrow; text turns white only on the full-blue level.
-     */
-    fun speedBackground(level: Int, accent: Color, off: Color): Color = when (level.coerceIn(0, 2)) {
-        0 -> off
-        1 -> androidx.compose.ui.graphics.lerp(off, accent, SPEED_MID_MIX)
-        else -> accent
-    }
-    fun speedContent(level: Int, onAccent: Color, text: Color): Color = if (level >= 2) onAccent else text
-    const val SPEED_MID_MIX = 0.45f
 
     fun content(on: Boolean, dark: Boolean, onAccent: Color? = null, offText: Color? = null): Color =
         if (on) (onAccent ?: ON_TEXT) else offText ?: if (dark) OFF_TEXT_DARK else OFF_TEXT_LIGHT

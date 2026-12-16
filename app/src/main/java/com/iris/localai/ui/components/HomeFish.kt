@@ -39,6 +39,42 @@ internal object FishSwim {
         /** 脊椎点很密（每帧一个），算距离时抽成约 32 段就够；每走一步更新一次。 */
         var sampled: List<P> = emptyList()
         var tx = x; var ty = y
+        /**
+         * 3.6.7（审查 8：逐格全段搜索）：[sampled] 的每段起点、方向、长度平方、长度和到该段起点的累计长度，
+         * 每走一步算一次（原来每个格子都把总长、每段长度重算一遍）；[total] = 抽样后总长（至少 1）。
+         */
+        var segAx = FloatArray(0); var segAy = FloatArray(0); var segDx = FloatArray(0); var segDy = FloatArray(0)
+        var segL2 = FloatArray(0); var segLen = FloatArray(0); var segAcc = FloatArray(0)
+        var total = 1f
+        /** 抽样脊椎的外框（再放宽 [reach]）：格子在框外直接 0，不用逐段算。 */
+        var minX = 0f; var minY = 0f; var maxX = 0f; var maxY = 0f
+    }
+
+    /** 身体最宽处的上限（[halfWidth] 里 body + fin、tail 都不超过 1.6w）：离脊椎更远的点一定不在身上。 */
+    fun reach(w: Float): Float = w * 1.6f
+
+    /** 按 [Fish.sampled] 重算分段缓存（[step] 末尾调用）。纯计算。 */
+    fun prepare(f: Fish) {
+        val s = f.sampled
+        val n = (s.size - 1).coerceAtLeast(0)
+        if (f.segAx.size != n) {
+            f.segAx = FloatArray(n); f.segAy = FloatArray(n); f.segDx = FloatArray(n); f.segDy = FloatArray(n)
+            f.segL2 = FloatArray(n); f.segLen = FloatArray(n); f.segAcc = FloatArray(n)
+        }
+        var acc = 0f
+        var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+        for (p in s) { x0 = min(x0, p.x); y0 = min(y0, p.y); x1 = max(x1, p.x); y1 = max(y1, p.y) }
+        for (i in 0 until n) {
+            val a = s[i]; val b = s[i + 1]
+            val dx = b.x - a.x; val dy = b.y - a.y
+            val l2 = dx * dx + dy * dy
+            f.segAx[i] = a.x; f.segAy[i] = a.y; f.segDx[i] = dx; f.segDy[i] = dy
+            f.segL2[i] = l2; f.segLen[i] = sqrt(l2); f.segAcc[i] = acc
+            acc += f.segLen[i]
+        }
+        f.total = max(acc, 1f)
+        val r = reach(f.width)
+        f.minX = x0 - r; f.minY = y0 - r; f.maxX = x1 + r; f.maxY = y1 + r
     }
 
     /** 身体半宽：头圆、身中最宽、尾柄细，尾巴末端张开成尾鳍；胸鳍在 0.3 附近。t = 0 头、1 尾。 */
@@ -74,26 +110,29 @@ internal object FishSwim {
         }
         val stride = max(1, f.spine.size / 32)
         f.sampled = f.spine.filterIndexed { i, _ -> i % stride == 0 || i == f.spine.size - 1 }
+        prepare(f)
     }
 
     /** 点 (px, py) 在鱼身上的浓度 0..1（0 = 不在身上）；背上深、肚子浅，再加一点斑点。 */
     fun density(f: Fish, px: Float, py: Float): Float {
-        val s = f.sampled
-        if (s.size < 2) return 0f
+        val n = f.segAx.size
+        if (f.sampled.size < 2 || n != f.sampled.size - 1) return 0f
+        if (px < f.minX || px > f.maxX || py < f.minY || py > f.maxY) return 0f
+        val reach = reach(f.width)
         var best = Float.MAX_VALUE; var bestT = 0f; var side = 0f
-        var acc = 0f
-        val total = run { var t = 0f; for (i in 1 until s.size) t += s[i].dist(s[i - 1]); max(t, 1f) }
-        for (i in 1 until s.size) {
-            val a = s[i - 1]; val b = s[i]
-            val abx = b.x - a.x; val aby = b.y - a.y
-            val l2 = abx * abx + aby * aby
-            val seg = sqrt(l2)
-            val u = if (l2 > 0f) (((px - a.x) * abx + (py - a.y) * aby) / l2).coerceIn(0f, 1f) else 0f
-            val cx = a.x + abx * u; val cy = a.y + aby * u
+        for (i in 0 until n) {
+            val ax = f.segAx[i]; val ay = f.segAy[i]; val abx = f.segDx[i]; val aby = f.segDy[i]
+            // 段的外框离这个点比身体最宽处还远：这段不可能让点落在身上，跳过（结果与逐段全算相同）
+            val bx0 = min(ax, ax + abx) - reach; val bx1 = max(ax, ax + abx) + reach
+            val by0 = min(ay, ay + aby) - reach; val by1 = max(ay, ay + aby) + reach
+            if (px < bx0 || px > bx1 || py < by0 || py > by1) continue
+            val l2 = f.segL2[i]
+            val u = if (l2 > 0f) (((px - ax) * abx + (py - ay) * aby) / l2).coerceIn(0f, 1f) else 0f
+            val cx = ax + abx * u; val cy = ay + aby * u
             val d = hypot(px - cx, py - cy)
-            if (d < best) { best = d; bestT = (acc + seg * u) / total; side = (abx * (py - a.y) - aby * (px - a.x)) }
-            acc += seg
+            if (d < best) { best = d; bestT = (f.segAcc[i] + f.segLen[i] * u) / f.total; side = (abx * (py - ay) - aby * (px - ax)) }
         }
+        if (best == Float.MAX_VALUE) return 0f
         val hw = halfWidth(bestT, f.width)
         if (hw <= 0f || best > hw) return 0f
         val lat = (best / hw) * (if (side >= 0f) 1f else -1f)
@@ -154,14 +193,12 @@ fun HomeFish(modifier: Modifier = Modifier) {
         val dot = cell * 0.78f
         for (f in school) {
             if (f.spine.size < 2) continue
-            var l = Float.MAX_VALUE; var tp = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var b = -Float.MAX_VALUE
-            for (p in f.spine) { l = min(l, p.x); tp = min(tp, p.y); r = max(r, p.x); b = max(b, p.y) }
-            val pad = f.width * 1.3f
+            // 3.6.7：只扫鱼身外框里的格子（外框在 step 时算好，已含身体最宽处）
             val tint = tints[f.tint]
-            var gy = ((tp - pad) / cell).toInt() * cell
-            while (gy <= b + pad) {
-                var gx = ((l - pad) / cell).toInt() * cell
-                while (gx <= r + pad) {
+            var gy = (f.minY / cell).toInt() * cell
+            while (gy <= f.maxY) {
+                var gx = (f.minX / cell).toInt() * cell
+                while (gx <= f.maxX) {
                     val d = FishSwim.density(f, gx + cell / 2f, gy + cell / 2f)
                     if (d > 0f) {
                         val s = dot * (0.45f + 0.55f * d)

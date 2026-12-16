@@ -99,7 +99,6 @@ object AgentText {
     val WORKSPACE_NOTE: String get() = I18n.s(R.string.agent_3c92e3)
     /** workspace location texts. */
     val LOCATION: String get() = I18n.s(R.string.agent_c637d6)
-    val LOCATION_NOTE: String get() = I18n.s(R.string.agent_6b1d8b)
     val SAF: String get() = I18n.s(R.string.agent_4365e4)
     val SAF_HINT: String get() = I18n.s(R.string.agent_51ab4f)
     val SAF_DONE: String get() = I18n.s(R.string.agent_107ee5)

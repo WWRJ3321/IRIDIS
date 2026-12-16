@@ -231,7 +231,6 @@
     <string name="chat_1e06ae">已選 %1$s 項</string>
     <string name="chat_101195">全不選</string>
     <string name="chat_66eeac">全選</string>
-    <string name="chat_92a62b">搜尋對話</string>
     <string name="chat_48abff">還沒有對話</string>
     <string name="chat_192363">沒有匹配的對話</string>
     <string name="chat_9502a9">開始一段新對話，它會出現在這裡</string>
@@ -391,9 +390,7 @@
     <string name="settings_3969dc">資源檔與功耗</string>
     <string name="settings_078b04">辨識、朗讀與翻譯</string>
     <string name="settings_21d98a">供其他 App 呼叫（未開啟）</string>
-    <string name="settings_37200b">淺色、深色或跟隨系統</string>
     <string name="settings_b4c216">主題、視覺效果、觸感與音效</string>
-    <string name="settings_4566dc">永久刪除所有歷史對話，無法恢復</string>
     <string name="settings_7c3347">各類資料佔用、備份與恢復</string>
     <string name="settings_2f5693">速度、功耗與故障排查</string>
     <string name="settings_cbe1b9">分別設定 CPU 與 GPU 後端三檔的執行緒、核心和優先順序</string>
@@ -657,7 +654,6 @@
     <string name="agent_82e503">工具與許可權</string>
     <string name="agent_3c92e3">智慧代理只能訪問這個工作區；修改前自動備份，可撤銷最近 20 步。</string>
     <string name="agent_c637d6">工作區位置</string>
-    <string name="agent_6b1d8b">預設在「下載/IRIDIS/workspace」，檔案管理器可見；切換位置不會搬動已有檔案。</string>
     <string name="agent_4365e4">授權訪問這個資料夾（備選）</string>
     <string name="agent_51ab4f">授權 Download/IRIDIS 一次，智慧代理才能讀寫你放進 workspace 的檔案；已開「全部檔案訪問」時不需要。</string>
     <string name="agent_107ee5">已授權：智慧代理可讀寫你放進去的檔案</string>
@@ -1313,7 +1309,6 @@
     <string name="settings_e57f3c">辨識語言</string>
     <string name="settings_a6541c">語音辨識模型</string>
     <string name="settings_27eaa4">語音合成模型</string>
-    <string name="settings_9efdd4">高階：音色編號與打斷</string>
     <string name="settings_966b10">音色編號</string>
     <string name="settings_8d7696">語音對話打斷</string>
     <string name="settings_3a1c52">說話打斷回覆的靈敏度</string>
@@ -2742,12 +2737,13 @@
     <string name="b364_audio_cut">音訊較長，只用了前 %d 分鐘</string>
     <string name="b365_classic">經典輸入框</string>
     <string name="b365_classic_sub">換回上下兩層的舊輸入框</string>
-    <string name="b365_n1">輸入框換了新樣子：打字區更大，＋、智慧體、思考、技能排成一排放在下面；開著的模式會亮成藍色小膠囊，用點陣字寫出名字。點 ＋ 打開拍照、相簿、檔案，不再需要背後的小耳朵。想用舊的，在「外觀」裡打開「經典輸入框」。</string>
-    <string name="b365_n2">輸入框換了新樣子：打字區更大，＋、智慧體、思考、技能排成一排放在下面。關著的只顯示圖示，打開後變成藍色膠囊帶上名字；長按思考選深淺。點 ＋ 打開拍照、相簿、檔案。想用舊的，在「外觀」裡打開「經典輸入框」。</string>
     <string name="b365_n3">輸入框換了新樣子：打字區在上，＋、智慧體、思考、技能做成一排圓按鈕放在下面，打開的變藍。長按思考選深淺，點 ＋ 打開拍照、相簿、檔案。想用舊的，在「外觀」裡打開「經典輸入框」。</string>
     <string name="b365_n4">語音出字效果更柔和：亂碼換得慢了，新字由一團小點聚攏成形，再從模糊變清晰。</string>
     <string name="think_lv_off">關</string>
     <string name="b365_n5">思考按鈕：長按出來的檔位條最前面多了「關」；開著時燈泡的光芒按檔位變多，低一道、中三道、高五道。主頁佈局頁的預覽也換成新輸入框的樣子，拖動圓按鈕就能換順序。</string>
     <string name="b366_n1">智慧體改檔案不用整篇重寫了：可以只改其中一段，或在某一行前插入幾行，大檔案也不容易寫壞；還能先看工作區資料夾裡有哪些檔案再動手。</string>
     <string name="b366_n2">雲端模型的上下文不再跟本機模型一樣小：預設 64K，可以在模型設定裡調到最多 512K；智慧體讀檔案、網頁時一次能看到的內容也跟著視窗變大。</string>
+    <string name="b367_n1">接雲端模型（API）時思考按鈕能用了：點一下開關思考，長按選深淺。DeepSeek、矽基流動、OpenRouter、智譜等常見服務都按各自的方式開啟，思考過程照常摺疊顯示；服務不支援時會自動按一般方式回答。</string>
+    <string name="b367_n2">通知欄裡懸浮窗、模型下載的小圖示換成了和其他通知一樣的新 IRIDIS 標誌。</string>
+    <string name="b367_n3">主頁的游魚背景、長按 ☰ 展開的小膠囊更省電，動起來更順。</string>
 </resources>

@@ -232,7 +232,6 @@
     <string name="chat_1e06ae">已选 %1$s 项</string>
     <string name="chat_101195">全不选</string>
     <string name="chat_66eeac">全选</string>
-    <string name="chat_92a62b">搜索对话</string>
     <string name="chat_48abff">还没有对话</string>
     <string name="chat_192363">没有匹配的对话</string>
     <string name="chat_9502a9">开始一段新对话，它会出现在这里</string>
@@ -392,9 +391,7 @@
     <string name="settings_3969dc">资源档与功耗</string>
     <string name="settings_078b04">识别、朗读与翻译</string>
     <string name="settings_21d98a">供其他 App 调用（未开启）</string>
-    <string name="settings_37200b">浅色、深色或跟随系统</string>
     <string name="settings_b4c216">主题、视觉效果、触感与音效</string>
-    <string name="settings_4566dc">永久删除所有历史对话，无法恢复</string>
     <string name="settings_7c3347">各类数据占用、备份与恢复</string>
     <string name="settings_2f5693">速度、功耗与故障排查</string>
     <string name="settings_cbe1b9">分别设置 CPU 与 GPU 后端三档的线程、核心和优先级</string>
@@ -658,7 +655,6 @@
     <string name="agent_82e503">工具与权限</string>
     <string name="agent_3c92e3">智能体只能访问这个工作区；修改前自动备份，可撤销最近 20 步。</string>
     <string name="agent_c637d6">工作区位置</string>
-    <string name="agent_6b1d8b">默认在「下载/IRIDIS/workspace」，文件管理器可见；切换位置不会搬动已有文件。</string>
     <string name="agent_4365e4">授权访问这个文件夹（备选）</string>
     <string name="agent_51ab4f">授权 Download/IRIDIS 一次，智能体才能读写你放进 workspace 的文件；已开「全部文件访问」时不需要。</string>
     <string name="agent_107ee5">已授权：智能体可读写你放进去的文件</string>
@@ -1314,7 +1310,6 @@
     <string name="settings_e57f3c">识别语言</string>
     <string name="settings_a6541c">语音识别模型</string>
     <string name="settings_27eaa4">语音合成模型</string>
-    <string name="settings_9efdd4">高级：音色编号与打断</string>
     <string name="settings_966b10">音色编号</string>
     <string name="settings_8d7696">语音对话打断</string>
     <string name="settings_3a1c52">说话打断回复的灵敏度</string>
@@ -2743,12 +2738,13 @@
     <string name="b364_audio_cut">音频较长，只用了前 %d 分钟</string>
     <string name="b365_classic">经典输入框</string>
     <string name="b365_classic_sub">换回上下两层的旧输入框</string>
-    <string name="b365_n1">输入框换了新样子：打字区更大，＋、智能体、思考、技能排成一排放在下面；开着的模式会亮成蓝色小胶囊，用点阵字写出名字。点 ＋ 打开拍照、相册、文件，不再需要背后的小耳朵。想用旧的，在「外观」里打开「经典输入框」。</string>
-    <string name="b365_n2">输入框换了新样子：打字区更大，＋、智能体、思考、技能排成一排放在下面。关着的只显示图标，打开后变成蓝色胶囊带上名字；长按思考选深浅。点 ＋ 打开拍照、相册、文件。想用旧的，在「外观」里打开「经典输入框」。</string>
     <string name="b365_n3">输入框换了新样子：打字区在上，＋、智能体、思考、技能做成一排圆按钮放在下面，打开的变蓝。长按思考选深浅，点 ＋ 打开拍照、相册、文件。想用旧的，在「外观」里打开「经典输入框」。</string>
     <string name="b365_n4">语音出字效果更柔和：乱码换得慢了，新字由一团小点聚拢成形，再从模糊变清晰。</string>
     <string name="think_lv_off">关</string>
     <string name="b365_n5">思考按钮：长按出来的档位条最前面多了「关」；开着时灯泡的光芒按档位变多，低一道、中三道、高五道。主页布局页的预览也换成新输入框的样子，拖动圆按钮就能换顺序。</string>
     <string name="b366_n1">智能体改文件不用整篇重写了：可以只改其中一段，或在某一行前插入几行，大文件也不容易写坏；还能先看工作区文件夹里有哪些文件再动手。</string>
     <string name="b366_n2">云端模型的上下文不再跟本地模型一样小：默认 64K，可以在模型设置里调到最多 512K；智能体读文件、网页时一次能看到的内容也跟着窗口变大。</string>
+    <string name="b367_n1">接云端模型（API）时思考按钮能用了：点一下开关思考，长按选深浅。DeepSeek、硅基流动、OpenRouter、智谱等常见服务都按各自的方式打开，思考过程照常折叠显示；服务不支持时会自动按普通方式回答。</string>
+    <string name="b367_n2">通知栏里悬浮窗、模型下载的小图标换成了和其他通知一样的新 IRIDIS 标志。</string>
+    <string name="b367_n3">主页的游鱼背景、长按 ☰ 展开的小胶囊更省电，动起来更顺。</string>
 </resources>

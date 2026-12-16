@@ -910,7 +910,9 @@ class EngineManager(
             // 少算: close to the cool-down limit → shorter replies and 低 reasoning effort.
             maxNewTokens = CoolDown.maxNew(TokenLimit.resolve(cfg.maxNewTokens, cfg.contextLength, readyModel?.format == ModelFormat.GGUF), CoolDown.hotNow()),
             disableThinking = disableThinking,
-            thinkEffort = if (disableThinking) 0 else CoolDown.effort(ThinkLevel.effort(settings.current.thinkLevel, readyDetails?.thinkEffort.orEmpty()), !readyDetails?.thinkEffort.isNullOrEmpty(), CoolDown.hotNow()),
+            // 3.6.7：外部模型（thinkEffort = "remote"）的档位原样交给服务端，手机发热不影响云端
+            thinkEffort = if (disableThinking) 0 else CoolDown.effort(ThinkLevel.effort(settings.current.thinkLevel, readyDetails?.thinkEffort.orEmpty()),
+                !readyDetails?.thinkEffort.isNullOrEmpty() && readyDetails?.thinkEffort != com.iris.localai.engine.remote.RemoteEngine.THINK_KIND, CoolDown.hotNow()),
             threads = plan.threads,
             repeatLastN = cfg.repeatLastN,
             presencePenalty = cfg.presencePenalty,

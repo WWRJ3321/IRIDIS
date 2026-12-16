@@ -54,8 +54,6 @@ object AgentPrompt {
         val n = modelName.orEmpty().lowercase()
         return if (QWEN_HINTS.any { n.contains(it) }) CallStyle.QWEN else CallStyle.FENCE
     }
-    /** the 先问清楚 rule (one line; only when the switch is on). */
-    const val ASK_FIRST = "- Task or image request missing key details (what, style, size, which file…)? Ask 1–2 short questions first and wait; don't guess. Clear requests: just do it."
 
     private val QWEN_HINTS = listOf("qwen", "agents-a1", "agents_a1", "hermes", "qwq", "minicpm4", "internlm3")
 

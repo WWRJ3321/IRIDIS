@@ -103,7 +103,7 @@ class V3050201Test {
         assertEquals(MenuCapsule.Release.CLOSE, MenuCapsule.onRelease(-1, true))
         // 竖向胶囊：两头半圆
         assertEquals(MenuCapsule.PAD_DP + MenuCapsule.ROW_DP / 2, MenuCapsule.RADIUS_DP)
-        assertTrue(MenuCapsule.START_SCALE_Y < 1f && MenuCapsule.DIM_DARK > MenuCapsule.DIM_LIGHT)
+        assertTrue(MenuCapsule.DIM_DARK > MenuCapsule.DIM_LIGHT) // 3.6.7：START_SCALE_X/Y 3.6.3 起不再用，已删
     }
 
     @Test fun incognitoRule() {

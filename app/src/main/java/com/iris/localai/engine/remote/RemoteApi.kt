@@ -122,7 +122,11 @@ object RemoteRequest {
             }
         }
 
-    fun body(model: String, history: List<PromptMessage>, p: SamplingConfig?, image: (String) -> String? = { null }): String {
+    /**
+     * [thinking]：3.6.7（GitHub #34「在线 api 开不了思考模式」）按供应商写法带上思考开关 / 档位（[RemoteThinking]）；
+     * null = 不带（服务端不认这些参数、上一次被 400 拒过时）。
+     */
+    fun body(model: String, history: List<PromptMessage>, p: SamplingConfig?, image: (String) -> String? = { null }, thinking: RemoteThinking.Style? = null): String {
         val obj = buildJsonObject {
             put("model", model)
             put("messages", buildJsonArray {
@@ -135,6 +139,7 @@ object RemoteRequest {
                 if (p.presencePenalty != 0f) put("presence_penalty", p.presencePenalty.toDouble())
                 if (p.frequencyPenalty != 0f) put("frequency_penalty", p.frequencyPenalty.toDouble())
                 if (p.seed >= 0) put("seed", p.seed)
+                if (thinking != null) RemoteThinking.params(thinking, !p.disableThinking, p.thinkEffort).forEach { (k, v) -> put(k, v) }
             }
         }
         return obj.toString()
@@ -144,6 +149,71 @@ object RemoteRequest {
     fun hasImages(history: List<PromptMessage>): Boolean = history.any { it.role != PromptMessage.SYSTEM && it.role != PromptMessage.ASSISTANT && it.images.isNotEmpty() }
 
     const val IMAGE_PLACEHOLDER = "[图片]"
+}
+
+/**
+ * 3.6.7（GitHub #34）：外部模型的思考开关。OpenAI 兼容接口没有统一写法，按地址认供应商：
+ * - DeepSeek：`thinking: {type: enabled|disabled}`，档位 `reasoning_effort` low / high / max；
+ * - 智谱 GLM、火山方舟（豆包）、Z.ai：`thinking: {type: enabled|disabled}`；
+ * - 硅基流动、阿里百炼（DashScope）、魔搭：`enable_thinking: true|false`，低 / 中档加 `thinking_budget`；
+ * - OpenRouter：`reasoning: {enabled, effort}`；
+ * - OpenAI：只在开着时带 `reasoning_effort`（关不掉推理模型的思考，只隐藏）；
+ * - Gemini：`reasoning_effort`，关 = `none`；
+ * - 其他（自建 vLLM / SGLang / llama.cpp、中转站）：`enable_thinking` + `chat_template_kwargs.enable_thinking`，选了档位再加 `reasoning_effort`。
+ * 服务端不认这些参数回 400 / 422 时，RemoteEngine 去掉它们重发一次，并记住这个模型以后不再带。
+ * 思考内容照旧从 `reasoning_content` / `reasoning` 读出来，包成思考块显示。
+ */
+object RemoteThinking {
+    enum class Style { DEEPSEEK, THINKING_TYPE, ENABLE_FLAG, OPENROUTER, OPENAI, GEMINI, GENERIC }
+
+    fun style(baseUrl: String): Style {
+        val host = RemoteUrls.normalizeBase(baseUrl).substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
+        fun on(vararg d: String) = d.any { host == it || host.endsWith(".$it") }
+        return when {
+            on("deepseek.com") -> Style.DEEPSEEK
+            on("bigmodel.cn", "z.ai", "volces.com", "volcengineapi.com") -> Style.THINKING_TYPE
+            on("siliconflow.cn", "siliconflow.com", "aliyuncs.com", "modelscope.cn") -> Style.ENABLE_FLAG
+            on("openrouter.ai") -> Style.OPENROUTER
+            on("openai.com") -> Style.OPENAI
+            on("googleapis.com") -> Style.GEMINI
+            else -> Style.GENERIC
+        }
+    }
+
+    /** 档位（[SamplingConfig.thinkEffort]：0 = 没选，1 低 2 中 3 高）→ 常见的 effort 字样。 */
+    fun effort(level: Int): String? = when (level) { 1 -> "low"; 2 -> "medium"; 3 -> "high"; else -> null }
+
+    /** 要加进请求体的字段；空 = 什么都不加。纯函数，单测覆盖（V3060701Test）。 */
+    fun params(style: Style, on: Boolean, level: Int): Map<String, JsonElement> {
+        val out = LinkedHashMap<String, JsonElement>()
+        fun type() = buildJsonObject { put("type", if (on) "enabled" else "disabled") }
+        when (style) {
+            Style.DEEPSEEK -> {
+                out["thinking"] = type()
+                if (on) when (level) { 1 -> "low"; 2 -> "high"; 3 -> "max"; else -> null }?.let { out["reasoning_effort"] = JsonPrimitive(it) }
+            }
+            Style.THINKING_TYPE -> out["thinking"] = type()
+            Style.ENABLE_FLAG -> {
+                out["enable_thinking"] = JsonPrimitive(on)
+                if (on) when (level) { 1 -> 1024; 2 -> 4096; else -> null }?.let { out["thinking_budget"] = JsonPrimitive(it) }
+            }
+            Style.OPENROUTER -> out["reasoning"] = buildJsonObject {
+                put("enabled", on)
+                if (on) effort(level)?.let { put("effort", it) }
+            }
+            Style.OPENAI -> if (on) out["reasoning_effort"] = JsonPrimitive(effort(level) ?: "medium")
+            Style.GEMINI -> out["reasoning_effort"] = JsonPrimitive(if (on) effort(level) ?: "medium" else "none")
+            Style.GENERIC -> {
+                out["enable_thinking"] = JsonPrimitive(on)
+                out["chat_template_kwargs"] = buildJsonObject { put("enable_thinking", on) }
+                if (on) effort(level)?.let { out["reasoning_effort"] = JsonPrimitive(it) }
+            }
+        }
+        return out
+    }
+
+    /** 带了思考参数的请求被拒（400 / 422），去掉参数重发一次。 */
+    fun retryWithout(code: Int): Boolean = code == 400 || code == 422
 }
 
 /** 3.3.6（3030603）：发给外部模型的图片——长边 ≤ [MAX_SIDE]、JPEG 质量 [QUALITY]、base64 data URL。纯逻辑部分。 */

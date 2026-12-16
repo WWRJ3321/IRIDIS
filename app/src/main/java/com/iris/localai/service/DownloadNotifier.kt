@@ -163,7 +163,7 @@ object DownloadNotifier {
         val pct = DownloadText.overall(active)
         val body = DownloadText.body(active)
         return NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setSmallIcon(R.drawable.ic_stat_iris) // 3.6.7：统一用 IRIDIS 白色标志
             .setContentTitle(DownloadText.title(active).ifEmpty { I18n.s(R.string.dl244_channel) })
             .setContentText(body.substringBefore('\n'))
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -177,7 +177,7 @@ object DownloadNotifier {
 
     private fun result(ctx: Context, name: String, error: String?) = runCatching {
         val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(if (error == null) android.R.drawable.stat_sys_download_done else android.R.drawable.stat_notify_error)
+            .setSmallIcon(R.drawable.ic_stat_iris) // 3.6.7：统一用 IRIDIS 白色标志（成功 / 失败看标题）
             .setContentTitle(I18n.s(if (error == null) R.string.dl244_done else R.string.dl244_failed, name))
             .apply { if (error != null) setContentText(error).setStyle(NotificationCompat.BigTextStyle().bigText(error)) else setContentText(I18n.s(R.string.dl244_done_hint)) }
             .setAutoCancel(true).setContentIntent(openApp(ctx))

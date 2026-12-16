@@ -29,9 +29,6 @@ internal object MenuCapsule {
     /** 背后压暗（浅 / 深色）。 */
     const val DIM_LIGHT = 0.14f
     const val DIM_DARK = 0.30f
-    /** 弹性展开：从按钮处 纵向 0.4 / 横向 0.85 长到 1。系统关动画时直接出现。 */
-    const val START_SCALE_Y = 0.4f
-    const val START_SCALE_X = 0.85f
 
     /**
      * 胶囊的行，从上到下。[hasCurrent] = 屏幕上的对话有内容（空的新对话 → 导出 / 重命名 / 删除置灰）；

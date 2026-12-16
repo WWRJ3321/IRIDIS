@@ -56,7 +56,7 @@ class V3060301Test {
 
     @Test fun uiItems() {
         val cap = src("ui/chat/MenuCapsule.kt")
-        assertTrue("胶囊从按钮里长出来", cap.contains("state.contentH") && cap.contains("a.left + (leftRoot - a.left) * lin"))
+        assertTrue("胶囊从按钮里长出来", cap.contains("state.contentH") && cap.contains("an.left + (leftRoot - an.left) * lin")) // 3.6.7：几何挪进 geom()，变量名 a → an
         assertFalse("附件栏不再有小横条", src("ui/chat/ComposerAttachTray.kt").contains(".width(32.dp).height(4.dp)"))
         assertTrue(src("ui/chat/ChatScreen.kt").contains("settings.homeFish"))
     }

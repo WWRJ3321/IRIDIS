@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -241,7 +242,9 @@ internal fun MenuCapsuleOverlay(
         else p.animateTo(target, if (state.open) IrisMotion.Bouncy.float() else IrisMotion.Smooth.float())
     }
     androidx.activity.compose.BackHandler(enabled = state.open) { state.close() }
-    if (!state.open && p.value <= 0f) return
+    // 3.6.7（审查 14：展开动画每帧重组 + 重测量）：组合里只看「显不显示」，动画值只在布局 / 绘制阶段读
+    val visible by remember(state) { androidx.compose.runtime.derivedStateOf { state.open || p.value > 0f } }
+    if (!visible) return
     var origin by remember { mutableStateOf(Offset.Zero) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val widthPx = with(density) { MenuCapsule.WIDTH_DP.dp.toPx() }
@@ -267,20 +270,32 @@ internal fun MenuCapsuleOverlay(
         state.left = leftRoot; state.right = leftRoot + widthPx
         // 3.6.3（RJ 12-14「应该像模型那些胶囊一样延展出来，而不是凭空出现」）：
         // 不再整块缩放淡入，而是从 ☰ 按钮本身「长」出来——位置、宽高、圆角都从按钮插值到竖条，内容裁在里面、后半程渐显。
-        val v = p.value
-        val lin = v.coerceIn(0f, 1f)
-        val left = a.left + (leftRoot - a.left) * lin
-        val top = a.top + (topRoot - a.top) * lin
-        val w = (a.width + (widthPx - a.width) * v).coerceAtLeast(1f)
-        val fullH = state.contentH.toFloat().takeIf { it > 0f } ?: (a.height * 4f)
-        val h = (a.height + (fullH - a.height) * v).coerceAtLeast(1f)
-        val btnR = minOf(a.width, a.height) / 2f
-        val radius = btnR + (with(density) { MenuCapsule.RADIUS_DP.dp.toPx() } - btnR) * lin
-        val shape = RoundedCornerShape(with(density) { radius.toDp() })
+        val radiusFull = with(density) { MenuCapsule.RADIUS_DP.dp.toPx() }
+        // 位置、宽高、圆角都按当前动画值现算（只在 offset / layout / 画外框时读，不触发重组）
+        fun geom(): CapsuleGeom {
+            val v = p.value
+            val lin = v.coerceIn(0f, 1f)
+            val an = state.anchor
+            val fullH = state.contentH.toFloat().takeIf { it > 0f } ?: (an.height * 4f)
+            val btnR = minOf(an.width, an.height) / 2f
+            return CapsuleGeom(
+                left = an.left + (leftRoot - an.left) * lin,
+                top = an.top + (topRoot - an.top) * lin,
+                w = (an.width + (widthPx - an.width) * v).coerceAtLeast(1f),
+                h = (an.height + (fullH - an.height) * v).coerceAtLeast(1f),
+                radius = btnR + (radiusFull - btnR) * lin,
+            )
+        }
+        val shape = remember(state, leftRoot, topRoot, widthPx, radiusFull) { CapsuleShape { geom().radius } }
         Box(
             Modifier
-                .offset { IntOffset((left - origin.x).toInt(), (top - origin.y).toInt()) }
-                .size(with(density) { w.toDp() }, with(density) { h.toDp() })
+                .offset { val g = geom(); IntOffset((g.left - origin.x).toInt(), (g.top - origin.y).toInt()) }
+                .layout { m, _ ->
+                    val g = geom()
+                    val w = kotlin.math.ceil(g.w).toInt().coerceAtLeast(1); val h = kotlin.math.ceil(g.h).toInt().coerceAtLeast(1)
+                    val pl = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
+                    layout(w, h) { pl.place(0, 0) }
+                }
                 .largeSurface(shape, IrisElevation.menu)
                 .background(bento.card, shape)
                 .clip(shape),
@@ -305,6 +320,17 @@ internal fun MenuCapsuleOverlay(
             }
         }
         }
+    }
+}
+
+/** 3.6.7：胶囊这一帧的几何（根坐标、像素）。 */
+private class CapsuleGeom(val left: Float, val top: Float, val w: Float, val h: Float, val radius: Float)
+
+/** 3.6.7：圆角跟着展开动画变的外框；圆角在画外框时现取（尺寸每帧在变，外框随之重算），不用每帧新建 Shape。 */
+private class CapsuleShape(private val radius: () -> Float) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
+        val r = radius().coerceIn(0f, minOf(size.width, size.height) / 2f)
+        return androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(r, r)))
     }
 }
 

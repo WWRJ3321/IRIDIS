@@ -231,7 +231,6 @@
     <string name="chat_1e06ae">%1$s 件選択</string>
     <string name="chat_101195">すべて解除</string>
     <string name="chat_66eeac">すべて選択</string>
-    <string name="chat_92a62b">会話を検索</string>
     <string name="chat_48abff">会話はまだありません</string>
     <string name="chat_192363">一致する会話がありません</string>
     <string name="chat_9502a9">新しい会話を始めるとここに表示されます</string>
@@ -391,9 +390,7 @@
     <string name="settings_3969dc">リソース段階と消費電力</string>
     <string name="settings_078b04">認識、読み上げと翻訳</string>
     <string name="settings_21d98a">他のアプリから呼び出し（オフ）</string>
-    <string name="settings_37200b">ライト、ダーク、またはシステムに従う</string>
     <string name="settings_b4c216">テーマ、視覚効果、触覚と効果音</string>
-    <string name="settings_4566dc">すべての会話を完全に削除します。元に戻せません</string>
     <string name="settings_7c3347">データ使用量、バックアップと復元</string>
     <string name="settings_2f5693">速度、消費電力とトラブルシューティング</string>
     <string name="settings_cbe1b9">CPU と GPU バックエンドの 3 段階それぞれのスレッド、コア、優先度を設定</string>
@@ -657,7 +654,6 @@
     <string name="agent_82e503">ツールと権限</string>
     <string name="agent_3c92e3">エージェントはこのワークスペースだけにアクセスできます。変更前に自動バックアップし、直近 20 ステップを元に戻せます。</string>
     <string name="agent_c637d6">ワークスペースの場所</string>
-    <string name="agent_6b1d8b">既定は「Download/IRIDIS/workspace」でファイル管理アプリから見えます。場所を変えても既存ファイルは移動しません。</string>
     <string name="agent_4365e4">このフォルダへのアクセスを許可（代替）</string>
     <string name="agent_51ab4f">Download/IRIDIS を一度許可すると、workspace に置いたファイルをエージェントが読み書きできます。「すべてのファイルへのアクセス」がオンなら不要です。</string>
     <string name="agent_107ee5">許可済み：置いたファイルをエージェントが読み書きできます</string>
@@ -1313,7 +1309,6 @@
     <string name="settings_e57f3c">認識言語</string>
     <string name="settings_a6541c">音声認識モデル</string>
     <string name="settings_27eaa4">音声合成モデル</string>
-    <string name="settings_9efdd4">詳細：声の番号と割り込み</string>
     <string name="settings_966b10">声の番号</string>
     <string name="settings_8d7696">音声会話の割り込み</string>
     <string name="settings_3a1c52">話しかけて返答を中断する感度</string>
@@ -2742,12 +2737,13 @@
     <string name="b364_audio_cut">音声が長いため、最初の %d 分だけを使いました</string>
     <string name="b365_classic">クラシック入力欄</string>
     <string name="b365_classic_sub">以前の2段の入力欄に戻す</string>
-    <string name="b365_n1">入力欄を一新：入力エリアが広くなり、＋・エージェント・思考・スキルが下に一列で並びます。オンのモードは青い小さなカプセルになり、ドット文字で名前を表示。＋でカメラ・写真・ファイルを開けます。以前の形は「外観」の「クラシック入力欄」で。</string>
-    <string name="b365_n2">入力欄を一新：入力エリアが広くなり、＋・エージェント・思考・スキルが下に一列で並びます。オフはアイコンだけ、オンにすると名前付きの青いカプセルに。思考は長押しで深さを選べます。＋でカメラ・写真・ファイル。以前の形は「外観」の「クラシック入力欄」で。</string>
     <string name="b365_n3">入力欄を一新：上が入力エリア、下に＋・エージェント・思考・スキルの丸ボタンが一列に並び、オンのものは青くなります。思考は長押しで深さを選べます。＋でカメラ・写真・ファイル。以前の形は「外観」の「クラシック入力欄」で。</string>
     <string name="b365_n4">音声入力の文字演出をやわらかく：記号の切り替えをゆっくりにし、新しい文字は小さな点が集まって形になり、ぼかしからくっきりと現れます。</string>
     <string name="think_lv_off">オフ</string>
     <string name="b365_n5">思考ボタン：長押しで出るレベルバーの先頭に「オフ」を追加。オンのときは電球の光がレベルに応じて増えます（低1本・中3本・高5本）。ホームレイアウト画面のプレビューも新しい入力欄になり、丸ボタンをドラッグして並べ替えられます。</string>
     <string name="b366_n1">エージェントはファイル全体を書き直さずに、一部だけを修正したり、指定行の前に行を挿入したりできるようになりました。大きなファイルも壊れにくくなります。作業フォルダの中身を一覧してから作業することもできます。</string>
     <string name="b366_n2">クラウドモデルのコンテキストがローカルモデルと同じ小ささではなくなりました。既定は 64K で、モデル設定で最大 512K まで変更できます。エージェントがファイルやウェブページを読むときも、ウィンドウに応じて一度に多く読めます。</string>
+    <string name="b367_n1">クラウドモデル（API）でも「思考」ボタンが使えるようになりました。タップでオン／オフ、長押しで深さを選べます。DeepSeek、SiliconFlow、OpenRouter、Zhipu などはそれぞれの方式でオンにし、思考の過程はいつも通り折りたたんで表示します。対応していないサービスでは自動で通常の回答になります。</string>
+    <string name="b367_n2">通知バーのフローティングウィンドウとモデルのダウンロードの小さなアイコンを、ほかの通知と同じ新しい IRIDIS マークにしました。</string>
+    <string name="b367_n3">ホームの泳ぐ魚の背景と、☰ を長押しで開く小さなカプセルが、より省電力でなめらかに動くようになりました。</string>
 </resources>

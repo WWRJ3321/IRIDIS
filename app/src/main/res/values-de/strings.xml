@@ -231,7 +231,6 @@
     <string name="chat_1e06ae">%1$s ausgewählt</string>
     <string name="chat_101195">Keine auswählen</string>
     <string name="chat_66eeac">Alle auswählen</string>
-    <string name="chat_92a62b">Chats durchsuchen</string>
     <string name="chat_48abff">Noch keine Chats</string>
     <string name="chat_192363">Keine passenden Chats</string>
     <string name="chat_9502a9">Starte einen neuen Chat, er erscheint dann hier</string>
@@ -391,9 +390,7 @@
     <string name="settings_3969dc">Ressourcenstufen und Energie</string>
     <string name="settings_078b04">Erkennung, Vorlesen und Übersetzung</string>
     <string name="settings_21d98a">Für andere Apps (aus)</string>
-    <string name="settings_37200b">Hell, dunkel oder wie System</string>
     <string name="settings_b4c216">Design, visuelle Effekte, Haptik und Töne</string>
-    <string name="settings_4566dc">Alle Chats endgültig löschen. Nicht rückgängig zu machen</string>
     <string name="settings_7c3347">Datennutzung, Sicherung und Wiederherstellung</string>
     <string name="settings_2f5693">Tempo, Energie und Fehlerbehebung</string>
     <string name="settings_cbe1b9">Threads, Kerne und Priorität für die drei CPU- und GPU-Stufen festlegen</string>
@@ -657,7 +654,6 @@
     <string name="agent_82e503">Werkzeuge &amp; Berechtigungen</string>
     <string name="agent_3c92e3">Der Agent hat nur auf diesen Arbeitsbereich Zugriff; vor Änderungen wird gesichert, die letzten 20 Schritte lassen sich rückgängig machen.</string>
     <string name="agent_c637d6">Speicherort des Arbeitsbereichs</string>
-    <string name="agent_6b1d8b">Standard ist „Download/IRIDIS/workspace“, sichtbar im Dateimanager; ein Wechsel verschiebt vorhandene Dateien nicht.</string>
     <string name="agent_4365e4">Zugriff auf diesen Ordner gewähren (Alternative)</string>
     <string name="agent_51ab4f">Gewähre einmal Zugriff auf Download/IRIDIS, damit der Agent deine Dateien in workspace lesen und schreiben kann; mit „Zugriff auf alle Dateien“ nicht nötig.</string>
     <string name="agent_107ee5">Freigegeben: Der Agent kann deine Dateien dort lesen und schreiben</string>
@@ -1313,7 +1309,6 @@
     <string name="settings_e57f3c">Erkennungssprache</string>
     <string name="settings_a6541c">Spracherkennungsmodell</string>
     <string name="settings_27eaa4">Sprachsynthesemodell</string>
-    <string name="settings_9efdd4">Erweitert: Stimmen-ID und Unterbrechen</string>
     <string name="settings_966b10">Stimmen-ID</string>
     <string name="settings_8d7696">Unterbrechen im Sprachchat</string>
     <string name="settings_3a1c52">Wie leicht Sprechen eine Antwort unterbricht</string>
@@ -2742,12 +2737,13 @@
     <string name="b364_audio_cut">Langes Audio: nur die ersten %d Minuten wurden verwendet</string>
     <string name="b365_classic">Klassisches Eingabefeld</string>
     <string name="b365_classic_sub">Altes zweizeiliges Eingabefeld verwenden</string>
-    <string name="b365_n1">Neues Eingabefeld: größerer Schreibbereich, +, Agent, Denken und Skills in einer Reihe darunter. Aktive Modi leuchten als kleine blaue Kapseln mit Namen in Punktschrift. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
-    <string name="b365_n2">Neues Eingabefeld: größerer Schreibbereich, +, Agent, Denken und Skills in einer Reihe darunter. Aus zeigen sie nur ein Symbol, an werden sie zur blauen Kapsel mit Namen. Denken lange drücken, um die Tiefe zu wählen. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
     <string name="b365_n3">Neues Eingabefeld: oben der Schreibbereich, darunter +, Agent, Denken und Skills als runde Knöpfe; aktive werden blau. Denken lange drücken, um die Tiefe zu wählen. + öffnet Kamera, Fotos und Dateien. Das alte Feld gibt es unter Darstellung › Klassisches Eingabefeld.</string>
     <string name="b365_n4">Sanfterer Effekt beim Diktieren: Die Zeichen wechseln langsamer, neue Buchstaben sammeln sich aus Punkten und werden aus der Unschärfe scharf.</string>
     <string name="think_lv_off">Aus</string>
     <string name="b365_n5">Denken-Taste: Die Stufenleiste beim langen Drücken beginnt jetzt mit „Aus“, und eingeschaltet zeigt die Glühbirne je nach Stufe mehr Strahlen (eins, drei, fünf). Die Vorschau im Startseiten-Layout zeigt jetzt das neue Eingabefeld; runde Tasten lassen sich per Ziehen umsortieren.</string>
     <string name="b366_n1">Der Agent muss Dateien nicht mehr komplett neu schreiben: Er kann nur einen Teil ändern oder vor einer bestimmten Zeile Zeilen einfügen, damit große Dateien nicht beschädigt werden. Außerdem kann er vorher auflisten, was in einem Arbeitsordner liegt.</string>
     <string name="b366_n2">Cloud-Modelle bekommen nicht mehr denselben kleinen Kontext wie lokale: standardmäßig 64K, in den Modelleinstellungen bis 512K einstellbar. Beim Lesen von Dateien und Webseiten sieht der Agent mit größerem Fenster mehr auf einmal.</string>
+    <string name="b367_n1">Die Denken-Taste funktioniert jetzt auch mit Cloud-Modellen (API): Tippen schaltet das Denken ein oder aus, langes Drücken wählt die Tiefe. Gängige Dienste wie DeepSeek, SiliconFlow, OpenRouter und Zhipu werden jeweils passend angesprochen, der Denkprozess erscheint wie gewohnt eingeklappt, und Dienste ohne Unterstützung antworten einfach normal.</string>
+    <string name="b367_n2">Die kleinen Symbole der Benachrichtigungen für das schwebende Fenster und Modell-Downloads zeigen jetzt dasselbe neue IRIDIS-Zeichen wie die übrigen Benachrichtigungen.</string>
+    <string name="b367_n3">Der Fische-Hintergrund der Startseite und die kleine Kapsel, die sich bei langem Drücken auf ☰ öffnet, sparen Strom und laufen flüssiger.</string>
 </resources>

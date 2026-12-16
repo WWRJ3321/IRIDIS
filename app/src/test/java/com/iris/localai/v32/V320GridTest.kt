@@ -23,9 +23,9 @@ class V320GridTest {
     }
 
     @Test fun speedTintGoesWhiteToBlue() {
-        assertTrue(ComposerPillStyle.SPEED_MID_MIX > 0f && ComposerPillStyle.SPEED_MID_MIX < 1f)
+        // 3.6.7：速度胶囊 3.5.4 起移进模型菜单，输入框里的白→蓝配色函数（speedBackground / SPEED_MID_MIX）没人用了，已删
         val c = src("java/com/iris/localai/ui/chat/ComposerControls.kt")
-        assertTrue(c.contains("0 -> off") && c.contains("else -> accent"))
+        assertFalse(c.contains("SPEED_MID_MIX") || c.contains("fun speedBackground"))
     }
 
     @Test fun speedHasNoArrowNorCard() {

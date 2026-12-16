@@ -43,7 +43,7 @@ class V3060601Test {
         val r = EditFileTool.run(args("path" to "a.txt", "old" to "line 250", "new" to "改过的 250"), e)
         assertTrue(r.output, r.ok)
         val t = File(ws, "a.txt").readText()
-        assertTrue(t.contains("改过的 250\nline 251") && t.contains("line 2500".take(0) + "line 500\n"))
+        assertTrue(t.contains("改过的 250\nline 251") && t.endsWith("line 500\n"))
         assertEquals(501, t.split("\n").size)
         // 不唯一：报错，不改
         val bad = EditFileTool.run(args("path" to "a.txt", "old" to "line 1", "new" to "x"), e)
@@ -74,12 +74,20 @@ class V3060601Test {
         assertEquals(900, AgentOutput.toolTokens(8192))
         assertEquals(4096, AgentOutput.toolTokens(65536))
         assertEquals(8000, AgentOutput.toolTokens(524288))
+        // 默认行数 = 200 × 额度 / 900：本地 900 → 200 行；额度封顶 8000 → 1777 行（到不了 2000 的上限，真正限住的是 token 额度）
         assertEquals(200, defaultLines(env(900).second))
+        assertEquals(910, defaultLines(env(4096).second))
         assertEquals(1777, defaultLines(env(8000).second))
         val (ws, e) = env(4096)
         File(ws, "big.txt").writeText((1..600).joinToString("\n") { "x$it" })
         val r = ReadFileTool.run(args("path" to "big.txt"), e)
-        assertTrue(r.summary, r.output.contains("x600") || r.summary.contains("-6"))
+        // 3.6.7 复看：600 行短行在 4096 额度里一次读完（原断言「或 summary 含 -6」太宽，读到第 6x 行也算过）
+        assertTrue(r.summary, r.output.contains("x600") && !r.output.contains("END OF PART"))
+        // 本地 900 额度：只读前 200 行，并提示从 201 行接着读
+        val (ws2, e2) = env(900)
+        File(ws2, "big.txt").writeText((1..600).joinToString("\n") { "x$it" })
+        val r2 = ReadFileTool.run(args("path" to "big.txt"), e2)
+        assertTrue(r2.summary, r2.output.contains("offset=201") && r2.summary.startsWith("第 1-200 行"))
     }
 
     @Test fun remoteContext() {

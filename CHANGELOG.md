@@ -2,6 +2,31 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.6.7
+
+- 接云端模型（API）时思考按钮能用了：点一下开关思考，长按选深浅。DeepSeek、硅基流动、OpenRouter、智谱等常见服务都按各自的方式打开，思考过程照常折叠显示；服务不支持时会自动按普通方式回答。
+- 通知栏里悬浮窗、模型下载的小图标换成了和其他通知一样的新 IRIDIS 标志。
+- 主页的游鱼背景、长按 ☰ 展开的小胶囊更省电，动起来更顺。
+
+### 3.6.7 第 1 包（3060701）
+
+- GitHub #34（2233zvvf 12-13「在线 api 开不了思考模式」）：RemoteEngine 原来报 supportsThinking = false（按钮置灰），请求体也不带任何思考参数。新增 RemoteThinking（RemoteApi.kt）：按 baseUrl 域名选写法——DeepSeek `thinking{type}` + `reasoning_effort` low/high/max；智谱 / 火山方舟 / Z.ai `thinking{type}`；硅基流动 / 百炼 / 魔搭 `enable_thinking` + `thinking_budget`；OpenRouter `reasoning{enabled,effort}`；OpenAI 开着才带 `reasoning_effort`；Gemini `reasoning_effort`（关 = none）；其他 `enable_thinking` + `chat_template_kwargs.enable_thinking`（选了档位加 `reasoning_effort`）。400 / 422 时去掉思考参数重发一次，并按「供应商 / 模型」记住本次运行内不再带。ModelDetails.thinkEffort = "remote"：档位原样传服务端，本机不按 token 截断思考，手机发热不降云端档位。
+- 通知小图标：FloatingService 原用彩色 ic_iris_mark，DownloadNotifier 用系统下载图标，统一改成白色 ic_stat_iris（悬浮球本身仍用 ic_iris_mark）。
+- 审查遗留：HomeFish 每走一步预算分段（起点 / 方向 / 长度 / 累计长度）和外框，density 先按外框、再按段外框跳过（结果与逐段全算一致，单测逐点对比），画格只扫外框；MenuCapsule 展开动画不再每帧重组——显示与否用 derivedStateOf，位置 / 尺寸放到 offset / layout 阶段，圆角用随动画取值的 Shape。
+- 删除没有引用的代码与文案：ComposerPillStyle.speedBackground / speedContent / SPEED_MID_MIX / MIN_WIDTH_DP / H_PADDING_DP、SettingsScreens.hueMatrix 与 THEME / DELETE_ALL、AgentText.LOCATION_NOTE、AgentPrompt.ASK_FIRST（已由 Prompts 提供）、MenuCapsule.START_SCALE_X / Y、AttachTrayStyle.DRAG_DP 与未用的 dragPx；字符串 b365_n1、b365_n2、chat_92a62b、settings_9efdd4、settings_37200b、settings_4566dc、agent_6b1d8b（六语）。
+- 测试：新增 V3060701Test；V3060601Test 收紧 read_file 断言；V3050201Test 去掉 START_SCALE_Y；V320GridTest 速度配色一条改查「已删」；V3060301Test 胶囊源码检查跟变量改名。
+
+## 3.6.6
+
+- 智能体改文件不用整篇重写了：可以只改其中一段，或在某一行前插入几行，大文件也不容易写坏；还能先看工作区文件夹里有哪些文件再动手。
+- 云端模型的上下文不再跟本地模型一样小：默认 64K，可以在模型设置里调到最多 512K；智能体读文件、网页时一次能看到的内容也跟着窗口变大。
+
+## 3.6.5
+
+- 输入框换了新样子：打字区在上，＋、智能体、思考、技能做成一排圆按钮放在下面，打开的变蓝。长按思考选深浅，点 ＋ 打开拍照、相册、文件。想用旧的，在「外观」里打开「经典输入框」。
+- 思考按钮：长按出来的档位条最前面多了「关」；开着时灯泡的光芒按档位变多，低一道、中三道、高五道。主页布局页的预览也换成新输入框的样子，拖动圆按钮就能换顺序。
+- 语音出字效果更柔和：乱码换得慢了，新字由一团小点聚拢成形，再从模糊变清晰。
+
 ## 3.6.4
 
 - 可以发视频了：画面按时间先后抽几张给能识图的模型看；声音模型听得见就直接听，听不见就先转成文字。

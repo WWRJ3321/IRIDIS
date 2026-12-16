@@ -165,9 +165,7 @@ object SettingsText {
     val PERFORMANCE: String get() = I18n.s(R.string.settings_3969dc)
     val VOICE: String get() = I18n.s(R.string.settings_078b04)
     val API_OFF: String get() = I18n.s(R.string.settings_21d98a)
-    val THEME: String get() = I18n.s(R.string.settings_37200b)
     val APPEARANCE: String get() = I18n.s(R.string.settings_b4c216)
-    val DELETE_ALL: String get() = I18n.s(R.string.settings_4566dc)
     /** 设置 › 存储空间. */
     val STORAGE: String get() = I18n.s(R.string.settings_7c3347)
     val DIAGNOSTICS: String get() = I18n.s(R.string.settings_2f5693)
@@ -989,18 +987,6 @@ object AboutFlow {
         hsl[0] = ((hsl[0] + deg) % 360f + 360f) % 360f
         return Color(androidx.core.graphics.ColorUtils.HSLToColor(hsl))
     }
-}
-
-/** 色相旋转矩阵（[deg] 度），给彩蛋的光斑变色。 */
-private fun hueMatrix(deg: Float): androidx.compose.ui.graphics.ColorMatrix {
-    val r = Math.toRadians(deg.toDouble()); val cos = Math.cos(r).toFloat(); val sin = Math.sin(r).toFloat()
-    val lr = 0.213f; val lg = 0.715f; val lb = 0.072f
-    return androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
-        lr + cos * (1 - lr) + sin * (-lr), lg + cos * (-lg) + sin * (-lg), lb + cos * (-lb) + sin * (1 - lb), 0f, 0f,
-        lr + cos * (-lr) + sin * 0.143f, lg + cos * (1 - lg) + sin * 0.140f, lb + cos * (-lb) + sin * (-0.283f), 0f, 0f,
-        lr + cos * (-lr) + sin * (-(1 - lr)), lg + cos * (-lg) + sin * lg, lb + cos * (1 - lb) + sin * lb, 0f, 0f,
-        0f, 0f, 0f, 1f, 0f,
-    ))
 }
 
 /** every bundled / downloadable third-party component with its license. */

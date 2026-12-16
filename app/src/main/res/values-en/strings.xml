@@ -231,7 +231,6 @@
     <string name="chat_1e06ae">%1$s selected</string>
     <string name="chat_101195">Select none</string>
     <string name="chat_66eeac">Select all</string>
-    <string name="chat_92a62b">Search chats</string>
     <string name="chat_48abff">No chats yet</string>
     <string name="chat_192363">No matching chats</string>
     <string name="chat_9502a9">Start a new chat and it will appear here</string>
@@ -391,9 +390,7 @@
     <string name="settings_3969dc">Resource tiers and power</string>
     <string name="settings_078b04">Recognition, read-aloud and translation</string>
     <string name="settings_21d98a">For other apps to call (off)</string>
-    <string name="settings_37200b">Light, dark or follow system</string>
     <string name="settings_b4c216">Theme, visual effects, haptics and sounds</string>
-    <string name="settings_4566dc">Permanently delete all chats. This can’t be undone</string>
     <string name="settings_7c3347">Data usage, backup and restore</string>
     <string name="settings_2f5693">Speed, power and troubleshooting</string>
     <string name="settings_cbe1b9">Set threads, cores and priority for the three CPU and GPU tiers</string>
@@ -657,7 +654,6 @@
     <string name="agent_82e503">Tools &amp; permissions</string>
     <string name="agent_3c92e3">The agent can only access this workspace; files are backed up before changes and the last 20 steps can be undone.</string>
     <string name="agent_c637d6">Workspace location</string>
-    <string name="agent_6b1d8b">Defaults to \"Download/IRIDIS/workspace\", visible in file managers; switching does not move existing files.</string>
     <string name="agent_4365e4">Grant access to this folder (alternative)</string>
     <string name="agent_51ab4f">Grant Download/IRIDIS once so the agent can read and write files you put in workspace; not needed with \"All files access\".</string>
     <string name="agent_107ee5">Granted: the agent can read and write files you put there</string>
@@ -1313,7 +1309,6 @@
     <string name="settings_e57f3c">Recognition language</string>
     <string name="settings_a6541c">Speech recognition model</string>
     <string name="settings_27eaa4">Speech synthesis model</string>
-    <string name="settings_9efdd4">Advanced: voice ID and interruption</string>
     <string name="settings_966b10">Voice ID</string>
     <string name="settings_8d7696">Voice chat interruption</string>
     <string name="settings_3a1c52">How easily speaking interrupts a reply</string>
@@ -2742,12 +2737,13 @@
     <string name="b364_audio_cut">Long audio: only the first %d minutes were used</string>
     <string name="b365_classic">Classic composer</string>
     <string name="b365_classic_sub">Use the old two-row input box</string>
-    <string name="b365_n1">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Modes that are on light up as small blue capsules with their name in dot-matrix letters. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
-    <string name="b365_n2">New input box: a bigger typing area, with +, Agent, Think and Skills in one row below. Off they show just an icon; on they turn into a blue capsule with their name. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
     <string name="b365_n3">New input box: typing area on top, with +, Agent, Think and Skills as a row of round buttons below; the ones that are on turn blue. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
     <string name="b365_n4">Gentler voice-typing effect: the scrambled symbols change more slowly, and each new character gathers from a cloud of dots, then sharpens from a blur.</string>
     <string name="think_lv_off">Off</string>
     <string name="b365_n5">Thinking button: the long-press level bar now starts with Off, and when thinking is on the bulb shows more rays for higher levels (one, three, five). The home layout page now previews the new input box, and you can drag the round buttons to reorder them.</string>
     <string name="b366_n1">The agent no longer has to rewrite a whole file to change it: it can edit just one part or insert lines before a given line, so big files are much less likely to get mangled. It can also list what\'s in a workspace folder before it starts.</string>
     <string name="b366_n2">Cloud models no longer get the same small context as on-device ones: 64K by default, adjustable up to 512K in the model settings. When the agent reads files or web pages, it now sees more at once with a bigger window.</string>
+    <string name="b367_n1">The Think button now works with cloud models (API): tap to turn thinking on or off, long-press to pick how deep. Common services such as DeepSeek, SiliconFlow, OpenRouter and Zhipu each get their own switch, the thinking shows folded as usual, and services that don\'t support it simply answer normally.</string>
+    <string name="b367_n2">The small icons of the floating window and model download notifications now use the same new IRIDIS mark as the other notifications.</string>
+    <string name="b367_n3">The swimming-fish home background and the small capsule that opens when you long-press ☰ use less power and move more smoothly.</string>
 </resources>

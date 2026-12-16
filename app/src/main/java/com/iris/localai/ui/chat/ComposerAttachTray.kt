@@ -87,8 +87,6 @@ internal object AttachTrayStyle {
     /** 耳朵离输入框右边（避开输入框的大圆角）。 */
     const val TAB_END_DP = 24
     const val PANEL_ITEM_DP = 64
-    /** 拉动多少算「拉出 / 收回」。 */
-    const val DRAG_DP = 16
 
     /** 一次拖动结束：上拉超过阈值 → 打开，下拉超过 → 关上，其余不变（负数 = 往上）。 */
     fun afterDrag(open: Boolean, totalDy: Float, thresholdPx: Float): Boolean = when {
@@ -134,7 +132,6 @@ internal fun AttachTray(
     val c = Iris.colors
     val density = LocalDensity.current
     val tuckPx = with(density) { AttachTrayStyle.TUCK_DP.dp.roundToPx() }
-    val dragPx = with(density) { AttachTrayStyle.DRAG_DP.dp.toPx() }
     val edge = c.outline.copy(alpha = 0.55f)
     // RJ 23:55：抽屉跟手。0 = 收起，1 = 打开；按住耳朵或卡片上下拖，卡片实时跟着手指走，松手再弹到位
     // 3.5.4（RJ 00:19 闪退）：弹簧会冲过头到 0 以下，高度变负数→毛玻璃层 Size(… x -1) 崩溃；锁死在 0..1

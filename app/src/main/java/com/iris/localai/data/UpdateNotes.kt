@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.6.7（RJ 不在期间的维护包）：GitHub #34 云端模型思考、通知图标、省电。
+        Release("3.6.7", listOf(
+            f(R.string.b367_n1, "接云端模型（API）时思考按钮能用了：点一下开关思考，长按选深浅。DeepSeek、硅基流动、OpenRouter、智谱等常见服务都按各自的方式打开，思考过程照常折叠显示；服务不支持时会自动按普通方式回答。"),
+            b(R.string.b367_n2, "通知栏里悬浮窗、模型下载的小图标换成了和其他通知一样的新 IRIDIS 标志。"),
+            b(R.string.b367_n3, "主页的游鱼背景、长按 ☰ 展开的小胶囊更省电，动起来更顺。"),
+        )),
         // 3.6.6（RJ 12-15）：智能体基本问题（局部修改 / 列目录）、云端上下文。
         Release("3.6.6", listOf(
             f(R.string.b366_n1, "智能体改文件不用整篇重写了：可以只改其中一段，或在某一行前插入几行，大文件也不容易写坏；还能先看工作区文件夹里有哪些文件再动手。"),

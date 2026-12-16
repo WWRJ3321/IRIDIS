@@ -231,7 +231,6 @@
     <string name="chat_1e06ae">%1$s seleccionados</string>
     <string name="chat_101195">Ninguno</string>
     <string name="chat_66eeac">Seleccionar todo</string>
-    <string name="chat_92a62b">Buscar chats</string>
     <string name="chat_48abff">Aún no hay chats</string>
     <string name="chat_192363">No hay chats que coincidan</string>
     <string name="chat_9502a9">Empieza un chat nuevo y aparecerá aquí</string>
@@ -391,9 +390,7 @@
     <string name="settings_3969dc">Niveles de recursos y energía</string>
     <string name="settings_078b04">Reconocimiento, lectura en voz alta y traducción</string>
     <string name="settings_21d98a">Para otras apps (desactivado)</string>
-    <string name="settings_37200b">Claro, oscuro o según el sistema</string>
     <string name="settings_b4c216">Tema, efectos visuales, vibración y sonidos</string>
-    <string name="settings_4566dc">Elimina para siempre todos los chats. No se puede deshacer</string>
     <string name="settings_7c3347">Uso de datos, copia de seguridad y restauración</string>
     <string name="settings_2f5693">Velocidad, energía y solución de problemas</string>
     <string name="settings_cbe1b9">Hilos, núcleos y prioridad para los tres niveles de CPU y GPU</string>
@@ -657,7 +654,6 @@
     <string name="agent_82e503">Herramientas y permisos</string>
     <string name="agent_3c92e3">El agente solo accede a este espacio de trabajo; antes de cambiar algo hace copia y puedes deshacer los últimos 20 pasos.</string>
     <string name="agent_c637d6">Ubicación del espacio de trabajo</string>
-    <string name="agent_6b1d8b">Por defecto «Download/IRIDIS/workspace», visible en el gestor de archivos; cambiarla no mueve los archivos existentes.</string>
     <string name="agent_4365e4">Dar acceso a esta carpeta (alternativa)</string>
     <string name="agent_51ab4f">Autoriza Download/IRIDIS una vez para que el agente lea y escriba los archivos que pongas en workspace; no hace falta con «Acceso a todos los archivos».</string>
     <string name="agent_107ee5">Autorizado: el agente puede leer y escribir los archivos que pongas</string>
@@ -1313,7 +1309,6 @@
     <string name="settings_e57f3c">Idioma de reconocimiento</string>
     <string name="settings_a6541c">Modelo de reconocimiento de voz</string>
     <string name="settings_27eaa4">Modelo de síntesis de voz</string>
-    <string name="settings_9efdd4">Avanzado: ID de voz e interrupción</string>
     <string name="settings_966b10">ID de voz</string>
     <string name="settings_8d7696">Interrupción en chat de voz</string>
     <string name="settings_3a1c52">Sensibilidad para interrumpir la respuesta al hablar</string>
@@ -2742,12 +2737,13 @@
     <string name="b364_audio_cut">Audio largo: solo se usaron los primeros %d minutos</string>
     <string name="b365_classic">Cuadro clásico</string>
     <string name="b365_classic_sub">Usar el cuadro antiguo de dos filas</string>
-    <string name="b365_n1">Nuevo cuadro de texto: área de escritura más grande, con +, Agente, Pensar y Habilidades en una fila debajo. Los modos activos se iluminan como cápsulas azules con su nombre en letras de puntos. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
-    <string name="b365_n2">Nuevo cuadro de texto: área de escritura más grande, con +, Agente, Pensar y Habilidades en una fila debajo. Apagados muestran solo un icono; encendidos se vuelven una cápsula azul con su nombre. Mantén pulsado Pensar para elegir la profundidad. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
     <string name="b365_n3">Nuevo cuadro de texto: arriba el área de escritura y debajo +, Agente, Pensar y Habilidades como botones redondos; los activos se vuelven azules. Mantén pulsado Pensar para elegir la profundidad. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
     <string name="b365_n4">Efecto de dictado más suave: los símbolos cambian más despacio y cada letra nueva se forma a partir de puntos que se juntan y pasa de borrosa a nítida.</string>
     <string name="think_lv_off">No</string>
     <string name="b365_n5">Botón de pensar: la barra de niveles al mantener pulsado empieza ahora con «No», y cuando está activo la bombilla muestra más rayos según el nivel (uno, tres, cinco). La vista previa del diseño de inicio muestra ya el nuevo cuadro de texto y puedes arrastrar los botones redondos para reordenarlos.</string>
     <string name="b366_n1">El agente ya no tiene que reescribir un archivo entero para cambiarlo: puede editar solo una parte o insertar líneas antes de una línea concreta, así los archivos grandes se estropean mucho menos. También puede ver qué hay en una carpeta del espacio de trabajo antes de empezar.</string>
     <string name="b366_n2">Los modelos en la nube ya no tienen el mismo contexto pequeño que los locales: 64K por defecto, ajustable hasta 512K en los ajustes del modelo. Al leer archivos o páginas web, el agente ve más de una vez cuanto mayor es la ventana.</string>
+    <string name="b367_n1">El botón Pensar ya funciona con modelos en la nube (API): toca para activar o desactivar el razonamiento y mantén pulsado para elegir la profundidad. Servicios habituales como DeepSeek, SiliconFlow, OpenRouter y Zhipu se activan cada uno a su manera, el razonamiento se muestra plegado como siempre y los servicios que no lo admiten responden con normalidad.</string>
+    <string name="b367_n2">Los iconos pequeños de las notificaciones de la ventana flotante y de las descargas de modelos usan ahora la misma nueva marca de IRIDIS que el resto.</string>
+    <string name="b367_n3">El fondo de peces de la pantalla de inicio y la pequeña cápsula que se abre al mantener pulsado ☰ gastan menos batería y se mueven con más fluidez.</string>
 </resources>
