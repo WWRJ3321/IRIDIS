@@ -422,6 +422,11 @@ data class AppSettings(
      * 取代 3.6.3 的 homeFish（默认关）；新键名，老用户存档里没有这个键 → 读成 true；旧 homeFish 键被 ignoreUnknownKeys 忽略。
      */
     val homeSolar: Boolean = true,
+    /**
+     * 3.6.7 第 3 包（RJ 12-16）：背景行星中心的位置 = 中心 y / 画面高（0.15–0.85）；负数 = 默认，对准主页 LOGO 中心。
+     * 主页空白处长按 2 秒上下拖动设置，拖回 LOGO 附近吸住 = 默认；外观 ›「恢复默认位置」清回 -1。
+     */
+    val solarOffsetY: Float = -1f,
     /** 3.6.5：外观 ›「经典输入框」：换回上下两层的旧输入框（默认关 = 新输入框，工具一排在下）。 */
     val classicComposer: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */

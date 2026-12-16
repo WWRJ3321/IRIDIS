@@ -2746,5 +2746,7 @@
     <string name="b367_n3">The small capsule that opens when you long-press ☰ uses less power and moves more smoothly.</string>
     <string name="b367_solar">Solar system</string>
     <string name="b367_solar_sub">A slowly turning pixel solar system behind home and chats</string>
-    <string name="b367_n4">The home background is now a slowly turning black-and-white pixel solar system (replacing the swimming fish), with a faint layer behind chats too. It is on by default; you can turn it off in Settings › Appearance.</string>
+    <string name="b367_n4">The home background is now black-and-white pixel planets slowly orbiting the logo (replacing the swimming fish), with a faint layer behind chats too. It is on by default; you can turn it off in Settings › Appearance. Long-press an empty spot on the home screen for two seconds to drag it up or down.</string>
+    <string name="b367_solar_reset">Reset position</string>
+    <string name="b367_solar_reset_sub">Center the planets on the home logo again; long-press an empty spot on the home screen for two seconds to drag them up or down</string>
 </resources>

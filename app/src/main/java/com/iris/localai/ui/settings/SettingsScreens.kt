@@ -1385,6 +1385,17 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     subtitle = I18n.s(R.string.b367_solar_sub),
                     icon = IrisIcons.Blend,
                 ) { on -> vm.update { it.copy(homeSolar = on) } }
+                // 3.6.7 第 3 包：主页长按拖过位置才可点；点了回到对准 LOGO
+                Fold(s.homeSolar && !s.solidBackground) { androidx.compose.foundation.layout.Column {
+                    Divider()
+                    SettingsRow(
+                        I18n.s(R.string.b367_solar_reset),
+                        subtitle = I18n.s(R.string.b367_solar_reset_sub),
+                        icon = IrisIcons.Blend,
+                        enabled = s.solarOffsetY >= 0f,
+                        onClick = { vm.update { it.copy(solarOffsetY = -1f) } },
+                    )
+                } }
                 Divider()
                 SwitchRow(
                     I18n.s(R.string.b365_classic), s.classicComposer,

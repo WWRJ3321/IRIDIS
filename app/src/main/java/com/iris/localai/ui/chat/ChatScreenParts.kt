@@ -148,7 +148,13 @@ internal fun ChatEmptyState(
     val c = Iris.colors
     val reduce = LocalReduceMotion.current
     val appear = remember { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduce) appear.animateTo(1f, IrisMotion.enter()) }
+    // 3.6.7 第 3 包：背景行星绕 LOGO 转——LOGO 在根坐标里的中心报给 SolarAnchor。入场动画（整列上移 18dp、缩放）期间不报，
+    // 免得背景中心跟着入场抖一下；入场结束再按最后的位置报一次（还没报过时先报，比默认位置近）。
+    var logoCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    LaunchedEffect(Unit) {
+        if (!reduce) appear.animateTo(1f, IrisMotion.enter())
+        logoCoords?.let { reportSolarLogo(it) }
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -200,6 +206,8 @@ internal fun ChatEmptyState(
                 .onGloballyPositioned {
                     com.iris.localai.ui.splash.SplashHandoff.target = androidx.compose.ui.geometry.Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat()))
                     com.iris.localai.ui.splash.SplashHandoff.targetCoords = it
+                    logoCoords = it
+                    if (appear.value >= 1f || com.iris.localai.ui.components.SolarAnchor.spot == null) reportSolarLogo(it)
                 }
                 .graphicsLayer {
                     rotationZ = spin.value + (1f - bloom.value) * HomeMotion.BLOOM_FROM_DEG
@@ -233,6 +241,14 @@ internal fun ChatEmptyState(
         TypewriterGreeting(murmur ?: greet)
         GetStartedCard(engine)
     }
+}
+
+/** 3.6.7 第 3 包：把主页 LOGO 的中心与外接半径（根坐标，px）报给背景行星；LOGO 离开组合时不清空（背景保持最后的中心）。 */
+private fun reportSolarLogo(c: androidx.compose.ui.layout.LayoutCoordinates) {
+    if (!c.isAttached) return
+    val b = c.boundsInRoot()
+    if (b.width <= 0f || b.height <= 0f) return
+    com.iris.localai.ui.components.SolarAnchor.report(b.center.x, b.center.y, maxOf(b.width, b.height) / 2f)
 }
 
 /**

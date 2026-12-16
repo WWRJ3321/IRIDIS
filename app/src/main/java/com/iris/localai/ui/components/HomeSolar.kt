@@ -1,6 +1,8 @@
 package com.iris.localai.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +19,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -25,21 +30,28 @@ import com.iris.localai.ui.theme.Iris
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * 3.6.7 第 2 包（RJ 12-16）：主页「太阳系背景」，取代 3.6.3 的游鱼。
- * 和游鱼同一种方块点阵画法，只用黑 / 白 / 灰阶：中间方块太阳轻轻脉动，5 颗方块行星沿斜看的椭圆轨道公转
- * （第 3 颗带一颗卫星、第 5 颗带环），轨道是淡灰虚点，背景零星星点闪烁。
+ * 3.6.7 主页「方块行星背景」，取代 3.6.3 的游鱼。
+ * 第 2 包（RJ 12-16）：中间方块太阳 + 5 颗行星。
+ * 第 3 包（RJ 12-16 真机反馈「绕着 LOGO 转，把太阳去掉；画面太虚」）：
+ * - 去掉太阳（连同光点、脉动），行星绕主页 LOGO 的实际中心转：LOGO 用 [SolarAnchor.report] 报它在根坐标里的中心和半径，
+ *   背景按 [SolarSystem.Follow] 平滑跟过去；LOGO 不在（进入聊天、被隐藏）时保持最后一次的中心，不跳。
+ *   最内轨道的纵半轴也大于 LOGO 半径 + 行星半径 + 1 格（[SolarSystem.semis]），整圈都在 LOGO 外；
+ *   背景画在 LOGO 下面，万一有重叠也是 LOGO 不透明部分自然挡住，不在 LOGO 上面叠方块。
+ * - 不虚：格子边长取整数 px，所有方块都是整数 px 坐标、整数 px 边长的实心方块，互不重叠；浓度提高（行星约 0.6–0.7、
+ *   轨道 0.2、星 0.3）；浅色前景用 #3A3A3A。行星是固定形状的精灵（实心为主，边缘少量过渡格），整体按 1px 取整平移——
+ *   不再按 6dp 格子量化，帧间位移平滑，不一跳一跳。星点闪烁幅度减小。
  *
- * 游鱼「不动」的教训（见 P/work/bugfix-3.6.7.md 第二包）：游鱼的帧循环挂在 [LocalDecorativeMotion] 上，
- * 它在 系统省电模式（RJ 12-16 确认他手机就是这个）、动画缩放为 0、视觉效果=省电、正在生成 时都是 false，
- * 游鱼就画完第一帧后 break，整个静止。
- * 这里只在「看不见」（Lifecycle < STARTED，或主页不在组合里）时暂停；其余情况最多降到 [SolarSystem.LOW_FPS]，一直在转。
+ * 游鱼「不动」的教训（见 P/work/bugfix-3.6.7.md 第二包）：只在「看不见」（Lifecycle < STARTED，或主页不在组合里）时暂停；
+ * 省电模式 / 动画缩放 0 / 视觉效果=省电 / 生成中 只降到 [SolarSystem.LOW_FPS]，一直在转。
  * 角度由累计的帧时间直接算（取模周期），不逐帧累加；时间状态只在 Canvas 绘制阶段读，不触发整页重组。
  * 纯几何 / 时钟在 [SolarSystem]（单测）。
  */
@@ -57,29 +69,34 @@ internal object SolarSystem {
      */
     const val LOW_FPS = 15f
     /** 轨道平面斜看：纵半轴 = 横半轴 × [TILT]。 */
-    const val TILT = 0.46f
-    /** 太阳在画面纵向的位置（0 顶 · 1 底）。 */
-    const val CENTER_Y = 0.46f
-    /** 方块边长（dp），和游鱼相同。 */
+    const val TILT = 0.5f
+    /** 还没收到 LOGO 位置时的默认中心（画面纵向，0 顶 · 1 底；RJ 截图里 LOGO 约在 43%）。 */
+    const val CENTER_Y = 0.43f
+    /** 还没收到 LOGO 时假定的 LOGO 半径（dp）：主页标志 62dp 的一半再留一点。 */
+    const val DEFAULT_LOGO_R_DP = 34f
+    /** 方块格子边长（dp），绘制时取整成整数 px。 */
     const val CELL_DP = 6f
-    /** 方块占格子的比例（和游鱼的 dot = cell × 0.78 相同）。 */
+    /** 方块占格子的比例：方块之间留缝，互不重叠。 */
     const val DOT = 0.78f
+    /** 轨道虚点 / 星点的方块大小（占格子）：小一点的实心方块。 */
+    const val ORBIT_DOT = 0.38f
+    const val STAR_DOT = 0.44f
+    /** 最内轨道离 LOGO 外沿至少再留的格数（在行星半径之外）。 */
+    const val LOGO_GAP_CELLS = 1f
+    /** 中心跟随 LOGO 的平滑时间常数（毫秒）：约 3τ 内走完。 */
+    const val FOLLOW_MS = 180L
 
-    // 透明度（再乘方块覆盖度 / 明暗），整体低调；浅色主题再 × [LIGHT_SCALE]
-    const val ORBIT_A = 0.11f
-    const val STAR_A = 0.24f
-    const val SUN_A = 0.30f
-    const val PLANET_A = 0.36f
-    const val LIGHT_SCALE = 0.85f
-
-    /** 太阳半径（格）、脉动幅度（格）、脉动周期（秒）。 */
-    const val SUN_R = 3.4f
-    const val SUN_PULSE = 0.35f
-    const val SUN_PULSE_SEC = 4.5f
+    // 透明度（第 3 包提高浓度，不再虚）：深色 / 浅色同一组数值，浅色靠更深的前景灰 #3A3A3A 保证看得清
+    const val ORBIT_A = 0.20f
+    const val STAR_A = 0.30f
+    const val PLANET_A = 0.70f
+    const val LIGHT_SCALE = 1f
+    /** 行星精灵边缘过渡格的透明度（占实心的比例）。 */
+    const val EDGE_A = 0.42f
 
     /**
-     * 一颗行星：[orbit] 轨道横半轴（占画面宽）、[periodSec] 公转一圈秒数、[radius] 半径（格）、[phase] 起始角、
-     * [shade] 亮度 0..1（灰阶深浅）、[ring] 带环、[moon] 带卫星。
+     * 一颗行星：[orbit] 轨道横半轴（占画面宽，最内一圈不够绕开 LOGO 时整体外扩，见 [semis]）、[periodSec] 公转一圈秒数、
+     * [radius] 半径（格）、[phase] 起始角、[shade] 亮度 0..1（灰阶深浅）、[ring] 带环、[moon] 带卫星。
      */
     data class Planet(
         val orbit: Float, val periodSec: Float, val radius: Float, val phase: Float, val shade: Float,
@@ -87,19 +104,110 @@ internal object SolarSystem {
     )
 
     val PLANETS = listOf(
-        Planet(0.15f, 16f, 0.9f, 0.4f, 0.70f),
-        Planet(0.22f, 26f, 1.3f, 2.3f, 0.95f),
-        Planet(0.30f, 40f, 1.5f, 4.1f, 0.85f, moon = true),
-        Planet(0.38f, 62f, 1.1f, 1.2f, 0.60f),
-        Planet(0.47f, 96f, 2.0f, 5.3f, 0.90f, ring = true),
+        Planet(0.19f, 16f, 1.2f, 0.4f, 0.90f),
+        Planet(0.25f, 26f, 1.6f, 2.3f, 1.00f),
+        Planet(0.31f, 40f, 1.8f, 4.1f, 0.95f, moon = true),
+        Planet(0.375f, 62f, 1.4f, 1.2f, 0.88f),
+        Planet(0.44f, 96f, 2.2f, 5.3f, 1.00f, ring = true),
     )
     const val MOON_PERIOD_SEC = 5f
-    const val MOON_DIST = 3.2f
-    const val MOON_R = 0.6f
+    const val MOON_DIST = 4.2f
+    const val MOON_R = 0.7f
     const val STARS = 42
 
     /** 主页 ↔ 聊天页浓淡过渡时长（毫秒），RJ 12-16：600–800ms、缓动。 */
     const val FADE_MS = 700L
+
+    // ---- 3.6.7 第 3 包（RJ 12-16 追加）：主页空白处长按 2 秒，上下拖动背景行星的中心 ----
+    /** 长按多久进入调整（毫秒）。 */
+    const val LONG_PRESS_MS = 2000L
+    /** 存下的位置 = 中心 y / 画面高，限制在 15%–85%。 */
+    const val OFFSET_MIN = 0.15f
+    const val OFFSET_MAX = 0.85f
+    /** 没调过 / 吸回 LOGO：跟随 LOGO 中心（[AppSettings.solarOffsetY] 存负数）。 */
+    const val OFFSET_DEFAULT = -1f
+    /** 调整中轨道变亮的倍数（提示「正在调」）。 */
+    const val ADJUST_GLOW = 1.8f
+    /** LOGO 中心阻尼区（dp）：手指离 LOGO 中心这么近时，背景只走手指位移的 [SNAP_DAMP] 倍。 */
+    const val SNAP_ZONE_DP = 24f
+    const val SNAP_DAMP = 0.35f
+    /** 手指（未阻尼的位置）进入这个距离就吸到 LOGO 中心并轻震（dp）。 */
+    const val SNAP_IN_DP = 8f
+    /** 吸住之后要拉到这么远才脱开（dp），比 [SNAP_IN_DP] 大 = 滞回，不来回抖。 */
+    const val SNAP_OUT_DP = 16f
+
+    /** 存的值规范化：负数 / NaN = 默认（跟 LOGO），其余夹到 15%–85%。 */
+    fun clampOffset(f: Float): Float = if (f.isNaN() || f < 0f) OFFSET_DEFAULT else f.coerceIn(OFFSET_MIN, OFFSET_MAX)
+
+    /** 画布里的中心 y：默认跟 LOGO 中心 [logoY]，调过就用 存的比例 × 画面高 [h]。 */
+    fun centerY(offset: Float, logoY: Float, h: Float): Float {
+        val o = clampOffset(offset)
+        return if (o < 0f) logoY else o * h
+    }
+
+    /**
+     * 拖动中的位置：[raw] 是手指累计的「本来该到」的位置，[y] 是背景实际中心。
+     * 离 LOGO 中心 [SNAP_ZONE_DP] 以内阻力变大（位移 × [SNAP_DAMP]，区内外连续），手指进 [SNAP_IN_DP] 以内吸到中心，
+     * 吸住后要拉出 [SNAP_OUT_DP] 才脱开。实际中心限制在画面 15%–85%（LOGO 本身在范围外时吸住仍对准 LOGO）。
+     * [result] 松手时要存的值：吸住 = [OFFSET_DEFAULT]（跟 LOGO），否则 y / h。
+     */
+    class Drag(private val logoY: Float, startY: Float, private val h: Float, density: Float) {
+        private val zone = SNAP_ZONE_DP * density
+        private val snapIn = SNAP_IN_DP * density
+        private val snapOut = SNAP_OUT_DP * density
+        private val lo = OFFSET_MIN * h
+        private val hi = OFFSET_MAX * h
+        var snapped = abs(startY - logoY) <= snapIn; private set
+        var raw = if (snapped) logoY else unmap(startY.coerceIn(lo, hi)); private set
+        var y = if (snapped) logoY else map(raw); private set
+
+        /** 阻尼映射：手指位置 → 背景位置（以 LOGO 中心为原点，区内 × [SNAP_DAMP]，区外平移接上）。 */
+        fun map(r: Float): Float {
+            val d = r - logoY; val ad = abs(d); val sg = if (d < 0f) -1f else 1f
+            return logoY + sg * if (ad <= zone) ad * SNAP_DAMP else ad - zone * (1f - SNAP_DAMP)
+        }
+
+        /** [map] 的反函数。 */
+        fun unmap(v: Float): Float {
+            val d = v - logoY; val ad = abs(d); val sg = if (d < 0f) -1f else 1f
+            val z = zone * SNAP_DAMP
+            return logoY + sg * if (ad <= z) ad / SNAP_DAMP else ad + zone * (1f - SNAP_DAMP)
+        }
+
+        /** 手指竖向移动 [dy]（px）；返回 true = 这一下刚吸上（该轻震）。 */
+        fun move(dy: Float): Boolean {
+            raw += dy
+            val d = abs(raw - logoY)
+            var justSnapped = false
+            if (snapped) { if (d > snapOut) snapped = false }
+            else if (d <= snapIn) { snapped = true; justSnapped = true }
+            if (snapped) { y = logoY; return justSnapped }
+            val v = map(raw)
+            val c = v.coerceIn(lo, hi)
+            if (c != v) raw = unmap(c) // 顶到边：手指往回走立刻有反应，不用先把超出的部分走回来
+            y = c
+            return false
+        }
+
+        fun result(): Float = if (snapped) OFFSET_DEFAULT else clampOffset(if (h > 0f) y / h else OFFSET_DEFAULT)
+    }
+
+    /** 整数 px 的格子边长（不让方块落在半像素上发糊）。 */
+    fun cellPx(density: Float): Int = max(2, (CELL_DP * density).roundToInt())
+
+    /** 方块边长（整数 px）。 */
+    fun dotPx(cell: Int, frac: Float = DOT): Int = max(1, (cell * frac).roundToInt())
+
+    /**
+     * 各轨道横半轴（px）：按画面宽取，最内一圈的纵半轴（× [TILT]）不够 LOGO 半径 + 行星半径 + [LOGO_GAP_CELLS] 格时，
+     * 所有轨道一起往外挪同样的距离（间距不变）。
+     */
+    fun semis(w: Float, logoR: Float, cell: Float): FloatArray {
+        val p0 = PLANETS[0]
+        val need = (logoR + (p0.radius + LOGO_GAP_CELLS) * cell) / TILT
+        val extra = max(0f, need - p0.orbit * w)
+        return FloatArray(PLANETS.size) { PLANETS[it].orbit * w + extra }
+    }
 
     /** 缓入缓出（三次）：0..1 → 0..1，两端慢中间快。 */
     fun ease(x: Float): Float {
@@ -131,6 +239,35 @@ internal object SolarSystem {
         }
     }
 
+    /**
+     * 轨道中心跟随 LOGO：第一次直接到位；之后按帧时间指数逼近目标（[FOLLOW_MS]），不跳；
+     * 离目标不到 0.3px 时贴上。没有新目标就停在原处（LOGO 消失时保持最后一次的中心）。
+     */
+    class Follow(private val tauNanos: Long = FOLLOW_MS * 1_000_000L) {
+        var x = 0f; private set
+        var y = 0f; private set
+        var r = 0f; private set
+        var ready = false; private set
+        private var last = 0L
+
+        fun update(tx: Float, ty: Float, tr: Float, now: Long) {
+            if (!ready) { x = tx; y = ty; r = tr; last = now; ready = true; return }
+            val dt = (now - last).coerceAtLeast(0L); last = now
+            val a = (1.0 - exp(-dt.toDouble() / tauNanos)).toFloat()
+            x = step(x, tx, a); y = step(y, ty, a); r = step(r, tr, a)
+        }
+
+        fun settled(tx: Float, ty: Float) = ready && x == tx && y == ty
+
+        /** 拖动中：直接到手指的位置，不平滑。 */
+        fun jump(tx: Float, ty: Float, tr: Float, now: Long) { x = tx; y = ty; r = tr; last = now; ready = true }
+
+        private fun step(v: Float, t: Float, a: Float): Float {
+            val n = v + (t - v) * a
+            return if (abs(t - n) < 0.3f) t else n
+        }
+    }
+
     /** [low] 省电类条件、[chat] 聊天页：取最低的那个，但从不为 0。 */
     fun fps(low: Boolean, chat: Boolean = false): Float {
         var f = if (chat) CHAT_FPS else FPS
@@ -150,32 +287,34 @@ internal object SolarSystem {
         return (if (a < 0) a + 2.0 * PI else a).toFloat()
     }
 
-    /** 椭圆轨道上角 [a] 处相对太阳的位置；y 朝下为正（下半圈 = 离我们近的一侧）。 */
+    /** 椭圆轨道上角 [a] 处相对中心的位置；y 朝下为正（下半圈 = 离我们近的一侧）。 */
     fun pos(a: Float, semi: Float): FloatArray = floatArrayOf(cos(a) * semi, sin(a) * semi * TILT)
 
-    /** 在太阳前面（离我们近的半圈）。 */
+    /** 在前面（离我们近的半圈）。 */
     fun inFront(a: Float) = sin(a) >= 0f
 
-    /** 半径 [r]（格）的圆盘对离圆心 [d]（格）的方块的覆盖度 0..1：边缘半格过渡，行星不对齐格子也能平滑移动。 */
-    fun cover(d: Float, r: Float): Float = (r + 0.5f - d).coerceIn(0f, 1f)
-
-    /** 太阳当前半径（格）：轻微脉动。 */
-    fun sunRadius(elapsedNanos: Long): Float =
-        SUN_R + SUN_PULSE * sin(2.0 * PI * turn(elapsedNanos, SUN_PULSE_SEC)).toFloat()
+    /**
+     * 行星精灵：离精灵中心 [d] 格的方块的浓度。半径内实心（1），外面窄窄一圈过渡格（[EDGE_A]），再外面没有。
+     * 形状只取决于整数格偏移，不随位置变 → 移动时边缘不闪。
+     */
+    fun sprite(d: Float, r: Float): Float = when {
+        d <= r -> 1f
+        d <= r + 0.35f -> EDGE_A
+        else -> 0f
+    }
 
     /**
-     * 轨道虚点：沿椭圆每隔约 [spacing] 格取一点，贴到格子中心并去重。返回 [x0, y0, x1, y1, ...]（相对太阳，像素）。
-     * 只在画面大小 / 格子变了时算一次。
+     * 轨道虚点：沿椭圆每隔约 [spacing] 格取一点，贴到以中心为原点的整数 px 格子上并去重。
+     * 返回 [x0, y0, x1, y1, ...]（相对中心，整数 px）。只在画面 / 格子 / LOGO 半径变了时算一次。
      */
-    fun orbitDots(semi: Float, cell: Float, spacing: Float = 2f): FloatArray {
+    fun orbitDots(semi: Float, cell: Int, spacing: Float = 2f): IntArray {
         val b = semi * TILT
         // 椭圆周长（Ramanujan 近似）
         val h = ((semi - b) * (semi - b)) / ((semi + b) * (semi + b))
         val perim = PI.toFloat() * (semi + b) * (1f + 3f * h / (10f + sqrt(4f - 3f * h)))
         val n = max(8, (perim / (cell * spacing)).toInt())
         val seen = HashSet<Long>()
-        val out = ArrayList<Float>(n * 2)
-        // 按弧长等分：先密采样，再按累计长度取点
+        val out = ArrayList<Int>(n * 2)
         val fine = n * 8
         var acc = 0f; var next = 0f
         var px = semi; var py = 0f
@@ -185,20 +324,20 @@ internal object SolarSystem {
             acc += hypot(x - px, y - py); px = x; py = y
             if (acc >= next) {
                 next += perim / n
-                val gx = floor(x / cell).toInt(); val gy = floor(y / cell).toInt()
-                if (seen.add(gx.toLong() * 100_000L + gy)) { out += (gx + 0.5f) * cell; out += (gy + 0.5f) * cell }
+                val gx = (x / cell).roundToInt(); val gy = (y / cell).roundToInt()
+                if (seen.add(gx.toLong() * 100_000L + gy)) { out += gx * cell; out += gy * cell }
             }
         }
-        return out.toFloatArray()
+        return out.toIntArray()
     }
 
     fun hash01(n: Int): Float = Math.floorMod(n * 1103515245 + 12345, 65536) / 65536f
 
-    /** 第 [i] 颗星的闪烁亮度 0.25..1（各自的周期 3–7 秒与相位）。 */
+    /** 第 [i] 颗星的闪烁亮度 0.6..1（各自的周期 3–7 秒与相位；第 3 包减小幅度）。 */
     fun twinkle(i: Int, elapsedNanos: Long): Float {
         val period = 3f + 4f * hash01(i * 31 + 7)
         val s = sin(2.0 * PI * (turn(elapsedNanos, period) + hash01(i * 17 + 3))).toFloat()
-        return 0.25f + 0.75f * (0.5f + 0.5f * s) * (0.5f + 0.5f * s)
+        return 0.6f + 0.4f * (0.5f + 0.5f * s) * (0.5f + 0.5f * s)
     }
 
     /**
@@ -229,22 +368,54 @@ internal object SolarSystem {
     }
 }
 
-/** 画面大小 / 格子变了才重算的东西（轨道虚点、星点位置）。 */
-private class SolarCache {
-    var w = 0f; var h = 0f; var cell = 0f
-    var orbits: List<FloatArray> = emptyList()
-    var stars = FloatArray(0)
+/**
+ * 3.6.7 第 3 包：主页 LOGO 在根坐标里的位置，背景行星绕它转。
+ * LOGO（ChatEmptyState 里的标志，含动态标志）在 onGloballyPositioned 里 [report]；从不清空——
+ * LOGO 隐藏或进入聊天页时，背景保持最后一次的中心不跳，回到主页再平滑跟到新位置。
+ */
+internal object SolarAnchor {
+    /** 根坐标里的中心与外接半径（px）。 */
+    data class Spot(val x: Float, val y: Float, val r: Float)
 
-    fun ensure(w: Float, h: Float, cell: Float) {
-        if (w == this.w && h == this.h && cell == this.cell) return
-        this.w = w; this.h = h; this.cell = cell
-        orbits = SolarSystem.PLANETS.map { SolarSystem.orbitDots(it.orbit * w, cell) }
-        val n = SolarSystem.STARS
-        stars = FloatArray(n * 2)
-        for (i in 0 until n) {
-            stars[i * 2] = (floor(SolarSystem.hash01(i * 97 + 13) * w / cell) + 0.5f) * cell
-            stars[i * 2 + 1] = (floor(SolarSystem.hash01(i * 53 + 29) * h / cell) + 0.5f) * cell
-        }
+    @Volatile var spot: Spot? = null
+        private set
+
+    fun report(x: Float, y: Float, r: Float) {
+        val s = spot
+        if (s != null && s.x == x && s.y == y && s.r == r) return
+        spot = Spot(x, y, r)
+    }
+
+    /**
+     * 背景画布里的目标中心：有 LOGO 位置就换算到画布坐标（减去画布在根坐标里的左上角 [originX]/[originY]），
+     * 没有（还没进过主页）就用默认位置：横向居中、纵向 [SolarSystem.CENTER_Y]、半径 [defaultR]。
+     */
+    fun target(spot: Spot?, originX: Float, originY: Float, w: Float, h: Float, defaultR: Float): Spot =
+        spot?.let { Spot(it.x - originX, it.y - originY, it.r) } ?: Spot(w / 2f, h * SolarSystem.CENTER_Y, defaultR)
+}
+
+/** 画面大小 / 格子 / LOGO 半径变了才重算的东西（轨道、星点位置），以及画布在根坐标里的位置。 */
+private class SolarCache {
+    var w = 0f; var h = 0f; var cell = 0; var logoR = -1
+    var density = 0f
+    var originX = 0f; var originY = 0f
+    var semis = FloatArray(0)
+    var orbits: List<IntArray> = emptyList()
+    var stars = IntArray(0)
+
+    fun ensure(w: Float, h: Float, cell: Int, logoR: Float) {
+        val lr = logoR.roundToInt()
+        if (w != this.w || h != this.h || cell != this.cell) {
+            val n = SolarSystem.STARS
+            stars = IntArray(n * 2)
+            for (i in 0 until n) {
+                stars[i * 2] = floor(SolarSystem.hash01(i * 97 + 13) * w / cell).toInt() * cell
+                stars[i * 2 + 1] = floor(SolarSystem.hash01(i * 53 + 29) * h / cell).toInt() * cell
+            }
+        } else if (lr == this.logoR) return
+        this.w = w; this.h = h; this.cell = cell; this.logoR = lr
+        semis = SolarSystem.semis(w, lr.toFloat(), cell.toFloat())
+        orbits = semis.map { SolarSystem.orbitDots(it, cell) }
     }
 }
 
@@ -252,10 +423,26 @@ private class SolarCache {
  * [chat] = true：聊天页（有消息）——同一层留在消息列表下面，透明度 × [SolarSystem.CHAT_SCALE]、降到 [SolarSystem.CHAT_FPS]。
  * 主页和聊天页是同一个实例（ChatScreen 里同一位置），进出对话时接着转，不重来；浓度在两者之间用 [SolarSystem.Fade]
  * 缓动过渡约 700ms（过渡期间按主页帧率画，省电时 15 fps 也照样渐变）。
+ * 轨道中心 = [SolarAnchor] 报来的 LOGO 中心（平滑跟随，LOGO 不在时保持）。
  */
 @Composable
-fun HomeSolar(modifier: Modifier = Modifier, chat: Boolean = false) {
+fun HomeSolar(
+    modifier: Modifier = Modifier,
+    chat: Boolean = false,
+    /** 外观里存的位置（中心 y / 画面高，负数 = 跟 LOGO）。 */
+    offsetY: Float = SolarSystem.OFFSET_DEFAULT,
+    /** 主页长按拖动后松手：存新位置（[SolarSystem.OFFSET_DEFAULT] = 吸回 LOGO，跟随）。 */
+    onOffsetY: (Float) -> Unit = {},
+) {
     val c = Iris.colors
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // 松手到设置写回之间先用本地值，免得中心弹回旧位置再跳过来；设置一变（含「恢复默认位置」）就听设置的
+    val pending = remember { mutableFloatStateOf(Float.NaN) }
+    LaunchedEffect(offsetY) { pending.floatValue = Float.NaN }
+    val offsetNow by rememberUpdatedState(if (pending.floatValue.isNaN()) offsetY else pending.floatValue)
+    val saveOffset by rememberUpdatedState(onOffsetY)
+    // 长按调整中：拖动的实际中心 y（画布坐标），NaN = 没在调
+    val dragY = remember { mutableFloatStateOf(Float.NaN) }
     // 省电模式 / 动画缩放 0 / 视觉效果=省电 / 生成中：LocalDecorativeMotion=false（MainActivity 里含 powerSave 与
     // ValueAnimator.areAnimatorsEnabled()），这里只降到 15 fps，不停（游鱼就是在这里整个停住的）
     val low = !LocalDecorativeMotion.current
@@ -264,6 +451,11 @@ fun HomeSolar(modifier: Modifier = Modifier, chat: Boolean = false) {
     val clock = remember { SolarSystem.Clock() }
     val elapsed = remember { mutableLongStateOf(0L) }
     val cache = remember { SolarCache() }
+    val follow = remember { SolarSystem.Follow() }
+    // 跟随后的中心 / 半径：只在绘制阶段读
+    val cx = remember { mutableFloatStateOf(Float.NaN) }
+    val cy = remember { mutableFloatStateOf(0f) }
+    val cr = remember { mutableFloatStateOf(0f) }
     // 进出对话不重启帧循环（行星位置连续）：循环里现读 chat，交给 Fade 渐变
     val chatNow by rememberUpdatedState(chat)
     val fade = remember { SolarSystem.Fade(if (chat) SolarSystem.CHAT_SCALE else 1f) } // 直接打开旧对话：一开始就是淡的
@@ -275,140 +467,186 @@ fun HomeSolar(modifier: Modifier = Modifier, chat: Boolean = false) {
                 fade.target(if (chatNow) SolarSystem.CHAT_SCALE else 1f, now)
                 // 过渡中按主页帧率，过渡完聊天页再降帧
                 val fps = SolarSystem.fps(low, chat = chatNow && !fade.active(now))
-                if (clock.frame(now, fps)) { elapsed.longValue = clock.elapsed; level.floatValue = fade.value(now) }
+                if (clock.frame(now, fps)) {
+                    elapsed.longValue = clock.elapsed; level.floatValue = fade.value(now)
+                    if (cache.w > 0f) {
+                        val tg = SolarAnchor.target(SolarAnchor.spot, cache.originX, cache.originY, cache.w, cache.h,
+                            SolarSystem.DEFAULT_LOGO_R_DP * cache.density)
+                        // 横向始终跟 LOGO；纵向：调整中跟手指，调过用存的比例，否则对准 LOGO
+                        val dy = dragY.floatValue
+                        if (!dy.isNaN()) follow.jump(tg.x, dy, tg.r, now)
+                        else follow.update(tg.x, SolarSystem.centerY(offsetNow, tg.y, cache.h), tg.r, now)
+                        cx.floatValue = follow.x; cy.floatValue = follow.y; cr.floatValue = follow.r
+                    }
+                }
             }
         } finally {
             clock.pause() // 退后台 / 离开主页 / 换帧率：记下走到哪
         }
     }
     val dark = c.isDark
-    val fg = if (dark) Color(0xFFE6E6E6) else Color(0xFF1E1E1E)
+    val fg = if (dark) Color(0xFFE6E6E6) else Color(0xFF3A3A3A)
     val theme = if (dark) 1f else SolarSystem.LIGHT_SCALE
     // 独立图层：每帧只重画这一层，不连带消息列表重画；列表滚动也不重画这一层
-    Canvas(modifier.fillMaxSize().graphicsLayer()) {
+    Canvas(
+        modifier.fillMaxSize()
+            .onGloballyPositioned { val p = it.positionInRoot(); cache.originX = p.x; cache.originY = p.y }
+            // 主页（没消息）空白处长按 2 秒 → 上下拖动背景中心。这一层在 LOGO / 问候 / 上手卡片下面，
+            // 点到 LOGO（连点彩蛋）、按钮的手势由它们自己接走，这里只收到真正空白处的按压；
+            // 2 秒内手指一动（超过 touchSlop，如横滑开抽屉）或抬起就放弃，不吃掉任何事件；进入调整后才消费，抽屉不跟着动。
+            .then(if (chat) Modifier else Modifier.pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = true)
+                    val slop = viewConfiguration.touchSlop
+                    val ended = withTimeoutOrNull(SolarSystem.LONG_PRESS_MS) {
+                        while (true) {
+                            val ev = awaitPointerEvent()
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                            if (!ch.pressed || ch.isConsumed || ev.changes.size > 1 ||
+                                (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
+                        }
+                    }
+                    if (ended != null || cache.h <= 0f) return@awaitEachGesture
+                    val tg = SolarAnchor.target(SolarAnchor.spot, cache.originX, cache.originY, cache.w, cache.h,
+                        SolarSystem.DEFAULT_LOGO_R_DP * cache.density)
+                    val start = if (follow.ready) follow.y else SolarSystem.centerY(offsetNow, tg.y, cache.h)
+                    val drag = SolarSystem.Drag(tg.y, start, cache.h, cache.density)
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    dragY.floatValue = drag.y
+                    try {
+                        while (true) {
+                            val ev = awaitPointerEvent()
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            val moved = ch.position.y - ch.previousPosition.y
+                            ch.consume()
+                            if (!ch.pressed) break
+                            if (drag.move(moved)) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                            dragY.floatValue = drag.y
+                        }
+                    } finally {
+                        val v = drag.result()
+                        pending.floatValue = v
+                        dragY.floatValue = Float.NaN
+                        saveOffset(v) // 松手保存（吸在 LOGO 上 = 默认，跟随 LOGO）
+                    }
+                }
+            })
+            .graphicsLayer(),
+    ) {
         val t = elapsed.longValue // 只在绘制阶段读：每帧只重画，不重组
         val k = theme * level.floatValue // 主页 1 ↔ 聊天页 CHAT_SCALE，渐变中
-        val cell = SolarSystem.CELL_DP.dp.toPx()
-        cache.ensure(size.width, size.height, cell)
-        drawSolar(t, cell, cache, fg, k)
+        cache.density = density
+        val cell = SolarSystem.cellPx(density)
+        var ox = cx.floatValue; var oy = cy.floatValue; var lr = cr.floatValue
+        if (ox.isNaN()) { // 帧循环还没跑过：直接用当前目标
+            val tg = SolarAnchor.target(SolarAnchor.spot, cache.originX, cache.originY, size.width, size.height,
+                SolarSystem.DEFAULT_LOGO_R_DP * density)
+            ox = tg.x; oy = tg.y; lr = tg.r
+        }
+        cache.ensure(size.width, size.height, cell, lr)
+        val glow = if (dragY.floatValue.isNaN()) 1f else SolarSystem.ADJUST_GLOW // 调整中轨道稍亮
+        drawSolar(t, cell, cache, fg, k, ox.roundToInt(), oy.roundToInt(), glow)
     }
 }
 
-private fun DrawScope.square(fg: Color, x: Float, y: Float, cell: Float, cov: Float, alpha: Float) {
-    if (cov <= 0f || alpha <= 0f) return
-    val s = cell * SolarSystem.DOT * (0.45f + 0.55f * cov)
-    drawRect(fg.copy(alpha = alpha.coerceIn(0f, 1f)), Offset(x - s / 2f, y - s / 2f), Size(s, s))
+/** 实心方块：左上角、边长都是整数 px（不落在半像素上，不糊）。 */
+private fun DrawScope.square(fg: Color, cx: Int, cy: Int, s: Int, alpha: Float) {
+    if (alpha <= 0.004f) return
+    val h = s / 2
+    drawRect(fg.copy(alpha = alpha.coerceIn(0f, 1f)), Offset((cx - h).toFloat(), (cy - h).toFloat()), Size(s.toFloat(), s.toFloat()))
 }
 
-private fun DrawScope.drawSolar(t: Long, cell: Float, cache: SolarCache, fg: Color, k: Float) {
-    val w = size.width; val h = size.height
-    val cx = w / 2f; val cy = h * SolarSystem.CENTER_Y
-    // 太阳中心贴格子，轨道虚点（相对太阳算好）也就落在格子上
-    val ox = (floor(cx / cell) + 0.5f) * cell; val oy = (floor(cy / cell) + 0.5f) * cell
-
-    // 星点
+private fun DrawScope.drawSolar(t: Long, cell: Int, cache: SolarCache, fg: Color, k: Float, ox: Int, oy: Int, glow: Float = 1f) {
+    val dot = SolarSystem.dotPx(cell)
+    // 星点（固定在屏幕格子上，最外圈轨道里面不放，免得乱）
+    val starS = SolarSystem.dotPx(cell, SolarSystem.STAR_DOT)
     val st = cache.stars
+    val outer = cache.semis.lastOrNull() ?: 0f
     for (i in 0 until st.size / 2) {
         val x = st[i * 2]; val y = st[i * 2 + 1]
-        if (hypot(x - ox, y - oy) < SolarSystem.PLANETS.last().orbit * w * 0.5f) continue // 轨道里面不放星，免得乱
-        square(fg, x, y, cell, 0.35f, SolarSystem.STAR_A * k * SolarSystem.twinkle(i, t))
+        val dx = (x - ox) / outer; val dy = (y - oy) / (outer * SolarSystem.TILT)
+        if (dx * dx + dy * dy < 1.15f) continue
+        square(fg, x, y, starS, SolarSystem.STAR_A * k * SolarSystem.twinkle(i, t))
+    }
+    val semis = cache.semis
+    // 行星本帧的位置（px）与让开半径：轨道虚点不画在行星上，免得半透明方块叠在一起发糊
+    val np = SolarSystem.PLANETS.size
+    val ppx = FloatArray(np); val ppy = FloatArray(np); val pr2 = FloatArray(np)
+    for ((i, p) in SolarSystem.PLANETS.withIndex()) {
+        val q = SolarSystem.pos(SolarSystem.angle(t, p.periodSec, p.phase), semis.getOrElse(i) { p.orbit * size.width })
+        ppx[i] = ox + q[0]; ppy[i] = oy + q[1]
+        val rr = (p.radius + if (p.ring) p.radius + 1f else 1f) * cell
+        pr2[i] = rr * rr
     }
     // 轨道虚点
+    val orbS = SolarSystem.dotPx(cell, SolarSystem.ORBIT_DOT)
     for (dots in cache.orbits) {
         var i = 0
         while (i < dots.size) {
-            square(fg, ox + dots[i], oy + dots[i + 1], cell, 0.15f, SolarSystem.ORBIT_A * k); i += 2
+            val x = ox + dots[i]; val y = oy + dots[i + 1]; i += 2
+            var under = false
+            for (j in 0 until np) { val dx = x - ppx[j]; val dy = (y - ppy[j]) * if (j == np - 1) 2f else 1f; if (dx * dx + dy * dy < pr2[j]) { under = true; break } }
+            if (!under) square(fg, x, y, orbS, SolarSystem.ORBIT_A * k * glow)
         }
     }
-    val sunR = SolarSystem.sunRadius(t)
-    // 后半圈的行星先画（被太阳挡住的格子不画），再画太阳，再画前半圈
-    for (p in SolarSystem.PLANETS) {
-        val a = SolarSystem.angle(t, p.periodSec, p.phase)
-        if (!SolarSystem.inFront(a)) drawPlanet(p, a, t, ox, oy, cell, w, sunR, fg, k)
-    }
-    drawSun(t, ox, oy, cell, sunR, fg, k)
-    for (p in SolarSystem.PLANETS) {
-        val a = SolarSystem.angle(t, p.periodSec, p.phase)
-        if (SolarSystem.inFront(a)) drawPlanet(p, a, t, ox, oy, cell, w, 0f, fg, k)
-    }
-}
-
-private fun DrawScope.drawSun(t: Long, ox: Float, oy: Float, cell: Float, r: Float, fg: Color, k: Float) {
-    val glow = 0.88f + 0.12f * sin(2.0 * PI * SolarSystem.turn(t, SolarSystem.SUN_PULSE_SEC)).toFloat()
-    val flickStep = (t / 260_000_000L).toInt() // 边缘方块每 0.26 秒换一次明暗
-    val n = (r + 3f).toInt()
-    for (iy in -n..n) for (ix in -n..n) {
-        val d = hypot(ix.toFloat(), iy.toFloat())
-        val x = ox + ix * cell; val y = oy + iy * cell
-        val cov = SolarSystem.cover(d, r)
-        if (cov > 0f) {
-            val edge = d > r - 1.3f
-            val flick = if (edge) 0.55f + 0.45f * SolarSystem.hash01(ix * 131 + iy * 977 + flickStep * 7919) else 1f
-            val core = 1f - 0.25f * (d / r) // 中间亮、边上暗一点
-            square(fg, x, y, cell, cov, SolarSystem.SUN_A * k * glow * flick * core)
-        } else if (d < r + 2.2f && SolarSystem.hash01(ix * 71 + iy * 313 + flickStep * 104729) > 0.82f) {
-            // 日冕：外圈零星几个淡方块闪
-            square(fg, x, y, cell, 0.3f, SolarSystem.SUN_A * k * 0.35f)
+    // 后半圈先画、前半圈后画（行星彼此遮挡的前后关系）；LOGO 在背景上面，不再画太阳
+    for (back in listOf(true, false)) {
+        for ((i, p) in SolarSystem.PLANETS.withIndex()) {
+            val a = SolarSystem.angle(t, p.periodSec, p.phase)
+            if (SolarSystem.inFront(a) == back) continue
+            drawPlanet(p, a, t, ox, oy, semis.getOrElse(i) { p.orbit * size.width }, cell, dot, fg, k)
         }
     }
 }
 
 private fun DrawScope.drawPlanet(
-    p: SolarSystem.Planet, a: Float, t: Long, ox: Float, oy: Float, cell: Float, w: Float, sunR: Float, fg: Color, k: Float,
+    p: SolarSystem.Planet, a: Float, t: Long, ox: Int, oy: Int, semi: Float, cell: Int, dot: Int, fg: Color, k: Float,
 ) {
-    val q = SolarSystem.pos(a, p.orbit * w)
-    val px = ox + q[0]; val py = oy + q[1]
-    // 朝太阳的一侧亮（灰阶明暗）
+    val q = SolarSystem.pos(a, semi)
+    // 行星整体按 1px 取整平移：帧间位移平滑；精灵内部的方块在整数格偏移上，各自锐利
+    val px = (ox + q[0]).roundToInt(); val py = (oy + q[1]).roundToInt()
+    // 朝中心（LOGO）的一侧稍亮
     val ld = max(1e-3f, hypot(q[0], q[1]))
     val lx = -q[0] / ld; val ly = -q[1] / ld
     val alpha = SolarSystem.PLANET_A * k * p.shade
-    val hidden = { x: Float, y: Float -> sunR > 0f && hypot((x - ox) / cell, (y - oy) / cell) < sunR + 0.5f }
-
-    if (p.ring) drawRing(p, px, py, cell, alpha, hidden, back = true, fg = fg)
     val r = p.radius
-    val n = (r + 2f).toInt()
-    val gx0 = floor(px / cell).toInt(); val gy0 = floor(py / cell).toInt()
-    for (iy in gy0 - n..gy0 + n) for (ix in gx0 - n..gx0 + n) {
-        val x = (ix + 0.5f) * cell; val y = (iy + 0.5f) * cell
-        val dx = (x - px) / cell; val dy = (y - py) / cell
-        val cov = SolarSystem.cover(hypot(dx, dy), r)
-        if (cov <= 0f || hidden(x, y)) continue
-        val lit = ((dx * lx + dy * ly) / max(r, 0.5f) * 0.5f + 0.5f).coerceIn(0f, 1f)
-        square(fg, x, y, cell, cov, alpha * (0.45f + 0.55f * lit))
+
+    if (p.ring) drawRing(p, px, py, cell, dot, alpha, back = true, fg = fg)
+    val n = (r + 1f).toInt()
+    for (iy in -n..n) for (ix in -n..n) {
+        val cov = SolarSystem.sprite(hypot(ix.toFloat(), iy.toFloat()), r)
+        if (cov <= 0f) continue
+        val lit = ((ix * lx + iy * ly) / max(r, 0.5f) * 0.5f + 0.5f).coerceIn(0f, 1f)
+        square(fg, px + ix * cell, py + iy * cell, dot, alpha * cov * (0.8f + 0.2f * lit))
     }
-    if (p.ring) drawRing(p, px, py, cell, alpha, hidden, back = false, fg = fg)
+    if (p.ring) drawRing(p, px, py, cell, dot, alpha, back = false, fg = fg)
     if (p.moon) {
         val ma = SolarSystem.angle(t, SolarSystem.MOON_PERIOD_SEC, 0f)
-        val mx = px + cos(ma) * SolarSystem.MOON_DIST * cell
-        val my = py + sin(ma) * SolarSystem.MOON_DIST * cell * SolarSystem.TILT
-        val behindPlanet = !SolarSystem.inFront(ma)
-        val gx = floor(mx / cell).toInt(); val gy = floor(my / cell).toInt()
-        for (iy in gy - 1..gy + 1) for (ix in gx - 1..gx + 1) {
-            val x = (ix + 0.5f) * cell; val y = (iy + 0.5f) * cell
-            val cov = SolarSystem.cover(hypot((x - mx) / cell, (y - my) / cell), SolarSystem.MOON_R)
-            if (cov <= 0f || hidden(x, y)) continue
-            if (behindPlanet && hypot((x - px) / cell, (y - py) / cell) < r + 0.5f) continue
-            square(fg, x, y, cell, cov, alpha * 0.7f)
+        val mx = px + (cos(ma) * SolarSystem.MOON_DIST * cell).roundToInt()
+        val my = py + (sin(ma) * SolarSystem.MOON_DIST * cell * SolarSystem.TILT).roundToInt()
+        for (iy in -1..1) for (ix in -1..1) {
+            val cov = SolarSystem.sprite(hypot(ix.toFloat(), iy.toFloat()), SolarSystem.MOON_R)
+            if (cov <= 0f) continue
+            val x = mx + ix * cell; val y = my + iy * cell
+            // 不和行星的方块叠在一起（叠了就糊）：离行星中心不到 行星半径 + 过渡格 + 半格 的不画
+            if (hypot((x - px).toFloat() / cell, (y - py).toFloat() / cell) < r + 1.05f) continue
+            square(fg, x, y, dot, alpha * 0.8f * cov)
         }
     }
 }
 
-/** 行星环：扁椭圆，后半圈先画、前半圈压在行星上。 */
+/** 行星环：扁椭圆（精灵内整数格），后半圈先画、前半圈压在行星上。 */
 private fun DrawScope.drawRing(
-    p: SolarSystem.Planet, px: Float, py: Float, cell: Float, alpha: Float,
-    hidden: (Float, Float) -> Boolean, back: Boolean, fg: Color,
+    p: SolarSystem.Planet, px: Int, py: Int, cell: Int, dot: Int, alpha: Float, back: Boolean, fg: Color,
 ) {
-    val ra = p.radius * 2.1f; val rb = p.radius * 0.7f
+    val ra = p.radius * 2.0f; val rb = p.radius * 0.6f
     val n = (ra + 1f).toInt()
-    val gx0 = floor(px / cell).toInt(); val gy0 = floor(py / cell).toInt()
-    for (iy in gy0 - 2..gy0 + 2) for (ix in gx0 - n..gx0 + n) {
-        val x = (ix + 0.5f) * cell; val y = (iy + 0.5f) * cell
-        val dx = (x - px) / cell; val dy = (y - py) / cell
-        if ((dy < 0f) != back) continue
+    for (iy in -2..2) for (ix in -n..n) {
+        val dx = ix.toFloat(); val dy = iy.toFloat()
+        if ((dy < 0f) != back || (dy == 0f && back)) continue
         val e = sqrt((dx / ra) * (dx / ra) + (dy / rb) * (dy / rb))
-        val cov = (1f - abs(e - 1f) * ra / 0.8f).coerceIn(0f, 1f)
-        if (cov <= 0f || hidden(x, y)) continue
-        if (back && hypot(dx, dy) < p.radius + 0.3f) continue // 被行星挡住
-        square(fg, x, y, cell, cov * 0.8f, alpha * 0.6f)
+        if (abs(e - 1f) * ra > 0.6f) continue
+        if (hypot(dx, dy) <= p.radius + 0.35f) continue // 行星本身的格子
+        square(fg, px + ix * cell, py + iy * cell, dot, alpha * 0.7f)
     }
 }

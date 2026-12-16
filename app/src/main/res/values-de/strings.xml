@@ -2746,5 +2746,7 @@
     <string name="b367_n3">Die kleine Kapsel, die sich bei langem Drücken auf ☰ öffnet, spart Strom und läuft flüssiger.</string>
     <string name="b367_solar">Sonnensystem</string>
     <string name="b367_solar_sub">Langsam drehendes Pixel-Sonnensystem hinter Startseite und Chats</string>
-    <string name="b367_n4">Der Startbildschirm-Hintergrund ist jetzt ein sich langsam drehendes Pixel-Sonnensystem in Schwarz-Weiß (statt der Fische), im Chat als ganz blasse Ebene. Standardmäßig an; ausschalten unter Einstellungen › Darstellung.</string>
+    <string name="b367_n4">Der Startbildschirm-Hintergrund zeigt jetzt schwarz-weiße Pixel-Planeten, die langsam um das Logo kreisen (statt der Fische), im Chat als ganz blasse Ebene. Standardmäßig an; ausschalten unter Einstellungen › Darstellung. Zwei Sekunden auf eine freie Stelle des Startbildschirms drücken, dann nach oben oder unten ziehen, um die Position anzupassen.</string>
+    <string name="b367_solar_reset">Position zurücksetzen</string>
+    <string name="b367_solar_reset_sub">Planeten wieder auf das Logo ausrichten; zwei Sekunden auf eine freie Stelle des Startbildschirms drücken, um sie nach oben oder unten zu ziehen</string>
 </resources>

@@ -2746,5 +2746,7 @@
     <string name="b367_n3">La pequeña cápsula que se abre al mantener pulsado ☰ gasta menos batería y se mueve con más fluidez.</string>
     <string name="b367_solar">Sistema solar</string>
     <string name="b367_solar_sub">Un sistema solar de píxeles que gira despacio tras el inicio y los chats</string>
-    <string name="b367_n4">El fondo de inicio ahora es un sistema solar de píxeles en blanco y negro que gira despacio (en lugar de los peces), con una capa tenue también detrás de los chats. Viene activado; puedes desactivarlo en Ajustes › Apariencia.</string>
+    <string name="b367_n4">El fondo de inicio ahora muestra planetas de píxeles en blanco y negro que giran despacio alrededor del logo (en lugar de los peces), con una capa tenue también detrás de los chats. Viene activado; puedes desactivarlo en Ajustes › Apariencia. Mantén pulsado dos segundos un espacio vacío del inicio para arrastrarlo arriba o abajo y ajustar su posición.</string>
+    <string name="b367_solar_reset">Restablecer posición</string>
+    <string name="b367_solar_reset_sub">Vuelve a centrar los planetas en el logo; mantén pulsado dos segundos un espacio vacío del inicio para moverlos arriba o abajo</string>
 </resources>

@@ -62,28 +62,20 @@ class V3060702Test {
         val d = SolarSystem.pos((PI / 2).toFloat(), 100f)
         assertEquals(100f * SolarSystem.TILT, d[1], 1e-3f)
         assertTrue(SolarSystem.inFront((PI / 2).toFloat()) && !SolarSystem.inFront((3 * PI / 2).toFloat()))
-        // 覆盖度：圆心 1、远处 0、边缘过渡
-        assertEquals(1f, SolarSystem.cover(0f, 1.5f), 0f)
-        assertEquals(0f, SolarSystem.cover(3f, 1.5f), 0f)
-        assertEquals(0.5f, SolarSystem.cover(1.5f, 1.5f), 1e-4f)
-        // 太阳脉动在范围内
-        for (i in 0..50) {
-            val sr = SolarSystem.sunRadius(i * 100_000_000L)
-            assertTrue(sr >= SolarSystem.SUN_R - SolarSystem.SUN_PULSE - 1e-4f && sr <= SolarSystem.SUN_R + SolarSystem.SUN_PULSE + 1e-4f)
-        }
-        // 轨道虚点：贴格子中心、不重复、都在椭圆附近
-        val cell = 18f; val semi = 300f
+        // （第 3 包去掉了太阳；覆盖度换成精灵浓度，见 V3060703Test）
+        // 轨道虚点：贴整数 px 格子（以中心为原点）、不重复、都在椭圆附近
+        val cell = 18; val semi = 300f
         val dots = SolarSystem.orbitDots(semi, cell)
         assertTrue(dots.size / 2 > 20)
-        val keys = HashSet<Pair<Float, Float>>()
+        val keys = HashSet<Pair<Int, Int>>()
         for (i in 0 until dots.size / 2) {
-            val x = dots[i * 2]; val y = dots[i * 2 + 1]
-            assertEquals(0.5f, abs((x / cell) % 1f), 1e-3f)
-            assertTrue(keys.add(x to y))
+            val x = dots[i * 2].toFloat(); val y = dots[i * 2 + 1].toFloat()
+            assertEquals(0, dots[i * 2] % cell); assertEquals(0, dots[i * 2 + 1] % cell)
+            assertTrue(keys.add(dots[i * 2] to dots[i * 2 + 1]))
             val e = Math.sqrt(((x / semi) * (x / semi) + (y / (semi * SolarSystem.TILT)) * (y / (semi * SolarSystem.TILT))).toDouble())
             assertTrue("$x,$y e=$e", abs(e - 1) < 0.15)
         }
-        // 星点闪烁在 0.25..1
+        // 星点闪烁在 0.25..1（第 3 包收窄到 0.6..1）
         for (i in 0 until 10) for (k in 0 until 20) {
             val v = SolarSystem.twinkle(i, k * 333_000_000L)
             assertTrue(v in 0.24f..1.001f)
@@ -91,8 +83,8 @@ class V3060702Test {
     }
 
     @Test fun lowKeyGrayscale() {
-        // 整体低调：所有透明度 ≤ 0.4
-        for (a in listOf(SolarSystem.ORBIT_A, SolarSystem.STAR_A, SolarSystem.SUN_A, SolarSystem.PLANET_A)) assertTrue(a in 0.05f..0.4f)
+        // 第 3 包（RJ：太虚）提高了浓度，上限见 V3060703Test；这里只保证都在 0.05..0.75
+        for (a in listOf(SolarSystem.ORBIT_A, SolarSystem.STAR_A, SolarSystem.PLANET_A)) assertTrue(a in 0.05f..0.75f)
         // 聊天页更淡：主页的 40% 左右
         assertTrue(SolarSystem.CHAT_SCALE in 0.3f..0.5f)
         val ui = src("ui/components/HomeSolar.kt")
@@ -197,9 +189,9 @@ class V3060702Test {
         // 时间只在绘制阶段读
         assertTrue(ui.contains("val t = elapsed.longValue // 只在绘制阶段读"))
         val chatUi = src("ui/chat/ChatScreen.kt")
-        assertTrue(chatUi.contains("if (!solidBg && settings.homeSolar) com.iris.localai.ui.components.HomeSolar(chat = messages.isNotEmpty())"))
+        assertTrue(chatUi.contains("if (!solidBg && settings.homeSolar) com.iris.localai.ui.components.HomeSolar(") && chatUi.contains("chat = messages.isNotEmpty(),"))
         // 在消息列表下面（先画背景，再画列表）
-        assertTrue(chatUi.indexOf("HomeSolar(chat =") < chatUi.indexOf("LazyColumn(\n                        state = listState"))
+        assertTrue(chatUi.indexOf("components.HomeSolar(") in 0 until chatUi.indexOf("LazyColumn(\n                        state = listState"))
         val set = src("ui/settings/SettingsScreens.kt")
         assertTrue(set.contains("R.string.b367_solar") && set.contains("copy(homeSolar = on)"))
         assertFalse(file("src/main/java/com/iris/localai/ui/components/HomeFish.kt").exists())
@@ -213,9 +205,9 @@ class V3060702Test {
     @Test fun release() {
         assertEquals("3.6.7", UpdateNotes.RELEASES.first().version)
         val items = UpdateNotes.RELEASES.first().items
-        assertTrue(items.last().text.contains("太阳系") && items.last().text.contains("聊天页也有淡淡的一层"))
+        assertTrue(items.last().text.contains("方块行星") && items.last().text.contains("聊天页也有淡淡的一层"))
         assertFalse(items.any { it.text.contains("游鱼背景、") })
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3060702") && g.contains("versionName = \"3.6.7\""))
+        assertTrue(g.contains("versionCode = 306070") && g.contains("versionName = \"3.6.7\""))
     }
 }

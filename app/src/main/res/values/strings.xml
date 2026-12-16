@@ -2747,5 +2747,7 @@
     <string name="b367_n3">长按 ☰ 展开的小胶囊更省电，动起来更顺。</string>
     <string name="b367_solar">太阳系背景</string>
     <string name="b367_solar_sub">主页和聊天背后慢慢转的方块太阳系</string>
-    <string name="b367_n4">主页背景换成了会慢慢转动的黑白方块太阳系（替代原来的游鱼），聊天页也有淡淡的一层，默认打开；不想要可以在 设置 › 外观 里关掉。</string>
+    <string name="b367_n4">主页背景换成了绕着 LOGO 慢慢转动的黑白方块行星（替代原来的游鱼），聊天页也有淡淡的一层，默认打开；不想要可以在 设置 › 外观 里关掉。在主页空白处长按两秒可以上下拖动调整位置。</string>
+    <string name="b367_solar_reset">恢复默认位置</string>
+    <string name="b367_solar_reset_sub">背景行星重新对准主页 LOGO；在主页空白处长按两秒可以上下拖动</string>
 </resources>
