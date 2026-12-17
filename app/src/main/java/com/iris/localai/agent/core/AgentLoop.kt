@@ -82,6 +82,8 @@ object AgentPrompt {
         memory: String = "",
         /** 先问清楚: vague task / image request → ask 1–2 short questions first. */
         askFirst: Boolean = false,
+        /** 3.7.1 第二包：今天（日期、星期、时区；不含钟点，一天内逐字不变，不影响 KV 缓存）。null = 不写。 */
+        today: java.time.ZonedDateTime? = java.time.ZonedDateTime.now(),
     ): String = buildString {
         // fixed tool order whatever the caller passes (byte-identical prefix for the KV cache).
         val tools = tools.distinct().sortedBy { t -> TOOL_ORDER.indexOf(t.name).let { if (it < 0) Int.MAX_VALUE else it } }
@@ -101,7 +103,9 @@ object AgentPrompt {
         val ex = example(tools)
         append(callBlock(ex.first, ex.second, style)).append('\n')
         append("- One call per reply, valid JSON. Results come in <tool_response>; never write one.\n")
-        append("- Only the names below; asked about tools, reply in words.\n\n")
+        append("- Only the names below; asked about tools, reply in words.\n")
+        // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读工作区文件）：示例旁边放一条不调用的反例
+        append("- No tool needed: just answer, e.g. 你好 → 你好！有什么可以帮你？\n\n")
 
         if (tools.isNotEmpty()) {
             // grouped, one shared hint per group. Group order and tool order are fixed
@@ -137,11 +141,9 @@ object AgentPrompt {
         } else {
             append("# Tools\nNo tools are enabled; answer in plain text.\n")
         }
-        if (tools.any { it.name == ListTool.name || it.name == ReadTool.name }) {
-            append("\n# Workspace\n")
-            append("- Files live in the workspace; the newest user message lists their names. Paths are relative to it.\n")
-            append("- config/ is read-only: config/memory = long-term memory (change it only with memory), config/knowledge = knowledge base, config/characters = character cards, config/skills = skills.\n")
-        }
+        // 3.7.1 第二包（RJ 12-17：「今日新闻」把几个月前的旧闻当今天的）：一行当前日期
+        today?.let { append('\n').append(todayLine(it)).append('\n') }
+        // 3.7.1 第二包：原 # Workspace 段与 Files 组说明重复，并进 ToolGroup.FILES.hint；文件名清单由 WorkspaceNotes 接在系统提示末尾
         if (planFirst && tools.any { it.name == PlanTool.name }) {
             append("\n# Plan mode\n- For a task with several steps: first call plan(action: set, steps: [...]), then show the plan in one short reply and ask the user to confirm. Start only after the user agrees.\n")
         }
@@ -191,6 +193,13 @@ object AgentPrompt {
     fun callBlock(name: String, args: String, style: CallStyle): String =
         if (style == CallStyle.QWEN) "<tool_call>\n{\"name\": \"$name\", \"arguments\": $args}\n</tool_call>"
         else "```tool\n{\"tool\": \"$name\", \"args\": $args}\n```"
+
+    /** 「Today: 2026-12-17 Thursday, Asia/Hong_Kong (UTC+08:00)」。 */
+    fun todayLine(now: java.time.ZonedDateTime): String {
+        val off = now.offset.id.let { if (it == "Z") "+00:00" else it }
+        val day = now.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+        return "Today: ${now.toLocalDate()} $day, ${now.zone.id} (UTC$off)"
+    }
 
     const val MAX_SKILLS_LISTED = 12
     const val SKILL_DESC_MAX = 100

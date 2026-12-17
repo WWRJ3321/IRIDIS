@@ -148,7 +148,7 @@ object ListTool : AgentTool {
     override val name = "list"
     override val label = "列出文件"
     override val description = "列出工作区和 config/（只读）的文件，按名字（* 通配）或内容查找"
-    override val promptLine = "list(path?, name?, contains?): list a folder; name = file name pattern like *.md (searches subfolders); contains = text inside files"
+    override val promptLine = "list(path?, name?, contains?): list a folder; name = pattern like *.md (searches subfolders); contains = text in files"
     override val risk = ToolRisk.READ
 
     private data class Item(val rel: String, val isDir: Boolean, val size: Long, val file: File?, val text: String? = null)
@@ -307,7 +307,7 @@ object ReadTool : AgentTool {
     override val name = "read"
     override val label = "读取文件"
     override val description = "读取工作区或 config/ 里的文件（文字分段读；图片交给能看图的模型）"
-    override val promptLine = "read(path, offset?, limit?): read a file from line offset; pictures are shown to you if you can see images"
+    override val promptLine = "read(path, offset?, limit?): read from line offset; shows pictures if you can see images"
     override val risk = ToolRisk.READ
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -383,11 +383,29 @@ object ReadTool : AgentTool {
         val body = lines.subList(from, to).joinToString("\n")
         val partial = !(from == 0 && to == lines.size)
         val header = if (partial) "[lines ${from + 1}-$to of ${lines.size}]\n" else ""
-        val footer = if (!partial || to >= lines.size) "" else
-            "\n[END OF PART — the file continues: read(path=\"$rel\", offset=${to + 1}). This note is not part of the content.]"
+        val times = env.reads.merge(rel, 1, Int::plus) ?: 1
+        val footer = if (!partial || to >= lines.size) "" else "\n" + progressNote(rel, to, lines.size, times)
         val summary = if (partial) "第 ${from + 1}-$to 行 / 共 ${lines.size} 行" else "${lines.size} 行 · ${bytes.size} 字节"
         return ToolResult(true, capTokens(header + body, env.outputTokens) + footer, summary)
     }
+}
+
+/**
+ * 3.7.1 第二包（RJ 12-17 22:24：8k 窗口下一次只读到约 40 行，模型一路 offset 往下翻到步数上限）：
+ * 没读完时告诉模型文件共几行、读到第几行；同一次回复里第二次起读同一个文件，提醒它用户没要求读完全文就停下作答、
+ * 并告诉用户只读了一部分。纯函数（V3070102Test）。
+ */
+internal fun progressNote(rel: String, readTo: Int, total: Int, times: Int): String = buildString {
+    append("[文件共 ").append(total).append(" 行，已读到第 ").append(readTo).append(" 行。")
+    if (times >= 2) {
+        append("这次回复已经读了这个文件 ").append(times).append(" 段。用户没有要求读完全文就不要再往下翻，现在用已读到的内容回答；")
+        append("全文太长时请告诉用户只读了一部分（第 1–").append(readTo).append(" 行，共 ").append(total).append(" 行）。")
+        append("确实需要后面的内容再 read(path=\"").append(rel).append("\", offset=").append(readTo + 1).append(")。")
+    } else {
+        append("需要后面的内容：read(path=\"").append(rel).append("\", offset=").append(readTo + 1).append(")；")
+        append("只读了一部分就回答时，告诉用户只读了一部分。")
+    }
+    append("这行提示不是文件内容。]")
 }
 
 /** write：新建 / 覆盖 / 追加（append=true）工作区文件；覆盖前备份，可撤销。config/ 只读。 */
@@ -396,7 +414,7 @@ object WriteTool : AgentTool {
     override val name = "write"
     override val label = "写入文件"
     override val description = "新建或覆盖工作区文件，append 追加到末尾（覆盖前自动备份，可撤销）"
-    override val promptLine = "write(path, content, append?): create or overwrite a workspace file; append=true adds to the end"
+    override val promptLine = "write(path, content, append?): create/overwrite a file; append=true adds to the end"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -412,7 +430,7 @@ object EditTool : AgentTool {
     override val name = "edit"
     override val label = "修改文件"
     override val description = "只改文件的一段或在某行前插入（修改前自动备份，可撤销）"
-    override val promptLine = "edit(path, old, new, all?): replace exact text old with new; or new + line=N to insert before line N"
+    override val promptLine = "edit(path, old, new, all?): replace exact text; or new + line=N inserts before line N"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -431,7 +449,7 @@ object TidyTool : AgentTool {
     override val name = "tidy"
     override val label = "整理文件"
     override val description = "移动、改名或删除工作区里的文件（每次先问你，可撤销）"
-    override val promptLine = "tidy(action: move|delete, path, to?): move/rename (to = new path) or delete a workspace file or folder; the user confirms; undoable"
+    override val promptLine = "tidy(action: move|delete, path, to?): move/rename (to = new path) or delete; user confirms; undoable"
     override val risk = ToolRisk.DELETE
     /** 删除文件夹时最多备份这么多文件 / 字节，超过就拒绝（撤销要能整份恢复）。 */
     const val MAX_FILES = 500
@@ -517,7 +535,7 @@ object WebTool : SuspendTool {
     override val name = "web"
     override val label = "联网"
     override val description = "搜索网页或新闻；给链接就读那一页；加 save 把文件下载到工作区"
-    override val promptLine = "web(query?, url?, save?): query = search the web/news; url = read that page; url + save = download the file into the workspace (save = folder or file path)"
+    override val promptLine = "web(query?, url?, save?): query = search web/news; url = read the page; url + save = download into the workspace (save = folder or path)"
     override val risk = ToolRisk.NETWORK
     override val defaultPermission: Permission = Permission.ALLOW
     const val MAX_DOWNLOAD = 200L * 1024 * 1024

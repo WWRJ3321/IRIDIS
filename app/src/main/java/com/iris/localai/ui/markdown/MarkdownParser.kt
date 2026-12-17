@@ -231,7 +231,9 @@ object InlineParser {
             "|(?<![\\w*])\\*(?![\\s*])(.+?)(?<![\\s*])\\*(?![\\w*])" + // 8 italic *
             "|(?<![\\w_])_(?![\\s_])(.+?)(?<![\\s_])_(?![\\w_])" +     // 9 italic _
             "|(?<![\\w$])\\$(?![\\s$])([^$\\n]+?)(?<!\\s)\\$(?![\\w$])" + // 10 inline math
-            "|\\\\\\((.+?)\\\\\\)", // 11 \\( inline math \\) (2.5.8)
+            "|\\\\\\((.+?)\\\\\\)" + // 11 \\( inline math \\) (2.5.8)
+            // 12 3.7.1 第二包：裸网址（回答里整串长链接折成好几行）→ 显示成短链接（域名）
+            "|(?<![\\w/=\"'(\\[])(https?://[^\\s<>()\\[\\]{}（）「」【】《》，。；！？、“”\"']+)",
     )
 
     fun parse(text: String): List<MdInline> {
@@ -251,11 +253,35 @@ object InlineParser {
                 g[9].isNotEmpty() -> MdInline.Italic(parse(g[9]))
                 g[10].isNotEmpty() -> MdInline.Math(g[10])
                 g[11].isNotEmpty() -> MdInline.Math(g[11])
+                g[12].isNotEmpty() -> {
+                    // 句末标点不算网址
+                    val url = g[12].trimEnd('.', ',', ';', ':', '!', '?', '\'', '"')
+                    out += MdInline.Link(ShortLink.label(url), url)
+                    last = m.range.first + url.length
+                    continue
+                }
                 else -> MdInline.Text(m.value)
             }
             last = m.range.last + 1
         }
         if (last < text.length) out += MdInline.Text(text.substring(last))
         return out
+    }
+}
+
+/**
+ * 3.7.1 第二包：裸网址显示用的短名字——主域名（finance.sina.com.cn → sina.com.cn，www.bbc.co.uk → bbc.co.uk）。
+ * 点开仍是完整网址。纯函数（V3070102Test）。
+ */
+object ShortLink {
+    private val SECOND = setOf("com", "net", "org", "gov", "edu", "co", "ac", "or", "ne", "go")
+    fun label(url: String): String {
+        val host = url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfter('@').substringBefore(':').lowercase()
+        if (host.isEmpty()) return url
+        if (host.all { it.isDigit() || it == '.' }) return host
+        val p = host.split('.').filter { it.isNotEmpty() }
+        if (p.size <= 2) return p.joinToString(".")
+        val n = if (p.last().length == 2 && p[p.size - 2] in SECOND) 3 else 2
+        return p.takeLast(n).joinToString(".")
     }
 }

@@ -310,13 +310,14 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
         // changed, so the engine reuses its KV cache (fast first token) and the model still sees
         // the earlier tool calls and results.
         val runBase0 = continuedAgentBase(convId, reply.id, base, folded, budget) ?: base
-        // 3.7.1：任务开头挂工作区文件名清单（接着上一轮跑时只报变化）
+        // 3.7.1：任务开头给工作区文件名清单（接着上一轮跑时只报变化）
         val wsNote = if (tools.any { it.name == com.iris.localai.agent.tools.ListTool.name || it.name == com.iris.localai.agent.tools.ReadTool.name })
             runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.iris.localai.agent.core.WorkspaceNotes.noteFor(convId, com.iris.localai.agent.core.WorkspaceNotes.snapshot(c.agent.sandbox), continued = runBase0 !== base)
             } }.getOrNull() else null
-        val runBase = wsNote?.let { com.iris.localai.agent.core.WorkspaceNotes.append(runBase0, it) } ?: runBase0
-        android.util.Log.i("IrisAgent", "base: ${if (runBase === base) "rebuilt" else "continued"} msgs=${runBase.size} prompt~${runBase.sumOf { com.iris.localai.util.TokenEstimator.message(it.content) }}tok")
+        // 3.7.1 第二包：完整清单放系统提示末尾（标明仅供参考），变化单独一段；不再挂在用户消息上
+        val runBase = com.iris.localai.agent.core.WorkspaceNotes.apply(runBase0, wsNote)
+        android.util.Log.i("IrisAgent", "base: ${if (runBase0 === base) "rebuilt" else "continued"} msgs=${runBase.size} prompt~${runBase.sumOf { com.iris.localai.util.TokenEstimator.message(it.content) }}tok")
         GuiNotes.source = { takeAgentNotes(convId)?.replace("用户补充：", "") }
         val loop = AgentLoop(
             model = model, tools = tools,
@@ -414,7 +415,8 @@ internal fun ChatViewModel.continuedAgentBase(convId: String, replyId: String, b
     if (prev.id != t.anchorId || prev.content.trim() != t.anchorText) return null
     val newUser = base.lastOrNull()?.takeIf { it.role == PromptMessage.USER } ?: return null
     if (user.content.isBlank()) return null
-    if (t.messages.firstOrNull()?.content != base.firstOrNull()?.content) return null
+    // 3.7.1 第二包：上一轮的系统提示末尾带着工作区清单，比较时去掉
+    if (com.iris.localai.agent.core.WorkspaceNotes.baseSystem(t.messages.firstOrNull()?.content) != base.firstOrNull()?.content) return null
     fun size(m: List<PromptMessage>) = m.sumOf { TokenEstimator.message(it.content) }
     val next = t.messages + newUser
     if (size(next) <= budget) return next

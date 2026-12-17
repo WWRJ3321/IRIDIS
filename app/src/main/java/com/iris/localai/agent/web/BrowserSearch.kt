@@ -63,10 +63,10 @@ object BrowserSearch {
         return if (hant && !locale.script.equals("Hans", true)) "zh-TW" else "zh-CN"
     }
 
-    fun googleUrl(q: String, hl: String, news: Boolean = false): String =
-        "https://www.google.com/search?q=" + enc(q) + "&hl=" + enc(hl) + "&num=10" + (if (news) "&tbm=nws" else "")
+    fun googleUrl(q: String, hl: String, news: Boolean = false, fresh: Fresh? = null): String =
+        "https://www.google.com/search?q=" + enc(q) + "&hl=" + enc(hl) + "&num=10" + (if (news) "&tbm=nws" else "") + (fresh?.let { "&tbs=" + it.google } ?: "")
 
-    fun bingUrl(q: String, hl: String): String = "https://www.bing.com/search?q=" + enc(q) + "&setlang=" + enc(hl)
+    fun bingUrl(q: String, hl: String, fresh: Fresh? = null): String = "https://www.bing.com/search?q=" + enc(q) + "&setlang=" + enc(hl) + (fresh?.let { "&filters=" + it.bingWeb } ?: "")
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
@@ -203,7 +203,7 @@ object BrowserSearch {
      * Searches [q] in the shared browser with [provider] (GOOGLE_BROWSER / BING_BROWSER). A consent
      * page gets one auto-accept click; a captcha returns no hits and the notice to show. Never throws.
      */
-    fun search(b: SearchBrowser, provider: SearchProvider, q: String, news: Boolean, locale: Locale = Locale.getDefault()): Outcome {
+    fun search(b: SearchBrowser, provider: SearchProvider, q: String, news: Boolean, locale: Locale = Locale.getDefault(), fresh: Fresh? = null): Outcome {
         val label = engineLabel(provider)
         val google = provider != SearchProvider.BING_BROWSER
         val captcha = if (google) GOOGLE_CAPTCHA else BING_CAPTCHA
@@ -232,8 +232,8 @@ object BrowserSearch {
                     if (hits.isEmpty()) { ops.pause(1200); read()?.let { hits = toHits(it, provider) } }
                     return Outcome(label, hits)
                 }
-                val first = once(if (google) googleUrl(q, hl, news) else bingUrl(q, hl))
-                if (google && news && first.hits.isEmpty() && first.block == null) once(googleUrl(q, hl, false)) else first
+                val first = once(if (google) googleUrl(q, hl, news, fresh) else bingUrl(q, hl, fresh))
+                if (google && news && first.hits.isEmpty() && first.block == null) once(googleUrl(q, hl, false, fresh)) else first
             }
         }.getOrElse { if (it is InterruptedException) throw it; Outcome(label, emptyList()) }
     }

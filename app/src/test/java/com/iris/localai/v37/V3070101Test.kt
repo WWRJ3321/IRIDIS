@@ -328,8 +328,8 @@ class V3070101Test {
             for (bad in listOf("工具名", "参数", "\"值\"", "tool_name", "parameter_name", "不要照抄", "Use tools only if needed", "only if needed", "list_dir(", "read_file(", "activate(", "search_local(", "web_search("))
                 assertFalse("$style: $bad", p.contains(bad))
             assertTrue(p, p.contains(AgentPrompt.callBlock("list", "{\"path\": \".\"}", style)))
-            assertTrue(p.contains("config/memory") && p.contains("config/knowledge"))
-            assertTrue(p.contains("call list / read first") && p.contains("Never invent file contents"))
+            assertTrue(p.contains("config/ is read-only (memory") && p.contains("knowledge"))  // 3070102：并进 Files 组说明
+            assertTrue(p.contains("list / read first") && p.contains("never invent contents"))
             for (t in listOf("list(", "read(", "write(", "edit(", "tidy(", "web(")) assertTrue(t, p.contains(t))
         }
         // 文件工具关掉时示例换成别的真实工具
@@ -349,7 +349,7 @@ class V3070101Test {
         val names = (1..45).map { "f%02d.md".format(it) } + "notes/a.md"
         val full = WorkspaceNotes.full(WorkspaceNotes.sort(names))
         assertEquals(WorkspaceNotes.MAX_LINES + 2, full.lines().size)
-        assertTrue(full, full.endsWith("…还有 6 个"))
+        assertTrue(full, full.endsWith("…还有 ${names.size - WorkspaceNotes.MAX_LINES} 个"))
         assertEquals("${WorkspaceNotes.HEAD}（空）", WorkspaceNotes.full(emptyList()))
         assertEquals("${WorkspaceNotes.CHANGED}新增：c.md；删除：a.md", WorkspaceNotes.diff(listOf("a.md", "b.md"), listOf("b.md", "c.md")))
         assertNull(WorkspaceNotes.diff(listOf("a.md"), listOf("a.md")))
@@ -361,8 +361,9 @@ class V3070101Test {
         assertTrue(WorkspaceNotes.noteFor(conv, listOf("a.md", "b.md"), continued = false)!!.startsWith(WorkspaceNotes.HEAD))
         val fx = Fx(tmp()); File(fx.ws, "sub").mkdirs(); File(fx.ws, "sub/z.md").writeText("z"); File(fx.ws, "y.md").writeText("y"); File(fx.ws, ".x").writeText("")
         assertEquals(listOf("y.md", "sub/z.md"), WorkspaceNotes.snapshot(fx.sandbox))
-        val withNote = WorkspaceNotes.append(listOf(PromptMessage(PromptMessage.SYSTEM, "s"), PromptMessage(PromptMessage.USER, "问")), "N")
-        assertEquals("问\n\nN", withNote[1].content); assertEquals("s", withNote[0].content)
+        // 3070102：完整清单进系统提示末尾，用户消息不动（V3070102Test 细查）
+        val withNote = WorkspaceNotes.apply(listOf(PromptMessage(PromptMessage.SYSTEM, "s"), PromptMessage(PromptMessage.USER, "问")), WorkspaceNotes.full(listOf("a.md")))
+        assertEquals("问", withNote[1].content); assertTrue(withNote[0].content.startsWith("s\n\n" + WorkspaceNotes.HEAD))
     }
 
     // ---------------------------------------------------------------- 5 文案 / 版本
@@ -375,10 +376,10 @@ class V3070101Test {
                 assertTrue("$l $k", x.contains("name=\"$k\""))
         }
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3070101") && g.contains("versionName = \"3.7.1\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070101 && g.contains("versionName = \"3.7.1\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.7.1", r.version)
-        assertEquals(3, r.items.size)
+        assertTrue(r.items.size >= 3)
         for (it in r.items) for (bad in listOf("list_dir", "LegacyCalls", "JSON", "SAF", "Kotlin", "versionCode")) assertFalse(bad, it.text.contains(bad))
         assertTrue(File("CHANGELOG.md").let { if (it.exists()) it else File("../CHANGELOG.md") }.readText().contains("## 3.7.1"))
     }

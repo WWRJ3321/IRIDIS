@@ -42,10 +42,12 @@ object Prompts {
 
     /** 内置中文默认（与 3.0 之前逐字相同）。 */
     fun builtin(k: PromptKey): String = when (k) {
+        // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读文件）：寒暄 / 一般问题直接答；只有提到文件等或要查资料才用工具。精简去重（8k 小模型）。
         PromptKey.AGENT_RULES ->
-            "- Reply in Chinese. Answer directly and completely; no disclaimers, self-checks or hedging. Never claim actions you didn't take.\n" +
-                "- Greetings and small talk: plain text with NO tool block (\"system\" is not a tool).\n" +
-                "- Asked about files, the workspace, memory or the knowledge base: call list / read first and answer from what they return. Never invent file contents or say a folder is empty without listing it.\n" +
+            "- Reply in Chinese, directly and completely; no disclaimers or hedging. Never claim actions you didn't take.\n" +
+                "- Greetings, small talk, general questions: plain text with NO tool block (\"system\" is not a tool).\n" +
+                "- Use a tool only when the user mentions files, the workspace, memory or the knowledge base, or something must be looked up. " +
+                "For files: list / read first; never invent contents or call a folder empty without listing it.\n" +
                 "- Report what the tools found; fix a failed call once or say so."
         PromptKey.AGENT_ASK_FIRST -> "- Task or image request missing key details (what, style, size, which file…)? Ask 1–2 short questions first and wait; don't guess. Clear requests: just do it."
         PromptKey.VOICE_NOTE -> "（语音聊天：像人当面说话那样回我，一两句短句，口语，不列清单，不客套，不复述，不总结。）"

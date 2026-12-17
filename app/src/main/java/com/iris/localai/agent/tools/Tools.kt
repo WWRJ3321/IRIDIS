@@ -24,7 +24,7 @@ import java.util.Locale
  * instead of repeating the same advice in every tool line (keeps the prompt small as tools grow).
  */
 enum class ToolGroup(val title: String, val label: String, val hint: String) {
-    FILES("Files", "文件", "workspace-relative paths; config/ is read-only; list to see what exists, read before edit"),
+    FILES("Files", "文件", "paths relative to the workspace; config/ is read-only (memory: change only with memory, knowledge, characters, skills); read before edit"),
     WEB("Web", "联网", "you are online; never say you have no internet"),
     PHONE("Phone", "手机", "asks user first"),
     TASKS("Tasks", "定时", ""),
@@ -125,7 +125,10 @@ class ToolEnv(
     val vision: Boolean = false,
     /** 3.7.1：web(save) 的下载器；null = 不可用。 */
     val downloader: WebDownloader? = null,
-)
+) {
+    /** 3.7.1 第二包：这次任务里每个文件被 read 了几次（同一个 ToolEnv = 同一次回复），用来提示读到哪了。 */
+    internal val reads: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
+}
 
 /** one stand-alone model call (no chat history), used by process_file. */
 fun interface ChunkLlm {
