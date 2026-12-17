@@ -62,7 +62,7 @@ class V3070002Test {
 
     @Test fun release() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3070002") && g.contains("versionName = \"3.7.0\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070002 && g.contains("versionName = \"3.7.0\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.7.0", r.version)
         assertEquals(7, r.items.size)

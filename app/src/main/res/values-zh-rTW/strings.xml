@@ -2813,5 +2813,10 @@
     <string name="b370_n4">新增「本對話的檔案」：長按 ☰ 往下拉就能找到，這個對話裡傳過的圖片、影音、文件和智慧體做出來的檔案都集中在一起，可以預覽、分享、刪除（刪除前會再問一次）。</string>
     <string name="b370_n5">新手引導補上了新功能：新輸入框、會轉的背景、語義控制板、本對話的檔案和 App 內更新。看過舊引導的人只會補看這幾步，一次。</string>
     <string name="b370_n6">「效能與資源」裡的發熱設定簡化成兩根滑桿：「限速溫度」到點放慢生成，「終止溫度」到點立刻停止並卸載模型；拉到最右邊就是「無限制」，不再有開關。原來的「過熱暫停」拿掉了；以前關著的設定現在顯示為「無限制」，開著的溫度不變。</string>
-    <string name="b370_n7">語義控制板更簡潔了：只留一塊扁一點的板和圓點，參數數字不再列在下面（「進階」裡照樣能看能改）；手動改過某項時圓點變空心。</string>
+    <string name="b370_n7">語義控制板更簡潔，下面直接顯示目前數值。</string>
+    <string name="b370_pad_k_temp">溫度</string>
+    <string name="b370_pad_k_repeat">重複懲罰</string>
+    <string name="b370_pad_k_window">視窗</string>
+    <string name="b370_pad_row_x">發散度</string>
+    <string name="b370_pad_row_y">防重複</string>
 </resources>

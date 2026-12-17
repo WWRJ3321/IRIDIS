@@ -142,5 +142,37 @@ object SemanticPad {
         presencePenalty = if (mask.presence) p.presencePenalty else o.presencePenalty,
     )
 
+    /** 3.7.0 第三包：板下两行读数里的一项。[changed] = 和默认（板中心 [CENTER]）不同 → 数字用主题色。 */
+    enum class Key { TEMP, TOP_P, TOP_K, MIN_P, REPEAT, LAST_N, PRESENCE }
+    data class Reading(val key: Key, val value: String, val changed: Boolean)
+
+    private fun f2(v: Float) = String.format(java.util.Locale.US, "%.2f", v)
+
+    /**
+     * 板下读数（RJ 12-17 第三包）：第一行横轴（温度 · Top-P · Top-K · Min-P），第二行竖轴（重复惩罚 · 窗口 · Presence）。
+     * 显示实际生效值（自定义时也一样）；[mask] 里没有的项不列；某行一项都没有 → 该行为空列表。
+     */
+    fun readout(p: Params, mask: Mask = Mask()): List<List<Reading>> {
+        val d = CENTER
+        val x = buildList {
+            add(Reading(Key.TEMP, f2(p.temperature), !near(p.temperature, d.temperature)))
+            add(Reading(Key.TOP_P, f2(p.topP), !near(p.topP, d.topP)))
+            add(Reading(Key.TOP_K, if (p.topK == 0) "—" else p.topK.toString(), p.topK != d.topK))
+            if (mask.minP) add(Reading(Key.MIN_P, f2(p.minP), !near(p.minP, d.minP)))
+        }
+        val y = buildList {
+            if (mask.repeatPenalty) add(Reading(Key.REPEAT, f2(p.repeatPenalty), !near(p.repeatPenalty, d.repeatPenalty)))
+            if (mask.repeatLastN) add(Reading(Key.LAST_N, p.repeatLastN.toString(), p.repeatLastN != d.repeatLastN))
+            if (mask.presence) add(Reading(Key.PRESENCE, f2(p.presencePenalty), !near(p.presencePenalty, d.presencePenalty)))
+        }
+        return listOf(x, y)
+    }
+
+    /** 拖动时哪几行变了（和按下时比）：[0] = 横轴那行，[1] = 竖轴那行。变了的行在界面上稍微加深。 */
+    fun movedRows(start: Params, now: Params): List<Boolean> = listOf(
+        start.temperature != now.temperature || start.topP != now.topP || start.topK != now.topK || start.minP != now.minP,
+        start.repeatPenalty != now.repeatPenalty || start.repeatLastN != now.repeatLastN || start.presencePenalty != now.presencePenalty,
+    )
+
     fun of(e: EffectiveModelConfig): Params = Params(e.temperature, e.topP, e.topK, e.minP, e.repeatPenalty, e.repeatLastN, e.presencePenalty)
 }

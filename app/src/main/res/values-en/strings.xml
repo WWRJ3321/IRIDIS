@@ -2813,5 +2813,10 @@
     <string name="b370_n4">New Files in this chat: hold ☰ and pull down to find it. Pictures, audio, video, documents and agent-made files from the chat are all in one place to preview, share or delete (you’ll be asked before anything is deleted).</string>
     <string name="b370_n5">The guided tour now covers the new things: the new input box, the moving background, the style pad, Files in this chat and in-app updates. If you’ve seen the tour before, you’ll only see these steps, once.</string>
     <string name="b370_n6">Heat settings under Performance are now just two sliders: Throttle temperature slows replies down, Cut-off temperature stops at once and unloads models. Drag all the way right for No limit — no more switches. The old Overheat pause is gone; settings that were off now show No limit, and temperatures you had set stay the same.</string>
-    <string name="b370_n7">The style pad is cleaner: just a flatter pad and a dot, without the list of numbers underneath (you can still see and change them under Advanced). The dot turns hollow when you\'ve changed a setting by hand.</string>
+    <string name="b370_n7">The style pad is simpler, with the current values shown right below it.</string>
+    <string name="b370_pad_k_temp">Temp</string>
+    <string name="b370_pad_k_repeat">Repeat</string>
+    <string name="b370_pad_k_window">Window</string>
+    <string name="b370_pad_row_x">Creativity</string>
+    <string name="b370_pad_row_y">Anti-repeat</string>
 </resources>

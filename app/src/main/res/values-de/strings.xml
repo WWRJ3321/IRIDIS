@@ -2813,5 +2813,10 @@
     <string name="b370_n4">Neu: „Dateien im Chat“ – ☰ halten und nach unten ziehen. Bilder, Audio, Video, Dokumente und Agent-Dateien des Chats an einem Ort zum Ansehen, Teilen oder Löschen (vor dem Löschen wird nachgefragt).</string>
     <string name="b370_n5">Die Einführung zeigt jetzt die Neuerungen: neues Eingabefeld, bewegter Hintergrund, Stil-Feld, Dateien im Chat und Updates in der App. Wer die Einführung schon kennt, sieht nur diese Schritte, einmal.</string>
     <string name="b370_n6">Die Hitze-Einstellungen unter Leistung sind jetzt zwei Regler: „Drosseltemperatur“ verlangsamt Antworten, „Abschalttemperatur“ stoppt sofort und entlädt die Modelle. Ganz rechts = „Kein Limit“ – keine Schalter mehr. Die alte Überhitzungspause entfällt; was aus war, zeigt jetzt „Kein Limit“, eingestellte Temperaturen bleiben.</string>
-    <string name="b370_n7">Das Stil-Feld ist aufgeräumter: nur noch ein flacheres Feld mit einem Punkt, ohne die Zahlenliste darunter (unter „Erweitert“ weiterhin sichtbar und änderbar). Hast du einen Wert von Hand geändert, wird der Punkt hohl.</string>
+    <string name="b370_n7">Das Stil-Feld ist schlichter, die aktuellen Werte stehen direkt darunter.</string>
+    <string name="b370_pad_k_temp">Temp.</string>
+    <string name="b370_pad_k_repeat">Wdh.-Strafe</string>
+    <string name="b370_pad_k_window">Fenster</string>
+    <string name="b370_pad_row_x">Kreativität</string>
+    <string name="b370_pad_row_y">Wdh.-Schutz</string>
 </resources>

@@ -2813,5 +2813,10 @@
     <string name="b370_n4">Nuevo «Archivos del chat»: mantén ☰ y desliza hacia abajo. Imágenes, audio, vídeo, documentos y archivos creados por el agente en el chat, juntos para ver, compartir o borrar (se pide confirmación antes de borrar).</string>
     <string name="b370_n5">El recorrido guiado incluye lo nuevo: el nuevo cuadro de texto, el fondo en movimiento, el panel de estilo, Archivos del chat y las actualizaciones desde la app. Si ya lo viste, solo verás estos pasos, una vez.</string>
     <string name="b370_n6">Los ajustes de calor en Rendimiento ahora son dos controles: «Temperatura de limitación» ralentiza las respuestas y «Temperatura de corte» se detiene al instante y descarga los modelos. Todo a la derecha es «Sin límite»: ya no hay interruptores. Se quitó la antigua pausa por calor; lo que estaba apagado muestra «Sin límite» y las temperaturas que tenías se mantienen.</string>
-    <string name="b370_n7">El panel de estilo es más limpio: solo un panel más bajo y un punto, sin la lista de números debajo (siguen en «Avanzado» para verlos y cambiarlos). Si cambias un ajuste a mano, el punto queda hueco.</string>
+    <string name="b370_n7">El panel de estilo es más sencillo y muestra los valores actuales justo debajo.</string>
+    <string name="b370_pad_k_temp">Temp.</string>
+    <string name="b370_pad_k_repeat">Pen. repet.</string>
+    <string name="b370_pad_k_window">Ventana</string>
+    <string name="b370_pad_row_x">Creatividad</string>
+    <string name="b370_pad_row_y">Antirrepetición</string>
 </resources>
