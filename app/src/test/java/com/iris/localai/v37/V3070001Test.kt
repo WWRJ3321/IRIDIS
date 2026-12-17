@@ -239,7 +239,7 @@ class V3070001Test {
         assertTrue(gen.contains("AdvancedFold(\"sampling\"")) // 逐项滑块仍在「高级」
         assertTrue(src("ui/models/ModelConfigSheet.kt").contains("SemanticPad.apply(it, p, padMask)"))
         val ui = src("ui/settings/SemanticPadUi.kt")
-        assertTrue(ui.contains("onDoubleTap") && ui.contains("R.string.b370_pad_custom") && ui.contains("aspectRatio(1f)"))
+        assertTrue(ui.contains("onDoubleTap") && ui.contains("R.string.b370_pad_custom") && ui.contains("aspectRatio(1f / PAD_HEIGHT_RATIO)")) // 3070002 板改扁
     }
 
     // ---------------- 3. 主页顶栏三区 ----------------
@@ -413,7 +413,7 @@ class V3070001Test {
         val used = Regex("""R\.string\.((?:b370|tour370)_[a-z0-9_]+)""")
         val keys = File(file("src/main/java/com/iris/localai/I18n.kt").parentFile.path).walkTopDown()
             .filter { it.extension == "kt" }.flatMap { f -> used.findAll(f.readText()).map { it.groupValues[1] } }.toSet()
-        assertTrue(keys.size >= 70)
+        assertTrue(keys.size >= 67) // 3070002 删了语义板 3 条
         for (d in LANGS) {
             val x = res("$d/strings.xml")
             for (k in keys) assertTrue("$d $k", x.contains("name=\"$k\""))
@@ -422,10 +422,10 @@ class V3070001Test {
 
     @Test fun release() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3070001") && g.contains("versionName = \"3.7.0\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070001 && g.contains("versionName = \"3.7.0\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.7.0", r.version)
-        assertEquals(6, r.items.size)
+        assertTrue(r.items.size >= 6) // 3070002 起多 b370_n7
         // 白话：不写开发术语
         for (it in r.items) for (bad in listOf("FileProvider", "SHA256", "Kotlin", "Compose", "API", "JSON", "versionCode")) assertFalse(bad, it.text.contains(bad))
         assertTrue(File("CHANGELOG.md").let { if (it.exists()) it else File("../CHANGELOG.md") }.readText().contains("## 3.7.0"))

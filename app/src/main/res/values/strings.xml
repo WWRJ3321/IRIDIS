@@ -2747,14 +2747,11 @@
     <string name="b370_cutoff_off">%1$s · 不会因为发热停止</string>
     <string name="b370_cutoff_on">%1$s · 到 %2$d°C 立刻停止并卸载所有模型，要手动重新加载</string>
     <string name="b370_pad_title">语义控制板</string>
-    <string name="b370_pad_badge">拖一下调 %1$d 项</string>
     <string name="b370_pad_custom">自定义</string>
     <string name="b370_pad_conservative">保守</string>
     <string name="b370_pad_divergent">发散</string>
     <string name="b370_pad_natural">自然重复</string>
     <string name="b370_pad_strong">强防重复</string>
-    <string name="b370_pad_values">当前对应的参数</string>
-    <string name="b370_pad_hint">拖动圆点一次调好上面几项：往右回答更放得开，往左更稳；往上更不爱说重复的话。正中间就是默认。双击回到默认。也可以在下面「高级」里一项项细调，改过后会显示「自定义」。</string>
     <string name="b370_layout_hint">按住按钮拖到想放的位置，主页会一模一样；顶栏分左、中、右三段</string>
     <string name="b370_layout_center">中间</string>
     <string name="b370_files_entry">本对话的文件</string>
@@ -2817,4 +2814,5 @@
     <string name="b370_n4">新增「本对话的文件」：长按 ☰ 往下拉就能找到，这个对话里发过的图片、音视频、文档和智能体做出来的文件都集中在一起，可以预览、分享、删除（删除前会再问一次）。</string>
     <string name="b370_n5">新手引导补上了新功能：新输入框、会转的背景、语义控制板、本对话的文件和 App 内更新。看过旧引导的人只会补看这几步，一次。</string>
     <string name="b370_n6">「性能与资源」里的发热设置简化成两根滑块：「限速温度」到点放慢生成，「终止温度」到点立刻停止并卸载模型；拉到最右边就是「无限制」，不再有开关。原来的「过热暂停」去掉了；以前关着的设置现在显示为「无限制」，开着的温度不变。</string>
+    <string name="b370_n7">语义控制板更简洁了：只留一块扁一点的板和圆点，参数数字不再列在下面（「高级」里照样能看能改）；手动改过某项时圆点变空心。</string>
 </resources>

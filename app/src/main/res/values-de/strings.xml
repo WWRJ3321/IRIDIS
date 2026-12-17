@@ -2746,14 +2746,11 @@
     <string name="b370_cutoff_off">%1$s · stoppt nie wegen Hitze</string>
     <string name="b370_cutoff_on">%1$s · bei %2$d°C sofort stoppen und alle Modelle entladen; danach selbst neu laden</string>
     <string name="b370_pad_title">Stil-Feld</string>
-    <string name="b370_pad_badge">Ein Zug, %1$d Werte</string>
     <string name="b370_pad_custom">Eigene</string>
     <string name="b370_pad_conservative">Fokussiert</string>
     <string name="b370_pad_divergent">Kreativ</string>
     <string name="b370_pad_natural">Natürliche Wiederholung</string>
     <string name="b370_pad_strong">Wiederholung vermeiden</string>
-    <string name="b370_pad_values">Aktuelle Werte</string>
-    <string name="b370_pad_hint">Zieh den Punkt, um alle Werte auf einmal einzustellen: rechts freier, links ruhiger, oben weniger Wiederholungen. Die Mitte ist der Standard; Doppeltippen springt zurück. Unter „Erweitert“ lässt sich jeder Wert einzeln anpassen – dann steht hier „Eigene“.</string>
     <string name="b370_layout_hint">Halte einen Knopf und zieh ihn an die gewünschte Stelle; die Startseite übernimmt es. Die obere Leiste hat links, Mitte und rechts</string>
     <string name="b370_layout_center">Mitte</string>
     <string name="b370_files_entry">Dateien im Chat</string>
@@ -2816,4 +2813,5 @@
     <string name="b370_n4">Neu: „Dateien im Chat“ – ☰ halten und nach unten ziehen. Bilder, Audio, Video, Dokumente und Agent-Dateien des Chats an einem Ort zum Ansehen, Teilen oder Löschen (vor dem Löschen wird nachgefragt).</string>
     <string name="b370_n5">Die Einführung zeigt jetzt die Neuerungen: neues Eingabefeld, bewegter Hintergrund, Stil-Feld, Dateien im Chat und Updates in der App. Wer die Einführung schon kennt, sieht nur diese Schritte, einmal.</string>
     <string name="b370_n6">Die Hitze-Einstellungen unter Leistung sind jetzt zwei Regler: „Drosseltemperatur“ verlangsamt Antworten, „Abschalttemperatur“ stoppt sofort und entlädt die Modelle. Ganz rechts = „Kein Limit“ – keine Schalter mehr. Die alte Überhitzungspause entfällt; was aus war, zeigt jetzt „Kein Limit“, eingestellte Temperaturen bleiben.</string>
+    <string name="b370_n7">Das Stil-Feld ist aufgeräumter: nur noch ein flacheres Feld mit einem Punkt, ohne die Zahlenliste darunter (unter „Erweitert“ weiterhin sichtbar und änderbar). Hast du einen Wert von Hand geändert, wird der Punkt hohl.</string>
 </resources>

@@ -2746,14 +2746,11 @@
     <string name="b370_cutoff_off">%1$s · 不會因為發熱停止</string>
     <string name="b370_cutoff_on">%1$s · 到 %2$d°C 立刻停止並卸載所有模型，要手動重新載入</string>
     <string name="b370_pad_title">語義控制板</string>
-    <string name="b370_pad_badge">拖一下調 %1$d 項</string>
     <string name="b370_pad_custom">自訂</string>
     <string name="b370_pad_conservative">保守</string>
     <string name="b370_pad_divergent">發散</string>
     <string name="b370_pad_natural">自然重複</string>
     <string name="b370_pad_strong">強防重複</string>
-    <string name="b370_pad_values">目前對應的參數</string>
-    <string name="b370_pad_hint">拖動圓點一次調好上面幾項：往右回答更放得開，往左更穩；往上更不愛說重複的話。正中間就是預設。雙擊回到預設。也可以在下面「進階」裡一項項細調，改過後會顯示「自訂」。</string>
     <string name="b370_layout_hint">按住按鈕拖到想放的位置，主頁會一模一樣；頂欄分左、中、右三段</string>
     <string name="b370_layout_center">中間</string>
     <string name="b370_files_entry">本對話的檔案</string>
@@ -2816,4 +2813,5 @@
     <string name="b370_n4">新增「本對話的檔案」：長按 ☰ 往下拉就能找到，這個對話裡傳過的圖片、影音、文件和智慧體做出來的檔案都集中在一起，可以預覽、分享、刪除（刪除前會再問一次）。</string>
     <string name="b370_n5">新手引導補上了新功能：新輸入框、會轉的背景、語義控制板、本對話的檔案和 App 內更新。看過舊引導的人只會補看這幾步，一次。</string>
     <string name="b370_n6">「效能與資源」裡的發熱設定簡化成兩根滑桿：「限速溫度」到點放慢生成，「終止溫度」到點立刻停止並卸載模型；拉到最右邊就是「無限制」，不再有開關。原來的「過熱暫停」拿掉了；以前關著的設定現在顯示為「無限制」，開著的溫度不變。</string>
+    <string name="b370_n7">語義控制板更簡潔了：只留一塊扁一點的板和圓點，參數數字不再列在下面（「進階」裡照樣能看能改）；手動改過某項時圓點變空心。</string>
 </resources>

@@ -2746,14 +2746,11 @@
     <string name="b370_cutoff_off">%1$s · never stops because of heat</string>
     <string name="b370_cutoff_on">%1$s · at %2$d°C stops at once and unloads all models; load them again yourself</string>
     <string name="b370_pad_title">Style pad</string>
-    <string name="b370_pad_badge">One drag, %1$d settings</string>
     <string name="b370_pad_custom">Custom</string>
     <string name="b370_pad_conservative">Focused</string>
     <string name="b370_pad_divergent">Creative</string>
     <string name="b370_pad_natural">Natural repeats</string>
     <string name="b370_pad_strong">Avoid repeats</string>
-    <string name="b370_pad_values">Current values</string>
-    <string name="b370_pad_hint">Drag the dot to set all of these at once: right for freer answers, left for steadier ones; up to avoid repeating. The centre is the default; double-tap to go back. You can still fine-tune each one under Advanced below — then it shows Custom.</string>
     <string name="b370_layout_hint">Hold a button and drag it where you want; the home page will match. The top bar has left, middle and right</string>
     <string name="b370_layout_center">Middle</string>
     <string name="b370_files_entry">Files in this chat</string>
@@ -2816,4 +2813,5 @@
     <string name="b370_n4">New Files in this chat: hold ☰ and pull down to find it. Pictures, audio, video, documents and agent-made files from the chat are all in one place to preview, share or delete (you’ll be asked before anything is deleted).</string>
     <string name="b370_n5">The guided tour now covers the new things: the new input box, the moving background, the style pad, Files in this chat and in-app updates. If you’ve seen the tour before, you’ll only see these steps, once.</string>
     <string name="b370_n6">Heat settings under Performance are now just two sliders: Throttle temperature slows replies down, Cut-off temperature stops at once and unloads models. Drag all the way right for No limit — no more switches. The old Overheat pause is gone; settings that were off now show No limit, and temperatures you had set stay the same.</string>
+    <string name="b370_n7">The style pad is cleaner: just a flatter pad and a dot, without the list of numbers underneath (you can still see and change them under Advanced). The dot turns hollow when you\'ve changed a setting by hand.</string>
 </resources>

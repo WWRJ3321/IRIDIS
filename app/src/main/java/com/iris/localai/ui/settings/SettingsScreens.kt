@@ -462,7 +462,8 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
             }
 
             // 3.7.0 二维语义控制板：一次拖动联动温度 / Top-P / Top-K / Min-P / 重复惩罚 / 惩罚窗口 / Presence；逐项滑块在下面（多数在「高级」里）
-            SectionTitle(I18n.s(R.string.b370_pad_title))
+            // 3.7.0 第二包：卡片自己有标题，这里不再加同名分组标题（滚到顶栏下面会从返回键旁露出「…控制板」）
+            GroupGap()
             SettingsGroup(Modifier.tourTarget(TourId.SEMANTIC_PAD)) {
                 SemanticPadCard(com.iris.localai.data.SemanticPad.of(s), onChange = { p -> vm.update { com.iris.localai.data.SemanticPad.apply(it, p) } })
             }

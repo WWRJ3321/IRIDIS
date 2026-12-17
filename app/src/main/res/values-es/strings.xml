@@ -2746,14 +2746,11 @@
     <string name="b370_cutoff_off">%1$s · nunca se detiene por calor</string>
     <string name="b370_cutoff_on">%1$s · a %2$d°C se detiene al instante y descarga todos los modelos; vuelve a cargarlos tú</string>
     <string name="b370_pad_title">Panel de estilo</string>
-    <string name="b370_pad_badge">Un arrastre, %1$d ajustes</string>
     <string name="b370_pad_custom">Personalizado</string>
     <string name="b370_pad_conservative">Preciso</string>
     <string name="b370_pad_divergent">Creativo</string>
     <string name="b370_pad_natural">Repetición natural</string>
     <string name="b370_pad_strong">Evitar repeticiones</string>
-    <string name="b370_pad_values">Valores actuales</string>
-    <string name="b370_pad_hint">Arrastra el punto para ajustar todo a la vez: a la derecha respuestas más libres, a la izquierda más estables; arriba evita repetir. El centro es el valor por defecto; toca dos veces para volver. Puedes afinar cada uno en «Avanzado» y aparecerá «Personalizado».</string>
     <string name="b370_layout_hint">Mantén pulsado un botón y arrástralo donde quieras; la pantalla de inicio será igual. La barra superior tiene izquierda, centro y derecha</string>
     <string name="b370_layout_center">Centro</string>
     <string name="b370_files_entry">Archivos del chat</string>
@@ -2816,4 +2813,5 @@
     <string name="b370_n4">Nuevo «Archivos del chat»: mantén ☰ y desliza hacia abajo. Imágenes, audio, vídeo, documentos y archivos creados por el agente en el chat, juntos para ver, compartir o borrar (se pide confirmación antes de borrar).</string>
     <string name="b370_n5">El recorrido guiado incluye lo nuevo: el nuevo cuadro de texto, el fondo en movimiento, el panel de estilo, Archivos del chat y las actualizaciones desde la app. Si ya lo viste, solo verás estos pasos, una vez.</string>
     <string name="b370_n6">Los ajustes de calor en Rendimiento ahora son dos controles: «Temperatura de limitación» ralentiza las respuestas y «Temperatura de corte» se detiene al instante y descarga los modelos. Todo a la derecha es «Sin límite»: ya no hay interruptores. Se quitó la antigua pausa por calor; lo que estaba apagado muestra «Sin límite» y las temperaturas que tenías se mantienen.</string>
+    <string name="b370_n7">El panel de estilo es más limpio: solo un panel más bajo y un punto, sin la lista de números debajo (siguen en «Avanzado» para verlos y cambiarlos). Si cambias un ajuste a mano, el punto queda hueco.</string>
 </resources>
