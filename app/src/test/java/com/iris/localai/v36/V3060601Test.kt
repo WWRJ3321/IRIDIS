@@ -33,8 +33,9 @@ class V3060601Test {
 
     @Test fun offered() {
         val names = AgentTools.all.map { it.name }
-        assertTrue("edit_file" in names && "list_dir" in names)
-        assertTrue(names.indexOf("list_dir") < names.indexOf("read_file"))
+        // 3.7.1：改名 list / edit（旧名经 LegacyCalls 照样能跑）
+        assertTrue("edit" in names && "list" in names)
+        assertTrue(names.indexOf("list") < names.indexOf("read"))
     }
 
     @Test fun editReplacesOnlyThePart() {

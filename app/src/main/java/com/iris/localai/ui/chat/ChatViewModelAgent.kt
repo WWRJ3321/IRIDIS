@@ -96,6 +96,13 @@ internal fun ChatViewModel.agentPreview(tool: AgentTool, call: ToolCall): String
         "edit_file" -> I18n.s(R.string.chat_5691f8, path) + (Args.str(a, "old", "old_string", "old_text", "search", "find") ?: "").take(200) +
             I18n.s(R.string.chat_d2bc44) + (Args.str(a, "new", "new_string", "new_text", "replace", "replacement") ?: "").take(200)
         "delete_file" -> I18n.s(R.string.chat_469651, path)
+        // 3.7.1 新工具
+        "write" -> "文件：$path\n内容（${Args.str(a, "content", "text", "data")?.length ?: 0} 字）：\n" + (Args.str(a, "content", "text", "data") ?: "").take(400)
+        "edit" -> I18n.s(R.string.chat_5691f8, path) + (Args.str(a, "old", "old_string", "old_text", "search", "find") ?: "").take(200) +
+            I18n.s(R.string.chat_d2bc44) + (Args.str(a, "new", "new_string", "new_text", "replace", "replacement") ?: "").take(200)
+        "tidy" -> if (com.iris.localai.agent.tools.TidyTool.action(a) == "move")
+            I18n.s(R.string.b371_preview_move, Args.str(a, "path", "from", "src", "source").orEmpty(), Args.str(a, "to", "dest", "destination", "target", "new_path", "new_name").orEmpty())
+            else I18n.s(R.string.chat_469651, Args.str(a, "path", "from", "src", "source").orEmpty()) + I18n.s(R.string.b371_preview_undo)
         "web_fetch" -> I18n.s(R.string.chat_7caf26) + (Args.str(a, "url", "link", "href") ?: "")
         "memory" -> com.iris.localai.agent.tools.memoryPreview(call)
         else -> if (tool is McpTool) I18n.s(R.string.chat_e5c66d, tool.server.name, tool.server.url, tool.info.name) +
@@ -162,7 +169,14 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
         val stepTag = if (agentCalls > 1) I18n.s(R.string.chat_e04ec0, agentCalls) else ""
         act(stepTag + I18n.s(R.string.chat_8a3813))
         replyWatchdog?.prompt(messages.sumOf { TokenEstimator.message(it.content) })
-        c.engine.generate(withImages(messages), sampling, Requester.CHAT, engineOwner).collect { ev ->
+        // 3.7.1 read 图片：只留最新一张、缩到识图尺寸（外部模型给原图）；看不了图的模型去掉
+        val toolSeen = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.iris.localai.agent.core.ToolImages.prepare(messages, details?.supportsVision == true) { path ->
+                if (ready?.model?.isRemote == true) path
+                else com.iris.localai.util.io.Attachments.visionCopy(path, com.iris.localai.util.VisionPrompt.maxSide(details?.visionMaxSide ?: 0, c.settings.current.visionSide))
+            }
+        }
+        c.engine.generate(withImages(toolSeen), sampling, Requester.CHAT, engineOwner).collect { ev ->
             when (ev) {
                 is GenEvent.Piece -> {
                     GenerationMonitor.tick()
@@ -295,14 +309,21 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
         // continue from the previous 智能体 run's full prompt when nothing in between
         // changed, so the engine reuses its KV cache (fast first token) and the model still sees
         // the earlier tool calls and results.
-        val runBase = continuedAgentBase(convId, reply.id, base, folded, budget) ?: base
+        val runBase0 = continuedAgentBase(convId, reply.id, base, folded, budget) ?: base
+        // 3.7.1：任务开头挂工作区文件名清单（接着上一轮跑时只报变化）
+        val wsNote = if (tools.any { it.name == com.iris.localai.agent.tools.ListTool.name || it.name == com.iris.localai.agent.tools.ReadTool.name })
+            runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.iris.localai.agent.core.WorkspaceNotes.noteFor(convId, com.iris.localai.agent.core.WorkspaceNotes.snapshot(c.agent.sandbox), continued = runBase0 !== base)
+            } }.getOrNull() else null
+        val runBase = wsNote?.let { com.iris.localai.agent.core.WorkspaceNotes.append(runBase0, it) } ?: runBase0
         android.util.Log.i("IrisAgent", "base: ${if (runBase === base) "rebuilt" else "continued"} msgs=${runBase.size} prompt~${runBase.sumOf { com.iris.localai.util.TokenEstimator.message(it.content) }}tok")
         GuiNotes.source = { takeAgentNotes(convId)?.replace("用户补充：", "") }
         val loop = AgentLoop(
             model = model, tools = tools,
             permissionOf = { t -> c.agent.settings.current.permission(t) },
             env = c.agent.env(convId, setOfNotNull(conversation.value.messages.lastOrNull { it.role == Role.USER }?.id, reply.id),
-                llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools, outputTokens = AgentOutput.toolTokens(ctxTokens)),
+                llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools, outputTokens = AgentOutput.toolTokens(ctxTokens),
+                vision = details?.supportsVision == true),
             callbacks = callbacks, maxSteps = ag.stepLimit,
             contextBudget = budget,
             answerOf = { ThinkParser.parse(it, expectThinking = prefix.isNotEmpty()).answer },

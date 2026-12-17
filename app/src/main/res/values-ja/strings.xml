@@ -2819,4 +2819,15 @@
     <string name="b370_pad_k_window">範囲</string>
     <string name="b370_pad_row_x">発散度</string>
     <string name="b370_pad_row_y">反復抑制</string>
+    <string name="b371_folder_backup">バックアップとログ</string>
+    <string name="b371_tool_files">ファイル</string>
+    <string name="b371_tool_files_sub">ワークスペースのファイルを一覧・読む・書く・編集・整理。config/ は読み取り専用で見られます。「確認」では読むのはそのまま、書くときは確認、移動と削除は毎回確認</string>
+    <string name="b371_tool_web_sub">ウェブやニュースを検索、ページを読む、ファイルをワークスペースにダウンロード</string>
+    <string name="b371_tool_calc_sub">数式を正確に計算（初期はオフ）</string>
+    <string name="b371_step_download">%1$s をダウンロード</string>
+    <string name="b371_preview_move">移動：%1$s → %2$s</string>
+    <string name="b371_preview_undo">\n削除前にバックアップします。設定 › エージェント の「直前の変更を元に戻す」で復元できます。</string>
+    <string name="b371_n1">エージェントのファイルツールを覚えやすい数個に整理：一覧、読む、書く、編集、整理（移動・削除は毎回確認、削除も元に戻せます）。ネットも一つにまとめ、検索・ページ閲覧・ワークスペースへのダウンロードができます。以前の会話の古いツール名もそのまま使えます。</string>
+    <string name="b371_n2">ファイルについて聞かれると、エージェントは見てから答えます。毎回の作業の最初にワークスペースのファイル一覧を把握するので、「フォルダーは空」と言ったり中身をでっち上げたりしません。画像が見られるモデルはワークスペースの画像も読めます。記憶とナレッジも閲覧できます（読み取り専用）。記憶の変更は今まで通り記憶機能だけです。</string>
+    <string name="b371_n3">「ダウンロード/IRIDIS」フォルダーを整理：キャラクター、記憶、ナレッジ、スキルは config に、以前のバックアップとログは backup に。「すべてのファイルへのアクセス」がオンなら初回起動時に一度だけ自動で整理し、同名ファイルは上書きしません（接尾辞を付けます）。オフなら今まで通りの場所のままです。電卓ツールは初期オフになりました。必要なら 設定 › エージェント でオンにできます。</string>
 </resources>

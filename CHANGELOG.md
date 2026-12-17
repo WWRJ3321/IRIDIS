@@ -2,6 +2,21 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.1
+
+- 智能体的文件工具重新整理成好记的几个：列出、读取、写入、修改、整理（移动或删除，每次都先问你，删了也能撤销），联网也合成一个，能搜、能读网页，还能把文件下载到工作区。老对话里的旧工具名照样能用。
+- 问到文件时智能体会先看再答：每次任务开头它就知道工作区里有哪些文件，不会再说「文件夹是空的」或者编造文件内容；能看图的模型还能直接读工作区里的图片。记忆和知识库它也能查看（只读），改记忆仍然只通过记忆功能。
+- 「下载/IRIDIS」文件夹更整齐了：角色、记忆、知识库、技能都放进 config，原来的备份和日志放进 backup。打开了「全部文件访问」时第一次启动会自动整理一次，重名的文件不会被覆盖（会加「（迁移）」）；没打开时一切照旧放在原处。计算器工具默认关了，需要可以在 设置 › 智能体 打开。
+
+### 3.7.1 技术说明（3070101）
+
+- 工具拆开版 11 个（RJ 12-17 21:28 定稿，实测 Qwen3.5-4B 拆开 67% vs 合并 57%）：list（path?/name? 通配/contains? 内容，递归扫描上限 5000、结果 40 条；工作区 + 只读 config/，PDF/Office 取文字层；config/knowledge 逐字没结果时回退知识库检索）、read（offset/limit；图片在能看图的模型上随工具结果进多模态，只留最新一张并缩到识图尺寸）、write（含 append）、edit（old/new，保留 EditPatch 与 line 插入）、tidy（move|delete，只限工作区，permissionFor 恒为询问（拒绝除外），删除整份备份进 agent-undo，文件夹删除按批次一次撤销，移动记录 movedTo 撤销时移回；上限 500 个文件 / 100 MB）、web（query 搜 / url 读 / url+save 下载：SafeHttpClient.download 流式写盘、只连公网、超限报错不截断、200 MB、步骤卡片显示进度、可停止、不覆盖重名加 (1)、可撤销）、plan、skill、screen、generate_image、mcp_*；memory 保留（记忆写入只经它），calculator 保留默认关；删 activate。旧名 list_dir/read_file/write_file/edit_file/search_local/search_files/kb_search/web_search/web_fetch/delete_file/move_file 由 LegacyCalls 换成新工具和参数，ToolCallParser 别名表同步；设置里旧工具名的开关 / 权限搬到新名字（AgentSettings.renamed371，旧键保留）。
+- 路径可见性 AgentPaths：config/（memory 虚拟 USER.md/MEMORY.md、knowledge、characters、skills）只读，write/edit/tidy 拒绝；models/、chats/、backup/ 不对智能体开放（绝对路径、../、IRIDIS/ 前缀都识别）。
+- 提示词：调用示例用真实工具名和参数（list {"path": "."} 等，按开着的工具挑），去掉「工具名 / 参数」占位与「不要照抄示例」；规则改为问到文件 / 工作区 / 记忆 / 知识库先 list/read 再答、不编文件内容（去掉 Use tools only if needed）；新增 # Workspace 段说明 config/memory 是记忆、config/knowledge 是知识库。任务开头在最新用户消息上挂工作区文件名清单（WorkspaceNotes：最多 40 行，超出「还有 N 个」；接着上一轮时只报新增 / 删除，没变化不报），系统提示保持不变。
+- 数据结构（IridisLayout，标记 .iridis-layout-v3）：有全部文件访问（或私有目录模式）时迁移一次：skills/ knowledge/ characters/ → config/，旧 config/ 的备份与日志 → backup/，重名加「（迁移）」不覆盖；下载/IRIDIS 且有全部文件访问时记忆（memory.json）搬到 config/memory，并写 USER.md / MEMORY.md 镜像。标记写上前一切按旧路径读。SkillCatalog / KnowledgeBase（含 SAF 基准）/ CharacterStore / 备份默认位置 / 文件页（新增 backup 系统文件夹）/ 存储空间跟随。StorageLayout.RESERVED 加 backup、chats。
+- 未做：models/ 分 text/voice/embed、聊天记录（conversations + attachments）移到 chats/（见 work/dev-3.7.1.md）。
+- 测试：新增 v37/V3070101Test。
+
 ## 3.7.0
 
 - 可以在 App 里直接更新了：发现新版本时会显示更新内容，点「下载并安装」就在 App 里下载（能看进度、能暂停接着下），下好会检查是不是官方安装包，再交给系统安装，聊天记录和设置都不会丢。GitHub 慢的话，可以在「关于」里填一个下载镜像。

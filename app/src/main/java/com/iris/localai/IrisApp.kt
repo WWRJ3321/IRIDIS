@@ -97,7 +97,7 @@ class AppContainer(app: Application) {
     } }
     val voiceStore = VoiceModelStore(app)
     /** 角色卡: Download/IRIDIS/characters (or filesDir/iridis/characters). */
-    val characters = CharacterStore({ agent.appRoot }, File(app.filesDir, "iridis/characters"))
+    val characters = CharacterStore({ com.iris.localai.agent.workspace.IridisLayout.configRoot(agent.appRoot) }, File(app.filesDir, "iridis/characters"))
     /** 本地翻译. */
     val translator by lazy { Translator(engine, settings, TranslatePackStore(app), scope) }
     val recognizer = SpeechRecognizer(app, voiceStore, settings)
@@ -253,6 +253,9 @@ class IrisApp : Application() {
             // Download/IRIDIS is the resource root now; its old user files move into workspace/ once.
             runCatching { container.agent.migrateLayout() }.onFailure { android.util.Log.w("IrisWorkspace", "layout migration failed", it) }.getOrNull()
                 ?.let { r -> StorageLayout.notice(r)?.let { container.agent.workspaceNote.value = it } }
+            // 3.7.1：第三版布局（config/ backup/，记忆进 config/memory）；看不到全部文件时不动
+            runCatching { container.agent.migrateV3() }.onFailure { android.util.Log.w("IrisWorkspace", "layout v3 migration failed", it) }.getOrNull()
+                ?.let { r -> com.iris.localai.agent.workspace.IridisLayout.notice(r)?.let { container.agent.workspaceNote.value = it } }
         }
         // the raw history index (recall) follows every save; once, it indexes the saved conversations.
         container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {

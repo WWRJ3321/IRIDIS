@@ -188,6 +188,69 @@ class SafeHttpClient(
         throw IllegalStateException("重定向次数过多")
     }
 
+    /** 3.7.1 web(save)：响应头（下载时 body 直接写进 [out]，不进内存）。 */
+    class StreamHead(val code: Int, val headers: Map<String, String>, val url: String)
+
+    /**
+     * 3.7.1：流式下载。和 [get] 一样只连检查过的公网地址、每次跳转重查；body 写进 [out]，超过 [maxBytes] 报错
+     * （不悄悄截断）；[onBytes] = 已写 / 总数（未知 -1）。线程被中断（停止）时抛出。
+     */
+    fun download(url: String, headers: Map<String, String>, out: java.io.OutputStream, maxBytes: Long, onBytes: (Long, Long) -> Unit, maxRedirects: Int = 5): StreamHead {
+        var current = url
+        repeat(maxRedirects + 1) {
+            val u = runCatching { URL(current) }.getOrNull() ?: throw IllegalArgumentException("无效网址：$current")
+            val r = streamOnce(u, headers, out, maxBytes, onBytes)
+            if (r.code in 300..399 && r.code != 304) {
+                val loc = r.headers["location"] ?: return r
+                current = runCatching { URL(u, loc).toString() }.getOrNull() ?: throw IllegalArgumentException("无效跳转：$loc")
+                return@repeat
+            }
+            return r
+        }
+        throw IllegalStateException("重定向次数过多")
+    }
+
+    private fun streamOnce(u: URL, headers: Map<String, String>, sink: java.io.OutputStream, maxBytes: Long, onBytes: (Long, Long) -> Unit): StreamHead {
+        val https = when (u.protocol.lowercase()) {
+            "https" -> true
+            "http" -> false
+            else -> throw IllegalArgumentException("只支持 http / https")
+        }
+        if (u.host.isNullOrBlank()) throw IllegalArgumentException("无效网址")
+        val host = NetGuard.asciiHost(u.host)
+        val port = if (u.port > 0) u.port else if (https) 443 else 80
+        val addrs = NetGuard.resolvePublic(host, resolve)
+        val deadline = System.currentTimeMillis() + totalTimeoutMs
+        var last: IOException? = null
+        for (addr in addrs.take(3)) {
+            val raw = Socket()
+            try {
+                raw.connect(InetSocketAddress(addr, port), connectTimeoutMs)
+                if (!NetGuard.isPublic(raw.inetAddress)) throw SecurityException(NetGuard.REFUSED)
+                raw.soTimeout = readTimeoutMs
+                val sock: Socket = if (https) tls(raw, host, port) else raw
+                sock.use { s ->
+                    val out = s.getOutputStream()
+                    out.write(HttpWire.request(u, host, port, https, headers).toByteArray(Charsets.ISO_8859_1))
+                    out.flush()
+                    val input = DeadlineInput(BufferedInputStream(s.getInputStream()), deadline)
+                    val head = HttpWire.readHead(input)
+                    if (head.code in 200..299) HttpWire.readBodyTo(input, head, sink, maxBytes, onBytes)
+                    return StreamHead(head.code, head.headers, u.toString())
+                }
+            } catch (e: IOException) {
+                runCatching { raw.close() }
+                if (e is SSLException || e is java.io.InterruptedIOException && Thread.currentThread().isInterrupted) throw e
+                if (e.message?.startsWith(HttpWire.TOO_BIG) == true) throw e
+                last = e
+            } catch (t: Throwable) {
+                runCatching { raw.close() }
+                throw t
+            }
+        }
+        throw last ?: IOException("无法连接 $host")
+    }
+
     private fun once(u: URL, headers: Map<String, String>, maxBytes: Int): Response {
         val https = when (u.protocol.lowercase()) {
             "https" -> true
@@ -358,6 +421,48 @@ object HttpWire {
         val len = head.headers["content-length"]?.substringBefore(',')?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
         copy(input, out, len ?: Long.MAX_VALUE, maxBytes)
         return out.toByteArray()
+    }
+
+    const val TOO_BIG = "文件超过上限"
+
+    /**
+     * 3.7.1：body 直接写进 [out]（chunked / Content-Length / 读到关闭）。超过 [maxBytes] 抛 IOException（[TOO_BIG] 开头），
+     * 不悄悄截断；[onBytes] = 已写 / 总数（未知 -1）。返回写了多少字节。
+     */
+    fun readBodyTo(input: InputStream, head: Head, out: java.io.OutputStream, maxBytes: Long, onBytes: (Long, Long) -> Unit): Long {
+        val buf = ByteArray(64 * 1024)
+        var done = 0L
+        fun pump(count: Long, total: Long): Long {
+            var left = count
+            while (left > 0) {
+                if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException("已停止")
+                val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
+                if (n < 0) break
+                done += n
+                if (done > maxBytes) throw IOException("$TOO_BIG（${maxBytes / 1048576} MB）")
+                out.write(buf, 0, n)
+                left -= n
+                onBytes(done, total)
+            }
+            return count - left
+        }
+        val te = head.headers["transfer-encoding"]?.lowercase().orEmpty()
+        if ("chunked" in te) {
+            while (true) {
+                val sizeLine = readLine(input) ?: break
+                val size = sizeLine.substringBefore(';').trim().toLongOrNull(16)
+                if (size == null || size < 0) throw IOException("分块长度无效")
+                if (size == 0L) break
+                if (pump(size, -1) < size) break
+                readLine(input)
+            }
+        } else {
+            val len = head.headers["content-length"]?.substringBefore(',')?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
+            if (len != null && len > maxBytes) throw IOException("$TOO_BIG（${maxBytes / 1048576} MB）")
+            pump(len ?: Long.MAX_VALUE, len ?: -1)
+        }
+        out.flush()
+        return done
     }
 
     /** Copies up to [count] bytes (never past [maxBytes] in total); returns how many were copied. */

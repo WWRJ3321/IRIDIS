@@ -99,18 +99,25 @@ object ToolCallParser {
     }
     private val LFM_CALL = Regex("(?m)^\\s*tool_call\\s*:\\s*([A-Za-z_][A-Za-z0-9_.\\-]*)\\s*(\\{.*)$")
     /** common misnames → the real tool. Keys are lowercase/underscores stripped. */
-    private val ALIASES = mapOf(
-        "ls" to "list_dir", "dir" to "list_dir", "listdir" to "list_dir", "ll" to "list_dir",
-        "cat" to "read_file", "read" to "read_file", "open" to "read_file", "readfile" to "read_file", "view" to "read_file", "file" to "read_file",
-        "write" to "write_file", "writefile" to "write_file", "save" to "write_file", "createfile" to "write_file", "create" to "write_file",
-        "edit" to "edit_file", "editfile" to "edit_file", "replace" to "edit_file", "patch" to "edit_file", "modify" to "edit_file",
-        "search" to "search_files", "grep" to "search_files", "find" to "search_files", "glob" to "search_files", "searchfiles" to "search_files",
-        "rm" to "delete_file", "del" to "delete_file", "delete" to "delete_file", "remove" to "delete_file", "deletefile" to "delete_file",
-        "calc" to "calculator", "math" to "calculator", "calculate" to "calculator",
-        "time" to "datetime", "date" to "datetime", "now" to "datetime",
-        "fetch" to "web_fetch", "http" to "web_fetch", "web" to "web_fetch", "webfetch" to "web_fetch", "curl" to "web_fetch", "url" to "web_fetch",
-        "todo" to "plan", "todos" to "plan", "checklist" to "plan", "load" to "activate", "enable" to "activate",
-        "history" to "recall", "remember" to "memory", "note" to "memory",
+    private val ALIASES: Map<String, List<String>> = mapOf(
+        // 3.7.1：先认新工具（list/read/write/edit/tidy/web），没有再认旧名（老测试 / 旧工具列表）
+        "ls" to listOf("list", "list_dir"), "dir" to listOf("list", "list_dir"), "listdir" to listOf("list", "list_dir"), "ll" to listOf("list", "list_dir"),
+        "listfiles" to listOf("list"), "files" to listOf("list"), "searchlocal" to listOf("list"), "kbsearch" to listOf("list"), "findfiles" to listOf("list"),
+        "cat" to listOf("read", "read_file"), "open" to listOf("read", "read_file"), "readfile" to listOf("read", "read_file"), "view" to listOf("read", "read_file"), "file" to listOf("read", "read_file"),
+        "writefile" to listOf("write", "write_file"), "save" to listOf("write", "write_file"), "createfile" to listOf("write", "write_file"), "create" to listOf("write", "write_file"), "append" to listOf("write"),
+        "editfile" to listOf("edit", "edit_file"), "replace" to listOf("edit", "edit_file"), "patch" to listOf("edit", "edit_file"), "modify" to listOf("edit", "edit_file"),
+        "search" to listOf("list", "search_files"), "grep" to listOf("list", "search_files"), "find" to listOf("list", "search_files"), "glob" to listOf("list", "search_files"), "searchfiles" to listOf("list", "search_files"),
+        "rm" to listOf("tidy", "delete_file"), "del" to listOf("tidy", "delete_file"), "delete" to listOf("tidy", "delete_file"), "remove" to listOf("tidy", "delete_file"), "deletefile" to listOf("tidy", "delete_file"),
+        "mv" to listOf("tidy"), "move" to listOf("tidy"), "movefile" to listOf("tidy"), "rename" to listOf("tidy"),
+        "calc" to listOf("calculator"), "math" to listOf("calculator"), "calculate" to listOf("calculator"),
+        "time" to listOf("datetime"), "date" to listOf("datetime"), "now" to listOf("datetime"),
+        "fetch" to listOf("web", "web_fetch"), "http" to listOf("web", "web_fetch"), "webfetch" to listOf("web", "web_fetch"), "curl" to listOf("web", "web_fetch"), "url" to listOf("web", "web_fetch"),
+        "websearch" to listOf("web", "web_search"), "download" to listOf("web"), "browse" to listOf("web"), "internet" to listOf("web"),
+        "todo" to listOf("plan"), "todos" to listOf("plan"), "checklist" to listOf("plan"), "load" to listOf("activate"), "enable" to listOf("activate"),
+        // 新名字在只有旧工具的列表里（老测试 / 老设置）
+        "read" to listOf("read", "read_file"), "write" to listOf("write", "write_file"), "edit" to listOf("edit", "edit_file"),
+        "list" to listOf("list", "list_dir"), "web" to listOf("web", "web_fetch", "web_search"), "tidy" to listOf("tidy", "delete_file"),
+        "history" to listOf("recall"), "remember" to listOf("memory"), "note" to listOf("memory"),
     )
     /** Map a misnamed call to a real tool name; null when nothing plausibly matches. */
     fun canonicalizeName(raw: String, available: Set<String>): String? {
@@ -118,10 +125,10 @@ object ToolCallParser {
         if (key.isEmpty()) return null
         available.firstOrNull { it.lowercase() == raw.trim().lowercase() }?.let { return it }
         available.firstOrNull { it.lowercase().replace(RX_1, "") == key }?.let { return it }
-        val alias = ALIASES[key]
-        if (alias != null && available.any { it == alias }) return alias
-        // one edit away (case/typo): "readflle" → "read_file"
-        if (raw.length >= 4) for (t in available) if (editDistanceLe2(key, t.lowercase().replace("_", ""))) return t
+        ALIASES[key]?.firstOrNull { a -> available.any { it == a } }?.let { return it }
+        // one edit away (case/typo): "readflle" → "read_file". 3.7.1：只对 5 个字母以上的工具名（list/read/edit/tidy/web
+        // 太短，load→read、edit→exit 之类会误配）
+        if (raw.length >= 4) for (t in available) if (t.length >= 5 && editDistanceLe2(key, t.lowercase().replace("_", ""))) return t
         return null
     }
     private fun editDistanceLe2(a: String, b: String): Boolean {
@@ -143,13 +150,14 @@ object ToolCallParser {
      * filled from the user's latest message ([fillMainArg]).
      */
     val MAIN_ARG = mapOf(
-        "generate_image" to "prompt", "web_search" to "query", "search_local" to "query", "screen" to "task",
+        "generate_image" to "prompt", "web_search" to "query", "search_local" to "query", "screen" to "task", "web" to "query",
     )
     /** first positional argument of other tools in Python-style calls. */
     private val POSITIONAL = MAIN_ARG + mapOf(
         "read_file" to "path", "write_file" to "path", "edit_file" to "path", "list_dir" to "path", "skill" to "name",
         "web_fetch" to "url", "kb_search" to "query", "memory" to "action", "plan" to "title", "activate" to "tool",
         "calculator" to "expression",
+        "list" to "path", "read" to "path", "write" to "path", "edit" to "path", "tidy" to "path",
     )
     /**
      * registered tool names, for the tolerant fallback (a known name followed by key/value

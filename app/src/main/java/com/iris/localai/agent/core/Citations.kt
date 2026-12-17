@@ -24,7 +24,7 @@ object Citations {
         val out = ArrayList<Source>()
         val seen = HashSet<String>()
         for (s in steps) {
-            if (s.tool != WebSearchTool.name || s.status != StepStatus.OK) continue
+            if ((s.tool != WebSearchTool.name && s.tool != WebTool.name) || s.status != StepStatus.OK) continue
             var title: String? = null
             for (line in s.detail.lineSequence()) {
                 ITEM.matchEntire(line)?.let { title = it.groupValues[2].trim(); return@let }

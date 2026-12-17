@@ -107,12 +107,13 @@ object AgentText {
     val PERMISSION_OPTIONS = listOf(Permission.ALLOW, Permission.ASK, Permission.DENY)
 
     // ---- 2.5.0 Beta5: 读写文件 + 本地搜索 as one row (each tool keeps its own enabled / permission key) ----
-    val FILES_LABEL: String get() = I18n.s(R.string.v250_tool_files)
-    val FILES_DESC: String get() = I18n.s(R.string.v250_tool_files_sub)
-    /** read_file, write_file, search_local — one switch and one permission value in settings. */
+    // 3.7.1：文件五件套 list / read / write / edit / tidy 一行开关（文案 b371_tool_files*）
+    val FILES_LABEL: String get() = I18n.s(R.string.b371_tool_files)
+    val FILES_DESC: String get() = I18n.s(R.string.b371_tool_files_sub)
+    /** list, read, write, edit, tidy — one switch and one permission value in settings. */
     val FILE_TOOLS: List<AgentTool> get() = listOf(
-        // 3.6.6：list_dir / edit_file 跟读写文件同一行开关
-        ReadFileTool, WriteFileTool, SearchLocalTool, com.iris.localai.agent.tools.ListDirTool, com.iris.localai.agent.tools.EditFileTool,
+        com.iris.localai.agent.tools.ListTool, com.iris.localai.agent.tools.ReadTool, com.iris.localai.agent.tools.WriteTool,
+        com.iris.localai.agent.tools.EditTool, com.iris.localai.agent.tools.TidyTool,
     )
     /** Tools shown on their own row: not the merged file tools, not 长期记忆 (on 上下文、记忆和知识库), not the internal 载入工具. */
     /** one short line per tool in 设置 (the model still gets the full [AgentTool.description]). */
@@ -128,8 +129,12 @@ object AgentText {
         "kb_search" to "检索知识库",
         "recall" to "翻找较早的对话记录",
     )
-    fun shortDesc(tool: AgentTool): String =
-        SHORT[tool.name]?.takeIf { I18n.uiLang() == "zh-CN" } ?: tool.description
+    fun shortDesc(tool: AgentTool): String = when (tool.name) {
+        // 3.7.1：新工具的说明走六语文案
+        com.iris.localai.agent.tools.WebTool.name -> I18n.s(R.string.b371_tool_web_sub)
+        com.iris.localai.agent.tools.CalculatorTool.name -> I18n.s(R.string.b371_tool_calc_sub)
+        else -> SHORT[tool.name]?.takeIf { I18n.uiLang() == "zh-CN" } ?: tool.description
+    }
     fun listedTools(): List<AgentTool> = AgentTools.all.filter { t ->
         FILE_TOOLS.none { it.name == t.name } && t.name != MemoryTool.name && t.name != ActivateTool.name
     }
@@ -145,10 +150,10 @@ object AgentText {
             else -> Permission.ASK
         }
     }
-    /** 允许 / 拒绝 = all three; 询问 = ask before writing, read and search allowed (the default pair). */
+    /** 允许 / 拒绝 = all; 询问 = list / read allowed, write / edit / tidy ask. tidy (move / delete) asks every time anyway. */
     fun withFilesPermission(s: AgentSettings, p: Permission): AgentSettings = s.copy(
         permissions = s.permissions + FILE_TOOLS.map { t ->
-            t.name to (if (p == Permission.ASK && t.name != WriteFileTool.name) Permission.ALLOW else p).name
+            t.name to (if (p == Permission.ASK && t.risk == com.iris.localai.agent.tools.ToolRisk.READ) Permission.ALLOW else p).name
         },
     )
 

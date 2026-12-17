@@ -316,7 +316,7 @@ fun KnowledgePage(
             SettingsGroup {
                 SettingsRow(
                     KnowledgeText.REBUILD, icon = IrisIcons.Reload, enabled = !busy,
-                    subtitle = I18n.s(R.string.agent_eb0217) + KnowledgeText.folder(ws.appRoot.path),
+                    subtitle = I18n.s(R.string.agent_eb0217) + KnowledgeText.folder(com.iris.localai.agent.workspace.IridisLayout.configRoot(ws.appRoot).path),
                     subtitleMaxLines = 4,
                     onClick = {
                         busy = true

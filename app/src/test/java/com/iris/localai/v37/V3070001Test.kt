@@ -422,9 +422,8 @@ class V3070001Test {
 
     @Test fun release() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070001 && g.contains("versionName = \"3.7.0\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.7.0", r.version)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070001 && Regex("versionName = \"3\\.7\\.\\d+\"").containsMatchIn(g))
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.0" } // 3.7.1 起不再是第一条
         assertTrue(r.items.size >= 6) // 3070002 起多 b370_n7
         // 白话：不写开发术语
         for (it in r.items) for (bad in listOf("FileProvider", "SHA256", "Kotlin", "Compose", "API", "JSON", "versionCode")) assertFalse(bad, it.text.contains(bad))

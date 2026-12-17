@@ -2819,4 +2819,15 @@
     <string name="b370_pad_k_window">Fenster</string>
     <string name="b370_pad_row_x">Kreativität</string>
     <string name="b370_pad_row_y">Wdh.-Schutz</string>
+    <string name="b371_folder_backup">Backups &amp; Protokolle</string>
+    <string name="b371_tool_files">Dateien</string>
+    <string name="b371_tool_files_sub">Arbeitsbereich-Dateien auflisten, lesen, schreiben, bearbeiten und aufräumen; config/ nur lesend sichtbar. Bei „Fragen“: Lesen erlaubt, Schreiben fragt, Verschieben und Löschen fragen immer</string>
+    <string name="b371_tool_web_sub">Web und Nachrichten durchsuchen, eine Seite lesen oder eine Datei in den Arbeitsbereich laden</string>
+    <string name="b371_tool_calc_sub">Exakte Berechnung (standardmäßig aus)</string>
+    <string name="b371_step_download">%1$s herunterladen</string>
+    <string name="b371_preview_move">Verschieben: %1$s → %2$s</string>
+    <string name="b371_preview_undo">\nVorher wird gesichert; mit „Letzte Änderung rückgängig“ unter Einstellungen › Agent wiederherstellbar.</string>
+    <string name="b371_n1">Die Datei-Werkzeuge des Agenten sind jetzt wenige, leicht zu merkende: auflisten, lesen, schreiben, bearbeiten und aufräumen (Verschieben oder Löschen – fragt immer vorher, Löschen lässt sich rückgängig machen). Web ist ebenfalls ein Werkzeug: suchen, Seite lesen oder Datei in den Arbeitsbereich laden. Alte Werkzeugnamen in früheren Chats funktionieren weiter.</string>
+    <string name="b371_n2">Bei Fragen zu Dateien schaut der Agent jetzt erst nach: Zu Beginn jeder Aufgabe kennt er die Dateien im Arbeitsbereich und behauptet nicht mehr, der Ordner sei leer, oder erfindet Inhalte. Modelle, die Bilder sehen, können Bilder im Arbeitsbereich lesen. Gedächtnis und Wissensbasis kann er ansehen (nur lesend); das Gedächtnis ändert sich weiterhin nur über die Gedächtnisfunktion.</string>
+    <string name="b371_n3">Der Ordner Download/IRIDIS ist aufgeräumter: Charaktere, Gedächtnis, Wissensbasis und Skills liegen in config, alte Backups und Protokolle in backup. Mit „Zugriff auf alle Dateien“ geschieht das einmal beim ersten Start, gleichnamige Dateien werden nicht überschrieben (Namenszusatz); ohne bleibt alles, wo es war. Das Rechner-Werkzeug ist jetzt standardmäßig aus; bei Bedarf unter Einstellungen › Agent einschalten.</string>
 </resources>

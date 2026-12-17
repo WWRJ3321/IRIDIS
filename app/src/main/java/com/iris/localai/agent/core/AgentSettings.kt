@@ -90,7 +90,21 @@ data class AgentSettings(
 
     /** settings stored before 2.0 with the old default AUTO, never changed by the user → 谷歌（浏览器）. */
     fun migrated(): AgentSettings =
-        if (!searchProviderChosen && searchProvider == SearchProvider.AUTO.name) copy(searchProvider = SearchProvider.DEFAULT.name) else this
+        (if (!searchProviderChosen && searchProvider == SearchProvider.AUTO.name) copy(searchProvider = SearchProvider.DEFAULT.name) else this).renamed371()
+
+    /**
+     * 3.7.1：旧工具名的开关 / 权限搬到新名字上（只在新名字还没设过时）。list ← list_dir / search_local / read_file，
+     * read ← read_file，write ← write_file，edit ← edit_file，web ← web_search。旧键留着（降级回 3.7.0 还认）。
+     */
+    fun renamed371(): AgentSettings {
+        fun <V> carry(m: Map<String, V>): Map<String, V> {
+            val out = LinkedHashMap(m)
+            for ((new, olds) in RENAMED_371) if (new !in out) olds.firstNotNullOfOrNull { m[it] }?.let { out[new] = it }
+            return out
+        }
+        val e = carry(enabled); val p = carry(permissions)
+        return if (e == enabled && p == permissions) this else copy(enabled = e, permissions = p)
+    }
 
     fun sanitized(): AgentSettings = copy(
         maxSteps = maxSteps.coerceIn(MIN_STEPS, UNLIMITED),
@@ -100,6 +114,14 @@ data class AgentSettings(
     )
 
     companion object {
+        /** 3.7.1 新工具名 ← 旧工具名（按顺序取第一个设过的）。 */
+        val RENAMED_371: Map<String, List<String>> = mapOf(
+            "list" to listOf("list_dir", "search_local", "read_file"),
+            "read" to listOf("read_file"),
+            "write" to listOf("write_file"),
+            "edit" to listOf("edit_file", "write_file"),
+            "web" to listOf("web_search"),
+        )
         const val DEFAULT_MAX_STEPS = 8
         const val MIN_STEPS = 1
         const val MAX_STEPS = 20
@@ -256,6 +278,38 @@ class AgentContainer(context: Context) {
         refreshWorkspace()
         // the newly chosen place may still have the old layout.
         runCatching { migrateLayout() }.getOrNull()?.let { r -> StorageLayout.notice(r)?.let { workspaceNote.value = it } }
+        runCatching { migrateV3() }.getOrNull()?.let { r -> IridisLayout.notice(r)?.let { workspaceNote.value = it } }
+    }
+
+    /**
+     * 3.7.1：第三版布局迁移（[IridisLayout]）——skills/ knowledge/ characters/ 进 config/，旧 config/ 的备份 / 日志进 backup/，
+     * 有全部文件访问时记忆也进 config/memory。只在看得到全部文件时做（全部文件访问，或私有目录模式），否则一切照旧。
+     * 在后台线程调用。返回 null = 没做什么。
+     */
+    @Synchronized
+    fun migrateV3(): StorageLayout.Result? {
+        val c = ws.value.choice
+        val root = c.appRoot
+        val privateMode = c.location == WorkspaceLocation.PRIVATE
+        val allFiles = hasAllFilesAccess()
+        var result: StorageLayout.Result? = null
+        if (!IridisLayout.isV3(root)) {
+            if (!privateMode && !allFiles) return null
+            if (!root.isDirectory && !root.mkdirs()) return null
+            val r = IridisLayout.migrate(root)
+            if (r.ok) IridisLayout.writeMarker(root)
+            if (r.moved > 0) { skills.invalidate(); changed() }
+            result = r.takeIf { it.moved > 0 || !it.ok }
+        }
+        // 记忆：下载/IRIDIS + 全部文件访问 才放进 config/memory（RJ：没给全部文件权限时仍留私有）
+        if (!privateMode && allFiles && IridisLayout.isV3(root) && memoryDocsDir != IridisLayout.sharedMemoryDir(root)) {
+            val priv = java.io.File(ctx.filesDir, "memory")
+            if (IridisLayout.migrateMemory(priv, root)) {
+                runCatching { java.io.File(IridisLayout.sharedMemoryDir(root), IridisLayout.SHARED_FLAG).writeText("1\n") }
+                switchMemory(IridisLayout.sharedMemoryDir(root))
+            }
+        }
+        return result
     }
 
     /**
@@ -266,6 +320,9 @@ class AgentContainer(context: Context) {
 
     /** the whole granted tree, for the 知识库 (knowledge/) and the one-time move — never for tools. */
     private fun externalRoot(): SafWorkspaceFiles? = saf(SafPaths.ROOT)
+
+    /** 3.7.1：知识库经 SAF 读写时的基准（v3 = config/，之前 = 根）。 */
+    private fun externalConfig(): SafWorkspaceFiles? = saf(if (IridisLayout.isV3(appRoot)) listOf(IridisLayout.CONFIG) else SafPaths.ROOT)
 
     private fun saf(base: List<String>): SafWorkspaceFiles? {
         if (ws.value.choice.location != WorkspaceLocation.DOWNLOADS) return null
@@ -393,7 +450,7 @@ class AgentContainer(context: Context) {
             } }.getOrDefault(emptyList())
         }
         // user skills in Download/IRIDIS/skills (or filesDir/iridis/skills) — outside the sandbox.
-        SkillCatalog({ builtIn }, { appRoot })
+        SkillCatalog({ builtIn }, { IridisLayout.configRoot(appRoot) })
     }
 
     /** Bumped after any workspace change so the file browser and the undo row refresh. */
@@ -405,8 +462,22 @@ class AgentContainer(context: Context) {
 
     // ---- 1.10.0: long-term memory + raw history ----
 
-    /** USER.md / MEMORY.md in filesDir/memory — outside filesDir/workspace, so file tools can't reach them. */
-    val memoryDocs = MemoryDocs(java.io.File(context.filesDir, "memory"))
+    /**
+     * USER.md / MEMORY.md (memory.json) in filesDir/memory — outside the workspace, so file tools can't change them.
+     * 3.7.1：迁移过且有全部文件访问时在 下载/IRIDIS/config/memory（智能体只读看得到，写入仍只经 memory 工具）。
+     */
+    @Volatile var memoryDocsDir: java.io.File = IridisLayout.memoryDir(ws.value.choice.appRoot,
+        // 搬过去之后即使收回了全部文件访问，App 自己建的文件仍读得到，所以这里不再看权限
+        ws.value.choice.location != WorkspaceLocation.PRIVATE, java.io.File(context.filesDir, "memory"))
+        private set
+    @Volatile var memoryDocs: MemoryDocs = MemoryDocs(memoryDocsDir)
+        private set
+
+    private fun switchMemory(dir: java.io.File) {
+        memoryDocsDir = dir
+        memoryDocs = MemoryDocs(dir)
+        memoryChanged()
+    }
     val memorySettings = MemorySettingsRepository(context)
 
     private val appContext = context.applicationContext ?: context
@@ -422,15 +493,41 @@ class AgentContainer(context: Context) {
      * 知识库, index in filesDir/knowledge/index.json. 2.1.1: the files are in Download/IRIDIS/knowledge
      * (or filesDir/iridis/knowledge), outside the sandbox; kb_search reaches them only through this.
      */
-    val knowledge = KnowledgeBase({ appRoot }, java.io.File(context.filesDir, "knowledge/index.json"), { externalRoot() })
+    val knowledge = KnowledgeBase({ IridisLayout.configRoot(appRoot) }, java.io.File(context.filesDir, "knowledge/index.json"), { externalConfig() })
 
     /** Memory changed in settings or by the tool: bumps so the 记忆 page re-reads. */
     private val _memoryRevision = MutableStateFlow(0)
     val memoryRevision: StateFlow<Int> = _memoryRevision.asStateFlow()
-    fun memoryChanged() { _memoryRevision.value++ }
+    fun memoryChanged() {
+        _memoryRevision.value++
+        // 3.7.1：记忆在 config/memory 时顺手写一份 USER.md / MEMORY.md（给人在文件管理器里看；内容以 memory.json 为准）
+        val dir = memoryDocsDir
+        if (dir.parentFile?.name == IridisLayout.CONFIG) Thread({
+            runCatching {
+                java.io.File(dir, "USER.md").writeText(memoryDocs.read(com.iris.localai.memory.MemoryTarget.USER))
+                java.io.File(dir, "MEMORY.md").writeText(memoryDocs.read(com.iris.localai.memory.MemoryTarget.MEMORY))
+            }
+        }, "iris-memory-mirror").start()
+    }
+
+    /** 3.7.1：智能体看到的只读 config/。 */
+    fun configView(): ConfigView = ConfigView(appRoot, {
+        val cr = IridisLayout.configRoot(appRoot)
+        mapOf(
+            "knowledge" to java.io.File(cr, StorageLayout.KNOWLEDGE),
+            "characters" to java.io.File(cr, StorageLayout.CHARACTERS),
+            "skills" to java.io.File(cr, StorageLayout.SKILLS),
+            "memory" to memoryDocsDir,
+        )
+    }, {
+        if (!memorySettings.current.enabled) emptyMap()
+        else mapOf("USER.md" to memoryDocs.read(com.iris.localai.memory.MemoryTarget.USER), "MEMORY.md" to memoryDocs.read(com.iris.localai.memory.MemoryTarget.MEMORY))
+    })
+
+    private val downloader = SafeWebDownloader()
 
     /** Tool environment of one agent reply in [conversationId]. */
-    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList(), outputTokens: Int = 900): ToolEnv = ToolEnv(
+    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList(), outputTokens: Int = 900, vision: Boolean = false): ToolEnv = ToolEnv(
         sandbox, undo, fetcher = fetcher, outputTokens = outputTokens,
         history = history?.let { HistorySearchAdapter(it) },
         memory = memoryDocs.takeIf { memorySettings.current.enabled },
@@ -459,6 +556,9 @@ class AgentContainer(context: Context) {
         imageExpand = settings.current.imagePromptExpand,
         imageTags = { TagLibrary.tags(appContextForTools) },
         gui = gui,
+        config = configView(),
+        vision = vision,
+        downloader = downloader,
     )
 
     /**
@@ -498,7 +598,9 @@ class AgentContainer(context: Context) {
             "if the user put this file in the folder themselves, tell them to turn on 全部文件访问 in 设置›智能体"
         else null
 
-    private companion object { const val MIGRATED_KEY = "workspace_migrated_v1"; const val CUSTOM_TOAST_KEY = "custom_ws_fallback_toast" }
+    private companion object {
+        const val MIGRATED_KEY = "workspace_migrated_v1"; const val CUSTOM_TOAST_KEY = "custom_ws_fallback_toast"
+    }
 }
 
 /** memory / compaction settings: same prefs file as the agent (`iris_agent`), own key `memory`. */

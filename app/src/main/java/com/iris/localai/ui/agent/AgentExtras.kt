@@ -301,7 +301,11 @@ fun BackupSection() {
 
 object SkillText {
     /** user skills are an app resource beside the workspace (the agent reads them only through the 技能 tool). */
-    val FOLDER: String get() = I18n.s(R.string.agent_c48c91, StorageLayout.label(StorageLayout.SKILLS)) +
+    val FOLDER: String get() = I18n.s(R.string.agent_c48c91, StorageLayout.label(
+        // 3.7.1：迁到第三版布局后技能在 config/skills
+        if (runCatching { com.iris.localai.agent.workspace.IridisLayout.isV3(WorkspaceResolver.downloadsRoot(
+                android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS))) }.getOrDefault(false))
+            "${com.iris.localai.agent.workspace.IridisLayout.CONFIG}/${StorageLayout.SKILLS}" else StorageLayout.SKILLS)) +
         I18n.s(R.string.agent_0062b5)
 }
 
@@ -314,10 +318,15 @@ class CreateDocumentInConfig(mime: String) : ActivityResultContracts.CreateDocum
         super.createIntent(context, input).apply {
             runCatching {
                 android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
-                    ?.let { StorageLayout.configDir(it).mkdirs() }
+                    ?.let { com.iris.localai.agent.workspace.IridisLayout.backupDir(WorkspaceResolver.downloadsRoot(it)).mkdirs() }
             }
+            // 3.7.1：v3 布局备份与日志在 backup/，之前在 config/
+            val sub = runCatching {
+                android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                    ?.let { com.iris.localai.agent.workspace.IridisLayout.backupDir(WorkspaceResolver.downloadsRoot(it)).name }
+            }.getOrNull() ?: StorageLayout.CONFIG
             putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri(
-                WorkspaceResolver.EXTERNAL_STORAGE_AUTHORITY, StorageLayout.docId(StorageLayout.CONFIG)))
+                WorkspaceResolver.EXTERNAL_STORAGE_AUTHORITY, StorageLayout.docId(sub)))
         }
 }
 

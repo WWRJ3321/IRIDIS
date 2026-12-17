@@ -2819,4 +2819,15 @@
     <string name="b370_pad_k_window">Window</string>
     <string name="b370_pad_row_x">Creativity</string>
     <string name="b370_pad_row_y">Anti-repeat</string>
+    <string name="b371_folder_backup">Backups &amp; logs</string>
+    <string name="b371_tool_files">Files</string>
+    <string name="b371_tool_files_sub">List, read, write, edit and tidy workspace files; config/ is visible read-only. With Ask: reading is allowed, writing asks, moving and deleting always ask</string>
+    <string name="b371_tool_web_sub">Search the web and news, read a page, or download a file into the workspace</string>
+    <string name="b371_tool_calc_sub">Exact math (off by default)</string>
+    <string name="b371_step_download">Download %1$s</string>
+    <string name="b371_preview_move">Move: %1$s → %2$s</string>
+    <string name="b371_preview_undo">\nA backup is kept; use Undo last change in Settings › Agent to restore it.</string>
+    <string name="b371_n1">The agent\'s file tools are now a few easy ones: list, read, write, edit and tidy (move or delete — it always asks you first, and deletes can be undone). Web is one tool too: search, read a page, or download a file into the workspace. Old tool names in earlier chats still work.</string>
+    <string name="b371_n2">Asked about files, the agent now looks before answering: it knows which files are in the workspace at the start of every task, so it no longer claims the folder is empty or makes up file contents. Models that can see images can read pictures in the workspace. It can also look at memory and the knowledge base (read-only); memory still changes only through the memory feature.</string>
+    <string name="b371_n3">The Download/IRIDIS folder is tidier: characters, memory, knowledge base and skills go into config, and old backups and logs into backup. With All files access on, this happens once on first launch and nothing with the same name is overwritten (a suffix is added); without it, everything stays where it was. The calculator tool is now off by default; turn it on in Settings › Agent if you want it.</string>
 </resources>

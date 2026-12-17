@@ -24,7 +24,7 @@ import java.util.Locale
  * instead of repeating the same advice in every tool line (keeps the prompt small as tools grow).
  */
 enum class ToolGroup(val title: String, val label: String, val hint: String) {
-    FILES("Files", "文件", "workspace-relative paths; list_dir to see what exists; read before edit"),
+    FILES("Files", "文件", "workspace-relative paths; config/ is read-only; list to see what exists, read before edit"),
     WEB("Web", "联网", "you are online; never say you have no internet"),
     PHONE("Phone", "手机", "asks user first"),
     TASKS("Tasks", "定时", ""),
@@ -54,6 +54,8 @@ data class ToolResult(
     val plan: Plan? = null,
     /** workspace-relative pictures the tool made (generate_image), shown on the step card. */
     val images: List<String> = emptyList(),
+    /** 3.7.1 read：交给模型看的图片（本机绝对路径），跟着这次工具结果进提示（只在能看图的模型上）。 */
+    val seeImages: List<String> = emptyList(),
 )
 
 /** Everything a tool touches, injected so the tools stay testable on the JVM. */
@@ -117,6 +119,12 @@ class ToolEnv(
     val imageTags: () -> List<PromptTag> = { PromptTags.BUILTIN },
     /** the GUI agent for `screen` (null = not available). */
     val gui: GuiTaskBackend? = null,
+    /** 3.7.1：只读的 config/（记忆、知识库、角色、技能）；null = 没有。 */
+    val config: ConfigView? = null,
+    /** 3.7.1：当前模型能不能看图（read 读图片时用）。 */
+    val vision: Boolean = false,
+    /** 3.7.1：web(save) 的下载器；null = 不可用。 */
+    val downloader: WebDownloader? = null,
 )
 
 /** one stand-alone model call (no chat history), used by process_file. */
@@ -624,12 +632,18 @@ object AgentTools {
      * memory, plan, web_search, screen, skill, generate_image). ActivateTool is internal.
      */
     val all: List<AgentTool> = listOf(
-        ListDirTool, ReadFileTool, WriteFileTool, EditFileTool, SearchLocalTool, MemoryTool, PlanTool, WebSearchTool,
-        ScreenTool, SkillTool, GenerateImageTool, CalculatorTool, ActivateTool,
+        // 3.7.1 拆开版：list · read · write · edit · tidy · web · plan · skill · screen · generate_image（+ memory、calculator、mcp_*）；删 activate
+        ListTool, ReadTool, WriteTool, EditTool, TidyTool, MemoryTool, PlanTool, WebTool,
+        ScreenTool, SkillTool, GenerateImageTool, CalculatorTool,
     )
 
-    /** Older tools still recognised in saved chats and by name (no longer offered to the model). */
+    /**
+     * Older tools still recognised in saved chats and by name (no longer offered to the model).
+     * 3.7.1：list_dir / read_file / write_file / edit_file / search_local / web_search / activate 也退到这里；
+     * 模型再写这些名字时由 [LegacyCalls] 换成新工具执行。
+     */
     private val legacy: List<AgentTool> = listOf(
+        ListDirTool, ReadFileTool, WriteFileTool, EditFileTool, SearchLocalTool, WebSearchTool, ActivateTool,
         SearchFilesTool, RecallTool, WebFetchTool, BrowserTool, PhoneTool,
     )
 
@@ -637,12 +651,15 @@ object AgentTools {
      * tools offered only while their backing exists (kb_search: the knowledge folder has
      * files), so they cost no prompt tokens otherwise. Not in [all] / the settings tool list.
      */
-    val onDemand: List<AgentTool> = listOf(KbSearchTool)
+    val onDemand: List<AgentTool> = emptyList()
+
+    /** 3.7.1：kb_search 并进 list(path="config/knowledge", contains=…)；只留作旧名识别。 */
+    private val retired: List<AgentTool> = listOf(KbSearchTool)
 
     /** the enabled MCP tools (already capped), set by AgentContainer; empty on the JVM. */
     @Volatile var mcp: () -> List<AgentTool> = { emptyList() }
 
-    fun byName(name: String): AgentTool? = all.firstOrNull { it.name == name } ?: onDemand.firstOrNull { it.name == name } ?: legacy.firstOrNull { it.name == name }
+    fun byName(name: String): AgentTool? = all.firstOrNull { it.name == name } ?: onDemand.firstOrNull { it.name == name } ?: legacy.firstOrNull { it.name == name } ?: retired.firstOrNull { it.name == name }
         ?: name.takeIf { it.startsWith("mcp_") }?.let { n -> runCatching { mcp() }.getOrDefault(emptyList()).firstOrNull { it.name == n } }
 
     /**

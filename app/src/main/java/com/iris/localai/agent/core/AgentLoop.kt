@@ -97,13 +97,9 @@ object AgentPrompt {
 
         append("# Tool calls\n")
         append("Call a tool with ONLY this, then stop and wait:\n")
-        if (style == CallStyle.QWEN) {
-            // placeholder example — small models copied the old read_file("notes/todo.md") literally.
-            append("<tool_call>\n{\"name\": \"工具名\", \"arguments\": {\"参数\": \"值\"}}\n</tool_call>\n")
-        } else {
-            append("```tool\n{\"tool\": \"工具名\", \"args\": {\"参数\": \"值\"}}\n```\n")
-        }
-        append("- 不要照抄示例。\n")
+        // 3.7.1：示例用真实工具名和真实参数（实测 2B 会照抄「工具名 / 参数」占位，照抄真实调用至少能跑）
+        val ex = example(tools)
+        append(callBlock(ex.first, ex.second, style)).append('\n')
         append("- One call per reply, valid JSON. Results come in <tool_response>; never write one.\n")
         append("- Only the names below; asked about tools, reply in words.\n\n")
 
@@ -141,6 +137,11 @@ object AgentPrompt {
         } else {
             append("# Tools\nNo tools are enabled; answer in plain text.\n")
         }
+        if (tools.any { it.name == ListTool.name || it.name == ReadTool.name }) {
+            append("\n# Workspace\n")
+            append("- Files live in the workspace; the newest user message lists their names. Paths are relative to it.\n")
+            append("- config/ is read-only: config/memory = long-term memory (change it only with memory), config/knowledge = knowledge base, config/characters = character cards, config/skills = skills.\n")
+        }
         if (planFirst && tools.any { it.name == PlanTool.name }) {
             append("\n# Plan mode\n- For a task with several steps: first call plan(action: set, steps: [...]), then show the plan in one short reply and ask the user to confirm. Start only after the user agrees.\n")
         }
@@ -164,11 +165,39 @@ object AgentPrompt {
         return messages.mapIndexed { idx, m -> if (idx == i) m.copy(content = m.content.trimEnd() + "\n\n" + note) else m }
     }
 
+    /**
+     * 3.7.1：调用示例——第一个开着的工具配一组真实参数（list 在前：照抄也只是列一下工作区）。
+     * 没有对应的工具时用 list。纯函数。
+     */
+    fun example(tools: List<AgentTool>): Pair<String, String> {
+        val names = tools.map { it.name }.toSet()
+        return EXAMPLES.firstOrNull { it.first in names } ?: EXAMPLES.first()
+    }
+
+    /** (工具名, arguments 的 JSON)；按优先顺序。 */
+    val EXAMPLES: List<Pair<String, String>> = listOf(
+        "list" to "{\"path\": \".\"}",
+        "read" to "{\"path\": \"report.md\"}",
+        "web" to "{\"query\": \"今天的新闻\"}",
+        "plan" to "{\"action\": \"show\"}",
+        "skill" to "{\"name\": \"daily-news\"}",
+        "screen" to "{\"task\": \"打开设置\"}",
+        "memory" to "{\"action\": \"add\", \"target\": \"user\", \"content\": \"喜欢喝咖啡\"}",
+        "generate_image" to "{\"prompt\": \"a cat on a sofa\"}",
+        "calculator" to "{\"expression\": \"12*7\"}",
+    )
+
+    /** 一个调用块（Qwen 标签或 ```tool 围栏）。 */
+    fun callBlock(name: String, args: String, style: CallStyle): String =
+        if (style == CallStyle.QWEN) "<tool_call>\n{\"name\": \"$name\", \"arguments\": $args}\n</tool_call>"
+        else "```tool\n{\"tool\": \"$name\", \"args\": $args}\n```"
+
     const val MAX_SKILLS_LISTED = 12
     const val SKILL_DESC_MAX = 100
     /** how phone / schedule take a time (stated once in the tools header). */
     const val TIME_FORMAT = "\"[yyyy-MM-dd ]HH:mm\""
     private val TOOL_ORDER: List<String> by lazy { (AgentTools.all + AgentTools.onDemand).map { it.name } }
+
 
     fun toolResponse(name: String, r: ToolResult): String =
         "<tool_response>\n{\"tool\": \"$name\", \"ok\": ${r.ok}}\n${r.output}\n</tool_response>"
@@ -295,7 +324,7 @@ class AgentLoop(
         val failedRaw = ArrayList<String>()
         var retryStep: AgentStep? = null
         // the tolerant parser fallback recognises exactly the tools of this run.
-        ToolCallParser.knownTools = tools.map { it.name }.toSet()
+        ToolCallParser.knownTools = tools.map { it.name }.toSet() + LegacyCalls.NAMES
         while (true) {
             currentCoroutineContext().ensureActive()
             pendingNotes()?.takeIf { it.isNotBlank() }?.let { injectNote(msgs, it) }
@@ -395,6 +424,11 @@ class AgentLoop(
                     var call = p.call
                     // a misnamed call (ls/cat/…) is fixed to a real tool silently.
                     val avail = tools.map { it.name }.toSet()
+                    // 3.7.1：旧工具名（list_dir / read_file / search_local / web_search …）换成新工具和参数
+                    if (call.name !in avail) LegacyCalls.translate(call.name.trim().lowercase(), call.args)?.takeIf { it.first in avail }?.let { (n, a) ->
+                        android.util.Log.i(AGENT_TAG, "legacy: ${call.name} -> $n")
+                        call = call.copy(name = n, args = a)
+                    }
                     if (call.name !in avail) ToolCallParser.canonicalizeName(call.name, avail)?.let { fixed0 ->
                         android.util.Log.i(AGENT_TAG, "alias: ${call.name} -> $fixed0")
                         call = call.copy(name = fixed0)
@@ -491,7 +525,8 @@ class AgentLoop(
                     // the model's own text (cut at the end of its call), not a rewritten
                     // canonical block: it matches what the engine decoded, so the KV cache is kept.
                     msgs += PromptMessage(PromptMessage.ASSISTANT, rawCall(answer, call))
-                    msgs += PromptMessage(PromptMessage.USER, AgentPrompt.toolResponse(call.name, result))
+                    // 3.7.1 read 图片：图跟着这条工具结果给能看图的模型
+                    msgs += PromptMessage(PromptMessage.USER, AgentPrompt.toolResponse(call.name, result), images = result.seeImages)
                 }
             }
         }

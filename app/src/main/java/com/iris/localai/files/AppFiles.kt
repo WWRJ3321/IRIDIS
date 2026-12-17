@@ -37,8 +37,10 @@ enum class SystemFolder(val dir: String, val label: String) {
     VOICE(StorageLayout.VOICE, I18n.s(R.string.settings_48df35)),
     SKILLS(StorageLayout.SKILLS, I18n.s(R.string.chat_699143)),
     KNOWLEDGE(StorageLayout.KNOWLEDGE, I18n.s(R.string.agent_7e4333)),
+    /** 3.7.1：config/ = 配置（角色、记忆、知识库、技能）；原来的备份与日志在 backup/。 */
     CONFIG(StorageLayout.CONFIG, I18n.s(R.string.files_224e2c)),
-    WORKSPACE(StorageLayout.WORKSPACE, I18n.s(R.string.agent_4fa8c1));
+    WORKSPACE(StorageLayout.WORKSPACE, I18n.s(R.string.agent_4fa8c1)),
+    BACKUP(com.iris.localai.agent.workspace.IridisLayout.BACKUP, I18n.s(R.string.b371_folder_backup));
 
     companion object {
         /** Case-insensitive, like shared storage. */

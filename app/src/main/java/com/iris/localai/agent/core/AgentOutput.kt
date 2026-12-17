@@ -36,7 +36,7 @@ object AgentOutput {
     fun toolTokens(contextTokens: Int): Int = (contextTokens / 16).coerceIn(900, 8000)
 
     /** Tools whose payload is long text the model writes itself. */
-    val WRITE_TOOLS = setOf("write_file")
+    val WRITE_TOOLS = setOf("write_file", "write")
 
     /** What [cutWrite] keeps of [content] (complete lines only) and where the continuation starts. */
     data class Cut(val kept: String, val lines: Int, val lastLine: String)
@@ -63,12 +63,12 @@ object AgentOutput {
         "Note: your reply hit the output length limit, so the content was cut off. " +
             (if (appended) "Appended" else "Saved") + " the first ${cut.lines} complete line(s) to $path; the last saved line is:\n" +
             cut.lastLine.take(200) + "\n" +
-            "Continue with write_file(path=\"$path\", content=<the remaining lines, starting right after that line>, append=true). " +
+            "Continue with write(path=\"$path\", content=<the remaining lines, starting right after that line>, append=true). " +
             "Write long files in parts of about 40 lines, each part its own call with append=true."
 
     /** Model-facing note when nothing usable arrived. */
     fun nothingNote(path: String?): String =
         "Error: your reply hit the output length limit before the content was complete, so nothing was written" +
-            (path?.let { " to $it" } ?: "") + ". Write the file in parts of about 40 lines: the first with write_file(path, content), " +
+            (path?.let { " to $it" } ?: "") + ". Write the file in parts of about 40 lines: the first with write(path, content), " +
             "each next part with append=true."
 }

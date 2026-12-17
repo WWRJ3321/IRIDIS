@@ -62,9 +62,8 @@ class V3070002Test {
 
     @Test fun release() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070002 && g.contains("versionName = \"3.7.0\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.7.0", r.version)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070002 && Regex("versionName = \"3\\.7\\.\\d+\"").containsMatchIn(g))
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.0" } // 3.7.1 起不再是第一条
         assertEquals(7, r.items.size)
         assertTrue(r.items.last().text.startsWith("语义控制板更简洁"))
     }

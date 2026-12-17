@@ -89,6 +89,7 @@ internal fun systemIcon(s: SystemFolder): ImageVector = when (s) {
     SystemFolder.KNOWLEDGE -> IrisIcons.Memory
     SystemFolder.CONFIG -> IrisIcons.Settings
     SystemFolder.WORKSPACE -> IrisIcons.Agent
+    SystemFolder.BACKUP -> IrisIcons.Archive
 }
 
 internal fun styleIcon(s: FileViewStyle): ImageVector = when (s) {

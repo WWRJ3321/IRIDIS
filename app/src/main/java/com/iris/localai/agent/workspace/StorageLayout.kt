@@ -36,7 +36,7 @@ object StorageLayout {
     const val PRIVATE_APP_DIR = "iridis"
 
     /** Names at the root that belong to the app and are never moved into the workspace. */
-    val RESERVED = listOf(MODELS, VOICE, SKILLS, KNOWLEDGE, CONFIG, WORKSPACE, CHARACTERS)
+    val RESERVED = listOf(MODELS, VOICE, SKILLS, KNOWLEDGE, CONFIG, WORKSPACE, CHARACTERS, IridisLayout.BACKUP, IridisLayout.CHATS)
 
     /** Written at the root after a complete migration. */
     const val MARKER = ".iridis-layout-v2"

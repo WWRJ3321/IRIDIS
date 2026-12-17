@@ -138,11 +138,11 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
             voiceRoot = c.voiceStore.root,                        // Download/IRIDIS/voice with 全部文件访问
             voiceClones = File(files, "voice-clones"),            // CloneVoiceStore.root
             workspace = c.agent.workspace.value.root,             // Download/IRIDIS/workspace
-            skillsDir = File(c.agent.appRoot, StorageLayout.SKILLS),
-            knowledgeDir = File(c.agent.appRoot, StorageLayout.KNOWLEDGE),
+            skillsDir = File(com.iris.localai.agent.workspace.IridisLayout.configRoot(c.agent.appRoot), StorageLayout.SKILLS),
+            knowledgeDir = File(com.iris.localai.agent.workspace.IridisLayout.configRoot(c.agent.appRoot), StorageLayout.KNOWLEDGE),
             privateWorkspace = c.agent.privateRoot,
             undo = File(files, "agent-undo"),                     // AgentContainer.undo
-            memory = File(files, "memory"),                       // AgentContainer.memoryDocs
+            memory = c.agent.memoryDocsDir,                       // AgentContainer.memoryDocs（3.7.1 可能在 config/memory）
             conversations = File(files, "conversations"),         // AppContainer.conversations
             attachments = File(files, "attachments"),             // Attachments.dir
             historyDb = listOf("", "-wal", "-shm", "-journal").map { File(db.path + it) },

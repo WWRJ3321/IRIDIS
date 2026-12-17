@@ -2819,4 +2819,15 @@
     <string name="b370_pad_k_window">Ventana</string>
     <string name="b370_pad_row_x">Creatividad</string>
     <string name="b370_pad_row_y">Antirrepetición</string>
+    <string name="b371_folder_backup">Copias y registros</string>
+    <string name="b371_tool_files">Archivos</string>
+    <string name="b371_tool_files_sub">Listar, leer, escribir, editar y ordenar archivos del espacio de trabajo; config/ visible solo lectura. Con «Preguntar»: leer se permite, escribir pregunta, mover y borrar preguntan siempre</string>
+    <string name="b371_tool_web_sub">Buscar en la web y noticias, leer una página o descargar un archivo al espacio de trabajo</string>
+    <string name="b371_tool_calc_sub">Cálculo exacto (desactivado por defecto)</string>
+    <string name="b371_step_download">Descargar %1$s</string>
+    <string name="b371_preview_move">Mover: %1$s → %2$s</string>
+    <string name="b371_preview_undo">\nSe guarda una copia; restáurala con «Deshacer último cambio» en Ajustes › Agente.</string>
+    <string name="b371_n1">Las herramientas de archivos del agente ahora son pocas y fáciles: listar, leer, escribir, editar y ordenar (mover o borrar: siempre te pregunta antes y lo borrado se puede deshacer). La web también es una sola: buscar, leer una página o descargar un archivo al espacio de trabajo. Los nombres antiguos en chats anteriores siguen funcionando.</string>
+    <string name="b371_n2">Si le preguntas por archivos, el agente mira antes de responder: al empezar cada tarea sabe qué archivos hay en el espacio de trabajo, así que ya no dice que la carpeta está vacía ni inventa contenidos. Los modelos que ven imágenes pueden leer las del espacio de trabajo. También puede consultar la memoria y la base de conocimiento (solo lectura); la memoria sigue cambiando solo con la función de memoria.</string>
+    <string name="b371_n3">La carpeta Descargas/IRIDIS está más ordenada: personajes, memoria, base de conocimiento y habilidades van a config, y las copias y registros antiguos a backup. Con «Acceso a todos los archivos» activado, esto se hace una vez al primer inicio y nada con el mismo nombre se sobrescribe (se añade un sufijo); sin él, todo sigue donde estaba. La calculadora ahora viene desactivada; actívala en Ajustes › Agente si la quieres.</string>
 </resources>

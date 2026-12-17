@@ -1205,7 +1205,7 @@ private fun RuntimeRack(vm: SettingsViewModel, onOpen: (SettingsPage) -> Unit) {
             listOf(e.details.activeBackend.label, "${(e.details.contextLength / 1024).coerceAtLeast(1)}K", ResourceTier.of(s.resourceTier).label)
         }.orEmpty(),
         agentMode = ag.agentMode, agentRunning = live.agentRunning, tool = live.tool, toolGroup = live.toolGroup, stepsDone = live.stepsDone,
-        webOn = ag.isEnabled(WebSearchTool) || ag.isEnabled(WebFetchTool),
+        webOn = ag.isEnabled(com.iris.localai.agent.tools.WebTool),
         screenOn = ag.isEnabled(ScreenTool),
         voicePacks = packs.values.count { it == PackState.Installed }, voiceActive = live.voiceActive,
         apiRunning = api.running, apiPort = api.port, apiError = api.error,

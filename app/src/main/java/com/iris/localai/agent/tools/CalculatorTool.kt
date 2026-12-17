@@ -18,6 +18,8 @@ object CalculatorTool : AgentTool {
     override val promptLine = "calculator(expression): exact math: + - * / % ^ ( ), sqrt sin cos tan log ln abs pow exp, pi e (radians). " +
         "ALWAYS call it for ANY arithmetic or numeric result instead of computing yourself"
     override val risk = ToolRisk.SAFE
+    /** 3.7.1（RJ 12-17 定稿）：保留，默认关。 */
+    override val defaultEnabled = false
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
         val expr = Args.str(args, "expression", "expr", "input", "query", "q", "formula", "arg0")?.trim()

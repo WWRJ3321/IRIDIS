@@ -37,6 +37,10 @@ object ChatFiles {
         "write_file" to listOf("path", "file", "file_path", "filename"),
         "edit_file" to listOf("path", "file", "file_path", "filename"),
         "move_file" to listOf("to", "dest", "destination", "target"),
+        // 3.7.1 新名字
+        "write" to listOf("path", "file", "file_path", "filename"),
+        "edit" to listOf("path", "file", "file_path", "filename"),
+        "tidy" to listOf("to", "dest", "destination", "target", "new_path", "new_name"),
     )
     private val MD_IMAGE = Regex("""!\[[^\]]*]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)""")
 

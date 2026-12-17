@@ -20,6 +20,30 @@ object StepTitle {
         val path = s("path", "file", "file_path", "filename")
         val q = s("query", "q", "keywords", "keyword", "search", "text")
         return when (tool) {
+            // 3.7.1 新工具
+            "list" -> {
+                val c = s("contains", "query", "text", "q", "keyword"); val n = s("name", "glob", "pattern", "filename")
+                (c ?: n)?.let { I18n.s(R.string.agent_903083, clip(it)) }
+                    ?: path?.takeIf { it != "." && it != "/" }?.let { I18n.s(R.string.agent_ae3538, name(it)) } ?: I18n.s(R.string.agent_e976e3)
+            }
+            "read" -> path?.let { I18n.s(R.string.agent_1b8f12, name(it)) } ?: I18n.s(R.string.agent_e34255)
+            "write" -> path?.let { I18n.s(R.string.agent_999937, name(it)) } ?: I18n.s(R.string.agent_494a9a)
+            "edit" -> path?.let { I18n.s(R.string.agent_14a469, name(it)) } ?: I18n.s(R.string.agent_5c3b53)
+            "tidy" -> when (TidyTool.action(args)) {
+                "move" -> {
+                    val a = s("path", "from", "src", "source"); val b = s("to", "dest", "destination", "target", "new_path", "new_name")
+                    if (a != null && b != null) I18n.s(R.string.agent_643a55, name(a), name(b)) else I18n.s(R.string.agent_6ccecd)
+                }
+                else -> path?.let { I18n.s(R.string.agent_80ba6b, name(it)) } ?: I18n.s(R.string.agent_53518c)
+            }
+            "web" -> {
+                val u = s("url", "link", "href")
+                when {
+                    u != null && WebTool.saveArg(args) != null -> I18n.s(R.string.b371_step_download, site(u))
+                    u != null && q == null -> I18n.s(R.string.agent_9a907c, site(u))
+                    else -> q?.let { I18n.s(R.string.agent_0ac9ac, clip(it)) } ?: I18n.s(R.string.agent_7ad823)
+                }
+            }
             "web_search" -> q?.let { I18n.s(R.string.agent_0ac9ac, clip(it)) } ?: I18n.s(R.string.agent_7ad823)
             "search_files" -> q?.let { I18n.s(R.string.agent_903083, clip(it)) } ?: I18n.s(R.string.agent_6c84cd)
             "recall" -> q?.let { I18n.s(R.string.agent_d78dcc, clip(it)) } ?: I18n.s(R.string.agent_548431)

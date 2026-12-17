@@ -259,13 +259,13 @@ object SearchText {
 
     /** the expanded card without the model-facing instruction and notes. */
     fun forPeople(tool: String, detail: String): String =
-        if (tool != "web_search" || !detail.contains("Search results for")) detail
+        if ((tool != "web_search" && tool != "web") || !detail.contains("Search results for")) detail
         else detail.substringAfter("Search results for").substringAfter('\n').trimStart('\n')
 
     fun render(q: String, hits: List<SearchHit>): String = buildString {
         // tells the model to answer from the snippets (it used to read "read a page for
         // details" as the next step and kept fetching until the step limit).
-        append("Search results for \"").append(q).append("\" (today is ").append(java.time.LocalDate.now()).append("; answer from these, citing them inline as [1], [2]; web_fetch a url only if more detail is needed):\n")
+        append("Search results for \"").append(q).append("\" (today is ").append(java.time.LocalDate.now()).append("; answer from these, citing them inline as [1], [2]; web(url) a page only if more detail is needed):\n")
         hits.forEachIndexed { i, h ->
             append(i + 1).append(". ").append(h.title)
             val meta = listOf(h.source, h.date).filter { it.isNotBlank() }.joinToString(", ")
@@ -282,7 +282,7 @@ object SearchText {
     fun needsWeb(text: String): Boolean = NEEDS_WEB.containsMatchIn(text)
 
     /** The tools that can reach the internet. */
-    val NETWORK_TOOLS = setOf("web_search", "web_fetch", "browser")
+    val NETWORK_TOOLS = setOf("web_search", "web_fetch", "browser", "web")
 }
 
 /** the notice shown when the user asks for something online that the current mode cannot reach. Pure. */

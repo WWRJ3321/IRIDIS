@@ -2819,4 +2819,15 @@
     <string name="b370_pad_k_window">視窗</string>
     <string name="b370_pad_row_x">發散度</string>
     <string name="b370_pad_row_y">防重複</string>
+    <string name="b371_folder_backup">備份與日誌</string>
+    <string name="b371_tool_files">檔案</string>
+    <string name="b371_tool_files_sub">列出、讀取、寫入、修改、整理工作區檔案，也能查看 config/（唯讀）。「詢問」時讀不問、寫要問；移動和刪除每次都問</string>
+    <string name="b371_tool_web_sub">搜網頁、讀網頁、下載檔案到工作區</string>
+    <string name="b371_tool_calc_sub">精確計算數學運算式（預設關）</string>
+    <string name="b371_step_download">下載 %1$s</string>
+    <string name="b371_preview_move">移動：%1$s → %2$s</string>
+    <string name="b371_preview_undo">\n刪除前會備份，可在 設定 › 智慧體 裡「撤銷上次修改」恢復。</string>
+    <string name="b371_n1">智慧體的檔案工具重新整理成好記的幾個：列出、讀取、寫入、修改、整理（移動或刪除，每次都先問你，刪了也能撤銷），聯網也合成一個，能搜、能讀網頁，還能把檔案下載到工作區。舊對話裡的舊工具名照樣能用。</string>
+    <string name="b371_n2">問到檔案時智慧體會先看再答：每次任務開頭它就知道工作區裡有哪些檔案，不會再說「資料夾是空的」或編造檔案內容；能看圖的模型還能直接讀工作區裡的圖片。記憶和知識庫它也能查看（唯讀），改記憶仍然只透過記憶功能。</string>
+    <string name="b371_n3">「下載/IRIDIS」資料夾更整齊了：角色、記憶、知識庫、技能都放進 config，原來的備份和日誌放進 backup。開啟了「全部檔案存取」時第一次啟動會自動整理一次，重名的檔案不會被覆蓋（會加「（迁移）」）；沒開啟時一切照舊放在原處。計算機工具預設關了，需要可以在 設定 › 智慧體 開啟。</string>
 </resources>
