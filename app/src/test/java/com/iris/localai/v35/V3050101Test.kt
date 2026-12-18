@@ -161,7 +161,7 @@ class V3050101Test {
 
     // ---- B I-029 ----
     @Test fun splashEndsInLmGradient() {
-        assertEquals(0xFF818EE3L, SplashSpec.LM_START); assertEquals(0xFF4BA6D0L, SplashSpec.LM_END)
+        assertEquals(0xFF5B6FF5L, SplashSpec.LM_START); assertEquals(0xFF1FA8E8L, SplashSpec.LM_END)
         assertEquals(0f, SplashSpec.lmMix(SplashSpec.COLOR_SETTLE_START_MS), 1e-4f)
         assertEquals(1f, SplashSpec.lmMix(SplashSpec.TOTAL_MS.toFloat()), 1e-4f)
         // 收尾渐变与桌面图标前景同一组端点
@@ -175,7 +175,7 @@ class V3050101Test {
 
     @Test fun inAppMarkUsesLmGradient() {
         val lm = res("drawable/ic_iris_mark_lm.xml")
-        assertTrue(lm.contains("#FF818EE3") && lm.contains("#FF4BA6D0"))
+        assertTrue(lm.contains("#FF5B6FF5") && lm.contains("#FF1FA8E8"))
         // 同一形状
         val d = Regex("pathData=\"([^\"]+)\"")
         assertEquals(d.find(res("drawable/ic_iris_mark.xml"))!!.groupValues[1], d.find(lm)!!.groupValues[1])
@@ -193,7 +193,7 @@ class V3050101Test {
         assertTrue(welcome.contains("R.drawable.ic_iris_mark_lm")); assertFalse(welcome.contains("IridisBrand.MARK"))
         // 字标彩色 I 同一渐变
         val wm = res("drawable/iridis_wordmark_accent.xml")
-        assertTrue(wm.contains("#FF818EE3") && wm.contains("#FF4BA6D0")); assertFalse(wm.contains("5660F0"))
+        assertTrue(wm.contains("#FF5B6FF5") && wm.contains("#FF1FA8E8")); assertFalse(wm.contains("5660F0"))
     }
 
     @Test fun handoffTracksLiveTarget() {

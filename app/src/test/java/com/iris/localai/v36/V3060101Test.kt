@@ -52,7 +52,7 @@ class V3060101Test {
 
     @Test fun wired() {
         val p = src("ui/chat/ChatScreenParts.kt")
-        assertTrue(p.contains("TypewriterGreeting(HomeMotion.line(greet, murmurs, tick, lineSeed))")) // 3.7.2 问候轮换
+        assertTrue(p.contains("TypewriterGreeting(HomeMotion.line(greet, idle, tick, lineSeed, poke))")) // 3.7.2 问候轮换
         assertTrue(p.contains("getCursorRect"))
         assertTrue(p.contains("repeat(HomeMotion.FLOAT_CYCLES)"))
         assertTrue(p.contains("squish.snapTo(HomeMotion.SQUISH)"))

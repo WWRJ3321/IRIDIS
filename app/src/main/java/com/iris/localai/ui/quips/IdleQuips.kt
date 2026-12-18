@@ -90,6 +90,31 @@ object IdleQuips {
         else -> MURMUR_EN
     } + I18n.s(com.iris.localai.R.string.b351_iris_flower) // 3.5.1：「IRIDIS 是鸢尾花的意思」（RJ 12-11 改回花名），6 种语言都有这一句
 
+    /**
+     * 3.7.2 第 2 包（RJ 12-18 13:28 截图：没点它却自己冒出「别戳啦，我在呢」）：主页问候分两类——
+     * [homeIdle] 是没人碰时每 10 秒轮换的话；[pokes] 只在连点 LOGO 5 下时说（「别戳啦」这类）。「你发现了一个彩蛋」不再用（已不算彩蛋）。
+     */
+    private val HOME_ZH = listOf(
+        "我住在你手机里，不联网也能聊", "今天也要好好吃饭", "偷偷告诉你：长按思考可以调档位", "想到什么就问吧", "今天想聊点什么？",
+    )
+    private val HOME_TW = listOf("我住在你手機裡，不聯網也能聊", "今天也要好好吃飯", "偷偷告訴你：長按思考可以調檔位", "想到什麼就問吧", "今天想聊點什麼？")
+    private val HOME_EN = listOf("I live on your phone, no internet needed", "Don't forget to eat well today", "Tip: long-press Think to pick a level", "Ask me anything", "What shall we talk about today?")
+    private val POKE_ZH = listOf("别戳啦，我在呢", "转晕了…", "再点就要收费了（骗你的）", "痒，别戳了")
+    private val POKE_TW = listOf("別戳啦，我在呢", "轉暈了…", "再點就要收費了（騙你的）", "癢，別戳了")
+    private val POKE_EN = listOf("Stop poking, I'm here", "So dizzy…", "One more tap costs extra (kidding)", "That tickles!")
+
+    /** 没人碰时主页轮换的话：日常几句 + 清晨 / 深夜问候（按钟点）+「IRIDIS 是鸢尾花的意思」。不含戳它的话。 */
+    fun homeIdle(lang: String = I18n.uiLang(), hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)): List<String> {
+        val zh = lang.startsWith("zh")
+        val base = when { lang == "zh-TW" -> HOME_TW; zh -> HOME_ZH; else -> HOME_EN }
+        val night = if (hour in 0..4) (if (zh) NIGHT_ZH else NIGHT_EN) else emptyList()
+        val morning = if (hour in 6..8) (if (zh) MORNING_ZH else MORNING_EN) else emptyList()
+        return base + night + morning + I18n.s(com.iris.localai.R.string.b351_iris_flower)
+    }
+
+    /** 连点 LOGO 5 下时说的话。 */
+    fun pokes(lang: String = I18n.uiLang()): List<String> = when { lang == "zh-TW" -> POKE_TW; lang.startsWith("zh") -> POKE_ZH; else -> POKE_EN }
+
     /** 第 [tick] 次轮换显示哪一句（同一 [seed] 顺序固定，不连续重复）。 */
     fun at(lines: List<String>, tick: Int, seed: Int): String {
         if (lines.isEmpty()) return ""

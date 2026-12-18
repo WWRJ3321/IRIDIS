@@ -5,7 +5,6 @@ import com.iris.localai.data.UpdateNotes
 import com.iris.localai.ui.chat.HistoryLag
 import com.iris.localai.ui.chat.HomeMotion
 import com.iris.localai.ui.splash.IridisBrand
-import com.iris.localai.ui.splash.SplashSpec
 import com.iris.localai.ui.tour.TourId
 import com.iris.localai.ui.tour.TourSteps
 import kotlinx.serialization.json.Json
@@ -53,31 +52,45 @@ class V3070201Test {
         // 之后都是碎碎念、相邻两句不重复
         var prev = HomeMotion.line("你好", m, 1, 7)
         for (t in 2..20) { val cur = HomeMotion.line("你好", m, t, 7); assertTrue(cur in m); assertNotEquals(prev, cur); prev = cur }
+        // 刚连点 5 下：先说戳它的话
+        assertEquals("别戳啦", HomeMotion.line("你好", m, 3, 7, poke = "别戳啦"))
+    }
+
+    // 3.7.2 第 2 包（RJ 12-18 13:28：没点它却冒出「别戳啦，我在呢」）：轮换的话和戳它的话分开
+    @Test fun idleAndPokeSplit() {
+        for (lang in listOf("zh-CN", "zh-TW", "en")) for (h in listOf(3, 7, 15)) {
+            val idle = com.iris.localai.ui.quips.IdleQuips.homeIdle(lang, h)
+            val pokes = com.iris.localai.ui.quips.IdleQuips.pokes(lang)
+            assertTrue(idle.size >= 5); assertTrue(pokes.size >= 3)
+            assertTrue(idle.none { it in pokes })
+            for (bad in listOf("戳", "Poking", "poking", "彩蛋", "彩蛋", "easter egg", "收费", "收費", "costs extra", "晕", "暈", "dizzy")) assertTrue("$lang $bad", idle.none { it.contains(bad) })
+        }
+        assertTrue(com.iris.localai.ui.quips.IdleQuips.pokes("zh-CN").contains("别戳啦，我在呢"))
+        assertTrue(com.iris.localai.ui.quips.IdleQuips.homeIdle("zh-CN", 3).any { it.contains("早点睡") || it.contains("注意休息") || it.contains("调暗") })
     }
 
     @Test fun greetingWiredNoLongerEgg() {
         val p = src("ui/chat/ChatScreenParts.kt")
-        assertTrue(p.contains("LaunchedEffect(tick) { delay(HomeMotion.ROTATE_MS); tick++ }"))
+        assertTrue(p.contains("LaunchedEffect(tick, pokeN) { delay(HomeMotion.ROTATE_MS); poke = null; tick++ }"))
+        assertTrue(p.contains("IdleQuips.homeIdle()") && p.contains("IdleQuips.pokes()"))
+        assertFalse(p.contains("IdleQuips.murmurs()"))
         assertTrue(p.contains("taps >= HomeMotion.ROTATE_TAPS"))
         assertFalse(p.contains("taps >= 7"))
         assertFalse(p.contains("home-spin"))
         assertFalse(p.contains("murmur ?: greet"))
     }
 
-    // ---------------------------------------------------------------- ③ LOGO 混色淡化
-    @Test fun logoGradientSofter() {
-        assertEquals(0xFF818EE3L, IridisBrand.GRADIENT_START); assertEquals(0xFF4BA6D0L, IridisBrand.GRADIENT_END)
-        assertEquals(IridisBrand.GRADIENT_START, SplashSpec.LM_START); assertEquals(IridisBrand.GRADIENT_END, SplashSpec.LM_END)
-        assertEquals(0xFF5B6FF5L, IridisBrand.MARK) // 单色不变
-        for (f in listOf("drawable/ic_iris_mark_lm.xml", "drawable/iridis_wordmark_accent.xml")) {
-            val x = res(f); assertTrue(f, x.contains("android:startColor=\"#FF818EE3\" android:endColor=\"#FF4BA6D0\"")); assertFalse(f, x.contains("Color=\"#FF1FA8E8\"")) // 注释里可以提旧色
-        }
-        val fg = res("drawable/ic_launcher_foreground.xml")
-        assertTrue(fg.contains("android:startColor=\"#818EE3\" android:endColor=\"#4BA6D0\"")); assertFalse(fg.contains("Color=\"#1FA8E8\""))
-        // 确实比原来淡：两端饱和度都变低
-        fun sat(c: Long): Float { val r = ((c shr 16) and 0xFF) / 255f; val g = ((c shr 8) and 0xFF) / 255f; val b = (c and 0xFF) / 255f
-            val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val l = (mx + mn) / 2; return if (mx == mn) 0f else (mx - mn) / (1 - kotlin.math.abs(2 * l - 1)) }
-        assertTrue(sat(0xFF818EE3L) < sat(0xFF5B6FF5L)); assertTrue(sat(0xFF4BA6D0L) < sat(0xFF1FA8E8L))
+    // ---------------------------------------------------------------- ③ 桌面图标背景混色淡化（标志本身不变，RJ 12-18 13:30 更正）
+    @Test fun iconBackgroundSofterMarkUnchanged() {
+        assertEquals(0xFF5B6FF5L, IridisBrand.GRADIENT_START); assertEquals(0xFF1FA8E8L, IridisBrand.GRADIENT_END)
+        assertTrue(res("drawable/ic_iris_mark_lm.xml").contains("android:startColor=\"#FF5B6FF5\" android:endColor=\"#FF1FA8E8\""))
+        assertTrue(res("drawable/ic_launcher_foreground.xml").contains("android:startColor=\"#5B6FF5\" android:endColor=\"#1FA8E8\""))
+        val bg = res("drawable/ic_launcher_background.xml")
+        // 三团混色：最浓处透明度 ×0.75（F2→B6、E6→AC），半径 ×1.2（78/74/70 → 94/89/84）
+        for (c in listOf("#B6BDEBF5", "#ACF4CDEF", "#B6D9CEFF")) assertTrue(c, bg.contains("android:color=\"$c\""))
+        for (c in listOf("#F2BDEBF5", "#E6F4CDEF", "#F2D9CEFF")) assertFalse(c, bg.contains(c))
+        for (r in listOf(94, 89, 84)) assertTrue("$r", bg.contains("android:gradientRadius=\"$r\""))
+        assertTrue(bg.contains("#F4F2FF"))
     }
 
     // ---------------------------------------------------------------- ④ 聊天记录滑动延迟
@@ -116,7 +129,7 @@ class V3070201Test {
     // ---------------------------------------------------------------- 版本 / 更新说明
     @Test fun versionAndNotes() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3070201") && g.contains("versionName = \"3.7.2\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070201 && g.contains("versionName = \"3.7.2\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals("3.7.2", r.version); assertEquals(4, r.items.size)
         for (it in r.items) for (bad in listOf("homeSolarOn", "HistoryLag", "graphicsLayer", "Kotlin", "versionCode", "未测试")) assertFalse(bad, it.text.contains(bad))

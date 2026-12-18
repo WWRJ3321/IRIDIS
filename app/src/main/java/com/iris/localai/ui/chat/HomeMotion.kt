@@ -27,9 +27,12 @@ internal object HomeMotion {
     /** 连点时两下之间最多隔多久（毫秒）。 */
     const val TAP_GAP_MS = 600L
 
-    /** 第 [tick] 句：0 = 问候（节日当天是节日问候），之后按 [com.iris.localai.ui.quips.IdleQuips.at] 轮换碎碎念（不连续重复）。 */
-    fun line(greet: String, murmurs: List<String>, tick: Int, seed: Int): String =
-        if (tick <= 0 || murmurs.isEmpty()) greet else com.iris.localai.ui.quips.IdleQuips.at(murmurs, tick - 1, seed)
+    /**
+     * 第 [tick] 句：0 = 问候（节日当天是节日问候），之后按 [com.iris.localai.ui.quips.IdleQuips.at] 轮换 [idle]（不连续重复）。
+     * 3.7.2 第 2 包：[poke] ≠ null（刚连点 5 下）时先说它，10 秒后回到轮换；轮换里不再有「别戳啦」这类话。
+     */
+    fun line(greet: String, idle: List<String>, tick: Int, seed: Int, poke: String? = null): String =
+        poke ?: if (tick <= 0 || idle.isEmpty()) greet else com.iris.localai.ui.quips.IdleQuips.at(idle, tick - 1, seed)
 
     private const val PUNCT = "，。！？、,.!?…~～：:；;"
 

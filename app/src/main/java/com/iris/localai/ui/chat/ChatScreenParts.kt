@@ -176,6 +176,8 @@ internal fun ChatEmptyState(
         var taps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         var lastTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var pokeN by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var poke by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
         val lineSeed = remember { kotlin.random.Random.nextInt(1 shl 20) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         // 3.6.1 动态标志（HomeMotion）：出现时转着长出来，轻浮两下就停；点一下压扁再弹起
@@ -226,7 +228,8 @@ internal fun ChatEmptyState(
                     lastTap = now
                     if (taps >= HomeMotion.ROTATE_TAPS) {
                         taps = 0
-                        tick++
+                        poke = com.iris.localai.ui.quips.IdleQuips.at(com.iris.localai.ui.quips.IdleQuips.pokes(), pokeN, lineSeed)
+                        pokeN++
                         if (!reduce) scope.launch { spin.snapTo(0f); spin.animateTo(360f, IrisMotion.Gentle.float()) }
                     }
                 }
@@ -235,11 +238,11 @@ internal fun ChatEmptyState(
         Spacer(Modifier.height(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_GAP_DP.dp))
         // 3.2.0 节日彩蛋：节日当天换成节日问候。
         val greet = remember { com.iris.localai.ui.quips.Holidays.greeting(java.time.LocalDate.now(), I18n.uiLang()) ?: I18n.s(R.string.chat_61295b) }
-        // 3.7.2：每 10 秒换一句；tick 一变（含连点 5 下）计时重来
-        val murmurs = remember { com.iris.localai.ui.quips.IdleQuips.murmurs() }
-        LaunchedEffect(tick) { delay(HomeMotion.ROTATE_MS); tick++ }
+        // 3.7.2：没人碰时每 10 秒换一句（homeIdle，不含戳它的话）；连点 5 下说一句 pokes，计时重来，10 秒后回到轮换
+        val idle = remember { com.iris.localai.ui.quips.IdleQuips.homeIdle() }
+        LaunchedEffect(tick, pokeN) { delay(HomeMotion.ROTATE_MS); poke = null; tick++ }
         // 3.6.1：问候一个字一个字打出来（HomeMotion），碎碎念 / 节日问候也一样
-        TypewriterGreeting(HomeMotion.line(greet, murmurs, tick, lineSeed))
+        TypewriterGreeting(HomeMotion.line(greet, idle, tick, lineSeed, poke))
         GetStartedCard(engine)
     }
 }

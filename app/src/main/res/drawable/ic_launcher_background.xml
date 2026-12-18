@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 3.7.2（RJ 12-18「logo 的混色是背景、不是标本身」）：桌面图标背景三团混色淡一点（透明度 ×0.75）、混得更开（半径 ×1.2）；前景标志颜色不变。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
@@ -6,36 +7,36 @@
     <path android:fillColor="#F4F2FF" android:pathData="M0,0h108v108h-108z"/>
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="92" android:centerY="22" android:gradientRadius="78">
-                <item android:offset="0" android:color="#F2BDEBF5"/>
-                <item android:offset="0.2" android:color="#DABDEBF5"/>
-                <item android:offset="0.4" android:color="#A5BDEBF5"/>
-                <item android:offset="0.6" android:color="#61BDEBF5"/>
-                <item android:offset="0.8" android:color="#22BDEBF5"/>
+            <gradient android:type="radial" android:centerX="92" android:centerY="22" android:gradientRadius="94">
+                <item android:offset="0" android:color="#B6BDEBF5"/>
+                <item android:offset="0.2" android:color="#A4BDEBF5"/>
+                <item android:offset="0.4" android:color="#7CBDEBF5"/>
+                <item android:offset="0.6" android:color="#49BDEBF5"/>
+                <item android:offset="0.8" android:color="#1ABDEBF5"/>
                 <item android:offset="1" android:color="#00BDEBF5"/>
             </gradient>
         </aapt:attr>
     </path>
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="14" android:centerY="58" android:gradientRadius="74">
-                <item android:offset="0" android:color="#E6F4CDEF"/>
-                <item android:offset="0.2" android:color="#CFF4CDEF"/>
-                <item android:offset="0.4" android:color="#9CF4CDEF"/>
-                <item android:offset="0.6" android:color="#5CF4CDEF"/>
-                <item android:offset="0.8" android:color="#20F4CDEF"/>
+            <gradient android:type="radial" android:centerX="14" android:centerY="58" android:gradientRadius="89">
+                <item android:offset="0" android:color="#ACF4CDEF"/>
+                <item android:offset="0.2" android:color="#9BF4CDEF"/>
+                <item android:offset="0.4" android:color="#75F4CDEF"/>
+                <item android:offset="0.6" android:color="#45F4CDEF"/>
+                <item android:offset="0.8" android:color="#18F4CDEF"/>
                 <item android:offset="1" android:color="#00F4CDEF"/>
             </gradient>
         </aapt:attr>
     </path>
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="56" android:centerY="104" android:gradientRadius="70">
-                <item android:offset="0" android:color="#F2D9CEFF"/>
-                <item android:offset="0.2" android:color="#DAD9CEFF"/>
-                <item android:offset="0.4" android:color="#A5D9CEFF"/>
-                <item android:offset="0.6" android:color="#61D9CEFF"/>
-                <item android:offset="0.8" android:color="#22D9CEFF"/>
+            <gradient android:type="radial" android:centerX="56" android:centerY="104" android:gradientRadius="84">
+                <item android:offset="0" android:color="#B6D9CEFF"/>
+                <item android:offset="0.2" android:color="#A4D9CEFF"/>
+                <item android:offset="0.4" android:color="#7CD9CEFF"/>
+                <item android:offset="0.6" android:color="#49D9CEFF"/>
+                <item android:offset="0.8" android:color="#1AD9CEFF"/>
                 <item android:offset="1" android:color="#00D9CEFF"/>
             </gradient>
         </aapt:attr>

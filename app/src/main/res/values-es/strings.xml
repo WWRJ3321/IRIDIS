@@ -2835,6 +2835,6 @@
     <string name="tour372_solar_b">En Apariencia puedes activar un fondo de planetas cuadrados que giran despacio. Después, mantén pulsado un espacio vacío dos segundos para moverlo arriba o abajo; cerca del logo vuelve solo.</string>
     <string name="b372_n1">El fondo de planetas cuadrados de la pantalla de inicio ahora viene desactivado; puedes activarlo en Ajustes › Apariencia.</string>
     <string name="b372_n2">El saludo de inicio cambia cada 10 segundos, y al tocar el logo 5 veces cambia al momento.</string>
-    <string name="b372_n3">Los colores del logo y del icono son un poco más suaves.</string>
+    <string name="b372_n3">El fondo del icono de la app tiene colores un poco más suaves y mejor mezclados.</string>
     <string name="b372_n4">El historial de chats del panel lateral se desplaza con más elasticidad: las filas siguen al dedo con un ligero retraso, las más lejanas un poco más, y vuelven a su sitio al parar.</string>
 </resources>

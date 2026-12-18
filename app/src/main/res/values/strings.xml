@@ -2836,6 +2836,6 @@
     <string name="tour372_solar_b">「外观」里可以打开会转的方块太阳系背景。打开后在主页空白处按住两秒，就能上下拖动它的位置，拖回 LOGO 附近会自动吸回去。</string>
     <string name="b372_n1">主页背景的方块太阳系改成默认关闭，想要可以在 设置 › 外观 里打开。</string>
     <string name="b372_n2">主页的问候语每 10 秒换一句，连点 5 下 LOGO 也能马上换一句。</string>
-    <string name="b372_n3">LOGO 和桌面图标的混色淡了一些，看起来更柔和。</string>
+    <string name="b372_n3">桌面图标背景的混色淡了一些、过渡更柔和。</string>
     <string name="b372_n4">侧栏聊天记录滑动更有弹性：每一行会稍微慢半拍再跟上，离手指越远慢得越多，停下时顺着曲线归位。</string>
 </resources>

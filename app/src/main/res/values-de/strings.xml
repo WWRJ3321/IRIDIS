@@ -2835,6 +2835,6 @@
     <string name="tour372_solar_b">Unter Darstellung lässt sich ein Hintergrund mit langsam kreisenden eckigen Planeten einschalten. Danach eine leere Stelle zwei Sekunden halten, um ihn hoch oder runter zu ziehen; nahe am Logo rastet er ein.</string>
     <string name="b372_n1">Der Hintergrund mit eckigen Planeten auf der Startseite ist jetzt standardmäßig aus; unter Einstellungen › Darstellung lässt er sich einschalten.</string>
     <string name="b372_n2">Die Begrüßung auf der Startseite wechselt jetzt alle 10 Sekunden; fünfmal aufs Logo tippen wechselt sie sofort.</string>
-    <string name="b372_n3">Logo und App-Symbol haben etwas sanftere Farben.</string>
+    <string name="b372_n3">Der Hintergrund des App-Symbols ist etwas zarter und die Farben gehen weicher ineinander über.</string>
     <string name="b372_n4">Der Chatverlauf in der Seitenleiste scrollt federnder: Zeilen folgen dem Finger leicht verzögert, entferntere etwas mehr, und gleiten beim Anhalten zurück.</string>
 </resources>

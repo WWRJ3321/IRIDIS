@@ -113,8 +113,8 @@ class V3050102Test {
         assertFalse(src("ui/components/TierSlider.kt").contains("horizontalGradient"))
         assertFalse(src("ui/files/CardStackFileView.kt").contains("linearGradient"))
         // 品牌标志本身保留渐变
-        assertTrue(res("drawable/ic_iris_mark_lm.xml").contains("#FF4BA6D0")) // 3.7.2 混色淡化
-        assertTrue(res("drawable/iridis_wordmark_accent.xml").contains("#FF4BA6D0")) // 3.7.2 混色淡化
+        assertTrue(res("drawable/ic_iris_mark_lm.xml").contains("#FF1FA8E8"))
+        assertTrue(res("drawable/iridis_wordmark_accent.xml").contains("#FF1FA8E8"))
         assertTrue(src("ui/splash/IridisSplash.kt").contains("Brush.linearGradient"))
     }
 

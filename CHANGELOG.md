@@ -6,15 +6,16 @@
 
 - 主页背景的方块太阳系改成默认关闭，想要可以在 设置 › 外观 里打开。
 - 主页的问候语每 10 秒换一句，连点 5 下 LOGO 也能马上换一句。
-- LOGO 和桌面图标的混色淡了一些，看起来更柔和。
+- 桌面图标背景的混色淡了一些、过渡更柔和。
 - 侧栏聊天记录滑动更有弹性：每一行会稍微慢半拍再跟上，离手指越远慢得越多，停下时顺着曲线归位。
 
 ### 3.7.2 技术说明（3070201）
 
 - 太阳系背景默认关：AppSettings.homeSolar → 新键 homeSolarOn（默认 false）。设置存档 encodeDefaults = true，老键人人存着 true，只改默认值关不掉，所以换键；老键被 ignoreUnknownKeys 忽略，所有人升级后先关着。新手引导 SOLAR 一步说明换成 tour372_solar_b（外观里可以打开），目标仍是 LOGO。
 - 主页问候：取消 3.2.0「连点 7 下」彩蛋（不再记 eggsFound「home-spin」）；HomeMotion.ROTATE_MS = 10 s 轮换一句，连点 ROTATE_TAPS = 5 下（两下间隔 < 600 ms）立刻换一句并转一圈，tick 变化后计时重来（LaunchedEffect(tick)）。第 0 句是问候（节日当天节日问候），之后按 IdleQuips.at 轮换碎碎念（随机种子、不连续重复）。HomeMotion.line 纯函数。
-- LOGO 混色：IridisBrand.GRADIENT_START/END（开屏 LM_*）、ic_iris_mark_lm、ic_launcher_foreground、iridis_wordmark_accent 统一由 #5B6FF5→#1FA8E8 改 #818EE3→#4BA6D0（两端 HSL 饱和度 ×0.72、亮度 +4%）；单色 IridisBrand.MARK / ic_iris_mark 不变。
+- 桌面图标背景混色（RJ 12-18 13:30 更正：说的是图标背景，不是标志本身）：ic_launcher_background 三团径向混色（青 #BDEBF5、粉 #F4CDEF、淡紫 #D9CEFF）各档透明度 ×0.75、半径 ×1.2（78/74/70 → 94/89/84），更淡、混得更开；标志渐变 #5B6FF5→#1FA8E8（App 内、开屏、字标、桌面图标前景）保持原样。
 - 聊天记录滑动延迟：HistoryLag（纯函数）+ HistoryDrawer 接线。列表视口加一层 NestedScrollConnection，onPostScroll 拿列表实际滚动量累计落后量（GAIN 0.15，上限 10 dp，方向与滚动相反），只在落后量不为 0 时逐帧指数衰减（TAU 120 ms，< 0.3 px 归零停帧）；每行 / 分组标题 / 搜索结果 translationY 加 落后量 × weight（手指下那行 0，6 行外 1；手指行号取 fingerHolder 在 visibleItemsInfo 里的位置，惯性滑动沿用最后一次）。系统关动画、生成中（LocalDecorativeMotion）、回收站、拖动排序中不做。只改 graphicsLayer，不触发重组。
+- 3070202（RJ 12-18 13:28 截图：没点 LOGO 却自己冒出「别戳啦，我在呢」）：主页的话分两类——IdleQuips.homeIdle（日常几句 + 清晨 / 深夜问候按钟点 +「鸢尾花」）每 10 秒轮换；IdleQuips.pokes（别戳啦 / 转晕了 / 再点要收费 / 痒）只在连点 5 下时说，计时重来，10 秒后回到轮换（LaunchedEffect(tick, pokeN)）。「你发现了一个彩蛋」不再用。murmurs() 保留未用。
 - 测试：新增 v37/V3070201Test；旧测试按新行为改（V3060101Test、V3060301Test、V3060702Test、V3060703Test、V3070001Test、V3050002Test、V3050101Test、V3050102Test）。
 
 ## 3.7.1
