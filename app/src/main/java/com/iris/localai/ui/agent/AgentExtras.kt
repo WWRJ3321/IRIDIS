@@ -382,7 +382,7 @@ fun LogExportRows() {
     })
     Divider()
     // 3.4.0：以文本分享（ACTION_SEND text/plain），过长只带最近部分并注明
-    SettingsRow(I18n.s(R.string.v340_log_share), subtitle = I18n.s(R.string.v340_log_share_sub), onClick = {
+    SettingsRow(I18n.s(R.string.v340_log_share), onClick = {
         scope.launch {
             val text = withContext(Dispatchers.IO) {
                 runCatching { com.iris.localai.util.io.LogShare.trim(LogExport.collect(), I18n.s(R.string.v340_log_cut)) }.getOrNull()

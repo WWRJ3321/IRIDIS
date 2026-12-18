@@ -112,7 +112,6 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
     fun f2(v: Float) = String.format(Locale.US, "%.2f", v)
     var editPrompt by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf(false) } // 2.5.5
-    var editSeed by remember { mutableStateOf(false) }
     var pickMmproj by remember { mutableStateOf(false) }
     var mmprojTick by remember { mutableIntStateOf(0) }
     // copying a projector takes a while and could fail; both used to be invisible.
@@ -338,9 +337,9 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                 // ---- Sampling ----
                 SectionTitle(I18n.s(R.string.models_42ac9b))
                 // 3.7.0 二维语义控制板：只写这个引擎支持的项（单模型覆盖）
+                // 3.7.3：Min-P / 惩罚窗口 / Presence 固定默认，不再联动
                 val padMask = com.iris.localai.data.SemanticPad.Mask(
-                    minP = features.minP, repeatPenalty = features.repeatPenalty,
-                    repeatLastN = model.format == ModelFormat.GGUF, presence = features.presenceFrequency,
+                    minP = false, repeatPenalty = features.repeatPenalty, repeatLastN = false, presence = false,
                 )
                 SettingsGroup {
                     com.iris.localai.ui.settings.SemanticPadCard(com.iris.localai.data.SemanticPad.of(eff), padMask, onChange = { p -> set { com.iris.localai.data.SemanticPad.apply(it, p, padMask) } })
@@ -356,36 +355,11 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                     OvSlider("Top-K", eff.topK.toFloat(), o.topK == null, 0f..100f, if (eff.topK == 0) I18n.s(R.string.ui_b15d91) else "${eff.topK}",
                         onChange = { v -> set { it.copy(topK = v.toInt()) } }, onReset = { set { it.copy(topK = null) } })
                     Divider()
-                    if (features.minP) {
-                        OvSlider("Min-P", eff.minP, o.minP == null, 0f..0.3f, f2(eff.minP),
-                            onChange = { v -> set { it.copy(minP = (v * 100).toInt() / 100f) } }, onReset = { set { it.copy(minP = null) } })
-                    }
-                    Divider()
                     if (features.repeatPenalty) {
                         OvSlider(I18n.s(R.string.settings_43a45e), eff.repeatPenalty, o.repeatPenalty == null, 1f..1.5f, f2(eff.repeatPenalty),
                             onChange = { v -> set { it.copy(repeatPenalty = (v * 100).toInt() / 100f) } }, onReset = { set { it.copy(repeatPenalty = null) } })
                     }
-                    Divider()
-                    if (model.format == ModelFormat.GGUF) {
-                        OvSlider(I18n.s(R.string.settings_e4596e), eff.repeatLastN.toFloat(), o.repeatLastN == null, 0f..512f, "${eff.repeatLastN} tokens",
-                            subtitle = I18n.s(R.string.models_5be881),
-                            onChange = { v -> set { it.copy(repeatLastN = (v / 16).toInt() * 16) } }, onReset = { set { it.copy(repeatLastN = null) } })
-                    }
-                    Divider()
-                    if (features.presenceFrequency) {
-                        OvSlider(I18n.s(R.string.settings_8f9adc), eff.presencePenalty, o.presencePenalty == null, -2f..2f, f2(eff.presencePenalty),
-                            onChange = { v -> set { it.copy(presencePenalty = (v * 20).toInt() / 20f) } }, onReset = { set { it.copy(presencePenalty = null) } })
-                        Divider()
-                        OvSlider(I18n.s(R.string.settings_4de5f1), eff.frequencyPenalty, o.frequencyPenalty == null, -2f..2f, f2(eff.frequencyPenalty),
-                            onChange = { v -> set { it.copy(frequencyPenalty = (v * 20).toInt() / 20f) } }, onReset = { set { it.copy(frequencyPenalty = null) } })
-                    }
-                    Divider()
-                    if (features.seed) {
-                        SettingsRow(
-                            I18n.s(R.string.models_b0db48), subtitle = if (o.seed == null) I18n.s(R.string.models_bf8c1c, seedText(eff.seed)) else seedText(eff.seed),
-                            onClick = { editSeed = true },
-                        )
-                    }
+                    // 3.7.3：Min-P、惩罚窗口、Presence / Frequency、随机种子去掉（RJ 12-18）。
                 }
 
                 // ---- Performance ----
@@ -575,20 +549,8 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
             }
         }
     }
-    if (editSeed) {
-        TextInputDialog(
-            title = I18n.s(R.string.models_b0db48),
-            initial = if (eff.seed < 0) "" else eff.seed.toString(),
-            onConfirm = { t -> set { it.copy(seed = t.trim().toIntOrNull()?.coerceAtLeast(0) ?: -1) } },
-            onDismiss = { editSeed = false },
-            confirmText = I18n.s(R.string.settings_be5fbb),
-            placeholder = I18n.s(R.string.models_3e1d97),
-            allowEmpty = true,
-        )
-    }
 }
 
-private fun seedText(seed: Int) = if (seed < 0) I18n.s(R.string.settings_2beef4) else I18n.s(R.string.models_23cc34, seed)
 
 @Composable
 private fun BackendRow(
@@ -610,11 +572,8 @@ private fun BackendRow(
 /** 2.0.x: options this engine does not have, named once instead of one grey row each (unit-tested). */
 object UnsupportedOptions {
     fun names(f: EngineFeatures, format: ModelFormat): List<String> = buildList {
-        if (!f.minP) add("Min-P")
+        // 3.7.3：Min-P / 惩罚窗口 / Presence·Frequency / 种子 已不在设置里，不再列
         if (!f.repeatPenalty) add(I18n.s(R.string.settings_43a45e))
-        if (format != ModelFormat.GGUF) add(I18n.s(R.string.settings_e4596e))
-        if (!f.presenceFrequency) add(I18n.s(R.string.models_68cc4a))
-        if (!f.seed) add(I18n.s(R.string.models_b0db48))
         if (!f.batchSize) add(I18n.s(R.string.settings_b65a0d))
         if (!f.flashAttention) add("Flash Attention")
         if (!f.kvQuant) add(I18n.s(R.string.settings_1747d7))

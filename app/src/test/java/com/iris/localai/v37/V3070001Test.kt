@@ -225,8 +225,10 @@ class V3070001Test {
         assertEquals(5, mask.count); assertEquals(7, SemanticPad.Mask().count)
         val o = SemanticPad.apply(ModelOverrides(minP = 0.2f), p, mask)
         assertEquals(0.2f, o.minP); assertNull(o.presencePenalty); assertEquals(p.temperature, o.temperature)
+        // 3.7.3：全局只写温度 / Top-P / Top-K / 重复惩罚，Min-P / 窗口 / Presence 保持默认
         val s = SemanticPad.apply(AppSettings(), p)
-        assertEquals(p, SemanticPad.of(s)); assertEquals(AppSettings().frequencyPenalty, s.frequencyPenalty) // 频率惩罚不在板上
+        assertEquals(p.copy(minP = AppSettings().minP, repeatLastN = AppSettings().repeatLastN, presencePenalty = AppSettings().presencePenalty), SemanticPad.of(s))
+        assertEquals(AppSettings().frequencyPenalty, s.frequencyPenalty)
         // 屏幕坐标：上 = 强防重复（y = +1），右 = 发散
         assertEquals(SemanticPad.Point(1f, 1f), SemanticPad.fromPx(300f, 0f, 300f, 300f))
         assertEquals(SemanticPad.Point(-1f, -1f), SemanticPad.fromPx(0f, 300f, 300f, 300f))

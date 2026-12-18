@@ -255,7 +255,6 @@ internal fun SdLogRow() {
 fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPage) -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val api by vm.apiStatus.collectAsStateWithLifecycle()
-    var showNotes by rememberSaveable { mutableStateOf(false) } // 2.5.5
 
     SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack) {
         ScrollBody {
@@ -328,9 +327,7 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 Box(Modifier.tourTarget(TourId.REPLAY)) {
                     NavItem(I18n.s(R.string.tour253_replay), I18n.s(R.string.tour253_replay_sub), IrisIcons.Spark) { vm.update { it.copy(tour253Done = false) } }
                 }
-                Divider()
-                // 更新历史
-                NavItem(I18n.s(R.string.v255_notes_history), I18n.s(R.string.v255_notes_history_sub), IrisIcons.Info) { showNotes = true }
+                // 3.7.3：「更新历史」并入「关于 IRIDIS」页（RJ 12-18）。
                 Divider()
                 NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
             }
@@ -338,7 +335,6 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
         }
     }
 
-    if (showNotes) UpdateNotesSheet(BuildConfig.VERSION_NAME, history = true) { showNotes = false }
 }
 
 /**
@@ -356,19 +352,12 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
             SettingsGroup {
                 SwitchRow(
                     I18n.s(R.string.settings_1c8600), s.autoLoadLastModel, icon = IrisIcons.Power,
-                    subtitle = I18n.s(R.string.settings_b6c8f1),
                 ) { on -> vm.update { it.copy(autoLoadLastModel = on) } }
                 Divider()
                 DefaultModelRow(vm, s.defaultModelFile)
                 Divider()
-                // 3.1.2：普通聊天 / 智能体各自的默认模型（新建对话、打开智能体时自动选用）
-                ModeDefaultModelRow(vm, I18n.s(R.string.v312_dm_chat), IrisIcons.Cube, s.chatDefaultModelFile) { f -> vm.update { it.copy(chatDefaultModelFile = f) } }
-                Divider()
-                ModeDefaultModelRow(vm, I18n.s(R.string.v312_dm_agent), IrisIcons.Agent, s.agentDefaultModelFile) { f -> vm.update { it.copy(agentDefaultModelFile = f) } }
-                Divider()
-                VisionQualityRow(vm, s.visionSide)
-                Divider()
-                SettingsRow(I18n.s(R.string.settings_41ba97), icon = IrisIcons.Reload, subtitle = I18n.s(R.string.settings_1a7844), onClick = { vm.reloadModel() })
+                // 3.7.3：聊天 / 智能体默认模型、识图清晰度去掉（只用上面的默认模型；识图固定「标准」512）。
+                SettingsRow(I18n.s(R.string.settings_41ba97), icon = IrisIcons.Reload, onClick = { vm.reloadModel() })
             }
 
 
@@ -418,7 +407,7 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                     if (!on) vm.clearKvDiskCache()
                 }
                 Divider()
-                SwitchRow(I18n.s(R.string.v31_autothreads), s.autoThreads, subtitle = I18n.s(R.string.v316_autothreads_sub)) { on ->
+                SwitchRow(I18n.s(R.string.v31_autothreads), s.autoThreads) { on ->
                     vm.update { it.copy(autoThreads = on) }
                     if (!on) vm.clearAutoThreads()
                 }
@@ -431,7 +420,6 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
 @Composable
 fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    var editPrompt by rememberSaveable { mutableStateOf(false) }
     fun f2(v: Float) = String.format(Locale.US, "%.2f", v)
     SubpageScaffold(
         I18n.s(R.string.settings_4dfe70), onBack,
@@ -440,32 +428,21 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
         ScrollBody {
             SectionTitle(I18n.s(R.string.settings_4579b7))
             SettingsGroup {
-                SettingsRow(
-                    I18n.s(R.string.settings_fba64a), icon = IrisIcons.Prompt,
-                    subtitle = s.systemPrompt.ifBlank { I18n.s(R.string.settings_55a43c) }, subtitleMaxLines = 2, onClick = { editPrompt = true },
-                )
-                Divider()
+                // 3.7.3：「自定义指令」移到 设置 › 提示词 最上面（RJ 12-18）。
                 SwitchRow(
                     I18n.s(R.string.models_1d878d), s.deepThinking, icon = IrisIcons.Think,
-                    subtitle = I18n.s(R.string.settings_18c5b3),
                 ) { on -> vm.update { it.copy(deepThinking = on) } }
                 Divider()
                 // 3.1.2 思考默认折叠
                 SwitchRow(I18n.s(R.string.v312_fold_default), s.foldThinkingByDefault, icon = IrisIcons.Think) { on -> vm.update { it.copy(foldThinkingByDefault = on) } }
-                Divider()
-                SliderRow(
-                    I18n.s(R.string.settings_1727e1), s.thinkingBudget.toFloat(), 0f..8192f,
-                    if (s.thinkingBudget == 0) I18n.s(R.string.settings_7ce421) else "${s.thinkingBudget} tokens",
-                    subtitle = SettingsText.THINKING_BUDGET + I18n.s(R.string.settings_d852f9),
-                    steps = 31,
-                ) { v -> vm.update { it.copy(thinkingBudget = (v / 256).toInt() * 256) } }
+                // 3.7.3：「思考预算」去掉，固定与正文共用（RJ 12-18）。
             }
 
             // 3.7.0 二维语义控制板：一次拖动联动温度 / Top-P / Top-K / Min-P / 重复惩罚 / 惩罚窗口 / Presence；逐项滑块在下面（多数在「高级」里）
             // 3.7.0 第二包：卡片自己有标题，这里不再加同名分组标题（滚到顶栏下面会从返回键旁露出「…控制板」）
             GroupGap()
             SettingsGroup(Modifier.tourTarget(TourId.SEMANTIC_PAD)) {
-                SemanticPadCard(com.iris.localai.data.SemanticPad.of(s), onChange = { p -> vm.update { com.iris.localai.data.SemanticPad.apply(it, p) } })
+                SemanticPadCard(com.iris.localai.data.SemanticPad.of(s), com.iris.localai.data.SemanticPad.GLOBAL_MASK, onChange = { p -> vm.update { com.iris.localai.data.SemanticPad.apply(it, p) } })
             }
 
             SectionTitle(I18n.s(R.string.settings_74de60))
@@ -482,19 +459,8 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     Divider()
                     SliderRow("Top-K", s.topK.toFloat(), 0f..100f, if (s.topK == 0) I18n.s(R.string.ui_b15d91) else s.topK.toString(), subtitle = I18n.s(R.string.settings_b7795b)) { v -> vm.update { it.copy(topK = v.toInt()) } }
                     Divider()
-                    SliderRow("Min-P", s.minP, 0f..0.3f, f2(s.minP), subtitle = I18n.s(R.string.settings_a915d4)) { v -> vm.update { it.copy(minP = (v * 100).toInt() / 100f) } }
-                    Divider()
                     SliderRow(I18n.s(R.string.settings_43a45e), s.repeatPenalty, 1f..1.5f, f2(s.repeatPenalty), subtitle = I18n.s(R.string.settings_09ea9f)) { v -> vm.update { it.copy(repeatPenalty = (v * 100).toInt() / 100f) } }
-                    Divider()
-                    SliderRow(I18n.s(R.string.settings_e4596e), s.repeatLastN.toFloat(), 0f..512f, "${s.repeatLastN} tokens", subtitle = I18n.s(R.string.settings_818868)) { v -> vm.update { it.copy(repeatLastN = (v / 16).toInt() * 16) } }
-                    Divider()
-                    SliderRow(I18n.s(R.string.settings_8f9adc), s.presencePenalty, -2f..2f, f2(s.presencePenalty), subtitle = I18n.s(R.string.settings_69e836)) { v -> vm.update { it.copy(presencePenalty = (v * 20).toInt() / 20f) } }
-                    Divider()
-                    SliderRow(I18n.s(R.string.settings_4de5f1), s.frequencyPenalty, -2f..2f, f2(s.frequencyPenalty), subtitle = I18n.s(R.string.settings_531e21)) { v -> vm.update { it.copy(frequencyPenalty = (v * 20).toInt() / 20f) } }
-                    Divider()
-                    SwitchRow(I18n.s(R.string.settings_8d2639), s.seed >= 0, subtitle = if (s.seed >= 0) I18n.s(R.string.settings_bc4200, s.seed) else I18n.s(R.string.settings_2beef4)) { on ->
-                        vm.update { it.copy(seed = if (on) 42 else -1) }
-                    }
+                    // 3.7.3：Min-P、惩罚窗口、Presence / Frequency 惩罚、固定随机种子去掉，固定为默认值（RJ 12-18）。
                 }
             }
             GroupFootnote(I18n.s(R.string.settings_3b9f4b))
@@ -529,18 +495,6 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
         }
     }
 
-    if (editPrompt) {
-        TextInputDialog(
-            title = I18n.s(R.string.settings_4dde09),
-            initial = s.systemPrompt,
-            onConfirm = { text -> vm.update { it.copy(systemPrompt = text.trim()) } },
-            onDismiss = { editPrompt = false },
-            confirmText = I18n.s(R.string.settings_be5fbb),
-            placeholder = I18n.s(R.string.settings_efaae4),
-            singleLine = false,
-            allowEmpty = true,
-        )
-    }
 }
 
 /**
@@ -575,12 +529,12 @@ fun DevContextMemoryPage(vm: SettingsViewModel, onBack: () -> Unit, onOpenList: 
                     }
                 }
                 Divider()
-                SliderRow(I18n.s(R.string.settings_dc8bfe), s.contextKeepTurns.toFloat(), 1f..32f, I18n.s(R.string.settings_14f1d0, s.contextKeepTurns), subtitle = I18n.s(R.string.settings_f2104d), steps = 30) { v -> vm.update { it.copy(contextKeepTurns = v.toInt()) } }
+                SliderRow(I18n.s(R.string.settings_dc8bfe), s.contextKeepTurns.toFloat(), 1f..32f, I18n.s(R.string.settings_14f1d0, s.contextKeepTurns), steps = 30) { v -> vm.update { it.copy(contextKeepTurns = v.toInt()) } }
                 Divider()
                 SliderRow(I18n.s(R.string.settings_0e766b), s.summaryTriggerPercent.toFloat(), 40f..95f, "${s.summaryTriggerPercent}%", subtitle = I18n.s(R.string.settings_4bc8ad)) { v -> vm.update { it.copy(summaryTriggerPercent = v.toInt()) } }
                 Divider()
                 // E: 本对话的策略 (chat context sheet) only with this on.
-                SwitchRow(I18n.s(R.string.settings_e471c9), s.developerMode, subtitle = I18n.s(R.string.settings_99314d)) { on -> vm.update { it.copy(developerMode = on) } }
+                SwitchRow(I18n.s(R.string.settings_e471c9), s.developerMode) { on -> vm.update { it.copy(developerMode = on) } }
             }
             if (ContextAssembly.devTakeover(ContextStrategy.of(s.contextStrategy))) {
                 GroupFootnote(I18n.s(R.string.settings_97fdbb, ContextAssembly.TAKEOVER))
@@ -683,11 +637,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                         subtitle = I18n.s(R.string.settings_3a985e),
                         steps = 7,
                     ) { v -> vm.update { it.copy(threads = v.toInt()) } }
-                    Divider()
-                    SwitchRow(
-                        I18n.s(R.string.settings_a99d5a), s.perfOverlay, icon = IrisIcons.Pulse,
-                        subtitle = I18n.s(R.string.settings_69a45f),
-                    ) { on -> vm.update { it.copy(perfOverlay = on) } }
+                    // 3.7.3：「性能浮窗」只留在 开发者选项（这里重复了）。
                     Divider()
                     SettingsRow(
                         I18n.s(R.string.settings_c43f5c), icon = IrisIcons.Gauge, subtitle = I18n.s(R.string.settings_2a0f92),
@@ -715,13 +665,20 @@ fun AboutPage(onBack: () -> Unit, onDeveloper: () -> Unit = {}, onOpenLicenses: 
             // 3.0：关于卡片——背景是放大并模糊的标志，上层居中字标、下面版本号（参考 ColorOS / HyperOS 关于本机）。
             AboutHeroCard()
             AboutUpdateSection() // 3.2.3 vc330：检查更新
+            // 3.7.3：更新历史从设置首页搬到这里（RJ 12-18）
+            var showNotes by rememberSaveable { mutableStateOf(false) }
+            GroupGap()
+            SettingsGroup {
+                SettingsRow(I18n.s(R.string.v255_notes_history), icon = IrisIcons.Info, onClick = { showNotes = true }, trailing = { Chevron() })
+            }
+            if (showNotes) UpdateNotesSheet(BuildConfig.VERSION_NAME, history = true) { showNotes = false }
             AboutCommunity()
             SectionTitle(I18n.s(R.string.models_20a284))
             SettingsGroup {
                 SettingsRow(I18n.s(R.string.settings_50322d), subtitle = I18n.s(R.string.settings_521717))
                 Divider()
                 SettingsRow(
-                    I18n.s(R.string.settings_4236d8), subtitle = I18n.s(R.string.settings_48b9fe),
+                    I18n.s(R.string.settings_4236d8),
                     onClick = { if (onOpenLicenses != null) onOpenLicenses() else showLicenses = true }, trailing = { Chevron() },
                 )
             }
@@ -1323,7 +1280,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
                 Divider()
                 // 3.5.1 第 2 包：开屏动画可关（默认开）
-                SwitchRow(I18n.s(R.string.splash351_title), s.splashAnimation, subtitle = I18n.s(R.string.splash351_sub), icon = IrisIcons.Blend) { on -> vm.update { it.copy(splashAnimation = on) } }
+                SwitchRow(I18n.s(R.string.splash351_title), s.splashAnimation, icon = IrisIcons.Blend) { on -> vm.update { it.copy(splashAnimation = on) } }
             }
             // 3.5.0：桌面图标只有一张，「应用图标」切换已去掉
             // 对话文字大小（vc283）：只缩放对话正文，下方预览即时跟着变。
@@ -1426,9 +1383,9 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
             // 顶栏按钮底色 / 运行状态机架 / 性能浮窗 moved to 关于 IRIDIS › 开发者选项 (DeveloperPage).
             SectionTitle(I18n.s(R.string.settings_1d50fa))
             SettingsGroup {
-                SwitchRow(I18n.s(R.string.settings_487676), s.haptics, subtitle = I18n.s(R.string.settings_c5c770), icon = IrisIcons.Haptic) { on -> vm.update { it.copy(haptics = on) } }
+                SwitchRow(I18n.s(R.string.settings_487676), s.haptics, icon = IrisIcons.Haptic) { on -> vm.update { it.copy(haptics = on) } }
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, subtitle = I18n.s(R.string.settings_3666d0), icon = IrisIcons.Sound) { on -> vm.update { it.copy(sound = on) } }
+                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Sound) { on -> vm.update { it.copy(sound = on) } }
             }
             RenderSettingsSection(s, vm::update) // 2.2 渲染网页代码 / 加载网络图片
         }
@@ -1457,7 +1414,7 @@ fun DeveloperPage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPa
             }
             SectionTitle(I18n.s(R.string.settings_4d775d))
             SettingsGroup {
-                SwitchRow(I18n.s(R.string.settings_2bb191), s.showStatusRack, subtitle = I18n.s(R.string.settings_9e41af)) { on -> vm.update { it.copy(showStatusRack = on) } }
+                SwitchRow(I18n.s(R.string.settings_2bb191), s.showStatusRack) { on -> vm.update { it.copy(showStatusRack = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.settings_a99d5a), s.perfOverlay, subtitle = I18n.s(R.string.settings_8a2e4e)) { on -> vm.update { it.copy(perfOverlay = on) } }
                 Divider()
@@ -1507,44 +1464,6 @@ private fun DefaultModelRow(vm: SettingsViewModel, current: String) {
             }
         }
     }
-}
-
-/** 3.1.2「聊天默认模型」「智能体默认模型」：不指定 / 已安装的模型之一（不含嵌入模型）。 */
-@Composable
-private fun ModeDefaultModelRow(vm: SettingsViewModel, title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, current: String, onSet: (String) -> Unit) {
-    val all by vm.installedModels.collectAsStateWithLifecycle()
-    val models = remember(all) { all.filterNot { com.iris.localai.knowledge.KbEmbedModels.isEmbedFile(it.fileName) } }
-    var open by remember { mutableStateOf(false) }
-    val name = models.firstOrNull { current.isNotBlank() && it.fileName == current }?.displayName
-    SettingsRow(
-        title, icon = icon,
-        subtitle = when {
-            current.isBlank() -> I18n.s(R.string.v312_dm_none)
-            name != null -> name
-            else -> I18n.s(R.string.v312_dm_missing)
-        },
-        onClick = { vm.refreshModels(); open = true },
-    )
-    if (open) {
-        IrisSheet(onDismiss = { open = false }) {
-            SheetHeader(title)
-            CheckRow(I18n.s(R.string.v312_dm_none), current.isBlank()) { onSet(""); open = false }
-            models.forEach { m ->
-                CheckRow(m.displayName, current == m.fileName, subtitle = m.fileName) { onSet(m.fileName); open = false }
-            }
-        }
-    }
-}
-
-/** 「识图清晰度」: long side of the picture a vision model reads (快速 384 / 标准 512 / 清晰 1024). */
-@Composable
-private fun VisionQualityRow(vm: SettingsViewModel, current: Int) {
-    val options = VisionQuality.entries
-    SegmentedRow(
-        I18n.s(R.string.settings_524e9e), options.map { it.label }, VisionQuality.of(current).ordinal,
-        { i -> vm.setVisionSide(options[i].side) },
-        subtitle = I18n.s(R.string.settings_f81386),
-    )
 }
 
 /**

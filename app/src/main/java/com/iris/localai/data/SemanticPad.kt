@@ -128,9 +128,15 @@ object SemanticPad {
 
     fun of(s: AppSettings): Params = Params(s.temperature, s.topP, s.topK, s.minP, s.repeatPenalty, s.repeatLastN, s.presencePenalty)
 
+    /**
+     * 3.7.3（RJ 12-18 砍功能）：Min-P、惩罚窗口、Presence 不再可调（固定默认），板子只联动温度 / Top-P / Top-K / 重复惩罚。
+     * 全局设置页和单模型 ⚙ 都用它。
+     */
+    val GLOBAL_MASK = Mask(minP = false, repeatPenalty = true, repeatLastN = false, presence = false)
+
+    /** 全局设置：只写 [GLOBAL_MASK] 里的项（Min-P / 窗口 / Presence 保持固定默认）。 */
     fun apply(s: AppSettings, p: Params): AppSettings = s.copy(
-        temperature = p.temperature, topP = p.topP, topK = p.topK, minP = p.minP,
-        repeatPenalty = p.repeatPenalty, repeatLastN = p.repeatLastN, presencePenalty = p.presencePenalty,
+        temperature = p.temperature, topP = p.topP, topK = p.topK, repeatPenalty = p.repeatPenalty,
     )
 
     /** 单模型覆盖：只写 [mask] 里有的项（温度 / Top-P / Top-K 总是写）。 */

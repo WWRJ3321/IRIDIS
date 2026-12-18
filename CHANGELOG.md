@@ -2,6 +2,26 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.3
+
+- 生成设置精简：去掉了 Min-P、惩罚窗口、Presence / Frequency 惩罚、固定随机种子和思考预算，这些都按默认值运行（以前改过的也会回到默认）。
+- 去掉了「聊天默认模型」「智能体默认模型」和「识图清晰度」：聊天和智能体都用「默认模型」，识图固定为标准清晰度。
+- 智能体设置更清爽：工具权限一键切换「单条询问 / 全部允许」，单个工具点进「单独开关」里开关；计划模式和按需载入工具不再折叠。
+- 「自定义指令」搬到 设置 › 提示词 最上面，「更新历史」搬进 关于 IRIDIS；去掉了重复的「性能浮窗」开关和一些多余的小字说明。
+
+### 3.7.3 技术说明（3070301）
+
+- RJ 12-18 19:18 红圈 + 微信 4 条、19:43「先砍功能，暂时不动重排；你说的也做」。设置页分组顺序不动（GitHub #36 重排另议）。
+- 生成页：去掉 Min-P、惩罚窗口、Presence / Frequency、固定随机种子、思考预算、自定义指令（搬到提示词页）。单模型 ⚙ 同步去掉 Min-P / 窗口 / Presence / Frequency / 种子；对话页即时参数不再列 Min-P（LiveParams.shown 恒排除 MIN_P）。
+- 语义控制板：SemanticPad.GLOBAL_MASK（minP / repeatLastN / presence = false），全局 apply 只写温度 / Top-P / Top-K / 重复惩罚；单模型板同样不联动这三项。
+- 旧值作废：AppSettings.retired373() 在读设置时把 minP、repeatLastN、presence、frequency、seed、thinkingBudget、chat/agentDefaultModelFile、visionSide 放回默认；不放进 sanitized()，本地 API 每次请求带的 min_p / seed 等照样生效。ModelOverrides.sanitized() 把这五项单模型覆盖置 null。
+- 模型与加载页：去掉聊天默认模型、智能体默认模型（DefaultModels 拿到 "" 即不切换）、识图清晰度（固定 512）。
+- 性能页去掉重复的「性能浮窗」（留在开发者选项）。
+- 智能体页：「模式」里计划模式、按需载入工具不再折叠；工具区改成「工具权限」单条询问 / 全部允许（AgentText.withAllAllowed：全部允许 = 文件五件套 + 单列工具都设 ALLOW；单条询问 = 去掉这些工具的逐个权限、回到 PermissionPolicy 默认）+「单独开关」行（已开 x / y），点开底部弹层逐个开关、不带说明。拒绝选项不再单独提供（关掉即不执行）。
+- 「更新历史」从设置首页搬进 关于 IRIDIS 页。
+- 去掉 13 处重复标题意思的小字（预加载上次模型、立即重新加载、自动调线程、深度思考、滑动窗口轮数、每对话策略、许可证全文、开屏动画、触感反馈、提示音、运行状态机架、先问清楚、以文本分享）。
+- 新文案 b373_tool_* / b373_n1–n4（6 语言）。测试新增 v37/V3070301Test。
+
 ## 3.7.2
 
 - 主页背景的方块太阳系改成默认关闭，想要可以在 设置 › 外观 里打开。

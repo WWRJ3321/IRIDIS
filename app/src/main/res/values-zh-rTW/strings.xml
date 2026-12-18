@@ -2837,4 +2837,13 @@
     <string name="b372_n2">主頁的問候語每 10 秒換一句，連點 5 下 LOGO 也能馬上換一句。</string>
     <string name="b372_n3">桌面圖示背景的混色淡了一些、過渡更柔和。</string>
     <string name="b372_n4">側欄聊天記錄滑動更有彈性：每一行會稍微慢半拍再跟上，離手指越遠慢得越多，停下時順著曲線歸位。</string>
+    <string name="b373_tool_perm">工具權限</string>
+    <string name="b373_tool_ask">逐次詢問</string>
+    <string name="b373_tool_allow">全部允許</string>
+    <string name="b373_tool_each">個別開關</string>
+    <string name="b373_tool_each_sub">已開 %1$d / %2$d</string>
+    <string name="b373_n1">生成設定精簡：移除了 Min-P、懲罰視窗、Presence / Frequency 懲罰、固定隨機種子和思考預算，這些都以預設值運作（以前改過的也會回到預設）。</string>
+    <string name="b373_n2">移除了「聊天預設模型」「智能體預設模型」和「識圖清晰度」：聊天和智能體都用「預設模型」，識圖固定為標準清晰度。</string>
+    <string name="b373_n3">智能體設定更清爽：工具權限一鍵切換「逐次詢問 / 全部允許」，單個工具點進「個別開關」裡開關；計畫模式和按需載入工具不再摺疊。</string>
+    <string name="b373_n4">「自訂指令」移到 設定 › 提示詞 最上方，「更新歷史」移進 關於 IRIDIS；移除了重複的「效能浮窗」開關和一些多餘的小字說明。</string>
 </resources>

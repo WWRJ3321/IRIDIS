@@ -24,10 +24,11 @@ class V3040501Test {
     @Test fun aboutSectionOrderAndFooterRemoved() {
         val s = src("ui/settings/SettingsScreens.kt")
         val a = s.indexOf("NavItem(I18n.s(R.string.settings_699379)")
-        val h = s.indexOf("NavItem(I18n.s(R.string.v255_notes_history)")
         val t = s.indexOf("NavItem(I18n.s(R.string.tour253_replay)")
         val d = s.indexOf("NavItem(I18n.s(R.string.v339_diag)")
-        assertTrue(d in 0 until t && t < h && h < a)
+        assertTrue(d in 0 until t && t < a)
+        // 3.7.3：更新历史搬进「关于 IRIDIS」页
+        assertTrue(s.indexOf("SettingsRow(I18n.s(R.string.v255_notes_history)") > s.indexOf("fun AboutPage("))
         assertFalse(s.contains("VersionFooter(SettingsText.versionLine"))
     }
 

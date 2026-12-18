@@ -95,12 +95,27 @@ class SettingsRepository(context: Context) {
                 .getOrNull()
         }
         ?.migrated()
+        ?.retired373()
         ?.sanitized()
         ?: AppSettings().migrated()
 
     private companion object {
         const val KEY = "settings"
     }
+}
+
+/**
+ * 3.7.3（RJ 12-18 砍功能）：界面上去掉的设置，老用户改过的值读出来时一律回到默认——
+ * Min-P、惩罚窗口、Presence / Frequency 惩罚、固定随机种子、思考预算、聊天 / 智能体默认模型、识图清晰度。
+ * 不放进 [sanitized]：本地 API 每次请求带的 min_p / seed 等仍按请求生效。
+ */
+fun AppSettings.retired373(): AppSettings {
+    val d = AppSettings()
+    return copy(
+        minP = d.minP, repeatLastN = d.repeatLastN, presencePenalty = d.presencePenalty,
+        frequencyPenalty = d.frequencyPenalty, seed = d.seed, thinkingBudget = d.thinkingBudget,
+        chatDefaultModelFile = "", agentDefaultModelFile = "", visionSide = d.visionSide,
+    )
 }
 
 /** NaN-safe clamp: a corrupted or hand-edited value never reaches the native samplers. */

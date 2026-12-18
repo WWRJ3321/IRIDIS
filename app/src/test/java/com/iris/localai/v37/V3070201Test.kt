@@ -129,8 +129,8 @@ class V3070201Test {
     // ---------------------------------------------------------------- 版本 / 更新说明
     @Test fun versionAndNotes() {
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070201 && g.contains("versionName = \"3.7.2\""))
-        val r = UpdateNotes.RELEASES.first()
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070201)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.2" }
         assertEquals("3.7.2", r.version); assertEquals(4, r.items.size)
         for (it in r.items) for (bad in listOf("homeSolarOn", "HistoryLag", "graphicsLayer", "Kotlin", "versionCode", "未测试")) assertFalse(bad, it.text.contains(bad))
         for (l in LANGS) for (k in listOf("b372_n1", "b372_n2", "b372_n3", "b372_n4")) assertTrue("$l $k", res("$l/strings.xml").contains("name=\"$k\""))

@@ -9,7 +9,6 @@ import com.iris.localai.agent.tools.ReadFileTool
 import com.iris.localai.agent.tools.SearchLocalTool
 import com.iris.localai.agent.tools.WriteFileTool
 import com.iris.localai.agent.workspace.StorageLayout
-import com.iris.localai.ui.components.AdvancedFold
 import com.iris.localai.ui.components.Chevron
 import com.iris.localai.ui.components.Fold
 import com.iris.localai.ui.components.IrisMenu
@@ -78,6 +77,7 @@ import com.iris.localai.ui.components.SettingsRow
 import com.iris.localai.ui.components.SliderRow
 import com.iris.localai.ui.components.SubpageScaffold
 import com.iris.localai.ui.components.SwitchRow
+import com.iris.localai.ui.components.SegmentedRow
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
@@ -137,6 +137,20 @@ object AgentText {
     }
     fun listedTools(): List<AgentTool> = AgentTools.all.filter { t ->
         FILE_TOOLS.none { it.name == t.name } && t.name != MemoryTool.name && t.name != ActivateTool.name
+    }
+    /** 3.7.3：设置里逐个开关的行数（文件五件套算一行）。 */
+    fun rows(): List<String> = listOf("files") + listedTools().map { it.name }
+    /** 已开几行。 */
+    fun onCount(s: AgentSettings): Int = (if (filesOn(s)) 1 else 0) + listedTools().count { s.isEnabled(it) }
+    /** 所有内置工具（文件五件套 + 单列的），不含长期记忆 / 载入工具。 */
+    fun permTools(): List<AgentTool> = FILE_TOOLS + listedTools()
+    /** 「全部允许」：每个工具都是允许。 */
+    fun allAllowed(s: AgentSettings): Boolean = permTools().all { s.permission(it) == Permission.ALLOW }
+    /** 全部允许 = 都设允许；单条询问 = 去掉逐个设置，回到默认（读类直接执行，写 / 删 / 联网 / 记忆每次确认）。 */
+    fun withAllAllowed(s: AgentSettings, all: Boolean): AgentSettings {
+        val names = permTools().map { it.name }.toSet()
+        return if (all) s.copy(permissions = s.permissions + names.map { it to Permission.ALLOW.name })
+        else s.copy(permissions = s.permissions - names)
     }
     /** On while any of the three is on (so the row never hides a tool that can still run). */
     fun filesOn(s: AgentSettings): Boolean = FILE_TOOLS.any { s.isEnabled(it) }
@@ -237,36 +251,43 @@ fun AgentSettingsPage(
                 // 2.0.x: the less-used switches fold away.
                 Divider()
                 // 先问清楚（默认开）
-                SwitchRow(I18n.s(R.string.s267_ask), s.askFirst, subtitle = I18n.s(R.string.s267_ask_sub)) { on -> agent.settings.update { it.copy(askFirst = on) } }
+                SwitchRow(I18n.s(R.string.s267_ask), s.askFirst) { on -> agent.settings.update { it.copy(askFirst = on) } }
                 Divider()
-                AdvancedFold("agent-mode") {
-                    SwitchRow(I18n.s(R.string.agent_97de54), s.planFirst, subtitle = AgentText.PLAN_FIRST) { on -> agent.settings.update { it.copy(planFirst = on) } }
-                    Divider()
-                    SwitchRow(I18n.s(R.string.agent_e816f9), s.lazyTools, subtitle = AgentText.LAZY) { on -> agent.settings.update { it.copy(lazyTools = on) } }
-                }
+                // 3.7.3：不再折叠（RJ 12-18）
+                SwitchRow(I18n.s(R.string.agent_97de54), s.planFirst, subtitle = AgentText.PLAN_FIRST) { on -> agent.settings.update { it.copy(planFirst = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.agent_e816f9), s.lazyTools, subtitle = AgentText.LAZY) { on -> agent.settings.update { it.copy(lazyTools = on) } }
             }
 
             // one group under 「工具」 (the per-kind headers held one row each); 读取/写入文件 +
             // 本地搜索 are one row, 长期记忆 is on 上下文、记忆和知识库, the internal 载入工具 is not listed.
             // 2.0.x: one line per tool — switch, and the permission as a value that opens a menu.
+            // 3.7.3（RJ 12-18）：工具不再逐个列在这页——一行「单条询问 / 全部允许」，一行点开逐个开关（紧凑，不带说明）。
             SectionTitle(AgentText.TOOLS)
+            var toolSheet by remember { mutableStateOf(false) }
             SettingsGroup {
-                ToolRow(
-                    label = AgentText.FILES_LABEL, description = AgentText.FILES_DESC,
-                    on = AgentText.filesOn(s), permission = AgentText.filesPermission(s),
-                    onToggle = { v -> agent.settings.update { AgentText.withFilesOn(it, v) } },
-                    onPermission = { p -> agent.settings.update { AgentText.withFilesPermission(it, p) } },
+                SegmentedRow(
+                    I18n.s(R.string.b373_tool_perm),
+                    listOf(I18n.s(R.string.b373_tool_ask), I18n.s(R.string.b373_tool_allow)),
+                    if (AgentText.allAllowed(s)) 1 else 0,
+                    { i -> agent.settings.update { AgentText.withAllAllowed(it, i == 1) } },
                 )
-                AgentText.listedTools().forEach { tool ->
-                    Divider()
-                    ToolRow(
-                        label = tool.label, description = AgentText.shortDesc(tool), on = s.isEnabled(tool), permission = s.permission(tool),
-                        onToggle = { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } },
-                        onPermission = { p -> agent.settings.update { it.copy(permissions = it.permissions + (tool.name to p.name)) } },
-                    )
+                Divider()
+                SettingsRow(
+                    I18n.s(R.string.b373_tool_each), icon = IrisIcons.Agent,
+                    subtitle = I18n.s(R.string.b373_tool_each_sub, AgentText.onCount(s), AgentText.rows().size),
+                    onClick = { toolSheet = true }, trailing = { Chevron() },
+                )
+            }
+            if (toolSheet) {
+                com.iris.localai.ui.components.IrisSheet(onDismiss = { toolSheet = false }) {
+                    com.iris.localai.ui.components.SheetHeader(I18n.s(R.string.b373_tool_each))
+                    SwitchRow(AgentText.FILES_LABEL, AgentText.filesOn(s)) { v -> agent.settings.update { AgentText.withFilesOn(it, v) } }
+                    AgentText.listedTools().forEach { tool ->
+                        SwitchRow(tool.label, s.isEnabled(tool)) { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } }
+                    }
                 }
             }
-            GroupFootnote(AgentText.PERMISSION_NOTE)
 
             // remote MCP servers (tools join the built-in ones).
             GroupGap()
@@ -414,46 +435,6 @@ fun AgentSettingsPage(
  * 2.0.x: one tool on one line — label + description, the current permission as a tappable value
  * (menu: 允许 / 询问 / 拒绝) and the on/off switch. Replaces the always-visible segmented control.
  */
-@Composable
-private fun ToolRow(
-    label: String,
-    description: String,
-    on: Boolean,
-    permission: Permission,
-    onToggle: (Boolean) -> Unit,
-    onPermission: (Permission) -> Unit,
-) {
-    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    var menu by remember { mutableStateOf(false) }
-    SettingsRow(
-        label, subtitle = description, subtitleMaxLines = 2,
-        role = androidx.compose.ui.semantics.Role.Switch, onClick = { onToggle(!on) }, interaction = interaction,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Fold(on) {
-                Box {
-                    Text(
-                        permission.label + " ▾", style = IrisType.secondary, color = Iris.colors.textSecondary, maxLines = 1,
-                        modifier = Modifier
-                            .clip(IrisRadius.pillShape)
-                            .clickable(onClickLabel = I18n.s(R.string.agent_82635d)) { menu = true }
-                            .padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space6),
-                    )
-                    IrisMenu(menu, { menu = false }) {
-                        AgentText.PERMISSION_OPTIONS.forEach { p ->
-                            IrisMenuItem(p.label, if (p == permission) Icons.Outlined.Check else null) {
-                                menu = false; onPermission(p)
-                            }
-                        }
-                    }
-                }
-            }
-            androidx.compose.foundation.layout.Spacer(Modifier.padding(start = IrisDimens.space4))
-            IrisSwitch(checked = on, interaction = interaction)
-        }
-    }
-}
-
 /** localized names of the workspace locations. */
 private fun wsLabel(l: WorkspaceLocation): String = I18n.s(when (l) {
     WorkspaceLocation.DOWNLOADS -> R.string.ws233_loc_downloads

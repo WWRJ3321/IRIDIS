@@ -20,7 +20,8 @@ object LiveParams {
      */
     fun shown(remote: Boolean, minP: Boolean = true, repeatPenalty: Boolean = true): List<Param> =
         if (remote) REMOTE
-        else Param.values().filter { (it != Param.MIN_P || minP) && (it != Param.REPEAT_PENALTY || repeatPenalty) }
+        // 3.7.3：Min-P 不再可调（固定 0.05），[minP] 参数保留只为调用方不变。
+        else Param.values().filter { it != Param.MIN_P && (it != Param.REPEAT_PENALTY || repeatPenalty) }
 
     /** 「恢复默认」：只把这几项放回出厂值，其它设置不动。 */
     fun reset(s: AppSettings, d: AppSettings = AppSettings()): AppSettings = s.copy(

@@ -2837,4 +2837,13 @@
     <string name="b372_n2">Die Begrüßung auf der Startseite wechselt jetzt alle 10 Sekunden; fünfmal aufs Logo tippen wechselt sie sofort.</string>
     <string name="b372_n3">Der Hintergrund des App-Symbols ist etwas zarter und die Farben gehen weicher ineinander über.</string>
     <string name="b372_n4">Der Chatverlauf in der Seitenleiste scrollt federnder: Zeilen folgen dem Finger leicht verzögert, entferntere etwas mehr, und gleiten beim Anhalten zurück.</string>
+    <string name="b373_tool_perm">Tool-Berechtigungen</string>
+    <string name="b373_tool_ask">Jedes Mal fragen</string>
+    <string name="b373_tool_allow">Alle erlauben</string>
+    <string name="b373_tool_each">Einzeln ein- und ausschalten</string>
+    <string name="b373_tool_each_sub">%1$d von %2$d an</string>
+    <string name="b373_n1">Schlankere Generierungseinstellungen: Min-P, Straffenster, Presence-/Frequency-Strafe, fester Seed und Denkbudget entfallen und laufen mit Standardwerten (frühere Änderungen werden zurückgesetzt).</string>
+    <string name="b373_n2">Getrennte Standardmodelle für Chat und Agent sowie die Bildschärfe-Option entfallen: Beide nutzen das Standardmodell, Bilder werden in Standardschärfe gelesen.</string>
+    <string name="b373_n3">Aufgeräumte Agent-Einstellungen: Tool-Berechtigungen mit einem Tipp zwischen „Jedes Mal fragen“ und „Alle erlauben“ umschalten, einzelne Tools in einer eigenen Liste ein- und ausschalten; Planmodus und Tools bei Bedarf sind nicht mehr eingeklappt.</string>
+    <string name="b373_n4">Eigene Anweisungen stehen jetzt ganz oben unter Einstellungen › Prompts, der Update-Verlauf ist unter Über IRIDIS; der doppelte Schalter für das Leistungs-Overlay und einige überflüssige Beschreibungen entfallen.</string>
 </resources>

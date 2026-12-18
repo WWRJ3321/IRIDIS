@@ -73,7 +73,8 @@ class V312Test {
         val em = src("java/com/iris/localai/engine/EngineManager.kt")
         assertTrue(em.indexOf("?: readyModel") < em.indexOf("models.find(modeDefault") && em.indexOf("models.find(modeDefault") < em.indexOf("?: defaultModel()"))
         val st = src("java/com/iris/localai/ui/settings/SettingsScreens.kt")
-        assertTrue(st.contains("R.string.v312_dm_chat") && st.contains("R.string.v312_dm_agent"))
+        // 3.7.3：聊天 / 智能体默认模型从设置里去掉（读设置时清空，DefaultModels 拿到 "" 不切换）
+        assertFalse(st.contains("R.string.v312_dm_chat") || st.contains("R.string.v312_dm_agent"))
     }
 
     // ---- 2 思考默认折叠

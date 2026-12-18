@@ -2837,4 +2837,13 @@
     <string name="b372_n2">The home greeting now changes every 10 seconds, and tapping the logo 5 times switches it right away.</string>
     <string name="b372_n3">The app icon\'s background colours are a little softer and blend more smoothly.</string>
     <string name="b372_n4">Scrolling the chat history in the side panel feels springier: rows trail your finger slightly, farther rows a bit more, and ease back into place when you stop.</string>
+    <string name="b373_tool_perm">Tool permissions</string>
+    <string name="b373_tool_ask">Ask each time</string>
+    <string name="b373_tool_allow">Allow all</string>
+    <string name="b373_tool_each">Turn tools on or off</string>
+    <string name="b373_tool_each_sub">%1$d of %2$d on</string>
+    <string name="b373_n1">Simpler generation settings: Min-P, penalty window, presence/frequency penalties, fixed seed and thinking budget are gone and now always use their defaults (values you changed before are reset).</string>
+    <string name="b373_n2">Removed separate chat and agent default models and the image detail option: both use the default model, and images are read at standard detail.</string>
+    <string name="b373_n3">Cleaner agent settings: switch tool permissions between Ask each time and Allow all in one tap, and turn single tools on or off in their own list; plan mode and on-demand tools are no longer folded away.</string>
+    <string name="b373_n4">Custom instructions moved to the top of Settings › Prompts, and update history moved into About IRIDIS; the duplicate performance overlay switch and some unneeded captions are gone.</string>
 </resources>

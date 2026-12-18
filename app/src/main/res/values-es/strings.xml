@@ -2837,4 +2837,13 @@
     <string name="b372_n2">El saludo de inicio cambia cada 10 segundos, y al tocar el logo 5 veces cambia al momento.</string>
     <string name="b372_n3">El fondo del icono de la app tiene colores un poco más suaves y mejor mezclados.</string>
     <string name="b372_n4">El historial de chats del panel lateral se desplaza con más elasticidad: las filas siguen al dedo con un ligero retraso, las más lejanas un poco más, y vuelven a su sitio al parar.</string>
+    <string name="b373_tool_perm">Permisos de herramientas</string>
+    <string name="b373_tool_ask">Preguntar cada vez</string>
+    <string name="b373_tool_allow">Permitir todo</string>
+    <string name="b373_tool_each">Activar o desactivar cada una</string>
+    <string name="b373_tool_each_sub">%1$d de %2$d activadas</string>
+    <string name="b373_n1">Ajustes de generación más simples: se quitan Min-P, ventana de penalización, penalizaciones de presencia y frecuencia, semilla fija y presupuesto de razonamiento; todos usan sus valores por defecto (lo que cambiaste antes vuelve al valor por defecto).</string>
+    <string name="b373_n2">Se quitan los modelos por defecto separados para chat y agente y la opción de nitidez de imagen: ambos usan el modelo por defecto y las imágenes se leen con nitidez estándar.</string>
+    <string name="b373_n3">Ajustes del agente más limpios: cambia los permisos entre Preguntar cada vez y Permitir todo con un toque, y activa o desactiva cada herramienta en su propia lista; el modo plan y la carga de herramientas bajo demanda ya no están plegados.</string>
+    <string name="b373_n4">Las instrucciones personalizadas pasan al inicio de Ajustes › Prompts y el historial de actualizaciones a Acerca de IRIDIS; se quitan el interruptor duplicado de la superposición de rendimiento y algunas descripciones innecesarias.</string>
 </resources>

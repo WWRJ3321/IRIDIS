@@ -53,7 +53,7 @@ class V3030602Test {
     }
 
     @Test fun liveParamsShown() {
-        assertEquals(Param.values().toList(), LiveParams.shown(remote = false))
+        assertEquals(Param.values().toList() - Param.MIN_P, LiveParams.shown(remote = false)) // 3.7.3：Min-P 不再列
         assertEquals(listOf(Param.TEMPERATURE, Param.TOP_P), LiveParams.shown(remote = true))
         val lite = LiveParams.shown(remote = false, minP = false, repeatPenalty = false)
         assertFalse(Param.MIN_P in lite); assertFalse(Param.REPEAT_PENALTY in lite); assertTrue(Param.MAX_NEW in lite)

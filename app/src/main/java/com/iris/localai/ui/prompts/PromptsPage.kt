@@ -55,12 +55,33 @@ fun PromptsPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val c = Iris.colors
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var editSystem by rememberSaveable { mutableStateOf(false) }
+    if (editSystem) {
+        com.iris.localai.ui.components.TextInputDialog(
+            title = I18n.s(R.string.settings_4dde09),
+            initial = s.systemPrompt,
+            onConfirm = { text -> vm.update { it.copy(systemPrompt = text.trim()) } },
+            onDismiss = { editSystem = false },
+            confirmText = I18n.s(R.string.settings_be5fbb),
+            placeholder = I18n.s(R.string.settings_efaae4),
+            singleLine = false,
+            allowEmpty = true,
+        )
+    }
     SubpageScaffold(I18n.s(R.string.v30_prompts), onBack) {
         ScrollBody {
             Text(
                 I18n.s(R.string.v30_prompts_sub), style = IrisType.secondary, color = c.textSecondary,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = com.iris.localai.ui.theme.IrisDimens.pageGutter, vertical = com.iris.localai.ui.theme.IrisDimens.space8),
             )
+            // 3.7.3：「自定义指令」从 设置 › 生成 搬到这里最上面（RJ 12-18），所有提示词放一处。
+            SettingsGroup {
+                SettingsRow(
+                    I18n.s(R.string.settings_fba64a),
+                    subtitle = s.systemPrompt.ifBlank { I18n.s(R.string.settings_55a43c) }.replace('\n', ' ').take(60),
+                    subtitleMaxLines = 2, onClick = { editSystem = true },
+                )
+            }
             for (g in PromptKey.Group.entries) {
                 val keys = PromptKey.entries.filter { it.group == g }
                 if (keys.isEmpty()) continue
