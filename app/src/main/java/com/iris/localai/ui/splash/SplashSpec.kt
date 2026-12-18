@@ -162,6 +162,7 @@ object SplashGate {
  *  单色 ic_iris_mark 只留给悬浮球（白色）和通知小图标这类系统着色的位置。 */
 object IridisBrand {
     const val MARK = 0xFF5B6FF5L
-    const val GRADIENT_START = 0xFF5B6FF5L
-    const val GRADIENT_END = 0xFF1FA8E8L
+    // 3.7.2（RJ 12-18）：浅混色再淡一点——#5B6FF5→#1FA8E8 改 #818EE3→#4BA6D0（饱和度 ×0.72、亮度 +4%）；单色 MARK 不变。
+    const val GRADIENT_START = 0xFF818EE3L
+    const val GRADIENT_END = 0xFF4BA6D0L
 }

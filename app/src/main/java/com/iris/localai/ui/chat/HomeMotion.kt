@@ -21,6 +21,16 @@ internal object HomeMotion {
     const val CARET_BLINK_MS = 420L
     const val CARET_BLINKS = 3
 
+    /** 3.7.2（RJ 12-18）：主页问候不再是彩蛋——每 [ROTATE_MS] 换一句，连点标志 [ROTATE_TAPS] 下也换一句（点下去计时重来）。 */
+    const val ROTATE_MS = 10_000L
+    const val ROTATE_TAPS = 5
+    /** 连点时两下之间最多隔多久（毫秒）。 */
+    const val TAP_GAP_MS = 600L
+
+    /** 第 [tick] 句：0 = 问候（节日当天是节日问候），之后按 [com.iris.localai.ui.quips.IdleQuips.at] 轮换碎碎念（不连续重复）。 */
+    fun line(greet: String, murmurs: List<String>, tick: Int, seed: Int): String =
+        if (tick <= 0 || murmurs.isEmpty()) greet else com.iris.localai.ui.quips.IdleQuips.at(murmurs, tick - 1, seed)
+
     private const val PUNCT = "，。！？、,.!?…~～：:；;"
 
     /** 打字开始后 [elapsedMs] 毫秒时该露出几个字。 */

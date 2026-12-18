@@ -169,11 +169,11 @@ class V3060702Test {
     }
 
     @Test fun wiringAndDefault() {
-        // 默认开；老存档（有旧 homeFish、没有 homeSolar）读出来也是开
-        assertTrue(AppSettings().homeSolar)
+        // 3.7.2：默认关、换键 homeSolarOn；老存档（旧 homeSolar = true）读出来也是关
+        assertFalse(AppSettings().homeSolarOn)
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
-        assertTrue(json.decodeFromString(AppSettings.serializer(), "{\"homeFish\":false}").homeSolar)
-        assertFalse(json.decodeFromString(AppSettings.serializer(), "{\"homeSolar\":false}").homeSolar)
+        assertFalse(json.decodeFromString(AppSettings.serializer(), "{\"homeSolar\":true}").homeSolarOn)
+        assertTrue(json.decodeFromString(AppSettings.serializer(), "{\"homeSolarOn\":true}").homeSolarOn)
         val ui = src("ui/components/HomeSolar.kt")
         // 不再挂在 LocalDecorativeMotion 上停住：只用它决定降帧；看不见（< STARTED）才暂停
         assertTrue(ui.contains("val low = !LocalDecorativeMotion.current"))
@@ -189,11 +189,11 @@ class V3060702Test {
         // 时间只在绘制阶段读
         assertTrue(ui.contains("val t = elapsed.longValue // 只在绘制阶段读"))
         val chatUi = src("ui/chat/ChatScreen.kt")
-        assertTrue(chatUi.contains("if (!solidBg && settings.homeSolar) com.iris.localai.ui.components.HomeSolar(") && chatUi.contains("chat = messages.isNotEmpty(),"))
+        assertTrue(chatUi.contains("if (!solidBg && settings.homeSolarOn) com.iris.localai.ui.components.HomeSolar(") && chatUi.contains("chat = messages.isNotEmpty(),"))
         // 在消息列表下面（先画背景，再画列表）
         assertTrue(chatUi.indexOf("components.HomeSolar(") in 0 until chatUi.indexOf("LazyColumn(\n                        state = listState"))
         val set = src("ui/settings/SettingsScreens.kt")
-        assertTrue(set.contains("R.string.b367_solar") && set.contains("copy(homeSolar = on)"))
+        assertTrue(set.contains("R.string.b367_solar") && set.contains("copy(homeSolarOn = on)"))
         assertFalse(file("src/main/java/com/iris/localai/ui/components/HomeFish.kt").exists())
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val s = res("$d/strings.xml")

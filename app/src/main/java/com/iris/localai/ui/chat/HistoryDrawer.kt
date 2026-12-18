@@ -401,6 +401,37 @@ fun HistoryDrawer(
                     androidx.compose.ui.unit.Velocity(0f, available.y)
             }
         }
+        // 3.7.2（RJ 12-18）：滑动时行轻微落后、离手指越远落后越多，停下沿曲线追上（[HistoryLag]）。只在落后量不为 0 时跑帧。
+        val lagEnabled = !reduce && com.iris.localai.ui.motion.LocalDecorativeMotion.current
+        val lagMaxPx = with(androidx.compose.ui.platform.LocalDensity.current) { HistoryLag.MAX_DP.dp.toPx() }
+        val lagState = remember { mutableFloatStateOf(0f) }
+        val lagAnchor = remember { mutableIntStateOf(0) }
+        val lagScope = rememberCoroutineScope()
+        val lagJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+        val lagOn by rememberUpdatedState(lagEnabled && !trashMode)
+        val lagConn = remember(lagMaxPx) {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                    if (!lagOn || dragId != null || consumed.y == 0f) return androidx.compose.ui.geometry.Offset.Zero
+                    val y = fingerHolder[0]
+                    if (!y.isNaN()) listState.layoutInfo.visibleItemsInfo.firstOrNull { y >= it.offset && y < it.offset + it.size }?.let { lagAnchor.intValue = it.index }
+                    lagState.floatValue = HistoryLag.add(lagState.floatValue, consumed.y, lagMaxPx)
+                    if (lagJob[0]?.isActive != true) lagJob[0] = lagScope.launch {
+                        var last = 0L
+                        while (lagState.floatValue != 0f) {
+                            val now = withFrameNanos { it }
+                            if (last != 0L) lagState.floatValue = HistoryLag.decay(lagState.floatValue, (now - last) / 1e6f)
+                            last = now
+                        }
+                    }
+                    return androidx.compose.ui.geometry.Offset.Zero
+                }
+            }
+        }
+        fun lagFor(index: Int): Float {
+            val l = lagState.floatValue
+            return if (l == 0f || !lagOn || dragId != null) 0f else l * HistoryLag.weight(index, lagAnchor.intValue)
+        }
         // 3.5.1 第 4 包（I-049）：滚动中 / 拖动中的状态只在 [DrawerScrollbarOverlay] 里读，不再让整个侧栏在每次开始 / 停止滚动时重组。
         val barDragging = remember { mutableStateOf(false) }
         val barColor = bento.accent
@@ -412,6 +443,7 @@ fun HistoryDrawer(
                 .fillMaxWidth()
                 .clipToBounds()
                 .nestedScroll(absorbLeftover)
+                .nestedScroll(lagConn)
                 // 拖滑条：右侧条带按下、竖向移动超过 touchSlop 后接管（Initial 阶段消费，行与列表不再收到）；点按照常落到行上。
                 .pointerInput(activeList) {
                     val touchPx = DrawerScrollbar.TOUCH_DP.dp.toPx()
@@ -512,13 +544,13 @@ fun HistoryDrawer(
                             if (dragId == null || reduce) snap() else spring(dampingRatio = HistoryPress.SHIFT_DAMPING, stiffness = HistoryPress.SHIFT_STIFFNESS),
                             label = "dragShift",
                         )
-                        val shiftMod = Modifier.graphicsLayer { translationY = shift }
+                        val shiftMod = Modifier.graphicsLayer { translationY = shift + lagFor(index) }
                         when (e) {
                             is DrawerEntry.Header -> Text(
                                 e.label, style = IrisType.caption.copy(fontWeight = IrisType.labelSmall.fontWeight), color = c.textSecondary,
                                 modifier = anim.then(shiftMod).padding(start = IrisDimens.pageGutter, top = IrisDimens.space16, bottom = IrisDimens.space4),
                             )
-                            is DrawerEntry.Hit -> if (!selecting) SearchHitRow(e.hit, anim) { onOpenAt(e.hit.conversationId, e.hit.messageId) }
+                            is DrawerEntry.Hit -> if (!selecting) SearchHitRow(e.hit, anim.graphicsLayer { translationY = lagFor(index) }) { onOpenAt(e.hit.conversationId, e.hit.messageId) }
                             is DrawerEntry.Item -> {
                                 val s = e.summary
                                 val dragging = dragId == s.id
@@ -542,7 +574,7 @@ fun HistoryDrawer(
                                                     val top = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == s.id }?.offset
                                                     if (top == null) 0f else HistoryPress.settleOffset(settleP, dropTop, top)
                                                 }
-                                                else -> shift
+                                                else -> shift + lagFor(index)
                                             }
                                         },
                                     selecting = selecting, checked = s.id in selected,

@@ -413,10 +413,11 @@ data class AppSettings(
     /** 外观 ›「动态混色背景」: drifting theme-colour blobs at the home top. Default off. */
     val dynamicBlend: Boolean = false,
     /**
-     * 3.6.7 第 2 包：外观 ›「太阳系背景」：主页黑白方块太阳系在后面转，聊天页淡淡一层。默认开（RJ 12-16）。
-     * 取代 3.6.3 的 homeFish（默认关）；新键名，老用户存档里没有这个键 → 读成 true；旧 homeFish 键被 ignoreUnknownKeys 忽略。
+     * 3.6.7 第 2 包：外观 ›「太阳系背景」：主页黑白方块太阳系在后面转，聊天页淡淡一层。
+     * 3.7.2（RJ 12-18「太阳系默认关闭」）：默认关。换新键名 homeSolarOn——设置存档带默认值（encodeDefaults），老键 homeSolar 里
+     * 人人都存着 true，沿用老键就关不掉；新键老存档里没有 → 读成 false，大家都先关着，想要再到外观里打开。旧 homeSolar / homeFish 键被 ignoreUnknownKeys 忽略。
      */
-    val homeSolar: Boolean = true,
+    val homeSolarOn: Boolean = false,
     /**
      * 3.6.7 第 3 包（RJ 12-16）：背景行星中心的位置 = 中心 y / 画面高（0.15–0.85）；负数 = 默认，对准主页 LOGO 中心。
      * 主页空白处长按 2 秒上下拖动设置，拖回 LOGO 附近吸住 = 默认；外观 ›「恢复默认位置」清回 -1。

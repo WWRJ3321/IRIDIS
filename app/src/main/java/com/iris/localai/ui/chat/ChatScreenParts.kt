@@ -171,12 +171,12 @@ internal fun ChatEmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         // the mark is decorative again (tap-to-load removed); it still breathes while a model loads.
-        // 3.2.0 彩蛋：连点 7 下，标志转一圈，问候换成一句碎碎念（记进「找到的彩蛋」）。
-        val ctx = androidx.compose.ui.platform.LocalContext.current
+        // 3.7.2（RJ 12-18）：原 3.2.0「连点 7 下」彩蛋取消——问候每 10 秒换一句，连点 5 下也换一句（标志照样转一圈），不再记进「找到的彩蛋」。
         val spin = remember { Animatable(0f) }
         var taps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         var lastTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
-        var murmur by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+        var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val lineSeed = remember { kotlin.random.Random.nextInt(1 shl 20) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         // 3.6.1 动态标志（HomeMotion）：出现时转着长出来，轻浮两下就停；点一下压扁再弹起
         val decorative = com.iris.localai.ui.motion.LocalDecorativeMotion.current
@@ -222,17 +222,12 @@ internal fun ChatEmptyState(
                 .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                     val now = System.currentTimeMillis()
                     if (!reduce) scope.launch { squish.snapTo(HomeMotion.SQUISH); squish.animateTo(1f, IrisMotion.Rebound.float()) }
-                    taps = if (now - lastTap < 600) taps + 1 else 1
+                    taps = if (now - lastTap < HomeMotion.TAP_GAP_MS) taps + 1 else 1
                     lastTap = now
-                    if (taps >= 7) {
+                    if (taps >= HomeMotion.ROTATE_TAPS) {
                         taps = 0
-                        murmur = com.iris.localai.ui.quips.IdleQuips.murmurs().random()
-                        runCatching { (ctx.applicationContext as com.iris.localai.IrisApp).container.settings }.getOrNull()
-                            ?.update { st -> if ("home-spin" in st.eggsFound) st else st.copy(eggsFound = st.eggsFound + "home-spin") }
-                        scope.launch {
-                            if (!reduce) { spin.snapTo(0f); spin.animateTo(360f, IrisMotion.Gentle.float()) }
-                            kotlinx.coroutines.delay(4000); murmur = null
-                        }
+                        tick++
+                        if (!reduce) scope.launch { spin.snapTo(0f); spin.animateTo(360f, IrisMotion.Gentle.float()) }
                     }
                 }
                 .pulse(engine is EngineState.Loading, min = 0.35f, periodMs = 1100),
@@ -240,8 +235,11 @@ internal fun ChatEmptyState(
         Spacer(Modifier.height(com.iris.localai.ui.splash.SplashSpec.HOME_MARK_GAP_DP.dp))
         // 3.2.0 节日彩蛋：节日当天换成节日问候。
         val greet = remember { com.iris.localai.ui.quips.Holidays.greeting(java.time.LocalDate.now(), I18n.uiLang()) ?: I18n.s(R.string.chat_61295b) }
+        // 3.7.2：每 10 秒换一句；tick 一变（含连点 5 下）计时重来
+        val murmurs = remember { com.iris.localai.ui.quips.IdleQuips.murmurs() }
+        LaunchedEffect(tick) { delay(HomeMotion.ROTATE_MS); tick++ }
         // 3.6.1：问候一个字一个字打出来（HomeMotion），碎碎念 / 节日问候也一样
-        TypewriterGreeting(murmur ?: greet)
+        TypewriterGreeting(HomeMotion.line(greet, murmurs, tick, lineSeed))
         GetStartedCard(engine)
     }
 }

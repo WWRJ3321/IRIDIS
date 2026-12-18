@@ -376,9 +376,8 @@ class V3070101Test {
                 assertTrue("$l $k", x.contains("name=\"$k\""))
         }
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070101 && g.contains("versionName = \"3.7.1\""))
-        val r = UpdateNotes.RELEASES.first()
-        assertEquals("3.7.1", r.version)
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070101)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.1" } // 3.7.2 起不再是第一条
         assertTrue(r.items.size >= 3)
         for (it in r.items) for (bad in listOf("list_dir", "LegacyCalls", "JSON", "SAF", "Kotlin", "versionCode")) assertFalse(bad, it.text.contains(bad))
         assertTrue(File("CHANGELOG.md").let { if (it.exists()) it else File("../CHANGELOG.md") }.readText().contains("## 3.7.1"))

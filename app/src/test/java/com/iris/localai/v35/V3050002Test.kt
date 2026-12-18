@@ -36,7 +36,7 @@ class V3050002Test {
 
     @Test fun launcherIconIsLightMix() {
         val fg = res("drawable/ic_launcher_foreground.xml")
-        assertTrue(fg.contains("#5B6FF5") && fg.contains("#1FA8E8"))
+        assertTrue(fg.contains("#818EE3") && fg.contains("#4BA6D0"))
         assertFalse(fg.contains("#6E80FF"))
         val bg = res("drawable/ic_launcher_background.xml")
         assertTrue(bg.contains("#F4F2FF")); assertFalse(bg.contains("#1C1A3A"))

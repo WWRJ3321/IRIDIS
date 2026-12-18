@@ -1364,12 +1364,12 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 ) { on -> vm.update { it.copy(dynamicBlend = on) } }
                 Divider()
                 SwitchRow(
-                    I18n.s(R.string.b367_solar), s.homeSolar, enabled = !s.solidBackground,
+                    I18n.s(R.string.b367_solar), s.homeSolarOn, enabled = !s.solidBackground,
                     subtitle = I18n.s(R.string.b367_solar_sub),
                     icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(homeSolar = on) } }
+                ) { on -> vm.update { it.copy(homeSolarOn = on) } }
                 // 3.6.7 第 3 包：主页长按拖过位置才可点；点了回到对准 LOGO
-                Fold(s.homeSolar && !s.solidBackground) { androidx.compose.foundation.layout.Column {
+                Fold(s.homeSolarOn && !s.solidBackground) { androidx.compose.foundation.layout.Column {
                     Divider()
                     SettingsRow(
                         I18n.s(R.string.b367_solar_reset),

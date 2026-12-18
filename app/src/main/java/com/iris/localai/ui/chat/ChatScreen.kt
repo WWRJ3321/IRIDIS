@@ -637,7 +637,7 @@ private fun ChatScreenContent(
                 // the soft top glow stays once a conversation starts (it used to show on the empty home only).
                 if (!solidBg && settings.backgroundImage.isEmpty() && !settings.dynamicBlend) HomeAmbientGlow()
                 // 3.6.7 第 2 包：太阳系背景（取代 3.6.3 的游鱼）。主页正常显示；聊天时同一层留在消息列表下面，更淡、降帧（RJ 12-16）
-                if (!solidBg && settings.homeSolar) com.iris.localai.ui.components.HomeSolar(
+                if (!solidBg && settings.homeSolarOn) com.iris.localai.ui.components.HomeSolar(
                     chat = messages.isNotEmpty(),
                     // 3.6.7 第 3 包：主页空白处长按 2 秒上下拖动背景中心，松手存（主页和聊天都用）
                     offsetY = settings.solarOffsetY,

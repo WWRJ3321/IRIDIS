@@ -118,7 +118,7 @@ object TourSteps {
         TourStep(TourId.MODEL, TourScreen.CHAT, R.string.tour253_model_t, R.string.tour253_model_b),
         TourStep(TourId.CHARACTER, TourScreen.CHAT, R.string.tour253_character_t, R.string.tour253_character_b),
         TourStep(TourId.NEW_CHAT, TourScreen.CHAT, R.string.tour253_newchat_t, R.string.tour253_newchat_b),
-        TourStep(TourId.SOLAR, TourScreen.CHAT, R.string.tour370_solar_t, R.string.tour370_solar_b),
+        TourStep(TourId.SOLAR, TourScreen.CHAT, R.string.tour370_solar_t, R.string.tour372_solar_b), // 3.7.2：背景默认关，说明改成「外观里可以打开」
         TourStep(TourId.INPUT, TourScreen.CHAT, R.string.tour253_input_t, R.string.tour253_input_b),
         TourStep(TourId.COMPOSER_TOOLS, TourScreen.CHAT, R.string.tour370_composer_t, R.string.tour370_composer_b),
         TourStep(TourId.AGENT, TourScreen.CHAT, R.string.tour253_agent_t, R.string.tour253_agent_b, passThrough = true),

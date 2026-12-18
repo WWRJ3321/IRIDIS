@@ -2832,4 +2832,9 @@
     <string name="b371_n3">The Download/IRIDIS folder is tidier: characters, memory, knowledge base and skills go into config, and old backups and logs into backup. With All files access on, this happens once on first launch and nothing with the same name is overwritten (a suffix is added); without it, everything stays where it was. The calculator tool is now off by default; turn it on in Settings › Agent if you want it.</string>
     <string name="b371_n4">The agent no longer opens files on its own: greetings, small talk and general questions get a direct answer, and it only looks at files when you mention files, the workspace, memory or the knowledge base. With a very long file it tells you it read only part of it instead of paging on until it runs out of steps.</string>
     <string name="b371_n5">When you ask for things like today\'s news, web search now looks only for recent results and shows their dates, so months-old stories are no longer passed off as today\'s. Long web addresses in answers now show as a short site name you can tap to open.</string>
+    <string name="tour372_solar_b">You can turn on a slowly turning background of square planets under Appearance. Once it\'s on, hold an empty spot for two seconds to drag it up or down; near the logo it snaps back.</string>
+    <string name="b372_n1">The square-planet background on the home page is now off by default; turn it on in Settings › Appearance if you like it.</string>
+    <string name="b372_n2">The home greeting now changes every 10 seconds, and tapping the logo 5 times switches it right away.</string>
+    <string name="b372_n3">The logo and app icon colours are a little softer.</string>
+    <string name="b372_n4">Scrolling the chat history in the side panel feels springier: rows trail your finger slightly, farther rows a bit more, and ease back into place when you stop.</string>
 </resources>

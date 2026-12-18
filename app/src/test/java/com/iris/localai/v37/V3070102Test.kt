@@ -180,8 +180,8 @@ class V3070102Test {
     @Test fun stringsAndVersion() {
         for (l in LANGS) for (k in listOf("b371_n4", "b371_n5")) assertTrue("$l $k", file("src/main/res/$l/strings.xml").readText().contains("name=\"$k\""))
         val g = File("app/build.gradle.kts").let { if (it.exists()) it else File("build.gradle.kts") }.readText()
-        assertTrue(g.contains("versionCode = 3070102") && g.contains("versionName = \"3.7.1\""))
-        val r = UpdateNotes.RELEASES.first()
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3070102)
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.1" } // 3.7.2 起不再是第一条
         assertEquals("3.7.1", r.version); assertEquals(5, r.items.size)
         for (i in 3..4) for (bad in listOf("WorkspaceNotes", "token", "prompt", "ATRI", "qdr", "Fresh", "URL")) assertFalse(bad, r.items[i].text.contains(bad))
         assertTrue(File("CHANGELOG.md").let { if (it.exists()) it else File("../CHANGELOG.md") }.readText().contains("3070102"))
