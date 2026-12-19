@@ -2873,6 +2873,14 @@
     <string name="b375_unload_on">已加载。点一下释放内存，文件不删，下次用到时自动加载</string>
     <string name="b375_unload_off">现在没有加载，不占内存</string>
     <string name="b375_autospeak_sub">边生成边读；语音对话总是朗读</string>
-    <string name="b375_n1">语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）</string>
+    <string name="b375_n1">语音识别、朗读模型可以分别卸载释放内存（文件不删），也可以分别设置打开 App 时不预先加载（设置 › 语音 › 内存）</string>
     <string name="b375_n2">「文字对话也自动朗读」改成边生成边读，不用等整条回复写完</string>
+    <string name="b375_preload_asr">打开 App 时预先加载识别模型</string>
+    <string name="b375_preload_tts">打开 App 时预先加载朗读模型</string>
+    <string name="b375_unload_asr">卸载识别模型</string>
+    <string name="b375_unload_tts">卸载朗读模型</string>
+    <string name="b375_web">联网</string>
+    <string name="b375_web_off">联网工具在 设置 › 智能体 里关着，打开后才能用</string>
+    <string name="b375_n3">输入框新增「联网」开关：不开智能体也能搜网页、读网页，上下文短得多</string>
+    <string name="b375_n4">外观里去掉了「经典输入框」和「视觉效果」：统一用新输入框，视觉效果固定最高（省电模式和发热时仍会自动降低）</string>
 </resources>

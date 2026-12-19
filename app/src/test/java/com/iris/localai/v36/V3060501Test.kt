@@ -24,7 +24,7 @@ class V3060501Test {
     @Test fun wired() {
         val c = src("ui/chat/Composer.kt")
         assertTrue(c.contains("modern: Boolean = false") && c.contains("showEar = !modern") && c.contains("FIELD_MIN_MODERN_DP") && !src("ui/chat/ComposerModern.kt").contains("DotText"))
-        assertTrue(src("ui/chat/ChatScreen.kt").contains("modern = !settings.classicComposer"))
+        assertTrue(src("ui/chat/ChatScreen.kt").contains("modern = true") // 3.7.5 经典输入框已砍)
         assertTrue(src("ui/chat/ComposerAttachTray.kt").contains("if (showEar) Box("))
         assertTrue(src("data/Models.kt").contains("val classicComposer: Boolean = false"))
     }

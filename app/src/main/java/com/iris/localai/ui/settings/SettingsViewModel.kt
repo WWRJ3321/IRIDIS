@@ -418,25 +418,26 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             .onFailure { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
-    // ---- 3.7.5（GitHub #39）：语音模型卸载 ----
-    private val _voiceLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
-    /** 语音识别 / 合成 / 离线翻译 有任意一个在内存里。 */
-    val voiceLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _voiceLoaded
+    // ---- 3.7.5（GitHub #39）：语音模型卸载（识别 / 朗读分开）----
+    private val _asrLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val _ttsLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val asrLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _asrLoaded
+    val ttsLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _ttsLoaded
 
     fun refreshVoiceLoaded() {
-        _voiceLoaded.value = c.recognizer.isLoaded || c.synthesizer.isLoaded || c.translator.isLoaded
+        _asrLoaded.value = c.recognizer.isLoaded
+        _ttsLoaded.value = c.synthesizer.isLoaded
     }
 
-    /** 释放语音模型占的内存，文件不删；下次用到时自动重新加载。 */
-    fun unloadVoice() {
+    /** 释放识别模型占的内存，文件不删；下次说话时自动重新加载。 */
+    fun unloadAsr() {
+        viewModelScope.launch { runCatching { c.recognizer.release() }; refreshVoiceLoaded() }
+    }
+
+    /** 释放朗读模型占的内存，文件不删；下次朗读时自动重新加载。 */
+    fun unloadTts() {
         stopPreview()
-        viewModelScope.launch {
-            runCatching { c.recognizer.release() }
-            runCatching { c.synthesizer.release() }
-            runCatching { c.translator.release() }
-            kotlinx.coroutines.delay(300) // translator.release() 在它自己的协程里跑
-            refreshVoiceLoaded()
-        }
+        viewModelScope.launch { runCatching { c.synthesizer.release() }; refreshVoiceLoaded() }
     }
 
     fun stopPreview() {

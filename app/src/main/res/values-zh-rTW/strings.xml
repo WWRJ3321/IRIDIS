@@ -2872,6 +2872,14 @@
     <string name="b375_unload_on">已載入。點一下釋放記憶體，檔案不刪，下次用到時自動載入</string>
     <string name="b375_unload_off">目前沒有載入，不佔記憶體</string>
     <string name="b375_autospeak_sub">邊生成邊讀；語音對話總是朗讀</string>
-    <string name="b375_n1">語音模型可以隨時卸載釋放記憶體（檔案不刪），也可以設定開啟 App 時不預先載入（設定 › 語音 › 記憶體）</string>
+    <string name="b375_n1">語音辨識、朗讀模型可以分別卸載釋放記憶體（檔案不刪），也可以分別設定開啟 App 時不預先載入（設定 › 語音 › 記憶體）</string>
     <string name="b375_n2">「文字對話也自動朗讀」改成邊生成邊讀，不用等整條回覆寫完</string>
+    <string name="b375_preload_asr">開啟 App 時預先載入辨識模型</string>
+    <string name="b375_preload_tts">開啟 App 時預先載入朗讀模型</string>
+    <string name="b375_unload_asr">卸載辨識模型</string>
+    <string name="b375_unload_tts">卸載朗讀模型</string>
+    <string name="b375_web">連網</string>
+    <string name="b375_web_off">連網工具在 設定 › 智慧體 裡關著，開啟後才能用</string>
+    <string name="b375_n3">輸入框新增「連網」開關：不開智慧體也能搜網頁、讀網頁，上下文短得多</string>
+    <string name="b375_n4">外觀裡去掉了「經典輸入框」和「視覺效果」：統一用新輸入框，視覺效果固定最高（省電模式和發熱時仍會自動降低）</string>
 </resources>

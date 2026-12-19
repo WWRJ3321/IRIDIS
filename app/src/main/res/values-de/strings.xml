@@ -2872,6 +2872,14 @@
     <string name="b375_unload_on">Geladen. Tippen gibt den Speicher frei; die Dateien bleiben und werden bei Bedarf neu geladen</string>
     <string name="b375_unload_off">Derzeit nicht geladen</string>
     <string name="b375_autospeak_sub">Liest schon während die Antwort entsteht; im Sprachchat wird immer vorgelesen</string>
-    <string name="b375_n1">Sprachmodelle lassen sich entladen, um Speicher freizugeben (Dateien bleiben), und das Vorladen beim App-Start lässt sich abschalten (Einstellungen › Sprache › Speicher)</string>
+    <string name="b375_n1">Spracherkennung und Vorlesen lassen sich einzeln entladen, um Speicher freizugeben (Dateien bleiben), und einzeln vom Vorladen beim App-Start ausnehmen (Einstellungen › Sprache › Speicher)</string>
     <string name="b375_n2">„Textchats auch vorlesen“ liest jetzt schon, während die Antwort noch entsteht</string>
+    <string name="b375_preload_asr">Spracherkennung beim App-Start vorladen</string>
+    <string name="b375_preload_tts">Vorlesen beim App-Start vorladen</string>
+    <string name="b375_unload_asr">Spracherkennung entladen</string>
+    <string name="b375_unload_tts">Vorlesen entladen</string>
+    <string name="b375_web">Web</string>
+    <string name="b375_web_off">Das Web-Werkzeug ist unter Einstellungen › Agent aus; bitte zuerst einschalten</string>
+    <string name="b375_n3">Neuer Web-Schalter im Eingabefeld: Websuche und Seitenlesen ohne Agent, mit viel kürzerem Kontext</string>
+    <string name="b375_n4">„Klassisches Eingabefeld“ und „Visuelle Effekte“ aus Darstellung entfernt: überall das neue Eingabefeld, Effekte auf höchster Stufe (bei Energiesparen oder Hitze weiterhin automatisch reduziert)</string>
 </resources>

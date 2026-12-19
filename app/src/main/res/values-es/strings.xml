@@ -2872,6 +2872,14 @@
     <string name="b375_unload_on">Cargados. Toca para liberar memoria; los archivos se conservan y se cargan de nuevo cuando hagan falta</string>
     <string name="b375_unload_off">No están cargados ahora</string>
     <string name="b375_autospeak_sub">Lee mientras se escribe la respuesta; el chat de voz siempre lee en voz alta</string>
-    <string name="b375_n1">Los modelos de voz se pueden descargar de la memoria (los archivos se conservan) y se puede desactivar la precarga al abrir la app (Ajustes › Voz › Memoria)</string>
+    <string name="b375_n1">Los modelos de reconocimiento y de lectura en voz alta se pueden descargar por separado para liberar memoria (los archivos se conservan) y cada uno puede omitir la precarga al abrir la app (Ajustes › Voz › Memoria)</string>
     <string name="b375_n2">«Leer también los chats de texto» ahora lee mientras se escribe la respuesta</string>
+    <string name="b375_preload_asr">Precargar el reconocimiento de voz al abrir la app</string>
+    <string name="b375_preload_tts">Precargar la lectura en voz alta al abrir la app</string>
+    <string name="b375_unload_asr">Descargar el reconocimiento de voz</string>
+    <string name="b375_unload_tts">Descargar la lectura en voz alta</string>
+    <string name="b375_web">Web</string>
+    <string name="b375_web_off">La herramienta web está desactivada en Ajustes › Agente; actívala primero</string>
+    <string name="b375_n3">Nuevo interruptor Web en la caja de texto: busca y lee páginas web sin activar el agente, con un contexto mucho más corto</string>
+    <string name="b375_n4">Se quitaron «Caja de texto clásica» y «Efectos visuales» de Apariencia: se usa siempre la nueva caja de texto y los efectos quedan al máximo (se reducen solos con ahorro de batería o calor)</string>
 </resources>

@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity() {
             val generating by chat.engineBusy.collectAsStateWithLifecycle()
             val streaming = generating != null
             val quality = GlassPolicy.resolve(
-                level = settings.visualEffects.coerceAtLeast(0),
+                level = 2, // 3.7.5（RJ 12-19）：视觉效果选项砍掉，固定最高（省电模式 / 发热时 GlassPolicy 照样降）
                 glassSwitch = !settings.solidBackground,
                 powerSave = powerSave,
                 thermalStatus = thermal,
@@ -193,7 +193,7 @@ class MainActivity : ComponentActivity() {
             )
             IrisTheme(
                 mode = settings.themeMode, glassQuality = quality, reduceMotion = reduceMotion,
-                decorativeMotion = resumed && !streaming && !powerSave && settings.visualEffects != 0,
+                decorativeMotion = resumed && !streaming && !powerSave,
                 palette = IrisPalette.of(settings.themePalette),
                 backdrop = settings.backgroundImage.isNotEmpty() && !settings.solidBackground,
                 solid = settings.solidBackground,

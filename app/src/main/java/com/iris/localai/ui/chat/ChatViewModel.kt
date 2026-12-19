@@ -451,9 +451,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             if (CrashReporter.diedInNativeWorkLastRun) return@launch
             val s = c.settings.current
             dictation.warmLanguage = s.asrLanguage
-            if (!s.voicePreload) return@launch // 3.7.5 #39：用户关了预加载，第一次用时再加载
-            if (c.recognizer.isAvailable) launch { runCatching { c.recognizer.prepare(s.asrLanguage) } }
-            if (c.synthesizer.isAvailable) launch { runCatching { c.synthesizer.prepare() } }
+            // 3.7.5 #39：关了预加载的那一个，第一次用时再加载
+            if (s.asrPreload && c.recognizer.isAvailable) launch { runCatching { c.recognizer.prepare(s.asrLanguage) } }
+            if (s.ttsPreload && c.synthesizer.isAvailable) launch { runCatching { c.synthesizer.prepare() } }
         }
         // after a model (re)load, prefill the open conversation in the background so the
         // next question only prefills its own words (MNN / llama.cpp keep the shared prefix in KV).
@@ -880,6 +880,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             val ag = c.agent.settings.current
             turnTools = TurnAgent.oneShotTools(ag.agentMode, com.iris.localai.agent.tools.PhoneQuick.parse(trimmed) != null,
                 ag.isEnabled(PhoneTool) && ag.permission(PhoneTool) != Permission.DENY, attachments.isNotEmpty() || refs.isNotEmpty())
+            // 3.7.5：输入框「联网」开着 → 这一轮只带联网工具，不开整个智能体（上下文短得多）。
+            turnTools = TurnAgent.withWeb(turnTools, ag.agentMode, c.settings.current.chatWebSearch, webUsable())
         }
         val ready = c.engine.state.value as? EngineState.Ready
         if (attachments.any { it.kind == AttachmentKind.IMAGE } && ready != null && ready.details.supportsVision != true)
@@ -890,7 +892,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         // a request that needs the internet while no tool can reach it.
         if (notice.value == null) {
             val ag = c.agent.settings.current
-            val online = ag.agentMode && AgentTools.all.any { ag.isEnabled(it) && it.name in SearchText.NETWORK_TOOLS }
+            val online = (ag.agentMode && AgentTools.all.any { ag.isEnabled(it) && it.name in SearchText.NETWORK_TOOLS }) ||
+                (c.settings.current.chatWebSearch && webUsable())
             NetworkHint.forRequest(trimmed, ag.agentMode, online)?.let { notice.value = it }
         }
         append(ChatMessage(role = Role.USER, content = trimmed, attachments = attachments, refs = refs.distinct()))
@@ -1280,6 +1283,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun setAgentMode(on: Boolean) = c.agent.settings.update { it.copy(agentMode = on) }
     /** 输入框「智能体」按钮：切换模式并选用该模式的默认模型（3.1.2）。 */
     fun toggleAgentMode(on: Boolean) { setAgentMode(on); applyModeDefault(on) }
+
+    /** 3.7.5：联网工具能用（没在 设置 › 智能体 里关掉、没设成拒绝）。 */
+    internal fun webUsable(): Boolean {
+        val ag = c.agent.settings.current
+        val web = com.iris.localai.agent.tools.WebTool
+        return ag.isEnabled(web) && ag.permission(web) != Permission.DENY
+    }
+
+    /** 3.7.5（RJ 12-19 15:21）：对话模式输入框的「联网」开关。 */
+    fun toggleWebSearch() {
+        val on = !c.settings.current.chatWebSearch
+        if (on && !webUsable()) { notice.value = I18n.s(R.string.b375_web_off); return }
+        c.settings.update { it.copy(chatWebSearch = on) }
+    }
 
     /** r5：这一轮临时给模型的工具（手机指令 = phone）；startReply 取走即清空。 */
     @Volatile internal var turnTools: Set<String>? = null

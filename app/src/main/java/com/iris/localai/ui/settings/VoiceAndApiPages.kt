@@ -262,20 +262,30 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
             // 3.7.5（GitHub #39）：语音模型占内存——可以不预加载，也可以随时卸载（文件不删）。
             SectionTitle(I18n.s(R.string.b375_mem))
             SettingsGroup {
-                SwitchRow(
-                    I18n.s(R.string.b375_preload), s.voicePreload,
-                    subtitle = I18n.s(R.string.b375_preload_sub),
-                ) { on -> vm.update { it.copy(voicePreload = on) } }
-                Divider()
-                val loaded by vm.voiceLoaded.collectAsStateWithLifecycle()
+                val asrLoaded by vm.asrLoaded.collectAsStateWithLifecycle()
+                val ttsLoaded by vm.ttsLoaded.collectAsStateWithLifecycle()
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     while (true) { vm.refreshVoiceLoaded(); kotlinx.coroutines.delay(1500) }
                 }
+                SwitchRow(
+                    I18n.s(R.string.b375_preload_asr), s.asrPreload,
+                    subtitle = I18n.s(R.string.b375_preload_sub),
+                ) { on -> vm.update { it.copy(asrPreload = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.b375_preload_tts), s.ttsPreload) { on -> vm.update { it.copy(ttsPreload = on) } }
+                Divider()
                 SettingsRow(
-                    I18n.s(R.string.b375_unload),
-                    subtitle = if (loaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
-                    enabled = loaded,
-                    onClick = if (loaded) vm::unloadVoice else null,
+                    I18n.s(R.string.b375_unload_asr),
+                    subtitle = if (asrLoaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
+                    enabled = asrLoaded,
+                    onClick = if (asrLoaded) vm::unloadAsr else null,
+                )
+                Divider()
+                SettingsRow(
+                    I18n.s(R.string.b375_unload_tts),
+                    subtitle = if (ttsLoaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
+                    enabled = ttsLoaded,
+                    onClick = if (ttsLoaded) vm::unloadTts else null,
                 )
             }
             CustomTtsSection(vm)

@@ -131,6 +131,8 @@ data class ComposerState(
     val resourceNote: String? = null,
     /** 智能体 mode (tools on); false = 对话. */
     val agentMode: Boolean = false,
+    /** 3.7.5：对话模式的「联网」开着。 */
+    val webSearch: Boolean = false,
     /** files / pictures waiting to be sent with the next message. */
     val attachments: List<Attachment> = emptyList(),
     /** 2.2 「技能」: skills / tools picked for the next message (chips above the text). */
@@ -216,6 +218,7 @@ object ComposerText {
     val SKILLS_EMPTY: String get() = I18n.s(R.string.chat_d9abfd)
     val AGENT_FOR_REF: String get() = I18n.s(R.string.chat_338074)
     fun removeRef(name: String) = I18n.s(R.string.chat_8506eb, name)
+    val WEB: String get() = I18n.s(R.string.b375_web)
     fun agentNotice(on: Boolean): String =
         if (on) I18n.s(R.string.chat_fbf95c) else I18n.s(R.string.chat_e9e4d8)
 }
@@ -246,6 +249,7 @@ fun Composer(
     onThinkingUnsupported: () -> Unit = {},
     /** 对话 ⇄ 智能体. */
     onToggleAgent: () -> Unit = {},
+    onToggleWeb: () -> Unit = {},
     /** 「附件」 menu — 照片 (system photo picker) / 文件 (document picker). */
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
@@ -560,6 +564,11 @@ fun Composer(
                             else -> {}
                         }
                     } }
+                    // 3.7.5（RJ 12-19 15:21）：联网开关——对话模式也能搜网页，不用开智能体；智能体模式里本来就能联网，不显示。
+                    if (!state.agentMode) ComposerPill(
+                        ComposerText.WEB, selected = state.webSearch, onClick = onToggleWeb, icon = IrisIcons.Globe,
+                        compact = true, showText = false,
+                    )
                 }
                 Spacer(Modifier.width(IrisSpace.S))
                 renderItem(HomeItem.VOICE)

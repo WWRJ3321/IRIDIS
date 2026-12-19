@@ -43,7 +43,7 @@ class V3070401Test {
         assertFalse(s.contains("AdvancedFold(\"perf\""))
         val app = s.substring(s.indexOf("fun AppearancePage("), s.indexOf("fun DeveloperPage("))
         val more = app.indexOf("R.string.b374_more")
-        assertTrue(more > 0 && app.indexOf("R.string.v30_island") > more && app.indexOf("R.string.b367_solar)") > more && app.indexOf("R.string.b365_classic)") > more)
+        assertTrue(more > 0 && app.indexOf("R.string.v30_island") > more && app.indexOf("R.string.b367_solar)") > more) // 3.7.5：经典输入框已砍
     }
 
     @Test fun tourAsksFirstOnFreshInstall() {

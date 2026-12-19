@@ -136,7 +136,7 @@ fun LayoutPage(vm: SettingsViewModel, onBack: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     // 3.0.0：rect 一律存 root 坐标；手势里用 down.position + 当时的 origin 比较（不再依赖组合时捕获的旧 origin）
     // 3.6.5 第五包：新输入框（默认）时预览也按新输入框画——文字区在上，＋ · 工具圆钮 · 语音在下
-    val modern = !s.classicComposer
+    val modern = true // 3.7.5：经典输入框已砍
     val modernNow by rememberUpdatedState(modern)
     val rowRects = remember(modern) { mutableStateMapOf<HomeLayout.Row, Rect>() }
     val itemRects = remember(modern) { mutableStateMapOf<HomeItem, Rect>() }

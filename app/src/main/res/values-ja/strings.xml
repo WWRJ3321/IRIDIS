@@ -2872,6 +2872,14 @@
     <string name="b375_unload_on">読み込み済み。タップでメモリを解放します（ファイルは残り、次に使うとき自動で読み込みます）</string>
     <string name="b375_unload_off">現在は読み込まれていません</string>
     <string name="b375_autospeak_sub">生成しながら読み上げます。音声会話は常に読み上げます</string>
-    <string name="b375_n1">音声モデルをいつでもアンロードしてメモリを解放でき（ファイルは残ります）、起動時の先読みもオフにできます（設定 › 音声 › メモリ）</string>
+    <string name="b375_n1">音声認識と読み上げのモデルをそれぞれアンロードしてメモリを解放でき（ファイルは残ります）、起動時の先読みもそれぞれオフにできます（設定 › 音声 › メモリ）</string>
     <string name="b375_n2">「テキスト会話も自動で読み上げ」は、返信を生成しながら読み上げるようになりました</string>
+    <string name="b375_preload_asr">起動時に音声認識モデルを先に読み込む</string>
+    <string name="b375_preload_tts">起動時に読み上げモデルを先に読み込む</string>
+    <string name="b375_unload_asr">音声認識モデルをアンロード</string>
+    <string name="b375_unload_tts">読み上げモデルをアンロード</string>
+    <string name="b375_web">ウェブ</string>
+    <string name="b375_web_off">ウェブツールが 設定 › エージェント でオフになっています。先にオンにしてください</string>
+    <string name="b375_n3">入力欄に「ウェブ」スイッチを追加。エージェントをオンにしなくてもウェブ検索・閲覧ができ、コンテキストもずっと短くなります</string>
+    <string name="b375_n4">外観から「クラシック入力欄」と「視覚効果」を削除。新しい入力欄に統一し、視覚効果は最高に固定（省電力モードや発熱時は自動で下がります）</string>
 </resources>

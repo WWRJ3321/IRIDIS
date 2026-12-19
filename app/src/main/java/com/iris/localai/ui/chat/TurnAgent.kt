@@ -6,10 +6,16 @@ package com.iris.localai.ui.chat
  */
 object TurnAgent {
     const val PHONE = "phone"
+    /** 3.7.1 起联网合成一个工具（搜索 / 读网页 / 下载）。 */
+    const val WEB = "web"
 
     /** 对话模式下这一轮临时用的工具；null = 不临时开（智能体模式已开、不是手机指令、phone 工具被关、带了附件或引用）。 */
     fun oneShotTools(agentOn: Boolean, phoneCommand: Boolean, phoneEnabled: Boolean, hasAttachOrRefs: Boolean): Set<String>? =
         if (!agentOn && phoneCommand && phoneEnabled && !hasAttachOrRefs) setOf(PHONE) else null
+
+    /** 3.7.5：对话模式开着「联网」→ 这一轮临时工具加上联网工具（智能体模式本来就有，不用加）。 */
+    fun withWeb(base: Set<String>?, agentOn: Boolean, webOn: Boolean, webUsable: Boolean): Set<String>? =
+        if (!agentOn && webOn && webUsable) (base ?: emptySet()) + WEB else base
 
     /** 这一轮走智能体：智能体模式开着、操作手机的屏幕任务、或临时工具。 */
     fun viaAgent(agentOn: Boolean, guiTurn: Boolean, oneShot: Set<String>?): Boolean = agentOn || guiTurn || !oneShot.isNullOrEmpty()

@@ -1258,17 +1258,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 )
                 Divider()
                 PaletteSwatches(s.themePalette) { p -> vm.update { it.copy(themePalette = p.id) } }
-                Divider()
-                SegmentedRow(
-                    I18n.s(R.string.settings_917205), GlassPolicy.LEVEL_LABELS, s.visualEffects.coerceIn(0, 2),
-                    { i -> vm.update { it.copy(visualEffects = i, glassEffects = i > 0) } },
-                    icon = IrisIcons.Eye,
-                    subtitle = when (s.visualEffects) {
-                        0 -> I18n.s(R.string.settings_f24ad9)
-                        2 -> I18n.s(R.string.settings_94b767)
-                        else -> I18n.s(R.string.settings_41d7e0)
-                    },
-                )
+                // 3.7.5（RJ 12-19）：「视觉效果」砍掉，固定最高（省电模式 / 发热时自动降）。
             }
             GroupGap()
             SettingsGroup {
@@ -1382,12 +1372,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                         onClick = { vm.update { it.copy(solarOffsetY = -1f) } },
                     )
                 } }
-                Divider()
-                SwitchRow(
-                    I18n.s(R.string.b365_classic), s.classicComposer,
-                    subtitle = I18n.s(R.string.b365_classic_sub),
-                    icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(classicComposer = on) } }
+                // 3.7.5（RJ 12-19）：「经典输入框」砍掉。
             }
         }
     }

@@ -276,8 +276,9 @@ data class AppSettings(
     val ttsSpeed: Float = 1.0f,
     /** Read assistant replies aloud in normal chat (voice mode always speaks). */
     val autoSpeak: Boolean = false,
-    /** 3.7.5（GitHub #39）：打开 App 时是否预先加载语音识别 / 合成模型（关 = 第一次用时再加载）。 */
-    val voicePreload: Boolean = true,
+    /** 3.7.5（GitHub #39）：打开 App 时是否预先加载语音识别 / 朗读模型（关 = 第一次用时再加载）。分开两个开关（RJ 12-19 15:21）。 */
+    val asrPreload: Boolean = true,
+    val ttsPreload: Boolean = true,
     // ---- 2.3.0 ③ 本地翻译 ----
     /** "auto" = 中↔英 by detection, else a TransLang code ("zh" / "en"). */
     val translateTarget: String = "auto",
@@ -427,6 +428,8 @@ data class AppSettings(
     val solarOffsetY: Float = -1f,
     /** 3.6.5：外观 ›「经典输入框」：换回上下两层的旧输入框（默认关 = 新输入框，工具一排在下）。 */
     val classicComposer: Boolean = false,
+    /** 3.7.5（RJ 12-19 15:21）：对话模式输入框的「联网」开关——开着时这一轮只带联网工具走一次，不开整个智能体。 */
+    val chatWebSearch: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */
     val solidBackground: Boolean = false,
     /** 语音 › 朗读引擎: "local" (本机模型 / 克隆音色) or "system" (Android 系统 TTS). */

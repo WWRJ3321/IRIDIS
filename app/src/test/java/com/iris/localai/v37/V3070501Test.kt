@@ -3,6 +3,7 @@ package com.iris.localai.v37
 import com.iris.localai.data.AppSettings
 import com.iris.localai.data.UpdateNotes
 import com.iris.localai.ui.chat.LiveSpeak
+import com.iris.localai.ui.chat.TurnAgent
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,27 +11,48 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 3.7.5（3070501，RJ 12-19 14:18）：#39 语音模型卸载 / 不预加载；#29 自动朗读边生成边读。 */
+/** 3.7.5（3070501，RJ 12-19 14:18 / 15:21）：#39 语音模型卸载 / 不预加载（识别、朗读分开）；#29 自动朗读边生成边读；对话「联网」开关；砍经典输入框、视觉效果。 */
 class V3070501Test {
     private fun file(rel: String) = File(rel).let { if (it.exists()) it else File("app/$rel") }
     private fun src(rel: String) = file("src/main/java/com/iris/localai/$rel").readText()
     private fun res(rel: String) = file("src/main/res/$rel").readText()
     private val LANGS = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
-    @Test fun preloadDefaultOnAndRespected() {
-        assertTrue(AppSettings().voicePreload)
+    @Test fun preloadSplitAndRespected() {
+        assertTrue(AppSettings().asrPreload && AppSettings().ttsPreload)
         val vm = src("ui/chat/ChatViewModel.kt")
         val warm = vm.substring(vm.indexOf("Load + warm the speech models"), vm.indexOf("c.synthesizer.prepare() } }"))
-        assertTrue(warm.contains("if (!s.voicePreload) return@launch"))
+        assertTrue(warm.contains("s.asrPreload && c.recognizer.isAvailable") && warm.contains("s.ttsPreload && c.synthesizer.isAvailable"))
     }
 
-    @Test fun unloadRowOnVoicePage() {
+    @Test fun unloadRowsOnVoicePage() {
         val v = src("ui/settings/VoiceAndApiPages.kt")
-        assertTrue(v.contains("R.string.b375_mem") && v.contains("R.string.b375_unload") && v.contains("vm::unloadVoice"))
+        assertTrue(v.contains("R.string.b375_mem") && v.contains("vm::unloadAsr") && v.contains("vm::unloadTts"))
+        assertTrue(v.contains("R.string.b375_preload_asr") && v.contains("R.string.b375_preload_tts"))
         val s = src("ui/settings/SettingsViewModel.kt")
-        val u = s.substring(s.indexOf("fun unloadVoice()"))
-        assertTrue(u.contains("c.recognizer.release()") && u.contains("c.synthesizer.release()") && u.contains("c.translator.release()"))
+        assertTrue(s.substring(s.indexOf("fun unloadAsr()")).contains("c.recognizer.release()"))
+        assertTrue(s.substring(s.indexOf("fun unloadTts()")).contains("c.synthesizer.release()"))
         assertTrue(src("voice/SpeechEngines.kt").contains("val isLoaded: Boolean get() = tts != null || zonos != 0L"))
+    }
+
+    @Test fun webToggleAddsOnlyWebTool() {
+        assertEquals(setOf("web"), TurnAgent.withWeb(null, agentOn = false, webOn = true, webUsable = true))
+        assertEquals(setOf("phone", "web"), TurnAgent.withWeb(setOf("phone"), agentOn = false, webOn = true, webUsable = true))
+        assertEquals(null, TurnAgent.withWeb(null, agentOn = true, webOn = true, webUsable = true)) // 智能体本来就能联网
+        assertEquals(null, TurnAgent.withWeb(null, agentOn = false, webOn = false, webUsable = true))
+        assertEquals(null, TurnAgent.withWeb(null, agentOn = false, webOn = true, webUsable = false))
+        assertFalse(AppSettings().chatWebSearch)
+        val comp = src("ui/chat/Composer.kt")
+        assertTrue(comp.contains("if (!state.agentMode) ComposerPill(") && comp.contains("ComposerText.WEB"))
+        assertTrue(src("ui/chat/ChatViewModel.kt").contains("TurnAgent.withWeb(turnTools"))
+    }
+
+    @Test fun classicComposerAndVisualEffectsRemoved() {
+        val s = src("ui/settings/SettingsScreens.kt")
+        assertFalse(s.contains("R.string.b365_classic)"))
+        assertFalse(s.contains("R.string.settings_917205"))
+        assertTrue(src("ui/chat/ChatScreen.kt").contains("modern = true"))
+        assertTrue(src("ui/MainActivity.kt").contains("level = 2,"))
     }
 
     @Test fun liveSpeakSplitsAsItStreams() = runBlocking {
@@ -67,10 +89,10 @@ class V3070501Test {
     @Test fun stringsAndNotes() {
         for (l in LANGS) {
             val r = res("$l/strings.xml")
-            for (k in listOf("b375_mem", "b375_preload", "b375_preload_sub", "b375_unload", "b375_unload_on", "b375_unload_off", "b375_autospeak_sub", "b375_n1", "b375_n2"))
+            for (k in listOf("b375_mem", "b375_preload_asr", "b375_preload_tts", "b375_preload_sub", "b375_unload_asr", "b375_unload_tts", "b375_unload_on", "b375_unload_off", "b375_autospeak_sub", "b375_web", "b375_web_off", "b375_n1", "b375_n2", "b375_n3", "b375_n4"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
         assertEquals("3.7.5", UpdateNotes.RELEASES.first().version)
-        assertEquals(2, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(4, UpdateNotes.RELEASES.first().items.size)
     }
 }

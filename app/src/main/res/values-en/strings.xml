@@ -2872,6 +2872,14 @@
     <string name="b375_unload_on">Loaded. Tap to free the memory; files are kept and load again when needed</string>
     <string name="b375_unload_off">Not loaded right now</string>
     <string name="b375_autospeak_sub">Reads while the reply is being written; voice chat always reads aloud</string>
-    <string name="b375_n1">Voice models can be unloaded to free memory (files are kept), and preloading at app start can be turned off (Settings › Voice › Memory)</string>
+    <string name="b375_n1">Speech recognition and read-aloud models can each be unloaded to free memory (files are kept), and each can skip preloading at app start (Settings › Voice › Memory)</string>
     <string name="b375_n2">\"Read text chats aloud\" now starts reading while the reply is still being written</string>
+    <string name="b375_preload_asr">Preload speech recognition at app start</string>
+    <string name="b375_preload_tts">Preload read-aloud at app start</string>
+    <string name="b375_unload_asr">Unload speech recognition</string>
+    <string name="b375_unload_tts">Unload read-aloud</string>
+    <string name="b375_web">Web</string>
+    <string name="b375_web_off">The web tool is off in Settings › Agent; turn it on first</string>
+    <string name="b375_n3">New Web switch in the input box: search and read web pages without turning on the agent, with a much shorter context</string>
+    <string name="b375_n4">Removed Classic input box and Visual effects from Appearance: the new input box is used everywhere and effects stay at the highest level (still lowered automatically in battery saver or when hot)</string>
 </resources>

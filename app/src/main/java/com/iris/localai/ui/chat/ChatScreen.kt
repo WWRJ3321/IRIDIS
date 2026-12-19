@@ -900,7 +900,7 @@ private fun ChatScreenContent(
                 // 3.5.4（RJ 12-13 00:20「碍眼，去掉」）：输入框上方的剪贴板提示条不再显示。
                 Composer(
                     focusRequester = inputFocus,
-                    modern = !settings.classicComposer, // 3.6.5 方案 E
+                    modern = true, // 3.6.5 方案 E；3.7.5（RJ 12-19）经典输入框砍掉
                     state = ComposerState(
                         text = input,
                         editing = editingId != null,
@@ -914,6 +914,7 @@ private fun ChatScreenContent(
                         resourceTier = settings.resourceTier,
                         resourceNote = vm.resourceStatus(tierApply, ui.engine),
                         agentMode = agentSettings.agentMode,
+                        webSearch = settings.chatWebSearch,
                         attachments = pending,
                         refs = refs,
                     ),
@@ -940,6 +941,7 @@ private fun ChatScreenContent(
                         if (!on) refs = emptyList()
                         vm.toggleAgentMode(on) // 3.4.0：不再弹「已切换到…模式」，胶囊本身已显示
                     },
+                    onToggleWeb = vm::toggleWebSearch,
                     onThinkingUnsupported = { vm.showNotice(ComposerText.THINK_UNSUPPORTED) },
                     backdrop = backdrop,
                     onResourceTier = vm::setResourceTier,
