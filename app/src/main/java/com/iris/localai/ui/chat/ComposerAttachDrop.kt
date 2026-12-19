@@ -78,7 +78,10 @@ internal fun AttachDropMenu(
                 IntOffset(anchorBounds.left, anchorBounds.bottom - popupContentSize.height)
         }
     }
-    Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    // 第 5 包（RJ 17:59 录屏）：弹层不抢焦点——打字时点 ＋，键盘和展开的工具排都留着，菜单直接从 ＋ 长出来；
+    // 原来抢焦点会把键盘收掉、工具排先冻住、菜单关了再塌一下，跳两次。点外面照样关，返回键也关。
+    androidx.activity.compose.BackHandler(enabled = expanded) { onDismiss() }
+    Popup(popupPositionProvider = provider, onDismissRequest = onDismiss, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
         with(density) {
             val plusW = anchor.width.toFloat().coerceAtLeast(1f)
             val plusH = anchor.height.toFloat().coerceAtLeast(1f)
@@ -93,7 +96,8 @@ internal fun AttachDropMenu(
                     Modifier
                         .offset { IntOffset(0, g.top.toInt()) }
                         .size(g.width.toDp(), g.height.toDp())
-                        .graphicsLayer { alpha = (p.value * 4f).coerceIn(0f, 1f) }
+                        // 收到快回 ＋ 时整块先淡掉，不留一块白方块（RJ 17:59）
+                        .graphicsLayer { alpha = DropMenuGeometry.bodyAlpha(p.value) }
                         .glassSurface(shape, IrisElevation.menu, strong = true)
                         .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)
                         .clip(shape)
@@ -102,7 +106,7 @@ internal fun AttachDropMenu(
                     Column(
                         Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).width(panelW)
                             .padding(vertical = DropMenuGeometry.V_PAD_DP.dp)
-                            .graphicsLayer { alpha = ((p.value - 0.35f) / 0.65f).coerceIn(0f, 1f) },
+                            .graphicsLayer { alpha = DropMenuGeometry.itemsAlpha(p.value) },
                         content = content,
                     )
                 }
@@ -117,6 +121,11 @@ internal object DropMenuGeometry {
     const val ROW_DP = 44
     const val V_PAD_DP = 6
     const val GAP_DP = 8
+
+    /** 面板本体：p ≤ 0.12 全透明，到 0.4 全显（收起时在缩回 ＋ 之前就淡掉）。 */
+    fun bodyAlpha(p: Float): Float = ((p - 0.12f) / 0.28f).coerceIn(0f, 1f)
+    /** 菜单项：后半程才出现，收起时最先消失。 */
+    fun itemsAlpha(p: Float): Float = ((p - 0.5f) / 0.5f).coerceIn(0f, 1f)
 
     fun panelHeightDp(rows: Int): Int = rows * ROW_DP + 2 * V_PAD_DP
 

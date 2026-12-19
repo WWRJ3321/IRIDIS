@@ -79,6 +79,10 @@ class V3070601Test {
         assertTrue(over.top >= 0f && over.width > 0f && over.height > 0f)
         val under = G.frame(-0.2f, 40f, 40f, 176f, 144f, 192f, 20f)
         assertTrue(under.width >= 1f && under.height >= 1f && under.corner >= 0f)
+        // 第 5 包：不抢焦点；收起末段先淡掉
+        assertEquals(0f, G.bodyAlpha(0.1f), 0.001f); assertEquals(1f, G.bodyAlpha(0.5f), 0.001f); assertEquals(0f, G.itemsAlpha(0.45f), 0.001f)
+        val d = src("ui/chat/ComposerAttachDrop.kt")
+        assertTrue(d.contains("focusable = false, dismissOnClickOutside = true") && d.contains("BackHandler(enabled = expanded)"))
         // 第 3 包：外框不再整块 animateContentSize，工具排自己 expand/shrink
         assertTrue(c.contains("if (reduce || modern) Modifier else Modifier.animateContentSize") && c.contains("expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top)"))
         assertTrue(src("ui/components/Dialogs.kt").contains("outlined: Boolean = false"))
