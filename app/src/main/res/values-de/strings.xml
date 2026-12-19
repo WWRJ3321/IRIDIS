@@ -2864,4 +2864,5 @@
     <string name="b374_n2">Übersetzung hat eine eigene Seite; Bilderzeugung über Einstellungen erreichbar; Downloadquelle unten auf der Modellseite</string>
     <string name="b374_n3">Leistungsseite nicht mehr eingeklappt; Dynamic Island, Sprüche, klassisches Eingabefeld und Sonnensystem unter „Mehr“ im Erscheinungsbild</string>
     <string name="b374_n4">Nach einer Neuinstallation fragt die Einführung zuerst, statt automatisch zu starten</string>
+    <string name="b374_n5">Einstellungsseiten öffnen sich jetzt immer oben statt an der zuletzt gescrollten Stelle</string>
 </resources>

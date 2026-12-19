@@ -2864,4 +2864,5 @@
     <string name="b374_n2">Traducción con página propia; generación de imágenes accesible desde Ajustes; la fuente de descarga pasa al final de Modelos</string>
     <string name="b374_n3">Rendimiento ya no plegado; Isla dinámica, frases, cuadro clásico y sistema solar en «Más» de Apariencia</string>
     <string name="b374_n4">Tras instalar, la guía pregunta antes en lugar de empezar sola</string>
+    <string name="b374_n5">Las páginas de ajustes se abren siempre arriba, no donde te quedaste</string>
 </resources>

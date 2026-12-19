@@ -2864,4 +2864,5 @@
     <string name="b374_n2">Translation has its own page; image generation is reachable from Settings; download source moved to the bottom of Models</string>
     <string name="b374_n3">Performance page no longer folded; Dynamic Island, idle quips, classic composer and solar system moved to More in Appearance</string>
     <string name="b374_n4">After a fresh install the tour asks first instead of starting by itself</string>
+    <string name="b374_n5">Settings pages now always open at the top instead of where you last scrolled</string>
 </resources>

@@ -61,6 +61,14 @@ class V3070401Test {
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
         assertEquals("3.7.4", UpdateNotes.RELEASES.first().version)
-        assertEquals(4, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(5, UpdateNotes.RELEASES.first().items.size)
+    }
+
+    // 第 2 包（3070402）：离开栈的页丢掉滚动位置，下次进来从顶部开始；还在栈里的保留。
+    @Test fun leavingPagesForgetScroll() {
+        assertEquals(listOf("VOICE"), com.iris.localai.ui.NavState.dropped(listOf("CHAT", "SETTINGS", "VOICE"), listOf("CHAT", "SETTINGS")))
+        assertEquals(listOf("SETTINGS", "VOICE"), com.iris.localai.ui.NavState.dropped(listOf("CHAT", "SETTINGS", "VOICE"), listOf("CHAT")))
+        assertEquals(emptyList<String>(), com.iris.localai.ui.NavState.dropped(listOf("CHAT", "SETTINGS"), listOf("CHAT", "SETTINGS", "VOICE")))
+        assertTrue(src("ui/MainActivity.kt").contains("saveable.removeState(it)"))
     }
 }

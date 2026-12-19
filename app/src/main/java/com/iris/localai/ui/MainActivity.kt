@@ -353,6 +353,13 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
     val settingsVm: SettingsViewModel = viewModel()
     // Keeps each screen's rememberSaveable state (typed input, scroll positions) while it is off screen.
     val saveable = rememberSaveableStateHolder()
+    // 3.7.4 第 2 包（RJ 12-19）：页面退出栈后丢掉它记住的滚动位置等，下次进来从顶部开始；
+    // 还在栈里的页（比如从子页返回的设置首页）照旧保留。
+    var lastStack by remember { mutableStateOf(stack) }
+    LaunchedEffect(stack) {
+        NavState.dropped(lastStack, stack).forEach { saveable.removeState(it) }
+        lastStack = stack
+    }
     val showChat by chat.showChat.collectAsStateWithLifecycle()
     LaunchedEffect(showChat) { if (showChat > 0) stack = listOf(Route.CHAT.name) }
     // 生图通知点开 → 生图页
@@ -636,4 +643,9 @@ private fun rememberPowerSaveMode(): Boolean {
         onDispose { context.unregisterReceiver(receiver) }
     }
     return on
+}
+
+/** 3.7.4 第 2 包：导航栈变化时，哪些页离开了栈（它们记住的状态要丢掉，下次进来从顶部开始）。 */
+internal object NavState {
+    fun dropped(before: List<String>, after: List<String>): List<String> = before.filter { it !in after }.distinct()
 }
