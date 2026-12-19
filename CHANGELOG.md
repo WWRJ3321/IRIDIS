@@ -9,12 +9,12 @@
 - 输入框新增「联网」开关：不开智能体也能搜网页、读网页，上下文短得多。
 - 外观里去掉了「经典输入框」和「视觉效果」：统一用新输入框，视觉效果固定最高（省电模式和发热时仍会自动降低）。
 
-### 3.7.5 技术说明（3070501）
+### 3.7.5 技术说明（3070501–02）
 
 - RJ 12-19 14:18「一、二做」：GitHub #39（hidektkt，ZONOS3 启动即占约 1.2 GB、只能删不能卸载）+ PR #29 思路（边生成边读；不加顶栏按钮，直接改现有开关）。
 - #39：AppSettings.voicePreload（默认 true）；ChatViewModel 启动后 1.5 s 的语音预热在关闭时跳过（Dictation / 语音对话 / 朗读用到时照常 prepare）。SpeechRecognizer / SpeechSynthesizer / Translator 新增 isLoaded；设置 › 语音 新「内存」组：预加载开关 + 「卸载语音模型」（释放识别、合成、离线翻译，文件不删；每 1.5 s 刷新是否已加载）。
 - #29：新 ui/chat/LiveSpeak（分句 + 排队）；ChatViewModel.startLiveSpeak 起朗读协程；runReply 在 CHAT 且 autoSpeak 时把回答增量（onAnswerDelta，不含思考）喂进去，正常结束 finish() 读完尾句，停止 / 无输出则 stopSpeaking()，出错读到哪停到哪。原来生成完再 speak(reply.id) 的调用去掉。智能体回复不变。
-- RJ 15:21「分」：预加载拆 asrPreload / ttsPreload，卸载拆 unloadAsr / unloadTts（离线翻译不再从语音页卸载）。
+- 第 2 包（3070502）RJ 15:21「分」：预加载拆 asrPreload / ttsPreload，卸载拆 unloadAsr / unloadTts（离线翻译不再从语音页卸载）。
 - RJ 15:21 待办截图：① 对话模式「联网」开关 AppSettings.chatWebSearch，新输入框工具行末尾 Globe 小圆钮（智能体模式不显示）；开着时 TurnAgent.withWeb 把 "web" 加进这一轮临时工具（与手机指令同一条 oneShot 路），只带联网工具走 runAgentReply；联网工具被关 / 拒绝时提示去 设置 › 智能体；NetworkHint 视为能联网。② 外观「经典输入框」去掉，Composer modern 恒 true（classicComposer 字段保留不读）。③ 外观「视觉效果」去掉，GlassPolicy level 恒 2，decorativeMotion 不再看 visualEffects（省电 / 发热照旧降级）。
 - 新文案 b375_*（6 语言）。测试新增 v37/V3070501Test；V3060501Test、V3070401Test 跟着改。
 
