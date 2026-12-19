@@ -85,7 +85,7 @@ class V3070601Test {
 
     @Test fun stringsAndNotes() {
         for (l in LANGS) for (k in listOf("b376_n1", "b376_n2", "b376_n3")) assertTrue("$l $k", res("$l/strings.xml").contains("name=\"$k\""))
-        assertEquals("3.7.6", UpdateNotes.RELEASES.first().version)
-        assertEquals(3, UpdateNotes.RELEASES.first().items.size)
+        val r376 = UpdateNotes.RELEASES.first { it.version == "3.7.6" }
+        assertEquals(3, r376.items.size)
     }
 }

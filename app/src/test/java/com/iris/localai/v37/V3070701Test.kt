@@ -28,7 +28,7 @@ class V3070701Test {
     @Test fun deadStringsGone() {
         LANGS.forEach { l ->
             val s = file("app/src/main/res/$l/strings.xml").readText()
-            listOf("b375_cam_in", "b375_gal_in", "v312_dm_chat", "tour253_speed_t").forEach { k -> assertFalse("$l $k", s.contains("name=\"$k\"")) }
+            listOf("settings_3dc3df", "tour253_speed_t", "v250_tool_files").forEach { k -> assertFalse("$l $k", s.contains("name=\"$k\"")) }
         }
     }
 
