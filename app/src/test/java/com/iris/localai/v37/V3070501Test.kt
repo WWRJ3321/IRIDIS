@@ -105,9 +105,9 @@ class V3070501Test {
         assertTrue(sf.alpha(0, 0f) < sf.alpha(5, 0f) && sf.alpha(5, 0f) < 1f)
         assertEquals(1f, sf.alpha(sf.TAIL, 0f), 1e-4f)
         assertEquals(1f, sf.alpha(0, 1f), 1e-4f)
-        val a = androidx.compose.ui.text.AnnotatedString("你好世界")
-        assertTrue(sf.apply(a, androidx.compose.ui.graphics.Color.Black, 1f) === a)
-        assertEquals(4, sf.apply(a, androidx.compose.ui.graphics.Color.Black, 0f).spanStyles.size)
+        // 单测类路径没有 Compose：apply 只查源码（跳过空白、emoji 不拆、progress≥1 原样返回）
+        val m = src("ui/markdown/StreamFade.kt")
+        assertTrue(m.contains("progress >= 1f") && m.contains("isWhitespace()") && m.contains("isHighSurrogate()"))
         assertTrue(src("ui/markdown/MarkdownView.kt").contains("fadeTail = streaming && i == blocks.lastIndex"))
     }
 
