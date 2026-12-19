@@ -25,13 +25,13 @@ class LiveSpeak(private val splitter: SentenceSplitter = SentenceSplitter()) {
         if (closed) return
         splitter.flush().forEach { ch.trySend(it) }
         closed = true
-        ch.close()
+        ch.close(null) // 显式传 null：不走 close$default（单测类路径的协程库较旧）
     }
 
     /** 停止 / 出错：不再接新句子（已经排队的由调用方决定要不要停）。 */
     @Synchronized fun cancel() {
         if (closed) return
         closed = true
-        ch.close()
+        ch.close(null) // 显式传 null：不走 close$default（单测类路径的协程库较旧）
     }
 }
