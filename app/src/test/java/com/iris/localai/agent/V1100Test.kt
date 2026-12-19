@@ -285,7 +285,7 @@ class V1100Test {
         assertEquals("MEMORY.md:\n- a", MemoryPrompt.snapshot("", "- a"))
         val c = Conversation(memorySnapshot = snap, memoryEpoch = 2)
         val block = ContextAssembly.memoryBlock(c, inject = true, contextTokens = 4096, epoch = 2)
-        assertTrue(block.startsWith(MemoryPrompt.HEADER)); assertTrue(block.contains("喜欢简短回答"))
+        assertTrue(block.startsWith(com.iris.localai.agent.core.PromptSkeleton.MEMORY)); assertTrue(block.contains("喜欢简短回答"))
         assertEquals("", ContextAssembly.memoryBlock(c, inject = false, contextTokens = 4096, epoch = 2))
         assertEquals("cleared memory → old snapshot not injected", "", ContextAssembly.memoryBlock(c, true, 4096, epoch = 3))
         assertEquals("", ContextAssembly.memoryBlock(Conversation(), true, 4096))

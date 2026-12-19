@@ -59,7 +59,7 @@ class V1140Test {
         val lazy = AgentPrompt.build(tools, lazy = true)
         assertTrue(full.contains("phone("))
         assertFalse(lazy.contains("phone("))
-        assertTrue(lazy, lazy.contains("## More (call activate(group) first)") && lazy.contains("phone: phone"))
+        assertTrue(lazy, lazy.contains("## 更多（先调用 activate(group)）") && lazy.contains("phone: phone"))
         assertFalse("activate is not listed without lazy groups", full.contains("activate("))
         assertTrue(TokenEstimator.estimate(lazy) < TokenEstimator.estimate(full))
         assertTrue("≈ ${TokenEstimator.estimate(lazy)}", TokenEstimator.estimate(lazy) <= 700)
@@ -77,8 +77,8 @@ class V1140Test {
     }
 
     @Test fun planFirstRule() {
-        assertTrue(AgentPrompt.build(listOf(PlanTool), planFirst = true).contains("# Plan mode"))
-        assertFalse(AgentPrompt.build(listOf(ReadFileTool), planFirst = true).contains("# Plan mode"))
+        assertTrue(AgentPrompt.build(listOf(PlanTool), planFirst = true).contains("# 计划模式"))
+        assertFalse(AgentPrompt.build(listOf(ReadFileTool), planFirst = true).contains("# 计划模式"))
     }
 
     @Test fun planStorePersists() {

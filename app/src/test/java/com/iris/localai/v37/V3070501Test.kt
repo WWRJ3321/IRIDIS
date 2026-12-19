@@ -96,6 +96,7 @@ class V3070501Test {
         assertFalse(com.iris.localai.ui.chat.ComposerFold.mayChange(recording = false, menuOpen = true))
         val c = src("ui/chat/Composer.kt")
         assertTrue(c.contains("IrisMenu(attachMenu") && c.contains("visible = toolsShown") && c.contains("fieldFocused = it.isFocused"))
+        assertFalse(c.contains("b375_cam_in")) // 3.7.6 删掉 IRIDIS 相机 / 相册入口
         assertFalse(c.contains("onClick = { trayOpen = !trayOpen }"))
     }
 
@@ -117,7 +118,6 @@ class V3070501Test {
             for (k in listOf("b375_mem", "b375_preload_asr", "b375_preload_tts", "b375_preload_sub", "b375_unload_asr", "b375_unload_tts", "b375_unload_on", "b375_unload_off", "b375_autospeak_sub", "b375_web", "b375_web_off", "b375_n1", "b375_n2", "b375_n3", "b375_n4", "b375_n5", "b375_n6", "b375_cam_in", "b375_gal_in"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
-        assertEquals("3.7.5", UpdateNotes.RELEASES.first().version)
-        assertEquals(6, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(6, UpdateNotes.RELEASES.first { it.version == "3.7.5" }.items.size)
     }
 }

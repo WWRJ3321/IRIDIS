@@ -224,7 +224,12 @@ fun irisTextFieldColors() = Iris.colors.let { c ->
  * scales/fades in from the anchor-side corner.
  */
 @Composable
-fun IrisMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun IrisMenu(
+    expanded: Boolean, onDismiss: () -> Unit,
+    /** 3.7.6（RJ 16:05「附件胶囊没有描边框」）：和输入框一样的细描边。 */
+    outlined: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = Iris.colors
     val reduce = LocalReduceMotion.current
     val visible = remember { androidx.compose.animation.core.MutableTransitionState(false) }
@@ -266,6 +271,7 @@ fun IrisMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable Colu
                 Column(
                     Modifier
                         .glassSurface(IrisRadius.largeShape, IrisElevation.menu)
+                        .then(if (outlined) Modifier.border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.largeShape) else Modifier)
                         .width(androidx.compose.foundation.layout.IntrinsicSize.Max)
                         .widthIn(min = MenuGeometry.MIN_WIDTH)
                         .padding(vertical = IrisDimens.space4),

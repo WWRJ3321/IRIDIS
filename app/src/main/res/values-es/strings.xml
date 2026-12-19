@@ -2886,4 +2886,7 @@
     <string name="b375_gal_in">Elegir de la galería de IRIDIS</string>
     <string name="b375_n5">La caja de texto queda como una línea fina (+ · texto · voz); al escribir se despliegan las herramientas debajo, y + abre un menú pequeño (cámara, fotos, archivos)</string>
     <string name="b375_n6">Mientras se escribe una respuesta, las palabras más nuevas aparecen con un fundido suave en vez de saltar una a una</string>
+    <string name="b376_n1">Los prompts del sistema siguen ahora una misma estructura (identidad, reglas, herramientas, hoy, tus instrucciones, memoria) en chat, agente y personajes</string>
+    <string name="b376_n2">Con solo «Web» activado en el chat, el prompt añade unas líneas sobre la búsqueda en vez de todas las reglas del agente, y la respuesta empieza antes</string>
+    <string name="b376_n3">La caja de texto se pliega junto con el teclado en vez de saltar dos veces; volver a tocar + cierra su menú, que ahora tiene borde</string>
 </resources>

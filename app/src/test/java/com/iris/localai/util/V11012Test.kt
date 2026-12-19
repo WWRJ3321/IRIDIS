@@ -24,7 +24,7 @@ class V11012Test {
     // ---- prompt ----
     @Test fun promptHasSections() {
         val p = AgentPrompt.build(AgentTools.all, "简短")
-        listOf("# Rules", "# Tool calls", "# Tools", "# User instructions") // 2.3: Tone + Doing tasks merged.forEach { assertTrue(it, p.contains(it)) }
+        listOf("# 规则", "# 调用工具", "# 工具", "# 用户设定") // 2.3: Tone + Doing tasks merged.forEach { assertTrue(it, p.contains(it)) }
         assertTrue(p.endsWith("简短"))
         assertTrue("~${TokenEstimator.estimate(p)}", TokenEstimator.estimate(p) <= 800)
     }
@@ -43,7 +43,7 @@ class V11012Test {
     }
     @Test fun noToolsPromptSaysPlainText() {
         val p = AgentPrompt.build(emptyList())
-        assertTrue(p.contains("No tools are enabled"))
+        assertTrue(p.contains("没有开启的工具"))
     }
     @Test fun retryHintIsFormatNeutral() {
         val h = AgentPrompt.retryHint("bad json")

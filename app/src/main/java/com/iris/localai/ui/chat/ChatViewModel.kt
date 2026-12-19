@@ -1442,7 +1442,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** the 智能体 system prompt for [conv]: the user's instructions and the frozen memory as their own sections. */
     internal fun agentSystemFor(conv: Conversation, ready: EngineState.Ready?, tools: List<AgentTool>): String {
         val memory = ContextAssembly.memoryBlock(conv, memoryInjectFor(true), contextTokensFor(ready), c.agent.memorySettings.current.epoch)
-        return agentSystem(tools, cardSystem(conv, c.engine.effective(ready?.model).systemPrompt, ready), ready?.model?.fileName, memory)
+        val own = cardSystem(conv, c.engine.effective(ready?.model).systemPrompt, ready)
+        // 3.7.6：对话模式只开了「联网」→ 精简提示（不带智能体整套规则）。
+        if (TurnAgent.webOnly(c.agent.settings.current.agentMode, tools.map { it.name }))
+            return AgentPrompt.buildWebOnly(withLang(own), AgentPrompt.styleFor(ready?.model?.fileName), memory)
+        return agentSystem(tools, own, ready?.model?.fileName, memory)
     }
 
     /** the open conversation's plan (计划卡片). */

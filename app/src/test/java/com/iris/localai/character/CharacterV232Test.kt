@@ -166,7 +166,7 @@ class CharacterV232Test {
         assertEquals(listOf("always"), book.select(listOf("moon"), CardPrompt.estimate("always")).map { it.content })
         assertEquals(50, CardPrompt.loreBudget(card, 8192)); assertEquals(40, CardPrompt.loreBudget(card, 400))
         val suffix = CardPrompt.turnSuffix(card, "Bo", listOf("the moon"), 1000)
-        assertTrue(suffix.startsWith("[World info]\n")); assertTrue("pink" in suffix); assertTrue(suffix.endsWith("[Instruction]\nStay brief, Aki."))
+        assertTrue(suffix.startsWith("【世界设定】\n")); assertTrue("pink" in suffix); assertTrue(suffix.endsWith("【指令】\nStay brief, Aki."))
         assertEquals("", CardPrompt.turnSuffix(CharacterCard.blank("n"), "Bo", listOf("x"), 100))
         assertNull(Lorebook.of(CharacterCard.blank("n")))
     }

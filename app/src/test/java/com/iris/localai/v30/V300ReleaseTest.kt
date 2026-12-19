@@ -25,7 +25,7 @@ class V300ReleaseTest {
     // ---- 此次更新 / 更新历史
 
     @Test fun notesFindRelease() {
-        assertEquals("3.7.5", UpdateNotes.RELEASES.first().version) // 3.7.5
+        assertEquals("3.7.6", UpdateNotes.RELEASES.first().version) // 3.7.6
         assertEquals("3.0.0", UpdateNotes.find("3.0.0-full")?.version)
         assertEquals("3.0.0", UpdateNotes.find("3.0.0")?.version)
         // beta 版本名退回到数字版本号匹配

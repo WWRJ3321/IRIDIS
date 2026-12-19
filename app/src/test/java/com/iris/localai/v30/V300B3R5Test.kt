@@ -107,7 +107,7 @@ class V300B3R5Test {
 
     @Test fun plainChatSystemHasNoToolSchema() {
         val sys = ContextAssembly.system("你是 IRIDIS。", "")
-        assertFalse(sys.contains("# Tool calls"))
+        assertFalse(sys.contains("# 调用工具"))
         assertFalse(sys.contains("<tool_call>"))
         assertFalse(sys.contains("phone("))
     }

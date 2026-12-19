@@ -199,12 +199,21 @@ object MemoryPrompt {
             val relabelled = snapshot.replace("USER.md:", MemoryRecall.ABOUT).replace("MEMORY.md:", MemoryRecall.FACTS)
             return block(relabelled, maxTokens)
         }
-        val full = snapshot.trim() + "\n" + NOTE
+        // 3.7.6 统一骨架：存着的快照照旧用【关于用户】这类标签，放进系统提示时换成「# 记忆」+「## 关于用户」。
+        val head = com.iris.localai.agent.core.PromptSkeleton.MEMORY
+        val body = headings(snapshot.trim())
+        val full = head + "\n" + body
         if (TokenEstimator.estimate(full) <= maxTokens) return full
-        val lines = snapshot.trim().lines().toMutableList()
-        while (lines.size > 1 && TokenEstimator.estimate(lines.joinToString("\n") + "\n" + NOTE) > maxTokens) lines.removeAt(lines.size - 1)
-        if (lines.lastOrNull()?.startsWith("【") == true) lines.removeAt(lines.size - 1)
-        return if (lines.isEmpty()) "" else lines.joinToString("\n") + "\n" + NOTE
+        val lines = body.lines().toMutableList()
+        while (lines.size > 1 && TokenEstimator.estimate(head + "\n" + lines.joinToString("\n")) > maxTokens) lines.removeAt(lines.size - 1)
+        if (lines.lastOrNull()?.startsWith("## ") == true) lines.removeAt(lines.size - 1)
+        return if (lines.isEmpty()) "" else head + "\n" + lines.joinToString("\n")
+    }
+
+    /** 「【关于用户】」这类整行标签 → 「## 关于用户」（只换独占一行的标签）。纯函数。 */
+    fun headings(text: String): String = text.lines().joinToString("\n") { l ->
+        val t = l.trim()
+        if (t.length > 2 && t.startsWith("【") && t.endsWith("】") && t.indexOf('】') == t.length - 1) "## " + t.substring(1, t.length - 1) else l
     }
 
     fun snapshot(user: String, memory: String): String = buildString {
@@ -215,7 +224,7 @@ object MemoryPrompt {
     /** The block appended to the system prompt, at most [maxTokens] (whole lines dropped from the end). */
     fun block(snapshot: String, maxTokens: Int): String {
         if (snapshot.isBlank()) return ""
-        val full = "$HEADER\n$snapshot"
+        val full = com.iris.localai.agent.core.PromptSkeleton.MEMORY + "\n" + headings(snapshot)
         if (TokenEstimator.estimate(full) <= maxTokens) return full
         val lines = full.lines().toMutableList()
         while (lines.size > 1 && TokenEstimator.estimate(lines.joinToString("\n") + "\n" + TRUNCATED) > maxTokens) lines.removeAt(lines.size - 1)

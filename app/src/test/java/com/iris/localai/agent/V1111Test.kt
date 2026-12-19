@@ -69,7 +69,7 @@ class V1111Test {
     @Test fun promptSaysOnline() {
         val p = AgentPrompt.build(AgentTools.all.filter { AgentSettings().isEnabled(it) })
         assertTrue(p.contains("web_search(query"))
-        assertTrue(p.contains("never say you have no internet"))
+        assertTrue(p.contains("不要说自己上不了网"))
         assertFalse(p.contains("fully offline"))
         val all = AgentPrompt.build(AgentTools.all, style = AgentPrompt.CallStyle.QWEN)
         assertTrue("prompt ~${TokenEstimator.estimate(all)}", TokenEstimator.estimate(all) <= 800)

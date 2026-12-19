@@ -17,6 +17,9 @@ object TurnAgent {
     fun withWeb(base: Set<String>?, agentOn: Boolean, webOn: Boolean, webUsable: Boolean): Set<String>? =
         if (!agentOn && webOn && webUsable) (base ?: emptySet()) + WEB else base
 
+    /** 3.7.6：对话模式下这一轮只带联网工具（用精简提示）。 */
+    fun webOnly(agentOn: Boolean, toolNames: List<String>): Boolean = !agentOn && toolNames == listOf(WEB)
+
     /** 这一轮走智能体：智能体模式开着、操作手机的屏幕任务、或临时工具。 */
     fun viaAgent(agentOn: Boolean, guiTurn: Boolean, oneShot: Set<String>?): Boolean = agentOn || guiTurn || !oneShot.isNullOrEmpty()
 

@@ -153,11 +153,11 @@ object ActivateTool : AgentTool {
         val ts = enabled.filter { it.group == group }
         if (ts.isEmpty()) return ToolResult(false, "Error: the ${key(group)} tools are switched off in settings", "已关闭")
         val out = buildString {
-            append("## ").append(group.title)
+            append("## ").append(group.label)
             if (group.hint.isNotEmpty()) append(" — ").append(group.hint)
             append('\n')
             ts.forEach { append("- ").append(it.promptLine).append('\n') }
-            if (ts.any { it.promptLine.contains("time?") }) append("time = ").append(AgentPrompt.TIME_FORMAT).append(", local\n")
+            if (ts.any { it.promptLine.contains("time?") }) append("time = ").append(AgentPrompt.TIME_FORMAT).append("，本地时间\n")
             append("You can call these tools now.")
         }
         return ToolResult(true, out, "已载入 ${group.label} · ${ts.size} 个")

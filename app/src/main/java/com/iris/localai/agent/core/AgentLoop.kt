@@ -42,6 +42,20 @@ data class AgentStep(
  * The system prompt for 智能体 mode: compact (2.3: ≤ 600 estimated tokens with every tool on),
  * and only the enabled tools are listed. English for token economy; the model answers in Chinese.
  */
+/** 3.7.6：系统提示的统一骨架（对话 / 智能体 / 联网 / 角色卡共用的中文标题）。纯常量，单测 V3070601Test。 */
+object PromptSkeleton {
+    const val AGENT_IDENTITY = "你是 IRIS，运行在用户安卓手机上的 AI 智能体。"
+    const val RULES = "# 规则"
+    const val CALL = "# 调用工具"
+    const val TOOLS = "# 工具"
+    const val WEB = "# 联网"
+    const val SKILLS = "# 技能"
+    const val TODAY = "# 今天"
+    const val PLAN = "# 计划模式"
+    const val USER = "# 用户设定"
+    const val MEMORY = "# 记忆（冲突时以用户当前说法为准）"
+}
+
 object AgentPrompt {
     /**
      * how the model is told to call tools. Qwen-family models (Qwen2.5/3, Agents-A1,
@@ -87,9 +101,11 @@ object AgentPrompt {
     ): String = buildString {
         // fixed tool order whatever the caller passes (byte-identical prefix for the KV cache).
         val tools = tools.distinct().sortedBy { t -> TOOL_ORDER.indexOf(t.name).let { if (it < 0) Int.MAX_VALUE else it } }
-        append("You are IRIS, an AI agent on the user's Android phone.\n\n")
+        // 3.7.6（RJ 12-19「提示词结构化到底整齐吗」）：三套提示词同一副骨架、中文标题——
+        // 身份 → # 规则 → # 调用工具 / # 工具 → # 今天 → # 用户设定 → # 记忆；附在用户消息上的才用【】。见 PromptSkeleton。
+        append(PromptSkeleton.AGENT_IDENTITY).append("\n\n")
 
-        append("# Rules\n")
+        append(PromptSkeleton.RULES).append('\n')
         // 3.0：规则三行可在 设置 › 提示词 改写（默认逐字不变）
         append(com.iris.localai.prompts.Prompts.get(com.iris.localai.prompts.PromptKey.AGENT_RULES).trimEnd()).append('\n')
         // "then report their findings" was lost in the 2.1.6 trim ("When done, answer briefly
@@ -97,23 +113,23 @@ object AgentPrompt {
         if (askFirst) append(com.iris.localai.prompts.Prompts.get(com.iris.localai.prompts.PromptKey.AGENT_ASK_FIRST)).append('\n')
         append('\n')
 
-        append("# Tool calls\n")
-        append("Call a tool with ONLY this, then stop and wait:\n")
+        append(PromptSkeleton.CALL).append('\n')
+        append("需要工具时只回复下面这一段，然后停下等结果：\n")
         // 3.7.1：示例用真实工具名和真实参数（实测 2B 会照抄「工具名 / 参数」占位，照抄真实调用至少能跑）
         val ex = example(tools)
         append(callBlock(ex.first, ex.second, style)).append('\n')
-        append("- One call per reply, valid JSON. Results come in <tool_response>; never write one.\n")
-        append("- Only the names below; asked about tools, reply in words.\n")
+        append("- 每次只调用一个，JSON 要合法。结果会放在 <tool_response> 里，不要自己写。\n")
+        append("- 只能用下面列出的工具名；被问到有哪些工具，用文字回答。\n")
         // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读工作区文件）：示例旁边放一条不调用的反例
-        append("- No tool needed: just answer, e.g. 你好 → 你好！有什么可以帮你？\n\n")
+        append("- 不需要工具就直接回答，例如：你好 → 你好！有什么可以帮你？\n\n")
 
         if (tools.isNotEmpty()) {
             // grouped, one shared hint per group. Group order and tool order are fixed
             // (enum order, then [AgentTools.all] order), so the text is identical turn after turn.
             // the time format once in the header (phone + schedule; also for activate'd groups).
-            append("# Tools (? = optional")
-            if (tools.any { it.promptLine.contains("time?") }) append("; time = ").append(TIME_FORMAT).append(", local")
-            append(")\n")
+            append(PromptSkeleton.TOOLS).append("（? = 可选")
+            if (tools.any { it.promptLine.contains("time?") }) append("；time = ").append(TIME_FORMAT).append("，本地时间")
+            append("）\n")
             val activatable = lazy && tools.any { it.name == ActivateTool.name }
             val folded = if (activatable) tools.filter { it.group in ActivateTool.LAZY } else emptyList()
             val shown = tools.filter { it !in folded && (it.name != ActivateTool.name || folded.isNotEmpty()) }
@@ -121,33 +137,33 @@ object AgentPrompt {
             // one tool per line without bullets (fewer tokens, same information).
             val (hinted, plain) = shown.partition { it.group.hint.isNotEmpty() }
             hinted.groupBy { it.group }.toSortedMap(compareBy { it.ordinal }).forEach { (g, ts) ->
-                append("## ").append(g.title).append(" — ").append(g.hint).append('\n')
+                append("## ").append(g.label).append(" — ").append(g.hint).append('\n')
                 ts.forEach { append(it.promptLine).append('\n') }
             }
             if (plain.isNotEmpty()) {
-                append("## ").append(ToolGroup.OTHER.title).append('\n')
+                append("## ").append(ToolGroup.OTHER.label).append('\n')
                 plain.sortedBy { it.group.ordinal }.forEach { append(it.promptLine).append('\n') }
             }
             if (folded.isNotEmpty()) {
-                append("## More (call activate(group) first)\n")
+                append("## 更多（先调用 activate(group)）\n")
                 folded.groupBy { it.group }.toSortedMap(compareBy { it.ordinal }).forEach { (g, ts) ->
                     append("- ").append(ActivateTool.key(g)).append(": ").append(ts.joinToString(", ") { it.name }).append('\n')
                 }
             }
             if (skills.isNotEmpty() && tools.any { it.name == SkillTool.name }) {
-                append("\n# Skills (load with skill(name) when the task matches)\n")
+                append('\n').append(PromptSkeleton.SKILLS).append("（任务对得上时用 skill(name) 载入）\n")
                 skills.take(MAX_SKILLS_LISTED).forEach { append("- ").append(it.name).append(": ").append(it.description.take(SKILL_DESC_MAX)).append('\n') }
             }
         } else {
-            append("# Tools\nNo tools are enabled; answer in plain text.\n")
+            append(PromptSkeleton.TOOLS).append("\n没有开启的工具，直接用文字回答。\n")
         }
         // 3.7.1 第二包（RJ 12-17：「今日新闻」把几个月前的旧闻当今天的）：一行当前日期
-        today?.let { append('\n').append(todayLine(it)).append('\n') }
+        today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
         // 3.7.1 第二包：原 # Workspace 段与 Files 组说明重复，并进 ToolGroup.FILES.hint；文件名清单由 WorkspaceNotes 接在系统提示末尾
         if (planFirst && tools.any { it.name == PlanTool.name }) {
-            append("\n# Plan mode\n- For a task with several steps: first call plan(action: set, steps: [...]), then show the plan in one short reply and ask the user to confirm. Start only after the user agrees.\n")
+            append('\n').append(PromptSkeleton.PLAN).append("\n- 多步骤的任务：先调用 plan(action: set, steps: [...])，用一句话把计划给用户看并请他确认，同意后再开始。\n")
         }
-        if (userSystem.isNotBlank()) append("\n# User instructions\n").append(userSystem.trim()).append('\n')
+        if (userSystem.isNotBlank()) append('\n').append(PromptSkeleton.USER).append('\n').append(userSystem.trim()).append('\n')
         if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
     }.trimEnd()
 
@@ -194,12 +210,30 @@ object AgentPrompt {
         if (style == CallStyle.QWEN) "<tool_call>\n{\"name\": \"$name\", \"arguments\": $args}\n</tool_call>"
         else "```tool\n{\"tool\": \"$name\", \"args\": $args}\n```"
 
-    /** 「Today: 2026-12-17 Thursday, Asia/Hong_Kong (UTC+08:00)」。 */
+    /** 「2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）」（3.7.6 起放在「# 今天」下面）。 */
     fun todayLine(now: java.time.ZonedDateTime): String {
         val off = now.offset.id.let { if (it == "Z") "+00:00" else it }
-        val day = now.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
-        return "Today: ${now.toLocalDate()} $day, ${now.zone.id} (UTC$off)"
+        val day = "星期" + "一二三四五六日"[now.dayOfWeek.value - 1]
+        return "${now.toLocalDate()} $day，${now.zone.id}（UTC$off）"
     }
+
+    /**
+     * 3.7.6（RJ 12-19「就一个网络搜索怎么加这么一堆东西」）：对话模式只开「联网」时的系统提示——
+     * 用户自己的系统提示 + 「# 联网」三行 + 「# 今天」+ 记忆；不带智能体的规则、文件、工作区那些。
+     */
+    fun buildWebOnly(
+        userSystem: String, style: CallStyle = CallStyle.FENCE, memory: String = "",
+        today: java.time.ZonedDateTime? = java.time.ZonedDateTime.now(),
+    ): String = buildString {
+        if (userSystem.isNotBlank()) append(userSystem.trim()).append("\n\n")
+        append(PromptSkeleton.WEB).append('\n')
+        append("需要最新消息、实时数据或拿不准的事实时，只回复下面这一段，然后停下等结果：\n")
+        append(callBlock("web", "{\"query\": \"今天的新闻\"}", style)).append('\n')
+        append("- 给了网址就把 query 换成 url，读那一页。结果会放在 <tool_response> 里，不要自己写。\n")
+        append("- 用到搜索结果时说明来源；不需要联网就直接回答。\n")
+        today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
+        if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
+    }.trimEnd()
 
     const val MAX_SKILLS_LISTED = 12
     const val SKILL_DESC_MAX = 100

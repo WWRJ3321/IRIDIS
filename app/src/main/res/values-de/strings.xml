@@ -2886,4 +2886,7 @@
     <string name="b375_gal_in">Aus der IRIDIS-Galerie wählen</string>
     <string name="b375_n5">Das Eingabefeld ist im Ruhezustand eine schmale Zeile (+ · Text · Sprache); beim Tippen klappen darunter die Werkzeuge auf, und + öffnet ein kleines Menü (Kamera, Fotos, Dateien)</string>
     <string name="b375_n6">Während eine Antwort entsteht, blenden die neuesten Zeichen sanft ein, statt einzeln aufzuploppen</string>
+    <string name="b376_n1">Systemprompts folgen jetzt einem gemeinsamen Aufbau (Rolle, Regeln, Werkzeuge, Heute, deine Vorgaben, Gedächtnis) – im Chat, im Agenten und bei Charakteren</string>
+    <string name="b376_n2">Ist im Chat nur „Web“ an, kommen nur ein paar Zeilen zur Suche dazu statt aller Agentenregeln – Antworten starten schneller</string>
+    <string name="b376_n3">Das Eingabefeld klappt jetzt zusammen mit der Tastatur ein statt zweimal zu springen; erneutes Tippen auf + schließt das Menü, das nun einen Rahmen hat</string>
 </resources>

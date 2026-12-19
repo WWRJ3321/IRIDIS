@@ -24,8 +24,8 @@ class V1120Test {
     @Test fun groupedPromptFitsBudget() {
         val all = AgentPrompt.build(AgentTools.all, "简短", AgentPrompt.CallStyle.QWEN)
         assertTrue("~${TokenEstimator.estimate(all)}", TokenEstimator.estimate(all) <= 800)
-        assertTrue(all.contains("## Files"))
-        assertTrue(all.contains("## Web — you are online"))
+        assertTrue(all.contains("## 文件"))
+        assertTrue(all.contains("## 联网 — 你能联网"))
         // 2.2.2: schedules removed (1a213c5); phone is a legacy tool no longer offered (6e9df34)
         assertFalse(all.contains("schedule(action"))
         val sk = listOf(SkillInfo("daily-news", "Summarize today's news", "内置", { "" }))

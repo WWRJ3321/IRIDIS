@@ -87,7 +87,7 @@ class V234Test {
 
     @Test fun cardTurnSuffixHasPostHistory() {
         val card = com.iris.localai.character.CardSpec.parse("""{"spec":"chara_card_v2","data":{"name":"Ann","post_history_instructions":"Stay in character, {{user}}."}}""")
-        assertEquals("[Instruction]\nStay in character, Bob.", CardPrompt.turnSuffix(card, "Bob", listOf("hi"), 100))
+        assertEquals("【指令】\nStay in character, Bob.", CardPrompt.turnSuffix(card, "Bob", listOf("hi"), 100))
     }
 
     private val KnowledgeBaseKeep = com.iris.localai.knowledge.KbTrash.KEEP_MS

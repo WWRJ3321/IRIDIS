@@ -2886,4 +2886,7 @@
     <string name="b375_gal_in">Pick from IRIDIS gallery</string>
     <string name="b375_n5">The input box now rests as one slim line (+ · text · voice); tools unfold below while you type, and + opens a small menu (camera, photos, files)</string>
     <string name="b375_n6">While a reply is written, the newest words fade in softly instead of popping in one by one</string>
+    <string name="b376_n1">System prompts now share one layout (identity, rules, tools, today, your instructions, memory) across chat, agent and character chats</string>
+    <string name="b376_n2">With only Web on in chat mode, the prompt adds just a few lines about searching instead of the full agent rules, so replies start sooner</string>
+    <string name="b376_n3">The input box folds together with the keyboard instead of jumping twice; tapping + again closes its menu, which now has an outline</string>
 </resources>

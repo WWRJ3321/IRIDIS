@@ -99,7 +99,7 @@ class V3070102Test {
 
     @Test fun greetingRuleAndCounterExample() {
         val rules = Prompts.builtin(PromptKey.AGENT_RULES)
-        assertTrue(rules.contains("Greetings, small talk, general questions") && rules.contains("NO tool block"))
+        assertTrue(rules.contains("打招呼、闲聊、一般问题") && rules.contains("不要写工具调用"))
         assertTrue(rules.contains("Use a tool only when the user mentions files, the workspace, memory or the knowledge base"))
         assertTrue(rules.contains("list / read first") && rules.contains("never invent contents"))
         for (style in AgentPrompt.CallStyle.entries) {
@@ -191,13 +191,13 @@ class V3070102Test {
 
     @Test fun systemPromptHasTodayLine() {
         val now = ZonedDateTime.of(2026, 12, 17, 22, 45, 0, 0, ZoneId.of("Asia/Hong_Kong"))
-        assertEquals("Today: 2026-12-17 Thursday, Asia/Hong_Kong (UTC+08:00)", AgentPrompt.todayLine(now))
+        assertEquals("2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）", AgentPrompt.todayLine(now))
         val p = AgentPrompt.build(tools(), today = now)
-        assertTrue(p, p.contains("Today: 2026-12-17 Thursday, Asia/Hong_Kong (UTC+08:00)"))
+        assertTrue(p, p.contains("# 今天\n2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）"))
         // 不含钟点：同一天不同时间逐字相同（KV 缓存）
         assertEquals(p, AgentPrompt.build(tools(), today = now.withHour(8)))
-        assertTrue(AgentPrompt.build(tools()).contains("Today: "))
-        assertFalse(AgentPrompt.build(tools(), today = null).contains("Today: "))
+        assertTrue(AgentPrompt.build(tools()).contains("# 今天"))
+        assertFalse(AgentPrompt.build(tools(), today = null).contains("# 今天"))
     }
 
     @Test fun freshnessWordsAndBackendParams() {

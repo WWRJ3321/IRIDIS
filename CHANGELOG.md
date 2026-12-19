@@ -2,6 +2,22 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.6
+
+- 系统提示词统一成一套中文骨架（身份、规则、工具、今天、用户设定、记忆），对话、智能体、角色卡都一样。
+- 对话模式只开「联网」时，提示词只多几行联网说明，不再带整套智能体规则，回得更快。
+- 收键盘时输入框和工具排一起收，不再跳两下；＋ 菜单再点一下能关，加了描边。
+
+### 3.7.6 技术说明（3070601）
+
+- PromptSkeleton（agent/core/AgentLoop.kt）：系统提示统一标题 `# 规则` `# 调用工具` `# 工具` `# 联网` `# 技能` `# 今天` `# 计划模式` `# 用户设定` `# 记忆（冲突时以用户当前说法为准）`；附在用户消息上的块（相关记忆、知识库、世界设定、指令、压缩摘要）继续用【】。
+- AgentPrompt.build 全中文（身份一句、调用说明、工具组用中文组名 ToolGroup.label、组提示改中文、todayLine 改「2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）」）；AGENT_RULES / AGENT_ASK_FIRST 默认改中文（用户改过的照旧）。
+- AgentPrompt.buildWebOnly + TurnAgent.webOnly：对话模式这一轮只有 web 工具时，系统提示＝用户系统提示 +「# 联网」3 行 +「# 今天」+ 记忆。
+- 记忆：存着的快照标签不变（【关于用户】…），进系统提示时 MemoryPrompt.headings 换成 `## 关于用户`，整块以 `# 记忆…` 开头（原来是末尾一行括号说明）。
+- 角色卡：`[char]` `[char's personality]` `[Scenario]` `[Example dialogue…]` → `# char` `# char 的性格` `# 场景` `# 对话示例（只参考风格）`；接在用户消息上的 `[World info]` `[Instruction]` → `【世界设定】` `【指令】`。
+- 输入框：键盘开合改看 WindowInsets.imeAnimationTarget（键盘一开始收，工具排就跟着收）；＋ 点外面关菜单后 300 ms 内不重开（ComposerFold.mayReopen），＋ 变成开关；IrisMenu 新参数 outlined（附件菜单用，和输入框同样的描边）；删「用 IRIDIS 相机 / 相册」两项（RJ 16:06）。
+- 测试 v37/V3070601Test；旧测试里英文标题断言跟着改。
+
 ## 3.7.5
 
 - 语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）。

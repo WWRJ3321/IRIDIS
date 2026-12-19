@@ -22,6 +22,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
@@ -284,7 +285,9 @@ fun Composer(
     // 3.7.5（RJ 12-19 录屏）：新输入框平时是扁的一条「＋ · 输入 · 语音」，点进去键盘弹出才多出下面一排工具；＋ 改成弹出小菜单。
     var fieldFocused by remember { mutableStateOf(false) }
     var attachMenu by remember { mutableStateOf(false) }
-    val imeNow = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    // 3.7.6（RJ 16:04 录屏：收键盘时先等键盘落完、工具排再缩，输入框跳两下）：看键盘动画的「目标」，键盘一开始收就跟着收起，一起动。
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val imeNow = androidx.compose.foundation.layout.WindowInsets.imeAnimationTarget.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     val touring = com.iris.localai.ui.tour.LocalTour.current?.active == true
     androidx.compose.runtime.DisposableEffect(Unit) {
         val closer = { trayOpen = false }
@@ -350,13 +353,22 @@ fun Composer(
         }
         val attachButton: @Composable () -> Unit = {
             Box(Modifier.tourTarget(TourId.ATTACH)) {
-                ComposerPill(ComposerText.ATTACH, selected = attachMenu, toggle = false, onClick = { attachMenu = true }, icon = IrisIcons.Plus, compact = true, showText = false)
-                IrisMenu(attachMenu, onDismiss = { attachMenu = false }) {
-                    IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { attachMenu = false; onTakePhoto() }
-                    IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }
-                    IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder) { attachMenu = false; onPickFiles() }
-                    onTakePhotoLong?.let { f -> IrisMenuItem(I18n.s(R.string.b375_cam_in), IrisIcons.Camera) { attachMenu = false; f() } }
-                    onPickPhotosLong?.let { f -> IrisMenuItem(I18n.s(R.string.b375_gal_in), IrisIcons.Image) { attachMenu = false; f() } }
+                // 3.7.6（RJ 16:05「＋ 号点不掉」）：菜单开着时点 ＋，弹层先收到「点外面」关掉，同一下又落到 ＋ 上把它重新打开；
+                // 刚关掉的 [ComposerFold.REOPEN_GUARD_MS] 内不再打开，＋ 就成了开 / 关开关。
+                var closedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+                val closeMenu = { attachMenu = false; closedAt = android.os.SystemClock.uptimeMillis() }
+                ComposerPill(
+                    ComposerText.ATTACH, selected = attachMenu, toggle = false, icon = IrisIcons.Plus, compact = true, showText = false,
+                    onClick = {
+                        if (attachMenu) closeMenu()
+                        else if (ComposerFold.mayReopen(closedAt, android.os.SystemClock.uptimeMillis())) attachMenu = true
+                    },
+                )
+                // 3.7.6（RJ 16:06）：先删掉「用 IRIDIS 相机 / 相册」两项，只留系统的拍照、相册、文件。
+                IrisMenu(attachMenu, onDismiss = closeMenu, outlined = true) {
+                    IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { closeMenu(); onTakePhoto() }
+                    IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { closeMenu(); onPickPhotos() }
+                    IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder) { closeMenu(); onPickFiles() }
                 }
             }
         }
@@ -455,9 +467,24 @@ fun Composer(
         val startCap = if (lowerRowPx <= 0) Modifier else with(lowerDensity) {
             Modifier.widthIn(max = ComposerInline.startMaxDp(lowerRowPx.toDp().value, lowerEndPx.toDp().value).dp)
         }
-        Row(Modifier.fillMaxWidth().onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
-        // 3.7.5：新输入框 ＋ 和语音一直在文字区左右（不跟着工具排挪位置），工具排只在下面伸缩。
-        if (modern) Box(Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S)) { attachButton() }
+        // 3.7.6（RJ 16:07「展开之后要和之前一样」）：＋ 和语音钉在输入框左下 / 右下角，不跟着换位置。
+        // 收起：一排「＋ · 输入 · 语音」，文字区左右让出它们的宽度；展开：文字区铺满整宽在上，下面多出工具排，
+        // ＋ 和语音跟着底边一起落到工具排两头（高度只由外层 animateContentSize 动，左右让位用同一条弹簧动）。
+        val sideDensity = androidx.compose.ui.platform.LocalDensity.current
+        var plusW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var voiceW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val plusSide = with(sideDensity) { plusW.toDp() } + IrisSpace.S
+        val voiceSide = with(sideDensity) { voiceW.toDp() } + IrisSpace.S
+        // 和外层 animateContentSize 同一个弹簧（Snappy），左右让位和高度一起到位
+        val sideSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
+            if (reduce) androidx.compose.animation.core.snap() else IrisMotion.Snappy.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
+        val fieldStart by androidx.compose.animation.core.animateDpAsState(
+            if (!modern || toolsShown) 0.dp else plusSide, sideSpec, label = "fieldStart")
+        val fieldEnd by androidx.compose.animation.core.animateDpAsState(
+            if (!modern || toolsShown) 0.dp else voiceSide, sideSpec, label = "fieldEnd")
+        Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(start = fieldStart, end = fieldEnd).onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
         if (lowerStart.isNotEmpty()) {
             Row(
                 startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
@@ -560,9 +587,8 @@ fun Composer(
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
         }
-        if (modern) Box(Modifier.padding(start = IrisSpace.S, bottom = ComposerInline.BOTTOM_PAD_DP.dp)) { renderItem(HomeItem.VOICE) }
         }
-        // 3.6.5 方案 E：工具一排在下。3.7.5：平时收起，点进输入框（键盘弹出）才从下面展开；＋ 和语音留在上面那排。
+        // 3.6.5 方案 E：工具一排在下。3.7.5：平时收起，点进输入框（键盘弹出）才从下面展开。
         if (modern) AnimatedVisibility(
             visible = toolsShown,
             // 高度只交给外层 animateContentSize 一处来动（两处一起动会互相追、裁切发抖）；这里只淡入淡出。
@@ -570,7 +596,7 @@ fun Composer(
             exit = fadeOut(IrisMotion.exit()),
         ) {
             Row(
-                Modifier.fillMaxWidth().tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()).padding(top = IrisSpace.XS, bottom = IrisSpace.XS),
+                Modifier.fillMaxWidth().padding(start = plusSide, end = voiceSide).tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()).padding(top = IrisSpace.XS, bottom = IrisSpace.XS),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) {
@@ -604,6 +630,12 @@ fun Composer(
                     )
                 }
             }
+        } // Column（文字区 + 工具排）
+        if (modern) {
+            Box(Modifier.align(Alignment.BottomStart).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp).onSizeChanged { plusW = it.width }) { attachButton() }
+            Box(Modifier.align(Alignment.BottomEnd).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp).onSizeChanged { voiceW = it.width }) { renderItem(HomeItem.VOICE) }
+        }
+        } // Box
     }
     }
 }
@@ -730,4 +762,8 @@ internal object ComposerFold {
 
     /** 录音中（手指按在语音上）、＋ 菜单开着时不换状态。 */
     fun mayChange(recording: Boolean, menuOpen: Boolean): Boolean = !recording && !menuOpen
+
+    /** 3.7.6：菜单刚被「点外面」关掉的这一下不再打开（点 ＋ 关菜单时不会又弹出来）。 */
+    const val REOPEN_GUARD_MS = 300L
+    fun mayReopen(closedAt: Long, now: Long): Boolean = now - closedAt > REOPEN_GUARD_MS
 }
