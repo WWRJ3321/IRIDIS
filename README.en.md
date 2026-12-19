@@ -129,6 +129,10 @@ QQ group "WWRJ的小窝": **1106294553**, for bug reports, ideas and chat. Or op
 
 The official IRIDIS app is published free only on [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases) and in the QQ group. If you paid for it elsewhere, it did not come from us; ask for a refund.
 
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=WWRJ3321/IRIDIS&type=Date)](https://www.star-history.com/#WWRJ3321/IRIDIS&Date)
+
 ## License
 
 [Apache-2.0](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The QNN runtime is proprietary Qualcomm software and is not distributed with the source; all code built into the app is under permissive licenses (MIT / Apache-2.0 / BSD / MPL-2.0) with no non-commercial code (Local Dream code was removed in 2.6.12); a few non-commercial voice and image packs offered by earlier versions have been delisted, and all releases before 2.6.12 have been removed; please use the latest version. See the third-party notices. The IRIDIS name and logo are not licensed under Apache-2.0 (see [NOTICE](NOTICE)); forks must not present themselves as the official app.

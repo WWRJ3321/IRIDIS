@@ -129,6 +129,10 @@ QQ 群「WWRJ的小窝」：**1106294553**，反馈 bug、提建议、闲聊都�
 
 IRIDIS 官方版只在 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases) 和 QQ 群免费发布。在其他平台花钱买到的不是官方渠道，请申请退款并举报。
 
+## 星标历史
+
+[![Star History Chart](https://api.star-history.com/svg?repos=WWRJ3321/IRIDIS&type=Date)](https://www.star-history.com/#WWRJ3321/IRIDIS&Date)
+
 ## 许可证
 
 [Apache-2.0](LICENSE)。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；QNN 运行库为高通专有软件，不随源码分发；编进 App 的代码均为宽松许可（MIT / Apache-2.0 / BSD / MPL-2.0），不含非商业许可代码（Local Dream 代码已于 2.6.12 移除）；早期版本提供过几个仅限非商业的语音包和生图包，现已下架，2.6.12 之前的旧版本也已一并移除，请使用最新版，详见第三方声明。「IRIDIS」名称与标志不在 Apache-2.0 授权范围内（见 [NOTICE](NOTICE)），衍生版本请勿冒充官方。
