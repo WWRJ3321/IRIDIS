@@ -99,9 +99,10 @@ data class HomeLayout(val rows: Map<Row, Sides>) {
         fun cap(row: Row): Int = when { row.group == Group.TOP -> HomeItem.entries.size; row == Row.LOWER -> MAX_LOWER; else -> MAX_COMPOSER }
 
         val DEFAULT = HomeLayout(mapOf(
-            Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.NEW_CHAT)),
+            Row.TOP to Sides(listOf(HomeItem.MENU, HomeItem.MODEL, HomeItem.CHARACTER), listOf(HomeItem.AUTO_SPEAK, HomeItem.NEW_CHAT)),
             // 3.5.4（I-050，RJ 12-12）：输入框两层——上排 智能体 / 技能 / 思考 + 附件，下排 文字区 + 语音；速度移到顶部模型菜单。
             // 3.5.4 第 2 包：附件「+」改成输入框背后的抽屉（AttachTray），不再是按钮。
+            // 3.6.6：顶栏新增 AUTO_SPEAK 圆按钮
             Row.UPPER to Sides(listOf(HomeItem.AGENT, HomeItem.SKILLS, HomeItem.THINK), emptyList()),
             Row.LOWER to Sides(emptyList(), listOf(HomeItem.VOICE)),
         ))
@@ -165,4 +166,5 @@ enum class HomeItem(val group: HomeLayout.Group, val retired: Boolean = false) {
     /** 3.5.4：速度移到顶部模型菜单（三档切换），不再是输入框按钮；名字留着，旧布局串里的 SPEED 读回时丢掉。 */
     SPEED(HomeLayout.Group.COMPOSER, retired = true),
     VOICE(HomeLayout.Group.COMPOSER),
+    AUTO_SPEAK(HomeLayout.Group.TOP),
 }
