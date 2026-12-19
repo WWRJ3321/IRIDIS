@@ -100,16 +100,16 @@ class V3070102Test {
     @Test fun greetingRuleAndCounterExample() {
         val rules = Prompts.builtin(PromptKey.AGENT_RULES)
         assertTrue(rules.contains("打招呼、闲聊、一般问题") && rules.contains("不要写工具调用"))
-        assertTrue(rules.contains("Use a tool only when the user mentions files, the workspace, memory or the knowledge base"))
-        assertTrue(rules.contains("list / read first") && rules.contains("never invent contents"))
+        assertTrue(rules.contains("只有用户提到文件、工作区、记忆、知识库"))
+        assertTrue(rules.contains("文件先 list / read") && rules.contains("不要编造内容"))
         for (style in AgentPrompt.CallStyle.entries) {
             val p = AgentPrompt.build(tools(), style = style)
             assertTrue(p, p.contains("你好 → 你好！有什么可以帮你？"))
             // 示例只留两条：一个真实调用 + 「你好」反例
             assertEquals(1, Regex(if (style == AgentPrompt.CallStyle.QWEN) "<tool_call>" else "```tool").findAll(p).count())
             assertFalse(p.contains("# Workspace"))
-            assertTrue(p.contains("config/ is read-only"))
-            assertEquals(1, Regex("config/ is read-only").findAll(p).count())
+            assertTrue(p.contains("config/ 只读"))
+            assertEquals(1, Regex("config/ 只读").findAll(p).count())
         }
         // 用户改写过规则时反例仍在（写在调用格式段里）
         Prompts.overrides = mapOf(PromptKey.AGENT_RULES.id to "- 我的规则")

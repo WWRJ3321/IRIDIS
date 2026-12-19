@@ -328,8 +328,8 @@ class V3070101Test {
             for (bad in listOf("工具名", "参数", "\"值\"", "tool_name", "parameter_name", "不要照抄", "Use tools only if needed", "only if needed", "list_dir(", "read_file(", "activate(", "search_local(", "web_search("))
                 assertFalse("$style: $bad", p.contains(bad))
             assertTrue(p, p.contains(AgentPrompt.callBlock("list", "{\"path\": \".\"}", style)))
-            assertTrue(p.contains("config/ is read-only (memory") && p.contains("knowledge"))  // 3070102：并进 Files 组说明
-            assertTrue(p.contains("list / read first") && p.contains("never invent contents"))
+            assertTrue(p.contains("config/ 只读（记忆") && p.contains("知识库"))  // 3070102：并进 Files 组说明
+            assertTrue(p.contains("文件先 list / read") && p.contains("不要编造内容"))
             for (t in listOf("list(", "read(", "write(", "edit(", "tidy(", "web(")) assertTrue(t, p.contains(t))
         }
         // 文件工具关掉时示例换成别的真实工具

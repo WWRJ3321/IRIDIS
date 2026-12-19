@@ -119,7 +119,7 @@ object AgentPrompt {
         val ex = example(tools)
         append(callBlock(ex.first, ex.second, style)).append('\n')
         append("- 每次只调用一个，JSON 要合法。结果会放在 <tool_response> 里，不要自己写。\n")
-        append("- 只能用下面列出的工具名；被问到有哪些工具，用文字回答。\n")
+        append("- 只能调用下面列出的工具；被问到有哪些工具，用文字回答。\n")
         // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读工作区文件）：示例旁边放一条不调用的反例
         append("- 不需要工具就直接回答，例如：你好 → 你好！有什么可以帮你？\n\n")
 
