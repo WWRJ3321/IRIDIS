@@ -65,7 +65,7 @@ class V3070601Test {
         assertFalse(ComposerFold.mayReopen(closedAt = 1000L, now = 1100L))
         val c = src("ui/chat/Composer.kt")
         assertTrue(c.contains("WindowInsets.imeAnimationTarget"))
-        assertTrue(c.contains("Alignment.BottomStart") && c.contains("Alignment.BottomEnd") && c.contains("padding(start = fieldStart, end = fieldEnd)"))
+        assertTrue(c.contains("Alignment.BottomStart") && c.contains("Alignment.BottomEnd") && c.contains("padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp))") && c.contains("IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)"))
         assertTrue(c.contains("outlined = true"))
         assertTrue(src("ui/components/Dialogs.kt").contains("outlined: Boolean = false"))
     }

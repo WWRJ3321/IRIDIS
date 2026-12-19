@@ -17,6 +17,7 @@
 - 角色卡：`[char]` `[char's personality]` `[Scenario]` `[Example dialogue…]` → `# char` `# char 的性格` `# 场景` `# 对话示例（只参考风格）`；接在用户消息上的 `[World info]` `[Instruction]` → `【世界设定】` `【指令】`。
 - 输入框：键盘开合改看 WindowInsets.imeAnimationTarget（键盘一开始收，工具排就跟着收）；＋ 点外面关菜单后 300 ms 内不重开（ComposerFold.mayReopen），＋ 变成开关；IrisMenu 新参数 outlined（附件菜单用，和输入框同样的描边）；删「用 IRIDIS 相机 / 相册」两项（RJ 16:06）。
 - 测试 v37/V3070601Test；旧测试里英文标题断言跟着改。
+- 第 2 包（3070602）RJ 16:48 闪退「Padding must be non-negative」：输入框左右让位的 animateDpAsState 用 Snappy（欠阻尼）会冲到 0 以下；改 Smooth（不过冲）并 coerceAtLeast(0.dp)。
 
 ## 3.7.5
 

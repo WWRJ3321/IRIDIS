@@ -478,14 +478,15 @@ fun Composer(
         val voiceSide = with(sideDensity) { voiceW.toDp() } + IrisSpace.S
         // 和外层 animateContentSize 同一个弹簧（Snappy），左右让位和高度一起到位
         val sideSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
-            if (reduce) androidx.compose.animation.core.snap() else IrisMotion.Snappy.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
+            // 3.7.6 第 2 包（RJ 16:48 闪退「Padding must be non-negative」）：Snappy 会冲过 0 变负数；改不冲过头的 Smooth，取值再锁 ≥ 0
+            if (reduce) androidx.compose.animation.core.snap() else IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
         val fieldStart by androidx.compose.animation.core.animateDpAsState(
             if (!modern || toolsShown) 0.dp else plusSide, sideSpec, label = "fieldStart")
         val fieldEnd by androidx.compose.animation.core.animateDpAsState(
             if (!modern || toolsShown) 0.dp else voiceSide, sideSpec, label = "fieldEnd")
         Box(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(start = fieldStart, end = fieldEnd).onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp)).onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
         if (lowerStart.isNotEmpty()) {
             Row(
                 startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
