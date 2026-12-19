@@ -174,6 +174,9 @@ object TourLogic {
         else -> Mode.NONE
     }
 
+    /** 3.7.4：全新安装（完整导览、还没问过）先问「要看看新手引导吗？」；补看新增步骤和设置里重看都不问。 */
+    fun shouldAsk(mode: Mode, offered: Boolean): Boolean = mode == Mode.FULL && !offered
+
     fun steps(mode: Mode): List<TourStep> = when (mode) { Mode.FULL -> TourSteps.ALL; Mode.NEW_ONLY -> TourSteps.NEW_370; Mode.NONE -> emptyList() }
 
     fun next(index: Int, count: Int): Int? = if (index >= count - 1) null else (index + 1).coerceAtLeast(0)

@@ -490,6 +490,12 @@ data class AppSettings(
     val noticesSeen: Set<String> = emptySet(),
     /** 上次拉远程公告的时间（毫秒），跟自动检查更新一样每 24 小时最多一次。 */
     val lastNoticeCheck: Long = 0L,
+
+    // ---- 3.7.4 ----
+    /** 设置首页打开过几次（只用来决定右上角小地球显示前两次，RJ 12-19）。 */
+    val settingsOpens: Int = 0,
+    /** 全新安装时已经问过「要看看新手引导吗」（设置里点重看时也记为 true，直接放）。 */
+    val tourOffered: Boolean = false,
 )
 
 /** How a conversation's history is fitted into the model's context window. */

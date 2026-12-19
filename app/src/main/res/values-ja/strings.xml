@@ -2846,4 +2846,22 @@
     <string name="b373_n2">「チャット用既定モデル」「エージェント用既定モデル」「画像の精細さ」を削除：どちらも既定モデルを使い、画像は標準の精細さで読み取ります。</string>
     <string name="b373_n3">エージェント設定をすっきり：ツールの権限は「毎回確認 / すべて許可」をワンタップで切り替え、個々のツールは「個別にオン・オフ」で設定。計画モードと必要時ツール読み込みは折りたたまれなくなりました。</string>
     <string name="b373_n4">「カスタム指示」は 設定 › プロンプト の先頭へ、「更新履歴」は IRIDIS について へ移動。重複していた「パフォーマンス表示」スイッチと不要な説明文を削除しました。</string>
+    <string name="b374_grp_model">モデル</string>
+    <string name="b374_grp_use">使い方</string>
+    <string name="b374_grp_ext">拡張</string>
+    <string name="b374_grp_ui">インターフェース</string>
+    <string name="b374_grp_sys">システム</string>
+    <string name="b374_voice">音声</string>
+    <string name="b374_translate_sub">翻訳先の言語、エンジン、オフライン翻訳パック</string>
+    <string name="b374_imagegen_sub">画像生成モデルと生成</string>
+    <string name="b374_more">その他</string>
+    <string name="b374_lang_btn">言語</string>
+    <string name="b374_tour_ask">使い方ガイドを見ますか？</string>
+    <string name="b374_tour_ask_sub">後から 設定 › システム › 使い方ガイド でも見られます。</string>
+    <string name="b374_tour_yes">見る</string>
+    <string name="b374_tour_no">スキップ</string>
+    <string name="b374_n1">設定をモデル / 使い方 / 拡張 / インターフェース / システムに再編成（値はそのまま）</string>
+    <string name="b374_n2">翻訳を音声から独立、画像生成を設定から開けるように、ダウンロード元はモデルページ下部へ</string>
+    <string name="b374_n3">パフォーマンスの折りたたみを廃止。外観のダイナミックアイランド等は下部の「その他」へ</string>
+    <string name="b374_n4">新規インストール後、ガイドは自動で始まらず先に確認します</string>
 </resources>

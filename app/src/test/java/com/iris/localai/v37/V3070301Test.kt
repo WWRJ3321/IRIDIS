@@ -94,7 +94,6 @@ class V3070301Test {
             for (k in listOf("b373_tool_perm", "b373_tool_ask", "b373_tool_allow", "b373_tool_each", "b373_tool_each_sub", "b373_n1", "b373_n2", "b373_n3", "b373_n4"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
-        assertEquals("3.7.3", UpdateNotes.RELEASES.first().version)
-        assertEquals(4, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(4, UpdateNotes.RELEASES.first { it.version == "3.7.3" }.items.size)
     }
 }

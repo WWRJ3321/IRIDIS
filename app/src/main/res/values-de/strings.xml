@@ -2846,4 +2846,22 @@
     <string name="b373_n2">Getrennte Standardmodelle für Chat und Agent sowie die Bildschärfe-Option entfallen: Beide nutzen das Standardmodell, Bilder werden in Standardschärfe gelesen.</string>
     <string name="b373_n3">Aufgeräumte Agent-Einstellungen: Tool-Berechtigungen mit einem Tipp zwischen „Jedes Mal fragen“ und „Alle erlauben“ umschalten, einzelne Tools in einer eigenen Liste ein- und ausschalten; Planmodus und Tools bei Bedarf sind nicht mehr eingeklappt.</string>
     <string name="b373_n4">Eigene Anweisungen stehen jetzt ganz oben unter Einstellungen › Prompts, der Update-Verlauf ist unter Über IRIDIS; der doppelte Schalter für das Leistungs-Overlay und einige überflüssige Beschreibungen entfallen.</string>
+    <string name="b374_grp_model">Modelle</string>
+    <string name="b374_grp_use">Nutzung</string>
+    <string name="b374_grp_ext">Erweiterungen</string>
+    <string name="b374_grp_ui">Oberfläche</string>
+    <string name="b374_grp_sys">System</string>
+    <string name="b374_voice">Sprache</string>
+    <string name="b374_translate_sub">Zielsprache, Engine und Offline-Pakete</string>
+    <string name="b374_imagegen_sub">Bildmodelle und Erzeugung</string>
+    <string name="b374_more">Mehr</string>
+    <string name="b374_lang_btn">Sprache</string>
+    <string name="b374_tour_ask">Kurze Einführung ansehen?</string>
+    <string name="b374_tour_ask_sub">Du kannst sie später unter Einstellungen › System › Einführung starten.</string>
+    <string name="b374_tour_yes">Ansehen</string>
+    <string name="b374_tour_no">Überspringen</string>
+    <string name="b374_n1">Einstellungen neu gruppiert: Modelle / Nutzung / Erweiterungen / Oberfläche / System; Werte bleiben erhalten</string>
+    <string name="b374_n2">Übersetzung hat eine eigene Seite; Bilderzeugung über Einstellungen erreichbar; Downloadquelle unten auf der Modellseite</string>
+    <string name="b374_n3">Leistungsseite nicht mehr eingeklappt; Dynamic Island, Sprüche, klassisches Eingabefeld und Sonnensystem unter „Mehr“ im Erscheinungsbild</string>
+    <string name="b374_n4">Nach einer Neuinstallation fragt die Einführung zuerst, statt automatisch zu starten</string>
 </resources>

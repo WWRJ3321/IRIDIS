@@ -87,6 +87,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -137,6 +138,7 @@ import com.iris.localai.ui.components.TextInputDialog
 import com.iris.localai.ui.components.TypingDots
 import com.iris.localai.ui.components.VersionFooter
 import com.iris.localai.ui.theme.Iris
+import com.iris.localai.ui.theme.glyph
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.chatScaled
 import com.iris.localai.ui.theme.IrisType
@@ -150,7 +152,7 @@ import kotlin.math.roundToInt
  * with rarely used items folded under 「高级」. No storage key or default value changed.
  */
 /** DEVELOPER = 开发者选项 (reached from 关于 IRIDIS); CONTEXT and MEMORY open the same 「记忆与上下文」 page. */
-enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE }
+enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN }
 
 private val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to I18n.s(R.string.settings_71bbc7), ThemeMode.LIGHT to I18n.s(R.string.settings_48d0a0), ThemeMode.DARK to I18n.s(R.string.settings_41e8e8))
 
@@ -180,11 +182,11 @@ object SettingsText {
 
     /** The pages HOME links to, with their titles: the structure the 1.7.8 tests check. */
     val HOME_GROUPS: List<Pair<String, List<String>>> get() = listOf(
-        I18n.s(R.string.settings_3dc3df) to listOf(I18n.s(R.string.chat_035516), I18n.s(R.string.settings_4dfe70), ContextMemoryText.NAV, I18n.s(R.string.settings_2b7c2b)),
-        I18n.s(R.string.settings_6f492c) to listOf(I18n.s(R.string.settings_b9a753), I18n.s(R.string.settings_2a59e7)),
-        I18n.s(R.string.settings_379b88) to listOf(I18n.s(R.string.settings_afcde2)),
-        I18n.s(R.string.settings_0d8307) to listOf(I18n.s(R.string.settings_5b7998)), // 3.3.5：删除全部对话在存储空间页底部
-        I18n.s(R.string.settings_78944f) to listOf(I18n.s(R.string.v339_diag), I18n.s(R.string.tour253_replay), I18n.s(R.string.v255_notes_history), I18n.s(R.string.settings_699379)), // 3.4.5 新顺序（自上而下）
+        I18n.s(R.string.b374_grp_model) to listOf(I18n.s(R.string.chat_035516), I18n.s(R.string.rm336_title)),
+        I18n.s(R.string.b374_grp_use) to listOf(I18n.s(R.string.settings_2b7c2b), I18n.s(R.string.settings_4dfe70), ContextMemoryText.NAV, I18n.s(R.string.chat_72fbb9), I18n.s(R.string.v30_prompts)),
+        I18n.s(R.string.b374_grp_ext) to listOf(I18n.s(R.string.b374_voice), I18n.s(R.string.chat_8b3607), I18n.s(R.string.chat_19a9bc), I18n.s(R.string.settings_2a59e7)),
+        I18n.s(R.string.b374_grp_ui) to listOf(I18n.s(R.string.set234_lang), I18n.s(R.string.settings_afcde2), I18n.s(R.string.b6_layout)),
+        I18n.s(R.string.b374_grp_sys) to listOf(I18n.s(R.string.settings_5b7998), I18n.s(R.string.v339_diag), I18n.s(R.string.tour253_replay), I18n.s(R.string.settings_699379)),
     )
 }
 
@@ -256,78 +258,76 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
     val s by vm.settings.collectAsStateWithLifecycle()
     val api by vm.apiStatus.collectAsStateWithLifecycle()
 
-    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack) {
+    // 3.7.4：右上角小地球直达语言，只在前两次打开设置时显示（RJ 12-19）。
+    val showGlobe = remember { s.settingsOpens < 2 }
+    LaunchedEffect(Unit) { vm.update { it.copy(settingsOpens = (it.settingsOpens + 1).coerceAtMost(99)) } }
+    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack, actions = {
+        if (showGlobe) androidx.compose.material3.IconButton(onClick = { onOpen(SettingsPage.LANGUAGE) }) {
+            androidx.compose.material3.Icon(IrisIcons.Globe, I18n.s(R.string.b374_lang_btn), tint = Iris.colors.glyph)
+        }
+    }) {
         ScrollBody {
-            // the 运行状态 rack moved to 关于 IRIDIS › 开发者选项 (DeveloperPage).
-            SectionTitle(I18n.s(R.string.settings_3dc3df))
+            // 3.7.4（RJ 12-19 草稿 + 优化）：模型 → 使用 → 扩展 → 界面 → 系统。保存值不变，只换位置。
+            SectionTitle(I18n.s(R.string.b374_grp_model))
             SettingsGroup {
+                // 模型管理 + 后端 / NPU + 加载设置（同一页，页底是下载源）
                 NavItem(I18n.s(R.string.chat_035516), SettingsText.MODEL_BACKEND, IrisIcons.Chip) { onOpen(SettingsPage.MODEL_BACKEND) }
                 Divider()
-                // 3.3.6：外部模型（OpenAI 兼容 API）
                 NavItem(I18n.s(R.string.rm336_title), I18n.s(R.string.rm336_nav_sub), IrisIcons.Globe) { onOpen(SettingsPage.REMOTE) }
-                Divider()
-                // one 下载源 for every download (models, 生图, 翻译包, 语音); the per-page pickers are gone.
-                NavItem(SourceText.TITLE, s.downloadSource.label, IrisIcons.Download) { onOpen(SettingsPage.DOWNLOAD_SOURCE) }
-                Divider()
-                NavItem(I18n.s(R.string.settings_4dfe70), SettingsText.GENERATION, IrisIcons.Spark) { onOpen(SettingsPage.GENERATION) }
-                Divider()
+            }
+
+            SectionTitle(I18n.s(R.string.b374_grp_use))
+            SettingsGroup {
                 NavItem(
                     I18n.s(R.string.settings_2b7c2b), I18n.s(R.string.settings_40a98a, ResourceTier.of(s.resourceTier).label),
                     IrisIcons.Gauge,
                 ) { onOpen(SettingsPage.PERFORMANCE) }
                 Divider()
-                // 智能体 (tools, permissions, workspace). Not part of the 1.7.8 HOME_GROUPS structure test.
-                NavItem(I18n.s(R.string.chat_72fbb9), AgentText.NAV, IrisIcons.Agent) { onOpen(SettingsPage.AGENT) }
+                NavItem(I18n.s(R.string.settings_4dfe70), SettingsText.GENERATION, IrisIcons.Spark) { onOpen(SettingsPage.GENERATION) }
                 Divider()
-                // 「上下文与记忆」 + 「记忆」 → one entry 「记忆与上下文」 (one page, context sections first).
                 NavItem(ContextMemoryText.NAV, ContextMemoryText.NAV_SUB, IrisIcons.Memory) { onOpen(SettingsPage.MEMORY) }
                 Divider()
-                // 3.0 可自定全部提示词
+                NavItem(I18n.s(R.string.chat_72fbb9), AgentText.NAV, IrisIcons.Agent) { onOpen(SettingsPage.AGENT) }
+                Divider()
                 NavItem(I18n.s(R.string.v30_prompts), I18n.s(R.string.v30_prompts_nav), IrisIcons.Prompt) { onOpen(SettingsPage.PROMPTS) }
             }
 
-            SectionTitle(I18n.s(R.string.settings_6f492c))
+            SectionTitle(I18n.s(R.string.b374_grp_ext))
             SettingsGroup {
-                NavItem(I18n.s(R.string.settings_b9a753), SettingsText.VOICE, IrisIcons.Voice) { onOpen(SettingsPage.VOICE) }
+                NavItem(I18n.s(R.string.b374_voice), SettingsText.VOICE, IrisIcons.Voice) { onOpen(SettingsPage.VOICE) }
+                Divider()
+                NavItem(I18n.s(R.string.chat_8b3607), I18n.s(R.string.b374_translate_sub), IrisIcons.Translate) { onOpen(SettingsPage.TRANSLATE) }
+                Divider()
+                NavItem(I18n.s(R.string.chat_19a9bc), I18n.s(R.string.b374_imagegen_sub), IrisIcons.Image) { onOpen(SettingsPage.IMAGEGEN) }
                 Divider()
                 NavItem(I18n.s(R.string.settings_2a59e7), if (api.running) I18n.s(R.string.settings_27de1c, api.port) else SettingsText.API_OFF, IrisIcons.Plug) { onOpen(SettingsPage.API) }
             }
 
-            SectionTitle(I18n.s(R.string.settings_379b88))
+            SectionTitle(I18n.s(R.string.b374_grp_ui))
             SettingsGroup {
-                NavItem(I18n.s(R.string.settings_afcde2), SettingsText.APPEARANCE, IrisIcons.Contrast) { onOpen(SettingsPage.APPEARANCE) }
-                Divider()
-                // 3.0.0 Beta6 自定布局（3.1.6 起新手引导会指到这里）
-                Box(Modifier.tourTarget(TourId.LAYOUT)) {
-                    NavItem(I18n.s(R.string.b6_layout), I18n.s(R.string.b6_layout_sub), IrisIcons.Layers) { onOpen(SettingsPage.LAYOUT) }
-                }
-                Divider()
-                // 语言 is its own entry (moved out of 外观).
                 val ctx = LocalContext.current
                 val tag = remember { I18n.current(ctx) }
                 NavItem(I18n.s(R.string.set234_lang),
                     I18n.LANGS.firstOrNull { it.first == tag }?.second ?: I18n.s(R.string.lang_system),
                     IrisIcons.Globe) { onOpen(SettingsPage.LANGUAGE) }
+                Divider()
+                NavItem(I18n.s(R.string.settings_afcde2), SettingsText.APPEARANCE, IrisIcons.Contrast) { onOpen(SettingsPage.APPEARANCE) }
+                Divider()
+                Box(Modifier.tourTarget(TourId.LAYOUT)) {
+                    NavItem(I18n.s(R.string.b6_layout), I18n.s(R.string.b6_layout_sub), IrisIcons.Layers) { onOpen(SettingsPage.LAYOUT) }
+                }
             }
 
-            SectionTitle(I18n.s(R.string.settings_0d8307))
+            // 工坊：V4 才加，之前不显示。
+            SectionTitle(I18n.s(R.string.b374_grp_sys))
             SettingsGroup {
-                // 存储空间 (sizes by category, clear / delete per item).
                 NavItem(I18n.s(R.string.settings_5b7998), SettingsText.STORAGE, IrisIcons.Storage) { onOpen(SettingsPage.STORAGE) }
-                // 3.3.5：「删除全部对话」移到「存储空间」页最底部。
-            }
-
-            SectionTitle(I18n.s(R.string.settings_78944f))
-            SettingsGroup {
-                // 3.4.5：从下到上 关于 IRIDIS → 更新历史 → 新手引导 → 诊断（RJ 12-09），即自上而下 诊断、新手引导、更新历史、关于。
-                // 诊断：日志导出、崩溃日志、NPU / 生图日志和资源诊断集中在一页。
+                Divider()
                 NavItem(I18n.s(R.string.v339_diag), I18n.s(R.string.v339_diag_sub), IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
                 Divider()
-                // 新手引导: replay the spotlight tour (MainActivity runs it while tour253Done is false).
                 Box(Modifier.tourTarget(TourId.REPLAY)) {
-                    NavItem(I18n.s(R.string.tour253_replay), I18n.s(R.string.tour253_replay_sub), IrisIcons.Spark) { vm.update { it.copy(tour253Done = false) } }
+                    NavItem(I18n.s(R.string.tour253_replay), I18n.s(R.string.tour253_replay_sub), IrisIcons.Spark) { vm.update { it.copy(tour253Done = false, tourOffered = true) } }
                 }
-                // 3.7.3：「更新历史」并入「关于 IRIDIS」页（RJ 12-18）。
                 Divider()
                 NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
             }
@@ -629,21 +629,18 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 Divider()
                 SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = Icons.Outlined.ScreenLockPortrait) { on -> vm.update { it.copy(keepScreenOn = on) } }
                 Divider()
-                AdvancedFold("perf", SettingsText.ADVANCED) {
-                    Divider()
-                    SliderRow(
-                        I18n.s(R.string.settings_539cb2), s.threads.toFloat(), 0f..8f,
-                        if (s.threads == 0) I18n.s(R.string.settings_eb0286, vm.tierThreads(s.resourceTier)) else "${s.threads}",
-                        subtitle = I18n.s(R.string.settings_3a985e),
-                        steps = 7,
-                    ) { v -> vm.update { it.copy(threads = v.toInt()) } }
-                    // 3.7.3：「性能浮窗」只留在 开发者选项（这里重复了）。
-                    Divider()
-                    SettingsRow(
-                        I18n.s(R.string.settings_c43f5c), icon = IrisIcons.Gauge, subtitle = I18n.s(R.string.settings_2a0f92),
-                        onClick = { vm.runBenchmark() },
-                    )
-                }
+                // 3.7.4：去掉「高级」折叠，线程数和跑分直接显示（#36）。
+                SliderRow(
+                    I18n.s(R.string.settings_539cb2), s.threads.toFloat(), 0f..8f,
+                    if (s.threads == 0) I18n.s(R.string.settings_eb0286, vm.tierThreads(s.resourceTier)) else "${s.threads}",
+                    subtitle = I18n.s(R.string.settings_3a985e),
+                    steps = 7,
+                ) { v -> vm.update { it.copy(threads = v.toInt()) } }
+                Divider()
+                SettingsRow(
+                    I18n.s(R.string.settings_c43f5c), icon = IrisIcons.Gauge, subtitle = I18n.s(R.string.settings_2a0f92),
+                    onClick = { vm.runBenchmark() },
+                )
             }
             BenchmarkDialog(vm)
         }
@@ -1275,10 +1272,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
             }
             GroupGap()
             SettingsGroup {
-                SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Island) { on -> vm.update { it.copy(dynamicIsland = on) } }
-                Divider()
-                SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
-                Divider()
+                // 3.7.4：灵动岛、闲言碎语挪到页底「更多」。
                 // 3.5.1 第 2 包：开屏动画可关（默认开）
                 SwitchRow(I18n.s(R.string.splash351_title), s.splashAnimation, icon = IrisIcons.Blend) { on -> vm.update { it.copy(splashAnimation = on) } }
             }
@@ -1319,29 +1313,6 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     subtitle = if (hasBg) I18n.s(R.string.settings_d864cc) else I18n.s(R.string.settings_01c110),
                     icon = IrisIcons.Blend,
                 ) { on -> vm.update { it.copy(dynamicBlend = on) } }
-                Divider()
-                SwitchRow(
-                    I18n.s(R.string.b367_solar), s.homeSolarOn, enabled = !s.solidBackground,
-                    subtitle = I18n.s(R.string.b367_solar_sub),
-                    icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(homeSolarOn = on) } }
-                // 3.6.7 第 3 包：主页长按拖过位置才可点；点了回到对准 LOGO
-                Fold(s.homeSolarOn && !s.solidBackground) { androidx.compose.foundation.layout.Column {
-                    Divider()
-                    SettingsRow(
-                        I18n.s(R.string.b367_solar_reset),
-                        subtitle = I18n.s(R.string.b367_solar_reset_sub),
-                        icon = IrisIcons.Blend,
-                        enabled = s.solarOffsetY >= 0f,
-                        onClick = { vm.update { it.copy(solarOffsetY = -1f) } },
-                    )
-                } }
-                Divider()
-                SwitchRow(
-                    I18n.s(R.string.b365_classic), s.classicComposer,
-                    subtitle = I18n.s(R.string.b365_classic_sub),
-                    icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(classicComposer = on) } }
                 Divider()
                 SettingsRow(
                     I18n.s(R.string.settings_ac429c),
@@ -1388,6 +1359,36 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Sound) { on -> vm.update { it.copy(sound = on) } }
             }
             RenderSettingsSection(s, vm::update) // 2.2 渲染网页代码 / 加载网络图片
+            // 3.7.4：「更多」——不常用的界面小玩意（灵动岛、闲言碎语、太阳系、经典输入框），放在外观页底部（#36 改编）。
+            SectionTitle(I18n.s(R.string.b374_more))
+            SettingsGroup {
+                SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Island) { on -> vm.update { it.copy(dynamicIsland = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
+                Divider()
+                SwitchRow(
+                    I18n.s(R.string.b367_solar), s.homeSolarOn, enabled = !s.solidBackground,
+                    subtitle = I18n.s(R.string.b367_solar_sub),
+                    icon = IrisIcons.Blend,
+                ) { on -> vm.update { it.copy(homeSolarOn = on) } }
+                // 3.6.7 第 3 包：主页长按拖过位置才可点；点了回到对准 LOGO
+                Fold(s.homeSolarOn && !s.solidBackground) { androidx.compose.foundation.layout.Column {
+                    Divider()
+                    SettingsRow(
+                        I18n.s(R.string.b367_solar_reset),
+                        subtitle = I18n.s(R.string.b367_solar_reset_sub),
+                        icon = IrisIcons.Blend,
+                        enabled = s.solarOffsetY >= 0f,
+                        onClick = { vm.update { it.copy(solarOffsetY = -1f) } },
+                    )
+                } }
+                Divider()
+                SwitchRow(
+                    I18n.s(R.string.b365_classic), s.classicComposer,
+                    subtitle = I18n.s(R.string.b365_classic_sub),
+                    icon = IrisIcons.Blend,
+                ) { on -> vm.update { it.copy(classicComposer = on) } }
+            }
         }
     }
 }

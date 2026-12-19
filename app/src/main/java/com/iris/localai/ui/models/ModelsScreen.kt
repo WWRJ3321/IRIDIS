@@ -536,7 +536,7 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 @Composable
-fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOpenDownload: () -> Unit = {}, onOpenGuide: () -> Unit = {}, vm: ModelsViewModel = viewModel()) {
+fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOpenDownload: () -> Unit = {}, onOpenGuide: () -> Unit = {}, onOpenSource: (() -> Unit)? = null, vm: ModelsViewModel = viewModel()) {
     val c = Iris.colors
     val models by vm.models.collectAsStateWithLifecycle()
     val engine by vm.engine.collectAsStateWithLifecycle()
@@ -824,6 +824,16 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
             // the former 设置 › 模型与加载 (加载、下载源、默认后端、NPU、加载选项) on the same page
             if (settingsVm != null) item(key = "load-settings", contentType = "loadSettings") {
                 Column { ModelLoadSettings(settingsVm) }
+            }
+            // 3.7.4：下载源从设置首页挪到这页最底部（RJ 12-19）。
+            if (settingsVm != null && onOpenSource != null) item(key = "download-source", contentType = "source") {
+                val ss by settingsVm.settings.collectAsStateWithLifecycle()
+                Column {
+                    SectionTitle(SourceText.TITLE)
+                    com.iris.localai.ui.components.SettingsGroup {
+                        SettingsRow(SourceText.TITLE, icon = IrisIcons.Download, subtitle = ss.downloadSource.label, onClick = onOpenSource, trailing = { com.iris.localai.ui.components.Chevron() })
+                    }
+                }
             }
         }
     }

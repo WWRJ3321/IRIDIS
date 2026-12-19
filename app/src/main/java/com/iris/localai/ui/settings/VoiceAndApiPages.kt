@@ -112,7 +112,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
     val cloneList by vm.cloneVoices.collectAsStateWithLifecycle()
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopPreview() } }
 
-    SubpageScaffold(I18n.s(R.string.settings_b9a753), onBack) {
+    SubpageScaffold(I18n.s(R.string.b374_voice), onBack) {
         ScrollBody {
             PageDescription(I18n.s(R.string.settings_e3b3ef))
             // 2.0.x: everyday settings first (朗读, 识别), then the model packs; the rarely touched
@@ -261,7 +261,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
             }
             CustomTtsSection(vm)
             CloneVoiceSection(vm)
-            TranslateSection(vm, s)
+            // 3.7.4：翻译拆成单独一页（设置 › 扩展 › 翻译）。
 
         }
     }
@@ -272,6 +272,15 @@ internal fun PackRow(
     pack: VoicePack, state: PackState, bytes: Long, selected: Boolean,
     onUse: () -> Unit, onDownload: () -> Unit, onCancel: () -> Unit, onDelete: () -> Unit,
 ) = PackRow(pack.title, pack.blurb, state, bytes, selected, onUse, onDownload, onCancel, onDelete) // subtitle = 音色·特点 only; no license tag (see 关于 › 开源许可)
+
+/** 3.7.4 设置 › 扩展 › 翻译：原来在「语音与翻译」页底部的翻译部分，单独成页。 */
+@Composable
+fun TranslatePage(vm: SettingsViewModel, onBack: () -> Unit) {
+    val s by vm.settings.collectAsStateWithLifecycle()
+    SubpageScaffold(I18n.s(R.string.chat_8b3607), onBack) {
+        ScrollBody { TranslateSection(vm, s) }
+    }
+}
 
 /** 翻译 — target language, engine, and the offline Bergamot packs (one per direction). */
 @Composable

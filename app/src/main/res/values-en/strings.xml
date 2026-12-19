@@ -2846,4 +2846,22 @@
     <string name="b373_n2">Removed separate chat and agent default models and the image detail option: both use the default model, and images are read at standard detail.</string>
     <string name="b373_n3">Cleaner agent settings: switch tool permissions between Ask each time and Allow all in one tap, and turn single tools on or off in their own list; plan mode and on-demand tools are no longer folded away.</string>
     <string name="b373_n4">Custom instructions moved to the top of Settings › Prompts, and update history moved into About IRIDIS; the duplicate performance overlay switch and some unneeded captions are gone.</string>
+    <string name="b374_grp_model">Models</string>
+    <string name="b374_grp_use">Usage</string>
+    <string name="b374_grp_ext">Extensions</string>
+    <string name="b374_grp_ui">Interface</string>
+    <string name="b374_grp_sys">System</string>
+    <string name="b374_voice">Voice</string>
+    <string name="b374_translate_sub">Target language, engine and offline packs</string>
+    <string name="b374_imagegen_sub">Image models and generation</string>
+    <string name="b374_more">More</string>
+    <string name="b374_lang_btn">Language</string>
+    <string name="b374_tour_ask">Take a quick tour?</string>
+    <string name="b374_tour_ask_sub">You can also start it later from Settings › System › Tour.</string>
+    <string name="b374_tour_yes">Show me</string>
+    <string name="b374_tour_no">Skip</string>
+    <string name="b374_n1">Settings regrouped into Models / Usage / Extensions / Interface / System; your values are kept</string>
+    <string name="b374_n2">Translation has its own page; image generation is reachable from Settings; download source moved to the bottom of Models</string>
+    <string name="b374_n3">Performance page no longer folded; Dynamic Island, idle quips, classic composer and solar system moved to More in Appearance</string>
+    <string name="b374_n4">After a fresh install the tour asks first instead of starting by itself</string>
 </resources>

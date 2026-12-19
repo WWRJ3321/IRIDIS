@@ -2846,4 +2846,22 @@
     <string name="b373_n2">Se quitan los modelos por defecto separados para chat y agente y la opción de nitidez de imagen: ambos usan el modelo por defecto y las imágenes se leen con nitidez estándar.</string>
     <string name="b373_n3">Ajustes del agente más limpios: cambia los permisos entre Preguntar cada vez y Permitir todo con un toque, y activa o desactiva cada herramienta en su propia lista; el modo plan y la carga de herramientas bajo demanda ya no están plegados.</string>
     <string name="b373_n4">Las instrucciones personalizadas pasan al inicio de Ajustes › Prompts y el historial de actualizaciones a Acerca de IRIDIS; se quitan el interruptor duplicado de la superposición de rendimiento y algunas descripciones innecesarias.</string>
+    <string name="b374_grp_model">Modelos</string>
+    <string name="b374_grp_use">Uso</string>
+    <string name="b374_grp_ext">Extensiones</string>
+    <string name="b374_grp_ui">Interfaz</string>
+    <string name="b374_grp_sys">Sistema</string>
+    <string name="b374_voice">Voz</string>
+    <string name="b374_translate_sub">Idioma de destino, motor y paquetes sin conexión</string>
+    <string name="b374_imagegen_sub">Modelos de imagen y generación</string>
+    <string name="b374_more">Más</string>
+    <string name="b374_lang_btn">Idioma</string>
+    <string name="b374_tour_ask">¿Ver una guía rápida?</string>
+    <string name="b374_tour_ask_sub">También puedes verla luego en Ajustes › Sistema › Guía.</string>
+    <string name="b374_tour_yes">Ver</string>
+    <string name="b374_tour_no">Omitir</string>
+    <string name="b374_n1">Ajustes reagrupados en Modelos / Uso / Extensiones / Interfaz / Sistema; tus valores se mantienen</string>
+    <string name="b374_n2">Traducción con página propia; generación de imágenes accesible desde Ajustes; la fuente de descarga pasa al final de Modelos</string>
+    <string name="b374_n3">Rendimiento ya no plegado; Isla dinámica, frases, cuadro clásico y sistema solar en «Más» de Apariencia</string>
+    <string name="b374_n4">Tras instalar, la guía pregunta antes en lugar de empezar sola</string>
 </resources>

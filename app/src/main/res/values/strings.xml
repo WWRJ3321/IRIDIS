@@ -2847,4 +2847,22 @@
     <string name="b373_n2">去掉了「聊天默认模型」「智能体默认模型」和「识图清晰度」：聊天和智能体都用「默认模型」，识图固定为标准清晰度。</string>
     <string name="b373_n3">智能体设置更清爽：工具权限一键切换「单条询问 / 全部允许」，单个工具点进「单独开关」里开关；计划模式和按需载入工具不再折叠。</string>
     <string name="b373_n4">「自定义指令」搬到 设置 › 提示词 最上面，「更新历史」搬进 关于 IRIDIS；去掉了重复的「性能浮窗」开关和一些多余的小字说明。</string>
+    <string name="b374_grp_model">模型</string>
+    <string name="b374_grp_use">使用</string>
+    <string name="b374_grp_ext">扩展</string>
+    <string name="b374_grp_ui">界面</string>
+    <string name="b374_grp_sys">系统</string>
+    <string name="b374_voice">语音</string>
+    <string name="b374_translate_sub">目标语言、引擎和离线翻译包</string>
+    <string name="b374_imagegen_sub">生图模型和生成</string>
+    <string name="b374_more">更多</string>
+    <string name="b374_lang_btn">语言</string>
+    <string name="b374_tour_ask">要看看新手引导吗？</string>
+    <string name="b374_tour_ask_sub">以后也可以在 设置 › 系统 › 新手引导 里看。</string>
+    <string name="b374_tour_yes">看看</string>
+    <string name="b374_tour_no">跳过</string>
+    <string name="b374_n1">设置首页按 模型 / 使用 / 扩展 / 界面 / 系统 重新分组，每项设置的值不变</string>
+    <string name="b374_n2">翻译从语音页拆出来单独一项；生图也能从设置进入；下载源放到模型页底部</string>
+    <string name="b374_n3">性能页不再折叠；外观页的灵动岛、闲言碎语、经典输入框、太阳系收进底部「更多」</string>
+    <string name="b374_n4">新装后先问一句要不要看新手引导，不再自动开始</string>
 </resources>

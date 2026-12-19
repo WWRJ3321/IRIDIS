@@ -132,7 +132,9 @@ private enum class Route { APPEARANCE, LANGUAGE, CHAT, MODELS, SETTINGS, GENERAT
     /** 3.0.0 Beta6 主页布局. */
     LAYOUT,
     /** 3.3.6 设置 › 外部模型。 */
-    REMOTE_MODELS }
+    REMOTE_MODELS,
+    /** 3.7.4 设置 › 扩展 › 翻译。 */
+    TRANSLATE }
 
 class MainActivity : ComponentActivity() {
 
@@ -211,7 +213,9 @@ class MainActivity : ComponentActivity() {
                     ) {
                         // 3.7.0：看过旧导览、没看过新增步骤的用户只补看新增几步（之后才弹「此次更新」）
                         val tourMode = TourLogic.mode(settings.welcomeAccepted, settings.tour253Done, settings.tour370Done)
-                        val tourUp = tourMode != TourLogic.Mode.NONE
+                        // 3.7.4（#36）：全新安装不自动开始完整导览，先问一句；设置里点「新手引导」照常直接放。
+                        val askTour = TourLogic.shouldAsk(tourMode, settings.tourOffered)
+                        val tourUp = tourMode != TourLogic.Mode.NONE && !askTour
                         val notesUp = UpdateNotes.shouldShow(settings.welcomeAccepted, settings.tour253Done && settings.tour370Done, settings.notesSeen, BuildConfig.VERSION_NAME)
                         // 主页上压着引导 / 崩溃提示时，开屏标志不飞过去，原地缩小淡出。
                         // 3.5.1 第 2 包：「此次更新」改成等开屏落位后再弹，不再挡住飞入。
@@ -231,6 +235,16 @@ class MainActivity : ComponentActivity() {
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
                         )
+                        if (askTour) com.iris.localai.ui.components.IrisDialog(
+                            onDismiss = {},
+                            title = I18n.s(R.string.b374_tour_ask),
+                            confirmText = I18n.s(R.string.b374_tour_yes),
+                            onConfirm = { container.settings.update { it.copy(tourOffered = true) } },
+                            dismissText = I18n.s(R.string.b374_tour_no),
+                            onDismissClick = { container.settings.update { it.copy(tourOffered = true, tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
+                        ) {
+                            androidx.compose.material3.Text(I18n.s(R.string.b374_tour_ask_sub), style = com.iris.localai.ui.theme.IrisType.secondary, color = com.iris.localai.ui.theme.Iris.colors.textSecondary)
+                        }
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
                         // 升级后首次打开弹一次「此次更新」
@@ -490,7 +504,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.CHARACTERS -> CharactersPage(onBack = pop, onStartChat = { id -> chat.startCharacterChat(id); home() })
         Route.IMAGEGEN -> ImageGenScreen(onBack = pop, onSendToChat = { path -> chat.attachGeneratedImage(path); pop() })
         // one 「模型与加载」 page (models + 档位 + load settings); 设置 › 模型与加载 opens it too
-        Route.MODELS -> ModelsScreen(onBack = pop, settingsVm = settingsVm, onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenGuide = { push(Route.MODEL_GUIDE) })
+        Route.MODELS -> ModelsScreen(onBack = pop, settingsVm = settingsVm, onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenSource = { push(Route.DOWNLOAD_SOURCE) })
         Route.MODEL_GUIDE -> ModelGuidePage(onBack = pop)
         // C: full 下载模型 page; 「试一试」 puts the demo prompt into the chat input
         Route.DOWNLOAD_MODELS -> DownloadModelsScreen(onBack = pop, onTryPrompt = { p -> chat.setDraft(p); home() })
@@ -520,6 +534,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.PERFORMANCE -> PerformancePage(settingsVm, onBack = pop, onOpen = { p -> push(routeOf(p)) })
         Route.TIER_PROFILES -> TierProfilesPage(settingsVm, onBack = pop)
         Route.VOICE -> VoicePage(settingsVm, onBack = pop)
+        Route.TRANSLATE -> com.iris.localai.ui.settings.TranslatePage(settingsVm, onBack = pop)
         Route.API -> ApiPage(settingsVm, onBack = pop)
         Route.ABOUT -> AboutPage(onBack = pop, onDeveloper = { push(Route.DEVELOPER) }, onOpenLicenses = { push(Route.LICENSES) })
         Route.LICENSES -> LicensesPage(onBack = pop, onOpenFile = { push(Route.LICENSE_TEXT) })
@@ -569,6 +584,8 @@ private fun routeOf(p: SettingsPage): Route = when (p) {
     SettingsPage.REMOTE -> Route.REMOTE_MODELS
     SettingsPage.PROMPTS -> Route.PROMPTS
     SettingsPage.LAYOUT -> Route.LAYOUT
+    SettingsPage.TRANSLATE -> Route.TRANSLATE
+    SettingsPage.IMAGEGEN -> Route.IMAGEGEN
 }
 
 /** System "remove animations" switch, re-read whenever the app comes back to the foreground. */

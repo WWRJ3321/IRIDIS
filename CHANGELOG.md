@@ -2,6 +2,25 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.4
+
+- 设置首页按 模型 / 使用 / 扩展 / 界面 / 系统 重新分组，每项设置的值不变。
+- 翻译从语音页拆出来单独一项；生图也能从设置进入；下载源放到模型页底部。
+- 性能页不再折叠；外观页的灵动岛、闲言碎语、经典输入框、太阳系收进底部「更多」。
+- 新装后先问一句要不要看新手引导，不再自动开始。
+
+### 3.7.4 技术说明（3070401）
+
+- RJ 12-19 10:46 设置结构草稿（模型 / 下载源 / 性能 / 生成 / 记忆 / 任务 / 提示 / 扩展 / 外观 / 主页 / 语言 / 工坊 / 关于），10:50「以我的为标准再优化」，10:52「先弄出来看看，边做边想」，10:53「地球最多显示两次」。GitHub #36 改编。
+- 设置首页：模型（模型与加载、外部模型）→ 使用（性能、生成、记忆、智能体、提示词）→ 扩展（语音、翻译、生图、API）→ 界面（语言、外观、主页布局）→ 系统（存储空间、诊断、新手引导、关于 IRIDIS）。SettingsText.HOME_GROUPS 同步。工坊 V4 前不显示。
+- 右上角小地球直达语言页：AppSettings.settingsOpens（每次进设置首页 +1），< 2 才显示。
+- 新页 TranslatePage（Route.TRANSLATE / SettingsPage.TRANSLATE），内容即原 VoicePage 底部 TranslateSection；语音页标题改「语音」。SettingsPage.IMAGEGEN → Route.IMAGEGEN。
+- 下载源入口从设置首页挪到 ModelsScreen 最底部（onOpenSource）。
+- 性能页「高级」折叠去掉（线程数、跑分直接显示）。
+- 外观页底部新「更多」组：灵动岛、闲言碎语、太阳系（含回到对准 LOGO）、经典输入框。
+- 新手引导：TourLogic.shouldAsk(mode, tourOffered)——完整导览且没问过时先弹「要看看新手引导吗？」看看 / 跳过；设置里点「新手引导」把 tourOffered 一起设 true，直接放。老用户（tour253Done = true）不受影响。
+- 新文案 b374_*（6 语言）。测试新增 v37/V3070401Test。
+
 ## 3.7.3
 
 - 生成设置精简：去掉了 Min-P、惩罚窗口、Presence / Frequency 惩罚、固定随机种子和思考预算，这些都按默认值运行（以前改过的也会回到默认）。

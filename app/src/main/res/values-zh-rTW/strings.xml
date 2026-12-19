@@ -2846,4 +2846,22 @@
     <string name="b373_n2">移除了「聊天預設模型」「智能體預設模型」和「識圖清晰度」：聊天和智能體都用「預設模型」，識圖固定為標準清晰度。</string>
     <string name="b373_n3">智能體設定更清爽：工具權限一鍵切換「逐次詢問 / 全部允許」，單個工具點進「個別開關」裡開關；計畫模式和按需載入工具不再摺疊。</string>
     <string name="b373_n4">「自訂指令」移到 設定 › 提示詞 最上方，「更新歷史」移進 關於 IRIDIS；移除了重複的「效能浮窗」開關和一些多餘的小字說明。</string>
+    <string name="b374_grp_model">模型</string>
+    <string name="b374_grp_use">使用</string>
+    <string name="b374_grp_ext">擴充</string>
+    <string name="b374_grp_ui">介面</string>
+    <string name="b374_grp_sys">系統</string>
+    <string name="b374_voice">語音</string>
+    <string name="b374_translate_sub">目標語言、引擎和離線翻譯包</string>
+    <string name="b374_imagegen_sub">生圖模型和生成</string>
+    <string name="b374_more">更多</string>
+    <string name="b374_lang_btn">語言</string>
+    <string name="b374_tour_ask">要看看新手引導嗎？</string>
+    <string name="b374_tour_ask_sub">之後也可以在 設定 › 系統 › 新手引導 裡看。</string>
+    <string name="b374_tour_yes">看看</string>
+    <string name="b374_tour_no">跳過</string>
+    <string name="b374_n1">設定首頁按 模型 / 使用 / 擴充 / 介面 / 系統 重新分組，每項設定的值不變</string>
+    <string name="b374_n2">翻譯從語音頁拆出來單獨一項；生圖也能從設定進入；下載源放到模型頁底部</string>
+    <string name="b374_n3">效能頁不再摺疊；外觀頁的靈動島、閒言碎語、經典輸入框、太陽系收進底部「更多」</string>
+    <string name="b374_n4">新裝後先問一句要不要看新手引導，不再自動開始</string>
 </resources>
