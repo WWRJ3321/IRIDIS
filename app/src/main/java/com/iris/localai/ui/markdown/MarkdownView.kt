@@ -92,7 +92,8 @@ fun Markdown(
     val wholeHtml = remember(text, streaming) { !streaming && HtmlBlocks.wholeDocument(text) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
         if (wholeHtml) HtmlCodeBlock(text.trim(), HtmlBlocks.Kind.HTML) { blocks.forEach { Block(it, c, color) } }
-        else blocks.forEach { Block(it, c, color) }
+        // 3.7.5（RJ 12-19 对比 Claude）：生成中最后一段的最新几个字淡入（墨水晕开），停下来很快变实。
+        else blocks.forEachIndexed { i, b -> Block(b, c, color, fadeTail = streaming && i == blocks.lastIndex) }
     }
 }
 
@@ -100,8 +101,18 @@ private const val CITE_TAG = "iris.cite"
 
 /** One block's inline Markdown, with citation badges as inline content. */
 @Composable
-private fun InlineText(text: String, c: IrisColors, style: TextStyle, modifier: Modifier = Modifier) {
-    val a = rememberInline(text, c)
+private fun InlineText(text: String, c: IrisColors, style: TextStyle, modifier: Modifier = Modifier, fadeTail: Boolean = false) {
+    val a0 = rememberInline(text, c)
+    val reduce = com.iris.localai.ui.theme.LocalReduceMotion.current
+    // 每来一批字从 0 重新走到 1：一直在出字时尾巴一直淡，停下来 [StreamFade.SETTLE_MS] 内变实。
+    // 这一段不再是最后一段（下一段开始了）时不重置，只把剩下的淡入走完，不会「啪」一下变黑。
+    val prog = remember { androidx.compose.animation.core.Animatable(1f) }
+    if (!reduce) LaunchedEffect(a0.length, fadeTail) {
+        if (fadeTail) prog.snapTo(0f)
+        prog.animateTo(1f, androidx.compose.animation.core.tween(((1f - prog.value) * StreamFade.SETTLE_MS).toInt().coerceAtLeast(1), easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+    }
+    val p = if (reduce) 1f else prog.value
+    val a = if (p >= 1f) a0 else remember(a0, p, style.color) { StreamFade.apply(a0, style.color, p) }
     val f = LocalChatTextScale.current
     val cites = remember(a, c, f) {
         a.getStringAnnotations(CITE_TAG, 0, a.length).associate { r ->
@@ -154,7 +165,7 @@ private fun rememberInline(text: String, c: IrisColors): AnnotatedString {
 }
 
 @Composable
-private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.graphics.Color) {
+private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.graphics.Color, fadeTail: Boolean = false) {
     val f = LocalChatTextScale.current // 对话文字大小（只在对话页 ≠ 1）
     val body = remember(color, f) { IrisType.message.copy(color = color).chatScaled(f) }
     when (block) {
@@ -164,9 +175,10 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
                 block.text, c,
                 style = head.copy(color = color).chatScaled(f),
                 modifier = Modifier.padding(top = if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4), // 3.0.1 r2: more air above than below, a heading belongs to what follows
+                fadeTail = fadeTail,
             )
         }
-        is MdBlock.Paragraph -> InlineText(block.text, c, style = body)
+        is MdBlock.Paragraph -> InlineText(block.text, c, style = body, fadeTail = fadeTail)
         is MdBlock.Code -> when (val kind = HtmlBlocks.kindOf(block)) {
             null -> CodeBlock(block, c)
             else -> HtmlCodeBlock(block.code, kind) { CodeBlock(block, c) }
@@ -189,7 +201,7 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
                     tint = c.textSecondary, modifier = Modifier.padding(top = IrisDimens.space4, end = IrisDimens.space6).size(18.dp),
                 )
             }
-            InlineText(block.text, c, style = body, modifier = Modifier.weight(1f))
+            InlineText(block.text, c, style = body, modifier = Modifier.weight(1f), fadeTail = fadeTail)
         }
         is MdBlock.Table -> TableBlock(block, c)
         is MdBlock.Math -> MathBlock(block, c, color)

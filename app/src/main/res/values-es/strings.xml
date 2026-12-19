@@ -2882,4 +2882,8 @@
     <string name="b375_web_off">La herramienta web está desactivada en Ajustes › Agente; actívala primero</string>
     <string name="b375_n3">Nuevo interruptor Web en la caja de texto: busca y lee páginas web sin activar el agente, con un contexto mucho más corto</string>
     <string name="b375_n4">Se quitaron «Caja de texto clásica» y «Efectos visuales» de Apariencia: se usa siempre la nueva caja de texto y los efectos quedan al máximo (se reducen solos con ahorro de batería o calor)</string>
+    <string name="b375_cam_in">Usar la cámara de IRIDIS</string>
+    <string name="b375_gal_in">Elegir de la galería de IRIDIS</string>
+    <string name="b375_n5">La caja de texto queda como una línea fina (+ · texto · voz); al escribir se despliegan las herramientas debajo, y + abre un menú pequeño (cámara, fotos, archivos)</string>
+    <string name="b375_n6">Mientras se escribe una respuesta, las palabras más nuevas aparecen con un fundido suave en vez de saltar una a una</string>
 </resources>

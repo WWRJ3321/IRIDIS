@@ -86,13 +86,38 @@ class V3070501Test {
         assertFalse(r.contains("c.settings.current.autoSpeak && raw.isNotBlank()) {\n                speak(reply.id)"))
     }
 
+    @Test fun composerFoldRules() {
+        assertFalse(com.iris.localai.ui.chat.ComposerFold.showTools(focused = false, imeOpen = false, hasText = false, hasAttachOrRefs = false, editing = false, touring = false))
+        assertFalse(com.iris.localai.ui.chat.ComposerFold.showTools(focused = true, imeOpen = false, hasText = false, hasAttachOrRefs = false, editing = false, touring = false))
+        assertTrue(com.iris.localai.ui.chat.ComposerFold.showTools(focused = true, imeOpen = true, hasText = false, hasAttachOrRefs = false, editing = false, touring = false))
+        assertTrue(com.iris.localai.ui.chat.ComposerFold.showTools(focused = false, imeOpen = false, hasText = true, hasAttachOrRefs = false, editing = false, touring = false))
+        assertTrue(com.iris.localai.ui.chat.ComposerFold.showTools(focused = false, imeOpen = false, hasText = false, hasAttachOrRefs = false, editing = false, touring = true))
+        assertFalse(com.iris.localai.ui.chat.ComposerFold.mayChange(recording = true, menuOpen = false))
+        assertFalse(com.iris.localai.ui.chat.ComposerFold.mayChange(recording = false, menuOpen = true))
+        val c = src("ui/chat/Composer.kt")
+        assertTrue(c.contains("IrisMenu(attachMenu") && c.contains("visible = toolsShown") && c.contains("fieldFocused = it.isFocused"))
+        assertFalse(c.contains("onClick = { trayOpen = !trayOpen }"))
+    }
+
+    @Test fun streamFadeRamp() {
+        val sf = com.iris.localai.ui.markdown.StreamFade
+        assertEquals(sf.MIN_ALPHA, sf.alpha(0, 0f), 1e-4f)
+        assertTrue(sf.alpha(0, 0f) < sf.alpha(5, 0f) && sf.alpha(5, 0f) < 1f)
+        assertEquals(1f, sf.alpha(sf.TAIL, 0f), 1e-4f)
+        assertEquals(1f, sf.alpha(0, 1f), 1e-4f)
+        val a = androidx.compose.ui.text.AnnotatedString("你好世界")
+        assertTrue(sf.apply(a, androidx.compose.ui.graphics.Color.Black, 1f) === a)
+        assertEquals(4, sf.apply(a, androidx.compose.ui.graphics.Color.Black, 0f).spanStyles.size)
+        assertTrue(src("ui/markdown/MarkdownView.kt").contains("fadeTail = streaming && i == blocks.lastIndex"))
+    }
+
     @Test fun stringsAndNotes() {
         for (l in LANGS) {
             val r = res("$l/strings.xml")
-            for (k in listOf("b375_mem", "b375_preload_asr", "b375_preload_tts", "b375_preload_sub", "b375_unload_asr", "b375_unload_tts", "b375_unload_on", "b375_unload_off", "b375_autospeak_sub", "b375_web", "b375_web_off", "b375_n1", "b375_n2", "b375_n3", "b375_n4"))
+            for (k in listOf("b375_mem", "b375_preload_asr", "b375_preload_tts", "b375_preload_sub", "b375_unload_asr", "b375_unload_tts", "b375_unload_on", "b375_unload_off", "b375_autospeak_sub", "b375_web", "b375_web_off", "b375_n1", "b375_n2", "b375_n3", "b375_n4", "b375_n5", "b375_n6", "b375_cam_in", "b375_gal_in"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
         assertEquals("3.7.5", UpdateNotes.RELEASES.first().version)
-        assertEquals(4, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(6, UpdateNotes.RELEASES.first().items.size)
     }
 }

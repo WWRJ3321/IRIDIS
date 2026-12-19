@@ -2882,4 +2882,8 @@
     <string name="b375_web_off">Das Web-Werkzeug ist unter Einstellungen › Agent aus; bitte zuerst einschalten</string>
     <string name="b375_n3">Neuer Web-Schalter im Eingabefeld: Websuche und Seitenlesen ohne Agent, mit viel kürzerem Kontext</string>
     <string name="b375_n4">„Klassisches Eingabefeld“ und „Visuelle Effekte“ aus Darstellung entfernt: überall das neue Eingabefeld, Effekte auf höchster Stufe (bei Energiesparen oder Hitze weiterhin automatisch reduziert)</string>
+    <string name="b375_cam_in">IRIDIS-Kamera verwenden</string>
+    <string name="b375_gal_in">Aus der IRIDIS-Galerie wählen</string>
+    <string name="b375_n5">Das Eingabefeld ist im Ruhezustand eine schmale Zeile (+ · Text · Sprache); beim Tippen klappen darunter die Werkzeuge auf, und + öffnet ein kleines Menü (Kamera, Fotos, Dateien)</string>
+    <string name="b375_n6">Während eine Antwort entsteht, blenden die neuesten Zeichen sanft ein, statt einzeln aufzuploppen</string>
 </resources>

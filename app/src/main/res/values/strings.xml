@@ -2883,4 +2883,8 @@
     <string name="b375_web_off">联网工具在 设置 › 智能体 里关着，打开后才能用</string>
     <string name="b375_n3">输入框新增「联网」开关：不开智能体也能搜网页、读网页，上下文短得多</string>
     <string name="b375_n4">外观里去掉了「经典输入框」和「视觉效果」：统一用新输入框，视觉效果固定最高（省电模式和发热时仍会自动降低）</string>
+    <string name="b375_cam_in">用 IRIDIS 相机拍</string>
+    <string name="b375_gal_in">从 IRIDIS 相册选</string>
+    <string name="b375_n5">新输入框平时收成扁的一条「＋ · 输入 · 语音」，点进去打字时下面才展开工具；＋ 改成弹出小菜单（拍照、相册、文件）</string>
+    <string name="b375_n6">回复生成时最新的几个字由浅到深晕开，不再一个字一个字硬蹦出来</string>
 </resources>

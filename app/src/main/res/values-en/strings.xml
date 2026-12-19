@@ -2882,4 +2882,8 @@
     <string name="b375_web_off">The web tool is off in Settings › Agent; turn it on first</string>
     <string name="b375_n3">New Web switch in the input box: search and read web pages without turning on the agent, with a much shorter context</string>
     <string name="b375_n4">Removed Classic input box and Visual effects from Appearance: the new input box is used everywhere and effects stay at the highest level (still lowered automatically in battery saver or when hot)</string>
+    <string name="b375_cam_in">Use IRIDIS camera</string>
+    <string name="b375_gal_in">Pick from IRIDIS gallery</string>
+    <string name="b375_n5">The input box now rests as one slim line (+ · text · voice); tools unfold below while you type, and + opens a small menu (camera, photos, files)</string>
+    <string name="b375_n6">While a reply is written, the newest words fade in softly instead of popping in one by one</string>
 </resources>

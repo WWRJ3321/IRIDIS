@@ -281,6 +281,11 @@ fun Composer(
     var composerTop by remember { mutableStateOf(Int.MAX_VALUE) }
     // 3.5.4 第 2 包：输入框背后右上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
     var trayOpen by remember { mutableStateOf(false) }
+    // 3.7.5（RJ 12-19 录屏）：新输入框平时是扁的一条「＋ · 输入 · 语音」，点进去键盘弹出才多出下面一排工具；＋ 改成弹出小菜单。
+    var fieldFocused by remember { mutableStateOf(false) }
+    var attachMenu by remember { mutableStateOf(false) }
+    val imeNow = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    val touring = com.iris.localai.ui.tour.LocalTour.current?.active == true
     androidx.compose.runtime.DisposableEffect(Unit) {
         val closer = { trayOpen = false }
         ComposerTray.close = closer
@@ -301,7 +306,7 @@ fun Composer(
         onPickPhotosLong = onPickPhotosLong?.let { f -> { trayOpen = false; f() } },
         backdrop = backdrop,
         start = trayStart,
-        modifier = Modifier.tourTarget(TourId.ATTACH),
+        modifier = if (modern) Modifier else Modifier.tourTarget(TourId.ATTACH), // 3.7.5：新输入框的「附件」是 ＋ 菜单
         showEar = !modern,
     )
     Column(
@@ -333,6 +338,28 @@ fun Composer(
 
         // 3.0.0 Beta6 自定布局：上排 / 下排的按钮按 [layout] 摆在格子里（默认＝Beta5 的样子）。
         val recording = state.listening || state.transcribing
+        // 3.7.5：工具排什么时候出来——正在打字（键盘开着）、有字 / 附件 / 引用、在改消息、新手引导中。
+        // 录音中、＋ 菜单开着时不变（免得按钮在手指下面挪位）。
+        val wantTools = ComposerFold.showTools(
+            focused = fieldFocused, imeOpen = imeNow, hasText = state.text.isNotEmpty(),
+            hasAttachOrRefs = state.attachments.isNotEmpty() || state.refs.isNotEmpty(), editing = state.editing, touring = touring,
+        )
+        var toolsShown by remember { mutableStateOf(wantTools) }
+        androidx.compose.runtime.LaunchedEffect(wantTools, recording, attachMenu) {
+            if (ComposerFold.mayChange(recording, attachMenu)) toolsShown = wantTools
+        }
+        val attachButton: @Composable () -> Unit = {
+            Box(Modifier.tourTarget(TourId.ATTACH)) {
+                ComposerPill(ComposerText.ATTACH, selected = attachMenu, toggle = false, onClick = { attachMenu = true }, icon = IrisIcons.Plus, compact = true, showText = false)
+                IrisMenu(attachMenu, onDismiss = { attachMenu = false }) {
+                    IrisMenuItem(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { attachMenu = false; onTakePhoto() }
+                    IrisMenuItem(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { attachMenu = false; onPickPhotos() }
+                    IrisMenuItem(ComposerText.ATTACH_FILES, IrisIcons.Folder) { attachMenu = false; onPickFiles() }
+                    onTakePhotoLong?.let { f -> IrisMenuItem(I18n.s(R.string.b375_cam_in), IrisIcons.Camera) { attachMenu = false; f() } }
+                    onPickPhotosLong?.let { f -> IrisMenuItem(I18n.s(R.string.b375_gal_in), IrisIcons.Image) { attachMenu = false; f() } }
+                }
+            }
+        }
         var cancelArmed by remember { mutableStateOf(false) }
         var skillSheet by remember { mutableStateOf(false) }
         var catalog by remember { mutableStateOf(RefCatalog.EMPTY) }
@@ -429,6 +456,8 @@ fun Composer(
             Modifier.widthIn(max = ComposerInline.startMaxDp(lowerRowPx.toDp().value, lowerEndPx.toDp().value).dp)
         }
         Row(Modifier.fillMaxWidth().onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
+        // 3.7.5：新输入框 ＋ 和语音一直在文字区左右（不跟着工具排挪位置），工具排只在下面伸缩。
+        if (modern) Box(Modifier.padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S)) { attachButton() }
         if (lowerStart.isNotEmpty()) {
             Row(
                 startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
@@ -485,7 +514,7 @@ fun Composer(
                             if (!fieldY.isNaN() && y != fieldY) fieldToolbar.moved(y - fieldY)
                             fieldY = y
                         }
-                        .onFocusChanged { if (!it.isFocused) fieldToolbar.hide() }
+                        .onFocusChanged { fieldFocused = it.isFocused; if (!it.isFocused) fieldToolbar.hide() }
                         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                     decorationBox = { inner ->
                         Box(Modifier.padding(vertical = IrisSpace.M)) {
@@ -531,18 +560,22 @@ fun Composer(
                 horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
             ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
         }
+        if (modern) Box(Modifier.padding(start = IrisSpace.S, bottom = ComposerInline.BOTTOM_PAD_DP.dp)) { renderItem(HomeItem.VOICE) }
         }
-        // 3.6.5 方案 E：工具一排在下——＋ · 细分隔 · 模式按钮（开着才展开成点阵胶囊）· 右边语音 / 发送
-        if (modern) {
-            Row(Modifier.fillMaxWidth().tourTarget(TourId.COMPOSER_TOOLS).padding(top = IrisSpace.XS, bottom = IrisSpace.XS), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-                ) {
+        // 3.6.5 方案 E：工具一排在下。3.7.5：平时收起，点进输入框（键盘弹出）才从下面展开；＋ 和语音留在上面那排。
+        if (modern) AnimatedVisibility(
+            visible = toolsShown,
+            // 高度只交给外层 animateContentSize 一处来动（两处一起动会互相追、裁切发抖）；这里只淡入淡出。
+            enter = fadeIn(IrisMotion.enter()),
+            exit = fadeOut(IrisMotion.exit()),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()).padding(top = IrisSpace.XS, bottom = IrisSpace.XS),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
+            ) {
                     // 3.6.5 第二包（RJ「做成一坨了，不符合软件风格」）：全用原来的胶囊按钮——关着是同色小圆钮只有图标，开着才是蓝色胶囊带字
                     val grow = Modifier // 3.6.5 第三包：点了不再展开（RJ），开着只变蓝
-                    ComposerPill(ComposerText.ATTACH, selected = false, toggle = false, onClick = { trayOpen = !trayOpen }, icon = IrisIcons.Plus, compact = true, showText = false)
                     ComposerModernStyle.tools(layout).forEach { item -> key(item) {
                         when (item) {
                             HomeItem.AGENT -> ComposerPill(
@@ -570,10 +603,7 @@ fun Composer(
                         compact = true, showText = false,
                     )
                 }
-                Spacer(Modifier.width(IrisSpace.S))
-                renderItem(HomeItem.VOICE)
             }
-        }
     }
     }
 }
@@ -691,4 +721,13 @@ internal object ComposerInline {
     const val TEXT_MIN_DP = 120
     /** 左组按钮最多能占多宽（dp）：整排减去右组和文字区保底；不够就是 0（左组整组横滑）。 */
     fun startMaxDp(rowDp: Float, endDp: Float, textMinDp: Int = TEXT_MIN_DP): Float = (rowDp - endDp - textMinDp).coerceAtLeast(0f)
+}
+
+/** 3.7.5（RJ 12-19）：新输入框工具排的收起 / 展开规则。纯逻辑，单测 V3070501Test。 */
+internal object ComposerFold {
+    fun showTools(focused: Boolean, imeOpen: Boolean, hasText: Boolean, hasAttachOrRefs: Boolean, editing: Boolean, touring: Boolean): Boolean =
+        (focused && imeOpen) || hasText || hasAttachOrRefs || editing || touring
+
+    /** 录音中（手指按在语音上）、＋ 菜单开着时不换状态。 */
+    fun mayChange(recording: Boolean, menuOpen: Boolean): Boolean = !recording && !menuOpen
 }
