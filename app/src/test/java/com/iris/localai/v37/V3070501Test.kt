@@ -95,7 +95,7 @@ class V3070501Test {
         assertFalse(com.iris.localai.ui.chat.ComposerFold.mayChange(recording = true, menuOpen = false))
         assertFalse(com.iris.localai.ui.chat.ComposerFold.mayChange(recording = false, menuOpen = true))
         val c = src("ui/chat/Composer.kt")
-        assertTrue(c.contains("IrisMenu(attachMenu") && c.contains("visible = toolsShown") && c.contains("fieldFocused = it.isFocused"))
+        assertTrue(c.contains("AttachDropMenu(attachMenu") && c.contains("visible = toolsShown") && c.contains("fieldFocused = it.isFocused"))
         assertFalse(c.contains("b375_cam_in")) // 3.7.6 删掉 IRIDIS 相机 / 相册入口
         assertFalse(c.contains("onClick = { trayOpen = !trayOpen }"))
     }
