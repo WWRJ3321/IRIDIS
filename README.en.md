@@ -64,7 +64,7 @@
 - **Memory & knowledge base**: remembers what you like and can quote your documents, all on the phone
 - **Model downloads**: curated list and online search, the fastest download source picked for you, or import a file
 - **Tuned for phones**: slows down when hot, frees memory when idle
-- **More**: drag-to-arrange home, home-screen widget, 7 UI languages, settings export / import, history trash
+- **More**: drag-to-arrange home, home-screen widget, 6 UI languages, settings export / import, history trash
 
 ## Quick start
 
@@ -139,4 +139,4 @@ The official IRIDIS app is published free only on [GitHub Releases](https://gith
 
 > AI output can be wrong; do not rely on it for medical, legal or financial decisions. The agent can go online and change workspace files, and the GUI agent and screen reading can read or operate the screen; enable them only for content you trust.
 
-UI languages: 简体中文, 繁體中文, English, 日本語, Deutsch, Español, हिन्दी.
+UI languages: 简体中文, 繁體中文, English, 日本語, Deutsch, Español.

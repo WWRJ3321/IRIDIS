@@ -397,18 +397,12 @@
     <string name="settings_4e15bc">Más alto piensa más, más bajo responde antes</string>
     <string name="settings_53a86d">Más alto = respuestas más largas; sin razonar</string>
     <string name="settings_5b702b">LLM locales: tus chats nunca salen del teléfono</string>
-    <string name="settings_3dc3df">Modelos e inferencia</string>
     <string name="settings_4dfe70">Generación</string>
     <string name="settings_2b7c2b">Rendimiento y recursos</string>
-    <string name="settings_6f492c">Voz y servicios</string>
-    <string name="settings_b9a753">Voz y traducción</string>
     <string name="settings_2a59e7">Servicio API</string>
-    <string name="settings_379b88">Interfaz y apariencia</string>
     <string name="settings_afcde2">Apariencia</string>
-    <string name="settings_0d8307">Datos</string>
     <string name="settings_5b7998">Almacenamiento</string>
     <string name="settings_12ecbe">Eliminar todos los chats</string>
-    <string name="settings_78944f">Información y depuración</string>
     <string name="settings_699379">Acerca de IRIDIS</string>
     <string name="settings_e45c28">Exportar el último registro de fallos</string>
     <string name="settings_0b6cea">Recopilando…</string>
@@ -445,26 +439,18 @@
     <string name="settings_55a43c">Sin definir; se envía al iniciar el chat</string>
     <string name="settings_18c5b3">Los modelos compatibles piensan antes</string>
     <string name="settings_1727e1">Presupuesto de razonamiento</string>
-    <string name="settings_7ce421">Compartido con la respuesta</string>
-    <string name="settings_d852f9">; 0 comparte el límite</string>
     <string name="settings_74de60">Longitud y muestreo</string>
     <string name="settings_fa7b28">Longitud máxima de respuesta</string>
     <string name="settings_c9bf0b">Temperatura</string>
     <string name="settings_752316">Más alta más variada, más baja más estable</string>
     <string name="settings_0f59ca">Más alto más diverso, más bajo prudente</string>
     <string name="settings_b7795b">Más alto diverso, más bajo prudente; 0 apaga</string>
-    <string name="settings_a915d4">Más alto prudente, más bajo diverso</string>
     <string name="settings_43a45e">Penalización por repetición</string>
     <string name="settings_09ea9f">Más alto repite menos, demasiado es raro; 1 apaga</string>
     <string name="settings_e4596e">Ventana de penalización</string>
-    <string name="settings_818868">Más alto mira más atrás; demasiado penaliza de más</string>
     <string name="settings_8f9adc">Penalización presence</string>
-    <string name="settings_69e836">Más alto cambia más de tema</string>
     <string name="settings_4de5f1">Penalización frequency</string>
-    <string name="settings_531e21">Más alto repite menos palabras</string>
     <string name="settings_8d2639">Semilla aleatoria fija</string>
-    <string name="settings_bc4200">Semilla %1$s: misma entrada, misma salida</string>
-    <string name="settings_2beef4">Aleatoria cada vez</string>
     <string name="settings_3b9f4b">Valores globales; por modelo con ⚙</string>
     <string name="settings_4dde09">Instrucciones personalizadas</string>
     <string name="settings_be5fbb">Guardar</string>
@@ -475,11 +461,9 @@
     <string name="settings_3f1fee">Al desbordar el contexto</string>
     <string name="settings_dc8bfe">Turnos de la ventana deslizante</string>
     <string name="settings_14f1d0">%1$s turnos</string>
-    <string name="settings_f2104d">Cuántos turnos recientes conserva la «ventana deslizante»</string>
     <string name="settings_0e766b">Umbral de resumen</string>
     <string name="settings_4bc8ad">Resume los turnos anteriores cuando el historial supera esta parte del presupuesto de contexto</string>
     <string name="settings_e471c9">Estrategia por chat</string>
-    <string name="settings_99314d">Permitir que un chat use otra estrategia</string>
     <string name="settings_97fdbb">Esta estrategia no ordena los chats automáticamente; la página principal muestra «%1$s».</string>
     <string name="settings_9a4613">Ajustable por chat desde el uso de contexto. El desplazamiento de contexto es solo GGUF.</string>
     <string name="settings_81791e">Nivel de recursos</string>
@@ -498,17 +482,9 @@
     <string name="settings_70c3a1">Permitido</string>
     <string name="settings_94754e">Permitir</string>
     <string name="settings_80ef0f">No se puede leer la temperatura</string>
-    <string name="settings_3bee9a">Limitación térmica</string>
-    <string name="settings_9f3765">Ralentiza la generación al llegar a la temperatura fijada para calentar menos (%1$s)</string>
     <string name="settings_b8b90f">%1$s · Limitando (unos %2$s caracteres/s)</string>
-    <string name="settings_f1bd75">%1$s · Sin limitar</string>
     <string name="settings_d31153">Temperatura de limitación</string>
-    <string name="settings_d3af4c">Según la temperatura de la batería; cuanto más la supera, más lento (10 → 2 caracteres/s); se recupera 1 °C por debajo</string>
     <string name="settings_6f5c6c">Temperatura de corte</string>
-    <string name="settings_e5ffc0">Detiene la generación y descarga todos los modelos si el teléfono se sobrecalienta (%1$s)</string>
-    <string name="settings_a5ae10">A %1$s°C o ante un aviso crítico de temperatura del sistema, se detiene y descarga todos los modelos; recarga manual</string>
-    <string name="settings_82a989">Detener a</string>
-    <string name="settings_153dc8">Según la temperatura de la batería o un aviso crítico sostenido del sistema; detiene chat, agente GUI y generación de imágenes, y descarga los modelos de lenguaje/visión, voz, traducción e imagen</string>
     <string name="settings_3ffddc">Pantalla encendida al generar</string>
     <string name="settings_539cb2">Hilos de inferencia</string>
     <string name="settings_3a985e">Un valor manual sustituye los hilos de todos los niveles (núcleos y prioridad siguen el nivel); normalmente deja «Según el nivel de recursos»</string>
@@ -520,7 +496,6 @@
     <string name="settings_50322d">Licencia de la app · Apache-2.0</string>
     <string name="settings_521717">El código de IRIDIS es abierto bajo la Apache License 2.0</string>
     <string name="settings_4236d8">Textos de licencia</string>
-    <string name="settings_48b9fe">Ver las licencias originales de los componentes de terceros</string>
     <string name="settings_843d86">Componentes de código abierto</string>
     <string name="settings_1b6949">Opciones de desarrollador</string>
     <string name="settings_bdd372">MIT · Inferencia GGUF · 785322d</string>
@@ -566,9 +541,6 @@
     <string name="settings_3a5cec">Cargando %1$s%%</string>
     <string name="settings_9970ad">Tema</string>
     <string name="settings_917205">Efectos visuales</string>
-    <string name="settings_f24ad9">Sin desenfoque ni animación; ahorra más</string>
-    <string name="settings_94b767">Cristal a resolución completa; gasta más</string>
-    <string name="settings_41d7e0">Cristal reducido; recomendado</string>
     <string name="settings_8e1b94">Fondo</string>
     <string name="settings_c847fe">Fondo de color sólido</string>
     <string name="settings_1f71ce">Sin degradados ni imagen de fondo</string>
@@ -589,7 +561,6 @@
     <string name="settings_6eba78">Perfiles de nivel</string>
     <string name="settings_4d775d">Pantalla</string>
     <string name="settings_2bb191">Panel de estado</string>
-    <string name="settings_9e41af">Muestra el estado de cada componente en esta página</string>
     <string name="settings_8a2e4e">Muestra velocidad, CPU y memoria arriba a la derecha del chat al generar</string>
     <string name="settings_e4b51d">Estado</string>
     <string name="settings_b11de2">Modelo predeterminado</string>
@@ -598,8 +569,6 @@
     <string name="settings_65b42a">El modelo elegido ya no está; se usará el último modelo usado</string>
     <string name="settings_098aca">Último modelo usado</string>
     <string name="settings_3243cd">Sin definir; usar el último modelo cargado</string>
-    <string name="settings_524e9e">Detalle de imagen</string>
-    <string name="settings_f81386">Resolución de las imágenes enviadas al modelo; más alta es más lenta</string>
     <string name="welcome_aed7c2">IA que funciona por completo en tu teléfono</string>
     <string name="welcome_85d22d">Empezar</string>
     <string name="welcome_ddc5a4">Esta app se ofrece tal cual, sin ninguna garantía. La IA puede equivocarse; no la uses para decisiones médicas, legales o financieras. Eres responsable de las consecuencias de las acciones del agente.</string>
@@ -678,7 +647,6 @@
     <string name="agent_9371cb">Archivos del espacio de trabajo</string>
     <string name="agent_d22dc6">Aún no hay archivos · aquí aparecerán los que escriba el agente</string>
     <string name="agent_9c50ee">%1$s archivos · %2$s</string>
-    <string name="agent_82635d">Cambiar permiso</string>
     <string name="agent_46e386">En curso</string>
     <string name="agent_70f361">Esperando confirmación</string>
     <string name="agent_769d88">Hecho</string>
@@ -1027,9 +995,6 @@
     <string name="models_422a72">Longitud máxima de salida</string>
     <string name="models_528fa3">Muestreo, rendimiento y caché</string>
     <string name="models_42ac9b">Muestreo</string>
-    <string name="models_5be881">Cuántas palabras recientes revisar</string>
-    <string name="models_b0db48">Semilla aleatoria</string>
-    <string name="models_bf8c1c">Predeterminado (%1$s)</string>
     <string name="models_c3318e">Rendimiento</string>
     <string name="models_aadb83">Hilos</string>
     <string name="models_92e1b7">Más alto lee textos largos más rápido, usa más memoria</string>
@@ -1055,9 +1020,6 @@
     <string name="models_fd346f">Emparejar automáticamente</string>
     <string name="models_d0a02b">No se encontró ningún archivo coincidente</string>
     <string name="models_57ed11">No usar</string>
-    <string name="models_3e1d97">Vacío = aleatoria cada vez; número = reproducible</string>
-    <string name="models_23cc34">Fijo %1$s</string>
-    <string name="models_68cc4a">Penalización Presence / Frequency</string>
     <string name="models_82a38b">%1$s · Predeterminado</string>
     <string name="models_24eeac">Restablecer predeterminado</string>
     <string name="models_99b61e">Copiando %1$s</string>
@@ -1305,7 +1267,6 @@
     <string name="settings_498987">Reproduciendo, toca para detener</string>
     <string name="settings_d22e11">Detener vista previa</string>
     <string name="settings_84b7cb">Leer en voz alta también los chats de texto</string>
-    <string name="settings_ccdd00">Los chats de voz siempre se leen en voz alta</string>
     <string name="settings_e57f3c">Idioma de reconocimiento</string>
     <string name="settings_a6541c">Modelo de reconocimiento de voz</string>
     <string name="settings_27eaa4">Modelo de síntesis de voz</string>
@@ -1835,8 +1796,6 @@
     <string name="v250_style_classic">Clásico</string>
     <string name="v250_live_thinking">Pensando…</string>
     <string name="v250_live_generating">Generando · %1$d caracteres</string>
-    <string name="v250_tool_files">Leer, escribir y buscar archivos</string>
-    <string name="v250_tool_files_sub">Lee y escribe archivos del espacio de trabajo y busca en él; un solo interruptor. «Preguntar» = pregunta antes de escribir; leer y buscar están permitidos</string>
     <string name="v250_mem_title">Puede faltar memoria</string>
     <string name="v250_mem_load">Cargar igualmente</string>
     <string name="v250_rec_title">Recomendado para este teléfono</string>
@@ -1906,8 +1865,6 @@
     <string name="tour253_attach_b">Añade fotos o archivos; también traduce el borrador.</string>
     <string name="tour253_think_t">Pensar</string>
     <string name="tour253_think_b">Los modelos compatibles piensan antes de responder.</string>
-    <string name="tour253_speed_t">Velocidad</string>
-    <string name="tour253_speed_b">Cuánto rendimiento del teléfono usa la inferencia.</string>
     <string name="tour253_voice_t">Botón de voz</string>
     <string name="tour253_voice_b">Toca para llamar, mantén para dictar; con texto envía.</string>
     <string name="tour253_drawer_t">Accesos rápidos</string>
@@ -1940,7 +1897,6 @@
     <string name="v255_nanbeige_purpose">De Nanbeige; bueno en razonamiento y agentes. Capas en bucle, más lento de lo que sugiere su tamaño</string>
     <string name="v255_notes_title">Novedades</string>
     <string name="v255_notes_history">Historial de versiones</string>
-    <string name="v255_notes_history_sub">Funciones nuevas y correcciones de cada versión</string>
     <string name="v255_notes_ok">Entendido</string>
     <string name="v255_notes_feature">Nuevo</string>
     <string name="v255_notes_exp">Experimental</string>
@@ -2262,7 +2218,6 @@
     <string name="b6_item_think">Pensar</string>
     <string name="b6_item_speed">Velocidad</string>
     <string name="b6_item_voice">Voz</string>
-    <string name="b6r2_layout_hint">Mantén pulsado un botón y arrástralo; la pantalla principal quedará igual</string>
     <string name="b6r2_layout_full">Esta fila está llena</string>
     <string name="b30_mic_denied">Se necesita permiso de micrófono: permítelo en los ajustes del sistema</string>
     <string name="b30_find_perm">Sin «Acceso a todos los archivos» solo se encuentran pocos archivos</string>
@@ -2324,8 +2279,6 @@
     <string name="b311_n5">Las imágenes generadas se quedan en la app; toca Guardar en el dispositivo para pasarlas a la galería.</string>
     <string name="v312_dm_chat">Modelo para chat</string>
     <string name="v312_dm_agent">Modelo para agente</string>
-    <string name="v312_dm_none">Ninguno</string>
-    <string name="v312_dm_missing">Modelo no encontrado</string>
     <string name="v312_fold_default">Contraer razonamiento</string>
     <string name="b312_n1">Ajustes › Modelos: elige un modelo por defecto para chat y otro para agente; se cambia solo al crear un chat o activar el agente.</string>
     <string name="b312_n2">Ajustes › Generación: nuevo «Contraer razonamiento».</string>
@@ -2382,7 +2335,6 @@
     <string name="u330_auto">Buscar actualizaciones automáticamente</string>
     <string name="u330_auto_sub">Como mucho una vez al día al abrir</string>
     <string name="u330_dialog_body">Puedes descargarla desde la página de versiones de GitHub.</string>
-    <string name="u330_download">Descargar</string>
     <string name="u330_skip">Omitir esta versión</string>
     <string name="u330_later">Más tarde</string>
     <string name="b323_n3">Nuevo: buscar actualizaciones. Compruébalo a mano en Acerca de o deja que la app mire una vez al día y te avise.</string>
@@ -2611,9 +2563,7 @@
     <string name="b351_me_sub">Memoria</string>
     <string name="b351_n1">Nueva barra lateral: búsqueda, chat nuevo, tus chats y las herramientas habituales ahora están en tarjetas redondeadas fáciles de encontrar. Las listas largas de chats se desplazan y muestran una barra de desplazamiento. La API local ahora está en Ajustes.</string>
     <string name="b351_n2">Nueva tarjeta «Monitor» arriba a la izquierda de la barra lateral: CPU, memoria y estado del modelo de un vistazo. Los ajustes de memoria están en Ajustes › Contexto, memoria y base de conocimiento.</string>
-    <string name="b351_n3">La animación de inicio ya no da un salto al llegar a la pantalla principal, y el logotipo usa el mismo degradado que el icono de la app.</string>
     <string name="b351_iris_flower">IRIDIS significa iris, la flor</string>
-    <string name="b351_n4">Los botones y las tarjetas ahora usan colores lisos para un aspecto más limpio, y puedes desactivar la animación de inicio en Ajustes › Apariencia.</string>
     <string name="b351_n5">«Novedades» ahora aparece cuando termina la animación de inicio, en lugar de salir encima de ella.</string>
     <string name="mon351_title">Monitor</string>
     <string name="mon351_cpu">CPU app %s</string>
@@ -2631,7 +2581,6 @@
     <string name="trash352_on">Activado</string>
     <string name="b351_n7">Junto al título de la lista de chats ahora aparece la fecha de los chats que estás viendo, y los números giran al desplazarte. La papelera ya no abre una ventana aparte: toca su botón y la lista cambia a los chats eliminados, donde puedes restaurarlos o borrarlos para siempre; tócalo de nuevo para volver.</string>
     <string name="b351_n8">La tarjeta Monitor es más compacta, así que Buscar y Nuevo chat ya no se parten en dos líneas. Los botones y tarjetas siguen ahora los colores del tema que elegiste, también en modo oscuro.</string>
-    <string name="b351_n9">Tus chats aparecen al instante al abrir la barra lateral y el desplazamiento es más fluido.</string>
     <string name="cap352_title">Acciones rápidas</string>
     <string name="cap352_incog_on">Incógnito</string>
     <string name="cap352_incog_off">Salir de incógnito</string>
@@ -2725,7 +2674,6 @@
     <string name="b364_deaf_no_asr">Este modelo no puede oír audio. Instala un modelo de reconocimiento de voz y se transcribirá automáticamente</string>
     <string name="b364_audio_cut">Audio largo: solo se usaron los primeros %d minutos</string>
     <string name="b365_classic">Cuadro clásico</string>
-    <string name="b365_classic_sub">Usar el cuadro antiguo de dos filas</string>
     <string name="b365_n3">Nuevo cuadro de texto: arriba el área de escritura y debajo +, Agente, Pensar y Habilidades como botones redondos; los activos se vuelven azules. Mantén pulsado Pensar para elegir la profundidad. + abre cámara, fotos y archivos. Para el antiguo, activa Cuadro clásico en Apariencia.</string>
     <string name="b365_n4">Efecto de dictado más suave: los símbolos cambian más despacio y cada letra nueva se forma a partir de puntos que se juntan y pasa de borrosa a nítida.</string>
     <string name="think_lv_off">No</string>
@@ -2800,7 +2748,6 @@
     <string name="tour370_composer_t">Nuevo cuadro de texto</string>
     <string name="tour370_composer_b">Escribe arriba; los botones redondos de abajo son ＋ (cámara, fotos, archivos), agente, pensar y habilidades; los activos se ponen azules. ¿Prefieres el aspecto antiguo? Activa «Cuadro clásico» en Apariencia.</string>
     <string name="tour370_solar_t">Fondo en movimiento</string>
-    <string name="tour370_solar_b">Detrás de la pantalla de inicio giran despacio planetas cuadrados. Mantén pulsado un espacio vacío dos segundos para moverlos arriba o abajo; cerca del logo vuelven solos. Puedes desactivarlo en Apariencia.</string>
     <string name="tour370_pad_t">Panel de estilo</string>
     <string name="tour370_pad_b">Arrastra un punto para ajustar el estilo de las respuestas: a la derecha más libre, a la izquierda más estable, arriba repite menos. El centro es el valor por defecto; toca dos veces para volver.</string>
     <string name="tour370_files_t">Archivos del chat</string>
@@ -2866,9 +2813,7 @@
     <string name="b374_n4">Tras instalar, la guía pregunta antes en lugar de empezar sola</string>
     <string name="b374_n5">Las páginas de ajustes se abren siempre arriba, no donde te quedaste</string>
     <string name="b375_mem">Memoria</string>
-    <string name="b375_preload">Precargar al abrir la app</string>
     <string name="b375_preload_sub">Desactivado: no usa memoria hasta que haga falta; el primer uso de voz tarda unos segundos más</string>
-    <string name="b375_unload">Descargar modelos de voz de la memoria</string>
     <string name="b375_unload_on">Cargados. Toca para liberar memoria; los archivos se conservan y se cargan de nuevo cuando hagan falta</string>
     <string name="b375_unload_off">No están cargados ahora</string>
     <string name="b375_autospeak_sub">Lee mientras se escribe la respuesta; el chat de voz siempre lee en voz alta</string>
@@ -2889,4 +2834,6 @@
     <string name="b376_n1">Los prompts del sistema siguen ahora una misma estructura (identidad, reglas, herramientas, hoy, tus instrucciones, memoria) en chat, agente y personajes</string>
     <string name="b376_n2">Con solo «Web» activado en el chat, el prompt añade unas líneas sobre la búsqueda en vez de todas las reglas del agente, y la respuesta empieza antes</string>
     <string name="b376_n3">La caja de texto se pliega junto con el teclado en vez de saltar dos veces; volver a tocar + cierra su menú, que ahora tiene borde</string>
+    <string name="b377_n1">Se eliminaron textos sin uso y código antiguo</string>
+    <string name="b377_n2">El menú + aparece sobre el cuadro de texto sin taparlo, y al pulsar + mientras escribes el teclado sigue abierto</string>
 </resources>

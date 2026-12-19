@@ -9,8 +9,6 @@ import com.iris.localai.R
 import com.iris.localai.data.Attachment
 import com.iris.localai.data.TurnRef
 import com.iris.localai.engine.resources.ResourceTier
-import com.iris.localai.ui.components.IrisMenu
-import com.iris.localai.ui.components.IrisMenuItem
 import com.iris.localai.ui.components.TierSlider
 import com.iris.localai.ui.components.TypingDots
 import com.iris.localai.ui.icons.IrisIcons

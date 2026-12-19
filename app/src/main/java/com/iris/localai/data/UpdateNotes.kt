@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.7.7（RJ 12-19 18:38「OK」：仓库体检后的清理）
+        Release("3.7.7", listOf(
+            f(R.string.b377_n1, "清掉用不到的文字和旧代码，安装包更干净"),
+            f(R.string.b377_n2, "＋ 菜单在输入框上方淡入，不和输入框重叠；打字时点 ＋ 键盘不会收起"),
+        )),
         // 3.7.6（RJ 12-19 15:49「提示词结构化到底整齐吗」「就一个网络搜索怎么加这么一堆」）：统一骨架；联网精简；输入框收起修正。
         Release("3.7.6", listOf(
             f(R.string.b376_n1, "系统提示词统一成一套中文骨架（身份、规则、工具、今天、用户设定、记忆），对话、智能体、角色卡都一样"),

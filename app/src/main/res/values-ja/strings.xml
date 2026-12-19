@@ -397,18 +397,12 @@
     <string name="settings_4e15bc">大きいほど深く考え、小さいほど早く回答</string>
     <string name="settings_53a86d">大きいほど長く書ける（思考は別）</string>
     <string name="settings_5b702b">ローカル LLM。会話はスマートフォンから出ません</string>
-    <string name="settings_3dc3df">モデルと推論</string>
     <string name="settings_4dfe70">生成</string>
     <string name="settings_2b7c2b">パフォーマンスとリソース</string>
-    <string name="settings_6f492c">音声とサービス</string>
-    <string name="settings_b9a753">音声と翻訳</string>
     <string name="settings_2a59e7">API サービス</string>
-    <string name="settings_379b88">表示と外観</string>
     <string name="settings_afcde2">外観</string>
-    <string name="settings_0d8307">データ</string>
     <string name="settings_5b7998">ストレージ</string>
     <string name="settings_12ecbe">すべての会話を削除</string>
-    <string name="settings_78944f">情報とデバッグ</string>
     <string name="settings_699379">IRIDIS について</string>
     <string name="settings_e45c28">前回のクラッシュログを書き出す</string>
     <string name="settings_0b6cea">収集中…</string>
@@ -445,26 +439,18 @@
     <string name="settings_55a43c">未設定。会話の最初にモデルへ送る指示</string>
     <string name="settings_18c5b3">対応モデルは考えてから回答</string>
     <string name="settings_1727e1">思考の予算</string>
-    <string name="settings_7ce421">本文と共有</string>
-    <string name="settings_d852f9">。0 で本文と共用</string>
     <string name="settings_74de60">長さとサンプリング</string>
     <string name="settings_fa7b28">最大返信長</string>
     <string name="settings_c9bf0b">温度</string>
     <string name="settings_752316">高いほど多彩、低いほど安定</string>
     <string name="settings_0f59ca">高いほど多様、低いほど保守的</string>
     <string name="settings_b7795b">大きいほど多様、小さいほど保守的。0 でオフ</string>
-    <string name="settings_a915d4">高いほど保守的、低いほど多様</string>
     <string name="settings_43a45e">繰り返しペナルティ</string>
     <string name="settings_09ea9f">高いほど反復減、高すぎると不自然。1 でオフ</string>
     <string name="settings_e4596e">ペナルティ範囲</string>
-    <string name="settings_818868">大きいほど遠くまで見る。大きすぎると過剰</string>
     <string name="settings_8f9adc">Presence ペナルティ</string>
-    <string name="settings_69e836">高いほど話題を変えやすい</string>
     <string name="settings_4de5f1">Frequency ペナルティ</string>
-    <string name="settings_531e21">高いほど同じ語を繰り返さない</string>
     <string name="settings_8d2639">乱数シードを固定</string>
-    <string name="settings_bc4200">シード %1$s：同じ入力で同じ出力</string>
-    <string name="settings_2beef4">毎回ランダム</string>
     <string name="settings_3b9f4b">全体の既定値。モデルごとに ⚙ で設定</string>
     <string name="settings_4dde09">カスタム指示</string>
     <string name="settings_be5fbb">保存</string>
@@ -475,11 +461,9 @@
     <string name="settings_3f1fee">コンテキストを超えたとき</string>
     <string name="settings_dc8bfe">スライディングウィンドウの保持ターン数</string>
     <string name="settings_14f1d0">%1$s ターン</string>
-    <string name="settings_f2104d">「スライディングウィンドウ」で保持する直近のターン数</string>
     <string name="settings_0e766b">要約のしきい値</string>
     <string name="settings_4bc8ad">履歴がコンテキスト予算のこの割合を超えたら、古い会話を要約</string>
     <string name="settings_e471c9">会話ごとの方針</string>
-    <string name="settings_99314d">会話ごとに別の方式を使えるようにする</string>
     <string name="settings_97fdbb">この方式では会話を自動整理しません。メイン画面に「%1$s」と表示します。</string>
     <string name="settings_9a4613">会話ごとにコンテキスト使用量から設定可能。コンテキストシフトは GGUF のみ。</string>
     <string name="settings_81791e">リソース段階</string>
@@ -498,17 +482,9 @@
     <string name="settings_70c3a1">許可済み</string>
     <string name="settings_94754e">許可する</string>
     <string name="settings_80ef0f">温度を取得できません</string>
-    <string name="settings_3bee9a">温度による速度制限</string>
-    <string name="settings_9f3765">設定温度に達すると生成を遅くして発熱を抑えます（%1$s）</string>
     <string name="settings_b8b90f">%1$s · 制限中（約 %2$s 文字/秒）</string>
-    <string name="settings_f1bd75">%1$s · 制限なし</string>
     <string name="settings_d31153">制限温度</string>
-    <string name="settings_d3af4c">電池温度で判断。超えるほど遅くなり（10 → 2 文字/秒）、設定より 1°C 下がると戻ります</string>
     <string name="settings_6f5c6c">停止温度</string>
-    <string name="settings_e5ffc0">過熱時はすぐに生成を止め、すべてのモデルを解放します（%1$s）</string>
-    <string name="settings_a5ae10">%1$s°C に達するか、システムが深刻な過熱を報告すると停止してすべてのモデルを解放します。再読み込みは手動です</string>
-    <string name="settings_82a989">停止温度</string>
-    <string name="settings_153dc8">電池温度、またはシステムが重大な過熱を報告し続けた場合に作動。会話、GUI エージェント、画像生成を止め、言語/視覚・音声・翻訳・画像生成モデルを解放します</string>
     <string name="settings_3ffddc">生成中は画面をオンのままにする</string>
     <string name="settings_539cb2">推論スレッド</string>
     <string name="settings_3a985e">手動で設定するとすべての段階のスレッド数を置き換えます（コアと優先度は段階のまま）。通常は「リソース段階に従う」のままで</string>
@@ -520,7 +496,6 @@
     <string name="settings_50322d">本アプリのライセンス · Apache-2.0</string>
     <string name="settings_521717">IRIDIS のソースコードは Apache License 2.0 で公開されています</string>
     <string name="settings_4236d8">ライセンス全文</string>
-    <string name="settings_48b9fe">各サードパーティコンポーネントのライセンス原文を表示</string>
     <string name="settings_843d86">オープンソースコンポーネント</string>
     <string name="settings_1b6949">開発者向けオプション</string>
     <string name="settings_bdd372">MIT · GGUF 推論 · 785322d</string>
@@ -566,9 +541,6 @@
     <string name="settings_3a5cec">読み込み中 %1$s%%</string>
     <string name="settings_9970ad">テーマ</string>
     <string name="settings_917205">視覚効果</string>
-    <string name="settings_f24ad9">ぼかし・アニメなし、最も省電力</string>
-    <string name="settings_94b767">フル解像度のすりガラス、最も電力を使用</string>
-    <string name="settings_41d7e0">縮小すりガラス、おすすめ</string>
     <string name="settings_8e1b94">背景</string>
     <string name="settings_c847fe">単色の背景</string>
     <string name="settings_1f71ce">グラデーション・背景画像なし</string>
@@ -589,7 +561,6 @@
     <string name="settings_6eba78">段階プロファイル</string>
     <string name="settings_4d775d">表示</string>
     <string name="settings_2bb191">ステータスラック</string>
-    <string name="settings_9e41af">このページに各コンポーネントの動作状況を表示</string>
     <string name="settings_8a2e4e">生成中にチャット画面の右上に速度、CPU、メモリを表示</string>
     <string name="settings_e4b51d">動作状況</string>
     <string name="settings_b11de2">既定のモデル</string>
@@ -598,8 +569,6 @@
     <string name="settings_65b42a">設定したモデルが見つかりません。前回使ったモデルを使います</string>
     <string name="settings_098aca">前回使ったモデル</string>
     <string name="settings_3243cd">指定しない（前回読み込んだモデルを使用）</string>
-    <string name="settings_524e9e">画像の解像度</string>
-    <string name="settings_f81386">モデルに送る画像の解像度。高いほど遅くなります</string>
     <string name="welcome_aed7c2">スマートフォンだけで動く AI</string>
     <string name="welcome_85d22d">はじめる</string>
     <string name="welcome_ddc5a4">本アプリは現状のまま提供され、いかなる保証もありません。AI の出力は誤っている場合があります。医療、法律、金融の判断には使わないでください。エージェントの操作の結果はご自身の責任となります。</string>
@@ -678,7 +647,6 @@
     <string name="agent_9371cb">ワークスペースのファイル</string>
     <string name="agent_d22dc6">まだファイルはありません · エージェントが書いたファイルがここに表示されます</string>
     <string name="agent_9c50ee">%1$s 個のファイル · %2$s</string>
-    <string name="agent_82635d">権限を変更</string>
     <string name="agent_46e386">実行中</string>
     <string name="agent_70f361">確認待ち</string>
     <string name="agent_769d88">完了</string>
@@ -1027,9 +995,6 @@
     <string name="models_422a72">最大生成長</string>
     <string name="models_528fa3">サンプリング・パフォーマンス・キャッシュ</string>
     <string name="models_42ac9b">サンプリング</string>
-    <string name="models_5be881">直近何語の繰り返しを見るか</string>
-    <string name="models_b0db48">ランダムシード</string>
-    <string name="models_bf8c1c">デフォルト（%1$s）</string>
     <string name="models_c3318e">パフォーマンス</string>
     <string name="models_aadb83">スレッド数</string>
     <string name="models_92e1b7">大きいほど長文が速く、メモリを多く使う</string>
@@ -1055,9 +1020,6 @@
     <string name="models_fd346f">自動ペア</string>
     <string name="models_d0a02b">一致するファイルが見つかりません</string>
     <string name="models_57ed11">使用しない</string>
-    <string name="models_3e1d97">空欄 = 毎回ランダム、数値 = 再現可能</string>
-    <string name="models_23cc34">固定 %1$s</string>
-    <string name="models_68cc4a">Presence / Frequency ペナルティ</string>
     <string name="models_82a38b">%1$s · デフォルト</string>
     <string name="models_24eeac">デフォルトに戻す</string>
     <string name="models_99b61e">%1$s をコピー中</string>
@@ -1305,7 +1267,6 @@
     <string name="settings_498987">再生中、タップで停止</string>
     <string name="settings_d22e11">試聴を停止</string>
     <string name="settings_84b7cb">テキスト会話も自動で読み上げ</string>
-    <string name="settings_ccdd00">音声会話は常に読み上げ</string>
     <string name="settings_e57f3c">認識言語</string>
     <string name="settings_a6541c">音声認識モデル</string>
     <string name="settings_27eaa4">音声合成モデル</string>
@@ -1835,8 +1796,6 @@
     <string name="v250_style_classic">クラシック</string>
     <string name="v250_live_thinking">考え中…</string>
     <string name="v250_live_generating">生成中 · %1$d 文字</string>
-    <string name="v250_tool_files">ファイルの読み書きと検索</string>
-    <string name="v250_tool_files_sub">ワークスペースのファイルを読み書きし、ワークスペース内を検索します。スイッチ1つでまとめて切り替え。「確認」= 書き込み前に確認、読み取りと検索は許可</string>
     <string name="v250_mem_title">メモリが不足する可能性があります</string>
     <string name="v250_mem_load">それでも読み込む</string>
     <string name="v250_rec_title">この端末へのおすすめ</string>
@@ -1906,8 +1865,6 @@
     <string name="tour253_attach_b">写真やファイルを追加。下書きの翻訳も。</string>
     <string name="tour253_think_t">思考</string>
     <string name="tour253_think_b">対応モデルが考えてから回答します。</string>
-    <string name="tour253_speed_t">速度</string>
-    <string name="tour253_speed_b">推論に使える端末性能の量を選びます。</string>
     <string name="tour253_voice_t">音声ボタン</string>
     <string name="tour253_voice_b">タップで通話、長押しで音声入力。入力があると送信に。</string>
     <string name="tour253_drawer_t">ショートカット</string>
@@ -1940,7 +1897,6 @@
     <string name="v255_nanbeige_purpose">Nanbeige製。推論とエージェントに強い。ループ構造のため同サイズより遅め</string>
     <string name="v255_notes_title">今回の更新</string>
     <string name="v255_notes_history">更新履歴</string>
-    <string name="v255_notes_history_sub">各バージョンの新機能と修正</string>
     <string name="v255_notes_ok">OK</string>
     <string name="v255_notes_feature">新機能</string>
     <string name="v255_notes_exp">実験的機能</string>
@@ -2262,7 +2218,6 @@
     <string name="b6_item_think">思考</string>
     <string name="b6_item_speed">速度</string>
     <string name="b6_item_voice">音声</string>
-    <string name="b6r2_layout_hint">ボタンを長押しして好きな位置へ。ホーム画面も同じになります</string>
     <string name="b6r2_layout_full">この列はいっぱいです</string>
     <string name="b30_mic_denied">マイクの権限が必要です。システム設定で許可してください</string>
     <string name="b30_find_perm">「すべてのファイルへのアクセス」がオフのため、見つかるファイルはごく一部です</string>
@@ -2324,8 +2279,6 @@
     <string name="b311_n5">生成画像は標準でアプリ内のみに保存。「端末に保存」でギャラリーに追加します。</string>
     <string name="v312_dm_chat">チャットの既定モデル</string>
     <string name="v312_dm_agent">エージェントの既定モデル</string>
-    <string name="v312_dm_none">指定しない</string>
-    <string name="v312_dm_missing">モデルが見つかりません</string>
     <string name="v312_fold_default">思考を既定で折りたたむ</string>
     <string name="b312_n1">設定 › モデルでチャットとエージェントの既定モデルを個別に指定。新しい会話やエージェント起動時に自動で切り替え。</string>
     <string name="b312_n2">設定 › 生成に「思考を既定で折りたたむ」を追加。</string>
@@ -2382,7 +2335,6 @@
     <string name="u330_auto">アップデートを自動確認</string>
     <string name="u330_auto_sub">起動時に1日1回まで</string>
     <string name="u330_dialog_body">GitHub のリリースページからダウンロードできます。</string>
-    <string name="u330_download">ダウンロード</string>
     <string name="u330_skip">このバージョンをスキップ</string>
     <string name="u330_later">後で</string>
     <string name="b323_n3">アップデート確認を追加：「情報」で手動確認、または1日1回自動で確認し、新しいバージョンがあればお知らせします。</string>
@@ -2611,9 +2563,7 @@
     <string name="b351_me_sub">メモリー</string>
     <string name="b351_n1">サイドバーを一新：検索・新しい会話・チャット履歴・よく使うツールを角丸カードに分け、ひと目で見つかるようにしました。履歴が多くてもスクロールでき、右側にスクロールバーが出ます。ローカル API は「設定」に移動しました。</string>
     <string name="b351_n2">サイドバー左上に「モニター」カードを追加。CPU・メモリ・モデルの状態がひと目でわかります。メモリーの設定は「設定 › コンテキスト・記憶・ナレッジベース」にあります。</string>
-    <string name="b351_n3">起動アニメーションがホーム画面に着地するときのカクつきを解消。ロゴの色もアプリアイコンと同じグラデーションにそろえました。</string>
     <string name="b351_iris_flower">IRIDIS はアヤメ（アイリス）の花のこと</string>
-    <string name="b351_n4">ボタンやカードを単色にして、すっきりした見た目にしました。「設定 › 外観」で起動アニメーションをオフにできます。</string>
     <string name="b351_n5">「今回の更新」は起動アニメーションが終わってから表示されるようになり、重なって出なくなりました。</string>
     <string name="mon351_title">モニター</string>
     <string name="mon351_cpu">アプリ CPU %s</string>
@@ -2631,7 +2581,6 @@
     <string name="trash352_on">オン</string>
     <string name="b351_n7">チャット履歴のタイトル横に、いま見ている日の日付が表示され、スクロールすると数字が切り替わります。ゴミ箱は別ウィンドウで開かなくなり、ボタンを押すと一覧がゴミ箱に切り替わって復元や完全削除ができます。もう一度押すと戻ります。</string>
     <string name="b351_n8">「モニター」カードをコンパクトにし、隣の検索と新規会話が折り返さなくなりました。ボタンやカードの色は選んだテーマカラーに合わせて変わります（ダークモードでも）。</string>
-    <string name="b351_n9">サイドバーを開くとすぐにチャット履歴が表示され、スクロールも滑らかになりました。</string>
     <string name="cap352_title">クイック操作</string>
     <string name="cap352_incog_on">シークレット</string>
     <string name="cap352_incog_off">シークレットを終了</string>
@@ -2725,7 +2674,6 @@
     <string name="b364_deaf_no_asr">このモデルは音声を聞けません。音声認識モデルを入れると自動で文字に起こします</string>
     <string name="b364_audio_cut">音声が長いため、最初の %d 分だけを使いました</string>
     <string name="b365_classic">クラシック入力欄</string>
-    <string name="b365_classic_sub">以前の2段の入力欄に戻す</string>
     <string name="b365_n3">入力欄を一新：上が入力エリア、下に＋・エージェント・思考・スキルの丸ボタンが一列に並び、オンのものは青くなります。思考は長押しで深さを選べます。＋でカメラ・写真・ファイル。以前の形は「外観」の「クラシック入力欄」で。</string>
     <string name="b365_n4">音声入力の文字演出をやわらかく：記号の切り替えをゆっくりにし、新しい文字は小さな点が集まって形になり、ぼかしからくっきりと現れます。</string>
     <string name="think_lv_off">オフ</string>
@@ -2800,7 +2748,6 @@
     <string name="tour370_composer_t">新しい入力欄</string>
     <string name="tour370_composer_b">上で入力し、下の丸ボタンは ＋（カメラ・写真・ファイル）、エージェント、思考、スキル。オンのものは青になります。以前の見た目は「外観」の「クラシック入力欄」で。</string>
     <string name="tour370_solar_t">動く背景</string>
-    <string name="tour370_solar_b">ホームの背後で四角い惑星がゆっくり回っています。空いた所を 2 秒長押しすると上下に動かせ、ロゴの近くに戻すと吸い付きます。「外観」でオフにできます。</string>
     <string name="tour370_pad_t">スタイルパッド</string>
     <string name="tour370_pad_b">点を 1 つドラッグするだけで回答の雰囲気をまとめて調整。右ほど自由、左ほど安定、上ほど繰り返しが減ります。中央が既定値で、ダブルタップで戻ります。</string>
     <string name="tour370_files_t">この会話のファイル</string>
@@ -2866,9 +2813,7 @@
     <string name="b374_n4">新規インストール後、ガイドは自動で始まらず先に確認します</string>
     <string name="b374_n5">設定ページは前回のスクロール位置ではなく常に一番上から開きます</string>
     <string name="b375_mem">メモリ</string>
-    <string name="b375_preload">アプリ起動時に先に読み込む</string>
     <string name="b375_preload_sub">オフにすると普段はメモリを使わず、初回の音声利用が数秒遅くなります</string>
-    <string name="b375_unload">音声モデルをアンロード</string>
     <string name="b375_unload_on">読み込み済み。タップでメモリを解放します（ファイルは残り、次に使うとき自動で読み込みます）</string>
     <string name="b375_unload_off">現在は読み込まれていません</string>
     <string name="b375_autospeak_sub">生成しながら読み上げます。音声会話は常に読み上げます</string>
@@ -2889,4 +2834,6 @@
     <string name="b376_n1">システムプロンプトを一つの構成（役割・ルール・ツール・今日・ユーザー設定・記憶）に統一しました。会話・エージェント・キャラクターで共通です</string>
     <string name="b376_n2">会話モードで「ウェブ」だけオンのときは、エージェントの規則一式ではなく検索の説明数行だけを加えるので、返信が早く始まります</string>
     <string name="b376_n3">キーボードを閉じると入力欄とツール列が一緒に畳まれ、二段階で跳ねなくなりました。＋ メニューはもう一度タップで閉じ、枠線を付けました</string>
+    <string name="b377_n1">使われていない文言と古いコードを整理しました</string>
+    <string name="b377_n2">＋ メニューは入力欄の上にフェードインし、重なりません。入力中に ＋ を押してもキーボードは閉じません</string>
 </resources>

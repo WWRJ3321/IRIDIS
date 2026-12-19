@@ -397,18 +397,12 @@
     <string name="settings_4e15bc">Higher thinks more, lower answers sooner</string>
     <string name="settings_53a86d">Higher allows longer replies; excludes thinking</string>
     <string name="settings_5b702b">Local LLMs — your chats never leave your phone</string>
-    <string name="settings_3dc3df">Models &amp; inference</string>
     <string name="settings_4dfe70">Generation</string>
     <string name="settings_2b7c2b">Performance &amp; resources</string>
-    <string name="settings_6f492c">Voice &amp; services</string>
-    <string name="settings_b9a753">Voice &amp; translation</string>
     <string name="settings_2a59e7">API service</string>
-    <string name="settings_379b88">Interface &amp; appearance</string>
     <string name="settings_afcde2">Appearance</string>
-    <string name="settings_0d8307">Data</string>
     <string name="settings_5b7998">Storage</string>
     <string name="settings_12ecbe">Delete all chats</string>
-    <string name="settings_78944f">About &amp; debugging</string>
     <string name="settings_699379">About IRIDIS</string>
     <string name="settings_e45c28">Export last crash log</string>
     <string name="settings_0b6cea">Collecting…</string>
@@ -445,26 +439,18 @@
     <string name="settings_55a43c">Not set; sent to the model at chat start</string>
     <string name="settings_18c5b3">Supported models think before answering</string>
     <string name="settings_1727e1">Thinking budget</string>
-    <string name="settings_7ce421">Shared with answer</string>
-    <string name="settings_d852f9">; 0 shares the reply limit</string>
     <string name="settings_74de60">Length &amp; sampling</string>
     <string name="settings_fa7b28">Max reply length</string>
     <string name="settings_c9bf0b">Temperature</string>
     <string name="settings_752316">Higher is more varied, lower more stable</string>
     <string name="settings_0f59ca">Higher is more diverse, lower safer</string>
     <string name="settings_b7795b">Higher is more diverse, lower safer; 0 off</string>
-    <string name="settings_a915d4">Higher is safer, lower more diverse</string>
     <string name="settings_43a45e">Repetition penalty</string>
     <string name="settings_09ea9f">Higher repeats less, too high is odd; 1 off</string>
     <string name="settings_e4596e">Penalty window</string>
-    <string name="settings_818868">Higher looks further back; too high over-penalizes</string>
     <string name="settings_8f9adc">Presence penalty</string>
-    <string name="settings_69e836">Higher shifts topics more</string>
     <string name="settings_4de5f1">Frequency penalty</string>
-    <string name="settings_531e21">Higher repeats words less</string>
     <string name="settings_8d2639">Fixed random seed</string>
-    <string name="settings_bc4200">Seed %1$s: same input, same output</string>
-    <string name="settings_2beef4">Random each time</string>
     <string name="settings_3b9f4b">Global defaults; set per model via ⚙</string>
     <string name="settings_4dde09">Custom instructions</string>
     <string name="settings_be5fbb">Save</string>
@@ -475,11 +461,9 @@
     <string name="settings_3f1fee">When context overflows</string>
     <string name="settings_dc8bfe">Sliding window turns</string>
     <string name="settings_14f1d0">%1$s turns</string>
-    <string name="settings_f2104d">How many recent turns “Sliding window” keeps</string>
     <string name="settings_0e766b">Summary threshold</string>
     <string name="settings_4bc8ad">Summarize earlier turns once history passes this share of the context budget</string>
     <string name="settings_e471c9">Per-chat strategy</string>
-    <string name="settings_99314d">Let a single chat use a different strategy</string>
     <string name="settings_97fdbb">This strategy doesn\'t tidy chats automatically; the main page shows “%1$s”.</string>
     <string name="settings_9a4613">Set per chat from its context usage. Context shifting is GGUF only.</string>
     <string name="settings_81791e">Resource tier</string>
@@ -498,17 +482,9 @@
     <string name="settings_70c3a1">Allowed</string>
     <string name="settings_94754e">Allow</string>
     <string name="settings_80ef0f">Temperature unavailable</string>
-    <string name="settings_3bee9a">Thermal throttling</string>
-    <string name="settings_9f3765">Slows generation when the phone reaches the set temperature to reduce heat (%1$s)</string>
     <string name="settings_b8b90f">%1$s · Throttling (about %2$s chars/s)</string>
-    <string name="settings_f1bd75">%1$s · Not throttling</string>
     <string name="settings_d31153">Throttle temperature</string>
-    <string name="settings_d3af4c">Based on battery temperature; the higher above, the slower (10 → 2 chars/s); resumes 1°C below the setting</string>
     <string name="settings_6f5c6c">Cut-off temperature</string>
-    <string name="settings_e5ffc0">Stops generating and unloads all models when the phone overheats (%1$s)</string>
-    <string name="settings_a5ae10">At %1$s°C or a critical system thermal warning, stops and unloads all models; reload manually</string>
-    <string name="settings_82a989">Stop at</string>
-    <string name="settings_153dc8">Based on battery temperature, or a sustained critical system thermal warning; stops chat, GUI agent and image generation and unloads language/vision, voice, translation and image models</string>
     <string name="settings_3ffddc">Keep screen on while generating</string>
     <string name="settings_539cb2">Inference threads</string>
     <string name="settings_3a985e">A manual value replaces the thread count for all tiers (cores and priority still follow the tier); usually keep “Follow resource tier”</string>
@@ -520,7 +496,6 @@
     <string name="settings_50322d">App license · Apache-2.0</string>
     <string name="settings_521717">IRIDIS source code is open under the Apache License 2.0</string>
     <string name="settings_4236d8">Full license texts</string>
-    <string name="settings_48b9fe">View the original licenses of third-party components</string>
     <string name="settings_843d86">Open-source components</string>
     <string name="settings_1b6949">Developer options</string>
     <string name="settings_bdd372">MIT · GGUF inference · 785322d</string>
@@ -566,9 +541,6 @@
     <string name="settings_3a5cec">Loading %1$s%%</string>
     <string name="settings_9970ad">Theme</string>
     <string name="settings_917205">Visual effects</string>
-    <string name="settings_f24ad9">No blur or animations; saves most power</string>
-    <string name="settings_94b767">Full-res frosted glass; uses most power</string>
-    <string name="settings_41d7e0">Downsampled frosted glass; recommended</string>
     <string name="settings_8e1b94">Background</string>
     <string name="settings_c847fe">Solid background</string>
     <string name="settings_1f71ce">No gradients or background image</string>
@@ -589,7 +561,6 @@
     <string name="settings_6eba78">Tier profiles</string>
     <string name="settings_4d775d">Display</string>
     <string name="settings_2bb191">Status rack</string>
-    <string name="settings_9e41af">Show the status of each component on this page</string>
     <string name="settings_8a2e4e">Shows speed, CPU and memory at the top right of the chat while generating</string>
     <string name="settings_e4b51d">Status</string>
     <string name="settings_b11de2">Default model</string>
@@ -598,8 +569,6 @@
     <string name="settings_65b42a">The chosen model is gone; the last used model will be used</string>
     <string name="settings_098aca">Last used model</string>
     <string name="settings_3243cd">Not set; keep the last loaded model</string>
-    <string name="settings_524e9e">Image detail</string>
-    <string name="settings_f81386">Image resolution sent to the model; higher is slower</string>
     <string name="welcome_aed7c2">AI that runs entirely on your phone</string>
     <string name="welcome_85d22d">Get started</string>
     <string name="welcome_ddc5a4">This app is provided as is, without any warranty. AI output may be wrong; do not use it for medical, legal or financial decisions. You are responsible for the results of agent actions.</string>
@@ -678,7 +647,6 @@
     <string name="agent_9371cb">Workspace files</string>
     <string name="agent_d22dc6">No files yet · files the agent writes appear here</string>
     <string name="agent_9c50ee">%1$s files · %2$s</string>
-    <string name="agent_82635d">Change permission</string>
     <string name="agent_46e386">Running</string>
     <string name="agent_70f361">Waiting for confirmation</string>
     <string name="agent_769d88">Done</string>
@@ -1027,9 +995,6 @@
     <string name="models_422a72">Max output length</string>
     <string name="models_528fa3">Sampling, performance &amp; cache</string>
     <string name="models_42ac9b">Sampling</string>
-    <string name="models_5be881">How many recent words to check for repeats</string>
-    <string name="models_b0db48">Random seed</string>
-    <string name="models_bf8c1c">Default (%1$s)</string>
     <string name="models_c3318e">Performance</string>
     <string name="models_aadb83">Threads</string>
     <string name="models_92e1b7">Larger reads long input faster, uses more memory</string>
@@ -1055,9 +1020,6 @@
     <string name="models_fd346f">Auto-pair</string>
     <string name="models_d0a02b">No matching file found</string>
     <string name="models_57ed11">Don\'t use</string>
-    <string name="models_3e1d97">Blank = random each time; number = reproducible</string>
-    <string name="models_23cc34">Fixed %1$s</string>
-    <string name="models_68cc4a">Presence / Frequency penalty</string>
     <string name="models_82a38b">%1$s · Default</string>
     <string name="models_24eeac">Reset to default</string>
     <string name="models_99b61e">Copying %1$s</string>
@@ -1305,7 +1267,6 @@
     <string name="settings_498987">Playing, tap to stop</string>
     <string name="settings_d22e11">Stop preview</string>
     <string name="settings_84b7cb">Also read text chats aloud</string>
-    <string name="settings_ccdd00">Voice chats are always read aloud</string>
     <string name="settings_e57f3c">Recognition language</string>
     <string name="settings_a6541c">Speech recognition model</string>
     <string name="settings_27eaa4">Speech synthesis model</string>
@@ -1835,8 +1796,6 @@
     <string name="v250_style_classic">Classic</string>
     <string name="v250_live_thinking">Thinking…</string>
     <string name="v250_live_generating">Generating · %1$d chars</string>
-    <string name="v250_tool_files">Read, write &amp; search files</string>
-    <string name="v250_tool_files_sub">Read and write workspace files and search the workspace; one switch for all three. \"Ask\" = ask before writing, reading and searching are allowed</string>
     <string name="v250_mem_title">Memory may be short</string>
     <string name="v250_mem_load">Load anyway</string>
     <string name="v250_rec_title">Recommended for this phone</string>
@@ -1906,8 +1865,6 @@
     <string name="tour253_attach_b">Add photos or files; can also translate a draft.</string>
     <string name="tour253_think_t">Think</string>
     <string name="tour253_think_b">Supported models think before they answer.</string>
-    <string name="tour253_speed_t">Speed</string>
-    <string name="tour253_speed_b">How much of the phone inference may use.</string>
     <string name="tour253_voice_t">Voice button</string>
     <string name="tour253_voice_b">Tap to call, hold to dictate; sends when there is text.</string>
     <string name="tour253_drawer_t">Shortcuts</string>
@@ -1940,7 +1897,6 @@
     <string name="v255_nanbeige_purpose">By Nanbeige; strong at reasoning and agents. Looped layers, slower than its size suggests</string>
     <string name="v255_notes_title">What\'s new</string>
     <string name="v255_notes_history">Update history</string>
-    <string name="v255_notes_history_sub">New features and fixes in each version</string>
     <string name="v255_notes_ok">Got it</string>
     <string name="v255_notes_feature">New</string>
     <string name="v255_notes_exp">Experimental</string>
@@ -2262,7 +2218,6 @@
     <string name="b6_item_think">Think</string>
     <string name="b6_item_speed">Speed</string>
     <string name="b6_item_voice">Voice</string>
-    <string name="b6r2_layout_hint">Hold a button and drag it where you want; the home page will match</string>
     <string name="b6r2_layout_full">This row is full</string>
     <string name="b30_mic_denied">Microphone permission needed — allow it in system settings</string>
     <string name="b30_find_perm">Without \"All files access\" only a few files can be found</string>
@@ -2324,8 +2279,6 @@
     <string name="b311_n5">Generated images stay inside the app by default; tap Save to device to add one to the gallery.</string>
     <string name="v312_dm_chat">Chat default model</string>
     <string name="v312_dm_agent">Agent default model</string>
-    <string name="v312_dm_none">None</string>
-    <string name="v312_dm_missing">Model not found</string>
     <string name="v312_fold_default">Collapse thinking by default</string>
     <string name="b312_n1">Settings › Models: pick separate default models for chat and agent; switched automatically for new chats and when the agent turns on.</string>
     <string name="b312_n2">Settings › Generation: new “Collapse thinking by default”.</string>
@@ -2382,7 +2335,6 @@
     <string name="u330_auto">Check for updates automatically</string>
     <string name="u330_auto_sub">At most once a day when the app opens</string>
     <string name="u330_dialog_body">You can download it from the GitHub releases page.</string>
-    <string name="u330_download">Download</string>
     <string name="u330_skip">Skip this version</string>
     <string name="u330_later">Later</string>
     <string name="b323_n3">New: check for updates. Check by hand in About, or let the app look once a day and tell you when a new version is out.</string>
@@ -2611,9 +2563,7 @@
     <string name="b351_me_sub">Memory</string>
     <string name="b351_n1">New sidebar look: search, new chat, your chats and common tools now sit in rounded cards that are easy to spot. A long chat list scrolls smoothly and shows a scroll bar. Local API has moved into Settings.</string>
     <string name="b351_n2">A new “Monitor” card at the top left of the sidebar shows CPU, memory and model status at a glance. Memory settings are in Settings › Context, memory and knowledge base.</string>
-    <string name="b351_n3">The opening animation no longer jumps when it lands on the home screen, and the logo now uses the same gradient as the app icon.</string>
     <string name="b351_iris_flower">IRIDIS means iris, the flower</string>
-    <string name="b351_n4">Buttons and cards now use solid colours for a cleaner look, and you can turn off the opening animation in Settings › Appearance.</string>
     <string name="b351_n5">“What’s new” now appears only after the opening animation has finished, instead of popping up on top of it.</string>
     <string name="mon351_title">Monitor</string>
     <string name="mon351_cpu">App CPU %s</string>
@@ -2631,7 +2581,6 @@
     <string name="trash352_on">On</string>
     <string name="b351_n7">The chat list now shows the date of the chats you\'re looking at next to its title, and the numbers roll as you scroll. The trash no longer opens a separate window: tap its button and the list switches to deleted chats, where you can restore or delete them for good; tap again to go back.</string>
     <string name="b351_n8">The Monitor card is more compact, so Search and New chat beside it no longer wrap onto two lines. Buttons and cards now follow the theme colors you picked, in dark mode too.</string>
-    <string name="b351_n9">Your chats show up right away when you open the sidebar, and scrolling is smoother.</string>
     <string name="cap352_title">Quick actions</string>
     <string name="cap352_incog_on">Incognito</string>
     <string name="cap352_incog_off">Turn off incognito</string>
@@ -2725,7 +2674,6 @@
     <string name="b364_deaf_no_asr">This model can\'t hear audio. Install a speech recognition model and it will be transcribed automatically</string>
     <string name="b364_audio_cut">Long audio: only the first %d minutes were used</string>
     <string name="b365_classic">Classic composer</string>
-    <string name="b365_classic_sub">Use the old two-row input box</string>
     <string name="b365_n3">New input box: typing area on top, with +, Agent, Think and Skills as a row of round buttons below; the ones that are on turn blue. Long-press Think to pick its depth. Tap + for camera, photos and files. Prefer the old one? Turn on Classic composer in Appearance.</string>
     <string name="b365_n4">Gentler voice-typing effect: the scrambled symbols change more slowly, and each new character gathers from a cloud of dots, then sharpens from a blur.</string>
     <string name="think_lv_off">Off</string>
@@ -2800,7 +2748,6 @@
     <string name="tour370_composer_t">New input box</string>
     <string name="tour370_composer_b">Type at the top; the round buttons below are ＋ (camera, photos, files), agent, thinking and skills — the ones turned on go blue. Prefer the old look? Turn on Classic input box under Appearance.</string>
     <string name="tour370_solar_t">Moving background</string>
-    <string name="tour370_solar_b">Square planets slowly circle behind the home page. Hold an empty spot for two seconds to drag them up or down; near the logo they snap back. You can turn this off under Appearance.</string>
     <string name="tour370_pad_t">Style pad</string>
     <string name="tour370_pad_b">Drag one dot to set the answer style: right for freer, left for steadier, up to repeat less. The centre is the default; double-tap to return.</string>
     <string name="tour370_files_t">Files in this chat</string>
@@ -2866,9 +2813,7 @@
     <string name="b374_n4">After a fresh install the tour asks first instead of starting by itself</string>
     <string name="b374_n5">Settings pages now always open at the top instead of where you last scrolled</string>
     <string name="b375_mem">Memory</string>
-    <string name="b375_preload">Preload when the app opens</string>
     <string name="b375_preload_sub">Off: no memory used until needed; the first voice use takes a few seconds longer</string>
-    <string name="b375_unload">Unload voice models</string>
     <string name="b375_unload_on">Loaded. Tap to free the memory; files are kept and load again when needed</string>
     <string name="b375_unload_off">Not loaded right now</string>
     <string name="b375_autospeak_sub">Reads while the reply is being written; voice chat always reads aloud</string>
@@ -2889,4 +2834,6 @@
     <string name="b376_n1">System prompts now share one layout (identity, rules, tools, today, your instructions, memory) across chat, agent and character chats</string>
     <string name="b376_n2">With only Web on in chat mode, the prompt adds just a few lines about searching instead of the full agent rules, so replies start sooner</string>
     <string name="b376_n3">The input box folds together with the keyboard instead of jumping twice; tapping + again closes its menu, which now has an outline</string>
+    <string name="b377_n1">Removed unused text and old code for a cleaner app</string>
+    <string name="b377_n2">The + menu fades in above the input box without covering it, and tapping + while typing keeps the keyboard open</string>
 </resources>

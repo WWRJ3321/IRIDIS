@@ -397,18 +397,12 @@
     <string name="settings_4e15bc">大想得更充分，小更快作答</string>
     <string name="settings_53a86d">大可寫更長，小更快結束；不含思考</string>
     <string name="settings_5b702b">本地大模型，對話不離開你的手機</string>
-    <string name="settings_3dc3df">模型與推理</string>
     <string name="settings_4dfe70">生成</string>
     <string name="settings_2b7c2b">效能與資源</string>
-    <string name="settings_6f492c">語音與服務</string>
-    <string name="settings_b9a753">語音與翻譯</string>
     <string name="settings_2a59e7">API 服務</string>
-    <string name="settings_379b88">介面與外觀</string>
     <string name="settings_afcde2">外觀</string>
-    <string name="settings_0d8307">資料</string>
     <string name="settings_5b7998">儲存空間</string>
     <string name="settings_12ecbe">刪除全部對話</string>
-    <string name="settings_78944f">關於與除錯</string>
     <string name="settings_699379">關於 IRIDIS</string>
     <string name="settings_e45c28">匯出上次崩潰日誌</string>
     <string name="settings_0b6cea">正在收集…</string>
@@ -445,26 +439,18 @@
     <string name="settings_55a43c">未設定；對話開頭發給模型的說明</string>
     <string name="settings_18c5b3">支援的模型先思考再回答</string>
     <string name="settings_1727e1">思考預算</string>
-    <string name="settings_7ce421">與正文共用</string>
-    <string name="settings_d852f9">；0 與正文共用</string>
     <string name="settings_74de60">長度與取樣</string>
     <string name="settings_fa7b28">最大回覆長度</string>
     <string name="settings_c9bf0b">溫度</string>
     <string name="settings_752316">高更發散，低更穩定</string>
     <string name="settings_0f59ca">高更多樣，低更保守</string>
     <string name="settings_b7795b">大更多樣，小更保守；0 關閉</string>
-    <string name="settings_a915d4">高更保守，低更多樣</string>
     <string name="settings_43a45e">重複懲罰</string>
     <string name="settings_09ea9f">高減少重複，過高會彆扭；1 關閉</string>
     <string name="settings_e4596e">懲罰視窗</string>
-    <string name="settings_818868">大看得更遠，過大易誤傷</string>
     <string name="settings_8f9adc">Presence 懲罰</string>
-    <string name="settings_69e836">高更愛換話題</string>
     <string name="settings_4de5f1">Frequency 懲罰</string>
-    <string name="settings_531e21">高更少重複用詞</string>
     <string name="settings_8d2639">固定隨機種子</string>
-    <string name="settings_bc4200">種子 %1$s：同輸入同輸出</string>
-    <string name="settings_2beef4">每次隨機</string>
     <string name="settings_3b9f4b">全域預設，可在模型 ⚙ 裡單獨設定</string>
     <string name="settings_4dde09">自定義指令</string>
     <string name="settings_be5fbb">儲存</string>
@@ -475,11 +461,9 @@
     <string name="settings_3f1fee">超出上下文時</string>
     <string name="settings_dc8bfe">滑動視窗保留輪數</string>
     <string name="settings_14f1d0">%1$s 輪</string>
-    <string name="settings_f2104d">「滑動視窗」保留最近多少輪對話</string>
     <string name="settings_0e766b">摘要觸發閾值</string>
     <string name="settings_4bc8ad">歷史超過上下文預算的這個比例時，先總結早期對話</string>
     <string name="settings_e471c9">每對話策略</string>
-    <string name="settings_99314d">允許單個對話改用其他策略</string>
     <string name="settings_97fdbb">目前策略不會自動整理對話，主頁顯示「%1$s」。</string>
     <string name="settings_9a4613">可在每個對話的上下文用量處單獨設定。上下文平移僅支援 GGUF。</string>
     <string name="settings_81791e">資源檔</string>
@@ -498,17 +482,9 @@
     <string name="settings_70c3a1">已允許</string>
     <string name="settings_94754e">去允許</string>
     <string name="settings_80ef0f">讀不到溫度</string>
-    <string name="settings_3bee9a">溫度限速</string>
-    <string name="settings_9f3765">手機達到設定溫度時放慢生成，減少發熱（%1$s）</string>
     <string name="settings_b8b90f">%1$s · 正在限速（約 %2$s 字/秒）</string>
-    <string name="settings_f1bd75">%1$s · 未限速</string>
     <string name="settings_d31153">限速溫度</string>
-    <string name="settings_d3af4c">按電池溫度判斷；超過越多越慢（10 → 2 字/秒），降到設定以下 1°C 恢復</string>
     <string name="settings_6f5c6c">終止溫度</string>
-    <string name="settings_e5ffc0">手機過熱時立即停止生成並卸載所有模型（%1$s）</string>
-    <string name="settings_a5ae10">達到 %1$s°C 或系統報告嚴重過熱時停止並卸載全部模型，需手動重新載入</string>
-    <string name="settings_82a989">終止於</string>
-    <string name="settings_153dc8">按電池溫度判斷，系統持續報告臨界過熱也會觸發；停止對話、GUI 智慧代理和生圖，卸載語言/視覺、語音、翻譯和生圖模型</string>
     <string name="settings_3ffddc">生成時保持螢幕常亮</string>
     <string name="settings_539cb2">推理執行緒</string>
     <string name="settings_3a985e">手動設定會替代所有檔位的執行緒數（核心與優先順序仍按檔位）；一般保持「跟隨資源檔」</string>
@@ -520,7 +496,6 @@
     <string name="settings_50322d">本應用授權條款 · Apache-2.0</string>
     <string name="settings_521717">IRIDIS 原始碼以 Apache License 2.0 開源</string>
     <string name="settings_4236d8">授權條款全文</string>
-    <string name="settings_48b9fe">查看各第三方元件的授權條款原文</string>
     <string name="settings_843d86">開源元件</string>
     <string name="settings_1b6949">開發者選項</string>
     <string name="settings_bdd372">MIT · GGUF 推論 · 785322d</string>
@@ -566,9 +541,6 @@
     <string name="settings_3a5cec">載入 %1$s%%</string>
     <string name="settings_9970ad">主題</string>
     <string name="settings_917205">視覺效果</string>
-    <string name="settings_f24ad9">無模糊、無動畫，最省電</string>
-    <string name="settings_94b767">全解析度毛玻璃，最耗電</string>
-    <string name="settings_41d7e0">降採樣毛玻璃，日常推薦</string>
     <string name="settings_8e1b94">背景</string>
     <string name="settings_c847fe">純色背景</string>
     <string name="settings_1f71ce">不用漸層和背景圖</string>
@@ -589,7 +561,6 @@
     <string name="settings_6eba78">資源檔配置</string>
     <string name="settings_4d775d">顯示</string>
     <string name="settings_2bb191">執行狀態機架</string>
-    <string name="settings_9e41af">在本頁顯示各元件的執行狀態</string>
     <string name="settings_8a2e4e">生成時在聊天頁右上角顯示速度、CPU 與記憶體</string>
     <string name="settings_e4b51d">執行狀態</string>
     <string name="settings_b11de2">預設模型</string>
@@ -598,8 +569,6 @@
     <string name="settings_65b42a">已設定的模型不在了，將使用上次使用的模型</string>
     <string name="settings_098aca">上次使用的模型</string>
     <string name="settings_3243cd">不指定，沿用上次載入的模型</string>
-    <string name="settings_524e9e">識圖清晰度</string>
-    <string name="settings_f81386">圖片送給模型的清晰度，越清晰越慢</string>
     <string name="welcome_aed7c2">完全執行在你手機上的 AI</string>
     <string name="welcome_85d22d">開始使用</string>
     <string name="welcome_ddc5a4">本應用按原樣提供，不提供任何擔保。AI 生成內容可能有誤，請勿用於醫療、法律或金融決策；智慧代理操作的後果由你自行承擔。</string>
@@ -678,7 +647,6 @@
     <string name="agent_9371cb">工作區檔案</string>
     <string name="agent_d22dc6">還沒有檔案 · 智慧代理寫入的檔案會出現在這裡</string>
     <string name="agent_9c50ee">%1$s 個檔案 · %2$s</string>
-    <string name="agent_82635d">更改許可權</string>
     <string name="agent_46e386">執行中</string>
     <string name="agent_70f361">等待確認</string>
     <string name="agent_769d88">完成</string>
@@ -1027,9 +995,6 @@
     <string name="models_422a72">最大生成長度</string>
     <string name="models_528fa3">取樣、效能與快取</string>
     <string name="models_42ac9b">取樣</string>
-    <string name="models_5be881">檢查最近多少個詞的重複</string>
-    <string name="models_b0db48">隨機種子</string>
-    <string name="models_bf8c1c">預設（%1$s）</string>
     <string name="models_c3318e">效能</string>
     <string name="models_aadb83">執行緒數</string>
     <string name="models_92e1b7">越大讀長內容越快，越佔記憶體</string>
@@ -1055,9 +1020,6 @@
     <string name="models_fd346f">自動配對</string>
     <string name="models_d0a02b">未找到匹配的檔案</string>
     <string name="models_57ed11">不使用</string>
-    <string name="models_3e1d97">留空 = 每次隨機；填數字 = 可復現</string>
-    <string name="models_23cc34">固定 %1$s</string>
-    <string name="models_68cc4a">Presence / Frequency 懲罰</string>
     <string name="models_82a38b">%1$s · 預設</string>
     <string name="models_24eeac">改回預設</string>
     <string name="models_99b61e">正在複製 %1$s</string>
@@ -1305,7 +1267,6 @@
     <string name="settings_498987">播放中，輕觸停止</string>
     <string name="settings_d22e11">停止試聽</string>
     <string name="settings_84b7cb">文字對話也自動朗讀</string>
-    <string name="settings_ccdd00">語音對話總是朗讀</string>
     <string name="settings_e57f3c">辨識語言</string>
     <string name="settings_a6541c">語音辨識模型</string>
     <string name="settings_27eaa4">語音合成模型</string>
@@ -1835,8 +1796,6 @@
     <string name="v250_style_classic">經典</string>
     <string name="v250_live_thinking">正在思考…</string>
     <string name="v250_live_generating">生成中 · %1$d 字</string>
-    <string name="v250_tool_files">讀寫檔案與本機搜尋</string>
-    <string name="v250_tool_files_sub">讀寫工作區檔案、搜尋。「詢問」只在寫入前問</string>
     <string name="v250_mem_title">記憶體可能不足</string>
     <string name="v250_mem_load">仍要載入</string>
     <string name="v250_rec_title">為本機推薦</string>
@@ -1906,8 +1865,6 @@
     <string name="tour253_attach_b">加入照片或檔案；有草稿時還能翻譯。</string>
     <string name="tour253_think_t">思考</string>
     <string name="tour253_think_b">讓支援的模型先思考再回答。</string>
-    <string name="tour253_speed_t">速度</string>
-    <string name="tour253_speed_b">低速、高速、極速：推理可用多少手機效能。</string>
     <string name="tour253_voice_t">語音鍵</string>
     <string name="tour253_voice_b">點按語音通話，按住說話轉文字；有內容時變成傳送。</string>
     <string name="tour253_drawer_t">快捷入口</string>
@@ -1940,7 +1897,6 @@
     <string name="v255_nanbeige_purpose">南北閣出品，推理與智能體能力強；循環結構，比同尺寸慢</string>
     <string name="v255_notes_title">此次更新</string>
     <string name="v255_notes_history">更新歷史</string>
-    <string name="v255_notes_history_sub">每個版本的新功能與修復</string>
     <string name="v255_notes_ok">知道了</string>
     <string name="v255_notes_feature">新功能</string>
     <string name="v255_notes_exp">實驗功能</string>
@@ -2262,7 +2218,6 @@
     <string name="b6_item_think">思考</string>
     <string name="b6_item_speed">速度</string>
     <string name="b6_item_voice">語音</string>
-    <string name="b6r2_layout_hint">按住按鈕拖到想放的位置，主頁會一模一樣</string>
     <string name="b6r2_layout_full">這一排放不下了</string>
     <string name="b30_mic_denied">需要麥克風權限，請在系統設定裡允許</string>
     <string name="b30_find_perm">沒開啟「所有檔案存取權」，只能找到很少的檔案</string>
@@ -2324,8 +2279,6 @@
     <string name="b311_n5">生圖結果預設只存在 App 內，點「儲存到本機」才寫入相簿。</string>
     <string name="v312_dm_chat">聊天預設模型</string>
     <string name="v312_dm_agent">智慧體預設模型</string>
-    <string name="v312_dm_none">不指定</string>
-    <string name="v312_dm_missing">模型已不存在</string>
     <string name="v312_fold_default">思考預設摺疊</string>
     <string name="b312_n1">設定 › 模型與載入可分別指定聊天和智慧體的預設模型，新建對話、開啟智慧體時自動切換。</string>
     <string name="b312_n2">設定 › 生成新增「思考預設摺疊」。</string>
@@ -2382,7 +2335,6 @@
     <string name="u330_auto">自動檢查更新</string>
     <string name="u330_auto_sub">開啟應用時每天最多查一次</string>
     <string name="u330_dialog_body">可以到 GitHub 發布頁下載安裝。</string>
-    <string name="u330_download">去下載</string>
     <string name="u330_skip">忽略此版本</string>
     <string name="u330_later">稍後</string>
     <string name="b323_n3">新增檢查更新：在「關於」裡手動檢查，也可以每天自動看一次，有新版本會提醒你。</string>
@@ -2611,9 +2563,7 @@
     <string name="b351_me_sub">記憶</string>
     <string name="b351_n1">側邊欄換了新樣子：搜尋、新對話、聊天記錄和常用工具分成一塊塊圓角卡片，一眼就能找到；聊天記錄多了也能上下滑，右邊有捲軸；本機 API 移到了「設定」裡。</string>
     <string name="b351_n2">側邊欄左上角新增「監控」卡，隨時看 CPU、記憶體和模型狀態；記憶設定在「設定 › 上下文、記憶和知識庫」。</string>
-    <string name="b351_n3">開屏動畫落到主頁時不再跳一下；標誌的顏色也和桌面圖示統一成同一種漸層。</string>
     <string name="b351_iris_flower">IRIDIS 是鳶尾花的意思</string>
-    <string name="b351_n4">按鈕、卡片改成純色，看起來更乾淨；「設定 › 外觀」裡可以關掉開屏動畫。</string>
     <string name="b351_n5">「此次更新」改為等開屏動畫結束後再彈出，不再和開屏擠在一起。</string>
     <string name="mon351_title">監控</string>
     <string name="mon351_cpu">應用 CPU %s</string>
@@ -2631,7 +2581,6 @@
     <string name="trash352_on">已開啟</string>
     <string name="b351_n7">聊天記錄標題旁會顯示你正在看的那天的日期，滑動時數字會跟著跳；回收站不再單獨彈窗，點一下按鈕記錄列表就切換成回收站，可恢復或徹底刪除，再點一下切回。</string>
     <string name="b351_n8">「監控」卡變得更小巧，旁邊的搜尋和新對話不會再擠到換行；按鈕和卡片的顏色跟著你選的主題配色走，夜間也一樣。</string>
-    <string name="b351_n9">打開側邊欄時聊天記錄馬上就在，滑動更順，不再卡一下。</string>
     <string name="cap352_title">快捷操作</string>
     <string name="cap352_incog_on">無痕模式</string>
     <string name="cap352_incog_off">關閉無痕</string>
@@ -2725,7 +2674,6 @@
     <string name="b364_deaf_no_asr">目前模型聽不見聲音，安裝語音辨識模型後會自動轉成文字</string>
     <string name="b364_audio_cut">音訊較長，只用了前 %d 分鐘</string>
     <string name="b365_classic">經典輸入框</string>
-    <string name="b365_classic_sub">換回上下兩層的舊輸入框</string>
     <string name="b365_n3">輸入框換了新樣子：打字區在上，＋、智慧體、思考、技能做成一排圓按鈕放在下面，打開的變藍。長按思考選深淺，點 ＋ 打開拍照、相簿、檔案。想用舊的，在「外觀」裡打開「經典輸入框」。</string>
     <string name="b365_n4">語音出字效果更柔和：亂碼換得慢了，新字由一團小點聚攏成形，再從模糊變清晰。</string>
     <string name="think_lv_off">關</string>
@@ -2800,7 +2748,6 @@
     <string name="tour370_composer_t">新輸入框</string>
     <string name="tour370_composer_b">打字區在上，下面一排圓按鈕：＋ 拍照 / 相簿 / 檔案，還有智慧體、思考、技能，開啟的會變藍。想用舊樣子，在「外觀」裡開啟「經典輸入框」。</string>
     <string name="tour370_solar_t">會轉的背景</string>
-    <string name="tour370_solar_b">主頁背後有一圈慢慢轉的方塊行星。在空白處按住兩秒，就能上下拖動它的位置，拖回 LOGO 附近會自動吸回去；不想要可以在「外觀」裡關掉。</string>
     <string name="tour370_pad_t">語義控制板</string>
     <string name="tour370_pad_b">拖一個圓點就能一起調好回答風格：往右更放得開，往左更穩，往上更不愛重複。正中間是預設，雙擊回去。</string>
     <string name="tour370_files_t">本對話的檔案</string>
@@ -2866,9 +2813,7 @@
     <string name="b374_n4">新裝後先問一句要不要看新手引導，不再自動開始</string>
     <string name="b374_n5">進入任何設定頁都從最上面開始，不再停在上次滑到的位置</string>
     <string name="b375_mem">記憶體</string>
-    <string name="b375_preload">開啟 App 時預先載入</string>
     <string name="b375_preload_sub">關閉後平時不佔記憶體，第一次用語音時會慢幾秒</string>
-    <string name="b375_unload">卸載語音模型</string>
     <string name="b375_unload_on">已載入。點一下釋放記憶體，檔案不刪，下次用到時自動載入</string>
     <string name="b375_unload_off">目前沒有載入，不佔記憶體</string>
     <string name="b375_autospeak_sub">邊生成邊讀；語音對話總是朗讀</string>
@@ -2889,4 +2834,6 @@
     <string name="b376_n1">系統提示詞統一成一套中文骨架（身份、規則、工具、今天、使用者設定、記憶），對話、智慧體、角色卡都一樣</string>
     <string name="b376_n2">對話模式只開「聯網」時，提示詞只多幾行聯網說明，不再帶整套智慧體規則，回得更快</string>
     <string name="b376_n3">收鍵盤時輸入框和工具列一起收，不再跳兩下；＋ 選單再點一下能關，加了描邊</string>
+    <string name="b377_n1">清掉用不到的文字和舊程式碼，安裝包更乾淨</string>
+    <string name="b377_n2">＋ 選單在輸入框上方淡入，不與輸入框重疊；打字時點 ＋ 鍵盤不會收起</string>
 </resources>
