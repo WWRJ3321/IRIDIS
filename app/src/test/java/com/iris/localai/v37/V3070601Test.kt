@@ -67,6 +67,8 @@ class V3070601Test {
         assertTrue(c.contains("WindowInsets.imeAnimationTarget"))
         assertTrue(c.contains("Alignment.BottomStart") && c.contains("Alignment.BottomEnd") && c.contains("padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp))") && c.contains("IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)"))
         assertTrue(c.contains("outlined = true"))
+        // 第 3 包：外框不再整块 animateContentSize，工具排自己 expand/shrink
+        assertTrue(c.contains("if (reduce || modern) Modifier else Modifier.animateContentSize") && c.contains("expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top)"))
         assertTrue(src("ui/components/Dialogs.kt").contains("outlined: Boolean = false"))
     }
 

@@ -321,13 +321,15 @@ fun Composer(
             .onGloballyPositioned { composerTop = it.boundsInWindow().top.toInt() }
             .glass(backdrop, shape)
             .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)
-            .then(if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size()))
+            // 3.7.6 第 3 包（RJ 17:05 录屏：收起时卡片下面空一截、展开时工具排被裁）：新输入框不再整块 animateContentSize
+            // （它让外框慢慢追、里面的内容先到位）；改成里面各自带高度动画（工具排 expand/shrink、文字区换行），外框贴着内容走。
+            .then(if (reduce || modern) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size()))
             .padding(horizontal = IrisSpace.M, vertical = IrisSpace.S), // 3.2.0 栅格：四周 12 / 8，上下两排与文字左对齐
     ) {
         AnimatedVisibility(
             visible = state.editing,
-            enter = fadeIn(IrisMotion.enter()),
-            exit = fadeOut(IrisMotion.standard()),
+            enter = if (modern && !reduce) androidx.compose.animation.expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.enter()) else fadeIn(IrisMotion.enter()),
+            exit = if (modern && !reduce) androidx.compose.animation.shrinkVertically(IrisMotion.Smooth.size(), shrinkTowards = Alignment.Top) + fadeOut(IrisMotion.standard()) else fadeOut(IrisMotion.standard()),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = IrisSpace.S),
@@ -486,7 +488,12 @@ fun Composer(
             if (!modern || toolsShown) 0.dp else voiceSide, sideSpec, label = "fieldEnd")
         Box(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp)).onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
+        Row(
+            Modifier.fillMaxWidth()
+                .then(if (modern && !reduce) Modifier.animateContentSize(IrisMotion.Smooth.size()) else Modifier) // 文字换行长高 / 变矮
+                .padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp)).onSizeChanged { lowerRowPx = it.width },
+            verticalAlignment = Alignment.Bottom,
+        ) {
         if (lowerStart.isNotEmpty()) {
             Row(
                 startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
@@ -593,9 +600,11 @@ fun Composer(
         // 3.6.5 方案 E：工具一排在下。3.7.5：平时收起，点进输入框（键盘弹出）才从下面展开。
         if (modern) AnimatedVisibility(
             visible = toolsShown,
-            // 高度只交给外层 animateContentSize 一处来动（两处一起动会互相追、裁切发抖）；这里只淡入淡出。
-            enter = fadeIn(IrisMotion.enter()),
-            exit = fadeOut(IrisMotion.exit()),
+            // 3.7.6 第 3 包：高度由工具排自己展开 / 收起（外框不再另外追），＋ 和语音贴着底边一起走；和左右让位同一条 Smooth 弹簧。
+            enter = if (reduce) fadeIn(IrisMotion.enter())
+                else androidx.compose.animation.expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.enter()),
+            exit = if (reduce) fadeOut(IrisMotion.exit())
+                else androidx.compose.animation.shrinkVertically(IrisMotion.Smooth.size(), shrinkTowards = Alignment.Top) + fadeOut(IrisMotion.exit()),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = plusSide, end = voiceSide).tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()).padding(top = IrisSpace.XS, bottom = IrisSpace.XS),
