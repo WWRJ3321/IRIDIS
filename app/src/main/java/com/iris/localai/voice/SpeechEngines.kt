@@ -70,6 +70,8 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
     private var loadedPack: VoicePack? = null
 
     val isAvailable: Boolean get() = activePack() != null
+    /** 3.7.5：模型现在是否在内存里。 */
+    val isLoaded: Boolean get() = recognizer != null
     fun activePack(): VoicePack? = store.active(VoiceKind.ASR, settings.current.asrPack)
 
     /**
@@ -282,6 +284,9 @@ class SpeechSynthesizer(
     /** 试听时临时模仿的克隆音色（只在这次 prepare 有效）。 */
     @Volatile private var zonosRef: ClonedVoice? = null
     private var zonosVoices: List<String> = emptyList()
+
+    /** 3.7.5：模型现在是否在内存里（本机模型 / ZONOS3 / 导入模型）。 */
+    val isLoaded: Boolean get() = tts != null || zonos != 0L
 
     /** Frees ZONOS3 (TTS worker). */
     private fun releaseZonos() {

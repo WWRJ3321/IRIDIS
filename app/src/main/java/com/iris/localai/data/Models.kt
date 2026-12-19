@@ -276,6 +276,8 @@ data class AppSettings(
     val ttsSpeed: Float = 1.0f,
     /** Read assistant replies aloud in normal chat (voice mode always speaks). */
     val autoSpeak: Boolean = false,
+    /** 3.7.5（GitHub #39）：打开 App 时是否预先加载语音识别 / 合成模型（关 = 第一次用时再加载）。 */
+    val voicePreload: Boolean = true,
     // ---- 2.3.0 ③ 本地翻译 ----
     /** "auto" = 中↔英 by detection, else a TransLang code ("zh" / "en"). */
     val translateTarget: String = "auto",

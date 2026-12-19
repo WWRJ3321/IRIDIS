@@ -2865,4 +2865,13 @@
     <string name="b374_n3">Performance page no longer folded; Dynamic Island, idle quips, classic composer and solar system moved to More in Appearance</string>
     <string name="b374_n4">After a fresh install the tour asks first instead of starting by itself</string>
     <string name="b374_n5">Settings pages now always open at the top instead of where you last scrolled</string>
+    <string name="b375_mem">Memory</string>
+    <string name="b375_preload">Preload when the app opens</string>
+    <string name="b375_preload_sub">Off: no memory used until needed; the first voice use takes a few seconds longer</string>
+    <string name="b375_unload">Unload voice models</string>
+    <string name="b375_unload_on">Loaded. Tap to free the memory; files are kept and load again when needed</string>
+    <string name="b375_unload_off">Not loaded right now</string>
+    <string name="b375_autospeak_sub">Reads while the reply is being written; voice chat always reads aloud</string>
+    <string name="b375_n1">Voice models can be unloaded to free memory (files are kept), and preloading at app start can be turned off (Settings › Voice › Memory)</string>
+    <string name="b375_n2">\"Read text chats aloud\" now starts reading while the reply is still being written</string>
 </resources>

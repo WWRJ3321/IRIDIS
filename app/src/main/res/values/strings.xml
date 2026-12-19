@@ -2866,4 +2866,13 @@
     <string name="b374_n3">性能页不再折叠；外观页的灵动岛、闲言碎语、经典输入框、太阳系收进底部「更多」</string>
     <string name="b374_n4">新装后先问一句要不要看新手引导，不再自动开始</string>
     <string name="b374_n5">进入任何设置页都从最上面开始，不再停在上次滑到的位置</string>
+    <string name="b375_mem">内存</string>
+    <string name="b375_preload">打开 App 时预先加载</string>
+    <string name="b375_preload_sub">关掉后平时不占内存，第一次用语音时会慢几秒</string>
+    <string name="b375_unload">卸载语音模型</string>
+    <string name="b375_unload_on">已加载。点一下释放内存，文件不删，下次用到时自动加载</string>
+    <string name="b375_unload_off">现在没有加载，不占内存</string>
+    <string name="b375_autospeak_sub">边生成边读；语音对话总是朗读</string>
+    <string name="b375_n1">语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）</string>
+    <string name="b375_n2">「文字对话也自动朗读」改成边生成边读，不用等整条回复写完</string>
 </resources>

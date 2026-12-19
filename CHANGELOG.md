@@ -2,6 +2,18 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 3.7.5
+
+- 语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）。
+- 「文字对话也自动朗读」改成边生成边读，不用等整条回复写完。
+
+### 3.7.5 技术说明（3070501）
+
+- RJ 12-19 14:18「一、二做」：GitHub #39（hidektkt，ZONOS3 启动即占约 1.2 GB、只能删不能卸载）+ PR #29 思路（边生成边读；不加顶栏按钮，直接改现有开关）。
+- #39：AppSettings.voicePreload（默认 true）；ChatViewModel 启动后 1.5 s 的语音预热在关闭时跳过（Dictation / 语音对话 / 朗读用到时照常 prepare）。SpeechRecognizer / SpeechSynthesizer / Translator 新增 isLoaded；设置 › 语音 新「内存」组：预加载开关 + 「卸载语音模型」（释放识别、合成、离线翻译，文件不删；每 1.5 s 刷新是否已加载）。
+- #29：新 ui/chat/LiveSpeak（分句 + 排队）；ChatViewModel.startLiveSpeak 起朗读协程；runReply 在 CHAT 且 autoSpeak 时把回答增量（onAnswerDelta，不含思考）喂进去，正常结束 finish() 读完尾句，停止 / 无输出则 stopSpeaking()，出错读到哪停到哪。原来生成完再 speak(reply.id) 的调用去掉。智能体回复不变。
+- 新文案 b375_*（6 语言）。测试新增 v37/V3070501Test。
+
 ## 3.7.4
 
 - 设置首页按 模型 / 使用 / 扩展 / 界面 / 系统 重新分组，每项设置的值不变。

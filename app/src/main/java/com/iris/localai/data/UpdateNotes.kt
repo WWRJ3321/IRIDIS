@@ -21,6 +21,11 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.7.5（RJ 12-19 14:18，GitHub #39 + PR #29 思路）：语音模型卸载 / 不预加载；自动朗读边生成边读。
+        Release("3.7.5", listOf(
+            f(R.string.b375_n1, "语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）"),
+            f(R.string.b375_n2, "「文字对话也自动朗读」改成边生成边读，不用等整条回复写完"),
+        )),
         // 3.7.4（RJ 12-19 设置结构草稿 + 优化，GitHub #36 改编）：设置首页重新分组、翻译拆出、下载源进模型页、性能去折叠、外观「更多」、新手引导先问。
         Release("3.7.4", listOf(
             f(R.string.b374_n1, "设置首页按 模型 / 使用 / 扩展 / 界面 / 系统 重新分组，每项设置的值不变"),

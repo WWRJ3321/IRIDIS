@@ -451,6 +451,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             if (CrashReporter.diedInNativeWorkLastRun) return@launch
             val s = c.settings.current
             dictation.warmLanguage = s.asrLanguage
+            if (!s.voicePreload) return@launch // 3.7.5 #39：用户关了预加载，第一次用时再加载
             if (c.recognizer.isAvailable) launch { runCatching { c.recognizer.prepare(s.asrLanguage) } }
             if (c.synthesizer.isAvailable) launch { runCatching { c.synthesizer.prepare() } }
         }
@@ -1640,6 +1641,46 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
                 c.synthesizer.unclaim(token)
             }
         }
+    }
+
+    /**
+     * 3.7.5（GitHub #29）：「文字对话也自动朗读」改成边生成边读。返回喂文字用的 [LiveSpeak]；
+     * 没装语音合成时返回 null（不弹下载窗，和以前生成完再读时一样安静）。
+     */
+    internal fun startLiveSpeak(messageId: String): LiveSpeak? {
+        if (!c.synthesizer.isAvailable) return null
+        stopSpeaking()
+        val live = LiveSpeak()
+        _speakingMessageId.value = messageId
+        val token = Any().also { speakToken = it }
+        c.synthesizer.claim(token) { live.cancel(); stopSpeaking() }
+        speakJob = viewModelScope.launch {
+            var player: PcmPlayer? = null
+            try {
+                c.synthesizer.prepare()
+                val out = PcmPlayer(c.synthesizer.sampleRate).also { speakPlayer = it }
+                player = out
+                val s = c.settings.current
+                for (sentence in live.sentences) {
+                    val speakable = SpeechText.speakable(sentence)
+                    if (speakable.none { it.isLetterOrDigit() }) continue
+                    c.synthesizer.speak(speakable, c.synthesizer.speaker(s.ttsSpeakerId), s.ttsSpeed) { out.write(it) }
+                }
+                out.drain()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                android.util.Log.w("ChatViewModel", "live read aloud failed", t)
+                notice.value = I18n.s(R.string.chat_21ec6b, t.message ?: t.javaClass.simpleName)
+            } finally {
+                live.cancel()
+                player?.release()
+                if (speakPlayer === player) speakPlayer = null
+                if (speakToken === token) { _speakingMessageId.value = null; speakToken = null }
+                c.synthesizer.unclaim(token)
+            }
+        }
+        return live
     }
 
     fun stopSpeaking() {

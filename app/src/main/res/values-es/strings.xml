@@ -2865,4 +2865,13 @@
     <string name="b374_n3">Rendimiento ya no plegado; Isla dinámica, frases, cuadro clásico y sistema solar en «Más» de Apariencia</string>
     <string name="b374_n4">Tras instalar, la guía pregunta antes en lugar de empezar sola</string>
     <string name="b374_n5">Las páginas de ajustes se abren siempre arriba, no donde te quedaste</string>
+    <string name="b375_mem">Memoria</string>
+    <string name="b375_preload">Precargar al abrir la app</string>
+    <string name="b375_preload_sub">Desactivado: no usa memoria hasta que haga falta; el primer uso de voz tarda unos segundos más</string>
+    <string name="b375_unload">Descargar modelos de voz de la memoria</string>
+    <string name="b375_unload_on">Cargados. Toca para liberar memoria; los archivos se conservan y se cargan de nuevo cuando hagan falta</string>
+    <string name="b375_unload_off">No están cargados ahora</string>
+    <string name="b375_autospeak_sub">Lee mientras se escribe la respuesta; el chat de voz siempre lee en voz alta</string>
+    <string name="b375_n1">Los modelos de voz se pueden descargar de la memoria (los archivos se conservan) y se puede desactivar la precarga al abrir la app (Ajustes › Voz › Memoria)</string>
+    <string name="b375_n2">«Leer también los chats de texto» ahora lee mientras se escribe la respuesta</string>
 </resources>

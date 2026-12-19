@@ -432,9 +432,12 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
  * are coalesced to ~30 fps: re-laying out Markdown for every single token is the biggest
  * avoidable battery cost of a chat app.
  */
-internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMessage, onAnswerDelta: ((String) -> Unit)?) {
+internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMessage, onAnswerDelta0: ((String) -> Unit)?) {
         ensureTranscripts() // 3.6.4：听不见的模型，生成前把音视频转成文字
         val s = c.settings.current
+        // 3.7.5（GitHub #29）：文字对话自动朗读 = 边生成边读（以前是整条生成完才开始读）。
+        val live = if (requester == Requester.CHAT && s.autoSpeak) startLiveSpeak(reply.id) else null
+        val onAnswerDelta: ((String) -> Unit)? = if (live == null) onAnswerDelta0 else { d -> onAnswerDelta0?.invoke(d); live.push(d) }
         val details = (c.engine.state.value as? EngineState.Ready)?.details
         val disableThinking = requester == Requester.VOICE || !c.engine.effective().thinking
         streamingId.value = reply.id
@@ -674,8 +677,10 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
             persist()
             // 「记住？」 after the reply is complete (never before the first token).
             if (requester == Requester.CHAT && raw.isNotBlank() && result?.reason != StopReason.CANCELLED && result?.reason != StopReason.ERROR) suggestMemory(convId, reply.id)
-            if (requester == Requester.CHAT && c.settings.current.autoSpeak && raw.isNotBlank()) {
-                speak(reply.id)
+            if (live != null) {
+                // 正常写完：把最后半句也读掉；停止 / 出错 / 没写出字：读到哪停到哪。
+                if (raw.isNotBlank() && result?.reason != StopReason.CANCELLED && result?.reason != StopReason.ERROR) live.finish()
+                else { live.cancel(); if (raw.isBlank() || result?.reason == StopReason.CANCELLED) stopSpeaking() }
             }
         }
 }

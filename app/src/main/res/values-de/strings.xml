@@ -2865,4 +2865,13 @@
     <string name="b374_n3">Leistungsseite nicht mehr eingeklappt; Dynamic Island, Sprüche, klassisches Eingabefeld und Sonnensystem unter „Mehr“ im Erscheinungsbild</string>
     <string name="b374_n4">Nach einer Neuinstallation fragt die Einführung zuerst, statt automatisch zu starten</string>
     <string name="b374_n5">Einstellungsseiten öffnen sich jetzt immer oben statt an der zuletzt gescrollten Stelle</string>
+    <string name="b375_mem">Speicher</string>
+    <string name="b375_preload">Beim App-Start vorladen</string>
+    <string name="b375_preload_sub">Aus: kein Speicher belegt, bis er gebraucht wird; die erste Sprachnutzung dauert ein paar Sekunden länger</string>
+    <string name="b375_unload">Sprachmodelle entladen</string>
+    <string name="b375_unload_on">Geladen. Tippen gibt den Speicher frei; die Dateien bleiben und werden bei Bedarf neu geladen</string>
+    <string name="b375_unload_off">Derzeit nicht geladen</string>
+    <string name="b375_autospeak_sub">Liest schon während die Antwort entsteht; im Sprachchat wird immer vorgelesen</string>
+    <string name="b375_n1">Sprachmodelle lassen sich entladen, um Speicher freizugeben (Dateien bleiben), und das Vorladen beim App-Start lässt sich abschalten (Einstellungen › Sprache › Speicher)</string>
+    <string name="b375_n2">„Textchats auch vorlesen“ liest jetzt schon, während die Antwort noch entsteht</string>
 </resources>

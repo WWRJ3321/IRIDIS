@@ -117,7 +117,7 @@ class Translator(
     // ---- offline (Bergamot) ----
     private val nativeLock = Mutex()
     private var loadedPack: TranslatePack? = null
-    private var handle = 0L
+    @Volatile private var handle = 0L
 
     // 3.3.4：加载逻辑拆成不加锁的 loadLocked，调用方必须已持有 nativeLock，翻译与释放互斥。
     private fun loadLocked(pack: TranslatePack): Long {
@@ -144,6 +144,9 @@ class Translator(
             emit(out.toString().trimEnd())
         }
     }.flowOn(Dispatchers.IO)
+
+    /** 3.7.5：离线翻译模型是否在内存里。 */
+    val isLoaded: Boolean get() = handle != 0L
 
     /** Frees the offline model (memory pressure / pack deleted). */
     fun release() {

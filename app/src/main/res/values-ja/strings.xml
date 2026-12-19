@@ -2865,4 +2865,13 @@
     <string name="b374_n3">パフォーマンスの折りたたみを廃止。外観のダイナミックアイランド等は下部の「その他」へ</string>
     <string name="b374_n4">新規インストール後、ガイドは自動で始まらず先に確認します</string>
     <string name="b374_n5">設定ページは前回のスクロール位置ではなく常に一番上から開きます</string>
+    <string name="b375_mem">メモリ</string>
+    <string name="b375_preload">アプリ起動時に先に読み込む</string>
+    <string name="b375_preload_sub">オフにすると普段はメモリを使わず、初回の音声利用が数秒遅くなります</string>
+    <string name="b375_unload">音声モデルをアンロード</string>
+    <string name="b375_unload_on">読み込み済み。タップでメモリを解放します（ファイルは残り、次に使うとき自動で読み込みます）</string>
+    <string name="b375_unload_off">現在は読み込まれていません</string>
+    <string name="b375_autospeak_sub">生成しながら読み上げます。音声会話は常に読み上げます</string>
+    <string name="b375_n1">音声モデルをいつでもアンロードしてメモリを解放でき（ファイルは残ります）、起動時の先読みもオフにできます（設定 › 音声 › メモリ）</string>
+    <string name="b375_n2">「テキスト会話も自動で読み上げ」は、返信を生成しながら読み上げるようになりました</string>
 </resources>

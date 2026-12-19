@@ -189,7 +189,7 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     },
                 )
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.settings_ccdd00)) { on -> vm.update { it.copy(autoSpeak = on) } }
+                SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.b375_autospeak_sub)) { on -> vm.update { it.copy(autoSpeak = on) } }
             }
             SectionTitle(I18n.s(R.string.settings_72eff8))
             SettingsGroup {
@@ -258,6 +258,25 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     I18n.s(R.string.settings_959016), s.bargeInVoiceComm,
                     subtitle = I18n.s(R.string.settings_02fac3),
                 ) { on -> vm.update { it.copy(bargeInVoiceComm = on) } }
+            }
+            // 3.7.5（GitHub #39）：语音模型占内存——可以不预加载，也可以随时卸载（文件不删）。
+            SectionTitle(I18n.s(R.string.b375_mem))
+            SettingsGroup {
+                SwitchRow(
+                    I18n.s(R.string.b375_preload), s.voicePreload,
+                    subtitle = I18n.s(R.string.b375_preload_sub),
+                ) { on -> vm.update { it.copy(voicePreload = on) } }
+                Divider()
+                val loaded by vm.voiceLoaded.collectAsStateWithLifecycle()
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    while (true) { vm.refreshVoiceLoaded(); kotlinx.coroutines.delay(1500) }
+                }
+                SettingsRow(
+                    I18n.s(R.string.b375_unload),
+                    subtitle = if (loaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
+                    enabled = loaded,
+                    onClick = if (loaded) vm::unloadVoice else null,
+                )
             }
             CustomTtsSection(vm)
             CloneVoiceSection(vm)

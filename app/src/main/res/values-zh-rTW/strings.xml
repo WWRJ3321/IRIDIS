@@ -2865,4 +2865,13 @@
     <string name="b374_n3">效能頁不再摺疊；外觀頁的靈動島、閒言碎語、經典輸入框、太陽系收進底部「更多」</string>
     <string name="b374_n4">新裝後先問一句要不要看新手引導，不再自動開始</string>
     <string name="b374_n5">進入任何設定頁都從最上面開始，不再停在上次滑到的位置</string>
+    <string name="b375_mem">記憶體</string>
+    <string name="b375_preload">開啟 App 時預先載入</string>
+    <string name="b375_preload_sub">關閉後平時不佔記憶體，第一次用語音時會慢幾秒</string>
+    <string name="b375_unload">卸載語音模型</string>
+    <string name="b375_unload_on">已載入。點一下釋放記憶體，檔案不刪，下次用到時自動載入</string>
+    <string name="b375_unload_off">目前沒有載入，不佔記憶體</string>
+    <string name="b375_autospeak_sub">邊生成邊讀；語音對話總是朗讀</string>
+    <string name="b375_n1">語音模型可以隨時卸載釋放記憶體（檔案不刪），也可以設定開啟 App 時不預先載入（設定 › 語音 › 記憶體）</string>
+    <string name="b375_n2">「文字對話也自動朗讀」改成邊生成邊讀，不用等整條回覆寫完</string>
 </resources>

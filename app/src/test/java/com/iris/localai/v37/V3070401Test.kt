@@ -60,8 +60,7 @@ class V3070401Test {
             for (k in listOf("b374_grp_model", "b374_grp_use", "b374_grp_ext", "b374_grp_ui", "b374_grp_sys", "b374_voice", "b374_more", "b374_tour_ask", "b374_n1", "b374_n4"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
-        assertEquals("3.7.4", UpdateNotes.RELEASES.first().version)
-        assertEquals(5, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(5, UpdateNotes.RELEASES.first { it.version == "3.7.4" }.items.size)
     }
 
     // 第 2 包（3070402）：离开栈的页丢掉滚动位置，下次进来从顶部开始；还在栈里的保留。
