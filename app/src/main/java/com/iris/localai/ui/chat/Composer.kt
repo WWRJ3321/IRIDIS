@@ -363,18 +363,18 @@ fun Composer(
                 // 刚关掉的 [ComposerFold.REOPEN_GUARD_MS] 内不再打开，＋ 就成了开 / 关开关。
                 var closedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
                 val closeMenu = { attachMenu = false; closedAt = android.os.SystemClock.uptimeMillis() }
-                var plusSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+                var plusTop by remember { mutableStateOf(0) }
                 ComposerPill(
                     ComposerText.ATTACH, selected = attachMenu, toggle = false, icon = IrisIcons.Plus, compact = true, showText = false,
-                    modifier = Modifier.onSizeChanged { plusSize = it },
+                    modifier = Modifier.onGloballyPositioned { plusTop = it.boundsInWindow().top.toInt() },
                     onClick = {
                         if (attachMenu) closeMenu()
                         else if (ComposerFold.mayReopen(closedAt, android.os.SystemClock.uptimeMillis())) attachMenu = true
                     },
                 )
                 // 3.7.6（RJ 16:06）：先删掉「用 IRIDIS 相机 / 相册」两项，只留系统的拍照、相册、文件。
-                // 第 4 包（RJ 17:30）：菜单从 ＋ 里「滴」出来（AttachDropMenu），带描边。
-                AttachDropMenu(attachMenu, onDismiss = closeMenu, anchor = plusSize, rows = 3) {
+                // 第 6 包（RJ 18:02 / 18:04）：普通淡入，菜单整个在输入框卡片上面，不和输入框重叠（AttachDropMenu），带描边。
+                AttachDropMenu(attachMenu, onDismiss = closeMenu, liftPx = plusTop - composerTop) {
                     CompactMenuRow(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { closeMenu(); onTakePhoto() }
                     CompactMenuRow(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { closeMenu(); onPickPhotos() }
                     CompactMenuRow(ComposerText.ATTACH_FILES, IrisIcons.Folder) { closeMenu(); onPickFiles() }

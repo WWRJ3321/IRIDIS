@@ -70,18 +70,13 @@ class V3070601Test {
         assertTrue(c.contains("AttachDropMenu(attachMenu") && c.contains("composerFocus.clearFocus()"))
         assertTrue(ComposerFold.dropFocus(modern = true, imeOpen = false, focused = true))
         assertFalse(ComposerFold.dropFocus(modern = true, imeOpen = true, focused = true))
+        // 第 6 包：普通淡入 + 轻放大；菜单底边在输入框卡片顶边上方 8dp
         val G = com.iris.localai.ui.chat.DropMenuGeometry
-        val f0 = G.frame(0f, 40f, 40f, 176f, 144f, 192f, 20f)
-        assertEquals(152f, f0.top, 0.01f); assertEquals(40f, f0.width, 0.01f); assertEquals(40f, f0.height, 0.01f); assertEquals(20f, f0.corner, 0.01f)
-        val f1 = G.frame(1f, 40f, 40f, 176f, 144f, 192f, 20f)
-        assertEquals(0f, f1.top, 0.01f); assertEquals(176f, f1.width, 0.01f); assertEquals(144f, f1.height, 0.01f)
-        val over = G.frame(1.15f, 40f, 40f, 176f, 144f, 192f, 20f)
-        assertTrue(over.top >= 0f && over.width > 0f && over.height > 0f)
-        val under = G.frame(-0.2f, 40f, 40f, 176f, 144f, 192f, 20f)
-        assertTrue(under.width >= 1f && under.height >= 1f && under.corner >= 0f)
-        // 第 5 包：不抢焦点；收起末段先淡掉
-        assertEquals(0f, G.bodyAlpha(0.1f), 0.001f); assertEquals(1f, G.bodyAlpha(0.5f), 0.001f); assertEquals(0f, G.itemsAlpha(0.45f), 0.001f)
+        assertEquals(1000 - 60 - 8 - 150, G.menuTop(plusTop = 1000, liftPx = 60, gapPx = 8, menuH = 150))
+        assertEquals(1000 - 8 - 150, G.menuTop(1000, -5, 8, 150))
+        assertEquals(0.94f, G.scale(0f), 0.001f); assertEquals(1f, G.scale(1.2f), 0.001f)
         val d = src("ui/chat/ComposerAttachDrop.kt")
+        assertTrue(c.contains("liftPx = plusTop - composerTop"))
         assertTrue(d.contains("focusable = false, dismissOnClickOutside = true") && d.contains("BackHandler(enabled = expanded)"))
         // 第 3 包：外框不再整块 animateContentSize，工具排自己 expand/shrink
         assertTrue(c.contains("if (reduce || modern) Modifier else Modifier.animateContentSize") && c.contains("expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top)"))
