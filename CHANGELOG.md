@@ -19,6 +19,7 @@
 - 测试 v37/V3070601Test；旧测试里英文标题断言跟着改。
 - 第 2 包（3070602）RJ 16:48 闪退「Padding must be non-negative」：输入框左右让位的 animateDpAsState 用 Snappy（欠阻尼）会冲到 0 以下；改 Smooth（不过冲）并 coerceAtLeast(0.dp)。
 - 第 3 包（3070603）RJ 17:05 录屏：收起时卡片下面空一截、展开时工具排被裁——外框整块 animateContentSize 在追内容。新输入框外框不再 animateContentSize；工具排用 expandVertically / shrinkVertically（Smooth），文字区那排自己 animateContentSize，改消息横幅也改成展开 / 收起，＋ 和语音贴底边跟着走。
+- 第 4 包（3070604）RJ 17:30：① ＋ 菜单改 AttachDropMenu——从 ＋ 那颗圆用 Bouncy 弹簧长成 ＋ 上方的圆角面板（宽、高、圆角一起变，菜单项后半程淡入，收起 Smooth 原路缩回，带描边），几何 DropMenuGeometry.frame 纯函数、过冲不出负尺寸；② 新输入框键盘收起时还聚焦就 clearFocus（ComposerFold.dropFocus），收起状态不再闪光标。
 
 ## 3.7.5
 
