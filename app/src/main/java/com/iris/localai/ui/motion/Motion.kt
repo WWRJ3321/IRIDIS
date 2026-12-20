@@ -59,6 +59,8 @@ object IrisMotion {
     val Snappy = SpringToken(response = 0.32f, damping = 0.86f)
     /** Large surfaces: pages, drawer, sheets, glass panels. No overshoot. */
     val Smooth = SpringToken(response = 0.45f, damping = 1.0f)
+    /** 4.0.0 Beta2（RJ 12-21「输入框弹出解除折叠的速度快一点」）：输入框展开专用，比 Smooth 快约四成，同样不过冲。 */
+    val Unfold = SpringToken(response = 0.27f, damping = 1.0f)
     /** Things that pop into existence: check marks, the send button, the glass droplet. */
     val Bouncy = SpringToken(response = 0.42f, damping = 0.70f)
     /** Content appearing, list placement, expand / collapse. Soft, barely any overshoot. */

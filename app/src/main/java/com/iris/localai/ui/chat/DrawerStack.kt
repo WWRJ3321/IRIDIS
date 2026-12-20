@@ -52,14 +52,52 @@ object DrawerStack {
     const val CARDS = 2
     /** 滑过卡高的这个比例就换卡。 */
     const val FLIP_FRACTION = 0.22f
-    /** 后面那张平时缩到这么大，跟着拖动放大到 1。 */
-    const val BACK_SCALE = 0.9f
+    /** 进来那张还没到位时的大小。 */
+    const val BACK_SCALE = 0.88f
+    /** 前面那张跟手的比例（带阻尼，不整张跟着走）。 */
+    const val FOLLOW = 0.28f
+    /** 进来那张拖动时从对侧边缘探出来的最大距离（卡高比例）。 */
+    const val PEEK = 0.22f
+    /** 进来那张探出时往后倒的角度（度），到位时回 0。 */
+    const val TILT = 22f
 
     /** 纯判断（单测）：松手时换不换。快速甩也算。 */
     fun flips(dragPx: Float, heightPx: Float, velocityPxS: Float = 0f): Boolean =
         heightPx > 0f && (abs(dragPx) > heightPx * FLIP_FRACTION || abs(velocityPxS) > 1200f)
 
     fun next(front: Int): Int = (front + 1) % CARDS
+
+    /** 一张卡某一刻的样子。 */
+    data class Pose(val dy: Float, val scale: Float, val tiltX: Float, val alpha: Float, val blur: Float, val pivotY: Float = 0.5f)
+
+    /**
+     * 纯函数（单测）：参照小米堆叠小组件录屏逐帧看的——不是交叉淡化。
+     * 拖动时（c=0）：前面那张带阻尼跟手；后面那张在【对侧】边缘从前卡背后斜着探出来（往后倒、缩小、不透明）。
+     * 松手换卡（c 0→1，弹簧略过冲）：进来那张翻到最前，从探出位置压下来、立起来、放大到 1；
+     * 被盖住那张往拖动方向退一点、缩小，最后几帧才隐去（反正已经被盖住）。
+     * @param t 拖动比例 0..1；@param dir 拖动方向 ±1；@param c 换卡进度（可略超 1）。
+     */
+    fun incoming(t: Float, dir: Float, c: Float, h: Float): Pose {
+        val peek = -dir * h * PEEK * easeOut(t)
+        val dy = peek * (1f - c)
+        val scale = BACK_SCALE + (1f - BACK_SCALE) * (0.25f * t + 0.75f * c).coerceAtMost(1.02f)
+        // 远离前卡的那条边往后倒，靠前卡那条边当轴
+        val tilt = dir * TILT * (1f - c.coerceIn(0f, 1f))
+        val alpha = if (c > 0f) 1f else (t / 0.12f).coerceIn(0f, 1f)
+        val blur = if (c > 0f) 6f * (4f * c * (1f - c)).coerceIn(0f, 1f) else 0f
+        return Pose(dy, scale, tilt, alpha, blur, pivotY = if (dir > 0f) 1f else 0f)
+    }
+
+    fun outgoing(drag: Float, dir: Float, c: Float, h: Float): Pose {
+        val held = drag * FOLLOW
+        val cc = c.coerceIn(0f, 1f)
+        val dy = held + (dir * h * 0.08f - held) * cc
+        val scale = 1f - 0.04f * (abs(drag) / h.coerceAtLeast(1f)).coerceIn(0f, 1f) * (1f - cc) - 0.1f * cc
+        val alpha = if (cc < 0.75f) 1f else 1f - (cc - 0.75f) / 0.25f
+        return Pose(dy, scale, 0f, alpha, 0f)
+    }
+
+    private fun easeOut(x: Float): Float { val y = x.coerceIn(0f, 1f); return 1f - (1f - y) * (1f - y) }
 }
 
 @Composable
@@ -70,55 +108,73 @@ internal fun MonitorWorkshopStack(
 ) {
     var front by rememberSaveable { mutableIntStateOf(0) }
     var drag by remember { mutableFloatStateOf(0f) }
+    var dir by remember { mutableFloatStateOf(1f) }
+    /** 换卡进度：0 = 还在拖，1 = 进来那张到位。 */
+    var c by remember { mutableFloatStateOf(0f) }
     var h by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
     val vt = remember { androidx.compose.ui.input.pointer.util.VelocityTracker() }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
     @Composable fun card(i: Int, m: Modifier) = if (i == 0) monitor(m) else workshop(m)
+    fun Modifier.pose(p: DrawerStack.Pose) = graphicsLayer {
+        translationY = p.dy; scaleX = p.scale; scaleY = p.scale
+        rotationX = p.tiltX; alpha = p.alpha
+        cameraDistance = 10f * density
+        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, p.pivotY)
+        if (p.blur > 0.3f && android.os.Build.VERSION.SDK_INT >= 31) {
+            renderEffect = androidx.compose.ui.graphics.BlurEffect(p.blur * density, p.blur * density)
+        } else renderEffect = null
+    }
     Box(
         modifier
             .onSizeChanged { h = it.height.toFloat() }
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
                     onDragStart = { vt.resetTracking() },
-                    onVerticalDrag = { ch, dy -> ch.consume(); vt.addPosition(ch.uptimeMillis, ch.position); drag += dy },
-                    onDragCancel = { scope.launch { animate(drag, 0f, animationSpec = spring()) { v, _ -> drag = v } } },
+                    onVerticalDrag = { ch, dy ->
+                        if (c > 0f) return@detectVerticalDragGestures
+                        ch.consume(); vt.addPosition(ch.uptimeMillis, ch.position)
+                        drag += dy; if (drag != 0f) dir = sign(drag)
+                    },
+                    onDragCancel = { scope.launch { animate(drag, 0f, animationSpec = spring(stiffness = 500f)) { v, _ -> drag = v } } },
                     onDragEnd = {
                         val v = vt.calculateVelocity().y
                         scope.launch {
                             if (DrawerStack.flips(drag, h, v)) {
-                                val dir = if (drag != 0f) sign(drag) else sign(v)
-                                animate(drag, dir * h, animationSpec = tween(170)) { x, _ -> drag = x }
+                                if (drag == 0f && v != 0f) dir = sign(v)
+                                // 弹簧略过冲：进来那张压到位时轻轻一顿，像小米那样
+                                animate(0f, 1f, animationSpec = spring(dampingRatio = 0.72f, stiffness = 420f)) { x, _ -> c = x }
                                 front = DrawerStack.next(front)
-                                drag = 0f
-                            } else animate(drag, 0f, animationSpec = spring()) { x, _ -> drag = x }
+                                c = 0f; drag = 0f
+                            } else animate(drag, 0f, animationSpec = spring(dampingRatio = 0.8f, stiffness = 500f)) { x, _ -> drag = x }
                         }
                     },
                 )
             },
     ) {
         val t = if (h > 0f) (abs(drag) / h).coerceIn(0f, 1f) else 0f
-        // 后面那张：缩小、略往下，跟着拖动放大顶上来
         val back = DrawerStack.next(front)
-        card(back, Modifier.fillMaxSize().graphicsLayer {
-            val s = DrawerStack.BACK_SCALE + (1f - DrawerStack.BACK_SCALE) * t
-            scaleX = s; scaleY = s
-            alpha = 0.35f + 0.65f * t
-        })
-        // 前面那张：跟手移动，越远越淡、越小
-        card(front, Modifier.fillMaxSize().graphicsLayer {
-            translationY = drag
-            val s = 1f - 0.06f * t
-            scaleX = s; scaleY = s
-            alpha = 1f - 0.85f * t
-        })
-        // 右侧两个小点：现在在第几张
+        val inP = DrawerStack.incoming(t, dir, c, h)
+        val outP = DrawerStack.outgoing(drag, dir, c, h)
+        val resting = drag == 0f && c == 0f
+        if (c > 0f) {
+            // 换卡中：被盖住那张在下，进来那张翻到最前
+            card(front, Modifier.fillMaxSize().pose(outP))
+            card(back, Modifier.fillMaxSize().pose(inP))
+        } else {
+            // 拖动中：进来那张在前卡背后探出来；静止时不画它
+            if (!resting) card(back, Modifier.fillMaxSize().pose(inP))
+            card(front, Modifier.fillMaxSize().pose(outP))
+        }
+        // 右侧两个小点：现在在第几张（换卡过半就跟着变）
+        val shown = if (c >= 0.5f) back else front
         Column(
             Modifier.align(Alignment.CenterEnd).padding(end = 3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             repeat(DrawerStack.CARDS) { i ->
-                Box(Modifier.size(width = 3.dp, height = if (i == front) 9.dp else 3.dp).clip(CircleShape)
-                    .background(Iris.colors.textTertiary.copy(alpha = if (i == front) 0.8f else 0.4f)))
+                Box(Modifier.size(width = 3.dp, height = if (i == shown) 9.dp else 3.dp).clip(CircleShape)
+                    .background(Iris.colors.textTertiary.copy(alpha = if (i == shown) 0.8f else 0.4f)))
             }
         }
     }

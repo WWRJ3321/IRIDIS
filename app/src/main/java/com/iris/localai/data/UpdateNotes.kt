@@ -28,6 +28,8 @@ object UpdateNotes {
             f(R.string.b402_n3, "语音输入自动美化：去掉「嗯、呃」和重复的词，补上标点"),
             f(R.string.b402_n4, "圣诞雪加上六角雪花"),
             f(R.string.b402_n5, "LiteRT-LM 引擎升级到 0.21.0：长回复不再 10 分钟超时，停止生成不再卡死，GPU 更省内存；装过旧版会提示一键更新"),
+            f(R.string.b402_n6, "工坊卡换卡动画重做：下一张从边缘斜着探出、翻到最前压下来，不再是淡入淡出；输入框展开更快"),
+            f(R.string.b402_n7, "默认推荐 Spark X2.6 1.7B + Gemma 4 E2B；Gemma 系列默认用官方 LiteRT 格式"),
         )),
         // 4.0.0 Beta1（RJ 12-20「今天就做 V4.0.0 Beta1」）：V4 更新开屏、圣诞彩蛋、文件页去卡片视图；含 3.7.8
         Release("4.0.0 Beta1", listOf(

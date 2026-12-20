@@ -2941,4 +2941,6 @@
     <string name="b402_cmp_ask_title">コンポーネントの更新</string>
     <string name="b402_cmp_ask_msg">%1$s に新しいバージョンがあります（合計 %2$s）。使うには更新が必要です。今ダウンロードしますか？</string>
     <string name="b402_n5">LiteRT-LM エンジンを 0.21.0 に更新：長い返信が10分でタイムアウトしない、停止で固まらない、GPU のメモリ使用量減。旧版にはワンタップ更新を案内</string>
+    <string name="b402_n6">ワークショップのカード切替アニメを刷新：次のカードが端から傾いて現れ、前面に倒れ込みます（フェードではありません）。入力欄の展開も高速化</string>
+    <string name="b402_n7">おすすめを Spark X2.6 1.7B + Gemma 4 E2B に変更。Gemma は公式 LiteRT 形式を既定に</string>
 </resources>

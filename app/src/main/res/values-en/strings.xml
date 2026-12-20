@@ -2941,4 +2941,6 @@
     <string name="b402_cmp_ask_title">Component update</string>
     <string name="b402_cmp_ask_msg">%1$s has a new version (%2$s total) and needs updating before use. Download now?</string>
     <string name="b402_n5">LiteRT-LM engine updated to 0.21.0: long replies no longer time out after 10 minutes, stopping no longer hangs, GPU uses less memory; older installs get a one-tap update prompt</string>
+    <string name="b402_n6">New card-stack animation for Workshop: the next card tilts out from the edge and flips to the front instead of cross-fading; the input box expands faster</string>
+    <string name="b402_n7">Default picks are now Spark X2.6 1.7B + Gemma 4 E2B; Gemma models default to the official LiteRT format</string>
 </resources>

@@ -2941,4 +2941,6 @@
     <string name="b402_cmp_ask_title">元件有更新</string>
     <string name="b402_cmp_ask_msg">%1$s 有新版本（共 %2$s），更新後才能繼續用。現在下載嗎？</string>
     <string name="b402_n5">LiteRT-LM 引擎升級到 0.21.0：長回覆不再 10 分鐘超時，停止生成不再卡死，GPU 更省記憶體；裝過舊版會提示一鍵更新</string>
+    <string name="b402_n6">工坊卡換卡動畫重做：下一張從邊緣斜著探出、翻到最前壓下來，不再是淡入淡出；輸入框展開更快</string>
+    <string name="b402_n7">預設推薦 Spark X2.6 1.7B + Gemma 4 E2B；Gemma 系列預設用官方 LiteRT 格式</string>
 </resources>

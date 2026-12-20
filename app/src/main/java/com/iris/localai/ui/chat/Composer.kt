@@ -502,7 +502,7 @@ fun Composer(
         // 和外层 animateContentSize 同一个弹簧（Snappy），左右让位和高度一起到位
         val sideSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
             // 3.7.6 第 2 包（RJ 16:48 闪退「Padding must be non-negative」）：Snappy 会冲过 0 变负数；改不冲过头的 Smooth，取值再锁 ≥ 0
-            if (reduce) androidx.compose.animation.core.snap() else IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
+            if (reduce) androidx.compose.animation.core.snap() else if (toolsShown) IrisMotion.Unfold.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold) else IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
         val fieldStart by androidx.compose.animation.core.animateDpAsState(
             if (!modern || toolsShown) 0.dp else plusSide, sideSpec, label = "fieldStart")
         val fieldEnd by androidx.compose.animation.core.animateDpAsState(
@@ -623,7 +623,8 @@ fun Composer(
             visible = toolsShown,
             // 3.7.6 第 3 包：高度由工具排自己展开 / 收起（外框不再另外追），＋ 和语音贴着底边一起走；和左右让位同一条 Smooth 弹簧。
             enter = if (reduce) fadeIn(IrisMotion.enter())
-                else androidx.compose.animation.expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.enter()),
+                // 4.0.0 Beta2（RJ 12-21）：展开改用更快的 Unfold 弹簧（收起仍是 Smooth）
+                else androidx.compose.animation.expandVertically(IrisMotion.Unfold.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.Unfold.float()),
             exit = if (reduce) fadeOut(IrisMotion.exit())
                 else androidx.compose.animation.shrinkVertically(IrisMotion.Smooth.size(), shrinkTowards = Alignment.Top) + fadeOut(IrisMotion.exit()),
         ) {

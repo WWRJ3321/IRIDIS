@@ -2941,4 +2941,6 @@
     <string name="b402_cmp_ask_title">Actualización de componentes</string>
     <string name="b402_cmp_ask_msg">%1$s tiene una versión nueva (%2$s en total) y hay que actualizarla para usarla. ¿Descargar ahora?</string>
     <string name="b402_n5">Motor LiteRT-LM actualizado a 0.21.0: las respuestas largas ya no caducan a los 10 minutos, detener ya no se cuelga y la GPU usa menos memoria; si tenías la versión anterior, se ofrece actualizar con un toque</string>
+    <string name="b402_n6">Nueva animación de la pila del Taller: la siguiente tarjeta asoma inclinada por el borde y pasa al frente en vez de fundirse; el cuadro de texto se despliega más rápido</string>
+    <string name="b402_n7">Recomendados por defecto: Spark X2.6 1.7B + Gemma 4 E2B; los modelos Gemma usan por defecto el formato oficial LiteRT</string>
 </resources>
