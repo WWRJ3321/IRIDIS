@@ -107,6 +107,14 @@ class V4000001Test {
         listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 24) }
     }
 
+    @Test fun introCardPlainWhite() {
+        // RJ 12-20：卡片纯白、无彩色光晕；滚动数字上下边缘渐隐；键盘慢半拍诊断日志
+        val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
+        assertFalse(v.contains("radialGradient"))
+        assertTrue(v.contains("else Color.White\n") && v.contains("BlendMode.DstIn"))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/chat/Composer.kt").contains("\"IrisIme\""))
+    }
+
     @Test fun componentsSlimApk() {
         // 第7包（RJ 12-20）：LiteRT-LM、语音、骁龙 NPU 改为组件下载；ML Kit 砍掉；dex 压缩
         val C = com.iris.localai.components.Components

@@ -1,5 +1,6 @@
 package com.iris.localai.ui.chat
 
+import kotlinx.coroutines.flow.first
 import com.iris.localai.data.HomeItem
 import com.iris.localai.data.HomeLayout
 import androidx.compose.runtime.key
@@ -289,6 +290,20 @@ fun Composer(
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val imeNow = androidx.compose.foundation.layout.WindowInsets.imeAnimationTarget.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     val touring = com.iris.localai.ui.tour.LocalTour.current?.active == true
+    // 4.0.0（RJ 12-20「概率性键盘先上来、输入框慢半拍」，难复现）：诊断日志。键盘目标已打开，
+    // 400 ms 后输入框跟随的实际键盘高度还是 0，就记一条 IrisIme（设置 › 诊断 › 导出日志能看到）。
+    val imeCurNow = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+    val imeCurRef = androidx.compose.runtime.rememberUpdatedState(imeCurNow)
+    androidx.compose.runtime.LaunchedEffect(imeNow) {
+        if (!imeNow) return@LaunchedEffect
+        val t0 = android.os.SystemClock.uptimeMillis()
+        kotlinx.coroutines.delay(400)
+        if (imeCurRef.value == 0) {
+            android.util.Log.w("IrisIme", "键盘已打开但输入框未跟上：400ms 后 ime inset=0（focused=$fieldFocused）")
+            val got = kotlinx.coroutines.withTimeoutOrNull(3000) { androidx.compose.runtime.snapshotFlow { imeCurRef.value }.first { it > 0 } }
+            android.util.Log.w("IrisIme", "输入框跟上用时 ${android.os.SystemClock.uptimeMillis() - t0}ms（inset=${got ?: 0}）")
+        }
+    }
     // 3.7.6 第 4 包（RJ 17:30「不在输入框里、折叠状态就别显示一闪一闪的光标」）：键盘收起时让输入框失焦，光标就不再闪。
     val composerFocus = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.runtime.LaunchedEffect(imeNow) { if (ComposerFold.dropFocus(modern, imeNow, fieldFocused)) composerFocus.clearFocus() }

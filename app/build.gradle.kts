@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -27,11 +30,11 @@ val sherpaNoJni: File = run {
     val out = layout.buildDirectory.file("sherpa/sherpa-onnx-1.13.8-nojni.aar").get().asFile
     if (src.isFile && (!out.isFile || out.lastModified() < src.lastModified())) {
         out.parentFile.mkdirs()
-        java.util.zip.ZipFile(src).use { zin ->
-            java.util.zip.ZipOutputStream(out.outputStream()).use { zout ->
-                for (e in zin.entries()) {
+        ZipFile(src).use { zin ->
+            ZipOutputStream(out.outputStream()).use { zout ->
+                for (e in zin.entries().toList()) {
                     if (e.name.startsWith("jni/")) continue
-                    zout.putNextEntry(java.util.zip.ZipEntry(e.name))
+                    zout.putNextEntry(ZipEntry(e.name))
                     if (!e.isDirectory) zin.getInputStream(e).use { it.copyTo(zout) }
                     zout.closeEntry()
                 }

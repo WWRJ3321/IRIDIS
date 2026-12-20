@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -146,7 +147,8 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
             a.await(); b.await()
         }
     }
-    val cardBg = if (c.isDark) Color(0xFF1C1C1E).copy(alpha = 0.82f) else Color.White.copy(alpha = 0.86f)
+    // RJ 12-20：卡片用纯净的白（深色用纯深灰），不透明、背后不带彩光
+    val cardBg = if (c.isDark) Color(0xFF1C1C1E) else Color.White
     val items = listOf(
         IrisIcons.Spark to I18n.s(R.string.v4i_h1),
         IrisIcons.Cube to I18n.s(R.string.v4i_h2),
@@ -167,7 +169,7 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
                 .widthIn(max = 340.dp)
                 .fillMaxWidth()
                 .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 48.dp.toPx(); val k = 0.96f + 0.04f * enter.value; scaleX = k; scaleY = k }
-                .shadow(24.dp, RoundedCornerShape(32.dp), ambientColor = BrandA.copy(alpha = 0.25f), spotColor = BrandA.copy(alpha = 0.25f))
+                .shadow(24.dp, RoundedCornerShape(32.dp), ambientColor = Color.Black.copy(alpha = 0.12f), spotColor = Color.Black.copy(alpha = 0.12f))
                 .background(cardBg, RoundedCornerShape(32.dp))
                 .border(1.dp, Color.White.copy(alpha = if (c.isDark) 0.08f else 0.6f), RoundedCornerShape(32.dp))
                 .padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 22.dp),
@@ -180,12 +182,6 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.Bottom) {
             Box(contentAlignment = Alignment.CenterStart) {
-                // 光晕：跟着滚动慢慢亮起来
-                Box(
-                    Modifier.size(width = 200.dp, height = 120.dp)
-                        .graphicsLayer { alpha = 0.25f + 0.75f * roll.value }
-                        .background(Brush.radialGradient(listOf(BrandA.copy(alpha = if (c.isDark) 0.32f else 0.20f), BrandB.copy(alpha = 0.08f), Color.Transparent)))
-                )
                 RollingNumber(V4Intro.fullNumber(fromVersion), V4Intro.fullNumber(toVersion), roll.value)
             }
             // RJ 12-20 圈图：大蓝字就是完整的 4.0.0，后面跟一个小一点的 Beta1（同一行，不另开一块）
@@ -248,7 +244,23 @@ private fun RollingNumber(from: String, to: String, progress: Float, modifier: M
                 val steps = chars.size - 1
                 // 滚动时竖向带一点动态模糊，停下来就清晰（Android 12 以下 blur 不生效，照样能看）
                 val mb = (kotlin.math.sin(p * Math.PI).toFloat() * 4f).coerceAtLeast(0f)
-                Box(Modifier.height(cell).clipToBounds().then(if (mb > 0.05f) Modifier.blur(radiusX = 0.dp, radiusY = mb.dp) else Modifier)) {
+                // RJ 12-20 录屏：数字在硬边窗口里被切成半个。滚动时上下边缘渐隐（数字淡入淡出），停稳后遮罩消失、字完整。
+                val fade = kotlin.math.min(p / 0.05f, (1f - p) / 0.15f).coerceIn(0f, 1f)
+                Box(
+                    Modifier.height(cell).clipToBounds()
+                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            if (fade > 0.01f) {
+                                val edge = Color.Black.copy(alpha = 1f - fade)
+                                drawRect(
+                                    Brush.verticalGradient(0f to edge, 0.22f to Color.Black, 0.78f to Color.Black, 1f to edge),
+                                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                )
+                            }
+                        }
+                        .then(if (mb > 0.05f) Modifier.blur(radiusX = 0.dp, radiusY = mb.dp) else Modifier),
+                ) {
                     Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset { IntOffset(0, -(p * steps * cellPx).toInt()) }) {
                         chars.forEach { ch -> Box(Modifier.height(cell), contentAlignment = Alignment.Center) { Text(ch.toString(), style = style) } }
                     }
