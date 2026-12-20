@@ -184,13 +184,15 @@ fun ChatScreen(
     onOpenApi: () -> Unit,
     /** 3.5.1 第 2 包：侧边栏「监控」格 → 设置 › 性能与资源（原「我」格入口在设置 › 上下文 · 记忆 · 知识库）。 */
     onOpenPerformance: () -> Unit = {},
+    /** 4.0.0 Beta2：侧边栏堆叠卡「工坊」。 */
+    onOpenWorkshop: () -> Unit = {},
 ) {
     // 对话文字大小：只给对话页提供倍数（消息、思考块、输入框读它），其余页面保持 1f。
     val textScale by vm.settings.collectAsStateWithLifecycle()
     androidx.compose.runtime.CompositionLocalProvider(
         com.iris.localai.ui.theme.LocalChatTextScale provides com.iris.localai.data.ChatTextScale.factor(textScale.chatTextScale),
     ) {
-        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenPerformance)
+        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenPerformance, onOpenWorkshop)
     }
 }
 
@@ -206,6 +208,7 @@ private fun ChatScreenContent(
     onOpenApi: () -> Unit,
     onOpenToolbox: () -> Unit = {},
     onOpenPerformance: () -> Unit = {},
+    onOpenWorkshop: () -> Unit = {},
 ) {
     val c = Iris.colors
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -467,8 +470,6 @@ private fun ChatScreenContent(
 
     androidx.compose.runtime.CompositionLocalProvider(LocalGlassHaze provides haze) {
     val trash by vm.trash.collectAsStateWithLifecycle()
-    // 4.0.0 Beta2：抽屉开着时左滑是关抽屉，不翻到工坊
-    LaunchedEffect(drawer.targetValue, drawer.currentValue) { com.iris.localai.ui.v4.WorkshopNav.chatDrawerOpen = drawer.isOpen || drawer.targetValue == androidx.compose.material3.DrawerValue.Open }
     ModalNavigationDrawer(
         drawerState = drawer,
         scrimColor = LARGE_SCRIM,
@@ -491,6 +492,7 @@ private fun ChatScreenContent(
                 onToolbox = { leaveViaDrawer(onOpenToolbox) },
                 onCharacters = { leaveViaDrawer(onOpenCharacters) },
                 onMonitor = { leaveViaDrawer(onOpenPerformance) },
+                onWorkshop = { leaveViaDrawer(onOpenWorkshop) },
                 monitorReady = ui.readyModel?.displayName,
                 monitorLoading = (ui.engine as? com.iris.localai.engine.EngineState.Loading)?.model?.displayName,
                 monitorGenerating = ui.isGenerating || backgroundRunId != null,

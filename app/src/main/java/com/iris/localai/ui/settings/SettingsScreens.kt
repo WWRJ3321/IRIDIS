@@ -152,7 +152,7 @@ import kotlin.math.roundToInt
  * with rarely used items folded under 「高级」. No storage key or default value changed.
  */
 /** DEVELOPER = 开发者选项 (reached from 关于 IRIDIS); CONTEXT and MEMORY open the same 「记忆与上下文」 page. */
-enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN, COMPONENTS }
+enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN, COMPONENTS, WORKSHOP }
 
 private val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to I18n.s(R.string.settings_71bbc7), ThemeMode.LIGHT to I18n.s(R.string.settings_48d0a0), ThemeMode.DARK to I18n.s(R.string.settings_41e8e8))
 
@@ -324,7 +324,7 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
             // 4.0.0 Beta2：工坊 = 第二主页，这里也能进
             SectionTitle(I18n.s(R.string.b374_grp_sys))
             SettingsGroup {
-                NavItem(I18n.s(R.string.b402_ws), I18n.s(R.string.b402_ws_sub), IrisIcons.Spark) { com.iris.localai.ui.v4.WorkshopNav.open.value = true; onBack() }
+                NavItem(I18n.s(R.string.b402_ws), I18n.s(R.string.b402_ws_sub), IrisIcons.Spark) { onOpen(SettingsPage.WORKSHOP) }
                 Divider()
                 NavItem(I18n.s(R.string.settings_5b7998), SettingsText.STORAGE, IrisIcons.Storage) { onOpen(SettingsPage.STORAGE) }
                 Divider()

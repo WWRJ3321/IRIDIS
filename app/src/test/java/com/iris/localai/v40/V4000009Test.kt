@@ -3,6 +3,7 @@ package com.iris.localai.v40
 import com.iris.localai.data.UpdateNotes
 import com.iris.localai.engine.resources.LongTask
 import com.iris.localai.ui.v4.ChristmasSnow
+import com.iris.localai.ui.chat.DrawerStack
 import com.iris.localai.ui.v4.WorkshopNav
 import com.iris.localai.voice.DictationPolish
 import org.junit.Assert.*
@@ -20,7 +21,7 @@ class V4000009Test {
         assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta2\""))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
-            listOf("b402_n1", "b402_n4", "b402_lt_title", "b402_lt_paused", "b402_dp_title", "b402_ws", "b402_ws_u1p", "b402_ws_l6s").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
+            listOf("b402_n1", "b402_n4", "b402_lt_title", "b402_lt_paused", "b402_dp_title", "b402_ws", "b402_ws_u1p", "b402_ws_l6s", "b402_ws_card").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
         }
     }
 
@@ -72,16 +73,15 @@ class V4000009Test {
         assertEquals("", DictationPolish.polish("嗯"))
     }
 
-    @Test fun workshop() {
-        assertTrue(WorkshopNav.isPageSwipe(-40f, 5f, 20f))
-        assertFalse(WorkshopNav.isPageSwipe(-40f, 30f, 20f))
-        assertFalse(WorkshopNav.isPageSwipe(40f, 0f, 20f))
-        assertTrue(WorkshopNav.settleToWorkshop(0.1f, -1500f))
-        assertTrue(WorkshopNav.settleToWorkshop(0.5f, 0f))
-        assertFalse(WorkshopNav.settleToWorkshop(0.2f, 0f))
-        assertFalse(WorkshopNav.settleToWorkshop(0.6f, 1500f))
+    @Test fun workshopStack() {
+        // RJ 16:15：不要左滑进工坊；侧边栏监控卡和工坊卡堆叠，上下滑换
+        assertTrue(DrawerStack.flips(30f, 100f)); assertFalse(DrawerStack.flips(10f, 100f))
+        assertTrue(DrawerStack.flips(5f, 100f, -2000f)); assertFalse(DrawerStack.flips(50f, 0f))
+        assertEquals(1, DrawerStack.next(0)); assertEquals(0, DrawerStack.next(1))
         assertEquals(5, WorkshopNav.USEFUL.size); assertEquals(3, WorkshopNav.FUN.size); assertEquals(6, WorkshopNav.LESSONS.size)
-        assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("HomePager("))
+        val main = src("app/src/main/java/com/iris/localai/ui/MainActivity.kt")
+        assertFalse(main.contains("HomePager(")); assertTrue(main.contains("Route.WORKSHOP -> com.iris.localai.ui.v4.WorkshopScreen("))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/chat/HistoryDrawer.kt").contains("MonitorWorkshopStack("))
     }
 
     @Test fun snowflakes() {

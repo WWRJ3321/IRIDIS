@@ -2931,8 +2931,9 @@
     <string name="b402_ws_f4">Schnee fallen lassen</string>
     <string name="b402_ws_f4s">Zurück zum Chat für Weihnachtsschnee</string>
     <string name="b402_ws_open">Werkstatt öffnen</string>
-    <string name="b402_n1">Werkstatt: im Chat nach links wischen – Anleitungen, Modell-Grundlagen, Benchmark, Geräteinfos und Ideen</string>
+    <string name="b402_n1">Werkstatt: in der Seitenleiste die Monitor-Karte nach oben oder unten wischen – Anleitungen, Grundlagen, Benchmark, Geräteinfos und Ideen</string>
     <string name="b402_n2">Langzeitmodus: pausiert bei 43 °C und entlädt, schreibt bei 40 °C automatisch weiter</string>
     <string name="b402_n3">Diktat glätten: entfernt Füllwörter und Wiederholungen, ergänzt Satzzeichen</string>
     <string name="b402_n4">Weihnachtsschnee jetzt mit sechszackigen Flocken</string>
+    <string name="b402_ws_card">Tipps · Benchmark · Spaß</string>
 </resources>

@@ -2931,8 +2931,9 @@
     <string name="b402_ws_f4">Let it snow</string>
     <string name="b402_ws_f4s">Back to the chat for a Christmas snowfall</string>
     <string name="b402_ws_open">Open the workshop</string>
-    <string name="b402_n1">Workshop: swipe left from the chat for how-tos, model basics, benchmark, phone info and things to try</string>
+    <string name="b402_n1">Workshop: swipe the monitor card in the sidebar up or down to reveal it – how-tos, model basics, benchmark, phone info and things to try</string>
     <string name="b402_n2">Long-task mode: pauses and unloads at 43°C mid-reply, then continues automatically at 40°C</string>
     <string name="b402_n3">Dictation tidy-up: removes fillers and repeated words and adds punctuation</string>
     <string name="b402_n4">Christmas snow now has six-pointed snowflakes</string>
+    <string name="b402_ws_card">Guides · benchmark · fun</string>
 </resources>

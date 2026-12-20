@@ -1,33 +1,15 @@
 package com.iris.localai.ui.v4
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.iris.localai.I18n
 import com.iris.localai.R
@@ -42,23 +24,12 @@ import com.iris.localai.ui.components.SettingsRow
 import com.iris.localai.ui.components.SubpageScaffold
 import com.iris.localai.ui.icons.IrisIcons
 import com.iris.localai.ui.theme.IrisDimens
-import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 /**
- * 4.0.0 Beta2 工坊 = 第二主页（RJ 12-20 15:26 / 15:27）：对话页往左滑到工坊，往右滑或返回键回对话。
+ * 4.0.0 Beta2 工坊 = 第二主页（RJ 12-20 15:26 / 15:27）。入口：侧边栏监控卡后面叠着的工坊卡（RJ 16:15，取代左滑），设置 › 系统 › 工坊。
  * 内容：食用方式、模型教学、跑分、个人信息、实用、好玩。
  */
 object WorkshopNav {
-    /** 对话页的历史抽屉开着时不翻页（左滑是关抽屉）。ChatScreen 写。 */
-    @Volatile var chatDrawerOpen = false
-    /** 设置里「工坊」行：回到主页并翻到工坊。 */
-    val open = kotlinx.coroutines.flow.MutableStateFlow(false)
-
-    /** 纯判断（单测）：横向左滑过了阈值、且明显比竖向多，才算翻页手势。 */
-    fun isPageSwipe(dx: Float, dy: Float, slop: Float): Boolean = dx < -slop && abs(dx) > 2 * abs(dy)
-    /** 松手：快速左甩或拖过 35% 去工坊，否则回对话。 */
-    fun settleToWorkshop(position: Float, velocityX: Float): Boolean = velocityX < -800f || (velocityX < 800f && position > 0.35f)
 
     /** 「实用 / 好玩」的提示词：放进输入框，不直接发。 */
     data class Idea(val title: Int, val prompt: Int)
@@ -78,62 +49,6 @@ object WorkshopNav {
     )
 
     fun gb(bytes: Long): String = String.format(java.util.Locale.ROOT, "%.1f GB", bytes / 1_073_741_824.0)
-}
-
-/** 主页两页：0 = 对话，1 = 工坊。 */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun HomePager(chat: @Composable () -> Unit, workshop: @Composable (back: () -> Unit) -> Unit) {
-    val pager = rememberPagerState { 2 }
-    val scope = rememberCoroutineScope()
-    val slop = LocalViewConfiguration.current.touchSlop
-    val focus = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val back: () -> Unit = { scope.launch { pager.animateScrollToPage(0) } }
-    LaunchedEffect(Unit) { WorkshopNav.open.collect { if (it) { WorkshopNav.open.value = false; pager.animateScrollToPage(1) } } }
-    LaunchedEffect(pager.currentPage) { if (pager.currentPage == 1) { focus.clearFocus(); keyboard?.hide() } }
-    BackHandler(enabled = pager.currentPage == 1) { back() }
-    Box(Modifier.fillMaxSize().pointerInput(pager) { swipeToWorkshop(pager, slop, scope) }) {
-        HorizontalPager(
-            pager,
-            // 对话页里有抽屉的横滑，翻到工坊由上面的手势接管；在工坊上正常右滑回来。
-            userScrollEnabled = pager.currentPage == 1,
-            beyondViewportPageCount = 1,
-            key = { it },
-        ) { page -> if (page == 0) chat() else workshop(back) }
-    }
-}
-
-private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.swipeToWorkshop(pager: PagerState, slop: Float, scope: kotlinx.coroutines.CoroutineScope) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        if (pager.currentPage != 0 || pager.isScrollInProgress || WorkshopNav.chatDrawerOpen) return@awaitEachGesture
-        var dx = 0f; var dy = 0f; var taking = false
-        val vt = VelocityTracker()
-        vt.addPosition(down.uptimeMillis, down.position)
-        while (true) {
-            val ev = awaitPointerEvent(PointerEventPass.Initial)
-            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-            vt.addPosition(ch.uptimeMillis, ch.position)
-            if (!ch.pressed) {
-                if (taking) {
-                    val pos = pager.currentPage + pager.currentPageOffsetFraction
-                    val go = WorkshopNav.settleToWorkshop(pos, vt.calculateVelocity().x)
-                    scope.launch { pager.animateScrollToPage(if (go) 1 else 0) }
-                }
-                break
-            }
-            val d = ch.positionChange()
-            if (!taking) {
-                dx += d.x; dy += d.y
-                if (abs(dy) > slop && abs(dy) >= abs(dx)) break      // 竖着滑：交给列表
-                if (dx > slop) break                                 // 右滑：交给抽屉
-                if (WorkshopNav.isPageSwipe(dx, dy, slop)) taking = true else continue
-            }
-            ch.consume()
-            pager.dispatchRawDelta(-d.x)
-        }
-    }
 }
 
 @Composable

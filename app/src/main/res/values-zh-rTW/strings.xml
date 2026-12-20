@@ -2931,8 +2931,9 @@
     <string name="b402_ws_f4">下一場雪</string>
     <string name="b402_ws_f4s">回到對話頁看一場聖誕雪</string>
     <string name="b402_ws_open">開啟工坊</string>
-    <string name="b402_n1">工坊：對話頁往左滑，食用方式、模型教學、跑分、本機資訊和好用好玩的玩法都在這</string>
+    <string name="b402_n1">工坊：側邊欄左上的監控卡上下滑，翻出工坊卡，食用方式、模型教學、跑分、本機資訊和好用好玩的都在裡面</string>
     <string name="b402_n2">長任務模式：回覆寫到一半手機到 43°C 先暫停解除安裝，降到 40°C 自動接著寫</string>
     <string name="b402_n3">語音輸入自動美化：去掉「嗯、呃」和重複的詞，補上標點</string>
     <string name="b402_n4">聖誕雪加上六角雪花</string>
+    <string name="b402_ws_card">教程 · 跑分 · 好玩的</string>
 </resources>

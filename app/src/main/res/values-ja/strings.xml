@@ -2931,8 +2931,9 @@
     <string name="b402_ws_f4">雪を降らせる</string>
     <string name="b402_ws_f4s">チャットに戻ってクリスマスの雪を</string>
     <string name="b402_ws_open">工房を開く</string>
-    <string name="b402_n1">工房：チャットから左へスワイプ。使い方、モデルの基礎、ベンチマーク、端末情報、試せること</string>
+    <string name="b402_n1">工房：サイドバーのモニターカードを上下にスワイプすると出てきます。使い方、モデルの基礎、ベンチマーク、端末情報、試せること</string>
     <string name="b402_n2">長時間タスクモード：返信中に43°Cで一時停止・解放し、40°Cで自動的に続きを書きます</string>
     <string name="b402_n3">音声入力の自動整形：「えー」や繰り返しを消し、句読点を補います</string>
     <string name="b402_n4">クリスマスの雪に六角形の雪の結晶を追加</string>
+    <string name="b402_ws_card">使い方・ベンチ・遊び</string>
 </resources>

@@ -181,6 +181,8 @@ fun HistoryDrawer(
     onCharacters: () -> Unit = {},
     /** 3.5.1 第 2 包：左上「监控」格（→ 设置 › 性能与资源）。原「我」格入口在「设置 › 上下文 · 记忆 · 知识库」。 */
     onMonitor: () -> Unit = {},
+    /** 4.0.0 Beta2：堆叠里的「工坊」卡 → 工坊页。 */
+    onWorkshop: () -> Unit = {},
     /** 监控格的应用状态：已加载模型名 / 正在加载的模型名 / 是否在生成。 */
     monitorReady: String? = null,
     monitorLoading: String? = null,
@@ -327,10 +329,14 @@ fun HistoryDrawer(
                 horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
                 for (t in DrawerBento.TOP_ORDER) when (t) {
-                    DrawerBento.TopCard.MONITOR -> MonitorCard(
-                        bento, open, DrawerMonitor.model(monitorReady, monitorLoading), monitorLoading ?: monitorReady,
-                        monitorGenerating, apiRunning, onMonitor,
+                    // 4.0.0 Beta2：监控卡和工坊卡叠在一起，上下滑换（DrawerStack.kt）
+                    DrawerBento.TopCard.MONITOR -> MonitorWorkshopStack(
                         Modifier.weight(DrawerBento.weight(t)).fillMaxHeight(),
+                        monitor = { m -> MonitorCard(
+                            bento, open, DrawerMonitor.model(monitorReady, monitorLoading), monitorLoading ?: monitorReady,
+                            monitorGenerating, apiRunning, onMonitor, m,
+                        ) },
+                        workshop = { m -> WorkshopCard(bento, onWorkshop, m) },
                     )
                     DrawerBento.TopCard.SEARCH -> Column(
                         Modifier.weight(DrawerBento.weight(t)).fillMaxHeight().bentoCard(bento).padding(pad),

@@ -2931,8 +2931,9 @@
     <string name="b402_ws_f4">Que nieve</string>
     <string name="b402_ws_f4s">Vuelve al chat para ver nevar en Navidad</string>
     <string name="b402_ws_open">Abrir el taller</string>
-    <string name="b402_n1">Taller: desliza a la izquierda desde el chat para guías, lo básico de modelos, benchmark, info del teléfono e ideas</string>
+    <string name="b402_n1">Taller: desliza arriba o abajo la tarjeta de monitor de la barra lateral – guías, lo básico, benchmark, info del teléfono e ideas</string>
     <string name="b402_n2">Modo de tareas largas: a 43 °C pausa y descarga, a 40 °C sigue escribiendo solo</string>
     <string name="b402_n3">Pulir dictado: quita muletillas y repeticiones y añade puntuación</string>
     <string name="b402_n4">La nieve navideña ahora tiene copos de seis puntas</string>
+    <string name="b402_ws_card">Guías · benchmark · juegos</string>
 </resources>
