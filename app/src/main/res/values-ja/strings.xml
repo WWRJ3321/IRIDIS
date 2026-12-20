@@ -2843,4 +2843,6 @@
     <string name="b400_n2">クリスマスのイースターエッグ：12 月 24～26 日に開くとホームに雪が舞います</string>
     <string name="b400_n3">「ファイル」ページのカード表示を廃止し、リストのみに</string>
     <string name="b400_n4">MNN エンジンを 3.6.2 に更新：11 月以降に再エクスポートされた MNN モデル（Qwen3.5 など）がクラッシュせず読み込めます</string>
+    <string name="v4i_replay">V4 の紹介をもう一度見る</string>
+    <string name="v4i_replay_sub">「V4 にアップデート」画面と更新内容をもう一度表示</string>
 </resources>

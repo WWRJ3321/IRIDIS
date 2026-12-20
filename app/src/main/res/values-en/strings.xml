@@ -2843,4 +2843,6 @@
     <string name="b400_n2">Christmas easter egg: open the app on Dec 24–26 and it snows on the home screen for a while</string>
     <string name="b400_n3">Files page: the card view is gone, list only</string>
     <string name="b400_n4">MNN engine updated to 3.6.2: MNN models re-exported since November (e.g. Qwen3.5) now load instead of crashing</string>
+    <string name="v4i_replay">Replay V4 intro</string>
+    <string name="v4i_replay_sub">Show the “V4 is here” screen and release notes again</string>
 </resources>

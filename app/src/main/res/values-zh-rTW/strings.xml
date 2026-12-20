@@ -2843,4 +2843,6 @@
     <string name="b400_n2">聖誕彩蛋：12 月 24～26 日打開 App，主頁會飄一陣雪</string>
     <string name="b400_n3">「檔案」頁去掉卡片檢視，只保留列表</string>
     <string name="b400_n4">MNN 引擎升級到 3.6.2：Qwen3.5 等 11 月後重新匯出的 MNN 模型能正常載入，不再閃退</string>
+    <string name="v4i_replay">重看 V4 開屏</string>
+    <string name="v4i_replay_sub">再放一次「V4 更新了」和更新說明</string>
 </resources>

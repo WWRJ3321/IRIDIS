@@ -58,6 +58,9 @@ import kotlinx.coroutines.delay
  */
 object V4Intro {
     /** "3.7.8 Beta2-full" → 3；解析不了返回 -1。 */
+    const val START_DELAY_MS = 500L
+    const val ROLL_MS = 1800
+
     fun major(version: String): Int = Regex("^\\s*(\\d+)").find(version)?.groupValues?.get(1)?.toIntOrNull() ?: -1
 
     /** "3.7.8-full" → "3.7"；只有主版本时补 ".0"。 */
@@ -116,11 +119,13 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<Strin
     LaunchedEffect(Unit) {
         if (reduce) return@LaunchedEffect
         coroutineScope {
-            val a = async { enter.animateTo(1f, tween(560, easing = FastOutSlowInEasing)) }
-            delay(360)
-            val b = async { roll.animateTo(1f, tween(1000, easing = FastOutSlowInEasing)) }
-            delay(640)
-            text.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+            // RJ 12-20「开屏没看清」：放慢，等开屏飞入落定再出来，版本号滚完才出要点
+            delay(V4Intro.START_DELAY_MS)
+            val a = async { enter.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
+            delay(500)
+            val b = async { roll.animateTo(1f, tween(V4Intro.ROLL_MS, easing = FastOutSlowInEasing)) }
+            delay(V4Intro.ROLL_MS - 200L)
+            text.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
             a.await(); b.await()
         }
     }
@@ -129,7 +134,8 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<Strin
         Modifier
             .fillMaxSize()
             .background(c.background.copy(alpha = 0.55f * enter.value))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { finish() },
+            // 点空白处不关（之前一碰就没了，看不清）；只认「开始使用」和返回键
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -173,7 +179,7 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<Strin
                     .widthIn(min = 180.dp)
                     .heightIn(min = 48.dp)
                     .background(Brush.horizontalGradient(listOf(BrandA, BrandB)), RoundedCornerShape(24.dp))
-                    .clickable { finish() }
+                    .clickable(enabled = text.value > 0.9f) { finish() }
                     .padding(horizontal = 28.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(I18n.s(R.string.v4i_start), color = Color.White, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) }

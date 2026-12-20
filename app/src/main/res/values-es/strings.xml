@@ -2843,4 +2843,6 @@
     <string name="b400_n2">Huevo de Pascua navideño: del 24 al 26 de diciembre nieva un rato en la pantalla de inicio</string>
     <string name="b400_n3">Archivos: se quitó la vista de tarjetas, solo lista</string>
     <string name="b400_n4">Motor MNN actualizado a 3.6.2: los modelos MNN reexportados desde noviembre (p. ej. Qwen3.5) ya cargan sin cerrarse</string>
+    <string name="v4i_replay">Ver de nuevo la intro de V4</string>
+    <string name="v4i_replay_sub">Mostrar otra vez «Llega V4» y las novedades</string>
 </resources>

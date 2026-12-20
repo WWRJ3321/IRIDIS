@@ -19,7 +19,7 @@ class V4000001Test {
         assertEquals("4.0.0 Beta1", r.version)
         assertEquals("4.0.0 Beta1", UpdateNotes.RELEASES.first().version)
         val g = src("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 4000001"))
+        assertTrue(Regex("versionCode = 40000\\d\\d").containsMatchIn(g))
         assertTrue(g.contains("versionName = \"4.0.0 Beta1\""))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
@@ -70,6 +70,16 @@ class V4000001Test {
         assertTrue(ChristmasSnow.alphaAt(ChristmasSnow.DURATION_MS - 1_000) in 0.2f..0.5f)
         assertEquals(ChristmasSnow.FLAKES, ChristmasSnow.flakes().size)
         assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("ChristmasSnow.active(java.time.LocalDate.now())"))
+    }
+
+    @Test fun introSlowEnough() {
+        // RJ 12-20「开屏没看清」：滚动够慢、点空白不关
+        assertTrue(com.iris.localai.ui.v4.V4Intro.ROLL_MS >= 1600)
+        assertTrue(com.iris.localai.ui.v4.V4Intro.START_DELAY_MS >= 400L)
+        val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
+        assertTrue(v.contains("indication = null) { }") && v.contains("enabled = text.value > 0.9f"))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("R.string.v4i_replay"))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("rememberSaveable(settings.notesSeen)"))
     }
 
     @Test fun mnnUpgraded() {

@@ -229,7 +229,7 @@ class MainActivity : ComponentActivity() {
                             notesGate = true
                         }
                         // 4.0.0 Beta1：「V4 更新了」开屏要不要放（放的时候主页在后面模糊）
-                        var v4Done by rememberSaveable { mutableStateOf(false) }
+                        var v4Done by rememberSaveable(settings.notesSeen) { mutableStateOf(false) } // 设置里「重看 V4 开屏」会把 notesSeen 退回去
                         val v4Up = notesUp && !splashShowing && !v4Done && com.iris.localai.ui.v4.V4Intro.shouldShow(settings.notesSeen, BuildConfig.VERSION_NAME)
                         val v4Blur by androidx.compose.animation.core.animateDpAsState(if (v4Up && !reduceMotion) 28.dp else 0.dp, androidx.compose.animation.core.tween(520), label = "v4Blur")
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(if (v4Blur > 0.dp) Modifier.blur(v4Blur) else Modifier)) {
