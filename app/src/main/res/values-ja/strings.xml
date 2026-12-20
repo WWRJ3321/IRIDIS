@@ -2849,4 +2849,23 @@
     <string name="v4i_h3">ファイル画面をすっきり</string>
     <string name="snow_preview">クリスマスの雪をプレビュー</string>
     <string name="snow_preview_sub">ホームに戻ってすぐ雪を降らせる</string>
+    <string name="cmp_nav">コンポーネント</string>
+    <string name="cmp_nav_sub">エンジンとランタイム。必要なときにダウンロード</string>
+    <string name="cmp_litert">LiteRT-LM エンジン</string>
+    <string name="cmp_litert_sub">.litertlm モデル（Gemma 4 など）を実行</string>
+    <string name="cmp_voice">音声エンジン</string>
+    <string name="cmp_voice_sub">音声認識・発話検出・読み上げ</string>
+    <string name="cmp_npu">Snapdragon NPU</string>
+    <string name="cmp_npu_sub">NPU で GGUF モデルを実行（この端末のチップ分のみ）</string>
+    <string name="cmp_size">未ダウンロード · %1$s</string>
+    <string name="cmp_installed">インストール済み · %1$s</string>
+    <string name="cmp_downloading">ダウンロード中 %1$d%%</string>
+    <string name="cmp_failed">ダウンロード失敗：%1$s</string>
+    <string name="cmp_download">ダウンロード</string>
+    <string name="cmp_retry">再試行</string>
+    <string name="cmp_remove">削除</string>
+    <string name="cmp_remove_q">「%1$s」を削除しますか？</string>
+    <string name="cmp_remove_msg">必要になったら再ダウンロードできます。</string>
+    <string name="cmp_note">アプリを小さく保つため、これらのエンジンは同梱していません。初めて使うときにダウンロードを案内し、使う前に検証します。</string>
+    <string name="b400_n5">インストールサイズを大幅削減：LiteRT-LM・音声・Snapdragon NPU は必要時に「設定 › コンポーネント」から</string>
 </resources>

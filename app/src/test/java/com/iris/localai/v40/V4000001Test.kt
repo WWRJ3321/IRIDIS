@@ -107,6 +107,27 @@ class V4000001Test {
         listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 24) }
     }
 
+    @Test fun componentsSlimApk() {
+        // 第7包（RJ 12-20）：LiteRT-LM、语音、骁龙 NPU 改为组件下载；ML Kit 砍掉；dex 压缩
+        val C = com.iris.localai.components.Components
+        assertEquals("components-4.0", C.BRANCH)
+        assertEquals(C.BASE + "litert/liblitertlm_jni.so.gz", C.LITERT.url(C.LITERT_FILE))
+        assertEquals(setOf("libiris_lhtp.so", "libiris-hexagon.so", "libiris-htp-v79.so"), C.npuSpec(79)!!.files.map { it.name }.toSet())
+        assertNull(C.npuSpec(69)); assertNull(C.npuSpec(null))
+        assertTrue(C.NPU_FILES.all { it.sha.length == 64 && it.gzSha.length == 64 && it.gzSize < it.size })
+        assertEquals("9.7 MB", com.iris.localai.ui.settings.ComponentsText.mb(9_686_086L))
+        val g = src("app/build.gradle.kts")
+        assertTrue(g.contains("\"**/liblitertlm_jni.so\"") && g.contains("ignoreAssetsPatterns += \"<dir>htp\"") && g.contains("dex { useLegacyPackaging = true }"))
+        assertFalse(g.contains("com.google.mlkit"))
+        assertTrue(g.contains("implementation(files(sherpaNoJni))"))
+        assertTrue(java.io.File(root, "app/src/main/jniLibs/arm64-v8a/libsherpa-onnx-jni.so").length() in 1L..65_536L)
+        assertTrue(src("app/src/full/java/com/iris/localai/engine/litert/LiteRtEngine.kt").contains("Components.ensureLiteRt(context)"))
+        assertTrue(src("app/src/main/java/com/iris/localai/voice/SpeechEngines.kt").split("voiceComponent(").size >= 5)
+        assertTrue(src("app/src/main/java/com/iris/localai/engine/llama/LlamaHtp.kt").contains("Components.MISSING_NPU"))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("SettingsPage.COMPONENTS"))
+        assertTrue(src("app/src/main/res/values/strings.xml").contains("name=\"b400_n5\""))
+    }
+
     @Test fun mnnUpgraded() {
         assertEquals("3.6.2", com.iris.localai.engine.MnnCompat.BUNDLED)
         assertTrue(src("scripts/build-mnn-android.sh").contains("b0239771b07b317a258fbc384683bbd540741406"))

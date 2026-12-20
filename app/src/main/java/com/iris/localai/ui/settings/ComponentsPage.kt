@@ -1,0 +1,101 @@
+package com.iris.localai.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.iris.localai.I18n
+import com.iris.localai.R
+import com.iris.localai.components.Components
+import com.iris.localai.ui.components.ConfirmDialog
+import com.iris.localai.ui.components.Divider
+import com.iris.localai.ui.components.GroupFootnote
+import com.iris.localai.ui.components.IrisButton
+import com.iris.localai.ui.components.IrisButtonStyle
+import com.iris.localai.ui.components.ScrollBody
+import com.iris.localai.ui.components.SettingsGroup
+import com.iris.localai.ui.components.SettingsRow
+import com.iris.localai.ui.components.SubpageScaffold
+import com.iris.localai.ui.theme.Iris
+import com.iris.localai.ui.theme.IrisDimens
+import kotlinx.coroutines.launch
+
+/** 4.0.0（RJ 12-20）：设置 › 组件下载。三个大引擎不进安装包，用到时在这里下（也可以提前下）。 */
+object ComponentsText {
+    fun title(id: Components.Id): String = when (id) {
+        Components.Id.LITERT -> I18n.s(R.string.cmp_litert)
+        Components.Id.VOICE -> I18n.s(R.string.cmp_voice)
+        Components.Id.NPU -> I18n.s(R.string.cmp_npu)
+    }
+    fun sub(id: Components.Id): String = when (id) {
+        Components.Id.LITERT -> I18n.s(R.string.cmp_litert_sub)
+        Components.Id.VOICE -> I18n.s(R.string.cmp_voice_sub)
+        Components.Id.NPU -> I18n.s(R.string.cmp_npu_sub)
+    }
+    /** 9686086 → "9.7 MB"。Pure. */
+    fun mb(bytes: Long): String = String.format(java.util.Locale.ROOT, "%.1f MB", bytes / 1_000_000.0)
+}
+
+@Composable
+fun ComponentsPage(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val specs = remember { Components.all() }
+    var tick by remember { mutableIntStateOf(0) } // 装好 / 删除后刷新
+    var removing by remember { mutableStateOf<Components.Spec?>(null) }
+    val c = Iris.colors
+
+    SubpageScaffold(I18n.s(R.string.cmp_nav), onBack) {
+        ScrollBody {
+            Spacer(Modifier.height(IrisDimens.space8))
+            SettingsGroup {
+                specs.forEachIndexed { i, s ->
+                    if (i > 0) Divider()
+                    val st by Components.state(s.id).collectAsStateWithLifecycle()
+                    val ok = remember(tick, st) { Components.installed(context, s) }
+                    val status = when {
+                        ok -> I18n.s(R.string.cmp_installed, ComponentsText.mb(s.installedBytes))
+                        st is Components.State.Downloading -> I18n.s(R.string.cmp_downloading, ((st as Components.State.Downloading).fraction * 100).toInt())
+                        st is Components.State.Failed -> I18n.s(R.string.cmp_failed, (st as Components.State.Failed).message)
+                        else -> I18n.s(R.string.cmp_size, ComponentsText.mb(s.downloadBytes))
+                    }
+                    SettingsRow(ComponentsText.title(s.id), subtitle = ComponentsText.sub(s.id) + "\n" + status)
+                    (st as? Components.State.Downloading)?.let {
+                        LinearProgressIndicator(progress = { it.fraction }, color = c.accent, trackColor = c.outline,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                        if (ok) {
+                            IrisButton(I18n.s(R.string.cmp_remove), { removing = s }, style = IrisButtonStyle.Tonal, compact = true, destructive = true, modifier = Modifier.weight(1f))
+                        } else {
+                            IrisButton(
+                                I18n.s(if (st is Components.State.Failed) R.string.cmp_retry else R.string.cmp_download),
+                                { scope.launch { Components.install(context.applicationContext, s); tick++ } },
+                                style = IrisButtonStyle.Tonal, compact = true, enabled = st !is Components.State.Downloading, modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+            GroupFootnote(I18n.s(R.string.cmp_note))
+            Spacer(Modifier.height(IrisDimens.space16))
+        }
+    }
+    removing?.let { s ->
+        ConfirmDialog(I18n.s(R.string.cmp_remove_q, ComponentsText.title(s.id)), I18n.s(R.string.cmp_remove_msg), I18n.s(R.string.cmp_remove),
+            onConfirm = { Components.remove(context, s); tick++ }, onDismiss = { removing = null })
+    }
+}

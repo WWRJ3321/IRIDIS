@@ -2850,4 +2850,23 @@
     <string name="v4i_h3">文件页更清爽</string>
     <string name="snow_preview">预览圣诞雪</string>
     <string name="snow_preview_sub">回到主页马上下一次</string>
+    <string name="cmp_nav">组件下载</string>
+    <string name="cmp_nav_sub">引擎和运行库，用到时再下</string>
+    <string name="cmp_litert">LiteRT-LM 引擎</string>
+    <string name="cmp_litert_sub">运行 .litertlm 模型（如 Gemma 4）</string>
+    <string name="cmp_voice">语音引擎</string>
+    <string name="cmp_voice_sub">语音识别、说话检测和朗读</string>
+    <string name="cmp_npu">骁龙 NPU</string>
+    <string name="cmp_npu_sub">用 NPU 跑 GGUF 模型（只下本机芯片需要的部分）</string>
+    <string name="cmp_size">未下载 · %1$s</string>
+    <string name="cmp_installed">已安装 · 占用 %1$s</string>
+    <string name="cmp_downloading">下载中 %1$d%%</string>
+    <string name="cmp_failed">下载失败：%1$s</string>
+    <string name="cmp_download">下载</string>
+    <string name="cmp_retry">重试</string>
+    <string name="cmp_remove">删除</string>
+    <string name="cmp_remove_q">删除「%1$s」？</string>
+    <string name="cmp_remove_msg">要用时可以再下载。</string>
+    <string name="cmp_note">为了让安装包更小，这些引擎不随 App 安装。第一次用到时会提示下载，下载后都会校验再使用。</string>
+    <string name="b400_n5">安装包大幅瘦身：LiteRT-LM、语音、骁龙 NPU 改为用到时在「设置 › 组件下载」里下</string>
 </resources>

@@ -2849,4 +2849,23 @@
     <string name="v4i_h3">Aufgeräumtere Dateien-Seite</string>
     <string name="snow_preview">Weihnachtsschnee ansehen</string>
     <string name="snow_preview_sub">Zur Startseite, Schnee fällt sofort</string>
+    <string name="cmp_nav">Komponenten</string>
+    <string name="cmp_nav_sub">Engines und Laufzeiten, bei Bedarf laden</string>
+    <string name="cmp_litert">LiteRT-LM-Engine</string>
+    <string name="cmp_litert_sub">Für .litertlm-Modelle (z. B. Gemma 4)</string>
+    <string name="cmp_voice">Sprach-Engine</string>
+    <string name="cmp_voice_sub">Spracherkennung, Sprecherkennung und Vorlesen</string>
+    <string name="cmp_npu">Snapdragon-NPU</string>
+    <string name="cmp_npu_sub">GGUF-Modelle auf der NPU (nur Dateien für diesen Chip)</string>
+    <string name="cmp_size">Nicht geladen · %1$s</string>
+    <string name="cmp_installed">Installiert · %1$s</string>
+    <string name="cmp_downloading">Wird geladen %1$d%%</string>
+    <string name="cmp_failed">Download fehlgeschlagen: %1$s</string>
+    <string name="cmp_download">Laden</string>
+    <string name="cmp_retry">Erneut versuchen</string>
+    <string name="cmp_remove">Entfernen</string>
+    <string name="cmp_remove_q">„%1$s“ entfernen?</string>
+    <string name="cmp_remove_msg">Bei Bedarf erneut laden.</string>
+    <string name="cmp_note">Damit die App klein bleibt, sind diese Engines nicht enthalten. Beim ersten Gebrauch wirst du zum Laden aufgefordert; jeder Download wird vor der Nutzung geprüft.</string>
+    <string name="b400_n5">Viel kleinere App: LiteRT-LM, Sprache und Snapdragon-NPU werden bei Bedarf geladen (Einstellungen › Komponenten)</string>
 </resources>

@@ -85,6 +85,8 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
         withContext(worker) {
             closeAll()
             chatTemplateOverride = null
+            // 4.0.0：LiteRT-LM 引擎改为组件下载（设置 › 组件下载）
+            com.iris.localai.components.Components.ensureLiteRt(context)?.let { throw EngineException(it) }
             onProgress(0.05f)
             val npuFile = NpuModels.targetSoc(model.fileName) != null
             val npuKv = if (npuFile) NpuModels.kvCapacity(model.fileName) else null

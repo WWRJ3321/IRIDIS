@@ -120,6 +120,8 @@ import kotlinx.coroutines.flow.Flow
 private enum class Route { APPEARANCE, LANGUAGE, CHAT, MODELS, SETTINGS, GENERATION, VOICE, API, ABOUT, DIAGNOSTICS, CONTEXT, PERFORMANCE, TIER_PROFILES, AGENT, MEMORY, BROWSER, FILES, STORAGE, DEVELOPER, IMAGEGEN, APP_FILES, DEV_CONTEXT, DOWNLOAD_MODELS, CHARACTERS,
     /** 上下文、记忆和知识库 › 记忆列表 / 知识库 as real routes (push / pop animation like every subpage). */
     MEMORY_LIST, KNOWLEDGE,
+    /** 4.0.0：设置 › 组件下载 */
+    COMPONENTS,
     /** 智能体 › MCP 服务 and 知识库 › 新建/编辑文字 as real routes (the file to edit rides in KbEditorNav). */
     MCP, KB_EDITOR,
     /** 设置 › 下载源 (one setting for every download). */
@@ -535,6 +537,7 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.LANGUAGE -> LanguagePage(onBack = pop)
         Route.DOWNLOAD_SOURCE -> DownloadSourcePage(settingsVm, onBack = pop)
         Route.REMOTE_MODELS -> com.iris.localai.ui.settings.RemoteModelsPage(onBack = pop)
+        Route.COMPONENTS -> com.iris.localai.ui.settings.ComponentsPage(onBack = pop)
         Route.SETTINGS -> SettingsHome(
             settingsVm, onBack = pop,
             onOpen = { p -> push(routeOf(p)) },
@@ -609,6 +612,7 @@ private fun routeOf(p: SettingsPage): Route = when (p) {
     SettingsPage.LAYOUT -> Route.LAYOUT
     SettingsPage.TRANSLATE -> Route.TRANSLATE
     SettingsPage.IMAGEGEN -> Route.IMAGEGEN
+    SettingsPage.COMPONENTS -> Route.COMPONENTS
 }
 
 /** System "remove animations" switch, re-read whenever the app comes back to the foreground. */

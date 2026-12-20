@@ -152,7 +152,7 @@ import kotlin.math.roundToInt
  * with rarely used items folded under 「高级」. No storage key or default value changed.
  */
 /** DEVELOPER = 开发者选项 (reached from 关于 IRIDIS); CONTEXT and MEMORY open the same 「记忆与上下文」 page. */
-enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN }
+enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN, COMPONENTS }
 
 private val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to I18n.s(R.string.settings_71bbc7), ThemeMode.LIGHT to I18n.s(R.string.settings_48d0a0), ThemeMode.DARK to I18n.s(R.string.settings_41e8e8))
 
@@ -274,6 +274,9 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 NavItem(I18n.s(R.string.chat_035516), SettingsText.MODEL_BACKEND, IrisIcons.Chip) { onOpen(SettingsPage.MODEL_BACKEND) }
                 Divider()
                 NavItem(I18n.s(R.string.rm336_title), I18n.s(R.string.rm336_nav_sub), IrisIcons.Globe) { onOpen(SettingsPage.REMOTE) }
+                Divider()
+                // 4.0.0（RJ 12-20）：安装包瘦身，大引擎改为组件下载
+                NavItem(I18n.s(R.string.cmp_nav), I18n.s(R.string.cmp_nav_sub), IrisIcons.Download) { onOpen(SettingsPage.COMPONENTS) }
             }
 
             SectionTitle(I18n.s(R.string.b374_grp_use))

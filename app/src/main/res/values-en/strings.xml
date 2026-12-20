@@ -2849,4 +2849,23 @@
     <string name="v4i_h3">A cleaner Files page</string>
     <string name="snow_preview">Preview Christmas snow</string>
     <string name="snow_preview_sub">Back to home and let it snow now</string>
+    <string name="cmp_nav">Components</string>
+    <string name="cmp_nav_sub">Engines and runtimes, downloaded when needed</string>
+    <string name="cmp_litert">LiteRT-LM engine</string>
+    <string name="cmp_litert_sub">Runs .litertlm models (e.g. Gemma 4)</string>
+    <string name="cmp_voice">Voice engine</string>
+    <string name="cmp_voice_sub">Speech recognition, voice detection and read-aloud</string>
+    <string name="cmp_npu">Snapdragon NPU</string>
+    <string name="cmp_npu_sub">Runs GGUF models on the NPU (only this chip\'s files)</string>
+    <string name="cmp_size">Not downloaded · %1$s</string>
+    <string name="cmp_installed">Installed · %1$s</string>
+    <string name="cmp_downloading">Downloading %1$d%%</string>
+    <string name="cmp_failed">Download failed: %1$s</string>
+    <string name="cmp_download">Download</string>
+    <string name="cmp_retry">Retry</string>
+    <string name="cmp_remove">Remove</string>
+    <string name="cmp_remove_q">Remove “%1$s”?</string>
+    <string name="cmp_remove_msg">You can download it again when needed.</string>
+    <string name="cmp_note">To keep the app small, these engines aren\'t bundled. You\'ll be asked to download one the first time it\'s needed; every download is verified before use.</string>
+    <string name="b400_n5">Much smaller install: LiteRT-LM, voice and Snapdragon NPU now download when needed (Settings › Components)</string>
 </resources>

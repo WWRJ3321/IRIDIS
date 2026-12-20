@@ -1,0 +1,175 @@
+package com.iris.localai.components
+
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import com.iris.localai.data.DownloadSources
+import com.iris.localai.engine.NpuIds
+import com.iris.localai.engine.llama.LlamaHtpRules
+import com.iris.localai.util.io.HttpDownload
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.util.zip.GZIPInputStream
+
+/**
+ * 4.0.0（RJ 12-20）：安装包瘦身——三个大引擎不再打进 APK，用到时从仓库的 components 分支下载（.gz），
+ * 校验压缩包和解压后的 SHA-256 都对上才加载。国内连不上 GitHub 时走 [DownloadSources.GH_MIRRORS]。
+ *
+ *  - LITERT：LiteRT-LM 引擎（liblitertlm_jni.so）。先 System.load，LiteRT 自己的 NativeLibraryLoader
+ *    用 nativeCheckLoaded 判断已加载就不再 loadLibrary。
+ *  - VOICE：sherpa-onnx（语音识别、说话检测、朗读）。APK 里留一个几 KB 的占位 libsherpa-onnx-jni.so，
+ *    sherpa 的类静态初始化 loadLibrary 照常成功；真库另名 libsherpa-onnx-real.so 用 System.load 加载，
+ *    JNI 方法按符号在本 App 加载的库里找到。
+ *  - NPU：骁龙 Hexagon 版 llama（只下本机芯片那一代的 skel）。
+ */
+object Components {
+    private const val TAG = "Components"
+    /** 仓库里放组件的分支（RJ 12-20 同意推这个分支）。 */
+    const val BRANCH = "components-4.0"
+    const val BASE = "https://raw.githubusercontent.com/WWRJ3321/IRIDIS/$BRANCH/components/"
+
+    data class CFile(val name: String, val gzSize: Long, val gzSha: String, val size: Long, val sha: String)
+
+    enum class Id(val dir: String) { LITERT("litert"), VOICE("voice"), NPU("npu") }
+
+    data class Spec(val id: Id, val version: String, val files: List<CFile>) {
+        val downloadBytes: Long get() = files.sumOf { it.gzSize }
+        val installedBytes: Long get() = files.sumOf { it.size }
+        fun url(f: CFile) = BASE + id.dir + "/" + f.name + ".gz"
+    }
+
+    val LITERT_FILE = CFile("liblitertlm_jni.so", 9686086L, "fe4aaeee65cba3e13bd7c746207fd1f35d2fcc068badc7e81559533456ba8f02", 22155680L, "4a94a3f955ad7c58cbcdfc5cb4ff566187bb9e8c5bc2c4056b4e226646c7e8fd")
+    val VOICE_FILE = CFile("libsherpa-onnx-real.so", 8969255L, "ff3d87223bbe0709247194645aa689071a120675102c8c0401aec8d057004882", 24169352L, "b4a53d915c19cb6d09b1cdc9a8084be54419b647aab9097ffdfb46f30c3c4dd8")
+    val NPU_FILES = listOf(
+        CFile("libiris_lhtp.so", 2972203L, "27556d147a427260edc08bb52ceeb53feba3a1d3241b9943c95f08f446121825", 7784344L, "dbc0bd6107b85f674b362a2191c63ac72f9dd5b7a50efac0c2cb989067f76d26"),
+        CFile("libiris-hexagon.so", 459025L, "0e5f761767804f6cf450deb74448b9fdd5d1f2cc7d2348cf87f003fe3ca9a945", 1454793L, "5575076a47f85c158a384841e1057a7c6f4cb91fa5e299f57ae860780b9b72aa"),
+        CFile("libiris-htp-v73.so", 1162353L, "dab4da7d3911500971e72fd82c0f8228f3ab185f5d8bfcc2e9c356d74e3f761a", 2005096L, "4996f34fd984bdd419a839bc118178165b28b70e8b3c599de361e469ff5b601d"),
+        CFile("libiris-htp-v75.so", 1167465L, "2b6c682e8f2b7622c4fd357cf2cb7c964ee2deab1d2b425f6c88884d9d091300", 2009512L, "0cbce8c74b7748a88b91c15a254aab66e9bf67aa8786e162411cae3786533f99"),
+        CFile("libiris-htp-v79.so", 1159106L, "0ab615030b225027e9dc5097b7a62df8f4685f5c681134a652bbe85b26c05d34", 2001480L, "2f6f1de3575e883bc565fedec5989e2e70d276a23ad1319e11f0866f2ad6d145"),
+        CFile("libiris-htp-v81.so", 1173098L, "fa08dc25a1d260a813456020d2fd23f384062e001788f05eb13a725840eeeb40", 2029864L, "7971b041a62d9a878aa225f5aa5c9c55ed94bbef8cd65afbf7f08cf9004d5cf8"),
+        CFile("libiris-htp-v85.so", 1173103L, "8958f4afaa29e92500383da037e241db448ce4508b10acf11db4d091b39aca14", 2029864L, "658a55a728559655c16a6a51004e6d12ba4a7aaaf2653ac2c76af7b12418624e"),
+    )
+
+    val LITERT = Spec(Id.LITERT, "0.18.0", listOf(LITERT_FILE))
+    val VOICE = Spec(Id.VOICE, "1.13.8", listOf(VOICE_FILE))
+
+    /** 本机芯片要的 NPU 文件（JNI + host + 这一代的 skel）；不支持的芯片返回 null。Pure. */
+    fun npuSpec(arch: Int?): Spec? {
+        val a = arch?.takeIf { it in LlamaHtpRules.ARCHS } ?: return null
+        val names = LlamaHtpRules.files(a).toSet()
+        return Spec(Id.NPU, "v$a", NPU_FILES.filter { it.name in names })
+    }
+
+    val hexagonArch: Int? by lazy { runCatching { NpuIds.hexagonArch(Build.SOC_MANUFACTURER, Build.SOC_MODEL) }.getOrNull() }
+
+    /** 本机能用的组件（NPU 只在支持的骁龙上出现）。 */
+    fun all(): List<Spec> = listOfNotNull(LITERT, npuSpec(hexagonArch), VOICE)
+
+    fun spec(id: Id): Spec? = when (id) { Id.LITERT -> LITERT; Id.VOICE -> VOICE; Id.NPU -> npuSpec(hexagonArch) }
+
+    fun dir(context: Context, s: Spec): File = File(context.filesDir, "components/${s.id.dir}-${s.version}")
+    fun file(context: Context, s: Spec, name: String): File = File(dir(context, s), name)
+
+    /** 装好了：标记在、每个文件大小对。 */
+    fun installed(context: Context, s: Spec): Boolean {
+        val d = dir(context, s)
+        return File(d, ".ok").isFile && s.files.all { File(d, it.name).length() == it.size }
+    }
+
+    fun installed(context: Context, id: Id): Boolean = spec(id)?.let { installed(context, it) } ?: false
+
+    sealed interface State {
+        data object Idle : State
+        data class Downloading(val fraction: Float) : State
+        data class Failed(val message: String) : State
+    }
+
+    private val states = Id.values().associateWith { MutableStateFlow<State>(State.Idle) }
+    fun state(id: Id): StateFlow<State> = states.getValue(id).asStateFlow()
+
+    /** 下载、校验、解压。成功返回 null，失败返回原因。 */
+    suspend fun install(context: Context, s: Spec): String? = withContext(Dispatchers.IO) {
+        val st = states.getValue(s.id)
+        if (installed(context, s)) { st.value = State.Idle; return@withContext null }
+        val d = dir(context, s)
+        File(context.filesDir, "components").listFiles()?.filter { it.name.startsWith(s.id.dir + "-") && it != d }?.forEach { it.deleteRecursively() }
+        d.mkdirs()
+        val total = s.downloadBytes.coerceAtLeast(1L)
+        var done = 0L
+        st.value = State.Downloading(0f)
+        try {
+            for (f in s.files) {
+                val out = File(d, f.name)
+                if (out.length() == f.size) { done += f.gzSize; continue }
+                val gz = File(d, f.name + ".gz")
+                var last: Throwable? = null
+                for (u in DownloadSources.githubUrls(s.url(f))) {
+                    try {
+                        HttpDownload.fetchOnce(u, gz, f.gzSize, f.gzSha) { b -> st.value = State.Downloading(((done + b).toFloat() / total).coerceIn(0f, 1f)) }
+                        last = null; break
+                    } catch (t: Throwable) {
+                        if (t is kotlinx.coroutines.CancellationException) throw t
+                        last = t; Log.w(TAG, "${f.name} from $u failed: ${t.message}")
+                    }
+                }
+                last?.let { throw it }
+                val tmp = File(d, f.name + ".tmp")
+                GZIPInputStream(gz.inputStream().buffered()).use { ins -> tmp.outputStream().use { ins.copyTo(it, 1 shl 20) } }
+                if (tmp.length() != f.size) { tmp.delete(); throw IOException("${f.name} 解压后大小不对") }
+                val sha = HttpDownload.sha256Of(tmp)
+                if (!sha.equals(f.sha, true)) { tmp.delete(); throw IOException("${f.name} 校验失败") }
+                if (!tmp.renameTo(out)) throw IOException("${f.name} 无法保存")
+                gz.delete()
+                done += f.gzSize
+            }
+            File(d, ".ok").writeText(s.version)
+            st.value = State.Idle
+            null
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) { st.value = State.Idle; throw t }
+            val msg = t.message ?: t.javaClass.simpleName
+            st.value = State.Failed(msg)
+            msg
+        }
+    }
+
+    fun remove(context: Context, s: Spec) {
+        dir(context, s).deleteRecursively()
+        states.getValue(s.id).value = State.Idle
+    }
+
+    // ---- 加载 ----
+
+    @Volatile private var litertLoaded = false
+    @Volatile private var voiceLoaded = false
+
+    /** 用 LiteRT-LM 前调用。null = 可以用；否则是给用户看的原因。 */
+    @Synchronized
+    fun ensureLiteRt(context: Context): String? {
+        if (litertLoaded) return null
+        if (!installed(context, LITERT)) return MISSING_LITERT
+        return runCatching { System.load(file(context, LITERT, LITERT_FILE.name).absolutePath); litertLoaded = true; null }
+            .getOrElse { "LiteRT-LM 组件加载失败：${it.message}" }
+    }
+
+    /** 用语音（识别 / 说话检测 / 朗读）前调用。 */
+    @Synchronized
+    fun ensureVoice(context: Context): String? {
+        if (voiceLoaded) return null
+        if (!installed(context, VOICE)) return MISSING_VOICE
+        return runCatching { System.load(file(context, VOICE, VOICE_FILE.name).absolutePath); voiceLoaded = true; null }
+            .getOrElse { "语音组件加载失败：${it.message}" }
+    }
+
+    const val MISSING_LITERT = "需要先下载「LiteRT-LM 引擎」组件：设置 › 组件下载"
+    const val MISSING_VOICE = "需要先下载「语音引擎」组件：设置 › 组件下载"
+    const val MISSING_NPU = "需要先下载「骁龙 NPU」组件：设置 › 组件下载"
+
+    /** 抛给调用方的「缺组件」错误，界面可以据此给出去下载的按钮。 */
+    class Missing(val id: Id, msg: String) : IllegalStateException(msg)
+}

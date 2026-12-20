@@ -2849,4 +2849,23 @@
     <string name="v4i_h3">Página de archivos más limpia</string>
     <string name="snow_preview">Ver la nieve navideña</string>
     <string name="snow_preview_sub">Vuelve al inicio y nieva ahora</string>
+    <string name="cmp_nav">Componentes</string>
+    <string name="cmp_nav_sub">Motores y entornos, se descargan al usarlos</string>
+    <string name="cmp_litert">Motor LiteRT-LM</string>
+    <string name="cmp_litert_sub">Ejecuta modelos .litertlm (p. ej. Gemma 4)</string>
+    <string name="cmp_voice">Motor de voz</string>
+    <string name="cmp_voice_sub">Reconocimiento de voz, detección de habla y lectura</string>
+    <string name="cmp_npu">NPU Snapdragon</string>
+    <string name="cmp_npu_sub">Ejecuta GGUF en la NPU (solo los archivos de este chip)</string>
+    <string name="cmp_size">Sin descargar · %1$s</string>
+    <string name="cmp_installed">Instalado · %1$s</string>
+    <string name="cmp_downloading">Descargando %1$d%%</string>
+    <string name="cmp_failed">Error de descarga: %1$s</string>
+    <string name="cmp_download">Descargar</string>
+    <string name="cmp_retry">Reintentar</string>
+    <string name="cmp_remove">Eliminar</string>
+    <string name="cmp_remove_q">¿Eliminar «%1$s»?</string>
+    <string name="cmp_remove_msg">Puedes volver a descargarlo cuando lo necesites.</string>
+    <string name="cmp_note">Para que la app ocupe menos, estos motores no vienen incluidos. Se te pedirá descargarlos la primera vez; cada descarga se verifica antes de usarse.</string>
+    <string name="b400_n5">Instalación mucho más pequeña: LiteRT-LM, voz y NPU Snapdragon se descargan al usarlos (Ajustes › Componentes)</string>
 </resources>

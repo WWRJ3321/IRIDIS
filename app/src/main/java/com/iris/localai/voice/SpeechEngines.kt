@@ -30,6 +30,14 @@ const val ASR_SAMPLE_RATE = 16_000
 const val VAD_WINDOW = 512
 
 /** sherpa-onnx aborts the whole process on a missing file, so check every path first. */
+/** 4.0.0：语音引擎（sherpa-onnx 真库）改为组件下载；没装就抛出带「去下载」提示的错误。host 测试里 context 为空时跳过。 */
+internal fun voiceComponent(context: Context?) {
+    if (context == null) return
+    com.iris.localai.components.Components.ensureVoice(context)?.let {
+        throw com.iris.localai.components.Components.Missing(com.iris.localai.components.Components.Id.VOICE, it)
+    }
+}
+
 internal fun requireFiles(vararg paths: String) {
     val missing = paths.filter { it.isNotEmpty() && !File(it).exists() }
     check(missing.isEmpty()) {
@@ -87,7 +95,9 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         return createVad(minSilenceSec).also { CrashReporter.breadcrumb(null) }
     }
 
-    private fun createVad(minSilenceSec: Float): Vad = Vad(
+    private fun createVad(minSilenceSec: Float): Vad { voiceComponent(context); return createVad0(minSilenceSec) }
+
+    private fun createVad0(minSilenceSec: Float): Vad = Vad(
         assetManager = context.assets,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
@@ -155,6 +165,7 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         // must clear it, or the next launch would wrongly skip the speech warm-up.
         try {
             CrashReporter.breadcrumb("加载语音识别 ${pack.id}")
+            voiceComponent(context)
             val r = OfflineRecognizer(
                 config = OfflineRecognizerConfig(
                     featConfig = FeatureConfig(sampleRate = ASR_SAMPLE_RATE, featureDim = 80),
@@ -253,6 +264,7 @@ class SpeechSynthesizer(
     /** imported models (null in host tests). */
     private val customs: CustomTtsStore? = null,
 ) {
+    private val appCtx: Context? = context?.applicationContext
     /** 朗读引擎「系统 TTS」 (null in host tests). */
     val system: SystemTts? = context?.let { SystemTts(it.applicationContext) }
     /** True while prepare() chose the system engine (cleared when a cloned voice is previewed). */
@@ -378,6 +390,7 @@ class SpeechSynthesizer(
         }
         try {
         CrashReporter.breadcrumb("加载语音合成 ${pack.id}")
+        voiceComponent(appCtx)
         tts = when (pack) {
             VoicePack.TTS_MELO -> OfflineTts(
             config = OfflineTtsConfig(
@@ -472,6 +485,7 @@ class SpeechSynthesizer(
                     numThreads = 4, provider = "cpu",
                 )
             }
+            voiceComponent(appCtx)
             val engine = OfflineTts(config = OfflineTtsConfig(model = modelConfig, ruleFsts = fsts, maxNumSentences = 1))
             tts = engine
             loadedCustom = m.id

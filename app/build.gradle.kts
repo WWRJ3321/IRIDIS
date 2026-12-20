@@ -21,6 +21,26 @@ val keystoreProps = Properties().apply {
 // iris.prebuiltNative=<dir>: skip CMake, package libiris_*.so from <dir>/arm64-v8a (no NDK needed)
 val prebuiltNative = (project.findProperty("iris.prebuiltNative") as String?)?.let { rootProject.file(it) }
 
+// 4.0.0：sherpa-onnx AAR 去掉 jni/ 目录后再用（真库走组件下载；APK 里只有 src/main/jniLibs 的几 KB 占位库）。
+val sherpaNoJni: File = run {
+    val src = file("libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar")
+    val out = layout.buildDirectory.file("sherpa/sherpa-onnx-1.13.8-nojni.aar").get().asFile
+    if (src.isFile && (!out.isFile || out.lastModified() < src.lastModified())) {
+        out.parentFile.mkdirs()
+        java.util.zip.ZipFile(src).use { zin ->
+            java.util.zip.ZipOutputStream(out.outputStream()).use { zout ->
+                for (e in zin.entries()) {
+                    if (e.name.startsWith("jni/")) continue
+                    zout.putNextEntry(java.util.zip.ZipEntry(e.name))
+                    if (!e.isDirectory) zin.getInputStream(e).use { it.copyTo(zout) }
+                    zout.closeEntry()
+                }
+            }
+        }
+    }
+    out
+}
+
 android {
     namespace = "com.iris.localai"
     compileSdk = 36
@@ -39,7 +59,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000006
+        versionCode = 4000007
         versionName = "4.0.0 Beta1"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -122,6 +142,8 @@ android {
     }
 
     packaging {
+        // 4.0.0：dex 在 APK 里压缩存放（下载体积少约 6 MB，装到手机上大小不变）
+        dex { useLegacyPackaging = true }
         jniLibs {
             // Compressed in the APK (≈55% smaller download); extracted once at install time.
             useLegacyPackaging = true
@@ -135,6 +157,8 @@ android {
                 "**/libPlatformValidatorShared.so", "**/libcalculator.so", "**/libCalculator_skel.so",
                 // 2.4.0: stable-diffusion.cpp (≈64 MB) is downloaded with the FLUX.2 / Z-Image models (ImageCatalog.SD_LIB).
                 "**/libiris_sd.so",
+                // 4.0.0：LiteRT-LM 引擎改为组件下载（Components.LITERT）
+                "**/liblitertlm_jni.so",
             )
         }
         resources {
@@ -147,6 +171,8 @@ android {
     androidResources {
         // Model/voice files are never compressed in assets.
         noCompress += listOf("onnx", "bin")
+        // 4.0.0：骁龙 NPU 运行库（prebuilt-assets/htp）改为组件下载（Components.NPU），不进 APK
+        ignoreAssetsPatterns += "<dir>htp"
     }
 
     testOptions {
@@ -192,7 +218,8 @@ dependencies {
     // sherpa-onnx: on-device ASR (SenseVoice), VAD (Silero) and TTS (Kokoro). Fetched by
     // scripts/fetch-deps.sh with a pinned SHA-256. The static-link build folds onnxruntime
     // into one library (≈3 MB smaller than the shared build, one less .so to load).
-    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar"))
+    // 4.0.0：真库不进 APK（组件下载，Components.VOICE）；这里只用去掉 jni 的类（见 sherpaNoJni），APK 里放占位库。
+    implementation(files(sherpaNoJni))
 
     // .tar.bz2 unpacking (imported sherpa-onnx voice model archives, archive-style voice pack manifests).
     implementation(libs.commons.compress)
@@ -203,8 +230,7 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
-    // 2.2.3: GUI agent OCR fallback — ML Kit text recognition, Chinese, bundled model (full only).
-    "fullImplementation"("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // 4.0.0：ML Kit 文字识别（GUI 智能体的 OCR 兜底，约 6 MB）已砍。
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

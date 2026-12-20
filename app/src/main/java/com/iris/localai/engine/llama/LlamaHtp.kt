@@ -147,10 +147,8 @@ object LlamaHtpRuntime {
     fun available(context: Context): Boolean {
         val a = arch ?: return false
         if (CpuFeatures.missingForI8mm() != null) return false
-        return runCatching {
-            val names = context.assets.list(LlamaHtpRules.ASSET_DIR)?.toSet().orEmpty()
-            LlamaHtpRules.files(a).all { it in names }
-        }.getOrDefault(false)
+        // 4.0.0：运行库改成「组件下载」，芯片支持就显示（没下载时加载会提示去下载）
+        return com.iris.localai.components.Components.npuSpec(a) != null
     }
 
     /** Extracts (once per app version) and loads the libraries. Returns null when ready, else a reason. */
@@ -161,21 +159,11 @@ object LlamaHtpRuntime {
         val a = arch ?: return LlamaHtpRules.NO_ARCH
         LlamaNative.unavailableReason?.let { return it }
         return try {
-            val ver = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode }.getOrDefault(0L)
-            val dir = File(context.filesDir, "llama-htp/v$ver-$a")
-            val marker = File(dir, ".ok")
-            if (!marker.isFile) {
-                context.filesDir.resolve("llama-htp").listFiles()?.forEach { if (it != dir) it.deleteRecursively() }
-                dir.mkdirs()
-                for (f in LlamaHtpRules.files(a)) {
-                    context.assets.open("${LlamaHtpRules.ASSET_DIR}/$f").use { inp ->
-                        val tmp = File(dir, "$f.tmp")
-                        tmp.outputStream().use { inp.copyTo(it) }
-                        if (!tmp.renameTo(File(dir, f))) throw java.io.IOException("rename $f")
-                    }
-                }
-                marker.writeText("ok")
-            }
+            // 4.0.0：从组件目录加载（设置 › 组件下载），不再从 APK 资源解压
+            val spec = com.iris.localai.components.Components.npuSpec(a) ?: return LlamaHtpRules.NO_ARCH
+            if (!com.iris.localai.components.Components.installed(context, spec)) return com.iris.localai.components.Components.MISSING_NPU
+            context.filesDir.resolve("llama-htp").takeIf { it.exists() }?.deleteRecursively() // 旧版从资源解压的副本
+            val dir = com.iris.localai.components.Components.dir(context, spec)
             android.system.Os.setenv("ADSP_LIBRARY_PATH", LlamaHtpRules.adspPath(dir.absolutePath, System.getenv("ADSP_LIBRARY_PATH")), true)
             System.load(File(dir, LlamaHtpRules.JNI_LIB).absolutePath)
             System.load(File(dir, LlamaHtpRules.HOST_LIB).absolutePath)
