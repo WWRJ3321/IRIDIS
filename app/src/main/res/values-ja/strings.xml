@@ -516,7 +516,6 @@
     <string name="settings_d45d0c">Apache-2.0 · 音声合成モデル</string>
     <string name="settings_a358bf">Apache-2.0 · 中国語音声認識モデル</string>
     <string name="settings_152596">MIT · r170 · HTML プレビュー内蔵 3D ライブラリ（three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils）</string>
-    <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · デザインの着想：「ファイル」アーカイブモード（コードは未使用）</string>
     <string name="settings_001963">%1$s。NPU 専用モデル（ファイル名にチップ型番、例 _sm8750）の実行に必要。ダウンロード約 71 MB、インストール後約 113 MB</string>
     <string name="settings_f26ef9">ダウンロード</string>
     <string name="settings_2b5c7e">ダウンロード中 %1$s / %2$s MB</string>
@@ -1583,7 +1582,6 @@
     <string name="engine_d30939">CPU バックエンド</string>
     <string name="engine_b80954">GPU / NPU バックエンド</string>
     <string name="files_371297">リスト</string>
-    <string name="files_d87f21">カード</string>
     <string name="files_19fcb9">時間</string>
     <string name="files_224e2c">設定</string>
     <string name="files_df09ff">名前を入力してください</string>
@@ -2839,4 +2837,10 @@
     <string name="b378_n1">メッセージ下のボタンを少し大きく。表示は tok/s のみ（文字/秒と所要時間を削除）</string>
     <string name="b378_n2">コンテキスト使用量のピルを右側に戻し、左はステータス用に</string>
     <string name="b378_n3">一部の新しい MNN モデル（Qwen3.5 など）の読み込み時のクラッシュを修正。非対応時は理由を表示</string>
+    <string name="v4i_sub">%1$s に更新しました</string>
+    <string name="v4i_start">はじめる</string>
+    <string name="b400_n1">新しい「V4 にアップデート」画面：旧版からの初回起動でバージョン番号が 4.0 へ回転</string>
+    <string name="b400_n2">クリスマスのイースターエッグ：12 月 24～26 日に開くとホームに雪が舞います</string>
+    <string name="b400_n3">「ファイル」ページのカード表示を廃止し、リストのみに</string>
+    <string name="b400_n4">MNN エンジンを 3.6.2 に更新：11 月以降に再エクスポートされた MNN モデル（Qwen3.5 など）がクラッシュせず読み込めます</string>
 </resources>

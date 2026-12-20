@@ -6,7 +6,12 @@ import sys, io
 
 SRC = sys.argv[1].rstrip('/') + '/'
 
+import os
 def rd(p):
+    # 3.7.8: newer MNN dropped some files (MoEModule.cpp); a missing file is skipped.
+    if not os.path.exists(SRC + p):
+        print('SKIP (file gone): ' + p)
+        return ''
     return io.open(SRC + p, encoding='utf-8').read()
 
 # Apache-2.0 section 4(b): every file this script changes gets a one-line "modified" notice at the top.
@@ -20,12 +25,20 @@ MODIFIED_NOTE = {
 }
 
 def wr(p, s):
+    if s == '':
+        return
     tag = '// Modified by IRIDIS: '
     if not s.startswith(tag):
         s = tag + MODIFIED_NOTE.get(p, 'patched by scripts/mnn-port-patch.py') + '\n' + s
     io.open(SRC + p, 'w', encoding='utf-8').write(s)
 
+# 3.7.8 (MNN b0239771 / 3.6.2): load-stage traces and the old MoE guard are nice-to-have; skip if the anchor moved.
+OPTIONAL = ('omni stage visual', 'omni stage audio', 'moe guard decl', 'moe guard decode',
+            'moe guard prefill multi', 'moe guard prefill one')
 def rep(s, old, new, tag):
+    if s == '' or (tag in OPTIONAL and s.count(old) != 1 and new not in s):
+        print('SKIP (optional anchor): ' + tag)
+        return s
     if new in s:
         return s  # already applied (idempotent re-run)
     if s.count(old) != 1:
@@ -192,11 +205,9 @@ s = rep(s,
 HOOKS_DECL + '\nnamespace MNN {',
 'llm.cpp hooks decl2')
 s = rep(s,
-'''    mModulePool.clear();
-    mModule.reset();
+'''    mMaskCache.clear();
     initRuntime();''',
-'''    mModulePool.clear();
-    mModule.reset();
+'''    mMaskCache.clear();
     IRIS_STAGE("load:create-runtime");
     initRuntime();
     IRIS_STAGE("load:create-runtime ok");''',

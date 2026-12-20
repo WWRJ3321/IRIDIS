@@ -21,6 +21,15 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.0 Beta1（RJ 12-20「今天就做 V4.0.0 Beta1」）：V4 更新开屏、圣诞彩蛋、文件页去卡片视图；含 3.7.8
+        Release("4.0.0 Beta1", listOf(
+            f(R.string.b400_n1, "全新「V4 更新了」开屏：从旧版升上来第一次打开时，版本号一位一位滚到 4.0"),
+            f(R.string.b400_n2, "圣诞彩蛋：12 月 24～26 日打开 App，主页会飘一阵雪"),
+            f(R.string.b400_n3, "「文件」页去掉卡片视图，只保留列表"),
+            f(R.string.b378_n1, "消息下方的按钮稍微放大；只显示 tok/s，去掉字/秒和用时"),
+            f(R.string.b378_n2, "上下文占用胶囊回到右边，左边留给状态胶囊"),
+            b(R.string.b400_n4, "MNN 引擎升级到 3.6.2：Qwen3.5 等 11 月后重新导出的 MNN 模型能正常加载，不再闪退"),
+        )),
         // 3.7.8（RJ 12-20）：消息工具排放大、只留 tok/s；上下文胶囊回右边；MNN 新模型闪退
         Release("3.7.8", listOf(
             f(R.string.b378_n1, "消息下方的按钮稍微放大；只显示 tok/s，去掉字/秒和用时"),

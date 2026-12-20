@@ -1,0 +1,88 @@
+package com.iris.localai.v40
+
+import com.iris.localai.data.UpdateNotes
+import com.iris.localai.ui.v4.ChristmasSnow
+import com.iris.localai.ui.v4.V4Intro
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+
+/** 4.0.0 Beta1（4000001，RJ 12-20）：V4 更新开屏、圣诞雪、文件页去卡片视图。 */
+class V4000001Test {
+    private val root = listOf(File("."), File("..")).first { File(it, "app/src").isDirectory }
+    private fun src(p: String) = File(root, p).readText()
+    private val LANGS = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
+
+    @Test fun releaseNotes() {
+        val r = UpdateNotes.find("4.0.0 Beta1-full")!!
+        assertEquals("4.0.0 Beta1", r.version)
+        assertEquals("4.0.0 Beta1", UpdateNotes.RELEASES.first().version)
+        val g = src("app/build.gradle.kts")
+        assertTrue(g.contains("versionCode = 4000001"))
+        assertTrue(g.contains("versionName = \"4.0.0 Beta1\""))
+        LANGS.forEach { l ->
+            val s = src("app/src/main/res/$l/strings.xml")
+            listOf("v4i_sub", "v4i_start", "b400_n1", "b400_n2", "b400_n3", "b400_n4").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
+        }
+    }
+
+    @Test fun introOnlyForUpgradesFrom3() {
+        assertTrue(V4Intro.shouldShow("3.7.8-full", "4.0.0 Beta1-full"))
+        assertTrue(V4Intro.shouldShow("2.6.0", "4.0.0"))
+        assertFalse(V4Intro.shouldShow("", "4.0.0 Beta1-full"))          // 全新安装
+        assertFalse(V4Intro.shouldShow("4.0.0 Beta1-full", "4.0.0 Beta2-full"))
+        assertFalse(V4Intro.shouldShow("3.7.8", "3.7.9"))
+        assertEquals("3.7", V4Intro.shortVersion("3.7.8-full"))
+        assertEquals("4.0", V4Intro.shortVersion("4.0.0 Beta1-full"))
+        assertEquals("4.0", V4Intro.shortVersion("4"))
+    }
+
+    @Test fun rollPlanCountsForward() {
+        val p = V4Intro.rollPlan("3.7", "4.0")
+        assertEquals(listOf('3', '4'), p[0])
+        assertEquals(listOf('.'), p[1])
+        assertEquals(listOf('7', '8', '9', '0'), p[2])
+        assertEquals(listOf('5', '6'), V4Intro.rollPlan("12.5", "3.6")[3])
+        assertEquals(listOf('3'), V4Intro.rollPlan("12.5", "3.6")[1].takeLast(1)) // 位数不同：补位后照样落到目标
+        assertEquals(' ', V4Intro.rollPlan("12.5", "3.6")[0].last())
+    }
+
+    @Test fun introWiredBeforeNotes() {
+        val m = src("app/src/main/java/com/iris/localai/ui/MainActivity.kt")
+        assertTrue(m.contains("V4Intro.shouldShow(settings.notesSeen, BuildConfig.VERSION_NAME)"))
+        assertTrue(m.contains("if (notesUp && notesGate && !v4Up)"))
+        val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
+        assertTrue(v.contains("BackHandler"))
+        assertTrue(v.contains("LocalReduceMotion"))
+        assertTrue(v.contains("blur(radiusX = 0.dp"))  // 滚动动态模糊
+        assertTrue(m.contains("Modifier.blur(v4Blur)"))  // RJ：主页在后面模糊
+    }
+
+    @Test fun christmasSnow() {
+        assertTrue(ChristmasSnow.active(LocalDate.of(2026, 12, 24)))
+        assertTrue(ChristmasSnow.active(LocalDate.of(2026, 12, 26)))
+        assertFalse(ChristmasSnow.active(LocalDate.of(2026, 12, 20)))
+        assertFalse(ChristmasSnow.active(LocalDate.of(2026, 12, 27)))
+        assertEquals(0f, ChristmasSnow.alphaAt(0), 0f)
+        assertEquals(1f, ChristmasSnow.alphaAt(5_000), 0f)
+        assertEquals(0f, ChristmasSnow.alphaAt(ChristmasSnow.DURATION_MS), 0f)
+        assertTrue(ChristmasSnow.alphaAt(ChristmasSnow.DURATION_MS - 1_000) in 0.2f..0.5f)
+        assertEquals(ChristmasSnow.FLAKES, ChristmasSnow.flakes().size)
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("ChristmasSnow.active(java.time.LocalDate.now())"))
+    }
+
+    @Test fun mnnUpgraded() {
+        assertEquals("3.6.2", com.iris.localai.engine.MnnCompat.BUNDLED)
+        assertTrue(src("scripts/build-mnn-android.sh").contains("b0239771b07b317a258fbc384683bbd540741406"))
+        assertTrue(src("scripts/mnn-port-patch.py").contains("OPTIONAL"))
+    }
+
+    @Test fun cardViewGone() {
+        assertFalse(File(root, "app/src/main/java/com/iris/localai/ui/files/CardStackFileView.kt").exists())
+        assertFalse(File(root, "app/src/main/java/com/iris/localai/files/ArchiveMath.kt").exists())
+        assertFalse(src("app/src/main/assets/licenses/index.json").contains("RhineLab"))
+        assertFalse(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("RhineLab"))
+        assertFalse(src("app/src/main/java/com/iris/localai/ui/files/FilesScreen.kt").contains("CardStackFileView"))
+    }
+}

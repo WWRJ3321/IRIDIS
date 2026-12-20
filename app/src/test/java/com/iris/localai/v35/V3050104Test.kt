@@ -207,7 +207,7 @@ class V3050104Test {
         assertFalse(fl.contains("IridisBrand.MARK"))
         // 档位滑条、文件卡片本来就取主题色
         assertTrue(src("ui/components/TierSlider.kt").contains("TierSliderStyle.fill(dark, c.accent)"))
-        assertTrue(src("ui/files/CardStackFileView.kt").contains("ArchiveMath.Kind.SYSTEM -> c.accent"))
+        // 4.0.0 Beta1：卡片视图已删
         // 品牌色只留在开屏 / 标志里
         val main = File(file("app/src/main/java").path)
         val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.path.contains("/ui/splash/") }

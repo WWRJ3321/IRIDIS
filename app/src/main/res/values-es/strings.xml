@@ -516,7 +516,6 @@
     <string name="settings_d45d0c">Apache-2.0 · Modelo de síntesis de voz</string>
     <string name="settings_a358bf">Apache-2.0 · Modelo de reconocimiento de voz en chino</string>
     <string name="settings_152596">MIT · r170 · Biblioteca 3D integrada para la vista previa HTML (three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils)</string>
-    <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · Inspiración de diseño: modo archivo de «Archivos» (sin usar su código)</string>
     <string name="settings_001963">%1$s. Necesario para modelos exclusivos de NPU (chip en el nombre del archivo, p. ej. _sm8750); unos 71 MB de descarga, unos 113 MB instalado</string>
     <string name="settings_f26ef9">Descargar</string>
     <string name="settings_2b5c7e">Descargando %1$s / %2$s MB</string>
@@ -1583,7 +1582,6 @@
     <string name="engine_d30939">Backend CPU</string>
     <string name="engine_b80954">Backend GPU / NPU</string>
     <string name="files_371297">Lista</string>
-    <string name="files_d87f21">Tarjetas</string>
     <string name="files_19fcb9">Hora</string>
     <string name="files_224e2c">Configuración</string>
     <string name="files_df09ff">El nombre no puede estar vacío</string>
@@ -2839,4 +2837,10 @@
     <string name="b378_n1">Botones bajo cada mensaje algo más grandes; solo se muestra tok/s (sin caracteres/s ni tiempo)</string>
     <string name="b378_n2">La píldora de uso de contexto vuelve a la derecha; la de estado queda a la izquierda</string>
     <string name="b378_n3">Corregido el cierre al cargar algunos modelos MNN nuevos (p. ej. Qwen3.5): ahora se muestra el motivo si no son compatibles</string>
+    <string name="v4i_sub">Actualizado a %1$s</string>
+    <string name="v4i_start">Empezar</string>
+    <string name="b400_n1">Nueva pantalla «Llega V4»: al abrir por primera vez tras actualizar, el número de versión rueda hasta 4.0</string>
+    <string name="b400_n2">Huevo de Pascua navideño: del 24 al 26 de diciembre nieva un rato en la pantalla de inicio</string>
+    <string name="b400_n3">Archivos: se quitó la vista de tarjetas, solo lista</string>
+    <string name="b400_n4">Motor MNN actualizado a 3.6.2: los modelos MNN reexportados desde noviembre (p. ej. Qwen3.5) ya cargan sin cerrarse</string>
 </resources>

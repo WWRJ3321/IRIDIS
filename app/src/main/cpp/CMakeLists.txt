@@ -128,7 +128,7 @@ target_link_options(iris_llama PRIVATE
         -Wl,-z,max-page-size=16384)
 
 # ---- MNN-LLM engine (full flavour: -DIRIS_MNN=ON) ----
-# libMNN.a is MNN 3.6.1 cross-compiled by scripts/build-mnn-android.sh (CPU + ARMv8.2 FP16 +
+# libMNN.a is MNN 3.6.2 (b0239771, 4.0.0 Beta1) cross-compiled by scripts/build-mnn-android.sh (CPU + ARMv8.2 FP16 +
 # KleidiAI + OpenCL, LLM module, transformer fuse, low-memory weight dequant). It is linked
 # whole-archive into one libiris_mnn.so: MNN registers its backends/ops from static initialisers,
 # which a plain static link would drop.

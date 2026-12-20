@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 NDK=${NDK:-/workspace/toolchain/android-ndk-r30}
 SRC=${MNN_SRC:-$ROOT/build/mnn-src}
-MNN_COMMIT=${MNN_COMMIT:-9f097c5fdd48e0cac4468d4cc53a828794d96888}
+MNN_COMMIT=${MNN_COMMIT:-b0239771b07b317a258fbc384683bbd540741406} # 3.7.8: MNN 3.6.2 (taobao-mnn 11 月重导模型要求)
 if [ ! -d "$SRC" ]; then
   git clone https://github.com/alibaba/MNN.git "$SRC"
 fi

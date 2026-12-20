@@ -1,0 +1,79 @@
+package com.iris.localai.ui.v4
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import java.time.LocalDate
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋。12-24 到 12-26 打开 App 时主页飘一阵雪（约 20 秒，最后 3 秒淡出），
+ * 不挡点击；减少动画 / 省电时不下。配合原有的圣诞问候语。
+ */
+object ChristmasSnow {
+    const val DURATION_MS = 20_000L
+    const val FADE_MS = 3_000L
+    const val FLAKES = 46
+    /** 本进程里已经下过一次（转屏、回到前台不再重下）。 */
+    @Volatile var played = false
+
+    fun active(date: LocalDate): Boolean = date.monthValue == 12 && date.dayOfMonth in 24..26
+
+    /** 0..1 的整体透明度：开头 0.8 秒淡入，结尾 [FADE_MS] 淡出，之后 0。 */
+    fun alphaAt(t: Long): Float = when {
+        t < 0L || t >= DURATION_MS -> 0f
+        t < 800L -> t / 800f
+        t > DURATION_MS - FADE_MS -> (DURATION_MS - t) / FADE_MS.toFloat()
+        else -> 1f
+    }
+
+    data class Flake(val x: Float, val y0: Float, val r: Float, val speed: Float, val sway: Float, val phase: Float)
+
+    fun flakes(seed: Int = 1225): List<Flake> {
+        val rnd = Random(seed)
+        return List(FLAKES) {
+            Flake(
+                x = rnd.nextFloat(), y0 = rnd.nextFloat(),
+                r = 1.6f + rnd.nextFloat() * 2.8f,
+                speed = 0.05f + rnd.nextFloat() * 0.07f,   // 屏高 / 秒
+                sway = 6f + rnd.nextFloat() * 14f,
+                phase = rnd.nextFloat() * 6.28f,
+            )
+        }
+    }
+}
+
+@Composable
+fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = Modifier) {
+    if (!enabled || ChristmasSnow.played) return
+    val flakes = remember { ChristmasSnow.flakes() }
+    var t by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        val start = withFrameMillis { it }
+        while (t < ChristmasSnow.DURATION_MS) {
+            t = withFrameMillis { it } - start
+        }
+        ChristmasSnow.played = true
+    }
+    val a = ChristmasSnow.alphaAt(t)
+    if (a <= 0f && t >= ChristmasSnow.DURATION_MS) return
+    val color = if (dark) Color.White else Color(0xFFB9C7F2)
+    Canvas(modifier.fillMaxSize()) {
+        val sec = t / 1000f
+        for (f in flakes) {
+            val y = ((f.y0 + sec * f.speed) % 1f) * (size.height + 20f) - 10f
+            val x = f.x * size.width + sin(sec * 1.3f + f.phase) * f.sway * density / 2f
+            drawCircle(color.copy(alpha = 0.85f * a), radius = f.r * density, center = Offset(x, y))
+        }
+    }
+}

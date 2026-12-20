@@ -945,7 +945,6 @@ internal val OPEN_SOURCE = listOf(
     "Kokoro" to I18n.s(R.string.settings_d45d0c),
     "Zipformer CTC" to I18n.s(R.string.settings_a358bf),
     "three.js" to I18n.s(R.string.settings_152596),
-    "RhineLabUI" to I18n.s(R.string.settings_f0f2f2),
 )
 
 

@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -227,6 +228,11 @@ class MainActivity : ComponentActivity() {
                             kotlinx.coroutines.delay(UpdateNotes.notesDelayMs(splashPlayed = playSplash && !reduceMotion))
                             notesGate = true
                         }
+                        // 4.0.0 Beta1：「V4 更新了」开屏要不要放（放的时候主页在后面模糊）
+                        var v4Done by rememberSaveable { mutableStateOf(false) }
+                        val v4Up = notesUp && !splashShowing && !v4Done && com.iris.localai.ui.v4.V4Intro.shouldShow(settings.notesSeen, BuildConfig.VERSION_NAME)
+                        val v4Blur by androidx.compose.animation.core.animateDpAsState(if (v4Up && !reduceMotion) 28.dp else 0.dp, androidx.compose.animation.core.tween(520), label = "v4Blur")
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(if (v4Blur > 0.dp) Modifier.blur(v4Blur) else Modifier)) {
                         // 新手引导 (spotlight tour): once after the welcome; replayable from 设置 › 关于与调试 › 新手引导.
                         AppNavigation(
                             chat,
@@ -235,6 +241,7 @@ class MainActivity : ComponentActivity() {
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
                         )
+                        }
                         if (askTour) com.iris.localai.ui.components.IrisDialog(
                             onDismiss = {},
                             title = I18n.s(R.string.b374_tour_ask),
@@ -247,8 +254,18 @@ class MainActivity : ComponentActivity() {
                         }
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
+                        // 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋——12-24～12-26 主页飘一阵雪（开屏放完后，不挡点击）
+                        com.iris.localai.ui.v4.ChristmasSnowOverlay(
+                            enabled = !splashShowing && !reduceMotion && !powerSave && com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now()),
+                            dark = com.iris.localai.ui.theme.Iris.colors.isDark,
+                        )
+                        // 4.0.0 Beta1：从 3.x 升上来第一次打开，先放「V4 更新了」卡片开屏，点进入后再弹「此次更新」
+                        if (v4Up) {
+                            val highlights = UpdateNotes.find(BuildConfig.VERSION_NAME)?.items.orEmpty().take(3).map { if (it.res != 0) I18n.s(it.res) else it.text }
+                            com.iris.localai.ui.v4.V4IntroScreen(settings.notesSeen, UpdateNotes.strip(BuildConfig.VERSION_NAME), highlights) { v4Done = true }
+                        }
                         // 升级后首次打开弹一次「此次更新」
-                        if (notesUp && notesGate) {
+                        if (notesUp && notesGate && !v4Up) {
                             UpdateNotesSheet(BuildConfig.VERSION_NAME, history = false) {
                                 container.settings.update { it.copy(notesSeen = BuildConfig.VERSION_NAME) }
                             }

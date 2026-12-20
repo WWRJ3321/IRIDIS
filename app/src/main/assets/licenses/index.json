@@ -114,12 +114,6 @@
     "url": "https://github.com/qualcomm/GenieX"
   },
   {
-    "name": "RhineLabUI（设计灵感，未使用其代码）",
-    "license": "MIT",
-    "file": "mit-rhinelabui.txt",
-    "url": "https://github.com/LBEILC/RhineLabUI"
-  },
-  {
     "name": "Anything V5.0（动漫生图模型）",
     "license": "CreativeML OpenRAIL-M",
     "file": "creativeml-openrail-m.txt",

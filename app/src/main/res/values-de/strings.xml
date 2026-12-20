@@ -516,7 +516,6 @@
     <string name="settings_d45d0c">Apache-2.0 · Sprachausgabemodell</string>
     <string name="settings_a358bf">Apache-2.0 · Chinesisches Spracherkennungsmodell</string>
     <string name="settings_152596">MIT · r170 · Integrierte 3D-Bibliothek für die HTML-Vorschau (three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils)</string>
-    <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · Designinspiration: Archivmodus „Dateien“ (kein Code übernommen)</string>
     <string name="settings_001963">%1$s. Nötig für NPU-Modelle (Chipmodell im Dateinamen, z. B. _sm8750); ca. 71 MB Download, ca. 113 MB installiert</string>
     <string name="settings_f26ef9">Herunterladen</string>
     <string name="settings_2b5c7e">Wird geladen %1$s / %2$s MB</string>
@@ -1583,7 +1582,6 @@
     <string name="engine_d30939">CPU-Backend</string>
     <string name="engine_b80954">GPU-/NPU-Backend</string>
     <string name="files_371297">Liste</string>
-    <string name="files_d87f21">Karten</string>
     <string name="files_19fcb9">Zeit</string>
     <string name="files_224e2c">Konfiguration</string>
     <string name="files_df09ff">Name darf nicht leer sein</string>
@@ -2839,4 +2837,10 @@
     <string name="b378_n1">Etwas größere Schaltflächen unter Nachrichten; nur noch tok/s (Zeichen/s und Dauer entfernt)</string>
     <string name="b378_n2">Die Kontext-Anzeige ist wieder rechts; links bleibt der Status</string>
     <string name="b378_n3">Absturz beim Laden einiger neuerer MNN-Modelle (z. B. Qwen3.5) behoben: inkompatible Modelle zeigen jetzt den Grund</string>
+    <string name="v4i_sub">Aktualisiert auf %1$s</string>
+    <string name="v4i_start">Los geht\'s</string>
+    <string name="b400_n1">Neuer „V4 ist da“-Bildschirm: Beim ersten Start nach dem Update rollt die Versionsnummer auf 4.0</string>
+    <string name="b400_n2">Weihnachts-Easter-Egg: Vom 24. bis 26. Dezember schneit es kurz auf dem Startbildschirm</string>
+    <string name="b400_n3">Dateien: Kartenansicht entfernt, nur noch Liste</string>
+    <string name="b400_n4">MNN-Engine auf 3.6.2 aktualisiert: seit November neu exportierte MNN-Modelle (z. B. Qwen3.5) laden jetzt ohne Absturz</string>
 </resources>

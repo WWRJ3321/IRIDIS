@@ -84,7 +84,7 @@ else
 fi
 
 # ---- MNN prebuilt (full flavour, third_party/mnn) ----
-MNN_COMMIT="9f097c5fdd48e0cac4468d4cc53a828794d96888"
+MNN_COMMIT="b0239771b07b317a258fbc384683bbd540741406" # 4.0.0 Beta1：3.6.2（ci/mnn-out 的预编译包还是旧的 9f097c5，需重传后更新 SHA；见 build-mnn-android.sh）
 # v2.0.0-beta release asset is gone (404). mnn.yml publishes the tar to the ci/mnn-out branch; pinned by SHA-256 below.
 # Override with MNN_URL=... (e.g. a release asset) if that branch is ever rebuilt.
 MNN_TAR_SHA256="fede068b24f8ec3059d61a590773eee30686cb381a383c88da65155e8b5acaf9"

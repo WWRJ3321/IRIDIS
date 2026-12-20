@@ -45,7 +45,6 @@ import com.iris.localai.files.FileEntry
 import com.iris.localai.files.FileNames
 import com.iris.localai.files.FileSizes
 import com.iris.localai.files.FileSort
-import com.iris.localai.files.FileViewStyle
 import com.iris.localai.files.SystemFolder
 import com.iris.localai.ui.components.ConfirmDialog
 import com.iris.localai.ui.components.Divider
@@ -92,10 +91,6 @@ internal fun systemIcon(s: SystemFolder): ImageVector = when (s) {
     SystemFolder.BACKUP -> IrisIcons.Archive
 }
 
-internal fun styleIcon(s: FileViewStyle): ImageVector = when (s) {
-    FileViewStyle.LIST -> IrisIcons.File
-    FileViewStyle.CARDS -> IrisIcons.Layers
-}
 
 internal fun entryIcon(e: FileEntry): ImageVector = e.system?.let(::systemIcon) ?: if (e.isDir) IrisIcons.Folder else IrisIcons.File
 
@@ -128,31 +123,9 @@ fun AppFilesPage(onBack: () -> Unit) {
     BackHandler(enabled = !state.atRoot) { vm.up() }
     state.message?.let { m -> LaunchedEffect(m) { kotlinx.coroutines.delay(4000); vm.consumeMessage() } }
 
-    val styled = state.viewStyle != FileViewStyle.LIST
-    var styleMenu by remember { mutableStateOf(false) }
-    SubpageScaffold(FilesText.TITLE, onBack, scrollUnder = false, actions = {
-        // small view-style menu — 列表 / 卡片.
-        Box {
-            PressableIcon(
-                styleIcon(state.viewStyle), FilesText.VIEW_STYLE + I18n.s(R.string.settings_dec892) + state.viewStyle.label,
-                tint = if (styled) Iris.colors.accent else Iris.colors.text,
-                background = if (styled) Iris.colors.accentContainer else androidx.compose.ui.graphics.Color.Transparent,
-            ) { styleMenu = true }
-            IrisMenu(expanded = styleMenu, onDismiss = { styleMenu = false }) {
-                FileViewStyle.entries.forEach { s ->
-                    IrisMenuItem(s.label, if (s == state.viewStyle) IrisIcons.Check else styleIcon(s)) {
-                        styleMenu = false
-                        vm.setViewStyle(s)
-                    }
-                }
-            }
-        }
-    }) {
-        when (state.viewStyle) {
-            FileViewStyle.LIST -> ListFileView(state, vm)
-            // 「卡片」: the first 档案模式 card deck, kept as its own style.
-            FileViewStyle.CARDS -> CardStackFileView(state, vm)
-        }
+    // 4.0.0 Beta1（RJ 12-20「砍掉」）：卡片视图（档案模式）和切换菜单删掉，只剩列表
+    SubpageScaffold(FilesText.TITLE, onBack, scrollUnder = false) {
+        ListFileView(state, vm)
     }
     FilesDialogs(state, vm)
 }

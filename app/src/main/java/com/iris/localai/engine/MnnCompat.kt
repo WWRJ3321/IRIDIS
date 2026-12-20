@@ -10,7 +10,7 @@ import java.io.File
  */
 object MnnCompat {
     /** libiris_mnn.so 里编进去的 MNN 版本。升级预编译库时一起改。 */
-    const val BUNDLED = "3.6.1"
+    const val BUNDLED = "3.6.2" // 4.0.0 Beta1：升到 MNN b0239771（3.6.2）
 
     private val MIN_RE = Regex("\"minimum_mnn_version\"\\s*:\\s*\"([0-9][0-9.]*)\"")
 

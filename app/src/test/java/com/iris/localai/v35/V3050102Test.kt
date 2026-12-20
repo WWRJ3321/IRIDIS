@@ -111,7 +111,7 @@ class V3050102Test {
         val fl = src("floating/FloatingService.kt")
         assertFalse(fl.contains("GRADIENT_START")); assertTrue(fl.contains("setColor(bubbleFill())"))
         assertFalse(src("ui/components/TierSlider.kt").contains("horizontalGradient"))
-        assertFalse(src("ui/files/CardStackFileView.kt").contains("linearGradient"))
+        // 4.0.0 Beta1：卡片视图已删
         // 品牌标志本身保留渐变
         assertTrue(res("drawable/ic_iris_mark_lm.xml").contains("#FF1FA8E8"))
         assertTrue(res("drawable/iridis_wordmark_accent.xml").contains("#FF1FA8E8"))

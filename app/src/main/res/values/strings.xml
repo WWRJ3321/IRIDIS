@@ -517,7 +517,6 @@
     <string name="settings_d45d0c">Apache-2.0 · 语音合成模型</string>
     <string name="settings_a358bf">Apache-2.0 · 中文语音识别模型</string>
     <string name="settings_152596">MIT · r170 · HTML 预览内置 3D 库（three.module.js / OrbitControls / GLTFLoader / BufferGeometryUtils）</string>
-    <string name="settings_f0f2f2">MIT · Copyright (c) 2026 LBEILC · 设计灵感：「文件」档案模式（未使用其代码）</string>
     <string name="settings_001963">%1$s。运行 NPU 专用模型（文件名带芯片型号，如 _sm8750）所需；约 71 MB 下载，安装后占用约 113 MB</string>
     <string name="settings_f26ef9">下载</string>
     <string name="settings_2b5c7e">正在下载 %1$s / %2$s MB</string>
@@ -1584,7 +1583,6 @@
     <string name="engine_d30939">CPU 后端</string>
     <string name="engine_b80954">GPU / NPU 后端</string>
     <string name="files_371297">列表</string>
-    <string name="files_d87f21">卡片</string>
     <string name="files_19fcb9">时间</string>
     <string name="files_224e2c">配置</string>
     <string name="files_df09ff">名称不能为空</string>
@@ -2840,4 +2838,10 @@
     <string name="b378_n1">消息下方的按钮稍微放大；只显示 tok/s，去掉字/秒和用时</string>
     <string name="b378_n2">上下文占用胶囊回到右边，左边留给状态胶囊</string>
     <string name="b378_n3">修复部分新版 MNN 模型（如 Qwen3.5）加载时闪退：不兼容时改为提示原因</string>
+    <string name="v4i_sub">已更新到 %1$s</string>
+    <string name="v4i_start">开始使用</string>
+    <string name="b400_n1">全新「V4 更新了」开屏：从旧版升上来第一次打开时，版本号一位一位滚到 4.0</string>
+    <string name="b400_n2">圣诞彩蛋：12 月 24～26 日打开 App，主页会飘一阵雪</string>
+    <string name="b400_n3">「文件」页去掉卡片视图，只保留列表</string>
+    <string name="b400_n4">MNN 引擎升级到 3.6.2：Qwen3.5 等 11 月后重新导出的 MNN 模型能正常加载，不再闪退</string>
 </resources>
