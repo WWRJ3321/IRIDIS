@@ -75,6 +75,16 @@ object V4Intro {
         return m.groupValues[1] + "." + m.groupValues[2].ifEmpty { "0" }
     }
 
+    /** "4.0.0 Beta1-full" → "4.0.0"；不足三段补 ".0"（"3.7" → "3.7.0"）。 */
+    fun fullNumber(version: String): String {
+        val m = Regex("^\\s*(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?").find(version) ?: return version.trim()
+        return m.groupValues[1] + "." + m.groupValues[2].ifEmpty { "0" } + "." + m.groupValues[3].ifEmpty { "0" }
+    }
+
+    /** "4.0.0 Beta1-full" → "Beta1"；正式版没有后缀返回 ""。 */
+    fun suffix(version: String): String =
+        version.trim().replace(Regex("^\\d+(\\.\\d+){0,2}"), "").replace(Regex("-(full|lite|play)$"), "").trim()
+
     /** 只给「从 3.x 或更早升上来」的人看；全新安装（还没看过任何版本）不放。 */
     fun shouldShow(seen: String, current: String): Boolean {
         if (seen.isBlank()) return false
@@ -176,15 +186,19 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
                         .graphicsLayer { alpha = 0.25f + 0.75f * roll.value }
                         .background(Brush.radialGradient(listOf(BrandA.copy(alpha = if (c.isDark) 0.32f else 0.20f), BrandB.copy(alpha = 0.08f), Color.Transparent)))
                 )
-                RollingNumber(V4Intro.shortVersion(fromVersion), V4Intro.shortVersion(toVersion), roll.value)
+                RollingNumber(V4Intro.fullNumber(fromVersion), V4Intro.fullNumber(toVersion), roll.value)
             }
-            Spacer(Modifier.width(12.dp))
-            // 完整版本号放 4.0 右边，蓝字
-            Text(
-                toVersion, color = if (c.isDark) BrandB else BrandA,
-                style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(bottom = 22.dp).graphicsLayer { alpha = roll.value },
-            )
+            // RJ 12-20 圈图：大蓝字就是完整的 4.0.0，后面跟一个小一点的 Beta1（同一行，不另开一块）
+            val sfx = V4Intro.suffix(toVersion)
+            if (sfx.isNotEmpty()) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    sfx,
+                    style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, brush = Brush.verticalGradient(listOf(BrandA, BrandB))),
+                    modifier = Modifier.padding(bottom = 16.dp).graphicsLayer { alpha = roll.value },
+                    maxLines = 1,
+                )
+            }
             }
             Spacer(Modifier.height(22.dp))
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -221,8 +235,8 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
 @Composable
 private fun RollingNumber(from: String, to: String, progress: Float, modifier: Modifier = Modifier) {
     val plan = remember(from, to) { V4Intro.rollPlan(from, to) }
-    val cell: Dp = 108.dp
-    val style = TextStyle(fontSize = 92.sp, lineHeight = 108.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
+    val cell: Dp = 88.dp
+    val style = TextStyle(fontSize = 72.sp, lineHeight = 88.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
     val cellPx = with(LocalDensity.current) { cell.toPx() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         plan.forEachIndexed { i, chars ->

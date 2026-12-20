@@ -38,6 +38,17 @@ class V4000001Test {
         assertEquals("4.0", V4Intro.shortVersion("4"))
     }
 
+    @Test fun fullNumberAndSuffix() {
+        // 第5包：大字滚到完整 4.0.0，后面小一号 Beta1
+        assertEquals("4.0.0", V4Intro.fullNumber("4.0.0 Beta1-full"))
+        assertEquals("3.7.0", V4Intro.fullNumber("3.7"))
+        assertEquals("3.7.8", V4Intro.fullNumber("3.7.8-full"))
+        assertEquals("Beta1", V4Intro.suffix("4.0.0 Beta1-full"))
+        assertEquals("Beta1", V4Intro.suffix("4.0.0 Beta1"))
+        assertEquals("", V4Intro.suffix("4.0.0-full"))
+        assertEquals(5, V4Intro.rollPlan(V4Intro.fullNumber("3.7.8"), V4Intro.fullNumber("4.0.0 Beta1")).size)
+    }
+
     @Test fun rollPlanCountsForward() {
         val p = V4Intro.rollPlan("3.7", "4.0")
         assertEquals(listOf('3', '4'), p[0])
