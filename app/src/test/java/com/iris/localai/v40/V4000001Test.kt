@@ -79,6 +79,10 @@ class V4000001Test {
         val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
         assertTrue(v.contains("indication = null) { }") && v.contains("enabled = text.value > 0.9f"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("R.string.v4i_replay"))
+        // 第3包：「重看 V4 开屏」不能在 tourTarget(REPLAY) 的 Box 里（会叠在一起）
+        val st = src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt")
+        val box = st.substring(st.indexOf("tourTarget(TourId.REPLAY)")).substringBefore("\n                }")
+        assertFalse(box.contains("v4i_replay"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("rememberSaveable(settings.notesSeen)"))
     }
 
