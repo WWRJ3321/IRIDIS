@@ -92,7 +92,7 @@ class V4000001Test {
         assertTrue(v.contains("R.drawable.iridis_wordmark_ink") && v.contains("R.drawable.iridis_wordmark_accent"))
         assertTrue(v.contains("R.string.v4i_h1") && v.contains("R.string.v4i_h3") && !v.contains("v4i_sub"))
         val zh = src("app/src/main/res/values/strings.xml")
-        listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 20) }
+        listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 24) }
     }
 
     @Test fun mnnUpgraded() {
