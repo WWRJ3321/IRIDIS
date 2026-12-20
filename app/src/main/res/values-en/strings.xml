@@ -2837,12 +2837,14 @@
     <string name="b378_n1">Slightly larger buttons under each message; only tok/s is shown now (chars/s and time removed)</string>
     <string name="b378_n2">The context usage pill is back on the right; the status pill keeps the left</string>
     <string name="b378_n3">Fixed a crash when loading some newer MNN models (e.g. Qwen3.5): incompatible models now show the reason instead</string>
-    <string name="v4i_sub">Updated to %1$s</string>
     <string name="v4i_start">Get started</string>
-    <string name="b400_n1">New \"V4 is here\" screen: the first launch after upgrading rolls the version number up to 4.0</string>
-    <string name="b400_n2">Christmas easter egg: open the app on Dec 24–26 and it snows on the home screen for a while</string>
-    <string name="b400_n3">Files page: the card view is gone, list only</string>
+    <string name="b400_n1">New V4 intro screen</string>
+    <string name="b400_n2">Christmas easter egg: snow on Dec 24–26</string>
+    <string name="b400_n3">Files page keeps list view only</string>
     <string name="b400_n4">MNN engine updated to 3.6.2: MNN models re-exported since November (e.g. Qwen3.5) now load instead of crashing</string>
     <string name="v4i_replay">Replay V4 intro</string>
     <string name="v4i_replay_sub">Show the “V4 is here” screen and release notes again</string>
+    <string name="v4i_h1">A brand-new update screen</string>
+    <string name="v4i_h2">Upgraded MNN engine, newer models load fine</string>
+    <string name="v4i_h3">A cleaner Files page</string>
 </resources>

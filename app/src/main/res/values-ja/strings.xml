@@ -2837,12 +2837,14 @@
     <string name="b378_n1">メッセージ下のボタンを少し大きく。表示は tok/s のみ（文字/秒と所要時間を削除）</string>
     <string name="b378_n2">コンテキスト使用量のピルを右側に戻し、左はステータス用に</string>
     <string name="b378_n3">一部の新しい MNN モデル（Qwen3.5 など）の読み込み時のクラッシュを修正。非対応時は理由を表示</string>
-    <string name="v4i_sub">%1$s に更新しました</string>
     <string name="v4i_start">はじめる</string>
-    <string name="b400_n1">新しい「V4 にアップデート」画面：旧版からの初回起動でバージョン番号が 4.0 へ回転</string>
-    <string name="b400_n2">クリスマスのイースターエッグ：12 月 24～26 日に開くとホームに雪が舞います</string>
-    <string name="b400_n3">「ファイル」ページのカード表示を廃止し、リストのみに</string>
+    <string name="b400_n1">新しい V4 オープニング</string>
+    <string name="b400_n2">クリスマスの隠し要素：12/24～26 に雪</string>
+    <string name="b400_n3">ファイル画面はリスト表示のみに</string>
     <string name="b400_n4">MNN エンジンを 3.6.2 に更新：11 月以降に再エクスポートされた MNN モデル（Qwen3.5 など）がクラッシュせず読み込めます</string>
     <string name="v4i_replay">V4 の紹介をもう一度見る</string>
     <string name="v4i_replay_sub">「V4 にアップデート」画面と更新内容をもう一度表示</string>
+    <string name="v4i_h1">新しいアップデート画面</string>
+    <string name="v4i_h2">MNN エンジン更新、新しいモデルも安定</string>
+    <string name="v4i_h3">ファイル画面をすっきり</string>
 </resources>

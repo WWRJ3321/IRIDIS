@@ -2837,12 +2837,14 @@
     <string name="b378_n1">Botones bajo cada mensaje algo más grandes; solo se muestra tok/s (sin caracteres/s ni tiempo)</string>
     <string name="b378_n2">La píldora de uso de contexto vuelve a la derecha; la de estado queda a la izquierda</string>
     <string name="b378_n3">Corregido el cierre al cargar algunos modelos MNN nuevos (p. ej. Qwen3.5): ahora se muestra el motivo si no son compatibles</string>
-    <string name="v4i_sub">Actualizado a %1$s</string>
     <string name="v4i_start">Empezar</string>
-    <string name="b400_n1">Nueva pantalla «Llega V4»: al abrir por primera vez tras actualizar, el número de versión rueda hasta 4.0</string>
-    <string name="b400_n2">Huevo de Pascua navideño: del 24 al 26 de diciembre nieva un rato en la pantalla de inicio</string>
-    <string name="b400_n3">Archivos: se quitó la vista de tarjetas, solo lista</string>
+    <string name="b400_n1">Nueva pantalla de inicio V4</string>
+    <string name="b400_n2">Sorpresa navideña: nieve del 24 al 26 de dic.</string>
+    <string name="b400_n3">Archivos solo en vista de lista</string>
     <string name="b400_n4">Motor MNN actualizado a 3.6.2: los modelos MNN reexportados desde noviembre (p. ej. Qwen3.5) ya cargan sin cerrarse</string>
     <string name="v4i_replay">Ver de nuevo la intro de V4</string>
     <string name="v4i_replay_sub">Mostrar otra vez «Llega V4» y las novedades</string>
+    <string name="v4i_h1">Nueva pantalla de actualización</string>
+    <string name="v4i_h2">Motor MNN mejorado, los modelos nuevos cargan bien</string>
+    <string name="v4i_h3">Página de archivos más limpia</string>
 </resources>

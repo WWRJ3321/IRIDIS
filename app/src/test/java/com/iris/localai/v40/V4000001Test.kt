@@ -23,7 +23,7 @@ class V4000001Test {
         assertTrue(g.contains("versionName = \"4.0.0 Beta1\""))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
-            listOf("v4i_sub", "v4i_start", "b400_n1", "b400_n2", "b400_n3", "b400_n4").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
+            listOf("v4i_start", "v4i_h1", "v4i_h2", "v4i_h3", "b400_n1", "b400_n2", "b400_n3", "b400_n4").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
         }
     }
 
@@ -84,6 +84,15 @@ class V4000001Test {
         val box = st.substring(st.indexOf("tourTarget(TourId.REPLAY)")).substringBefore("\n                }")
         assertFalse(box.contains("v4i_replay"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("rememberSaveable(settings.notesSeen)"))
+    }
+
+    @Test fun introLayout4() {
+        // 第4包：品牌字标（关于页同款）、4.0 右边蓝字完整版本号、三条带图标短句、更新记录精简
+        val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
+        assertTrue(v.contains("R.drawable.iridis_wordmark_ink") && v.contains("R.drawable.iridis_wordmark_accent"))
+        assertTrue(v.contains("R.string.v4i_h1") && v.contains("R.string.v4i_h3") && !v.contains("v4i_sub"))
+        val zh = src("app/src/main/res/values/strings.xml")
+        listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 20) }
     }
 
     @Test fun mnnUpgraded() {

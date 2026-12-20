@@ -1,6 +1,12 @@
 package com.iris.localai.ui.v4
 
 import androidx.activity.compose.BackHandler
+import com.iris.localai.ui.icons.IrisIcons
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material3.Icon
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -103,16 +109,17 @@ private val BrandA = Color(0xFF5B6FF5)
 private val BrandB = Color(0xFF1FA8E8)
 
 /**
- * 简洁版（RJ 12-20：QQ 音乐那个只给宣传片参考，这里别被它带偏）：
- * 主页在后面模糊（RJ：模糊要有），一张磨砂卡片从下面轻轻浮上来，卡片上大号版本号从旧版一位一位滚到 4.0，下面两行要点和「开始使用」。
+ * 简洁版（RJ 12-20：QQ 音乐那个只给宣传片参考，这里别被它带偏）。第 4 包重做排版（RJ「也不是很好看」）：
+ * 主页在后面模糊，一张磨砂卡片浮上来：品牌字标（关于页那个，放大一点）→ 大号 4.0（背后淡淡品牌色光晕）一位一位滚上来，
+ * 右边蓝字「4.0.0 Beta1」（RJ 12-20 圈图）→ 三条带图标的短亮点逐条淡入 → 卡片内整宽「开始使用」。圣诞雪是彩蛋，不在这里剧透。
  */
 @Composable
-fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<String>, onDone: () -> Unit) {
+fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
     val reduce = LocalReduceMotion.current
     val c = Iris.colors
     val enter = remember { Animatable(if (reduce) 1f else 0f) }   // 卡片浮上来
     val roll = remember { Animatable(if (reduce) 1f else 0f) }    // 版本号滚动
-    val text = remember { Animatable(if (reduce) 1f else 0f) }    // 要点、按钮
+    val text = remember { Animatable(if (reduce) 1f else 0f) }    // 亮点、按钮（0..1，三条错开）
     val done = remember { booleanArrayOf(false) }
     val finish = { if (!done[0]) { done[0] = true; onDone() } }
     BackHandler { finish() }
@@ -125,62 +132,85 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<Strin
             delay(500)
             val b = async { roll.animateTo(1f, tween(V4Intro.ROLL_MS, easing = FastOutSlowInEasing)) }
             delay(V4Intro.ROLL_MS - 200L)
-            text.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
+            text.animateTo(1f, tween(900, easing = LinearEasing))
             a.await(); b.await()
         }
     }
-    val cardBg = if (c.isDark) Color(0xFF1C1C1E).copy(alpha = 0.86f) else Color.White.copy(alpha = 0.88f)
+    val cardBg = if (c.isDark) Color(0xFF1C1C1E).copy(alpha = 0.82f) else Color.White.copy(alpha = 0.86f)
+    val items = listOf(
+        IrisIcons.Spark to I18n.s(R.string.v4i_h1),
+        IrisIcons.Cube to I18n.s(R.string.v4i_h2),
+        IrisIcons.Folder to I18n.s(R.string.v4i_h3),
+    )
+    fun stage(i: Int) = ((text.value - i * 0.2f) / 0.4f).coerceIn(0f, 1f)
     Box(
         Modifier
             .fillMaxSize()
-            .background(c.background.copy(alpha = 0.55f * enter.value))
+            .background(c.background.copy(alpha = 0.45f * enter.value))
             // 点空白处不关（之前一碰就没了，看不清）；只认「开始使用」和返回键
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier
+                .statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp)
+                .widthIn(max = 340.dp)
+                .fillMaxWidth()
+                .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 48.dp.toPx(); val k = 0.96f + 0.04f * enter.value; scaleX = k; scaleY = k }
+                .shadow(24.dp, RoundedCornerShape(32.dp), ambientColor = BrandA.copy(alpha = 0.25f), spotColor = BrandA.copy(alpha = 0.25f))
+                .background(cardBg, RoundedCornerShape(32.dp))
+                .border(1.dp, Color.White.copy(alpha = if (c.isDark) 0.08f else 0.6f), RoundedCornerShape(32.dp))
+                .padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 22.dp),
         ) {
-            Column(
-                Modifier
-                    .widthIn(max = 340.dp)
-                    .fillMaxWidth()
-                    .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 40.dp.toPx() }
-                    .background(cardBg, RoundedCornerShape(28.dp))
-                    .border(1.dp, BrandA.copy(alpha = if (c.isDark) 0.35f else 0.16f), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 24.dp, vertical = 26.dp),
-            ) {
-                Text("IRIDIS", color = c.textSecondary, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 3.sp))
-                Spacer(Modifier.height(10.dp))
+            // 品牌文字 LOGO：和「关于 IRIDIS」页同一套（墨色字 + 品牌色那一笔）
+            Box {
+                Icon(painterResource(R.drawable.iridis_wordmark_ink), "IRIDIS", tint = c.text, modifier = Modifier.height(26.dp).width(150.dp))
+                Image(painterResource(R.drawable.iridis_wordmark_accent), null, modifier = Modifier.height(26.dp).width(150.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+            Box(contentAlignment = Alignment.CenterStart) {
+                // 光晕：跟着滚动慢慢亮起来
+                Box(
+                    Modifier.size(width = 200.dp, height = 120.dp)
+                        .graphicsLayer { alpha = 0.25f + 0.75f * roll.value }
+                        .background(Brush.radialGradient(listOf(BrandA.copy(alpha = if (c.isDark) 0.32f else 0.20f), BrandB.copy(alpha = 0.08f), Color.Transparent)))
+                )
                 RollingNumber(V4Intro.shortVersion(fromVersion), V4Intro.shortVersion(toVersion), roll.value)
-                Spacer(Modifier.height(6.dp))
-                Text(I18n.s(R.string.v4i_sub, toVersion), color = c.textSecondary, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp))
-                if (highlights.isNotEmpty()) {
-                    Spacer(Modifier.height(18.dp))
-                    Column(
-                        Modifier.graphicsLayer { alpha = text.value },
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+            }
+            Spacer(Modifier.width(12.dp))
+            // 完整版本号放 4.0 右边，蓝字
+            Text(
+                toVersion, color = if (c.isDark) BrandB else BrandA,
+                style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.padding(bottom = 22.dp).graphicsLayer { alpha = roll.value },
+            )
+            }
+            Spacer(Modifier.height(22.dp))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items.forEachIndexed { i, (icon, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().graphicsLayer { val t = stage(i); alpha = t; translationY = (1f - t) * 8.dp.toPx() },
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        highlights.take(3).forEach { h ->
-                            Row(verticalAlignment = Alignment.Top) {
-                                Box(Modifier.padding(top = 7.dp).size(6.dp).background(BrandA, RoundedCornerShape(3.dp)))
-                                Spacer(Modifier.width(10.dp))
-                                Text(h, color = c.text, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), maxLines = 2)
-                            }
-                        }
+                        Box(
+                            Modifier.size(36.dp).background(BrandA.copy(alpha = if (c.isDark) 0.22f else 0.10f), RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(icon, null, tint = if (c.isDark) BrandB else BrandA, modifier = Modifier.size(19.dp)) }
+                        Spacer(Modifier.width(14.dp))
+                        Text(label, color = c.text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium), maxLines = 2)
                     }
                 }
             }
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(26.dp))
             Box(
                 Modifier
-                    .graphicsLayer { alpha = text.value; translationY = (1f - text.value) * 10.dp.toPx() }
-                    .widthIn(min = 180.dp)
-                    .heightIn(min = 48.dp)
-                    .background(Brush.horizontalGradient(listOf(BrandA, BrandB)), RoundedCornerShape(24.dp))
+                    .fillMaxWidth()
+                    .graphicsLayer { val t = stage(3).coerceAtLeast(stage(2)); alpha = t }
+                    .heightIn(min = 50.dp)
+                    .background(Brush.horizontalGradient(listOf(BrandA, BrandB)), RoundedCornerShape(25.dp))
                     .clickable(enabled = text.value > 0.9f) { finish() }
-                    .padding(horizontal = 28.dp, vertical = 12.dp),
+                    .padding(vertical = 13.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(I18n.s(R.string.v4i_start), color = Color.White, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)) }
         }
@@ -191,8 +221,8 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, highlights: List<Strin
 @Composable
 private fun RollingNumber(from: String, to: String, progress: Float, modifier: Modifier = Modifier) {
     val plan = remember(from, to) { V4Intro.rollPlan(from, to) }
-    val cell: Dp = 84.dp
-    val style = TextStyle(fontSize = 72.sp, lineHeight = 84.sp, fontWeight = FontWeight.Bold, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
+    val cell: Dp = 108.dp
+    val style = TextStyle(fontSize = 92.sp, lineHeight = 108.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
     val cellPx = with(LocalDensity.current) { cell.toPx() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         plan.forEachIndexed { i, chars ->

@@ -261,8 +261,7 @@ class MainActivity : ComponentActivity() {
                         )
                         // 4.0.0 Beta1：从 3.x 升上来第一次打开，先放「V4 更新了」卡片开屏，点进入后再弹「此次更新」
                         if (v4Up) {
-                            val highlights = UpdateNotes.find(BuildConfig.VERSION_NAME)?.items.orEmpty().take(3).map { if (it.res != 0) I18n.s(it.res) else it.text }
-                            com.iris.localai.ui.v4.V4IntroScreen(settings.notesSeen, UpdateNotes.strip(BuildConfig.VERSION_NAME), highlights) { v4Done = true }
+                            com.iris.localai.ui.v4.V4IntroScreen(settings.notesSeen, UpdateNotes.strip(BuildConfig.VERSION_NAME)) { v4Done = true }
                         }
                         // 升级后首次打开弹一次「此次更新」
                         if (notesUp && notesGate && !v4Up) {

@@ -2837,12 +2837,14 @@
     <string name="b378_n1">訊息下方的按鈕稍微放大；只顯示 tok/s，去掉字/秒和用時</string>
     <string name="b378_n2">上下文佔用膠囊回到右邊，左邊留給狀態膠囊</string>
     <string name="b378_n3">修復部分新版 MNN 模型（如 Qwen3.5）載入時閃退：不相容時改為提示原因</string>
-    <string name="v4i_sub">已更新到 %1$s</string>
     <string name="v4i_start">開始使用</string>
-    <string name="b400_n1">全新「V4 更新了」開屏：從舊版升上來第一次打開時，版本號一位一位滾到 4.0</string>
-    <string name="b400_n2">聖誕彩蛋：12 月 24～26 日打開 App，主頁會飄一陣雪</string>
-    <string name="b400_n3">「檔案」頁去掉卡片檢視，只保留列表</string>
+    <string name="b400_n1">全新 V4 開屏</string>
+    <string name="b400_n2">聖誕彩蛋：12 月 24～26 日主頁飄雪</string>
+    <string name="b400_n3">檔案頁只留列表檢視</string>
     <string name="b400_n4">MNN 引擎升級到 3.6.2：Qwen3.5 等 11 月後重新匯出的 MNN 模型能正常載入，不再閃退</string>
     <string name="v4i_replay">重看 V4 開屏</string>
     <string name="v4i_replay_sub">再放一次「V4 更新了」和更新說明</string>
+    <string name="v4i_h1">全新的版本開屏</string>
+    <string name="v4i_h2">MNN 引擎升級，新模型不再閃退</string>
+    <string name="v4i_h3">檔案頁更清爽</string>
 </resources>
