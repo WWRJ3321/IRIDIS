@@ -26,9 +26,7 @@ object ChristmasSnow {
     const val FLAKES = 46
     /** 本进程里已经下过一次（转屏、回到前台不再重下）。 */
     @Volatile var played = false
-    /** 设置 › 预览圣诞雪：不看日期，马上下一次。 */
-    var preview by androidx.compose.runtime.mutableStateOf(false)
-    fun startPreview() { played = false; preview = true }
+    fun startPreview() { played = false; SnowPreview.on = true }
 
     fun active(date: LocalDate): Boolean = date.monthValue == 12 && date.dayOfMonth in 23..26 /* RJ 12-20：改 23–26 */
 
@@ -67,7 +65,7 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
             t = withFrameMillis { it } - start
         }
         ChristmasSnow.played = true
-        ChristmasSnow.preview = false
+        SnowPreview.on = false
     }
     val a = ChristmasSnow.alphaAt(t)
     if (a <= 0f && t >= ChristmasSnow.DURATION_MS) return
@@ -80,4 +78,9 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
             drawCircle(color.copy(alpha = 0.85f * a), radius = f.r * density, center = Offset(x, y))
         }
     }
+}
+
+/** 设置 › 预览圣诞雪：不看日期马上下一次。单独放一个对象，ChristmasSnow 本身不碰 Compose 状态（纯 JVM 单测能直接用）。 */
+object SnowPreview {
+    var on by androidx.compose.runtime.mutableStateOf(false)
 }
