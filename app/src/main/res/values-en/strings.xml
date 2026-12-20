@@ -2836,4 +2836,7 @@
     <string name="b376_n3">The input box folds together with the keyboard instead of jumping twice; tapping + again closes its menu, which now has an outline</string>
     <string name="b377_n1">Removed unused text and old code for a cleaner app</string>
     <string name="b377_n2">The + menu fades in above the input box without covering it, and tapping + while typing keeps the keyboard open</string>
+    <string name="b378_n1">Slightly larger buttons under each message; only tok/s is shown now (chars/s and time removed)</string>
+    <string name="b378_n2">The context usage pill is back on the right; the status pill keeps the left</string>
+    <string name="b378_n3">Fixed a crash when loading some newer MNN models (e.g. Qwen3.5): incompatible models now show the reason instead</string>
 </resources>

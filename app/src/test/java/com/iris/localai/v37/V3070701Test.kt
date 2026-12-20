@@ -13,7 +13,7 @@ class V3070701Test {
     private val LANGS = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     @Test fun releaseNotes() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.RELEASES.first { it.version == "3.7.7" }
         assertEquals("3.7.7", r.version)
         assertEquals(2, r.items.size)
         LANGS.forEach { l -> val s = file("app/src/main/res/$l/strings.xml").readText(); assertTrue(l, s.contains("name=\"b377_n1\"") && s.contains("name=\"b377_n2\"")) }

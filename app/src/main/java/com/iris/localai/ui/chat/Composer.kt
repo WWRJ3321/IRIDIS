@@ -271,6 +271,7 @@ fun Composer(
     layout: HomeLayout = HomeLayout.DEFAULT,
     /** 3.5.4 第 2 包：抽屉耳朵那一排左边的小胶囊（状态在上、上下文额度在下）。 */
     trayStart: (@Composable () -> Unit)? = null,
+    trayEnd: (@Composable () -> Unit)? = null,
     /** 3.6.5（RJ 选方案 E）：新输入框——文字在上，＋ / 智能体 / 思考 / 技能 一排在下；false = 经典两层。 */
     modern: Boolean = false,
     modifier: Modifier = Modifier,
@@ -311,6 +312,7 @@ fun Composer(
         onPickPhotosLong = onPickPhotosLong?.let { f -> { trayOpen = false; f() } },
         backdrop = backdrop,
         start = trayStart,
+        end = trayEnd,
         modifier = if (modern) Modifier else Modifier.tourTarget(TourId.ATTACH), // 3.7.5：新输入框的「附件」是 ＋ 菜单
         showEar = !modern,
     )

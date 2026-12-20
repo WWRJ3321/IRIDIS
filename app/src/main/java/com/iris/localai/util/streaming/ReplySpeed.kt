@@ -72,6 +72,10 @@ object ReplySpeed {
         return n
     }
 
+    /** 3.7.8：消息下面只显示引擎速度「41.0 tok/s」；测不到就不显示。 */
+    fun tokOnly(tokensPerSecond: Float): String? =
+        if (tokensPerSecond > 0f && tokensPerSecond < 10_000f) String.format(Locale.US, "%.1f tok/s", tokensPerSecond) else null
+
     /** "23 字/秒 · 用时 8.4s"; speed is left out when too little was produced to say anything. */
     fun format(chars: Int, outputMs: Long, totalMs: Long, tokensPerSecond: Float = 0f): String? {
         if (totalMs <= 0L && outputMs <= 0L) return null

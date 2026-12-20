@@ -374,8 +374,8 @@ private fun ActionRow(
             if (message.kbRefs > 0 && message.kbSources.isEmpty() && KbPrompt.citesAny(message.content, message.kbRefs)) add(KbPrompt.chip(message.kbRefs))
             if (message.interrupted) add(I18n.s(R.string.chat_829778))
             // Measured for this reply on the device: output speed (first char → end) and total time.
-            ReplySpeed.format(message.outputChars, message.outputMs, message.totalMs,
-                message.stats?.takeIf { it.generatedTokens >= 8 && it.generateMs >= 300 }?.tokensPerSecond ?: 0f)?.let { add(it) }
+            // 3.7.8（RJ 12-20）：只留 tok/s，去掉字/秒和用时
+            ReplySpeed.tokOnly(message.stats?.takeIf { it.generatedTokens >= 8 && it.generateMs >= 300 }?.tokensPerSecond ?: 0f)?.let { add(it) }
         }.joinToString(" · ")
     }
     // Icons sit flush with the text column: the first button's ripple starts at the text edge.
@@ -632,9 +632,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlanet(
 
 /** 3.1.1 消息里的小图标统一尺寸。 */
 object ActionIcons {
-    const val SIZE_DP = 18
+    const val SIZE_DP = 20 // 3.7.8（RJ 12-20）：稍微放大一点（18 → 20）
     /** 3.3.5：操作按钮触控区（原 40 dp，收紧防小屏超宽）。 */
-    const val BUTTON_DP = 36
+    const val BUTTON_DP = 38 // 3.7.8：36 → 38
     /** 一行放下 [count] 个按钮所需宽度（dp）。 */
     fun rowWidthDp(count: Int): Int = BUTTON_DP * count
 }

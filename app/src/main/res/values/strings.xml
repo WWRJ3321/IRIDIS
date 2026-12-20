@@ -2837,4 +2837,7 @@
     <string name="b376_n3">收键盘时输入框和工具排一起收，不再跳两下；＋ 菜单再点一下能关，加了描边</string>
     <string name="b377_n1">清掉用不到的文字和旧代码，安装包更干净</string>
     <string name="b377_n2">＋ 菜单在输入框上方淡入，不和输入框重叠；打字时点 ＋ 键盘不会收起</string>
+    <string name="b378_n1">消息下方的按钮稍微放大；只显示 tok/s，去掉字/秒和用时</string>
+    <string name="b378_n2">上下文占用胶囊回到右边，左边留给状态胶囊</string>
+    <string name="b378_n3">修复部分新版 MNN 模型（如 Qwen3.5）加载时闪退：不兼容时改为提示原因</string>
 </resources>

@@ -2836,4 +2836,7 @@
     <string name="b376_n3">收鍵盤時輸入框和工具列一起收，不再跳兩下；＋ 選單再點一下能關，加了描邊</string>
     <string name="b377_n1">清掉用不到的文字和舊程式碼，安裝包更乾淨</string>
     <string name="b377_n2">＋ 選單在輸入框上方淡入，不與輸入框重疊；打字時點 ＋ 鍵盤不會收起</string>
+    <string name="b378_n1">訊息下方的按鈕稍微放大；只顯示 tok/s，去掉字/秒和用時</string>
+    <string name="b378_n2">上下文佔用膠囊回到右邊，左邊留給狀態膠囊</string>
+    <string name="b378_n3">修復部分新版 MNN 模型（如 Qwen3.5）載入時閃退：不相容時改為提示原因</string>
 </resources>

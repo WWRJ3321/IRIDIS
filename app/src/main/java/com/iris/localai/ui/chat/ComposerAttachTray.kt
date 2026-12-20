@@ -122,6 +122,7 @@ internal fun AttachTray(
     onPickFiles: () -> Unit,
     backdrop: com.iris.localai.ui.glass.GlassBackdrop,
     start: (@Composable () -> Unit)? = null,
+    end: (@Composable () -> Unit)? = null, // 3.7.8：右边胶囊（上下文占用），没有耳朵时才放
     modifier: Modifier = Modifier,
     /** 长按「拍照」/「相册」（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
     onTakePhotoLong: (() -> Unit)? = null,
@@ -182,7 +183,8 @@ internal fun AttachTray(
         Box(Modifier.fillMaxWidth().heightIn(min = AttachTrayStyle.ROW_MIN_DP.dp)) {
             Row(Modifier.fillMaxWidth().align(Alignment.BottomStart), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f).padding(bottom = (AttachTrayStyle.TUCK_DP + 8).dp), contentAlignment = Alignment.BottomStart) { start?.invoke() }
-                Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
+                if (end != null && !showEar) Box(Modifier.padding(bottom = (AttachTrayStyle.TUCK_DP + 8).dp), contentAlignment = Alignment.BottomEnd) { end() }
+                else Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
             }
             // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
             // 关着时只露耳朵；拉开时耳朵跟着往下沉、变淡，由卡片顶上的横条接手（一直挂着，拖到一半也不断手）

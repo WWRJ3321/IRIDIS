@@ -2836,4 +2836,7 @@
     <string name="b376_n3">Das Eingabefeld klappt jetzt zusammen mit der Tastatur ein statt zweimal zu springen; erneutes Tippen auf + schließt das Menü, das nun einen Rahmen hat</string>
     <string name="b377_n1">Ungenutzte Texte und alter Code entfernt</string>
     <string name="b377_n2">Das +-Menü blendet über dem Eingabefeld ein, ohne es zu verdecken; beim Tippen bleibt die Tastatur offen</string>
+    <string name="b378_n1">Etwas größere Schaltflächen unter Nachrichten; nur noch tok/s (Zeichen/s und Dauer entfernt)</string>
+    <string name="b378_n2">Die Kontext-Anzeige ist wieder rechts; links bleibt der Status</string>
+    <string name="b378_n3">Absturz beim Laden einiger neuerer MNN-Modelle (z. B. Qwen3.5) behoben: inkompatible Modelle zeigen jetzt den Grund</string>
 </resources>

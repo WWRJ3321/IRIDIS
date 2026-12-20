@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 3.7.8（RJ 12-20）：消息工具排放大、只留 tok/s；上下文胶囊回右边；MNN 新模型闪退
+        Release("3.7.8", listOf(
+            f(R.string.b378_n1, "消息下方的按钮稍微放大；只显示 tok/s，去掉字/秒和用时"),
+            f(R.string.b378_n2, "上下文占用胶囊回到右边，左边留给状态胶囊"),
+            b(R.string.b378_n3, "修复部分新版 MNN 模型（如 Qwen3.5）加载时闪退：不兼容时改为提示原因"),
+        )),
         // 3.7.7（RJ 12-19 18:38「OK」：仓库体检后的清理）
         Release("3.7.7", listOf(
             f(R.string.b377_n1, "清掉用不到的文字和旧代码，安装包更干净"),

@@ -2836,4 +2836,7 @@
     <string name="b376_n3">La caja de texto se pliega junto con el teclado en vez de saltar dos veces; volver a tocar + cierra su menú, que ahora tiene borde</string>
     <string name="b377_n1">Se eliminaron textos sin uso y código antiguo</string>
     <string name="b377_n2">El menú + aparece sobre el cuadro de texto sin taparlo, y al pulsar + mientras escribes el teclado sigue abierto</string>
+    <string name="b378_n1">Botones bajo cada mensaje algo más grandes; solo se muestra tok/s (sin caracteres/s ni tiempo)</string>
+    <string name="b378_n2">La píldora de uso de contexto vuelve a la derecha; la de estado queda a la izquierda</string>
+    <string name="b378_n3">Corregido el cierre al cargar algunos modelos MNN nuevos (p. ej. Qwen3.5): ahora se muestra el motivo si no son compatibles</string>
 </resources>

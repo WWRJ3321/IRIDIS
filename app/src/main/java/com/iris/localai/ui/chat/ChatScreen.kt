@@ -884,17 +884,17 @@ private fun ChatScreenContent(
                 // 加载时先只有状态（「加载中…」），加载完上下文胶囊出来，把状态胶囊顶到上面。
                 val showMeter = messages.isNotEmpty() && ui.context.limit > 0
                 val act = if (ui.isGenerating) activity else warming
+                // 3.7.8（RJ 12-20）：上下文胶囊放回右边，左边留给状态胶囊，像原来一样左右各一颗
                 val trayStart: @Composable () -> Unit = {
-                    // RJ 23:50：两颗不叠——上下文胶囊出现在左边，把状态胶囊挤到它右边
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = showMeter && ui.engine !is EngineState.Loading,
-                            enter = androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn(),
-                            exit = androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut(),
-                        ) {
-                            ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
-                        }
-                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                    ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                }
+                val trayEnd: @Composable () -> Unit = {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showMeter && ui.engine !is EngineState.Loading,
+                        enter = androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.fadeOut(),
+                    ) {
+                        ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
                     }
                 }
                 // 3.5.4（RJ 12-13 00:20「碍眼，去掉」）：输入框上方的剪贴板提示条不再显示。
@@ -948,6 +948,7 @@ private fun ChatScreenContent(
                     onTextChange = { input = it; vm.onUserActivity() },
                     layout = homeLayout,
                     trayStart = trayStart,
+                    trayEnd = trayEnd,
                     onSend = {
                         val askedBefore = settings.askedNotificationPermission || android.os.Build.VERSION.SDK_INT < 33
                         maybeAskNotifications()
