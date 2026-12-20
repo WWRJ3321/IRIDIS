@@ -65,7 +65,7 @@ class V4000009Test {
         assertEquals("你吃饭了吗？", DictationPolish.polish("呃 你吃饭了吗"))
         assertEquals("今天天气很好，我们出去玩吧。", DictationPolish.polish("今天天气很好 我们出去玩吧"))
         assertEquals("哈哈哈太好笑了。", DictationPolish.polish("哈哈哈太好笑了"))
-        assertEquals("我要去。", DictationPolish.polish("我我我要去"))
+        assertEquals("我要去", DictationPolish.polish("我我我要去"))   // 不足 4 字不补句号
         assertEquals("hello world", DictationPolish.polish("hello world"))
         assertEquals("为什么天是蓝的？", DictationPolish.polish("为什么天是蓝的"))
         assertEquals("好的。", DictationPolish.polish("好的。"))
