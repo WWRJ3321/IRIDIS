@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.0 Beta2（RJ 12-20「开始制作 Beta2」）：工坊（第二主页）、长任务模式、语音输入美化、雪花形状
+        Release("4.0.0 Beta2", listOf(
+            f(R.string.b402_n1, "工坊：对话页往左滑，食用方式、模型教学、跑分、本机信息和好用好玩的玩法都在这"),
+            f(R.string.b402_n2, "长任务模式：回复写到一半手机到 43°C 先暂停卸载，降到 40°C 自动接着写"),
+            f(R.string.b402_n3, "语音输入自动美化：去掉「嗯、呃」和重复的词，补上标点"),
+            f(R.string.b402_n4, "圣诞雪加上六角雪花"),
+        )),
         // 4.0.0 Beta1（RJ 12-20「今天就做 V4.0.0 Beta1」）：V4 更新开屏、圣诞彩蛋、文件页去卡片视图；含 3.7.8
         Release("4.0.0 Beta1", listOf(
             f(R.string.b400_n1, "全新 V4 开屏"),

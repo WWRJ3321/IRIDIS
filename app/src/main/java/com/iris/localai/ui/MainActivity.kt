@@ -513,7 +513,8 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
     DownloadNav.opener = { push(Route.DOWNLOAD_MODELS) } // 2.6.2
     ModelGuideNav.opener = { push(Route.MODEL_GUIDE) } // 2.6.4
     when (r) {
-        Route.CHAT -> ChatScreen(
+        // 4.0.0 Beta2：主页两页，左滑到工坊（第二主页）
+        Route.CHAT -> com.iris.localai.ui.v4.HomePager(chat = { ChatScreen(
             vm = chat,
             onOpenModels = { push(Route.MODELS) },
             onOpenSettings = { push(Route.SETTINGS) },
@@ -524,7 +525,14 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onOpenCharacters = { push(Route.CHARACTERS) },
             onOpenToolbox = { push(Route.TOOLBOX) },
             onOpenPerformance = { push(Route.PERFORMANCE) },
-        )
+        ) }, workshop = { back ->
+            com.iris.localai.ui.v4.WorkshopScreen(
+                chat, onBack = back,
+                onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenModels = { push(Route.MODELS) },
+                onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenPerformance = { push(Route.PERFORMANCE) },
+                onOpenMemory = { push(Route.MEMORY_LIST) },
+            )
+        })
         // 角色卡: tap a card = new chat with it, back on the chat screen
         Route.CHARACTERS -> CharactersPage(onBack = pop, onStartChat = { id -> chat.startCharacterChat(id); home() })
         Route.IMAGEGEN -> ImageGenScreen(onBack = pop, onSendToChat = { path -> chat.attachGeneratedImage(path); pop() })

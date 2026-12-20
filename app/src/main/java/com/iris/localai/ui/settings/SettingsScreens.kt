@@ -321,9 +321,11 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 }
             }
 
-            // 工坊：V4 才加，之前不显示。
+            // 4.0.0 Beta2：工坊 = 第二主页，这里也能进
             SectionTitle(I18n.s(R.string.b374_grp_sys))
             SettingsGroup {
+                NavItem(I18n.s(R.string.b402_ws), I18n.s(R.string.b402_ws_sub), IrisIcons.Spark) { com.iris.localai.ui.v4.WorkshopNav.open.value = true; onBack() }
+                Divider()
                 NavItem(I18n.s(R.string.settings_5b7998), SettingsText.STORAGE, IrisIcons.Storage) { onOpen(SettingsPage.STORAGE) }
                 Divider()
                 NavItem(I18n.s(R.string.v339_diag), I18n.s(R.string.v339_diag_sub), IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
@@ -634,6 +636,9 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     position = TS.position(s.thermalCutoffC, TC.MIN_C, TC.MAX_C),
                     range = TS.range(TC.MIN_C, TC.MAX_C), steps = TS.steps(TC.MIN_C, TC.MAX_C),
                 ) { v -> vm.update { it.copy(thermalCutoffC = TS.value(v, TC.MIN_C, TC.MAX_C)) } }
+                Divider()
+                // 4.0.0 Beta2 ③ 长任务模式：43°C 暂停并卸载，降温后自动接着写
+                SwitchRow(I18n.s(R.string.b402_lt_title), s.longTaskMode, subtitle = I18n.s(R.string.b402_lt_sub)) { on -> vm.update { it.copy(longTaskMode = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = Icons.Outlined.ScreenLockPortrait) { on -> vm.update { it.copy(keepScreenOn = on) } }
                 Divider()

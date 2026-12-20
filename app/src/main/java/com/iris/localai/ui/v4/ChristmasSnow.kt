@@ -24,6 +24,8 @@ object ChristmasSnow {
     const val DURATION_MS = 20_000L
     const val FADE_MS = 3_000L
     const val FLAKES = 46
+    /** 4.0.0 Beta2：约四成画成六角雪花。 */
+    const val CRYSTAL_SHARE = 0.4f
     /** 本进程里已经下过一次（转屏、回到前台不再重下）。 */
     @Volatile var played = false
     fun startPreview() { played = false; SnowPreview.on = true }
@@ -38,17 +40,22 @@ object ChristmasSnow {
         else -> 1f
     }
 
-    data class Flake(val x: Float, val y0: Float, val r: Float, val speed: Float, val sway: Float, val phase: Float)
+    /** [crystal]：4.0.0 Beta2（RJ 12-20「只有点」）画成六角雪花（会慢慢转），其余还是小圆点。 */
+    data class Flake(val x: Float, val y0: Float, val r: Float, val speed: Float, val sway: Float, val phase: Float, val crystal: Boolean = false, val spin: Float = 0f)
 
     fun flakes(seed: Int = 1225): List<Flake> {
         val rnd = Random(seed)
         return List(FLAKES) {
+            val crystal = rnd.nextFloat() < CRYSTAL_SHARE
             Flake(
                 x = rnd.nextFloat(), y0 = rnd.nextFloat(),
-                r = 1.6f + rnd.nextFloat() * 2.8f,
-                speed = 0.05f + rnd.nextFloat() * 0.07f,   // 屏高 / 秒
+                // 雪花比圆点大一圈，落得稍慢
+                r = if (crystal) 4.5f + rnd.nextFloat() * 4.5f else 1.6f + rnd.nextFloat() * 2.8f,
+                speed = (0.05f + rnd.nextFloat() * 0.07f) * (if (crystal) 0.8f else 1f),   // 屏高 / 秒
                 sway = 6f + rnd.nextFloat() * 14f,
                 phase = rnd.nextFloat() * 6.28f,
+                crystal = crystal,
+                spin = (rnd.nextFloat() - 0.5f) * 60f,   // 度 / 秒
             )
         }
     }
@@ -75,7 +82,8 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
         for (f in flakes) {
             val y = ((f.y0 + sec * f.speed) % 1f) * (size.height + 20f) - 10f
             val x = f.x * size.width + sin(sec * 1.3f + f.phase) * f.sway * density / 2f
-            drawCircle(color.copy(alpha = 0.85f * a), radius = f.r * density, center = Offset(x, y))
+            if (f.crystal) drawCrystal(color.copy(alpha = 0.9f * a), Offset(x, y), f.r * density, f.phase * 57f + sec * f.spin)
+            else drawCircle(color.copy(alpha = 0.85f * a), radius = f.r * density, center = Offset(x, y))
         }
     }
 }
@@ -83,4 +91,22 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
 /** 设置 › 预览圣诞雪：不看日期马上下一次。单独放一个对象，ChristmasSnow 本身不碰 Compose 状态（纯 JVM 单测能直接用）。 */
 object SnowPreview {
     var on by androidx.compose.runtime.mutableStateOf(false)
+}
+
+/** 六角雪花：六根主枝，每根在 55% 处分两根小枝，中心一个小点。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrystal(color: Color, c: Offset, r: Float, deg: Float) {
+    val w = (r * 0.16f).coerceAtLeast(1f)
+    for (i in 0 until 6) {
+        val a = Math.toRadians((deg + i * 60f).toDouble())
+        val dx = kotlin.math.cos(a).toFloat(); val dy = kotlin.math.sin(a).toFloat()
+        val tip = Offset(c.x + dx * r, c.y + dy * r)
+        drawLine(color, c, tip, strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        val m = Offset(c.x + dx * r * 0.55f, c.y + dy * r * 0.55f)
+        for (side in intArrayOf(-1, 1)) {
+            val b = a + side * Math.PI / 4
+            val e = Offset(m.x + kotlin.math.cos(b).toFloat() * r * 0.32f, m.y + kotlin.math.sin(b).toFloat() * r * 0.32f)
+            drawLine(color, m, e, strokeWidth = w * 0.85f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+    }
+    drawCircle(color, radius = w * 1.2f, center = c)
 }

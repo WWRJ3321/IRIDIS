@@ -200,6 +200,9 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     onSelect = { i -> vm.update { it.copy(asrLanguage = ASR_LANGUAGES[i].first) } },
                 )
                 Divider()
+                // 4.0.0 Beta2：语音输入自动美化
+                SwitchRow(I18n.s(R.string.b402_dp_title), s.dictationPolish, subtitle = I18n.s(R.string.b402_dp_sub)) { on -> vm.update { it.copy(dictationPolish = on) } }
+                Divider()
                 // 3.6.0：语音热词
                 var hotEdit by remember { mutableStateOf(false) }
                 val hotN = remember(s.asrHotwords) { com.iris.localai.voice.Hotwords.count(s.asrHotwords) }

@@ -467,6 +467,8 @@ private fun ChatScreenContent(
 
     androidx.compose.runtime.CompositionLocalProvider(LocalGlassHaze provides haze) {
     val trash by vm.trash.collectAsStateWithLifecycle()
+    // 4.0.0 Beta2：抽屉开着时左滑是关抽屉，不翻到工坊
+    LaunchedEffect(drawer.targetValue, drawer.currentValue) { com.iris.localai.ui.v4.WorkshopNav.chatDrawerOpen = drawer.isOpen || drawer.targetValue == androidx.compose.material3.DrawerValue.Open }
     ModalNavigationDrawer(
         drawerState = drawer,
         scrimColor = LARGE_SCRIM,
@@ -1001,7 +1003,7 @@ private fun ChatScreenContent(
                                 }
                                 dictBase = null
                                 // 定稿：整段识别结果替换实时文字；整段没认出时保留实时文字。
-                                input = com.iris.localai.voice.DictationText.join(base, com.iris.localai.voice.DictationText.pickFinal(text, shown))
+                                input = com.iris.localai.voice.DictationText.join(base, com.iris.localai.voice.DictationText.pickFinal(text, shown).let { if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(it) else it })
                             }
                         }
                     },

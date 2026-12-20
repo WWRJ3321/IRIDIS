@@ -360,6 +360,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
     }
 
+    // 4.0.0 Beta2 长任务：43°C 暂停并卸载，40°C 接着写（LongTaskReply.kt）。
+    internal var longTaskResumeId: String? = null
+    internal var continueBubble: ChatMessage? = null
+    internal var continuingId: String? = null
+    init { viewModelScope.launch { com.iris.localai.engine.resources.LongTask.events.collect { onLongTask(it) } } }
+
     // ---- voice ----
     val voice = VoiceController(viewModelScope, c.recognizer, c.synthesizer, c.settings, this)
     val dictation = Dictation(viewModelScope, c.recognizer)
@@ -860,6 +866,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         val trimmed = text.trim()
         if (trimmed.isEmpty() && attachments.isEmpty()) return false
         if (viewingOther()) return false
+        dropLongTaskResume()
         // sending while a reply runs used to be dropped silently — now 「停/等等/不对…」 (or
         // 「打断并发送」) stops it and starts a new turn; anything else is a queued 补充.
         if (busy()) { sendWhileBusy(trimmed, attachments, refs, interrupt); return true }
@@ -1026,6 +1033,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun regenerate() {
         if (viewingOther()) return
         if (busy()) return
+        dropLongTaskResume()
         val msgs = conversation.value.messages
         val lastUser = msgs.indexOfLast { it.role == Role.USER }
         if (lastUser < 0) return

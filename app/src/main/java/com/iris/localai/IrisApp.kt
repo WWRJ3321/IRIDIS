@@ -201,6 +201,8 @@ class IrisApp : Application() {
             container.settings.settings.collect {
                 ThermalGovernor.setLimit(it.thermalLimitC)
                 ThermalCutoff.setCutoff(it.thermalCutoffC)
+                com.iris.localai.engine.resources.LongTask.enabled = it.longTaskMode
+                if (!it.longTaskMode) com.iris.localai.engine.resources.LongTask.cancel()
             }
         }
         // 终止温度: battery broadcasts can be sparse, so also poll (cheap: sticky intent +
@@ -208,12 +210,18 @@ class IrisApp : Application() {
         container.scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(8_000)
-                if (ThermalCutoff.cutoffC > 0 && thermalActive()) {
+                val lt = com.iris.localai.engine.resources.LongTask
+                val cutoffOn = ThermalCutoff.cutoffC > 0 && thermalActive()
+                // 4.0.0 Beta2 长任务：写回复时盯温度；降温等待中（模型已卸载）也要继续读。
+                val longOn = lt.enabled && (lt.replyRunning || lt.cooling)
+                if (cutoffOn || longOn) {
                     val t = runCatching {
                         registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
                             ?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
                     }.getOrNull()
-                    checkThermalCutoff(if (t == null || t == Int.MIN_VALUE) Float.NaN else t / 10f)
+                    val tc = if (t == null || t == Int.MIN_VALUE) Float.NaN else t / 10f
+                    if (longOn) lt.check(tc)
+                    if (cutoffOn) checkThermalCutoff(tc)
                 }
             }
         }
