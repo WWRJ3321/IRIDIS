@@ -22,7 +22,7 @@ class V3050101Test {
     @Test fun version() {
         val g = root("app/build.gradle.kts")
         // 3.5.1 第 2 包（3050102）起版本号往上走、更新说明多了两条
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050101); assertTrue(Regex("versionName = \"3\\.[567]\\.[0-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050101); assertTrue(Regex("versionName = \"(?:3\\.[567]|4\\.0)\\.[0-9]( Beta\\d+)?\"").containsMatchIn(g)) // 3.5.2 起版本往上走
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.1" }
         assertEquals("3.5.1", r.version)
         assertTrue(r.items.size in 2..5) // 3.5.2 起每版 ≤ 5 条

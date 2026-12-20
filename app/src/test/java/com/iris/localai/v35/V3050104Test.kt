@@ -34,7 +34,7 @@ class V3050104Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"3\\.[567]\\.[0-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"(3\\.[567]\\.[0-9]|4\\.0\\.[0-9])").containsMatchIn(g)) // 3.5.2 起版本往上走
         // 3.5.2 拆分：第 4 包的白话条目挪到 3.5.2（侧栏减负并进 b352_n2）
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.2" }
         assertEquals(5, r.items.size)
@@ -210,7 +210,7 @@ class V3050104Test {
         // 4.0.0 Beta1：卡片视图已删
         // 品牌色只留在开屏 / 标志里
         val main = File(file("app/src/main/java").path)
-        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.path.contains("/ui/splash/") }
+        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.path.contains("/ui/splash/") && !it.path.contains("/ui/v4/") /* 4.0.0：V4 开屏也是品牌场景 */ }
             .filter { f -> f.readText().let { it.contains("IridisBrand.MARK") || it.contains("0xFF5B6FF5") } }.map { it.name }.toList()
         assertEquals(emptyList<String>(), leaks)
     }
