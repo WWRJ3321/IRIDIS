@@ -234,6 +234,8 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     // 4.0.0：ML Kit 文字识别（GUI 智能体的 OCR 兜底，约 6 MB）已砍。
+    // 原来经 ML Kit 间接带进来的 ExifInterface（InAppGallery 读照片方向），改成直接依赖。
+    implementation("androidx.exifinterface:exifinterface:1.3.2")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
