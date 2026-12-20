@@ -73,7 +73,8 @@ class V4000001Test {
     @Test fun christmasSnow() {
         assertTrue(ChristmasSnow.active(LocalDate.of(2026, 12, 24)))
         assertTrue(ChristmasSnow.active(LocalDate.of(2026, 12, 26)))
-        assertFalse(ChristmasSnow.active(LocalDate.of(2026, 12, 20)))
+        assertFalse(ChristmasSnow.active(LocalDate.of(2026, 12, 22)))
+        assertTrue(ChristmasSnow.active(LocalDate.of(2026, 12, 23)))
         assertFalse(ChristmasSnow.active(LocalDate.of(2026, 12, 27)))
         assertEquals(0f, ChristmasSnow.alphaAt(0), 0f)
         assertEquals(1f, ChristmasSnow.alphaAt(5_000), 0f)

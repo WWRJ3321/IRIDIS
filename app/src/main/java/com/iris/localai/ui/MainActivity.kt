@@ -256,7 +256,7 @@ class MainActivity : ComponentActivity() {
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
                         // 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋——12-24～12-26 主页飘一阵雪（开屏放完后，不挡点击）
                         com.iris.localai.ui.v4.ChristmasSnowOverlay(
-                            enabled = !splashShowing && !reduceMotion && !powerSave && com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now()),
+                            enabled = !splashShowing && !reduceMotion && !powerSave && (com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now()) || com.iris.localai.ui.v4.ChristmasSnow.preview),
                             dark = com.iris.localai.ui.theme.Iris.colors.isDark,
                         )
                         // 4.0.0 Beta1：从 3.x 升上来第一次打开，先放「V4 更新了」卡片开屏，点进入后再弹「此次更新」

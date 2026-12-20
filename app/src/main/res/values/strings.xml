@@ -2840,12 +2840,14 @@
     <string name="b378_n3">修复部分新版 MNN 模型（如 Qwen3.5）加载时闪退：不兼容时改为提示原因</string>
     <string name="v4i_start">开始使用</string>
     <string name="b400_n1">全新 V4 开屏</string>
-    <string name="b400_n2">圣诞彩蛋：12 月 24～26 日主页飘雪</string>
+    <string name="b400_n2">圣诞彩蛋：12 月 23～26 日主页飘雪</string>
     <string name="b400_n3">文件页只留列表视图</string>
     <string name="b400_n4">MNN 引擎升级到 3.6.2：Qwen3.5 等 11 月后重新导出的 MNN 模型能正常加载，不再闪退</string>
     <string name="v4i_replay">重看 V4 开屏</string>
     <string name="v4i_replay_sub">再放一次「V4 更新了」和更新说明</string>
     <string name="v4i_h1">全新的版本开屏</string>
-    <string name="v4i_h2">MNN 引擎升级，新模型不再闪退</string>
+    <string name="v4i_h2">MNN 引擎升级</string>
     <string name="v4i_h3">文件页更清爽</string>
+    <string name="snow_preview">预览圣诞雪</string>
+    <string name="snow_preview_sub">回到主页马上下一次</string>
 </resources>

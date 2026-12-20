@@ -2839,12 +2839,14 @@
     <string name="b378_n3">一部の新しい MNN モデル（Qwen3.5 など）の読み込み時のクラッシュを修正。非対応時は理由を表示</string>
     <string name="v4i_start">はじめる</string>
     <string name="b400_n1">新しい V4 オープニング</string>
-    <string name="b400_n2">クリスマスの隠し要素：12/24～26 に雪</string>
+    <string name="b400_n2">クリスマスの隠し要素：12/23～26 に雪</string>
     <string name="b400_n3">ファイル画面はリスト表示のみに</string>
     <string name="b400_n4">MNN エンジンを 3.6.2 に更新：11 月以降に再エクスポートされた MNN モデル（Qwen3.5 など）がクラッシュせず読み込めます</string>
     <string name="v4i_replay">V4 の紹介をもう一度見る</string>
     <string name="v4i_replay_sub">「V4 にアップデート」画面と更新内容をもう一度表示</string>
     <string name="v4i_h1">新しいアップデート画面</string>
-    <string name="v4i_h2">MNN エンジン更新、新しいモデルも安定</string>
+    <string name="v4i_h2">MNN エンジンを更新</string>
     <string name="v4i_h3">ファイル画面をすっきり</string>
+    <string name="snow_preview">クリスマスの雪をプレビュー</string>
+    <string name="snow_preview_sub">ホームに戻ってすぐ雪を降らせる</string>
 </resources>

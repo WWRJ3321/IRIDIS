@@ -2839,12 +2839,14 @@
     <string name="b378_n3">Fixed a crash when loading some newer MNN models (e.g. Qwen3.5): incompatible models now show the reason instead</string>
     <string name="v4i_start">Get started</string>
     <string name="b400_n1">New V4 intro screen</string>
-    <string name="b400_n2">Christmas easter egg: snow on Dec 24–26</string>
+    <string name="b400_n2">Christmas easter egg: snow on Dec 23–26</string>
     <string name="b400_n3">Files page keeps list view only</string>
     <string name="b400_n4">MNN engine updated to 3.6.2: MNN models re-exported since November (e.g. Qwen3.5) now load instead of crashing</string>
     <string name="v4i_replay">Replay V4 intro</string>
     <string name="v4i_replay_sub">Show the “V4 is here” screen and release notes again</string>
     <string name="v4i_h1">A brand-new update screen</string>
-    <string name="v4i_h2">Upgraded MNN engine, newer models load fine</string>
+    <string name="v4i_h2">Upgraded MNN engine</string>
     <string name="v4i_h3">A cleaner Files page</string>
+    <string name="snow_preview">Preview Christmas snow</string>
+    <string name="snow_preview_sub">Back to home and let it snow now</string>
 </resources>

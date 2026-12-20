@@ -17,7 +17,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋。12-24 到 12-26 打开 App 时主页飘一阵雪（约 20 秒，最后 3 秒淡出），
+ * 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋。12-23 到 12-26 打开 App 时主页飘一阵雪（约 20 秒，最后 3 秒淡出），
  * 不挡点击；减少动画 / 省电时不下。配合原有的圣诞问候语。
  */
 object ChristmasSnow {
@@ -26,8 +26,11 @@ object ChristmasSnow {
     const val FLAKES = 46
     /** 本进程里已经下过一次（转屏、回到前台不再重下）。 */
     @Volatile var played = false
+    /** 设置 › 预览圣诞雪：不看日期，马上下一次。 */
+    var preview by androidx.compose.runtime.mutableStateOf(false)
+    fun startPreview() { played = false; preview = true }
 
-    fun active(date: LocalDate): Boolean = date.monthValue == 12 && date.dayOfMonth in 24..26
+    fun active(date: LocalDate): Boolean = date.monthValue == 12 && date.dayOfMonth in 23..26 /* RJ 12-20：改 23–26 */
 
     /** 0..1 的整体透明度：开头 0.8 秒淡入，结尾 [FADE_MS] 淡出，之后 0。 */
     fun alphaAt(t: Long): Float = when {
@@ -64,6 +67,7 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
             t = withFrameMillis { it } - start
         }
         ChristmasSnow.played = true
+        ChristmasSnow.preview = false
     }
     val a = ChristmasSnow.alphaAt(t)
     if (a <= 0f && t >= ChristmasSnow.DURATION_MS) return
