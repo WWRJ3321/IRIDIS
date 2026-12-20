@@ -113,6 +113,9 @@ class V4000001Test {
         assertFalse(v.contains("radialGradient"))
         assertTrue(v.contains("else Color.White\n") && v.contains("BlendMode.DstIn"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/chat/Composer.kt").contains("\"IrisIme\""))
+        // 第8包：Beta1 按基线和 4.0.0 齐平；开始使用按钮先裁圆再 clickable
+        assertTrue(v.contains("alignByBaseline()") && v.contains("alignBy { bigBaseline }"))
+        assertTrue(v.indexOf(".clip(RoundedCornerShape(25.dp))") in 0 until v.indexOf(".clickable(enabled = text.value > 0.9f)"))
     }
 
     @Test fun componentsSlimApk() {

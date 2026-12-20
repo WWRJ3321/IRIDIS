@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -180,8 +181,10 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
                 Image(painterResource(R.drawable.iridis_wordmark_accent), null, modifier = Modifier.height(26.dp).width(150.dp))
             }
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-            Box(contentAlignment = Alignment.CenterStart) {
+            // RJ 12-20：Beta1 的字底和 4.0.0 的字底齐平（按基线对齐，不再靠估的底边距）
+            val bigBaseline = rollBaselinePx()
+            Row {
+            Box(Modifier.alignBy { bigBaseline }, contentAlignment = Alignment.CenterStart) {
                 RollingNumber(V4Intro.fullNumber(fromVersion), V4Intro.fullNumber(toVersion), roll.value)
             }
             // RJ 12-20 圈图：大蓝字就是完整的 4.0.0，后面跟一个小一点的 Beta1（同一行，不另开一块）
@@ -191,7 +194,7 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
                 Text(
                     sfx,
                     style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, brush = Brush.verticalGradient(listOf(BrandA, BrandB))),
-                    modifier = Modifier.padding(bottom = 16.dp).graphicsLayer { alpha = roll.value },
+                    modifier = Modifier.alignByBaseline().graphicsLayer { alpha = roll.value },
                     maxLines = 1,
                 )
             }
@@ -218,7 +221,9 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
                     .fillMaxWidth()
                     .graphicsLayer { val t = stage(3).coerceAtLeast(stage(2)); alpha = t }
                     .heightIn(min = 50.dp)
-                    .background(Brush.horizontalGradient(listOf(BrandA, BrandB)), RoundedCornerShape(25.dp))
+                    // RJ 12-20：按下的波纹要跟按钮一样圆（先裁成胶囊再 clickable，之前是方的）
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(Brush.horizontalGradient(listOf(BrandA, BrandB)))
                     .clickable(enabled = text.value > 0.9f) { finish() }
                     .padding(vertical = 13.dp),
                 contentAlignment = Alignment.Center,
@@ -227,12 +232,26 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
     }
 }
 
+private val ROLL_CELL = 88.dp
+private val rollStyle get() = TextStyle(fontSize = 72.sp, lineHeight = 88.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
+
+/** 滚轮数字在 88dp 格子里居中后的基线位置（px），给后面的 Beta1 对齐用。 */
+@Composable
+private fun rollBaselinePx(): Int {
+    val m = androidx.compose.ui.text.rememberTextMeasurer()
+    val cellPx = with(LocalDensity.current) { ROLL_CELL.toPx() }
+    return remember(m, cellPx) {
+        val t = m.measure("4", rollStyle)
+        ((cellPx - t.size.height) / 2f + t.firstBaseline).toInt()
+    }
+}
+
 /** 一位一个滚轮，左边的位先停（每位错开一点），最后落在新版本号上。 */
 @Composable
 private fun RollingNumber(from: String, to: String, progress: Float, modifier: Modifier = Modifier) {
     val plan = remember(from, to) { V4Intro.rollPlan(from, to) }
-    val cell: Dp = 88.dp
-    val style = TextStyle(fontSize = 72.sp, lineHeight = 88.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(BrandA, BrandB)))
+    val cell: Dp = ROLL_CELL
+    val style = rollStyle
     val cellPx = with(LocalDensity.current) { cell.toPx() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         plan.forEachIndexed { i, chars ->
