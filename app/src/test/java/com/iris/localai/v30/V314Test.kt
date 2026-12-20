@@ -76,15 +76,17 @@ class V314Test {
         assertEquals("0.10.0", GenieXLibs.oldRuntime(listOf("rt-0.10.0-v79"), "rt-0.12.0-v79"))
     }
 
-    // ---- LiteRT-LM：0.20.0 的类文件是 Java 25（R8 8.7 读不了），保持 0.18.0，NPU 开关沿用 0.18 默认（全开）
+    // ---- LiteRT-LM：0.20 起类文件是 Java 25（R8 8.7 读不了）。4.0.0 Beta2 换 R8 8.13.25 后升到 0.21.0；
+    // NPU 开关用 0.20 起的默认（按 .litertlm 里的元数据），不手动覆盖。
 
     @Test fun liteRtStaysOn018() {
         val toml = root("gradle/libs.versions.toml")
-        assertTrue(toml.contains("litertlm = \"0.18.0\"") && toml.contains("geniex = \"0.13.0\""))
+        assertTrue(toml.contains("litertlm = \"0.21.0\"") && toml.contains("geniex = \"0.13.0\""))
+        assertTrue(root("build.gradle.kts").contains("com.android.tools:r8:8.13.25"))
         assertTrue(toml.contains("agp = \"8.7.3\""))
         val qc = root("app/src/full/java/com/iris/localai/engine/litert/QualcommNpuRuntime.kt")
         assertTrue(qc.contains("const val QNN_VERSION = \"2.50.0\""))
-        // 0.18 has no NPU flag overrides; nothing sets them, so its NpuConfig defaults (all true) apply.
+        // nothing overrides the NPU flags; the bundle metadata decides (0.20+ default).
         assertFalse(root("app/src/full/java/com/iris/localai/engine/litert/LiteRtEngine.kt").contains("ForNpu"))
     }
 

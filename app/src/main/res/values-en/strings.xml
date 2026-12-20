@@ -500,7 +500,7 @@
     <string name="settings_1b6949">Developer options</string>
     <string name="settings_bdd372">MIT · GGUF inference · 785322d</string>
     <string name="settings_fd49fd">Apache-2.0 (modified) · MNN inference · 3.6.1</string>
-    <string name="settings_934216">Apache-2.0 · .litertlm inference · 0.18.0</string>
+    <string name="settings_934216">Apache-2.0 · .litertlm inference · 0.21.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU scheduling layer</string>
     <string name="settings_4e0e80">Qualcomm GenieX (Kotlin layer)</string>
     <string name="settings_887484">BSD-3-Clause · 0.12.0 · GenieX engine in the full build; the native runtime is Qualcomm proprietary software downloaded by the user</string>
@@ -2936,4 +2936,9 @@
     <string name="b402_n3">Dictation tidy-up: removes fillers and repeated words and adds punctuation</string>
     <string name="b402_n4">Christmas snow now has six-pointed snowflakes</string>
     <string name="b402_ws_card">Guides · benchmark · fun</string>
+    <string name="b402_cmp_update">Update</string>
+    <string name="b402_cmp_update_sub">New version %1$s (%2$s) available; the old one no longer works, tap Update</string>
+    <string name="b402_cmp_ask_title">Component update</string>
+    <string name="b402_cmp_ask_msg">%1$s has a new version (%2$s total) and needs updating before use. Download now?</string>
+    <string name="b402_n5">LiteRT-LM engine updated to 0.21.0: long replies no longer time out after 10 minutes, stopping no longer hangs, GPU uses less memory; older installs get a one-tap update prompt</string>
 </resources>

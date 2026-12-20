@@ -30,7 +30,7 @@ import java.util.zip.GZIPInputStream
 object Components {
     private const val TAG = "Components"
     /** 仓库里放组件的分支（RJ 12-20 同意推这个分支）。 */
-    const val BRANCH = "components-4.0"
+    const val BRANCH = "components-4.0.1" // 4.0.0 Beta2：LiteRT-LM 0.21.0（旧分支 components-4.0 留给 Beta1）
     const val BASE = "https://raw.githubusercontent.com/WWRJ3321/IRIDIS/$BRANCH/components/"
 
     data class CFile(val name: String, val gzSize: Long, val gzSha: String, val size: Long, val sha: String)
@@ -43,7 +43,10 @@ object Components {
         fun url(f: CFile) = BASE + id.dir + "/" + f.name + ".gz"
     }
 
-    val LITERT_FILE = CFile("liblitertlm_jni.so", 9686086L, "fe4aaeee65cba3e13bd7c746207fd1f35d2fcc068badc7e81559533456ba8f02", 22155680L, "4a94a3f955ad7c58cbcdfc5cb4ff566187bb9e8c5bc2c4056b4e226646c7e8fd")
+    // 4.0.0 Beta2：LiteRT-LM 0.21.0。JNI 依赖 libLiteRt.so（先加载）；GPU 加速器按名字 dlopen，预先加载就能找到。
+    val LITERT_RT_FILE = CFile("libLiteRt.so", 3733484L, "b7cb0e800423ac70f977fb8fcf70afa2d057b923992ebc8579364897fea392da", 8660792L, "266fee9eb93ff340dd92eda0c8f032683653bef89a8c6c47b22b17711ba67e52")
+    val LITERT_GPU_FILE = CFile("libLiteRtClGlAccelerator.so", 1999268L, "1b4f3289e6b85926d98a68ceb2d298a010cc750f41d86572076b4e6bd2913a63", 4218336L, "3e16a192adf3388686c116f2923e2122d872ca118693e1bab47f52df067d7b4b")
+    val LITERT_FILE = CFile("liblitertlm_jni.so", 4629895L, "d75d6d42f874f5215db60f1f1ca4f62d5e0aa3ac389565e3cd135648efa9a987", 10005600L, "4180e9a025a2e527d0fa4e3f81a43127e6b3645e4e3f2bd591e0c2efc368d189")
     val VOICE_FILE = CFile("libsherpa-onnx-real.so", 8969255L, "ff3d87223bbe0709247194645aa689071a120675102c8c0401aec8d057004882", 24169352L, "b4a53d915c19cb6d09b1cdc9a8084be54419b647aab9097ffdfb46f30c3c4dd8")
     val NPU_FILES = listOf(
         CFile("libiris_lhtp.so", 2972203L, "27556d147a427260edc08bb52ceeb53feba3a1d3241b9943c95f08f446121825", 7784344L, "dbc0bd6107b85f674b362a2191c63ac72f9dd5b7a50efac0c2cb989067f76d26"),
@@ -55,7 +58,7 @@ object Components {
         CFile("libiris-htp-v85.so", 1173103L, "8958f4afaa29e92500383da037e241db448ce4508b10acf11db4d091b39aca14", 2029864L, "658a55a728559655c16a6a51004e6d12ba4a7aaaf2653ac2c76af7b12418624e"),
     )
 
-    val LITERT = Spec(Id.LITERT, "0.18.0", listOf(LITERT_FILE))
+    val LITERT = Spec(Id.LITERT, "0.21.0", listOf(LITERT_RT_FILE, LITERT_GPU_FILE, LITERT_FILE))
     val VOICE = Spec(Id.VOICE, "1.13.8", listOf(VOICE_FILE))
 
     /** 本机芯片要的 NPU 文件（JNI + host + 这一代的 skel）；不支持的芯片返回 null。Pure. */
@@ -83,6 +86,18 @@ object Components {
 
     fun installed(context: Context, id: Id): Boolean = spec(id)?.let { installed(context, it) } ?: false
 
+    /** 4.0.0 Beta2：装着旧版本（目录名版本不同、有 .ok）、新版还没装——要提示更新。 */
+    fun outdated(context: Context, s: Spec): Boolean =
+        !installed(context, s) && (File(context.filesDir, "components").listFiles()?.any {
+            it.isDirectory && it.name.startsWith(s.id.dir + "-") && it.name != "${s.id.dir}-${s.version}" && File(it, ".ok").isFile
+        } ?: false)
+
+    /** 有更新的组件（开屏后提示一次用）。 */
+    fun outdatedAll(context: Context): List<Spec> = all().filter { outdated(context, it) }
+
+    /** 纯判断（单测）：目录名是不是这个组件的旧版本。 */
+    fun isOldDir(name: String, s: Spec): Boolean = name.startsWith(s.id.dir + "-") && name != "${s.id.dir}-${s.version}"
+
     sealed interface State {
         data object Idle : State
         data class Downloading(val fraction: Float) : State
@@ -97,7 +112,6 @@ object Components {
         val st = states.getValue(s.id)
         if (installed(context, s)) { st.value = State.Idle; return@withContext null }
         val d = dir(context, s)
-        File(context.filesDir, "components").listFiles()?.filter { it.name.startsWith(s.id.dir + "-") && it != d }?.forEach { it.deleteRecursively() }
         d.mkdirs()
         val total = s.downloadBytes.coerceAtLeast(1L)
         var done = 0L
@@ -128,6 +142,8 @@ object Components {
                 done += f.gzSize
             }
             File(d, ".ok").writeText(s.version)
+            // 新版校验通过后才删旧版（4.0.0 Beta2：之前是开始下载前就删）
+            File(context.filesDir, "components").listFiles()?.filter { it.name.startsWith(s.id.dir + "-") && it != d }?.forEach { it.deleteRecursively() }
             st.value = State.Idle
             null
         } catch (t: Throwable) {
@@ -153,7 +169,12 @@ object Components {
     fun ensureLiteRt(context: Context): String? {
         if (litertLoaded) return null
         if (!installed(context, LITERT)) return MISSING_LITERT
-        return runCatching { System.load(file(context, LITERT, LITERT_FILE.name).absolutePath); litertLoaded = true; null }
+        return runCatching {
+            System.load(file(context, LITERT, LITERT_RT_FILE.name).absolutePath)
+            // GPU 加速器可选：加载失败只是用不了 GPU
+            runCatching { System.load(file(context, LITERT, LITERT_GPU_FILE.name).absolutePath) }.onFailure { Log.w(TAG, "LiteRT GPU accelerator: ${it.message}") }
+            System.load(file(context, LITERT, LITERT_FILE.name).absolutePath); litertLoaded = true; null
+        }
             .getOrElse { "LiteRT-LM 组件加载失败：${it.message}" }
     }
 

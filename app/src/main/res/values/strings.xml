@@ -501,7 +501,7 @@
     <string name="settings_1b6949">开发者选项</string>
     <string name="settings_bdd372">MIT · GGUF 推理 · 785322d</string>
     <string name="settings_fd49fd">Apache-2.0（已修改）· MNN 推理 · 3.6.1</string>
-    <string name="settings_934216">Apache-2.0 · .litertlm 推理 · 0.18.0</string>
+    <string name="settings_934216">Apache-2.0 · .litertlm 推理 · 0.21.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU 调度层</string>
     <string name="settings_4e0e80">Qualcomm GenieX（Kotlin 层）</string>
     <string name="settings_887484">BSD-3-Clause · 0.12.0 · full 版 GenieX 引擎；原生运行库为高通专有软件，用户自行下载</string>
@@ -2937,4 +2937,9 @@
     <string name="b402_n3">语音输入自动美化：去掉「嗯、呃」和重复的词，补上标点</string>
     <string name="b402_n4">圣诞雪加上六角雪花</string>
     <string name="b402_ws_card">教程 · 跑分 · 好玩的</string>
+    <string name="b402_cmp_update">更新</string>
+    <string name="b402_cmp_update_sub">有新版本 %1$s（%2$s），旧版已不能用，点更新</string>
+    <string name="b402_cmp_ask_title">组件有更新</string>
+    <string name="b402_cmp_ask_msg">%1$s 有新版本（共 %2$s），更新后才能继续用。现在下载吗？</string>
+    <string name="b402_n5">LiteRT-LM 引擎升级到 0.21.0：长回复不再 10 分钟超时，停止生成不再卡死，GPU 更省内存；装过旧版会提示一键更新</string>
 </resources>

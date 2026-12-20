@@ -45,6 +45,8 @@ object ComponentsText {
         Components.Id.VOICE -> I18n.s(R.string.cmp_voice_sub)
         Components.Id.NPU -> I18n.s(R.string.cmp_npu_sub)
     }
+    /** 每个组件版本只提示一次更新。 */
+    fun askedKey(s: Components.Spec): String = "asked_${s.id.dir}_${s.version}"
     /** 9686086 → "9.7 MB"。Pure. */
     fun mb(bytes: Long): String = String.format(java.util.Locale.ROOT, "%.1f MB", bytes / 1_000_000.0)
 }
@@ -66,8 +68,10 @@ fun ComponentsPage(onBack: () -> Unit) {
                     if (i > 0) Divider()
                     val st by Components.state(s.id).collectAsStateWithLifecycle()
                     val ok = remember(tick, st) { Components.installed(context, s) }
+                    val old = remember(tick, st) { Components.outdated(context, s) }
                     val status = when {
                         ok -> I18n.s(R.string.cmp_installed, ComponentsText.mb(s.installedBytes))
+                        old && st !is Components.State.Downloading && st !is Components.State.Failed -> I18n.s(R.string.b402_cmp_update_sub, s.version, ComponentsText.mb(s.downloadBytes))
                         st is Components.State.Downloading -> I18n.s(R.string.cmp_downloading, ((st as Components.State.Downloading).fraction * 100).toInt())
                         st is Components.State.Failed -> I18n.s(R.string.cmp_failed, (st as Components.State.Failed).message)
                         else -> I18n.s(R.string.cmp_size, ComponentsText.mb(s.downloadBytes))
@@ -82,7 +86,7 @@ fun ComponentsPage(onBack: () -> Unit) {
                             IrisButton(I18n.s(R.string.cmp_remove), { removing = s }, style = IrisButtonStyle.Tonal, compact = true, destructive = true, modifier = Modifier.weight(1f))
                         } else {
                             IrisButton(
-                                I18n.s(if (st is Components.State.Failed) R.string.cmp_retry else R.string.cmp_download),
+                                I18n.s(if (st is Components.State.Failed) R.string.cmp_retry else if (old) R.string.b402_cmp_update else R.string.cmp_download),
                                 { scope.launch { Components.install(context.applicationContext, s); tick++ } },
                                 style = IrisButtonStyle.Tonal, compact = true, enabled = st !is Components.State.Downloading, modifier = Modifier.weight(1f),
                             )
@@ -98,4 +102,36 @@ fun ComponentsPage(onBack: () -> Unit) {
         ConfirmDialog(I18n.s(R.string.cmp_remove_q, ComponentsText.title(s.id)), I18n.s(R.string.cmp_remove_msg), I18n.s(R.string.cmp_remove),
             onConfirm = { Components.remove(context, s); tick++ }, onDismiss = { removing = null })
     }
+}
+
+/**
+ * 4.0.0 Beta2（RJ 16:19「组件下载里下的会让我更新吗」）：装着旧版组件时，回到主页弹一次「组件有更新」，一键下载。
+ * 每个版本只问一次（点「以后再说」就不再问这一版）；组件页一直显示「有更新」。
+ */
+@Composable
+fun ComponentUpdatePrompt() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences("components", android.content.Context.MODE_PRIVATE) }
+    var list by remember { mutableStateOf<List<Components.Spec>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Components.outdatedAll(context).filter { !prefs.getBoolean(ComponentsText.askedKey(it), false) }
+        }
+    }
+    if (list.isEmpty()) return
+    val names = list.joinToString("、") { ComponentsText.title(it.id) }
+    val mb = ComponentsText.mb(list.sumOf { it.downloadBytes })
+    fun done() { prefs.edit().apply { list.forEach { putBoolean(ComponentsText.askedKey(it), true) } }.apply(); list = emptyList() }
+    ConfirmDialog(
+        I18n.s(R.string.b402_cmp_ask_title), I18n.s(R.string.b402_cmp_ask_msg, names, mb), I18n.s(R.string.b402_cmp_update),
+        onConfirm = {
+            val app = context.applicationContext
+            val todo = list
+            done()
+            scope.launch { todo.forEach { Components.install(app, it) } }
+        },
+        onDismiss = { done() },
+        destructive = false,
+    )
 }

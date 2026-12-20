@@ -121,12 +121,12 @@ class V4000001Test {
     @Test fun componentsSlimApk() {
         // 第7包（RJ 12-20）：LiteRT-LM、语音、骁龙 NPU 改为组件下载；ML Kit 砍掉；dex 压缩
         val C = com.iris.localai.components.Components
-        assertEquals("components-4.0", C.BRANCH)
+        assertTrue(C.BRANCH.startsWith("components-4.0"))   // Beta2 起 components-4.0.1
         assertEquals(C.BASE + "litert/liblitertlm_jni.so.gz", C.LITERT.url(C.LITERT_FILE))
         assertEquals(setOf("libiris_lhtp.so", "libiris-hexagon.so", "libiris-htp-v79.so"), C.npuSpec(79)!!.files.map { it.name }.toSet())
         assertNull(C.npuSpec(69)); assertNull(C.npuSpec(null))
         assertTrue(C.NPU_FILES.all { it.sha.length == 64 && it.gzSha.length == 64 && it.gzSize < it.size })
-        assertEquals("9.7 MB", com.iris.localai.ui.settings.ComponentsText.mb(9_686_086L))
+        assertEquals("9.7 MB", com.iris.localai.ui.settings.ComponentsText.mb(9_686_086L))   // 只测换算
         val g = src("app/build.gradle.kts")
         assertTrue(g.contains("\"**/liblitertlm_jni.so\"") && g.contains("ignoreAssetsPatterns += \"<dir>htp\"") && g.contains("dex { useLegacyPackaging = true }"))
         assertFalse(g.contains("com.google.mlkit"))

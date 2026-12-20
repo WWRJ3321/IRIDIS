@@ -62,7 +62,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000010
+        versionCode = 4000011
         versionName = "4.0.0 Beta2"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -162,6 +162,8 @@ android {
                 "**/libiris_sd.so",
                 // 4.0.0：LiteRT-LM 引擎改为组件下载（Components.LITERT）
                 "**/liblitertlm_jni.so",
+                // 4.0.0 Beta2：LiteRT-LM 0.21 带的 LiteRT 运行库 / GPU 加速器也走组件
+                "**/libLiteRt.so", "**/libLiteRtClGlAccelerator.so",
             )
         }
         resources {

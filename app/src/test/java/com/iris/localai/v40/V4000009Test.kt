@@ -97,4 +97,17 @@ class V4000009Test {
         assertTrue(t.contains("if (reduce || shown == null) null else rememberInfiniteTransition"))
         assertTrue(t.contains("if (hasHole) CompositingStrategy.Offscreen else CompositingStrategy.Auto"))
     }
+
+    @Test fun liteRt021Component() {
+        val s = com.iris.localai.components.Components.LITERT
+        assertEquals("0.21.0", s.version)
+        assertEquals(listOf("libLiteRt.so", "libLiteRtClGlAccelerator.so", "liblitertlm_jni.so"), s.files.map { it.name })
+        assertEquals("components-4.0.1", com.iris.localai.components.Components.BRANCH)
+        assertTrue(com.iris.localai.components.Components.isOldDir("litert-0.18.0", s))
+        assertFalse(com.iris.localai.components.Components.isOldDir("litert-0.21.0", s))
+        assertFalse(com.iris.localai.components.Components.isOldDir("voice-1.13.8", s))
+        val g = src("app/build.gradle.kts")
+        assertTrue(g.contains("\"**/libLiteRt.so\"") && g.contains("\"**/libLiteRtClGlAccelerator.so\""))
+        assertTrue(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("ComponentUpdatePrompt()"))
+    }
 }

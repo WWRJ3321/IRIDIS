@@ -500,7 +500,7 @@
     <string name="settings_1b6949">開発者向けオプション</string>
     <string name="settings_bdd372">MIT · GGUF 推論 · 785322d</string>
     <string name="settings_fd49fd">Apache-2.0（改変あり）· MNN 推論 · 3.6.1</string>
-    <string name="settings_934216">Apache-2.0 · .litertlm 推論 · 0.18.0</string>
+    <string name="settings_934216">Apache-2.0 · .litertlm 推論 · 0.21.0</string>
     <string name="settings_ac8dbd">Apache-2.0 · NPU スケジューリング層</string>
     <string name="settings_4e0e80">Qualcomm GenieX（Kotlin 層）</string>
     <string name="settings_887484">BSD-3-Clause · 0.12.0 · full 版の GenieX エンジン。ネイティブランタイムは Qualcomm の独自ソフトウェアで、ユーザーが自分でダウンロードします</string>
@@ -2936,4 +2936,9 @@
     <string name="b402_n3">音声入力の自動整形：「えー」や繰り返しを消し、句読点を補います</string>
     <string name="b402_n4">クリスマスの雪に六角形の雪の結晶を追加</string>
     <string name="b402_ws_card">使い方・ベンチ・遊び</string>
+    <string name="b402_cmp_update">更新</string>
+    <string name="b402_cmp_update_sub">新しいバージョン %1$s（%2$s）。旧版は使えません。更新してください</string>
+    <string name="b402_cmp_ask_title">コンポーネントの更新</string>
+    <string name="b402_cmp_ask_msg">%1$s に新しいバージョンがあります（合計 %2$s）。使うには更新が必要です。今ダウンロードしますか？</string>
+    <string name="b402_n5">LiteRT-LM エンジンを 0.21.0 に更新：長い返信が10分でタイムアウトしない、停止で固まらない、GPU のメモリ使用量減。旧版にはワンタップ更新を案内</string>
 </resources>

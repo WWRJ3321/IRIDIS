@@ -493,6 +493,8 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
         },
     )
     if (tour.active) TourOverlay(tour, navigate = ::tourNavigate)
+    // 4.0.0 Beta2：装着旧版组件时，回到对话页提示一次更新
+    if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.settings.ComponentUpdatePrompt()
     }
     }
 }
