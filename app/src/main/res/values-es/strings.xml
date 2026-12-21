@@ -2845,7 +2845,7 @@
     <string name="v4i_replay">Ver de nuevo la intro de V4</string>
     <string name="v4i_replay_sub">Mostrar otra vez «Llega V4» y las novedades</string>
     <string name="v4i_h1">Nueva pantalla de actualización</string>
-    <string name="v4i_h2">Motor MNN mejorado</string>
+    <string name="v4i_h2">Motores actualizados: MNN, LiteRT-LM</string>
     <string name="v4i_h3">Página de archivos más limpia</string>
     <string name="snow_preview">Ver la nieve navideña</string>
     <string name="snow_preview_sub">Vuelve al inicio y nieva ahora</string>
@@ -2943,4 +2943,6 @@
     <string name="b402_n5">Motor LiteRT-LM actualizado a 0.21.0: las respuestas largas ya no caducan a los 10 minutos, detener ya no se cuelga y la GPU usa menos memoria; si tenías la versión anterior, se ofrece actualizar con un toque</string>
     <string name="b402_n6">Nueva animación de la pila del Taller: la siguiente tarjeta asoma inclinada por el borde y pasa al frente en vez de fundirse; el cuadro de texto se despliega más rápido</string>
     <string name="b402_n7">Recomendados por defecto: Spark X2.6 1.7B + Gemma 4 E2B; los modelos Gemma usan por defecto el formato oficial LiteRT</string>
+    <string name="v4i_h4">Taller: desliza la tarjeta lateral</string>
+    <string name="v4i_h5">Modo de tarea larga: pausa si el móvil se calienta</string>
 </resources>

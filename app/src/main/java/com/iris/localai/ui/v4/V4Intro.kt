@@ -65,6 +65,14 @@ import kotlinx.coroutines.delay
  * 一张卡片，大号版本号从旧版一位一位滚到 4.0。点任意处或「开始使用」进入，之后照常弹「此次更新」。
  */
 object V4Intro {
+    /** 开屏卡片要点（图标 + 文案）。新功能做完就往这里加一行；超过 6 行卡片会太高，旧的往后挤掉。 */
+    val HIGHLIGHTS: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, Int>> get() = listOf(
+        IrisIcons.Spark to R.string.v4i_h1,   // 全新的版本开屏
+        IrisIcons.Layers to R.string.v4i_h4,  // 工坊（Beta2）
+        IrisIcons.Clock to R.string.v4i_h5,   // 长任务模式（Beta2）
+        IrisIcons.Cube to R.string.v4i_h2,    // 引擎升级：MNN、LiteRT-LM
+        IrisIcons.Folder to R.string.v4i_h3,  // 文件页更清爽
+    )
     /** "3.7.8 Beta2-full" → 3；解析不了返回 -1。 */
     const val START_DELAY_MS = 500L
     const val ROLL_MS = 1800
@@ -144,18 +152,17 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
             delay(500)
             val b = async { roll.animateTo(1f, tween(V4Intro.ROLL_MS, easing = FastOutSlowInEasing)) }
             delay(V4Intro.ROLL_MS - 200L)
-            text.animateTo(1f, tween(900, easing = LinearEasing))
+            text.animateTo(1f, tween(1100, easing = LinearEasing))
             a.await(); b.await()
         }
     }
     // RJ 12-20：卡片用纯净的白（深色用纯深灰），不透明、背后不带彩光
     val cardBg = if (c.isDark) Color(0xFF1C1C1E) else Color.White
-    val items = listOf(
-        IrisIcons.Spark to I18n.s(R.string.v4i_h1),
-        IrisIcons.Cube to I18n.s(R.string.v4i_h2),
-        IrisIcons.Folder to I18n.s(R.string.v4i_h3),
-    )
-    fun stage(i: Int) = ((text.value - i * 0.2f) / 0.4f).coerceIn(0f, 1f)
+    // 4.0.0 Beta2（RJ 12-21「之后还有更新内容要加进去；引擎不只 MNN」）：要点按 [V4Intro.HIGHLIGHTS] 顺序，后续版本往里加一行即可。
+    val items = V4Intro.HIGHLIGHTS.map { (icon, res) -> icon to I18n.s(res) }
+    // 行数会变：错开间隔按行数分，最后一行也能完整出来
+    val step = if (items.size > 1) 0.6f / (items.size - 1) else 0f
+    fun stage(i: Int) = ((text.value - i * step) / 0.4f).coerceIn(0f, 1f)
     Box(
         Modifier
             .fillMaxSize()
@@ -219,7 +226,7 @@ fun V4IntroScreen(fromVersion: String, toVersion: String, onDone: () -> Unit) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .graphicsLayer { val t = stage(3).coerceAtLeast(stage(2)); alpha = t }
+                    .graphicsLayer { val t = stage(items.size - 1); alpha = t }
                     .heightIn(min = 50.dp)
                     // RJ 12-20：按下的波纹要跟按钮一样圆（先裁成胶囊再 clickable，之前是方的）
                     .clip(RoundedCornerShape(25.dp))

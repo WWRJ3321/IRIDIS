@@ -2845,7 +2845,7 @@
     <string name="v4i_replay">V4-Intro erneut ansehen</string>
     <string name="v4i_replay_sub">„V4 ist da“ und die Neuerungen noch einmal zeigen</string>
     <string name="v4i_h1">Neuer Update-Bildschirm</string>
-    <string name="v4i_h2">Neue MNN-Engine</string>
+    <string name="v4i_h2">Engine-Updates: MNN, LiteRT-LM</string>
     <string name="v4i_h3">Aufgeräumtere Dateien-Seite</string>
     <string name="snow_preview">Weihnachtsschnee ansehen</string>
     <string name="snow_preview_sub">Zur Startseite, Schnee fällt sofort</string>
@@ -2943,4 +2943,6 @@
     <string name="b402_n5">LiteRT-LM auf 0.21.0 aktualisiert: lange Antworten brechen nicht mehr nach 10 Minuten ab, Stoppen hängt nicht mehr, GPU braucht weniger Speicher; alte Installationen bekommen ein Update mit einem Tipp</string>
     <string name="b402_n6">Neue Kartenstapel-Animation für die Werkstatt: Die nächste Karte kippt vom Rand heraus und klappt nach vorn statt zu überblenden; das Eingabefeld klappt schneller auf</string>
     <string name="b402_n7">Standardempfehlung jetzt Spark X2.6 1.7B + Gemma 4 E2B; Gemma-Modelle standardmäßig im offiziellen LiteRT-Format</string>
+    <string name="v4i_h4">Werkstatt: Seitenleisten-Karte wischen</string>
+    <string name="v4i_h5">Langaufgaben-Modus pausiert, wenn das Handy heiß wird</string>
 </resources>

@@ -2846,7 +2846,7 @@
     <string name="v4i_replay">重看 V4 开屏</string>
     <string name="v4i_replay_sub">再放一次「V4 更新了」和更新说明</string>
     <string name="v4i_h1">全新的版本开屏</string>
-    <string name="v4i_h2">MNN 引擎升级</string>
+    <string name="v4i_h2">引擎升级：MNN、LiteRT-LM</string>
     <string name="v4i_h3">文件页更清爽</string>
     <string name="snow_preview">预览圣诞雪</string>
     <string name="snow_preview_sub">回到主页马上下一次</string>
@@ -2944,4 +2944,6 @@
     <string name="b402_n5">LiteRT-LM 引擎升级到 0.21.0：长回复不再 10 分钟超时，停止生成不再卡死，GPU 更省内存；装过旧版会提示一键更新</string>
     <string name="b402_n6">工坊卡换卡动画重做：下一张从边缘斜着探出、翻到最前压下来，不再是淡入淡出；输入框展开更快</string>
     <string name="b402_n7">默认推荐 Spark X2.6 1.7B + Gemma 4 E2B；Gemma 系列默认用官方 LiteRT 格式</string>
+    <string name="v4i_h4">工坊：侧边栏卡片上下滑</string>
+    <string name="v4i_h5">长任务模式，手机烫了自动歇一会</string>
 </resources>

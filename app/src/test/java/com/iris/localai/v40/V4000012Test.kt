@@ -62,4 +62,17 @@ class V4000012Test {
         assertEquals("Gemma 4 E2B", DeviceRecommend.extras(8 * gib, DeviceRecommend.Chip.MID).single().name)
         assertFalse(DeviceRecommend.pickId(0, DeviceRecommend.Chip.MID) != null)
     }
+
+    /** 第 5 包（4000013，RJ 12-21 13:19）：开屏卡片要点改成列表、加 Beta2 新内容；引擎不只说 MNN。 */
+    @Test fun introHighlights() {
+        val ids = com.iris.localai.ui.v4.V4Intro.HIGHLIGHTS.map { it.second }
+        assertEquals(5, ids.size)
+        assertTrue(ids.containsAll(listOf(com.iris.localai.R.string.v4i_h4, com.iris.localai.R.string.v4i_h5, com.iris.localai.R.string.v4i_h2)))
+        val zh = File(root, "app/src/main/res/values/strings.xml").readText()
+        assertTrue(zh.contains("<string name=\"v4i_h2\">引擎升级：MNN、LiteRT-LM</string>"))
+        for (l in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
+            assertTrue(l, File(root, "app/src/main/res/$l/strings.xml").readText().let { it.contains("name=\"v4i_h4\"") && it.contains("name=\"v4i_h5\"") })
+        val v = File(root, "app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt").readText()
+        assertTrue(v.contains("0.6f / (items.size - 1)") && v.contains("stage(items.size - 1)"))
+    }
 }

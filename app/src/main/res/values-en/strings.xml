@@ -2845,7 +2845,7 @@
     <string name="v4i_replay">Replay V4 intro</string>
     <string name="v4i_replay_sub">Show the “V4 is here” screen and release notes again</string>
     <string name="v4i_h1">A brand-new update screen</string>
-    <string name="v4i_h2">Upgraded MNN engine</string>
+    <string name="v4i_h2">Engine upgrades: MNN, LiteRT-LM</string>
     <string name="v4i_h3">A cleaner Files page</string>
     <string name="snow_preview">Preview Christmas snow</string>
     <string name="snow_preview_sub">Back to home and let it snow now</string>
@@ -2943,4 +2943,6 @@
     <string name="b402_n5">LiteRT-LM engine updated to 0.21.0: long replies no longer time out after 10 minutes, stopping no longer hangs, GPU uses less memory; older installs get a one-tap update prompt</string>
     <string name="b402_n6">New card-stack animation for Workshop: the next card tilts out from the edge and flips to the front instead of cross-fading; the input box expands faster</string>
     <string name="b402_n7">Default picks are now Spark X2.6 1.7B + Gemma 4 E2B; Gemma models default to the official LiteRT format</string>
+    <string name="v4i_h4">Workshop: swipe the sidebar card</string>
+    <string name="v4i_h5">Long-task mode pauses when the phone gets hot</string>
 </resources>

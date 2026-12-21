@@ -2845,7 +2845,7 @@
     <string name="v4i_replay">V4 の紹介をもう一度見る</string>
     <string name="v4i_replay_sub">「V4 にアップデート」画面と更新内容をもう一度表示</string>
     <string name="v4i_h1">新しいアップデート画面</string>
-    <string name="v4i_h2">MNN エンジンを更新</string>
+    <string name="v4i_h2">エンジン更新：MNN・LiteRT-LM</string>
     <string name="v4i_h3">ファイル画面をすっきり</string>
     <string name="snow_preview">クリスマスの雪をプレビュー</string>
     <string name="snow_preview_sub">ホームに戻ってすぐ雪を降らせる</string>
@@ -2943,4 +2943,6 @@
     <string name="b402_n5">LiteRT-LM エンジンを 0.21.0 に更新：長い返信が10分でタイムアウトしない、停止で固まらない、GPU のメモリ使用量減。旧版にはワンタップ更新を案内</string>
     <string name="b402_n6">ワークショップのカード切替アニメを刷新：次のカードが端から傾いて現れ、前面に倒れ込みます（フェードではありません）。入力欄の展開も高速化</string>
     <string name="b402_n7">おすすめを Spark X2.6 1.7B + Gemma 4 E2B に変更。Gemma は公式 LiteRT 形式を既定に</string>
+    <string name="v4i_h4">ワークショップ：サイドバーのカードを上下にスワイプ</string>
+    <string name="v4i_h5">長時間タスクモード：熱くなったら自動で休止</string>
 </resources>
