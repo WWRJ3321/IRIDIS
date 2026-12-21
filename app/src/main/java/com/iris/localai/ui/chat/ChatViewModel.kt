@@ -223,21 +223,23 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     val ttsSetup = MutableStateFlow(false)
     fun showNotice(text: String) { notice.value = text }
 
-    // ------------------------------------------------------------------ 4.0.0 Beta3 润色
+    // ------------------------------------------------------------------ 4.0.0 Beta3 语音输入整理
     private var polishJob: kotlinx.coroutines.Job? = null
-    /** 输入框 ＋ 菜单 ›「润色」：用已加载的模型改通顺，改好回调替换输入框。不进对话记录。 */
-    fun polish(text: String, onDone: (String) -> Unit) {
-        if (!TextPolish.accepts(text)) { notice.value = I18n.s(R.string.b403_polish_long); return }
-        if (busy() || polishJob?.isActive == true) { notice.value = I18n.s(R.string.chat_94d50d); return }
-        if (c.engine.state.value !is EngineState.Ready) { notice.value = I18n.s(R.string.b403_polish_nomodel); return }
+    /**
+     * 语音松手后用「已加载」的模型把口语整理成句子、改听错的字；改好回调。不进对话记录。
+     * 没加载模型 / 正在回复 / 上一段还在整理 / 太短太长：直接返回 false，界面只用规则结果。
+     */
+    fun polishDictation(raw: String, onDone: (String) -> Unit): Boolean {
+        if (!TextPolish.accepts(raw)) return false
+        if (busy() || agentRunning || polishJob?.isActive == true) return false
+        if (c.engine.state.value !is EngineState.Ready) return false
         polishJob = viewModelScope.launch {
-            notice.value = I18n.s(R.string.b403_polish_doing)
-            val sampling = c.engine.samplingFor(true).copy(maxNewTokens = TextPolish.maxTokens(text), contextShift = false)
+            val sampling = c.engine.samplingFor(true).copy(maxNewTokens = TextPolish.maxTokens(raw), contextShift = false)
             val sb = StringBuilder()
             val filter = com.iris.localai.util.streaming.StopTokenFilter()
             var stopped = false
             try {
-                c.engine.generate(listOf(PromptMessage(PromptMessage.SYSTEM, TextPolish.SYSTEM), PromptMessage(PromptMessage.USER, text)), sampling, Requester.CHAT, engineOwner).collect { ev ->
+                c.engine.generate(listOf(PromptMessage(PromptMessage.SYSTEM, TextPolish.SYSTEM), PromptMessage(PromptMessage.USER, raw.trim())), sampling, Requester.CHAT, engineOwner).collect { ev ->
                     when (ev) {
                         is GenEvent.Piece -> {
                             if (stopped) return@collect
@@ -249,14 +251,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
                     }
                 }
                 val out = TextPolish.clean(sb.toString())
-                if (out != null) { onDone(out); notice.value = I18n.s(R.string.b403_polish_done) } else notice.value = I18n.s(R.string.b403_polish_fail)
+                if (out != null && TextPolish.plausible(raw, out)) onDone(out)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                android.util.Log.w("IrisPolish", "polish failed", t)
-                notice.value = I18n.s(R.string.b403_polish_fail)
+                android.util.Log.w("IrisPolish", "dictation polish failed", t)
             }
         }
+        return true
     }
 
     /** Last measured usage per conversation id (engine numbers after a reply). */

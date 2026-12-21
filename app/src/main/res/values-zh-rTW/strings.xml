@@ -2874,7 +2874,7 @@
     <string name="b402_lt_unload">長任務降溫</string>
     <string name="b402_lt_resumed">已降到 %1$.1f°C，重新載入模型接著寫</string>
     <string name="b402_dp_title">語音輸入自動美化</string>
-    <string name="b402_dp_sub">鬆手後去掉「嗯、呃」和重複的詞，補上標點</string>
+    <string name="b402_dp_sub">鬆手後整理成通順的句子、改正聽錯的字（用已載入的模型，沒載入時只去掉「嗯、呃」、補標點）</string>
     <string name="b402_ws">工坊</string>
     <string name="b402_ws_sub">教程、跑分、本機資訊和好用好玩的玩法</string>
     <string name="b402_ws_howto">食用方式</string>
@@ -2949,17 +2949,11 @@
     <string name="b403_cmp_need_msg">這個功能要用「%1$s」（%2$s），現在下載嗎？下好再用一次就行。</string>
     <string name="b403_cmp_download">下載</string>
     <string name="b403_cmp_done">「%1$s」已下載好</string>
-    <string name="b403_polish">潤色</string>
-    <string name="b403_polish_doing">正在潤色…</string>
-    <string name="b403_polish_done">已潤色，可以再改改再發</string>
-    <string name="b403_polish_fail">沒潤色成功，原文沒動</string>
-    <string name="b403_polish_nomodel">先載入一個模型再潤色</string>
-    <string name="b403_polish_long">文字太長了，2000 字以內才能潤色</string>
     <string name="b403_egg_title">2027 年了，還在用 V4</string>
     <string name="b403_egg_msg">謝謝你從 2026 一路用到現在。新年快樂，今年也一起把本地 AI 玩出花來。</string>
     <string name="b403_egg_ok">新年快樂</string>
-    <string name="b403_n1">輸入框 ＋ 選單新增「潤色」：用已載入的模型把你寫的字改通順，改完還能再改再發</string>
+    <string name="b403_n1">語音輸入鬆手後自動整理成通順的句子，聽錯的字會按上下文改回來</string>
     <string name="b403_n2">用到某個功能卻缺元件時，直接彈窗問要不要下載，點一下就裝好</string>
     <string name="b403_n3">一個藏在 2027 年的小彩蛋</string>
-    <string name="v4i_h6">一鍵潤色你寫的字</string>
+    <string name="v4i_h6">語音輸入自動整理成句</string>
 </resources>

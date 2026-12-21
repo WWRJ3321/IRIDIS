@@ -23,7 +23,7 @@ object UpdateNotes {
     val RELEASES: List<Release> = listOf(
         // 4.0.0 Beta3（RJ 12-21 13:55「推进 beta3」）：润色、缺组件一键下载、2027 V4 彩蛋
         Release("4.0.0 Beta3", listOf(
-            f(R.string.b403_n1, "输入框 ＋ 菜单新增「润色」：用已加载的模型把你写的字改通顺，改完还能再改再发"),
+            f(R.string.b403_n1, "语音输入松手后自动整理成通顺的句子，听错的字（比如「鸡缸」）会按上下文改回来"),
             f(R.string.b403_n2, "用到某个功能却缺组件时，直接弹窗问要不要下载，点一下就装好"),
             f(R.string.b403_n3, "一个藏在 2027 年的小彩蛋"),
         )),

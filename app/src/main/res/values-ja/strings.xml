@@ -2874,7 +2874,7 @@
     <string name="b402_lt_unload">長時間タスクの冷却</string>
     <string name="b402_lt_resumed">%1$.1f°C まで下がりました。モデルを再読み込みして続けます</string>
     <string name="b402_dp_title">音声入力を自動で整える</string>
-    <string name="b402_dp_sub">離したときに「えー」や繰り返しを消し、句読点を補います</string>
+    <string name="b402_dp_sub">離したときに話し言葉を整った文にし、聞き間違いも直します（読み込み済みのモデルを使用。未読み込み時は「えー」の削除と句読点のみ）</string>
     <string name="b402_ws">工房</string>
     <string name="b402_ws_sub">使い方、ベンチマーク、端末情報、試せること</string>
     <string name="b402_ws_howto">使い方</string>
@@ -2949,17 +2949,11 @@
     <string name="b403_cmp_need_msg">この機能には「%1$s」（%2$s）が必要です。今ダウンロードしますか？完了後にもう一度お試しください。</string>
     <string name="b403_cmp_download">ダウンロード</string>
     <string name="b403_cmp_done">「%1$s」の準備ができました</string>
-    <string name="b403_polish">推敲</string>
-    <string name="b403_polish_doing">推敲中…</string>
-    <string name="b403_polish_done">推敲しました。さらに直してから送信できます</string>
-    <string name="b403_polish_fail">推敲できませんでした。元の文はそのままです</string>
-    <string name="b403_polish_nomodel">推敲するには先にモデルを読み込んでください</string>
-    <string name="b403_polish_long">長すぎます（2000 文字まで）</string>
     <string name="b403_egg_title">2027 年になっても V4 を使ってくれて</string>
     <string name="b403_egg_msg">2026 年からずっと使ってくれてありがとう。あけましておめでとう。今年もローカル AI を楽しもう。</string>
     <string name="b403_egg_ok">あけおめ</string>
-    <string name="b403_n1">入力欄の＋メニューに「推敲」を追加：読み込んだモデルで文章を整えます。送信前にさらに編集できます</string>
+    <string name="b403_n1">音声入力を離すと自動で整った文にし、聞き間違えた語も文脈から直します</string>
     <string name="b403_n2">機能に必要なコンポーネントがないとき、ワンタップでダウンロードできる確認を表示</string>
     <string name="b403_n3">2027 年に隠れた小さなサプライズ</string>
-    <string name="v4i_h6">書いた文章をワンタップで推敲</string>
+    <string name="v4i_h6">音声入力を自動で整った文に</string>
 </resources>
