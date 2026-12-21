@@ -77,7 +77,8 @@ data class AgentSettings(
     /** 提示词扩写：短描述自动补全（生图页用已加载文本模型，没有就用规则模板）。默认开。 */
     val imagePromptExpand: Boolean = true,
 ) {
-    val search: SearchProvider get() = SearchProvider.parse(searchProvider)
+    /** 4.0.0 Beta4 第3包：去掉的「自建 SearXNG」按默认生效（[SearchProvider.effective]）。 */
+    val search: SearchProvider get() = SearchProvider.effective(SearchProvider.parse(searchProvider))
     /** 生效的低内存模式（用户设过用用户的，否则按本机内存）。 */
     val imageLowMemOn: Boolean get() = com.iris.localai.imagegen.ImageLowMem.effective(imageLowMemSet, imageLowMem)
     /** 实际上限：设成「无限」时不封顶（用户随时能停）。 */
@@ -90,7 +91,12 @@ data class AgentSettings(
 
     /** settings stored before 2.0 with the old default AUTO, never changed by the user → 谷歌（浏览器）. */
     fun migrated(): AgentSettings =
-        (if (!searchProviderChosen && searchProvider == SearchProvider.AUTO.name) copy(searchProvider = SearchProvider.DEFAULT.name) else this).renamed371()
+        (if (!searchProviderChosen && searchProvider == SearchProvider.AUTO.name) copy(searchProvider = SearchProvider.DEFAULT.name) else this)
+            .retiredSearch406().renamed371()
+
+    /** 4.0.0 Beta4 第3包：选过「自建 SearXNG」的改成默认（谷歌）；searxUrl 留着不用，无害。 */
+    fun retiredSearch406(): AgentSettings =
+        if (SearchProvider.parse(searchProvider) in SearchProvider.RETIRED) copy(searchProvider = SearchProvider.DEFAULT.name) else this
 
     /**
      * 3.7.1：旧工具名的开关 / 权限搬到新名字上（只在新名字还没设过时）。list ← list_dir / search_local / read_file，

@@ -88,6 +88,11 @@ fun ChristmasSnowOverlay(enabled: Boolean, dark: Boolean, modifier: Modifier = M
     }
 }
 
+/** 4.0.0 Beta4 第3包：MainActivity 算好「现在下不下」，对话页内容层（ChatScreen）照着画。 */
+object SnowGate {
+    var on by androidx.compose.runtime.mutableStateOf(false)
+}
+
 /** 设置 › 预览圣诞雪：不看日期马上下一次。单独放一个对象，ChristmasSnow 本身不碰 Compose 状态（纯 JVM 单测能直接用）。 */
 object SnowPreview {
     var on by androidx.compose.runtime.mutableStateOf(false)

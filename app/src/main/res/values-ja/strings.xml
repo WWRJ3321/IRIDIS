@@ -585,7 +585,7 @@
     <string name="files_a0b599">パスが IRIDIS の外にあります</string>
     <string name="agent_7ad823">ウェブ検索</string>
     <string name="agent_a31d9b">SearXNG のアドレス（例：https://searx.example.org）</string>
-    <string name="agent_add6ac">「Google/Bing（ブラウザ）」は内蔵ブラウザで検索します。ロボット確認が出たらブラウザ画面で一度完了してください。他のサービスには検索語だけが送られます。自前の SearXNG には公開アドレスが必要です。</string>
+    <string name="agent_add6ac">内蔵ブラウザで検索し、失敗したら Bing API を使います。</string>
     <string name="agent_3d3223">スキルなし</string>
     <string name="agent_69d2be">（説明なし）</string>
     <string name="agent_dfdfa5">%1$s 個のファイルをバックアップしました</string>
@@ -690,22 +690,22 @@
     <string name="agent_b0b6b9">%1$s を削除しました</string>
     <string name="agent_acf066">削除に失敗</string>
     <string name="agent_b2740e">GUI エージェント（試験運用）</string>
-    <string name="agent_0413be">オン · 画面を見て、代わりにタップ・スワイプ・入力できます</string>
-    <string name="agent_96cd4a">システム設定で有効化済み、接続中…</string>
-    <string name="agent_2696c0">オフ · タップして システム設定 › ユーザー補助 › ダウンロードしたアプリ › IRIDIS GUI を有効に</string>
-    <string name="agent_fd59e1">「制限付き設定」と表示されたら：ここをタップしてアプリ情報を開き、右上の ⋮ › 制限付き設定を許可 を選んでから、戻って有効にしてください</string>
+    <string name="agent_0413be">オン</string>
+    <string name="agent_96cd4a">接続中…</string>
+    <string name="agent_2696c0">オフ · タップして IRIDIS GUI をオン</string>
+    <string name="agent_fd59e1">オンにできないときはここで制限付き設定を許可</string>
     <string name="agent_76907b">履歴からアプリを消すとシステムがユーザー補助をオフにします：最近のタスクで IRIDIS をロックし、バッテリーを制限なしに。</string>
-    <string name="agent_b1aa64">画面を見る → 考える → 操作する。画像を理解できるローカル モデル（Qwen3-VL、MAI-UI、AutoGLM-Phone など）が必要です。上部のフローティングバーでいつでも停止でき、支払い・送信・削除の前に確認します。</string>
+    <string name="agent_b1aa64">画像を理解できるローカル モデルが必要です。支払い・送信・削除の前に確認します。</string>
     <string name="agent_6279dc">ユーザー補助サービス</string>
     <string name="agent_281ed1">制限付き設定を許可</string>
     <string name="agent_f3183f">セルフチェックと試運転</string>
     <string name="agent_3b7d06">セルフチェック</string>
-    <string name="agent_7e9e37">スクリーンショットを 1 枚撮り UI 要素を 1 回読むだけで、操作はしません</string>
+    <string name="agent_7e9e37">スクショと UI 読み取りのみ、操作なし</string>
     <string name="agent_d6a223">確認中…</string>
     <string name="agent_31bb97">試運転を停止</string>
     <string name="agent_3e5caf">試運転</string>
     <string name="agent_8d11c5">実行中…</string>
-    <string name="agent_0a2fb8">タスクを入力すると、現在のモデルでこの端末の画面上で実行します</string>
+    <string name="agent_0a2fb8">タスクを入力してこの端末で実行</string>
     <string name="agent_c43ee1">GUI タスク</string>
     <string name="agent_52b807">例：設定を開いて画面の明るさを最大にする</string>
     <string name="agent_a3e3b8">開始</string>
@@ -2869,7 +2869,7 @@
     <string name="cmp_note">アプリを小さく保つため、これらのエンジンは同梱していません。初めて使うときにダウンロードを案内し、使う前に検証します。</string>
     <string name="b400_n5">インストールサイズを大幅削減：LiteRT-LM・音声・Snapdragon NPU は必要時に「設定 › コンポーネント」から</string>
     <string name="b402_lt_title">長時間タスクモード</string>
-    <string name="b402_lt_sub">返信中にバッテリーが43°Cに達したら一時停止してモデルを解放し、40°Cで再読み込みして続きを書きます</string>
+    <string name="b402_lt_sub">返信中にバッテリーが42.5°Cに達したら一時停止してモデルを解放し、39.5°Cで再読み込みして続きを書きます</string>
     <string name="b402_lt_paused">%1$.1f°C で一時停止、%2$.0f°C で再開</string>
     <string name="b402_lt_unload">長時間タスクの冷却</string>
     <string name="b402_lt_resumed">%1$.1f°C まで下がったので再開</string>
@@ -3032,4 +3032,7 @@
     <string name="b405_lt_collapse">折りたたむ</string>
     <string name="b405_n1">同時翻訳：フローティング窓で聞きながら翻訳、上に原文・下に訳文。マイクか端末の音、方向は自動か中↔英固定。オフライン翻訳パックが最速、なければ現在のモデル</string>
     <string name="v4i_h8">同時翻訳：聞きながら二言語字幕</string>
+    <string name="b406_n1">設定をすっきり：バックグラウンド実行が許可済みならその行を自動で隠す。「生成」から深い思考のスイッチを外し（チャットの入力欄で切り替え）、読み込みオプションを直接表示。エージェントのスマホ操作とウェブ検索の説明を短くし、自前の検索を削除</string>
+    <string name="b406_n2">長時間タスクモードがより早く端末を守ります：42.5°C で一時停止し、39.5°C で続きを書きます</string>
+    <string name="b406_n3">クリスマスの雪はチャット内容の上に降り、サイドバーや入力欄を覆わなくなりました</string>
 </resources>

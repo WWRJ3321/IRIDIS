@@ -8,7 +8,7 @@ import com.iris.localai.I18n
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
-/** 4.0.0 Beta2 长任务模式：到 43°C 暂停这条回复并卸载模型，降到 40°C 重新加载接着写。 */
+/** 4.0.0 Beta2 长任务模式：到 42.5°C 暂停这条回复并卸载模型，降到 39.5°C 重新加载接着写。 */
 internal fun ChatViewModel.onLongTask(ev: LongTask.Event) {
     when (ev) {
         is LongTask.Event.Pause -> {

@@ -585,7 +585,7 @@
     <string name="files_a0b599">Path is outside IRIDIS</string>
     <string name="agent_7ad823">Web search</string>
     <string name="agent_a31d9b">SearXNG address, e.g. https://searx.example.org</string>
-    <string name="agent_add6ac">\"Google/Bing (browser)\" searches in the built-in browser; if a captcha appears, solve it once on the browser page. Other services only receive the search terms. A self-hosted SearXNG needs a public address.</string>
+    <string name="agent_add6ac">Searches in the built-in browser; falls back to the Bing API if that fails.</string>
     <string name="agent_3d3223">No skills</string>
     <string name="agent_69d2be">(no description)</string>
     <string name="agent_dfdfa5">Backed up %1$s files</string>
@@ -690,22 +690,22 @@
     <string name="agent_b0b6b9">Deleted %1$s</string>
     <string name="agent_acf066">Delete failed</string>
     <string name="agent_b2740e">GUI agent (experimental)</string>
-    <string name="agent_0413be">On · can see the screen and tap, swipe and type for you</string>
-    <string name="agent_96cd4a">Enabled in system settings, connecting…</string>
-    <string name="agent_2696c0">Off · tap to enable in System settings › Accessibility › Downloaded apps › IRIDIS GUI</string>
-    <string name="agent_fd59e1">If the system says \"Restricted setting\": tap here to open App info, then ⋮ (top right) › Allow restricted settings, and go back to enable it</string>
+    <string name="agent_0413be">On</string>
+    <string name="agent_96cd4a">Connecting…</string>
+    <string name="agent_2696c0">Off · tap to turn on IRIDIS GUI</string>
+    <string name="agent_fd59e1">Can\'t turn it on? Allow restricted settings here</string>
     <string name="agent_76907b">Clearing recent apps lets the system turn accessibility off: lock IRIDIS in Recents and set battery to unrestricted.</string>
-    <string name="agent_b1aa64">See the screen → think → act. Needs a local vision model (e.g. Qwen3-VL, MAI-UI, AutoGLM-Phone). Stop it anytime from the floating bar at the top; it asks before paying, sending or deleting.</string>
+    <string name="agent_b1aa64">Needs a local vision model; asks before paying, sending or deleting.</string>
     <string name="agent_6279dc">Accessibility service</string>
     <string name="agent_281ed1">Allow restricted settings</string>
     <string name="agent_f3183f">Self-check &amp; trial run</string>
     <string name="agent_3b7d06">Self-check</string>
-    <string name="agent_7e9e37">Takes one screenshot and reads the UI once, without doing anything</string>
+    <string name="agent_7e9e37">Screenshot and read the UI, no actions</string>
     <string name="agent_d6a223">Checking…</string>
     <string name="agent_31bb97">Stop trial run</string>
     <string name="agent_3e5caf">Trial run</string>
     <string name="agent_8d11c5">Running…</string>
-    <string name="agent_0a2fb8">Enter a task to run on this phone\'s screen with the current model</string>
+    <string name="agent_0a2fb8">Enter a task to run on this phone</string>
     <string name="agent_c43ee1">GUI task</string>
     <string name="agent_52b807">e.g. open Settings and set screen brightness to maximum</string>
     <string name="agent_a3e3b8">Start</string>
@@ -2869,7 +2869,7 @@
     <string name="cmp_note">To keep the app small, these engines aren\'t bundled. You\'ll be asked to download one the first time it\'s needed; every download is verified before use.</string>
     <string name="b400_n5">Much smaller install: LiteRT-LM, voice and Snapdragon NPU now download when needed (Settings › Components)</string>
     <string name="b402_lt_title">Long-task mode</string>
-    <string name="b402_lt_sub">If the battery hits 43°C mid-reply, pause and unload the model; at 40°C reload and finish the reply</string>
+    <string name="b402_lt_sub">If the battery hits 42.5°C mid-reply, pause and unload the model; at 39.5°C reload and finish the reply</string>
     <string name="b402_lt_paused">%1$.1f°C, paused; resumes at %2$.0f°C</string>
     <string name="b402_lt_unload">Cooling down (long task)</string>
     <string name="b402_lt_resumed">Down to %1$.1f°C, continuing</string>
@@ -3032,4 +3032,7 @@
     <string name="b405_lt_collapse">Collapse</string>
     <string name="b405_n1">Live translate: a floating window captions what it hears, source on top and translation below; listens to the mic or phone audio, auto or fixed ZH↔EN; fastest with the offline translation pack, otherwise uses the loaded model</string>
     <string name="v4i_h8">Live translate with bilingual captions</string>
+    <string name="b406_n1">Cleaner settings: the background-running row hides once it\'s allowed; Generation drops the deep-thinking switch (toggle it in the chat composer) and shows load options directly; shorter phone-control and web-search texts on the Agent page, self-hosted search removed</string>
+    <string name="b406_n2">Long-task mode protects the phone earlier: pauses at 42.5°C, continues at 39.5°C</string>
+    <string name="b406_n3">Christmas snow now falls over the chat content, no longer covering the sidebar or the input bar</string>
 </resources>

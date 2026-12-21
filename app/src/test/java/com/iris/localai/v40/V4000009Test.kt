@@ -26,15 +26,15 @@ class V4000009Test {
     }
 
     @Test fun longTaskThresholds() {
-        assertTrue(LongTask.shouldPause(43f, true, true))
-        assertFalse(LongTask.shouldPause(42.9f, true, true))
+        assertTrue(LongTask.shouldPause(42.5f, true, true))   // Beta4 第3包：43 → 42.5
+        assertFalse(LongTask.shouldPause(42.4f, true, true))
         assertFalse(LongTask.shouldPause(45f, false, true))
         assertFalse(LongTask.shouldPause(45f, true, false))
         assertFalse(LongTask.shouldPause(Float.NaN, true, true))
-        assertEquals(40f, LongTask.resumeAt(0), 0f)
-        assertEquals(40f, LongTask.resumeAt(48), 0f)
+        assertEquals(39.5f, LongTask.resumeAt(0), 0f)   // Beta4 第3包：40 → 39.5
+        assertEquals(39.5f, LongTask.resumeAt(48), 0f)
         assertEquals(38f, LongTask.resumeAt(40), 0f)   // 终止温度 40 时得再低 2°C，不然一加载就被拒
-        assertTrue(LongTask.canResume(40f, 0)); assertFalse(LongTask.canResume(40.5f, 0))
+        assertTrue(LongTask.canResume(39.5f, 0)); assertFalse(LongTask.canResume(40f, 0))
     }
 
     @Test fun longTaskCycle() {
@@ -43,7 +43,8 @@ class V4000009Test {
         assertTrue(LongTask.check(43.2f, 0) is LongTask.Event.Pause)
         LongTask.replyRunning = false
         assertNull(LongTask.check(41f, 0))
-        assertTrue(LongTask.check(39.8f, 0) is LongTask.Event.Resume)
+        assertNull(LongTask.check(39.8f, 0))
+        assertTrue(LongTask.check(39.4f, 0) is LongTask.Event.Resume)
         assertFalse(LongTask.cooling)
         LongTask.enabled = false; assertNull(LongTask.check(50f, 0))
     }

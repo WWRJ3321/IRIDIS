@@ -755,6 +755,13 @@ private fun ChatScreenContent(
                 }
             }
 
+            // 4.0.0 Beta4 第3包（RJ 12-22）：下雪图层——在消息内容之上，但在顶栏、输入框（下面才画）
+            // 和侧边栏 / 侧边栏遮罩（ModalNavigationDrawer 画在整个内容之上）之下。放在玻璃取样层外面，输入框玻璃不糊雪。
+            com.iris.localai.ui.v4.ChristmasSnowOverlay(
+                enabled = com.iris.localai.ui.v4.SnowGate.on,
+                dark = Iris.colors.isDark,
+            )
+
             // ---- Top bar: solid, no translucent scrim over the messages (user request, 1.5.0) ----
             // with a custom background the bar (status-bar area included) is see-through like
             // the cards, so the picture runs full-bleed to the top edge instead of being cut off.

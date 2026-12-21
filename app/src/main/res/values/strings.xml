@@ -586,7 +586,7 @@
     <string name="files_a0b599">路径不在 IRIDIS 内</string>
     <string name="agent_7ad823">联网搜索</string>
     <string name="agent_a31d9b">SearXNG 地址，如 https://searx.example.org</string>
-    <string name="agent_add6ac">谷歌、必应在内置浏览器里搜，遇到人机验证在浏览器页完成一次；失败时自动改用必应接口。新闻直接查必应新闻。</string>
+    <string name="agent_add6ac">在内置浏览器里搜，失败时改用必应接口。</string>
     <string name="agent_3d3223">没有技能</string>
     <string name="agent_69d2be">（无说明）</string>
     <string name="agent_dfdfa5">已备份 %1$s 个文件</string>
@@ -691,22 +691,22 @@
     <string name="agent_b0b6b9">已删除 %1$s</string>
     <string name="agent_acf066">删除失败</string>
     <string name="agent_b2740e">GUI 智能体（实验）</string>
-    <string name="agent_0413be">已开启 · 可以查看屏幕并代你点击、滑动、输入</string>
-    <string name="agent_96cd4a">已在系统设置里开启，正在连接…</string>
-    <string name="agent_2696c0">未开启 · 点按去 系统设置 › 无障碍 › 已下载的应用 › IRIDIS GUI 开启</string>
-    <string name="agent_fd59e1">系统提示「受限设置」时：点按这里打开应用信息，右上角 ⋮ › 允许受限制的设置，再回去开启</string>
+    <string name="agent_0413be">已开启</string>
+    <string name="agent_96cd4a">正在连接…</string>
+    <string name="agent_2696c0">未开启 · 点按开启 IRIDIS GUI</string>
+    <string name="agent_fd59e1">开不了时点这里放开受限设置</string>
     <string name="agent_76907b">清后台会让系统关掉无障碍：在最近任务里把 IRIDIS 加锁，省电策略设为无限制。</string>
-    <string name="agent_b1aa64">看屏幕 → 思考 → 操作。需要能识图的本地模型（如 Qwen3-VL、MAI-UI、AutoGLM-Phone）。运行时可随时在顶部悬浮条停止；支付、发送、删除前会先问你。</string>
+    <string name="agent_b1aa64">需要能识图的本地模型；支付、发送、删除前会先问你。</string>
     <string name="agent_6279dc">无障碍服务</string>
     <string name="agent_281ed1">允许受限制的设置</string>
     <string name="agent_f3183f">自检与试运行</string>
     <string name="agent_3b7d06">自检</string>
-    <string name="agent_7e9e37">截一张图、读一次界面元素，不做任何操作</string>
+    <string name="agent_7e9e37">截图并读取界面，不做操作</string>
     <string name="agent_d6a223">检查中…</string>
     <string name="agent_31bb97">停止试运行</string>
     <string name="agent_3e5caf">试运行</string>
     <string name="agent_8d11c5">运行中…</string>
-    <string name="agent_0a2fb8">输入一个任务，用当前模型在本机屏幕上执行</string>
+    <string name="agent_0a2fb8">输入任务，在本机上执行</string>
     <string name="agent_c43ee1">GUI 任务</string>
     <string name="agent_52b807">例如：打开设置，把屏幕亮度调到最高</string>
     <string name="agent_a3e3b8">开始</string>
@@ -2870,7 +2870,7 @@
     <string name="cmp_note">为了让安装包更小，这些引擎不随 App 安装。第一次用到时会提示下载，下载后都会校验再使用。</string>
     <string name="b400_n5">安装包大幅瘦身：LiteRT-LM、语音、骁龙 NPU 改为用到时在「设置 › 组件下载」里下</string>
     <string name="b402_lt_title">长任务模式</string>
-    <string name="b402_lt_sub">回复写到一半电池到 43°C，先暂停并卸载模型；降到 40°C 自动重新加载，接着写完</string>
+    <string name="b402_lt_sub">回复写到一半电池到 42.5°C，先暂停并卸载模型；降到 39.5°C 自动重新加载，接着写完</string>
     <string name="b402_lt_paused">%1$.1f°C 过热，已暂停，降到 %2$.0f°C 续写</string>
     <string name="b402_lt_unload">长任务降温</string>
     <string name="b402_lt_resumed">已降到 %1$.1f°C，接着写</string>
@@ -3033,4 +3033,7 @@
     <string name="b405_lt_collapse">收起</string>
     <string name="b405_n1">同声翻译：悬浮窗边听边译，上面原文、下面译文；可听麦克风或手机声音，方向自动或锁定中↔英；装了离线翻译包最快，没装用当前模型</string>
     <string name="v4i_h8">同声翻译：边听边出双语字幕</string>
+    <string name="b406_n1">设置更清爽：已允许后台运行时自动隐藏那一行；「生成」页去掉深度思考开关（在对话页输入框里开关），加载选项直接显示；智能体页的手机操控和联网搜索说明更短，去掉自建搜索</string>
+    <string name="b406_n2">长任务模式更早保护手机：42.5°C 先暂停，降到 39.5°C 接着写</string>
+    <string name="b406_n3">圣诞雪改在对话内容上方飘，不再盖住侧边栏和输入框</string>
 </resources>

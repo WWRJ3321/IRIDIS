@@ -585,7 +585,7 @@
     <string name="files_a0b599">路徑不在 IRIDIS 內</string>
     <string name="agent_7ad823">聯網搜尋</string>
     <string name="agent_a31d9b">SearXNG 地址，如 https://searx.example.org</string>
-    <string name="agent_add6ac">谷歌、必應在內建瀏覽器裡搜，遇到人機驗證在瀏覽器頁完成一次；失敗時自動改用必應介面。新聞直接查必應新聞。</string>
+    <string name="agent_add6ac">在內建瀏覽器裡搜，失敗時改用必應介面。</string>
     <string name="agent_3d3223">沒有技能</string>
     <string name="agent_69d2be">（無說明）</string>
     <string name="agent_dfdfa5">已備份 %1$s 個檔案</string>
@@ -690,22 +690,22 @@
     <string name="agent_b0b6b9">已刪除 %1$s</string>
     <string name="agent_acf066">刪除失敗</string>
     <string name="agent_b2740e">GUI 智慧代理（實驗）</string>
-    <string name="agent_0413be">已開啟 · 可以查看螢幕並代你點選、滑動、輸入</string>
-    <string name="agent_96cd4a">已在系統設定裡開啟，正在連線…</string>
-    <string name="agent_2696c0">未開啟 · 輕觸去 系統設定 › 無障礙 › 已下載的應用 › IRIDIS GUI 開啟</string>
-    <string name="agent_fd59e1">系統提示「受限設定」時：輕觸這裡開啟應用資訊，右上角 ⋮ › 允許受限制的設定，再回去開啟</string>
+    <string name="agent_0413be">已開啟</string>
+    <string name="agent_96cd4a">正在連線…</string>
+    <string name="agent_2696c0">未開啟 · 輕觸開啟 IRIDIS GUI</string>
+    <string name="agent_fd59e1">開不了時點這裡放開受限設定</string>
     <string name="agent_76907b">清背景會讓系統關掉無障礙：在最近任務裡把 IRIDIS 加鎖，省電策略設為無限制。</string>
-    <string name="agent_b1aa64">看螢幕 → 思考 → 操作。需要能識圖的本地模型（如 Qwen3-VL、MAI-UI、AutoGLM-Phone）。執行時可隨時在頂部懸浮條停止；支付、傳送、刪除前會先問你。</string>
+    <string name="agent_b1aa64">需要能識圖的本地模型；支付、傳送、刪除前會先問你。</string>
     <string name="agent_6279dc">無障礙服務</string>
     <string name="agent_281ed1">允許受限制的設定</string>
     <string name="agent_f3183f">自檢與試執行</string>
     <string name="agent_3b7d06">自檢</string>
-    <string name="agent_7e9e37">截一張圖、讀一次介面元素，不做任何操作</string>
+    <string name="agent_7e9e37">截圖並讀取介面，不做操作</string>
     <string name="agent_d6a223">檢查中…</string>
     <string name="agent_31bb97">停止試執行</string>
     <string name="agent_3e5caf">試執行</string>
     <string name="agent_8d11c5">執行中…</string>
-    <string name="agent_0a2fb8">輸入一個任務，用目前模型在本機螢幕上執行</string>
+    <string name="agent_0a2fb8">輸入任務，在本機上執行</string>
     <string name="agent_c43ee1">GUI 任務</string>
     <string name="agent_52b807">例如：開啟設定，把螢幕亮度調到最高</string>
     <string name="agent_a3e3b8">開始</string>
@@ -2869,7 +2869,7 @@
     <string name="cmp_note">為了讓安裝包更小，這些引擎不隨 App 安裝。第一次用到時會提示下載，下載後都會校驗再使用。</string>
     <string name="b400_n5">安裝包大幅瘦身：LiteRT-LM、語音、驍龍 NPU 改為用到時在「設定 › 組件下載」裡下</string>
     <string name="b402_lt_title">長任務模式</string>
-    <string name="b402_lt_sub">回覆寫到一半電池到 43°C，先暫停並解除安裝模型；降到 40°C 自動重新載入，接著寫完</string>
+    <string name="b402_lt_sub">回覆寫到一半電池到 42.5°C，先暫停並解除安裝模型；降到 39.5°C 自動重新載入，接著寫完</string>
     <string name="b402_lt_paused">%1$.1f°C 過熱，已暫停，降到 %2$.0f°C 續寫</string>
     <string name="b402_lt_unload">長任務降溫</string>
     <string name="b402_lt_resumed">已降到 %1$.1f°C，接著寫</string>
@@ -3032,4 +3032,7 @@
     <string name="b405_lt_collapse">收起</string>
     <string name="b405_n1">同聲翻譯：懸浮窗邊聽邊譯，上面原文、下面譯文；可聽麥克風或手機聲音，方向自動或鎖定中↔英；裝了離線翻譯包最快，沒裝用目前模型</string>
     <string name="v4i_h8">同聲翻譯：邊聽邊出雙語字幕</string>
+    <string name="b406_n1">設定更清爽：已允許背景執行時自動隱藏那一行；「生成」頁去掉深度思考開關（在對話頁輸入框裡開關），載入選項直接顯示；智慧體頁的手機操控和聯網搜尋說明更短，去掉自建搜尋</string>
+    <string name="b406_n2">長任務模式更早保護手機：42.5°C 先暫停，降到 39.5°C 接著寫</string>
+    <string name="b406_n3">聖誕雪改在對話內容上方飄，不再蓋住側邊欄和輸入框</string>
 </resources>

@@ -42,6 +42,9 @@ object BackgroundGuard {
     }
 
     /** Pure: was the reply stalled while the app was away? (unit-tested) */
+    /** 4.0.0 Beta4 第3包：设置 › 性能与资源「后台运行」那一行只在开了后台生成且还没被允许时显示（单测）。 */
+    fun showExemptRow(backgroundGeneration: Boolean, exempt: Boolean): Boolean = backgroundGeneration && !exempt
+
     fun stalled(awayMs: Long, piecesWhileAway: Long, stillRunning: Boolean): Boolean =
         stillRunning && awayMs >= STALL_MS && piecesWhileAway <= STALL_MAX_PIECES
 }

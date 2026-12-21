@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * 自动重新加载，从断开的地方接着写进同一条消息。只管文字对话回复，智能体 / 语音 / 画图不管。
  */
 object LongTask {
-    const val PAUSE_C = 43f
-    const val RESUME_C = 40f
+    const val PAUSE_C = 42.5f   // 4.0.0 Beta4 第3包：原 43°C
+    const val RESUME_C = 39.5f  // 4.0.0 Beta4 第3包：原 40°C
 
     enum class Phase { IDLE, COOLING }
     sealed interface Event {
@@ -37,7 +37,7 @@ object LongTask {
     fun shouldPause(tempC: Float, enabled: Boolean, running: Boolean): Boolean =
         enabled && running && !tempC.isNaN() && tempC >= PAUSE_C
 
-    /** 恢复温度：40°C；终止温度开着且更低时，再低于它 2°C（否则一加载就被拒）。 */
+    /** 恢复温度：39.5°C；终止温度开着且更低时，再低于它 2°C（否则一加载就被拒）。 */
     fun resumeAt(cutoffC: Int): Float =
         if (cutoffC > 0) minOf(RESUME_C, cutoffC - ThermalCutoff.REARM_C) else RESUME_C
 

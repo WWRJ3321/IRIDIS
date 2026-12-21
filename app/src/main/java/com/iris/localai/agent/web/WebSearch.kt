@@ -25,9 +25,16 @@ enum class SearchProvider(val label: String, val short: String) {
 
     companion object {
         val DEFAULT = GOOGLE_BROWSER
-        /** the picker lists these three; AUTO/BING/DUCKDUCKGO stay readable and show as 必应. */
-        val LISTED = listOf(GOOGLE_BROWSER, BING_BROWSER, SEARXNG)
-        fun shownAs(p: SearchProvider): SearchProvider = if (p in LISTED) p else BING_BROWSER
+        /**
+         * the picker lists these; AUTO/BING/DUCKDUCKGO stay readable and show as 必应.
+         * 4.0.0 Beta4 第3包：「自建 SearXNG」从设置里去掉（RJ 12-22）；存过它的设置照样读得出来，生效时按默认（谷歌）。
+         */
+        val LISTED = listOf(GOOGLE_BROWSER, BING_BROWSER)
+        /** 去掉的选项：读得出、不再生效。 */
+        val RETIRED = setOf(SEARXNG)
+        /** 实际生效的服务：去掉的选项回落到 [DEFAULT]。 */
+        fun effective(p: SearchProvider): SearchProvider = if (p in RETIRED) DEFAULT else p
+        fun shownAs(p: SearchProvider): SearchProvider = effective(p).let { if (it in LISTED) it else BING_BROWSER }
         fun parse(s: String?): SearchProvider = entries.firstOrNull { it.name.equals(s?.trim(), true) } ?: DEFAULT
     }
 }

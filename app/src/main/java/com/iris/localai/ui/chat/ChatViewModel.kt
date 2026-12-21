@@ -361,7 +361,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
     }
 
-    // 4.0.0 Beta2 长任务：43°C 暂停并卸载，40°C 接着写（LongTaskReply.kt）。
+    // 4.0.0 Beta2 长任务：42.5°C 暂停并卸载，39.5°C 接着写（LongTaskReply.kt）。
     internal var longTaskResumeId: String? = null
     internal var continueBubble: ChatMessage? = null
     internal var continuingId: String? = null

@@ -83,22 +83,14 @@ fun AgentExtraSections() {
     SectionTitle(I18n.s(R.string.agent_7ad823))
     SettingsGroup {
         Column(Modifier.fillMaxWidth().padding(bottom = IrisDimens.space6)) {
-            // three choices, no header row (谷歌 / 必应 search in the in-app browser).
+            // two choices (Beta4 第3包起), no header row (谷歌 / 必应 search in the in-app browser).
             SearchProvider.LISTED.forEachIndexed { i, p ->
                 if (i > 0) Divider()
                 CheckRow(p.short, selected = SearchProvider.shownAs(s.search) == p) {
                     agent.settings.update { it.copy(searchProvider = p.name, searchProviderChosen = true) }
                 }
             }
-            if (s.search == SearchProvider.SEARXNG) {
-                var url by remember(s.searxUrl) { mutableStateOf(s.searxUrl) }
-                OutlinedTextField(
-                    url, { url = it; agent.settings.update { st -> st.copy(searxUrl = it.trim()) } },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8),
-                    singleLine = true, label = { Text(I18n.s(R.string.agent_a31d9b)) },
-                    shape = IrisRadius.mediumShape, colors = irisTextFieldColors(),
-                )
-            }
+            // 4.0.0 Beta4 第3包：去掉「自建 SearXNG」和它的地址输入框（RJ 12-22）。
         }
     }
     GroupFootnote(I18n.s(R.string.agent_add6ac))

@@ -134,7 +134,7 @@ class V256Test {
 
 
     @Test fun searchPickerAndCardAreClean() {
-        assertEquals(3, com.iris.localai.agent.web.SearchProvider.LISTED.size)
+        assertEquals(2, com.iris.localai.agent.web.SearchProvider.LISTED.size) // 4.0.0 Beta4 第3包：去掉自建 SearXNG
         assertEquals(com.iris.localai.agent.web.SearchProvider.BING_BROWSER, com.iris.localai.agent.web.SearchProvider.shownAs(com.iris.localai.agent.web.SearchProvider.AUTO))
         val d = "Search results for \"x\" (today is 2026-11-14; ...):\n1. A\n   https://a"
         assertEquals("1. A\n   https://a", com.iris.localai.agent.web.SearchText.forPeople("web_search", d))

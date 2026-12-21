@@ -122,7 +122,7 @@ object AgentText {
         "web_search" to "搜网页和新闻",
         "web_fetch" to "打开网页读文字",
         "browser" to "在内置浏览器里点击、输入",
-        "screen" to "看屏幕、代你点按（需无障碍）",
+        "screen" to "看屏幕、代你点按",
         "skill" to "按需读取技能说明",
         "generate_image" to "本机生图，存到工作区",
         "phone" to "闹钟、日历、打开 App 等手机操作",

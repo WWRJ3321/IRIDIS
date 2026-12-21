@@ -585,7 +585,7 @@
     <string name="files_a0b599">Pfad liegt außerhalb von IRIDIS</string>
     <string name="agent_7ad823">Websuche</string>
     <string name="agent_a31d9b">SearXNG-Adresse, z. B. https://searx.example.org</string>
-    <string name="agent_add6ac">„Google/Bing (Browser)“ sucht im integrierten Browser; bei einem Captcha dieses einmal auf der Browserseite lösen. Andere Dienste erhalten nur die Suchbegriffe. Ein eigenes SearXNG braucht eine öffentliche Adresse.</string>
+    <string name="agent_add6ac">Sucht im integrierten Browser; sonst über die Bing-API.</string>
     <string name="agent_3d3223">Keine Skills</string>
     <string name="agent_69d2be">(keine Beschreibung)</string>
     <string name="agent_dfdfa5">%1$s Dateien gesichert</string>
@@ -690,22 +690,22 @@
     <string name="agent_b0b6b9">%1$s gelöscht</string>
     <string name="agent_acf066">Löschen fehlgeschlagen</string>
     <string name="agent_b2740e">GUI-Agent (experimentell)</string>
-    <string name="agent_0413be">An · kann den Bildschirm sehen und für dich tippen, wischen und schreiben</string>
-    <string name="agent_96cd4a">In den Systemeinstellungen aktiviert, verbinde…</string>
-    <string name="agent_2696c0">Aus · tippen und unter Systemeinstellungen › Bedienungshilfen › Heruntergeladene Apps › IRIDIS GUI einschalten</string>
-    <string name="agent_fd59e1">Bei „Eingeschränkte Einstellung“: hier tippen, um App-Info zu öffnen, oben rechts ⋮ › Eingeschränkte Einstellungen zulassen, dann zurück und einschalten</string>
+    <string name="agent_0413be">An</string>
+    <string name="agent_96cd4a">Verbinde…</string>
+    <string name="agent_2696c0">Aus · tippen, um IRIDIS GUI einzuschalten</string>
+    <string name="agent_fd59e1">Lässt es sich nicht einschalten? Hier eingeschränkte Einstellungen zulassen</string>
     <string name="agent_76907b">Beim Leeren der letzten Apps schaltet das System die Bedienungshilfe ab: IRIDIS in den letzten Apps sperren und Akku auf uneingeschränkt setzen.</string>
-    <string name="agent_b1aa64">Bildschirm sehen → denken → handeln. Benötigt ein lokales Vision-Modell (z. B. Qwen3-VL, MAI-UI, AutoGLM-Phone). Jederzeit über die schwebende Leiste oben stoppbar; vor Zahlen, Senden oder Löschen wird gefragt.</string>
+    <string name="agent_b1aa64">Benötigt ein lokales Vision-Modell; fragt vor Zahlen, Senden oder Löschen.</string>
     <string name="agent_6279dc">Bedienungshilfe-Dienst</string>
     <string name="agent_281ed1">Eingeschränkte Einstellungen zulassen</string>
     <string name="agent_f3183f">Selbsttest &amp; Probelauf</string>
     <string name="agent_3b7d06">Selbsttest</string>
-    <string name="agent_7e9e37">Macht einen Screenshot und liest die Oberfläche einmal, ohne etwas zu tun</string>
+    <string name="agent_7e9e37">Screenshot und UI lesen, ohne Aktion</string>
     <string name="agent_d6a223">Prüfe…</string>
     <string name="agent_31bb97">Probelauf stoppen</string>
     <string name="agent_3e5caf">Probelauf</string>
     <string name="agent_8d11c5">Läuft…</string>
-    <string name="agent_0a2fb8">Gib eine Aufgabe ein, die das aktuelle Modell auf diesem Bildschirm ausführt</string>
+    <string name="agent_0a2fb8">Aufgabe eingeben und hier ausführen</string>
     <string name="agent_c43ee1">GUI-Aufgabe</string>
     <string name="agent_52b807">z. B. Einstellungen öffnen und Helligkeit auf Maximum stellen</string>
     <string name="agent_a3e3b8">Start</string>
@@ -2869,7 +2869,7 @@
     <string name="cmp_note">Damit die App klein bleibt, sind diese Engines nicht enthalten. Beim ersten Gebrauch wirst du zum Laden aufgefordert; jeder Download wird vor der Nutzung geprüft.</string>
     <string name="b400_n5">Viel kleinere App: LiteRT-LM, Sprache und Snapdragon-NPU werden bei Bedarf geladen (Einstellungen › Komponenten)</string>
     <string name="b402_lt_title">Langzeitmodus</string>
-    <string name="b402_lt_sub">Erreicht der Akku während einer Antwort 43 °C, pausieren und Modell entladen; bei 40 °C neu laden und weiterschreiben</string>
+    <string name="b402_lt_sub">Erreicht der Akku während einer Antwort 42,5 °C, pausieren und Modell entladen; bei 39,5 °C neu laden und weiterschreiben</string>
     <string name="b402_lt_paused">%1$.1f°C, pausiert; weiter bei %2$.0f°C</string>
     <string name="b402_lt_unload">Abkühlen (Langzeitmodus)</string>
     <string name="b402_lt_resumed">Auf %1$.1f°C gesunken, weiter</string>
@@ -3032,4 +3032,7 @@
     <string name="b405_lt_collapse">Einklappen</string>
     <string name="b405_n1">Live-Übersetzung: ein schwebendes Fenster zeigt oben das Gehörte, unten die Übersetzung; Mikrofon oder Handy-Ton, automatisch oder fest ZH↔EN; am schnellsten mit dem Offline-Paket, sonst mit dem geladenen Modell</string>
     <string name="v4i_h8">Live-Übersetzung mit Untertiteln</string>
+    <string name="b406_n1">Aufgeräumte Einstellungen: Die Hintergrund-Zeile verschwindet, sobald es erlaubt ist; „Generierung“ ohne Schalter für tiefes Denken (im Eingabefeld des Chats umschalten), Ladeoptionen direkt sichtbar; kürzere Texte für Handysteuerung und Websuche auf der Agent-Seite, eigene Suche entfernt</string>
+    <string name="b406_n2">Langzeitmodus schützt früher: pausiert bei 42,5 °C, schreibt bei 39,5 °C weiter</string>
+    <string name="b406_n3">Weihnachtsschnee fällt jetzt über dem Chatinhalt und verdeckt Seitenleiste und Eingabefeld nicht mehr</string>
 </resources>

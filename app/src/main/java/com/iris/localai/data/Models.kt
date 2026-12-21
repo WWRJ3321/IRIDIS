@@ -436,7 +436,7 @@ data class AppSettings(
     val ttsEngine: String = "local",
     /** 性能 ›「终止温度」°C (0 = off, 40–60): stop everything and unload all models. */
     val thermalCutoffC: Int = 0,
-    /** 4.0.0 Beta2 性能 ›「长任务模式」：43°C 暂停并卸载，40°C 自动重新加载接着写（LongTask）。 */
+    /** 4.0.0 Beta2 性能 ›「长任务模式」：42.5°C 暂停并卸载，39.5°C 自动重新加载接着写（LongTask）。 */
     val longTaskMode: Boolean = false,
     /** 4.0.0 Beta2 语音 ›「语音输入自动美化」（Beta3 起再按常用词库改同音错字，WordFix，不用模型）：去语气词、口吃重复，补标点（DictationPolish）。 */
     val dictationPolish: Boolean = true,

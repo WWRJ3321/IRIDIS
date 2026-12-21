@@ -439,10 +439,7 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle(I18n.s(R.string.settings_4579b7))
             SettingsGroup {
                 // 3.7.3：「自定义指令」移到 设置 › 提示词 最上面（RJ 12-18）。
-                SwitchRow(
-                    I18n.s(R.string.models_1d878d), s.deepThinking, icon = IrisIcons.Think,
-                ) { on -> vm.update { it.copy(deepThinking = on) } }
-                Divider()
+                // 4.0.0 Beta4 第3包：「深度思考」开关从这页去掉，只留对话页输入框的快捷开关（RJ 12-22）。
                 // 3.1.2 思考默认折叠
                 SwitchRow(I18n.s(R.string.v312_fold_default), s.foldThinkingByDefault, icon = IrisIcons.Think) { on -> vm.update { it.copy(foldThinkingByDefault = on) } }
                 // 3.7.3：「思考预算」去掉，固定与正文共用（RJ 12-18）。
@@ -475,13 +472,13 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
             }
             GroupFootnote(I18n.s(R.string.settings_3b9f4b))
 
-            // every load option sits behind 「高级」 (defaults unchanged).
+            // 4.0.0 Beta4 第3包：加载选项去掉「高级」折叠，直接显示（RJ 12-22）。
             Row(Modifier.fillMaxWidth().padding(end = IrisDimens.groupGutter), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { SectionTitle(I18n.s(R.string.settings_04e3d1)) }
                 IrisButton(I18n.s(R.string.settings_7468f3), vm::resetLoadTuning, style = IrisButtonStyle.Text, compact = true)
             }
             SettingsGroup {
-                AdvancedFold("load", SettingsText.ADVANCED) {
+                run {
                     SwitchRow("Flash Attention", s.flashAttention, subtitle = I18n.s(R.string.settings_c67060)) { on -> vm.update { it.copy(flashAttention = on) } }
                     Divider()
                     SegmentedRow(
@@ -592,13 +589,14 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 ) { on -> vm.update { it.copy(backgroundGeneration = on) } }
                 // HyperOS freezes IRIS in the background unless it may run there.
                 // the row folds in / out instead of popping.
-                Fold(s.backgroundGeneration) { androidx.compose.foundation.layout.Column {
+                // 4.0.0 Beta4 第3包：已允许后台运行（忽略电池优化）时自动隐藏这一行；回到页面时重新检查（RJ 12-22）。
+                var exempt by remember { mutableStateOf(BackgroundGuard.isExempt(context)) }
+                androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                    exempt = BackgroundGuard.isExempt(context)
+                    onPauseOrDispose { }
+                }
+                Fold(BackgroundGuard.showExemptRow(s.backgroundGeneration, exempt)) { androidx.compose.foundation.layout.Column {
                     Divider()
-                    var exempt by remember { mutableStateOf(BackgroundGuard.isExempt(context)) }
-                    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-                        exempt = BackgroundGuard.isExempt(context)
-                        onPauseOrDispose { }
-                    }
                     SettingsRow(
                         I18n.s(R.string.settings_956fee),
                         subtitle = if (exempt) I18n.s(R.string.settings_db477e)
@@ -637,7 +635,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     range = TS.range(TC.MIN_C, TC.MAX_C), steps = TS.steps(TC.MIN_C, TC.MAX_C),
                 ) { v -> vm.update { it.copy(thermalCutoffC = TS.value(v, TC.MIN_C, TC.MAX_C)) } }
                 Divider()
-                // 4.0.0 Beta2 ③ 长任务模式：43°C 暂停并卸载，降温后自动接着写
+                // 4.0.0 Beta2 ③ 长任务模式：42.5°C 暂停并卸载（Beta4 第3包起，原 43°C），降温后自动接着写
                 SwitchRow(I18n.s(R.string.b402_lt_title), s.longTaskMode, subtitle = I18n.s(R.string.b402_lt_sub)) { on -> vm.update { it.copy(longTaskMode = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = Icons.Outlined.ScreenLockPortrait) { on -> vm.update { it.copy(keepScreenOn = on) } }

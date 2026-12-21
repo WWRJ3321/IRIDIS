@@ -25,7 +25,7 @@ class V4000020Test {
 
     @Test fun release() {
         assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
-        assertTrue(src("app/build.gradle.kts").contains("versionCode = 4000020"))
+        assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000020) // 第3包：放宽
         assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
         assertTrue(UpdateNotes.RELEASES.first().items.any { it.text.startsWith("同声翻译") })
         val keys = listOf("b405_lt", "b405_lt_sub", "b405_lt_pause", "b405_lt_resume", "b405_lt_dir_auto", "b405_lt_dir_zhen", "b405_lt_dir_enzh",

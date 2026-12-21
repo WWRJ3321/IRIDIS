@@ -585,7 +585,7 @@
     <string name="files_a0b599">La ruta está fuera de IRIDIS</string>
     <string name="agent_7ad823">Búsqueda web</string>
     <string name="agent_a31d9b">Dirección de SearXNG, p. ej. https://searx.example.org</string>
-    <string name="agent_add6ac">«Google/Bing (navegador)» busca en el navegador integrado; si aparece un captcha, resuélvelo una vez en la página del navegador. Los demás servicios solo reciben los términos. Un SearXNG propio necesita una dirección pública.</string>
+    <string name="agent_add6ac">Busca en el navegador integrado; si falla, usa la API de Bing.</string>
     <string name="agent_3d3223">Sin habilidades</string>
     <string name="agent_69d2be">(sin descripción)</string>
     <string name="agent_dfdfa5">%1$s archivos guardados</string>
@@ -690,22 +690,22 @@
     <string name="agent_b0b6b9">%1$s eliminado</string>
     <string name="agent_acf066">Error al eliminar</string>
     <string name="agent_b2740e">Agente GUI (experimental)</string>
-    <string name="agent_0413be">Activado · puede ver la pantalla y tocar, deslizar y escribir por ti</string>
-    <string name="agent_96cd4a">Activado en Ajustes, conectando…</string>
-    <string name="agent_2696c0">Desactivado · toca y actívalo en Ajustes › Accesibilidad › Apps descargadas › IRIDIS GUI</string>
-    <string name="agent_fd59e1">Si aparece «Ajuste restringido»: toca aquí para abrir la información de la app, ⋮ (arriba a la derecha) › Permitir ajustes restringidos y vuelve a activarlo</string>
+    <string name="agent_0413be">Activado</string>
+    <string name="agent_96cd4a">Conectando…</string>
+    <string name="agent_2696c0">Desactivado · toca para activar IRIDIS GUI</string>
+    <string name="agent_fd59e1">¿No se activa? Permite aquí los ajustes restringidos</string>
     <string name="agent_76907b">Al cerrar las apps recientes el sistema apaga la accesibilidad: bloquea IRIDIS en Recientes y pon la batería sin restricciones.</string>
-    <string name="agent_b1aa64">Ver la pantalla → pensar → actuar. Necesita un modelo local con visión (p. ej. Qwen3-VL, MAI-UI, AutoGLM-Phone). Puedes detenerlo en cualquier momento desde la barra flotante superior; pregunta antes de pagar, enviar o eliminar.</string>
+    <string name="agent_b1aa64">Necesita un modelo local con visión; pregunta antes de pagar, enviar o eliminar.</string>
     <string name="agent_6279dc">Servicio de accesibilidad</string>
     <string name="agent_281ed1">Permitir ajustes restringidos</string>
     <string name="agent_f3183f">Autocomprobación y prueba</string>
     <string name="agent_3b7d06">Autocomprobación</string>
-    <string name="agent_7e9e37">Hace una captura y lee la interfaz una vez, sin realizar acciones</string>
+    <string name="agent_7e9e37">Captura y lee la interfaz, sin acciones</string>
     <string name="agent_d6a223">Comprobando…</string>
     <string name="agent_31bb97">Detener prueba</string>
     <string name="agent_3e5caf">Prueba</string>
     <string name="agent_8d11c5">Ejecutando…</string>
-    <string name="agent_0a2fb8">Escribe una tarea para ejecutarla en esta pantalla con el modelo actual</string>
+    <string name="agent_0a2fb8">Escribe una tarea para ejecutarla aquí</string>
     <string name="agent_c43ee1">Tarea GUI</string>
     <string name="agent_52b807">p. ej.: abre Ajustes y pon el brillo al máximo</string>
     <string name="agent_a3e3b8">Iniciar</string>
@@ -2869,7 +2869,7 @@
     <string name="cmp_note">Para que la app ocupe menos, estos motores no vienen incluidos. Se te pedirá descargarlos la primera vez; cada descarga se verifica antes de usarse.</string>
     <string name="b400_n5">Instalación mucho más pequeña: LiteRT-LM, voz y NPU Snapdragon se descargan al usarlos (Ajustes › Componentes)</string>
     <string name="b402_lt_title">Modo de tareas largas</string>
-    <string name="b402_lt_sub">Si la batería llega a 43 °C a mitad de respuesta, pausa y descarga el modelo; a 40 °C lo recarga y sigue escribiendo</string>
+    <string name="b402_lt_sub">Si la batería llega a 42,5 °C a mitad de respuesta, pausa y descarga el modelo; a 39,5 °C lo recarga y sigue escribiendo</string>
     <string name="b402_lt_paused">%1$.1f°C, en pausa; sigue a %2$.0f°C</string>
     <string name="b402_lt_unload">Enfriando (tarea larga)</string>
     <string name="b402_lt_resumed">Bajó a %1$.1f°C, continuando</string>
@@ -3032,4 +3032,7 @@
     <string name="b405_lt_collapse">Contraer</string>
     <string name="b405_n1">Traducción en vivo: una ventana flotante muestra arriba lo que oye y abajo la traducción; micro o audio del móvil, automático o fijo ZH↔EN; más rápido con el paquete sin conexión, si no usa el modelo cargado</string>
     <string name="v4i_h8">Traducción en vivo con subtítulos</string>
+    <string name="b406_n1">Ajustes más limpios: la fila de ejecución en segundo plano se oculta cuando ya está permitida; Generación quita el interruptor de pensamiento profundo (se cambia en el cuadro de chat) y muestra las opciones de carga directamente; textos más cortos de control del teléfono y búsqueda web en Agente, sin búsqueda propia</string>
+    <string name="b406_n2">El modo de tareas largas protege antes: pausa a 42,5 °C y sigue a 39,5 °C</string>
+    <string name="b406_n3">La nieve navideña cae sobre el contenido del chat y ya no tapa la barra lateral ni el cuadro de texto</string>
 </resources>
