@@ -223,43 +223,6 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     val ttsSetup = MutableStateFlow(false)
     fun showNotice(text: String) { notice.value = text }
 
-    // ------------------------------------------------------------------ 4.0.0 Beta3 语音输入整理
-    private var polishJob: kotlinx.coroutines.Job? = null
-    /**
-     * 语音松手后用「已加载」的模型把口语整理成句子、改听错的字；改好回调。不进对话记录。
-     * 没加载模型 / 正在回复 / 上一段还在整理 / 太短太长：直接返回 false，界面只用规则结果。
-     */
-    fun polishDictation(raw: String, onDone: (String) -> Unit): Boolean {
-        if (!TextPolish.accepts(raw)) return false
-        if (busy() || agentRunning || polishJob?.isActive == true) return false
-        if (c.engine.state.value !is EngineState.Ready) return false
-        polishJob = viewModelScope.launch {
-            val sampling = c.engine.samplingFor(true).copy(maxNewTokens = TextPolish.maxTokens(raw), contextShift = false)
-            val sb = StringBuilder()
-            val filter = com.iris.localai.util.streaming.StopTokenFilter()
-            var stopped = false
-            try {
-                c.engine.generate(listOf(PromptMessage(PromptMessage.SYSTEM, TextPolish.SYSTEM), PromptMessage(PromptMessage.USER, raw.trim())), sampling, Requester.CHAT, engineOwner).collect { ev ->
-                    when (ev) {
-                        is GenEvent.Piece -> {
-                            if (stopped) return@collect
-                            val clean = filter.push(ev.text)
-                            if (filter.stopped) { stopped = true; c.engine.cancel(engineOwner) }
-                            sb.append(clean)
-                        }
-                        is GenEvent.Done -> if (!stopped) sb.append(filter.flush())
-                    }
-                }
-                val out = TextPolish.clean(sb.toString())
-                if (out != null && TextPolish.plausible(raw, out)) onDone(out)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (t: Throwable) {
-                android.util.Log.w("IrisPolish", "dictation polish failed", t)
-            }
-        }
-        return true
-    }
 
     /** Last measured usage per conversation id (engine numbers after a reply). */
     internal val measured = MutableStateFlow<Map<String, Int>>(emptyMap())

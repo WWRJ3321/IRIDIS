@@ -2874,7 +2874,7 @@
     <string name="b402_lt_unload">Abkühlen (Langzeitmodus)</string>
     <string name="b402_lt_resumed">Auf %1$.1f °C abgekühlt, Modell wird neu geladen und schreibt weiter</string>
     <string name="b402_dp_title">Diktat automatisch glätten</string>
-    <string name="b402_dp_sub">Beim Loslassen wird Gesprochenes zu sauberen Sätzen, falsch erkannte Wörter werden korrigiert (mit dem geladenen Modell; sonst nur Füllwörter entfernen und Satzzeichen)</string>
+    <string name="b402_dp_sub">Beim Loslassen: Füllwörter und Wiederholungen weg, Satzzeichen dazu, gleich klingende chinesische Tippfehler per Wortliste korrigiert (ohne Modell)</string>
     <string name="b402_ws">Werkstatt</string>
     <string name="b402_ws_sub">Anleitungen, Benchmark, dieses Gerät und Ideen</string>
     <string name="b402_ws_howto">So geht\'s</string>
@@ -2952,8 +2952,8 @@
     <string name="b403_egg_title">2027 – und immer noch V4</string>
     <string name="b403_egg_msg">Danke, dass du seit 2026 dabei bist. Frohes neues Jahr – machen wir dieses Jahr noch mehr mit lokaler KI.</string>
     <string name="b403_egg_ok">Frohes Neues</string>
-    <string name="b403_n1">Spracheingabe wird jetzt zu sauberen Sätzen, falsch erkannte Wörter werden aus dem Kontext korrigiert</string>
+    <string name="b403_n1">Spracheingabe wird beim Loslassen bereinigt: Füllwörter weg, Satzzeichen dazu, gleich klingende chinesische Fehler korrigiert – ohne Modell, ohne Wartezeit</string>
     <string name="b403_n2">Fehlt einer Funktion eine Komponente, kannst du sie jetzt direkt mit einem Tipp herunterladen</string>
     <string name="b403_n3">Eine kleine Überraschung, versteckt im Jahr 2027</string>
-    <string name="v4i_h6">Spracheingabe als saubere Sätze</string>
+    <string name="v4i_h6">Spracheingabe korrigiert Klangfehler</string>
 </resources>

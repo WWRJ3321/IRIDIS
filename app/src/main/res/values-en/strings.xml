@@ -2874,7 +2874,7 @@
     <string name="b402_lt_unload">Cooling down (long task)</string>
     <string name="b402_lt_resumed">Down to %1$.1f°C, reloading the model to continue</string>
     <string name="b402_dp_title">Tidy up dictation</string>
-    <string name="b402_dp_sub">When you let go, tidies speech into clean sentences and fixes misheard words (uses the loaded model; otherwise just removes fillers and adds punctuation)</string>
+    <string name="b402_dp_sub">When you let go, removes fillers and repeats, adds punctuation and fixes same-sounding Chinese typos from a word list (no model)</string>
     <string name="b402_ws">Workshop</string>
     <string name="b402_ws_sub">Guides, benchmark, this phone and things to try</string>
     <string name="b402_ws_howto">How to use</string>
@@ -2952,8 +2952,8 @@
     <string name="b403_egg_title">It\'s 2027 and you\'re still on V4</string>
     <string name="b403_egg_msg">Thanks for sticking with IRIDIS since 2026. Happy New Year — let\'s do more with on-device AI this year.</string>
     <string name="b403_egg_ok">Happy New Year</string>
-    <string name="b403_n1">Voice input now tidies what you said into clean sentences and fixes misheard words from context</string>
+    <string name="b403_n1">Voice input now cleans up as you let go: fillers removed, punctuation added and same-sounding Chinese typos fixed — no model, no extra wait</string>
     <string name="b403_n2">When a feature needs a missing component, a prompt now offers to download it in one tap</string>
     <string name="b403_n3">A little surprise hidden in 2027</string>
-    <string name="v4i_h6">Voice input tidied into clean sentences</string>
+    <string name="v4i_h6">Voice input fixes same-sounding typos</string>
 </resources>

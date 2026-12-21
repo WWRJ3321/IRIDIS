@@ -984,7 +984,7 @@ private fun ChatScreenContent(
                     onCancelEdit = { editingId = null; input = "" },
                     onToggleThinking = { vm.toggleThinking(!vm.state.value.deepThinking) },
                     onThinkLevel = { vm.setThinkLevel(it) },
-                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictBase = input; vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
+                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictBase = input; if (settings.dictationPolish) com.iris.localai.voice.WordFix.preload(context); vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
                     onHoldToTalkEnd = {
                         if (listening) {
                             listening = false
@@ -1006,13 +1006,9 @@ private fun ChatScreenContent(
                                 dictBase = null
                                 // 定稿：整段识别结果替换实时文字；整段没认出时保留实时文字。
                                 val raw = com.iris.localai.voice.DictationText.pickFinal(text, shown)
-                                input = com.iris.localai.voice.DictationText.join(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(raw) else raw)
-                                // 4.0.0 Beta3（RJ 12-21 18:07）：先给规则结果，模型已加载且空闲时再整理一遍（改听错的字），
-                                // 整理完只要用户没动过输入框就替换；动过就不覆盖。
-                                if (settings.dictationPolish) {
-                                    val setTo = input
-                                    vm.polishDictation(raw) { out -> if (input == setTo) input = com.iris.localai.voice.DictationText.join(base, out) }
-                                }
+                                // 4.0.0 Beta3：先按常用词库改同音错字（几毫秒，不用模型；词库没加载好就跳过），再去语气词、补标点
+                                val fixed = if (settings.dictationPolish) com.iris.localai.voice.WordFix.fixIfReady(raw, com.iris.localai.voice.Hotwords.parse(settings.asrHotwords)) else raw
+                                input = com.iris.localai.voice.DictationText.join(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(fixed) else raw)
                             }
                         }
                     },

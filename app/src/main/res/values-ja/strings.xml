@@ -2874,7 +2874,7 @@
     <string name="b402_lt_unload">長時間タスクの冷却</string>
     <string name="b402_lt_resumed">%1$.1f°C まで下がりました。モデルを再読み込みして続けます</string>
     <string name="b402_dp_title">音声入力を自動で整える</string>
-    <string name="b402_dp_sub">離したときに話し言葉を整った文にし、聞き間違いも直します（読み込み済みのモデルを使用。未読み込み時は「えー」の削除と句読点のみ）</string>
+    <string name="b402_dp_sub">離したときに「えー」や繰り返しを消し、句読点を補い、同音の誤字を常用語辞書で直します（モデル不使用）</string>
     <string name="b402_ws">工房</string>
     <string name="b402_ws_sub">使い方、ベンチマーク、端末情報、試せること</string>
     <string name="b402_ws_howto">使い方</string>
@@ -2952,8 +2952,8 @@
     <string name="b403_egg_title">2027 年になっても V4 を使ってくれて</string>
     <string name="b403_egg_msg">2026 年からずっと使ってくれてありがとう。あけましておめでとう。今年もローカル AI を楽しもう。</string>
     <string name="b403_egg_ok">あけおめ</string>
-    <string name="b403_n1">音声入力を離すと自動で整った文にし、聞き間違えた語も文脈から直します</string>
+    <string name="b403_n1">音声入力を離すと自動で整えます：フィラー削除・句読点・中国語の同音誤字を辞書で修正。モデル不使用で遅くなりません</string>
     <string name="b403_n2">機能に必要なコンポーネントがないとき、ワンタップでダウンロードできる確認を表示</string>
     <string name="b403_n3">2027 年に隠れた小さなサプライズ</string>
-    <string name="v4i_h6">音声入力を自動で整った文に</string>
+    <string name="v4i_h6">音声入力の同音誤字を自動修正</string>
 </resources>

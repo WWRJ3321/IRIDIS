@@ -202,5 +202,11 @@
     "license": "BSD-3-Clause",
     "file": "bsd-3-real-esrgan.txt",
     "url": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  {
+    "name": "jieba 词典（语音输入近音纠错）",
+    "license": "MIT",
+    "file": "mit-jieba.txt",
+    "url": "https://github.com/fxsjy/jieba"
   }
 ]
