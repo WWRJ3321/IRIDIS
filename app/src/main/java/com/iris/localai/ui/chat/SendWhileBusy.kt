@@ -42,7 +42,7 @@ object SendIntent {
     const val QUEUED_LABEL = "待回复"
     const val QUEUED_AGENT_LABEL = "下一步会告诉智能体"
     const val INTERRUPT_AND_SEND = "打断并发送"
-    const val QUEUED_HINT = "已加入队列，回复完自动处理；点按可取消"
+    const val QUEUED_HINT = "已排队，点按可取消"
 }
 
 /** One message waiting to be answered (plain chat) or read by the 智能体 (补充). */

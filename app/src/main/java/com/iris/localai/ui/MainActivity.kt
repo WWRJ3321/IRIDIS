@@ -124,6 +124,8 @@ private enum class Route { APPEARANCE, LANGUAGE, CHAT, MODELS, SETTINGS, GENERAT
     COMPONENTS,
     /** 4.0.0 Beta2：工坊 */
     WORKSHOP,
+    /** 4.0.0 Beta4：工坊 › 小游戏 */
+    MINI_GAMES,
     /** 智能体 › MCP 服务 and 知识库 › 新建/编辑文字 as real routes (the file to edit rides in KbEditorNav). */
     MCP, KB_EDITOR,
     /** 设置 › 下载源 (one setting for every download). */
@@ -540,7 +542,9 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
                 onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenModels = { push(Route.MODELS) },
                 onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenPerformance = { push(Route.PERFORMANCE) },
                 onOpenMemory = { push(Route.MEMORY_LIST) },
+                onOpenGames = { push(Route.MINI_GAMES) },
             )
+        Route.MINI_GAMES -> com.iris.localai.ui.v4.MiniGamesScreen(onBack = pop)
         // 角色卡: tap a card = new chat with it, back on the chat screen
         Route.CHARACTERS -> CharactersPage(onBack = pop, onStartChat = { id -> chat.startCharacterChat(id); home() })
         Route.IMAGEGEN -> ImageGenScreen(onBack = pop, onSendToChat = { path -> chat.attachGeneratedImage(path); pop() })
@@ -548,7 +552,9 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.MODELS -> ModelsScreen(onBack = pop, settingsVm = settingsVm, onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenSource = { push(Route.DOWNLOAD_SOURCE) })
         Route.MODEL_GUIDE -> ModelGuidePage(onBack = pop)
         // C: full 下载模型 page; 「试一试」 puts the demo prompt into the chat input
-        Route.DOWNLOAD_MODELS -> DownloadModelsScreen(onBack = pop, onTryPrompt = { p -> chat.setDraft(p); home() })
+        Route.DOWNLOAD_MODELS -> DownloadModelsScreen(onBack = pop, onTryPrompt = { p -> chat.setDraft(p); home() },
+            // 4.0.0 Beta4：底部快捷入口 → 各自页面下载
+            onOpenSection = { sec -> push(downloadShortcutRoute(sec)) })
         Route.APPEARANCE -> AppearancePage(settingsVm, onBack = pop)
         Route.LANGUAGE -> LanguagePage(onBack = pop)
         Route.DOWNLOAD_SOURCE -> DownloadSourcePage(settingsVm, onBack = pop)
@@ -602,6 +608,15 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onDeleteAllHistory = { done -> chat.deleteAllChats(done) },
         )
     }
+}
+
+/** 4.0.0 Beta4：下载页快捷入口 → 该类模型的下载页（语音 / 翻译 / 生图 / 知识库）。 */
+private fun downloadShortcutRoute(s: com.iris.localai.data.RecommendedCatalog.Section): Route = when (s) {
+    com.iris.localai.data.RecommendedCatalog.Section.SPEECH -> Route.VOICE
+    com.iris.localai.data.RecommendedCatalog.Section.TRANSLATE -> Route.TRANSLATE
+    com.iris.localai.data.RecommendedCatalog.Section.IMAGE -> Route.IMAGEGEN
+    com.iris.localai.data.RecommendedCatalog.Section.EMBED -> Route.KNOWLEDGE
+    else -> Route.DOWNLOAD_MODELS
 }
 
 private fun routeOf(p: SettingsPage): Route = when (p) {

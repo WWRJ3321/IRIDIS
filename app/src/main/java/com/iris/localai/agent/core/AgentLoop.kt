@@ -468,7 +468,7 @@ class AgentLoop(
                     // a misnamed call (ls/cat/…) is fixed to a real tool silently.
                     val avail = tools.map { it.name }.toSet()
                     // 3.7.1：旧工具名（list_dir / read_file / search_local / web_search …）换成新工具和参数
-                    if (call.name !in avail) LegacyCalls.translate(call.name.trim().lowercase(), call.args)?.takeIf { it.first in avail }?.let { (n, a) ->
+                    if (call.name !in avail) LegacyCalls.translate(call.name.trim().lowercase(), call.args, avail)?.takeIf { it.first in avail }?.let { (n, a) ->
                         android.util.Log.i(AGENT_TAG, "legacy: ${call.name} -> $n")
                         call = call.copy(name = n, args = a)
                     }

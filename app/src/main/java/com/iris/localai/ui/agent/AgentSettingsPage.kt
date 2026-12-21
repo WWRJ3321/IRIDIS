@@ -133,11 +133,17 @@ object AgentText {
         // 3.7.1：新工具的说明走六语文案
         com.iris.localai.agent.tools.WebTool.name -> I18n.s(R.string.b371_tool_web_sub)
         com.iris.localai.agent.tools.CalculatorTool.name -> I18n.s(R.string.b371_tool_calc_sub)
+        com.iris.localai.agent.tools.SearchKnowledgeTool.name -> I18n.s(R.string.b404_tool_kb_short)
         else -> SHORT[tool.name]?.takeIf { I18n.uiLang() == "zh-CN" } ?: tool.description
     }
     fun listedTools(): List<AgentTool> = AgentTools.all.filter { t ->
         FILE_TOOLS.none { it.name == t.name } && t.name != MemoryTool.name && t.name != ActivateTool.name
-    }
+    } + AgentTools.onDemand // 4.0.0 Beta4：检索知识库（知识库有文件且「应用知识库」开着时才给模型）
+    /** 4.0.0 Beta4：设置里的工具名；检索知识库走六语文案，其余沿用 [AgentTool.label]。 */
+    fun label(tool: AgentTool): String =
+        if (tool.name == com.iris.localai.agent.tools.SearchKnowledgeTool.name) I18n.s(R.string.b404_tool_kb) else tool.label
+    fun subtitle(tool: AgentTool): String? =
+        if (tool.name == com.iris.localai.agent.tools.SearchKnowledgeTool.name) I18n.s(R.string.b404_tool_kb_sub) else null
     /** 3.7.3：设置里逐个开关的行数（文件五件套算一行）。 */
     fun rows(): List<String> = listOf("files") + listedTools().map { it.name }
     /** 已开几行。 */
@@ -284,7 +290,7 @@ fun AgentSettingsPage(
                     com.iris.localai.ui.components.SheetHeader(I18n.s(R.string.b373_tool_each))
                     SwitchRow(AgentText.FILES_LABEL, AgentText.filesOn(s)) { v -> agent.settings.update { AgentText.withFilesOn(it, v) } }
                     AgentText.listedTools().forEach { tool ->
-                        SwitchRow(tool.label, s.isEnabled(tool)) { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } }
+                        SwitchRow(AgentText.label(tool), s.isEnabled(tool), subtitle = AgentText.subtitle(tool)) { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } }
                     }
                 }
             }

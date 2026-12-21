@@ -368,8 +368,8 @@ object SearchText {
 
 /** the notice shown when the user asks for something online that the current mode cannot reach. Pure. */
 object NetworkHint {
-    const val CHAT_MODE = "对话模式不能联网：点输入框左上角的「智能体」即可搜索新闻、天气等最新信息"
-    const val TOOLS_OFF = "联网工具都已关闭，模型无法上网：可在 设置 › 智能体 › 工具与权限 里开启「联网搜索」"
+    const val CHAT_MODE = "对话模式不能联网，可切到智能体"
+    const val TOOLS_OFF = "联网工具都关了，模型上不了网"
 
     fun forRequest(text: String, agentMode: Boolean, online: Boolean): String? = when {
         !SearchText.needsWeb(text) -> null

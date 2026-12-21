@@ -654,7 +654,7 @@ object AgentTools {
      * tools offered only while their backing exists (kb_search: the knowledge folder has
      * files), so they cost no prompt tokens otherwise. Not in [all] / the settings tool list.
      */
-    val onDemand: List<AgentTool> = emptyList()
+    val onDemand: List<AgentTool> = listOf(SearchKnowledgeTool) // 4.0.0 Beta4：知识库检索回到模型手里
 
     /** 3.7.1：kb_search 并进 list(path="config/knowledge", contains=…)；只留作旧名识别。 */
     private val retired: List<AgentTool> = listOf(KbSearchTool)
@@ -673,7 +673,11 @@ object AgentTools {
         all.filter { MemoryGate.listed(it, s, memoryOn) }.filter {
                 // generate_image only while a runnable image model is downloaded (no prompt cost otherwise).
                 (it.name != GenerateImageTool.name || imageGenOn)
-        } + runCatching { mcp() }.getOrDefault(emptyList())
+        } + onDemandFor(s, knowledgeOn) + runCatching { mcp() }.getOrDefault(emptyList())
+
+    /** 4.0.0 Beta4：search_knowledge 只在 [knowledgeOn]（知识库有文件 且「应用知识库」开着）并且设置里没关掉时提供。 */
+    fun onDemandFor(s: AgentSettings, knowledgeOn: Boolean): List<AgentTool> =
+        onDemand.filter { it.name != SearchKnowledgeTool.name || knowledgeOn }.filter { s.isEnabled(it) }
 }
 
 /** Builds text from HTML for web_fetch (scripts, styles and tags removed, entities decoded). Pure. */

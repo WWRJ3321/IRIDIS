@@ -119,7 +119,7 @@ object WorkspaceResolver {
             val problem = CustomWorkspace.validate(customPath, allFiles, volumes, downloadsDir?.let { downloadsRoot(it) }, usable)
             return if (problem == null) WorkspaceChoice(requested, WorkspaceLocation.CUSTOM, CustomWorkspace.canonical(customPath!!)!!, appRoot = base.appRoot)
             else base.copy(requested = requested, customProblem = problem,
-                fallbackReason = CustomWorkspace.reasonZh(problem) + "，智能体工作区暂时改用默认位置")
+                fallbackReason = CustomWorkspace.reasonZh(problem) + "，暂用默认位置")
         }
         val privateApp = privateAppRoot(privateRoot)
         if (requested == WorkspaceLocation.PRIVATE) return WorkspaceChoice(requested, WorkspaceLocation.PRIVATE, privateRoot, appRoot = privateApp)

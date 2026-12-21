@@ -85,8 +85,6 @@ object RecommendedCatalog {
     }.toTypedArray()
     private fun qwen35(size: String, q40: Long, q4km: Long, proj: Long, purpose: String) =
         pair("Qwen3.5 $size", "unsloth/Qwen3.5-$size-GGUF", "Qwen3.5-$size", q40, q4km, purpose, "mmproj-BF16.gguf", proj, top = size != "9B")
-    private fun qwen3(size: String, q40: Long, q4km: Long, purpose: String) =
-        pair("Qwen3 $size", "unsloth/Qwen3-$size-GGUF", "Qwen3-$size", q40, q4km, purpose)
     private fun qwenVl(size: String, q40: Long, q4km: Long, proj: Long) =
         pair("Qwen3-VL $size Thinking", "unsloth/Qwen3-VL-$size-Thinking-GGUF", "Qwen3-VL-$size-Thinking", q40, q4km, I18n.s(R.string.v333_vl_purpose), "mmproj-BF16.gguf", proj)
     private fun gemma4(size: String, q40: Long, q4km: Long, proj: Long, purpose: String): Array<Item> {
@@ -103,8 +101,14 @@ object RecommendedCatalog {
     }
     fun gemmaLiteRt(i: Item): Boolean = i.engine == Engine.LITERT && i.name.startsWith("Gemma")
 
-    /** 3.3.3：下载页显示的分区（特色模型栏关闭；条目仍在 [ITEMS] 里，按 id 打开详情不受影响）。 */
-    val SHOWN: List<Section> = Section.entries.filter { it != Section.FEATURED }
+    /**
+     * 3.3.3：下载页显示的分区（特色模型栏关闭；条目仍在 [ITEMS] 里，按 id 打开详情不受影响）。
+     * 4.0.0 Beta4（RJ「语音、翻译、生图模型不要放在下载对话模型的地方，做快捷入口」）：只列对话模型，
+     * 其余分区在页底做快捷入口（[SHORTCUTS]），到各自页面下载。
+     */
+    val SHOWN: List<Section> = listOf(Section.CHAT)
+    /** 4.0.0 Beta4：下载页底部快捷入口的分区顺序：语音 → 翻译 → 生图 → 知识库嵌入。 */
+    val SHORTCUTS: List<Section> = listOf(Section.SPEECH, Section.TRANSLATE, Section.IMAGE, Section.EMBED)
 
     /**
      * 3.3.3：同仓库两个量化（Q4_0 / Q4_K_M）共用一个下载状态（MnnHub 按仓库记）。[lastStarted] = 最近一次从推荐卡开始下载的条目 id；
@@ -163,10 +167,6 @@ object RecommendedCatalog {
         mnn("Qwen3.5 4B", "Qwen3.5-4B-MNN", I18n.s(R.string.data_8b23d8), 2.9, top = true).v("MNN"),
         *qwen35("9B", 5_379_417_312L, 5_680_522_464L, 921_705_024L, I18n.s(R.string.data_7d4f8f)),
         mnn("Qwen3.5 9B", "Qwen3.5-9B-MNN", I18n.s(R.string.data_7d4f8f), 7.274875830).v("MNN"),
-        *qwen3("0.6B", 382_156_480L, 396_705_472L, I18n.s(R.string.data_eec245)),
-        mnn("Qwen3 0.6B", "Qwen3-0.6B-MNN", I18n.s(R.string.data_eec245), 0.45).v("MNN"),
-        *qwen3("1.7B", 1_056_782_912L, 1_107_409_472L, I18n.s(R.string.data_9b89f0)),
-        mnn("Qwen3 1.7B", "Qwen3-1.7B-MNN", I18n.s(R.string.data_9b89f0), 1.2).v("MNN"),
         *qwenVl("2B", 1_056_784_544L, 1_107_411_104L, 822_540_960L),
         mnn("Qwen3-VL 2B Thinking", "Qwen3-VL-2B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 1.475).v("MNN"),
         *qwenVl("4B", 2_375_774_976L, 2_497_282_816L, 839_326_368L),
@@ -180,8 +180,6 @@ object RecommendedCatalog {
             "$NANBEIGE43_REPO#Q4_K_M", Section.CHAT, "Nanbeige 4.3 3B", I18n.s(R.string.v255_nanbeige_purpose), 2_793_675_360L, Engine.GGUF,
             Kind.Gguf(NANBEIGE43_REPO, "Nanbeige4.3-3B-Q4_K_M.gguf", 2_793_675_360L, null, 0), false, quant = "Q4_K_M", licence = APACHE, variant = "Q4_K_M",
         ),
-        // 南北阁 Nanbeige4.2 3B（循环 Transformer：22 层跑两遍，比同尺寸慢）；bartowski imatrix。
-        *pair("Nanbeige 4.2 3B", NANBEIGE_REPO, "Nanbeige_Nanbeige4.2-3B", 2_540_524_704L, 2_684_023_968L, I18n.s(R.string.v255_nanbeige_purpose)),
         // MoE：MiniCPM5 一张卡（Q4_0 bartowski / APEX-I-Compact / 官方 LCO），Edge0-35B 一张卡。
         Item(
             "$MINICPM5_Q40_REPO#Q4_0", Section.CHAT, MINICPM5_NAME, I18n.s(R.string.b325_minicpm5_purpose),

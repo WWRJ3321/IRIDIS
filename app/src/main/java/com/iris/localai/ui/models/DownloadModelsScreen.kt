@@ -162,7 +162,7 @@ object DownloadText {
 }
 
 @Composable
-fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: ModelsViewModel = viewModel()) {
+fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOpenSection: (Section) -> Unit = {}, vm: ModelsViewModel = viewModel()) {
     val c = Iris.colors
     val hub by vm.hub.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
@@ -412,6 +412,23 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                                 icon = Icons.Outlined.ExpandMore,
                                 modifier = Modifier.padding(horizontal = IrisDimens.space8),
                             )
+                        }
+                    }
+                }
+                // 4.0.0 Beta4：语音 / 翻译 / 生图 / 知识库嵌入模型不在这里列，做快捷入口去各自页面下载
+                item(key = "shortcuts-title", contentType = "title") { SectionTitle(I18n.s(R.string.b404_dl_more)) }
+                item(key = "shortcuts", contentType = "shortcuts") {
+                    com.iris.localai.ui.components.SettingsGroup {
+                        RecommendedCatalog.SHORTCUTS.forEachIndexed { i, sec ->
+                            if (i > 0) com.iris.localai.ui.components.Divider()
+                            val (title, sub, icon) = when (sec) {
+                                Section.SPEECH -> Triple(R.string.b404_dl_voice, R.string.b404_dl_voice_s, IrisIcons.Voice)
+                                Section.TRANSLATE -> Triple(R.string.b404_dl_tr, R.string.b404_dl_tr_s, IrisIcons.Translate)
+                                Section.IMAGE -> Triple(R.string.b404_dl_img, R.string.b404_dl_img_s, IrisIcons.Image)
+                                else -> Triple(R.string.b404_dl_kb, R.string.b404_dl_kb_s, IrisIcons.Search)
+                            }
+                            com.iris.localai.ui.components.SettingsRow(I18n.s(title), subtitle = I18n.s(sub), icon = icon,
+                                onClick = { onOpenSection(sec) }, trailing = { com.iris.localai.ui.components.Chevron() })
                         }
                     }
                 }

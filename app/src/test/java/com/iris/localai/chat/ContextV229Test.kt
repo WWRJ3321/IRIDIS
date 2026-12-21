@@ -59,7 +59,7 @@ class ContextV229Test {
         assertEquals("约 3.4k / 8k · 模型现在能看到最近 26 条", ContextText.usageDetail(u))
         assertEquals("这次对话还没开始", ContextText.usageTitle(ContextUsage()))
         assertEquals("较早的 5 条已整理成要点 · 原文仍在 · 撤销", ContextText.divider(5))
-        assertEquals("已整理较早的 5 条消息，原文没删，需要时能找回", ContextText.compactNotice(5))
+        assertEquals("已整理较早的 5 条消息", ContextText.compactNotice(5)) // 4.0.0 Beta4：提示精简
         assertEquals(" · 已整理", ContextText.meterSuffix(ContextUsage(compactedMessages = 2)))
         assertEquals("快满时自动整理", ContextText.AUTO)
     }

@@ -102,7 +102,7 @@ class V4000001Test {
         // 第4包：品牌字标（关于页同款）、4.0 右边蓝字完整版本号、三条带图标短句、更新记录精简
         val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
         assertTrue(v.contains("R.drawable.iridis_wordmark_ink") && v.contains("R.drawable.iridis_wordmark_accent"))
-        assertTrue(v.contains("R.string.v4i_h1") && v.contains("R.string.v4i_h3") && !v.contains("v4i_sub"))
+        assertTrue(v.contains("R.string.v4i_h1") && !v.contains("v4i_sub")) // 4.0.0 Beta4：v4i_h3（文件页）给小游戏让位
         val zh = src("app/src/main/res/values/strings.xml")
         listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 24) }
     }

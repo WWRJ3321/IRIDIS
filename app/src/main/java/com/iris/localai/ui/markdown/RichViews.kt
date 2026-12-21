@@ -280,6 +280,21 @@ private fun HtmlFullscreen(doc: String, source: String, kind: HtmlBlocks.Kind, a
     }
 }
 
+/**
+ * 4.0.0 Beta4 工坊 › 小游戏：全屏玩一个 HTML 游戏，复用对话里网页预览的沙箱（CSP 禁网络、无文件访问、无 JS 桥）。
+ */
+@Composable
+fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () -> Unit = {}) {
+    val doc = remember(source) { HtmlSandbox.document(source, HtmlBlocks.Kind.HTML, allowImages = false) }
+    key(doc) {
+        AndroidView(
+            factory = { ctx -> sandboxWebView(ctx, allowImages = false, onHeight = null, onGone = onGone).also { it.loadWhenSized(doc) } },
+            onRelease = { destroyWebView(it) },
+            modifier = modifier,
+        )
+    }
+}
+
 private fun blocked() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
 /**

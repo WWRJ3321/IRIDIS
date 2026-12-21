@@ -21,6 +21,13 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.0 Beta4（RJ 12-22）：工坊小游戏、下载页只放对话模型、提示精简、知识库检索回到智能体
+        Release("4.0.0 Beta4", listOf(
+            f(R.string.b404_n1, "工坊新增小游戏：一句话让当前模型写个网页小游戏，可以改名、删除、让它改一下；内置 2048、贪吃蛇、跳一跳，不用模型也能玩"),
+            f(R.string.b404_n2, "「下载模型」只放对话模型；语音、翻译、生图、知识库模型改到页底快捷入口，去各自页面下载"),
+            f(R.string.b404_n3, "输入框上方的提示精简成一句话，最多两行"),
+            b(R.string.b404_n4, "智能体重新能按意思检索知识库（search_knowledge），带出处；按关键词找文件时也会附上知识库里的相关段落"),
+        )),
         // 4.0.0 Beta3（RJ 12-21 13:55「推进 beta3」）：润色、缺组件一键下载、2027 V4 彩蛋
         Release("4.0.0 Beta3", listOf(
             f(R.string.b403_n1, "语音输入松手后自动整理：去掉「嗯、呃」、补标点，读音相同的错字（以经→已经）按常用词改回来，不用模型、不变慢"),

@@ -424,7 +424,7 @@ class EngineManager(
             val waiting = EngineState.Loading(model, 0f)
             _state.value = waiting
             if (generation.isLocked || old?.busyNative == true) {
-                _notices.tryEmit("正在等待上一个任务停下，随后切换到 ${model.displayName}")
+                _notices.tryEmit("等上一个任务停下后切到 ${model.displayName}")
             }
             try {
                 // 3.3.4：排队等锁时被「取消加载」的，拿到锁后不再加载
@@ -1013,7 +1013,7 @@ class EngineManager(
                 }
                 Log.w(GEN_TAG, "first reply on ${from?.label} failed before any output → reloaded on CPU, retrying the same request")
                 Log.w(RES_TAG, "backend FALLBACK: first reply on ${from?.label} failed before any output → now on CPU (this model's next reload tries ${from?.label} again)")
-                _notices.tryEmit("${from?.label ?: "GPU"} 上首次生成失败，已自动回退到 CPU 并重新生成")
+                _notices.tryEmit("${from?.label ?: "GPU"} 生成失败，已改用 CPU 重试")
             }
         }
     }

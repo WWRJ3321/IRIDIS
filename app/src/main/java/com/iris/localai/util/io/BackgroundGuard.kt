@@ -20,7 +20,7 @@ object BackgroundGuard {
     const val STALL_MS = 20_000L
     const val STALL_MAX_PIECES = 2L
 
-    const val STALL_NOTICE = "IRIDIS 在后台被系统暂停了，回复没有继续生成。请到 设置 › 应用 › IRIDIS › 省电策略 选「无限制」（小米/HyperOS 还要打开「自启动」），或在 设置 › 性能 › 后台运行 里允许"
+    const val STALL_NOTICE = "后台被系统暂停，回复中断了"
 
     fun isExempt(context: Context): Boolean =
         runCatching { context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName) }.getOrDefault(true)

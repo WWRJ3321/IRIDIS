@@ -15,6 +15,21 @@ fun interface KnowledgeSearch {
     fun cite(files: Collection<String>) {}
 }
 
+/**
+ * 4.0.0 Beta4：给模型的知识库检索工具（3.7.1 把 kb_search 退役后，模型只会 list contains 逐字匹配 + read 通读，
+ * 知识库的向量 / 关键词检索基本用不上）。实现与 [KbSearchTool] 相同（向量 + 关键词召回、带来源、合并相邻块），
+ * 只在知识库有文件且「应用知识库」开着时提供（[AgentTools.enabled] 的 knowledgeOn）。旧名 kb_search 由 [LegacyCalls] 映射过来。
+ */
+object SearchKnowledgeTool : AgentTool {
+    override val group = ToolGroup.FILES
+    override val name = "search_knowledge"
+    override val label = "检索知识库"
+    override val description = "按意思检索用户知识库里的资料（向量 + 关键词，带出处）"
+    override val promptLine = "search_knowledge(query): 问资料先查知识库再 read"
+    override val risk = ToolRisk.READ
+    override fun run(args: JsonObject, env: ToolEnv): ToolResult = KbSearchTool.run(args, env)
+}
+
 /** 知识库: top snippets (with file names) from the files in knowledge/. */
 object KbSearchTool : AgentTool {
     override val group = ToolGroup.FILES

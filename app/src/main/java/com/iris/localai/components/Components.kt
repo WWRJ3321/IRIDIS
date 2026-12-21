@@ -203,9 +203,9 @@ object Components {
             .getOrElse { "语音组件加载失败：${it.message}" }
     }
 
-    const val MISSING_LITERT = "需要先下载「LiteRT-LM 引擎」组件：设置 › 组件下载"
-    const val MISSING_VOICE = "需要先下载「语音引擎」组件：设置 › 组件下载"
-    const val MISSING_NPU = "需要先下载「骁龙 NPU」组件：设置 › 组件下载"
+    const val MISSING_LITERT = "需先下载 LiteRT-LM 组件"
+    const val MISSING_VOICE = "需先下载语音引擎组件"
+    const val MISSING_NPU = "需先下载骁龙 NPU 组件"
 
     /**
      * 4.0.0 Beta3（RJ 12-20 14:06「缺组件时能不能弹窗一键下载」）：缺组件时记一下，主页弹「要下载 XX 吗」，点下载就装。

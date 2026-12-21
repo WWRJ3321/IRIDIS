@@ -156,7 +156,7 @@ internal fun SlowLoadBanner(engine: EngineState, backdrop: GlassBackdrop, onUseC
     AnimatedVisibility(visible = visible, enter = fadeIn(IrisMotion.enter()), exit = fadeOut(IrisMotion.standard())) {
         // 2.0.x: one compact card — text, 「改用 CPU」, and × (was two text buttons under the text).
         BannerCard(backdrop, Modifier.padding(bottom = IrisDimens.space8).fillMaxWidth()) {
-            Text(lastText.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(lastText.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IrisButton(SlowLoadHint.ACTION, { dismissedFor = loading?.since; onUseCpu() }, style = IrisButtonStyle.Text, compact = true)
             PressableIcon(Icons.Outlined.Close, I18n.s(R.string.ui_b15d91), size = 40.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { dismissedFor = loading?.since }
         }
@@ -283,7 +283,7 @@ internal fun ModelRestoreBanner(model: LocalModel?, backdrop: GlassBackdrop, onB
         Box(Modifier.fillMaxWidth().padding(bottom = IrisDimens.space8), contentAlignment = Alignment.Center) {
             BannerCard(backdrop, Modifier.widthIn(max = 520.dp), onClick = onDismiss) {
                 Text(I18n.s(R.string.mr234_hint, last?.displayName.orEmpty()), style = IrisType.secondary, color = c.text,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 IrisButton(I18n.s(R.string.mr234_back), onBack, style = IrisButtonStyle.Text, compact = true)
             }
         }
@@ -317,7 +317,7 @@ internal fun NoticeBanner(notice: String?, backdrop: GlassBackdrop, onDismiss: (
                     scaleOut(IrisMotion.FadeOut.float(), targetScale = 0.94f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)),
         ) {
             BannerCard(backdrop, Modifier.widthIn(max = 520.dp), onClick = onDismiss) {
-                Text(last.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(last.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis) // Beta4：横幅最多 2 行
             }
         }
     }

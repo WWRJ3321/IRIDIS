@@ -100,5 +100,5 @@ object GuiIntent {
         return messages.mapIndexed { idx, m -> if (idx == i) m.copy(content = m.content.trimEnd() + "\n\n" + HINT) else m }
     }
 
-    const val CHAT_NOTICE = "这是操控手机的请求，本条已交给智能体执行（智能体模式未开启）"
+    const val CHAT_NOTICE = "已交给智能体操控手机"
 }

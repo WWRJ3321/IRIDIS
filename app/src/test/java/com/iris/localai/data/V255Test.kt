@@ -36,8 +36,11 @@ class V255Test {
     }
 
     @Test fun nanbeigeRecommended() {
-        val it = com.iris.localai.data.RecommendedCatalog.ITEMS.first { it.id == com.iris.localai.data.RecommendedCatalog.NANBEIGE_REPO + "#Q4_K_M" } // 3.3.3：+Q4_0
-        assertEquals(2_684_023_968L, it.sizeBytes)
+        // 4.0.0 Beta4（RJ 12-22）：推荐只留南北阁 4.3，去掉 4.2
+        val items = com.iris.localai.data.RecommendedCatalog.ITEMS
+        assertTrue(items.none { it.id.startsWith(com.iris.localai.data.RecommendedCatalog.NANBEIGE_REPO) })
+        assertTrue(items.any { it.id.startsWith(com.iris.localai.data.RecommendedCatalog.NANBEIGE43_REPO) })
+        assertTrue(items.none { it.name.startsWith("Qwen3 ") })
     }
 
 

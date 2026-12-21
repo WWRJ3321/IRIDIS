@@ -137,7 +137,7 @@ class DownloadSourcesV2216Test {
 
     @Test fun everyRecommendedChatModelHasModelScope() {
         val chat = com.iris.localai.data.RecommendedCatalog.section(com.iris.localai.data.RecommendedCatalog.Section.CHAT)
-        assertEquals(47, chat.size) // 3.5.3: +南北阁 4.3; 3.3.3：每卡 Q4_0 / Q4_K_M / MNN / LiteRT; vc344: Q3（bartowski）→ APEX（mudler，魔搭同文件）; vc341: 普通 MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）恢复; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 Q3_gud LCO（魔搭 OpenBMB 同文件）; 3.2.5: +MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）; r4 -REAP×2 -LFM; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B（魔搭无副本）; 2.6.5: +Edge0-35B（HF/hf-mirror）
+        assertEquals(39, chat.size) // 4.0.0 Beta4: -Qwen3 0.6B/1.7B（各 Q4_0/Q4_K_M/MNN）-南北阁 4.2×2; 3.5.3: +南北阁 4.3; 3.3.3：每卡 Q4_0 / Q4_K_M / MNN / LiteRT; vc344: Q3（bartowski）→ APEX（mudler，魔搭同文件）; vc341: 普通 MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）恢复; 3.2.5 vc340: MiniCPM5 Q4 + Q3 → 一项 Q3_gud LCO（魔搭 OpenBMB 同文件）; 3.2.5: +MiniCPM5 Q4（魔搭 OpenBMB）/ Q3（bartowski，魔搭无副本）; r4 -REAP×2 -LFM; 2.5.1: +2 Gemma 4 19B REAP; 2.5.5: +南北阁; 2.5.9: +LFM2.5 24B（魔搭无副本）; 2.6.5: +Edge0-35B（HF/hf-mirror）
         // 2.5.1: REAP（mradermacher）魔搭无副本（2026-11-12 查 API：record not found），只走 hf-mirror / HF
         // 3.4.6：REAP / LFM 常量随 D-11 删除（早已不在推荐里）。
         val noMs = setOf(com.iris.localai.engine.edge0.Edge0Assets.REPO)

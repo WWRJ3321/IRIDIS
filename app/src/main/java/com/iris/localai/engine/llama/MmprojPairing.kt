@@ -43,5 +43,5 @@ object MmprojPairing {
     /** Index of the message whose pictures go to mtmd: the last one carrying images, or -1. */
     fun imageMessage(images: List<List<String>>): Int = images.indexOfLast { it.isNotEmpty() }
 
-    const val NO_MMPROJ_HINT = "此 GGUF 模型没有配套的 mmproj 视觉文件，只会收到图片的文件名。下载带 mmproj 的版本，或在 模型配置 → 视觉投影 中选择"
+    const val NO_MMPROJ_HINT = "这个模型缺 mmproj，看不到图片"
 }

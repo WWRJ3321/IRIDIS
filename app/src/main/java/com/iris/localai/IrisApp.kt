@@ -247,16 +247,16 @@ class IrisApp : Application() {
         container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { container.agent.migrateIfNeeded() }.onFailure { android.util.Log.w("IrisWorkspace", "migration failed", it) }.getOrNull()?.let { r ->
                 container.agent.workspaceNote.value =
-                    if (r.ok) "已把 ${r.copied + r.skipped} 个工作区文件迁移到 ${container.agent.workspace.value.root.path}" + (if (r.renamed > 0) "（${r.renamed} 个重名文件加了「（私有目录）」后缀）" else "")
-                    else "工作区迁移未完成：${r.failed} 个文件复制失败，原文件仍保留在应用私有目录，下次启动会再试"
+                    if (r.ok) "已迁移 ${r.copied + r.skipped} 个工作区文件"
+                    else "工作区迁移未完成：${r.failed} 个失败"
             }
             // (same coroutine, in order: the moves below touch the folder the copy above writes into)
             // package com.iridis — move Download/IRISLocalAI to Download/IRIDIS once, drop a stale SAF grant.
             runCatching { container.agent.clearStaleTreeGrant() }.onFailure { android.util.Log.w("IrisWorkspace", "tree grant cleanup failed", it) }
             runCatching { container.agent.migrateLegacyFolder() }.onFailure { android.util.Log.w("IrisWorkspace", "legacy folder migration failed", it) }.getOrNull()?.let { r ->
                 if (r.copied + r.skipped > 0) container.agent.workspaceNote.value =
-                    if (r.ok) "已把旧文件夹 ${com.iris.localai.agent.workspace.WorkspaceResolver.LEGACY_FOLDER} 的 ${r.copied + r.skipped} 个文件迁移到 ${container.agent.workspace.value.root.path}"
-                    else "旧文件夹迁移未完成：${r.failed} 个文件复制失败，原文件仍保留"
+                    if (r.ok) "已迁移旧文件夹 ${r.copied + r.skipped} 个文件"
+                    else "旧文件夹迁移未完成：${r.failed} 个失败"
             }
             // Download/IRIDIS is the resource root now; its old user files move into workspace/ once.
             runCatching { container.agent.migrateLayout() }.onFailure { android.util.Log.w("IrisWorkspace", "layout migration failed", it) }.getOrNull()

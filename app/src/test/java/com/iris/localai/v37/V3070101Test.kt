@@ -196,7 +196,9 @@ class V3070101Test {
         assertEquals("read", LegacyCalls.translate("read_file", args("path" to "a.md"))!!.first)
         val sl = LegacyCalls.translate("search_local", args("query" to "发票"))!!
         assertEquals("list", sl.first); assertEquals("发票", (sl.second["contains"] as JsonPrimitive).content)
-        val kb = LegacyCalls.translate("kb_search", args("query" to "退货"))!!
+        // 4.0.0 Beta4：kb_search 优先换成 search_knowledge；这一轮没有它时才退回 list(config/knowledge)
+        assertEquals("search_knowledge", LegacyCalls.translate("kb_search", args("query" to "退货"))!!.first)
+        val kb = LegacyCalls.translate("kb_search", args("query" to "退货"), setOf("list"))!!
         assertEquals("config/knowledge", (kb.second["path"] as JsonPrimitive).content)
         assertEquals("web", LegacyCalls.translate("web_search", args("query" to "天气"))!!.first)
         val del = LegacyCalls.translate("delete_file", args("path" to "old.log"))!!

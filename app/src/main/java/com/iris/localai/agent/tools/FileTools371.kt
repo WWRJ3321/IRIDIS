@@ -274,18 +274,19 @@ object ListTool : AgentTool {
                 }
             }
         }
+        // 知识库：用知识库自己的检索（关键词 / 向量，含 PDF 等文字层）补相关段落。
+        // 4.0.0 Beta4：逐字有命中时也附上（最多 [KbExtra.MAX] 段），之前只在零命中时才查，按意思问基本查不到。
+        val kbScope = name == null && env.knowledge != null && (t is AgentPaths.Config && (t.sub == null || t.sub == "knowledge") ||
+            t is AgentPaths.Workspace && env.sandbox.resolve(t.path) == env.sandbox.root)
+        val kb = if (kbScope) runCatching { KbSearchTool.run(JsonObject(mapOf("query" to JsonPrimitive(contains))), env) }.getOrNull()
+            ?.takeIf { it.ok && it.summary != "无结果" } else null
         if (hits.isEmpty()) {
-            // 知识库：逐字没找到时用知识库自己的检索（关键词 / 向量，含 PDF 等文字层）补一次
-            val kbScope = name == null && env.knowledge != null && (t is AgentPaths.Config && (t.sub == null || t.sub == "knowledge") ||
-                t is AgentPaths.Workspace && env.sandbox.resolve(t.path) == env.sandbox.root)
-            if (kbScope) runCatching { KbSearchTool.run(JsonObject(mapOf("query" to JsonPrimitive(contains))), env) }.getOrNull()
-                ?.takeIf { it.ok && it.summary != "无结果" }?.let { r ->
-                    return ToolResult(true, "No exact matches; related passages from config/knowledge:\n" + r.output, "知识库 · " + r.summary)
-                }
+            if (kb != null) return ToolResult(true, "No exact matches; related passages from config/knowledge:\n" + kb.output, "知识库 · " + kb.summary)
             return ToolResult(true, "No matches for \"$contains\"" + (name?.let { " in files named $it" } ?: "") + scanNote(capped), "无结果")
         }
         val more = if (total > hits.size) "\n…${total - hits.size} more matches" else ""
-        return ToolResult(true, capTokens(hits.joinToString("\n") + more + scanNote(capped), env.outputTokens), "${files.size} 个文件 · $total 处")
+        val extra = kb?.let { KbExtra.passages(it.output, KbExtra.MAX) }?.takeIf { it.isNotBlank() }?.let { "\n\nRelated passages from config/knowledge:\n$it" }.orEmpty()
+        return ToolResult(true, capTokens(hits.joinToString("\n") + more + scanNote(capped) + extra, env.outputTokens), "${files.size} 个文件 · $total 处" + if (extra.isNotEmpty()) " · 知识库" else "")
     }
 
     private fun scanNote(capped: Boolean) = if (capped) "\n(stopped after ${ListLimits.SCAN} files; give path to narrow it)" else ""
@@ -631,10 +632,14 @@ class SafeWebDownloader(private val resolve: (String) -> Array<java.net.InetAddr
  * kb_search → list(path=config/knowledge, contains)、delete_file → tidy(delete)…）。纯函数。
  */
 object LegacyCalls {
-    val NAMES = setOf("list_dir", "read_file", "write_file", "edit_file", "search_local", "search_files", "kb_search",
+    val NAMES = setOf("list_dir", "read_file", "write_file", "edit_file", "search_local", "search_files", "kb_search", "search_kb", "knowledge_search",
         "web_search", "web_fetch", "delete_file", "move_file", "download", "find_files", "grep")
 
-    fun translate(name: String, args: JsonObject): Pair<String, JsonObject>? {
+    /**
+     * [avail] = 这一轮提供给模型的工具名（null = 不限）。kb_search：有 search_knowledge 就换成它，
+     * 没有（知识库空 / 开关关）就退回 list(path=config/knowledge, contains)。
+     */
+    fun translate(name: String, args: JsonObject, avail: Set<String>? = null): Pair<String, JsonObject>? {
         fun with(vararg kv: Pair<String, String?>): JsonObject = JsonObject(args + kv.filter { it.second != null }.associate { it.first to JsonPrimitive(it.second!!) })
         val q = Args.str(args, "query", "q", "text", "keywords", "pattern")
         return when (name) {
@@ -649,7 +654,9 @@ object LegacyCalls {
                 val key = if (mode == "name" || (q != null && AgentPaths.isGlob(q))) "name" else "contains"
                 ListTool.name to JsonObject(args.filterKeys { it !in setOf("query", "q", "pattern", "mode", "in") } + listOfNotNull(q?.let { key to JsonPrimitive(it) }))
             }
-            "kb_search" -> ListTool.name to JsonObject(mapOf("path" to JsonPrimitive("config/knowledge")) + listOfNotNull(q?.let { "contains" to JsonPrimitive(it) }))
+            "kb_search", "search_kb", "knowledge_search" ->
+                if (avail == null || SearchKnowledgeTool.name in avail) SearchKnowledgeTool.name to JsonObject(listOfNotNull(q?.let { "query" to JsonPrimitive(it) }).toMap())
+                else ListTool.name to JsonObject(mapOf("path" to JsonPrimitive("config/knowledge")) + listOfNotNull(q?.let { "contains" to JsonPrimitive(it) }))
             "web_search", "web_fetch" -> WebTool.name to args
             "download" -> WebTool.name to with("save" to (Args.str(args, "save", "path", "to", "dest", "destination") ?: "downloads/"))
             "delete_file" -> TidyTool.name to with("action" to "delete")
@@ -666,5 +673,17 @@ object AgentText371 {
         bytes < 1024 * 1024 -> String.format(java.util.Locale.ROOT, "%.1f KB", bytes / 1024.0)
         bytes < 1024L * 1024 * 1024 -> String.format(java.util.Locale.ROOT, "%.1f MB", bytes / 1048576.0)
         else -> String.format(java.util.Locale.ROOT, "%.2f GB", bytes / 1073741824.0)
+    }
+}
+
+/** 4.0.0 Beta4：list(contains) 在知识库范围有逐字命中时附带的知识库段落（取 [KbSearchTool] 输出的前 [MAX] 条）。纯函数。 */
+object KbExtra {
+    const val MAX = 3
+    private val ITEM = Regex("(?m)^(\\d+)\\. ")
+    fun passages(output: String, max: Int = MAX): String {
+        val starts = ITEM.findAll(output).toList()
+        if (starts.isEmpty()) return output.trim()
+        val cut = starts.getOrNull(max)?.range?.first ?: output.length
+        return output.substring(starts.first().range.first, cut).trim()
     }
 }

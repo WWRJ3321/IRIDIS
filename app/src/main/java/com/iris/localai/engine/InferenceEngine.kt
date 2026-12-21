@@ -179,6 +179,5 @@ object LengthRule {
         else reported
 
     fun contextFullMessage(generated: Int, maxNewTokens: Int): String =
-        "上下文已满：回复写到 $generated tokens 时用完了上下文剩余空间（最大回复长度 $maxNewTokens）。" +
-            "可在输入框上方的上下文菜单里改用「自动摘要」或「从这里开始新上下文」，或在模型设置里调大上下文长度"
+        "上下文已满（写到 $generated / $maxNewTokens tokens）"
 }

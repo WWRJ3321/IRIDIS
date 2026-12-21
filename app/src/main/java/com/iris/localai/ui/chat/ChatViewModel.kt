@@ -686,7 +686,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun dismissMemWarn() { memWarn.value = null }
     /** a tap on another model while a reply / background run goes used to do nothing at all. */
     fun noteSwitchBlocked() {
-        notice.value = if (viewing.value != null) "另一个对话正在后台生成，结束或停止后才能切换模型"
+        notice.value = if (viewing.value != null) "后台对话在生成，停下后再切模型"
             else I18n.s(R.string.chat_7a0481)
     }
     fun unloadModel() = viewModelScope.launch {
@@ -1561,7 +1561,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (t != null && t.convId == conv.id && conv.messages.lastOrNull()?.id == t.anchorId) return t.messages
         val ag = c.agent.settings.current
         val memoryOn = c.agent.memorySettings.current.enabled
-        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached(), c.agent.imageGenOnCached())
+        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached())
         val eff = c.engine.effective()
         val maxNew = AgentOutput.maxNew(eff.maxNewTokens, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)
         freezeMemory(agentMode = true, ready = ready)

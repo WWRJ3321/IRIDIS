@@ -139,8 +139,7 @@ object IridisLayout {
     /** 一行提示；没移动东西 = null。 */
     fun notice(r: StorageLayout.Result): String? = when {
         r.moved == 0 && r.ok -> null
-        r.ok -> "已整理 ${StorageLayout.ROOT_LABEL}：角色、知识库、技能移到 config/，旧备份与日志移到 backup/" +
-            if (r.renamed > 0) "（${r.renamed} 项重名，加了「${StorageLayout.CONFLICT_SUFFIX}」后缀）" else ""
-        else -> "整理 ${StorageLayout.ROOT_LABEL} 未完成：${r.failed.size} 项没有移动，仍按原位置使用"
+        r.ok -> "已整理 ${StorageLayout.ROOT_LABEL} 文件夹"
+        else -> "整理未完成：${r.failed.size} 项没移动"
     }
 }

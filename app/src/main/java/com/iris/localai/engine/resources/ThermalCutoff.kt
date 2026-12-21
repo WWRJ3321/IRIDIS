@@ -103,13 +103,13 @@ object ThermalCutoff {
 
     /** Non-null (the reason to show) when a new load / generation must not start: still over the cutoff. */
     fun refusal(tempC: Float = lastTempC, cutoff: Int = cutoffC): String? =
-        if (cutoff > 0 && !tempC.isNaN() && tempC >= cutoff) "当前电池 %.1f°C，不低于终止温度 %d°C，请先让手机降温".format(tempC, cutoff) else null
+        if (cutoff > 0 && !tempC.isNaN() && tempC >= cutoff) "电池 %.1f°C（上限 %d°C），先降降温".format(tempC, cutoff) else null
 
     /** Refuses (returns the reason) or re-arms (returns null). */
     fun startOrRefuse(): String? = refusal() ?: run { rearm(); null }
 
     fun notice(tempC: Float, reason: Reason = lastReason): String =
-        "温度过高，已停止并卸载模型（" + when {
+        "过热，已卸载模型（" + when {
             reason == Reason.SYSTEM -> "系统报告严重过热" + (if (tempC.isNaN()) "" else "，电池 %.1f°C".format(tempC))
             tempC.isNaN() -> "系统过热"
             else -> "电池 %.1f°C".format(tempC)
