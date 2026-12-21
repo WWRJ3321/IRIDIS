@@ -2956,4 +2956,5 @@
     <string name="b403_n2">Si a una función le falta un componente, ahora puedes descargarlo con un toque</string>
     <string name="b403_n3">Una pequeña sorpresa escondida en 2027</string>
     <string name="v4i_h6">El dictado corrige erratas homófonas</string>
+    <string name="b404_cmp_started">Descargando %1$s en segundo plano. Progreso en Ajustes › Componentes</string>
 </resources>

@@ -87,7 +87,7 @@ fun ComponentsPage(onBack: () -> Unit) {
                         } else {
                             IrisButton(
                                 I18n.s(if (st is Components.State.Failed) R.string.cmp_retry else if (old) R.string.b402_cmp_update else R.string.cmp_download),
-                                { scope.launch { Components.install(context.applicationContext, s); tick++ } },
+                                { Components.installAsync(context, s) { tick++ } },
                                 style = IrisButtonStyle.Tonal, compact = true, enabled = st !is Components.State.Downloading, modifier = Modifier.weight(1f),
                             )
                         }
@@ -129,7 +129,12 @@ fun ComponentUpdatePrompt() {
             val app = context.applicationContext
             val todo = list
             done()
-            scope.launch { todo.forEach { Components.install(app, it) } }
+            android.widget.Toast.makeText(app, I18n.s(R.string.b404_cmp_started, todo.joinToString("、") { ComponentsText.title(it.id) }), android.widget.Toast.LENGTH_LONG).show()
+            todo.forEach { s ->
+                Components.installAsync(app, s) { err ->
+                    android.widget.Toast.makeText(app, if (err == null) I18n.s(R.string.b403_cmp_done, ComponentsText.title(s.id)) else err, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
         },
         onDismiss = { done() },
         destructive = false,
@@ -153,8 +158,8 @@ fun ComponentMissingPrompt() {
         onConfirm = {
             val app = context.applicationContext
             Components.answeredMissing(want, later = false)
-            scope.launch {
-                val err = Components.install(app, spec)
+            android.widget.Toast.makeText(app, I18n.s(R.string.b404_cmp_started, ComponentsText.title(want)), android.widget.Toast.LENGTH_SHORT).show()
+            Components.installAsync(app, spec) { err ->
                 android.widget.Toast.makeText(app, if (err == null) I18n.s(R.string.b403_cmp_done, ComponentsText.title(want)) else err, android.widget.Toast.LENGTH_SHORT).show()
             }
         },

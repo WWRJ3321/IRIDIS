@@ -2956,4 +2956,5 @@
     <string name="b403_n2">用到某個功能卻缺元件時，直接彈窗問要不要下載，點一下就裝好</string>
     <string name="b403_n3">一個藏在 2027 年的小彩蛋</string>
     <string name="v4i_h6">語音輸入自動改同音錯字</string>
+    <string name="b404_cmp_started">正在背景下載「%1$s」，可在 設定 › 元件下載 查看進度</string>
 </resources>

@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -151,6 +152,21 @@ object Components {
             val msg = t.message ?: t.javaClass.simpleName
             st.value = State.Failed(msg)
             msg
+        }
+    }
+
+    /**
+     * 4.0.0 Beta3（RJ 12-21「点更新之后好像没有更新」）：下载放在 App 级的后台作用域里。
+     * 之前用的是弹窗 / 组件页自己的 scope：点完一离开主页或组件页，下载就被取消了。
+     */
+    private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    fun installAsync(context: Context, s: Spec, onDone: (String?) -> Unit = {}) {
+        val app = context.applicationContext
+        if (states.getValue(s.id).value is State.Downloading) return
+        bg.launch {
+            val err = runCatching { install(app, s) }.getOrElse { it.message ?: "error" }
+            withContext(Dispatchers.Main) { onDone(err) }
         }
     }
 

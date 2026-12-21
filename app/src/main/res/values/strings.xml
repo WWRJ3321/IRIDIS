@@ -2957,4 +2957,5 @@
     <string name="b403_n2">用到某个功能却缺组件时，直接弹窗问要不要下载，点一下就装好</string>
     <string name="b403_n3">一个藏在 2027 年的小彩蛋</string>
     <string name="v4i_h6">语音输入自动改同音错字</string>
+    <string name="b404_cmp_started">正在后台下载「%1$s」，可在 设置 › 组件下载 看进度</string>
 </resources>

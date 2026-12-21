@@ -87,4 +87,13 @@ class V4000014Test {
         assertFalse(V4YearEgg.shouldShow(LocalDate.of(2027, 3, 1), "4.0.2-full", true))
         assertFalse(V4YearEgg.shouldShow(LocalDate.of(2027, 3, 1), "5.0.0-full", false))
     }
+
+    @Test fun componentDownloadSurvivesLeavingPage() {
+        // Beta3 第5包：组件下载放 App 级后台作用域，离开主页 / 组件页不取消
+        val c = java.io.File("src/main/java/com/iris/localai/components/Components.kt").readText()
+        val p = java.io.File("src/main/java/com/iris/localai/ui/settings/ComponentsPage.kt").readText()
+        org.junit.Assert.assertTrue(c.contains("fun installAsync(") && c.contains("SupervisorJob()"))
+        org.junit.Assert.assertFalse(p.contains("Components.install(app") || p.contains("Components.install(context"))
+        org.junit.Assert.assertTrue(p.contains("b404_cmp_started"))
+    }
 }

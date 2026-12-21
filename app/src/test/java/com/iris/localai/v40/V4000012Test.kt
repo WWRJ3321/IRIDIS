@@ -28,11 +28,11 @@ class V4000012Test {
         val inEnd = DrawerStack.incoming(0.3f, 1f, 1f, h)
         assertEquals(0f, inEnd.dy, 0.01f); assertEquals(0f, inEnd.tiltX, 0.01f); assertEquals(1f, inEnd.scale, 0.001f)
         assertEquals(0f, DrawerStack.outgoing(60f, 1f, 1f, h).alpha, 0.001f)
-        // 换卡中途被盖住那张仍不透明（不是交叉淡化）
-        assertEquals(1f, DrawerStack.outgoing(60f, 1f, 0.5f, h).alpha, 0f)
+        // Beta3 第5包：一换卡被盖住那张很快淡掉（不从进来那张四周露边）
+        assertEquals(0f, DrawerStack.outgoing(60f, 1f, 0.5f, h).alpha, 0f)
+        assertTrue(DrawerStack.outgoing(60f, 1f, 0.05f, h).alpha > 0.5f)
         // Beta3：换卡时被盖住那张不从下面露边（往外偏移不超过缩小留出的空隙），过半开始淡出
         for (c in listOf(0.5f, 0.8f, 1f)) { val o = DrawerStack.outgoing(60f, 1f, c, h); assertTrue("c=$c", o.dy <= h * (1f - o.scale) / 2f + 0.01f) }
-        assertTrue(DrawerStack.outgoing(60f, 1f, 0.75f, h).alpha < 1f)
         val v = src("ui/chat/DrawerStack.kt")
         assertTrue(v.contains("rotationX = p.tiltX") && v.contains("dampingRatio = 0.72f") && !v.contains("alpha = 0.35f + 0.65f * t"))
     }

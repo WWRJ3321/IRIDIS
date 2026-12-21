@@ -2956,4 +2956,5 @@
     <string name="b403_n2">When a feature needs a missing component, a prompt now offers to download it in one tap</string>
     <string name="b403_n3">A little surprise hidden in 2027</string>
     <string name="v4i_h6">Voice input fixes same-sounding typos</string>
+    <string name="b404_cmp_started">Downloading %1$s in the background. See progress in Settings › Components</string>
 </resources>

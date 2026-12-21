@@ -2956,4 +2956,5 @@
     <string name="b403_n2">機能に必要なコンポーネントがないとき、ワンタップでダウンロードできる確認を表示</string>
     <string name="b403_n3">2027 年に隠れた小さなサプライズ</string>
     <string name="v4i_h6">音声入力の同音誤字を自動修正</string>
+    <string name="b404_cmp_started">「%1$s」をバックグラウンドでダウンロード中。進捗は 設定 › コンポーネント で確認できます</string>
 </resources>

@@ -2956,4 +2956,5 @@
     <string name="b403_n2">Fehlt einer Funktion eine Komponente, kannst du sie jetzt direkt mit einem Tipp herunterladen</string>
     <string name="b403_n3">Eine kleine Überraschung, versteckt im Jahr 2027</string>
     <string name="v4i_h6">Spracheingabe korrigiert Klangfehler</string>
+    <string name="b404_cmp_started">%1$s wird im Hintergrund geladen. Fortschritt unter Einstellungen › Komponenten</string>
 </resources>

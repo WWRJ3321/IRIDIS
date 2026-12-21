@@ -86,7 +86,7 @@ object DrawerStack {
         // 远离前卡的那条边往后倒，靠前卡那条边当轴
         val tilt = dir * TILT * (1f - c.coerceIn(0f, 1f))
         val alpha = if (c > 0f) 1f else (t / 0.12f).coerceIn(0f, 1f)
-        val blur = if (c > 0f) 6f * (4f * c * (1f - c)).coerceIn(0f, 1f) else 0f
+        val blur = if (c > 0f) 3f * (4f * c * (1f - c)).coerceIn(0f, 1f) else 0f // 6→3：模糊晕到卡片外面成一团
         return Pose(dy, scale, tilt, alpha, blur, pivotY = if (dir > 0f) 1f else 0f)
     }
 
@@ -96,7 +96,8 @@ object DrawerStack {
         // Beta3（RJ 录屏：换卡时下面露出一截蓝边）：往后缩、不往外退，边缘始终在进来那张里面；过半就淡出
         val dy = held * (1f - cc) * (1f - cc) * (1f - cc)
         val scale = 1f - 0.04f * (abs(drag) / h.coerceAtLeast(1f)).coerceIn(0f, 1f) * (1f - cc) - 0.1f * cc
-        val alpha = if (cc < 0.5f) 1f else 1f - (cc - 0.5f) / 0.5f
+        // Beta3 第5包（RJ 23:21 录屏：换卡头几帧进来那张还小，被盖那张的边从四周露出来）：一换卡就很快淡掉
+        val alpha = (1f - cc / 0.18f).coerceIn(0f, 1f)
         return Pose(dy, scale, 0f, alpha, 0f)
     }
 
@@ -128,7 +129,7 @@ internal fun MonitorWorkshopStack(
         cameraDistance = 10f * density
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, p.pivotY)
         if (p.blur > 0.3f && android.os.Build.VERSION.SDK_INT >= 31) {
-            renderEffect = androidx.compose.ui.graphics.BlurEffect(p.blur * density, p.blur * density)
+            renderEffect = androidx.compose.ui.graphics.BlurEffect(p.blur * density, p.blur * density, androidx.compose.ui.graphics.TileMode.Decal)
         } else renderEffect = null
     }
     Box(
