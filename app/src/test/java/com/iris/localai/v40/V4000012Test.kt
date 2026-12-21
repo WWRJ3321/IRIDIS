@@ -65,9 +65,11 @@ class V4000012Test {
 
     /** 第 5 包（4000013，RJ 12-21 13:19）：开屏卡片要点改成列表、加 Beta2 新内容；引擎不只说 MNN。 */
     @Test fun introHighlights() {
-        val ids = com.iris.localai.ui.v4.V4Intro.HIGHLIGHTS.map { it.second }
-        assertEquals(5, ids.size)
-        assertTrue(ids.containsAll(listOf(com.iris.localai.R.string.v4i_h4, com.iris.localai.R.string.v4i_h5, com.iris.localai.R.string.v4i_h2)))
+        // 测试类路径没有 Compose，按源码查：HIGHLIGHTS 五行，含工坊、长任务、引擎
+        val src = File(root, "app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt").readText()
+        val block = src.substringAfter("val HIGHLIGHTS").substringBefore("\n    )")
+        assertEquals(5, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
+        assertTrue(block.contains("R.string.v4i_h4") && block.contains("R.string.v4i_h5") && block.contains("R.string.v4i_h2"))
         val zh = File(root, "app/src/main/res/values/strings.xml").readText()
         assertTrue(zh.contains("<string name=\"v4i_h2\">引擎升级：MNN、LiteRT-LM</string>"))
         for (l in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es"))
