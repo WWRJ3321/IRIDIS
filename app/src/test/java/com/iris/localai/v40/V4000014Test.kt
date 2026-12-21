@@ -90,8 +90,8 @@ class V4000014Test {
 
     @Test fun componentDownloadSurvivesLeavingPage() {
         // Beta3 第5包：组件下载放 App 级后台作用域，离开主页 / 组件页不取消
-        val c = java.io.File("src/main/java/com/iris/localai/components/Components.kt").readText()
-        val p = java.io.File("src/main/java/com/iris/localai/ui/settings/ComponentsPage.kt").readText()
+        val c = src("app/src/main/java/com/iris/localai/components/Components.kt")
+        val p = src("app/src/main/java/com/iris/localai/ui/settings/ComponentsPage.kt")
         org.junit.Assert.assertTrue(c.contains("fun installAsync(") && c.contains("SupervisorJob()"))
         org.junit.Assert.assertFalse(p.contains("Components.install(app") || p.contains("Components.install(context"))
         org.junit.Assert.assertTrue(p.contains("b404_cmp_started"))
