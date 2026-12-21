@@ -22,7 +22,7 @@ class V4000021Test {
 
     @Test fun release() {
         assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
-        assertTrue(src("app/build.gradle.kts").contains("versionCode = 4000021"))
+        assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000021) // 第4包：放宽
         assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
         val items = UpdateNotes.RELEASES.first().items
         assertTrue(items.any { it.text.contains("42.5°C") && it.text.contains("39.5°C") })

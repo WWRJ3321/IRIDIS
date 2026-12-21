@@ -3035,4 +3035,5 @@
     <string name="b406_n1">設定更清爽：已允許背景執行時自動隱藏那一行；「生成」頁去掉深度思考開關（在對話頁輸入框裡開關），載入選項直接顯示；智慧體頁的手機操控和聯網搜尋說明更短，去掉自建搜尋</string>
     <string name="b406_n2">長任務模式更早保護手機：42.5°C 先暫停，降到 39.5°C 接著寫</string>
     <string name="b406_n3">聖誕雪改在對話內容上方飄，不再蓋住側邊欄和輸入框</string>
+    <string name="b406_n4">本地 API 支援 OpenAI 格式的工具呼叫（tools / tool_choice）：模型要呼叫時回傳 tool_calls，不帶 tools 的請求和以前完全一樣</string>
 </resources>

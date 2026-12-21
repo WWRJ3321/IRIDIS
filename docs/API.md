@@ -13,7 +13,7 @@ Base URL：`http://127.0.0.1:8686/v1`（局域网地址在 API 页面显示）
 | 字段 | 说明 |
 |------|------|
 | `model` | 已安装模型的文件名 / 显示名；`"default"` 或省略 = 当前已加载的模型（未加载则加载上次使用的模型）。名称不匹配任何已安装模型时**使用当前已加载的模型**（兼容写死 `gpt-4o-mini` 等名字的客户端），只有在没有已加载模型时才返回 404。指定另一个模型会切换 App 当前模型；若此时引擎正在生成（App 内对话或其他请求），返回 503 而不会打断它 |
-| `messages` | `system` / `developer` / `user` / `assistant`；`content` 可为字符串或文本 part 数组 |
+| `messages` | `system` / `developer` / `user` / `assistant`；`content` 可为字符串或文本 part 数组。带 `tools` 时还接受 `tool` / `function` 角色和带 `tool_calls` 的 `assistant` 消息（见下文「工具调用」） |
 | `stream` | `true` 时返回 SSE |
 | `stream_options.include_usage` | 流式结束前附带 usage |
 | `temperature` `top_p` `top_k` `min_p` `repeat_penalty` | 采样参数，未提供时使用 App 设置 |
@@ -21,12 +21,13 @@ Base URL：`http://127.0.0.1:8686/v1`（局域网地址在 API 页面显示）
 | `max_tokens` / `max_completion_tokens` | 最大生成长度 |
 | `stop` | 字符串或字符串数组（最多 16 个）；命中即停止生成，返回内容不含停止串，`finish_reason` 为 `stop`。提前停止时 `usage` 为估算值（`prompt_tokens` 为 0） |
 | `enable_thinking` / `think` | `false` 关闭推理模型的思考过程 |
+| `tools` / `tool_choice` | OpenAI 格式的工具调用（4.0.0 Beta4 起），见下文「工具调用」 |
 
 推理模型的思考内容在 `reasoning_content` 字段返回（与 DeepSeek API 一致），正文在 `content`。`stop` 只作用于正文。
 
-不支持的字段会被忽略：`n`（始终 1 个结果）、`tools` / `tool_choice`（`tool` 角色消息会被丢弃）、`response_format`、`logprobs`。仅支持文本内容，图片 part 返回 400。
+不支持的字段会被忽略：`n`（始终 1 个结果）、`response_format`、`logprobs`、`parallel_tool_calls`。不带 `tools`（或 `tool_choice` 为 `"none"`）时 `tool` 角色消息仍会被丢弃，行为与之前完全相同。仅支持文本内容，图片 part 返回 400。
 
-流式响应为 SSE：首个 chunk 为 `delta.role`，随后每个 chunk 一个 `delta.content` / `delta.reasoning_content`，最后一个 chunk 带 `finish_reason`（`stop` / `length`），可选 usage chunk，最后 `data: [DONE]`。生成中途出错时发送一条 `data: {"error":{...}}` 后接 `data: [DONE]`。
+流式响应为 SSE：首个 chunk 为 `delta.role`，随后每个 chunk 一个 `delta.content` / `delta.reasoning_content`，最后一个 chunk 带 `finish_reason`（`stop` / `length`；工具调用为 `tool_calls`），可选 usage chunk，最后 `data: [DONE]`。生成中途出错时发送一条 `data: {"error":{...}}` 后接 `data: [DONE]`。
 
 ```bash
 curl http://127.0.0.1:8686/v1/chat/completions \
@@ -42,6 +43,41 @@ for chunk in client.chat.completions.create(
         messages=[{"role": "user", "content": "你好"}]):
     print(chunk.choices[0].delta.content or "", end="")
 ```
+
+### 工具调用（`tools`，4.0.0 Beta4 起）
+
+与 OpenAI Chat Completions 的 function calling 格式相同，可直接用于 OpenAI SDK、LangChain、各类 Agent 客户端。
+
+**请求**
+- `tools`：`[{"type":"function","function":{"name":"…","description":"…","parameters":{JSON Schema}}}]`。名字须为字母/数字/`_`/`-`/`.`（以字母或 `_` 开头，≤64 字符），无效条目会被跳过；一个有效函数都没有时等同于没带 `tools`。
+- `tool_choice`：`"auto"`（默认）/ `"none"`（完全忽略 `tools`，走与不带 `tools` 相同的老路径）/ `"required"`（提示模型必须调用）/ `{"type":"function","function":{"name":"…"}}`（提示模型必须调用该函数；名字不在 `tools` 里返回 400）。`"required"` 和指定函数只是写进提示词：模型仍没有调用时，按普通文本回复返回，不报错。
+- 历史消息：`assistant` 消息的 `tool_calls`（`content` 可为 `null`）会按 `<tool_call>{"name":…,"arguments":…}</tool_call>` 写回对话；`tool` 消息（`tool_call_id` + `content`）和旧版 `function` 消息作为工具结果，以 `<tool_response>…</tool_response>` 交给模型（连续多条合成一轮）。
+
+**提示词**：App 里的 GGUF（llama.cpp）走 `llama_chat_apply_template`（非 jinja），无法把 `tools` 传给模型自带模板，所以所有引擎（llama.cpp / LiteRT / MNN / GenieX）统一在 system 消息末尾附加一段通用说明（Qwen / Hermes 写法：`<tools>` 里列出函数 JSON，要求用 `<tool_call>` 回答）。没有 system 消息时新增一条；App 的默认系统提示照常在前。
+
+**响应（非流式）**：读出至少一个合法调用时：
+```json
+{"choices":[{"index":0,"message":{"role":"assistant","content":null,
+  "tool_calls":[{"id":"call_…","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"北京\"}"}}]},
+  "finish_reason":"tool_calls"}], "usage":{…}}
+```
+`content` 为调用之外的正文（没有则为 `null`），推理模型的思考仍在 `reasoning_content`。输出用 App 智能体的工具调用解析器读取（兼容 `<tool_call>`、```` ```tool ````、Gemma / GLM / Qwen3-Coder / LFM 等写法），但只认 `tools` 里声明的函数名（大小写不同也认，不做别名和模糊改名）；名字不在 `tools` 里的调用被忽略；一个合法调用都没有时按普通文本原样返回（`finish_reason` 为 `stop` / `length`）。一次回复里可有多个调用。模型自己编造 `<tool_response>` 时在那里停止生成。
+
+**响应（流式）**：正文照常逐块发送；一旦出现可能是调用的开头（`<tool_call>`、```` ```tool ````、回复以 `{` 开头等）就先扣住后面的文字，生成结束后：读出调用则每个调用发一个 `delta.tool_calls`（带 `index`、`id`、`type`、完整的 `function.name` / `function.arguments`），再发 `finish_reason: "tool_calls"`；没读出调用则把扣住的文字作为 `delta.content` 补发，结尾与普通流式一致。
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8686/v1", api_key="sk-iris-...")
+tools = [{"type": "function", "function": {"name": "get_weather", "description": "查天气",
+          "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}}]
+msgs = [{"role": "user", "content": "北京天气怎么样？"}]
+r = client.chat.completions.create(model="default", messages=msgs, tools=tools)
+call = r.choices[0].message.tool_calls[0]
+msgs += [r.choices[0].message, {"role": "tool", "tool_call_id": call.id, "content": "晴，3°C"}]
+print(client.chat.completions.create(model="default", messages=msgs, tools=tools).choices[0].message.content)
+```
+
+说明：工具调用的效果取决于模型本身（建议用 Qwen3 / Qwen2.5 Instruct、Gemma、GLM 等训练过工具调用的模型，小模型可能不按格式回答）；只在 `/v1/chat/completions` 提供，Ollama 的 `/api/chat` 暂不支持 `tools`（照旧忽略）。
 
 ## Ollama 兼容
 - `GET /api/tags`

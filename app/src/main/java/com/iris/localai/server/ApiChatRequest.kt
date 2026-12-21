@@ -31,6 +31,11 @@ internal data class ChatRequest(
     val seed: Int? = null,
     /** OpenAI `stop` / Ollama `options.stop` (string or array). Empty = none. */
     val stop: List<String> = emptyList(),
+    /**
+     * 4.0.0 Beta4 第4包（#23）：OpenAI `tools` / `tool_choice`. null = no tool mode — no tools, tool_choice
+     * "none", or an Ollama request — and then every step is the pre-#23 code path.
+     */
+    val tools: ApiTools.Spec? = null,
 )
 
 internal object ChatRequestParser {
@@ -49,7 +54,10 @@ internal object ChatRequestParser {
         val root = runCatching { json.parseToJsonElement(body) as JsonObject }
             .getOrElse { throw HttpError(400, "body must be a JSON object") }
         val msgs = root["messages"] as? JsonArray ?: throw HttpError(400, "'messages' is required")
-        val messages = msgs.mapNotNull { el ->
+        // #23: tool mode only for OpenAI requests with at least one valid function and tool_choice ≠ "none".
+        val toolSpec = if (ollama) null else ApiTools.parseSpec(root)
+        val messages = if (toolSpec != null) ApiTools.renderMessages(msgs, { o -> contentImages(o["content"]) + ollamaImages(o["images"]) }, ::contentText)
+        else msgs.mapNotNull { el ->
             val o = el as? JsonObject ?: throw HttpError(400, "each message must be an object")
             val role = when (o.str("role")) {
                 "system", "developer" -> PromptMessage.SYSTEM
@@ -85,6 +93,7 @@ internal object ChatRequestParser {
             frequencyPenalty = f("frequency_penalty"),
             seed = i("seed"),
             stop = stopList(opts?.get("stop")),
+            tools = toolSpec,
         )
     }
 

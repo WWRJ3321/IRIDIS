@@ -3035,4 +3035,5 @@
     <string name="b406_n1">Aufgeräumte Einstellungen: Die Hintergrund-Zeile verschwindet, sobald es erlaubt ist; „Generierung“ ohne Schalter für tiefes Denken (im Eingabefeld des Chats umschalten), Ladeoptionen direkt sichtbar; kürzere Texte für Handysteuerung und Websuche auf der Agent-Seite, eigene Suche entfernt</string>
     <string name="b406_n2">Langzeitmodus schützt früher: pausiert bei 42,5 °C, schreibt bei 39,5 °C weiter</string>
     <string name="b406_n3">Weihnachtsschnee fällt jetzt über dem Chatinhalt und verdeckt Seitenleiste und Eingabefeld nicht mehr</string>
+    <string name="b406_n4">Lokale API unterstützt Tool-Aufrufe im OpenAI-Format (tools / tool_choice): Aufrufe kommen als tool_calls zurück; Anfragen ohne tools verhalten sich wie bisher</string>
 </resources>

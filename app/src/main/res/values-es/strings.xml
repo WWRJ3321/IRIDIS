@@ -3035,4 +3035,5 @@
     <string name="b406_n1">Ajustes más limpios: la fila de ejecución en segundo plano se oculta cuando ya está permitida; Generación quita el interruptor de pensamiento profundo (se cambia en el cuadro de chat) y muestra las opciones de carga directamente; textos más cortos de control del teléfono y búsqueda web en Agente, sin búsqueda propia</string>
     <string name="b406_n2">El modo de tareas largas protege antes: pausa a 42,5 °C y sigue a 39,5 °C</string>
     <string name="b406_n3">La nieve navideña cae sobre el contenido del chat y ya no tapa la barra lateral ni el cuadro de texto</string>
+    <string name="b406_n4">La API local admite llamadas a herramientas al estilo OpenAI (tools / tool_choice): las llamadas vuelven como tool_calls; las peticiones sin tools funcionan igual que antes</string>
 </resources>
