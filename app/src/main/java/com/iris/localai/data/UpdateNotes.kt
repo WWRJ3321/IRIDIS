@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.0 Beta3（RJ 12-21 13:55「推进 beta3」）：润色、缺组件一键下载、2027 V4 彩蛋
+        Release("4.0.0 Beta3", listOf(
+            f(R.string.b403_n1, "输入框 ＋ 菜单新增「润色」：用已加载的模型把你写的字改通顺，改完还能再改再发"),
+            f(R.string.b403_n2, "用到某个功能却缺组件时，直接弹窗问要不要下载，点一下就装好"),
+            f(R.string.b403_n3, "一个藏在 2027 年的小彩蛋"),
+        )),
         // 4.0.0 Beta2（RJ 12-20「开始制作 Beta2」）：工坊（第二主页）、长任务模式、语音输入美化、雪花形状
         Release("4.0.0 Beta2", listOf(
             f(R.string.b402_n1, "工坊：侧边栏左上的监控卡上下滑，翻出工坊卡，食用方式、模型教学、跑分、本机信息和好用好玩的都在里面"),

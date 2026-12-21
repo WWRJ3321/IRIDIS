@@ -2945,4 +2945,21 @@
     <string name="b402_n7">Recomendados por defecto: Spark X2.6 1.7B + Gemma 4 E2B; los modelos Gemma usan por defecto el formato oficial LiteRT</string>
     <string name="v4i_h4">Taller: desliza la tarjeta lateral</string>
     <string name="v4i_h5">Modo de tarea larga: pausa si el móvil se calienta</string>
+    <string name="b403_cmp_need_title">Se necesita un componente</string>
+    <string name="b403_cmp_need_msg">Esto necesita «%1$s» (%2$s). ¿Descargarlo ahora? Cuando termine, inténtalo de nuevo.</string>
+    <string name="b403_cmp_download">Descargar</string>
+    <string name="b403_cmp_done">«%1$s» está listo</string>
+    <string name="b403_polish">Pulir</string>
+    <string name="b403_polish_doing">Puliendo…</string>
+    <string name="b403_polish_done">Pulido: puedes retocarlo o enviarlo</string>
+    <string name="b403_polish_fail">No se pudo pulir; tu texto no cambió</string>
+    <string name="b403_polish_nomodel">Carga un modelo antes de pulir</string>
+    <string name="b403_polish_long">Demasiado largo para pulir (máx. 2000 caracteres)</string>
+    <string name="b403_egg_title">Es 2027 y sigues con V4</string>
+    <string name="b403_egg_msg">Gracias por seguir con IRIDIS desde 2026. Feliz año nuevo: este año, más IA en tu móvil.</string>
+    <string name="b403_egg_ok">Feliz año</string>
+    <string name="b403_n1">Nuevo «Pulir» en el menú + del cuadro de texto: el modelo cargado mejora lo que escribiste y aún puedes editarlo antes de enviar</string>
+    <string name="b403_n2">Si a una función le falta un componente, ahora puedes descargarlo con un toque</string>
+    <string name="b403_n3">Una pequeña sorpresa escondida en 2027</string>
+    <string name="v4i_h6">Pule tus textos con un toque</string>
 </resources>

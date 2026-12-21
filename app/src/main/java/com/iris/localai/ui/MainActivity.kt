@@ -495,6 +495,10 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
     if (tour.active) TourOverlay(tour, navigate = ::tourNavigate)
     // 4.0.0 Beta2：装着旧版组件时，回到对话页提示一次更新
     if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.settings.ComponentUpdatePrompt()
+    // 4.0.0 Beta3：缺组件弹窗在哪个页面都要能弹（语音、LiteRT 模型、NPU 可能在别的页触发）
+    if (!tour.active) com.iris.localai.ui.settings.ComponentMissingPrompt()
+    // 4.0.0 Beta3：2027 年还在用 V4 的新年彩蛋（只弹一次）
+    if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.v4.V4YearEggPrompt()
     }
     }
 }

@@ -223,6 +223,42 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     val ttsSetup = MutableStateFlow(false)
     fun showNotice(text: String) { notice.value = text }
 
+    // ------------------------------------------------------------------ 4.0.0 Beta3 润色
+    private var polishJob: kotlinx.coroutines.Job? = null
+    /** 输入框 ＋ 菜单 ›「润色」：用已加载的模型改通顺，改好回调替换输入框。不进对话记录。 */
+    fun polish(text: String, onDone: (String) -> Unit) {
+        if (!TextPolish.accepts(text)) { notice.value = I18n.s(R.string.b403_polish_long); return }
+        if (busy() || polishJob?.isActive == true) { notice.value = I18n.s(R.string.chat_94d50d); return }
+        if (c.engine.state.value !is EngineState.Ready) { notice.value = I18n.s(R.string.b403_polish_nomodel); return }
+        polishJob = viewModelScope.launch {
+            notice.value = I18n.s(R.string.b403_polish_doing)
+            val sampling = c.engine.samplingFor(true).copy(maxNewTokens = TextPolish.maxTokens(text), contextShift = false)
+            val sb = StringBuilder()
+            val filter = com.iris.localai.util.streaming.StopTokenFilter()
+            var stopped = false
+            try {
+                c.engine.generate(listOf(PromptMessage(PromptMessage.SYSTEM, TextPolish.SYSTEM), PromptMessage(PromptMessage.USER, text)), sampling, Requester.CHAT, engineOwner).collect { ev ->
+                    when (ev) {
+                        is GenEvent.Piece -> {
+                            if (stopped) return@collect
+                            val clean = filter.push(ev.text)
+                            if (filter.stopped) { stopped = true; c.engine.cancel(engineOwner) }
+                            sb.append(clean)
+                        }
+                        is GenEvent.Done -> if (!stopped) sb.append(filter.flush())
+                    }
+                }
+                val out = TextPolish.clean(sb.toString())
+                if (out != null) { onDone(out); notice.value = I18n.s(R.string.b403_polish_done) } else notice.value = I18n.s(R.string.b403_polish_fail)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                android.util.Log.w("IrisPolish", "polish failed", t)
+                notice.value = I18n.s(R.string.b403_polish_fail)
+            }
+        }
+    }
+
     /** Last measured usage per conversation id (engine numbers after a reply). */
     internal val measured = MutableStateFlow<Map<String, Int>>(emptyMap())
     internal val summarizing = MutableStateFlow(false)

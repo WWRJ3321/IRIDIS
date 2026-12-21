@@ -68,7 +68,7 @@ class V4000012Test {
         // 测试类路径没有 Compose，按源码查：HIGHLIGHTS 五行，含工坊、长任务、引擎
         val src = File(root, "app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt").readText()
         val block = src.substringAfter("val HIGHLIGHTS").substringBefore("\n    )")
-        assertEquals(5, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
+        assertEquals(6, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
         assertTrue(block.contains("R.string.v4i_h4") && block.contains("R.string.v4i_h5") && block.contains("R.string.v4i_h2"))
         val zh = File(root, "app/src/main/res/values/strings.xml").readText()
         assertTrue(zh.contains("<string name=\"v4i_h2\">引擎升级：MNN、LiteRT-LM</string>"))

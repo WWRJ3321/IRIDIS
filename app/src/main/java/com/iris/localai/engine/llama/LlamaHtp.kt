@@ -161,7 +161,7 @@ object LlamaHtpRuntime {
         return try {
             // 4.0.0：从组件目录加载（设置 › 组件下载），不再从 APK 资源解压
             val spec = com.iris.localai.components.Components.npuSpec(a) ?: return LlamaHtpRules.NO_ARCH
-            if (!com.iris.localai.components.Components.installed(context, spec)) return com.iris.localai.components.Components.MISSING_NPU
+            if (!com.iris.localai.components.Components.installed(context, spec)) { com.iris.localai.components.Components.askMissing(com.iris.localai.components.Components.Id.NPU); return com.iris.localai.components.Components.MISSING_NPU }
             context.filesDir.resolve("llama-htp").takeIf { it.exists() }?.deleteRecursively() // 旧版从资源解压的副本
             val dir = com.iris.localai.components.Components.dir(context, spec)
             android.system.Os.setenv("ADSP_LIBRARY_PATH", LlamaHtpRules.adspPath(dir.absolutePath, System.getenv("ADSP_LIBRARY_PATH")), true)

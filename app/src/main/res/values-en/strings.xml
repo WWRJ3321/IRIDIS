@@ -2945,4 +2945,21 @@
     <string name="b402_n7">Default picks are now Spark X2.6 1.7B + Gemma 4 E2B; Gemma models default to the official LiteRT format</string>
     <string name="v4i_h4">Workshop: swipe the sidebar card</string>
     <string name="v4i_h5">Long-task mode pauses when the phone gets hot</string>
+    <string name="b403_cmp_need_title">Component needed</string>
+    <string name="b403_cmp_need_msg">This needs “%1$s” (%2$s). Download it now? Try again once it’s done.</string>
+    <string name="b403_cmp_download">Download</string>
+    <string name="b403_cmp_done">“%1$s” is ready</string>
+    <string name="b403_polish">Polish</string>
+    <string name="b403_polish_doing">Polishing…</string>
+    <string name="b403_polish_done">Polished — edit further or send</string>
+    <string name="b403_polish_fail">Couldn\'t polish; your text is unchanged</string>
+    <string name="b403_polish_nomodel">Load a model first to polish</string>
+    <string name="b403_polish_long">Too long to polish (2,000 characters max)</string>
+    <string name="b403_egg_title">It\'s 2027 and you\'re still on V4</string>
+    <string name="b403_egg_msg">Thanks for sticking with IRIDIS since 2026. Happy New Year — let\'s do more with on-device AI this year.</string>
+    <string name="b403_egg_ok">Happy New Year</string>
+    <string name="b403_n1">New “Polish” in the input’s + menu: the loaded model smooths out what you wrote, and you can still edit before sending</string>
+    <string name="b403_n2">When a feature needs a missing component, a prompt now offers to download it in one tap</string>
+    <string name="b403_n3">A little surprise hidden in 2027</string>
+    <string name="v4i_h6">One-tap polish for your writing</string>
 </resources>

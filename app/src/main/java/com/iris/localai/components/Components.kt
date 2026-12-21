@@ -168,7 +168,7 @@ object Components {
     @Synchronized
     fun ensureLiteRt(context: Context): String? {
         if (litertLoaded) return null
-        if (!installed(context, LITERT)) return MISSING_LITERT
+        if (!installed(context, LITERT)) { askMissing(Id.LITERT); return MISSING_LITERT }
         return runCatching {
             System.load(file(context, LITERT, LITERT_RT_FILE.name).absolutePath)
             // GPU 加速器可选：加载失败只是用不了 GPU
@@ -182,7 +182,7 @@ object Components {
     @Synchronized
     fun ensureVoice(context: Context): String? {
         if (voiceLoaded) return null
-        if (!installed(context, VOICE)) return MISSING_VOICE
+        if (!installed(context, VOICE)) { askMissing(Id.VOICE); return MISSING_VOICE }
         return runCatching { System.load(file(context, VOICE, VOICE_FILE.name).absolutePath); voiceLoaded = true; null }
             .getOrElse { "语音组件加载失败：${it.message}" }
     }
@@ -191,6 +191,23 @@ object Components {
     const val MISSING_VOICE = "需要先下载「语音引擎」组件：设置 › 组件下载"
     const val MISSING_NPU = "需要先下载「骁龙 NPU」组件：设置 › 组件下载"
 
+    /**
+     * 4.0.0 Beta3（RJ 12-20 14:06「缺组件时能不能弹窗一键下载」）：缺组件时记一下，主页弹「要下载 XX 吗」，点下载就装。
+     * 正在下载的不再问；同一个组件这次打开 App 只问一次（点「以后再说」后不再追着问，报错里仍写去哪下）。
+     */
+    private val _missing = MutableStateFlow<Id?>(null)
+    val missing: StateFlow<Id?> = _missing.asStateFlow()
+    private val dismissed = java.util.Collections.synchronizedSet(mutableSetOf<Id>())
+    fun askMissing(id: Id) {
+        if (MissingRules.shouldAsk(id in dismissed, states.getValue(id).value is State.Downloading)) _missing.value = id
+    }
+    fun answeredMissing(id: Id, later: Boolean) { if (later) dismissed += id; if (_missing.value == id) _missing.value = null }
+
     /** 抛给调用方的「缺组件」错误，界面可以据此给出去下载的按钮。 */
     class Missing(val id: Id, msg: String) : IllegalStateException(msg)
+}
+
+/** 纯判断（单测）：缺组件时弹不弹窗。 */
+object MissingRules {
+    fun shouldAsk(dismissedThisRun: Boolean, downloading: Boolean): Boolean = !dismissedThisRun && !downloading
 }

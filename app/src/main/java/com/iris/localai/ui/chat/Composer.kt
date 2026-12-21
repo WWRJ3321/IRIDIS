@@ -204,6 +204,8 @@ object ComposerText {
     val ATTACH_PHOTOS: String get() = I18n.s(R.string.chat_d2fb1e)
     val TAKE_PHOTO: String get() = I18n.s(R.string.b5_take_photo)
     val ATTACH_FILES: String get() = I18n.s(R.string.chat_2a0c47)
+    /** 4.0.0 Beta3：＋ 菜单 › 润色输入框里的字。 */
+    val POLISH: String get() = I18n.s(R.string.b403_polish)
     // 2.2 composer: one voice capsule + 「技能」.
     val CALL_HOLD: String get() = I18n.s(R.string.chat_83c923)
     val SEND: String get() = I18n.s(R.string.chat_1535fc)
@@ -254,6 +256,7 @@ fun Composer(
     /** 「附件」 menu — 照片 (system photo picker) / 文件 (document picker). */
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
+    onPolish: (() -> Unit)? = null,
     onPickFiles: () -> Unit = {},
     /** 长按拍照 / 相册（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
     onTakePhotoLong: (() -> Unit)? = null,
@@ -393,6 +396,8 @@ fun Composer(
                     CompactMenuRow(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { closeMenu(); onTakePhoto() }
                     CompactMenuRow(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { closeMenu(); onPickPhotos() }
                     CompactMenuRow(ComposerText.ATTACH_FILES, IrisIcons.Folder) { closeMenu(); onPickFiles() }
+                    // 4.0.0 Beta3：输入框有字时多一项「润色」
+                    if (onPolish != null && state.text.isNotBlank()) CompactMenuRow(ComposerText.POLISH, IrisIcons.Edit) { closeMenu(); onPolish() }
                 }
             }
         }

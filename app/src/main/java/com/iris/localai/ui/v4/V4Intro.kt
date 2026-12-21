@@ -70,6 +70,7 @@ object V4Intro {
         IrisIcons.Spark to R.string.v4i_h1,   // 全新的版本开屏
         IrisIcons.Layers to R.string.v4i_h4,  // 工坊（Beta2）
         IrisIcons.Clock to R.string.v4i_h5,   // 长任务模式（Beta2）
+        IrisIcons.Edit to R.string.v4i_h6,    // 润色（Beta3）
         IrisIcons.Cube to R.string.v4i_h2,    // 引擎升级：MNN、LiteRT-LM
         IrisIcons.Folder to R.string.v4i_h3,  // 文件页更清爽
     )

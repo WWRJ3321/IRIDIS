@@ -936,6 +936,7 @@ private fun ChatScreenContent(
                     onTakePhotoLong = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppCamera() },
                     onPickPhotosLong = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else openInAppGallery() },
                     onPickFiles = { pickFiles.launch(arrayOf("*/*")) },
+                    onPolish = { vm.polish(input) { input = it } },
                     onRemoveAttachment = { a -> pending = pending - a; vm.discardAttachments(listOf(a)) },
                     onMoveAttachment = { from, to -> pending = AttachmentOrder.move(pending, from, to) },
                     onReplaceAttachment = { old, new -> pending = pending.map { if (it.path == old.path) new else it }; vm.discardAttachments(listOf(old)) },

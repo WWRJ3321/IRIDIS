@@ -2945,4 +2945,21 @@
     <string name="b402_n7">おすすめを Spark X2.6 1.7B + Gemma 4 E2B に変更。Gemma は公式 LiteRT 形式を既定に</string>
     <string name="v4i_h4">ワークショップ：サイドバーのカードを上下にスワイプ</string>
     <string name="v4i_h5">長時間タスクモード：熱くなったら自動で休止</string>
+    <string name="b403_cmp_need_title">コンポーネントが必要です</string>
+    <string name="b403_cmp_need_msg">この機能には「%1$s」（%2$s）が必要です。今ダウンロードしますか？完了後にもう一度お試しください。</string>
+    <string name="b403_cmp_download">ダウンロード</string>
+    <string name="b403_cmp_done">「%1$s」の準備ができました</string>
+    <string name="b403_polish">推敲</string>
+    <string name="b403_polish_doing">推敲中…</string>
+    <string name="b403_polish_done">推敲しました。さらに直してから送信できます</string>
+    <string name="b403_polish_fail">推敲できませんでした。元の文はそのままです</string>
+    <string name="b403_polish_nomodel">推敲するには先にモデルを読み込んでください</string>
+    <string name="b403_polish_long">長すぎます（2000 文字まで）</string>
+    <string name="b403_egg_title">2027 年になっても V4 を使ってくれて</string>
+    <string name="b403_egg_msg">2026 年からずっと使ってくれてありがとう。あけましておめでとう。今年もローカル AI を楽しもう。</string>
+    <string name="b403_egg_ok">あけおめ</string>
+    <string name="b403_n1">入力欄の＋メニューに「推敲」を追加：読み込んだモデルで文章を整えます。送信前にさらに編集できます</string>
+    <string name="b403_n2">機能に必要なコンポーネントがないとき、ワンタップでダウンロードできる確認を表示</string>
+    <string name="b403_n3">2027 年に隠れた小さなサプライズ</string>
+    <string name="v4i_h6">書いた文章をワンタップで推敲</string>
 </resources>

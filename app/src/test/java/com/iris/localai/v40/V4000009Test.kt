@@ -17,8 +17,8 @@ class V4000009Test {
     private val LANGS = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta2", UpdateNotes.RELEASES.first().version)
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta2\""))
+        // Beta3 起首位换成 Beta3；Beta2 那条仍在第二位
+        assertEquals("4.0.0 Beta2", UpdateNotes.RELEASES[1].version)
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("b402_n1", "b402_n4", "b402_lt_title", "b402_lt_paused", "b402_dp_title", "b402_ws", "b402_ws_u1p", "b402_ws_l6s", "b402_ws_card").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }

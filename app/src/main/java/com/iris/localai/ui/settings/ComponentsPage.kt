@@ -135,3 +135,31 @@ fun ComponentUpdatePrompt() {
         destructive = false,
     )
 }
+
+/**
+ * 4.0.0 Beta3：用到某个功能却缺组件时弹一次「需要下载 XX（大小），现在下载吗？」，点下载在后台装好，装好再用一次就行。
+ */
+@Composable
+fun ComponentMissingPrompt() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val id by Components.missing.collectAsStateWithLifecycle()
+    val want = id ?: return
+    val spec = Components.spec(want) ?: run { Components.answeredMissing(want, later = true); return }
+    ConfirmDialog(
+        I18n.s(R.string.b403_cmp_need_title),
+        I18n.s(R.string.b403_cmp_need_msg, ComponentsText.title(want), ComponentsText.mb(spec.downloadBytes)),
+        I18n.s(R.string.b403_cmp_download),
+        onConfirm = {
+            val app = context.applicationContext
+            Components.answeredMissing(want, later = false)
+            scope.launch {
+                val err = Components.install(app, spec)
+                android.widget.Toast.makeText(app, if (err == null) I18n.s(R.string.b403_cmp_done, ComponentsText.title(want)) else err, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        // ConfirmDialog 点确认后也会走 onDismiss：那时 missing 已清空，不算「以后再说」
+        onDismiss = { if (Components.missing.value == want) Components.answeredMissing(want, later = true) },
+        destructive = false,
+    )
+}

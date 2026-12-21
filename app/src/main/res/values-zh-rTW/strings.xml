@@ -2945,4 +2945,21 @@
     <string name="b402_n7">預設推薦 Spark X2.6 1.7B + Gemma 4 E2B；Gemma 系列預設用官方 LiteRT 格式</string>
     <string name="v4i_h4">工坊：側邊欄卡片上下滑</string>
     <string name="v4i_h5">長任務模式，手機燙了自動歇一會</string>
+    <string name="b403_cmp_need_title">需要下載元件</string>
+    <string name="b403_cmp_need_msg">這個功能要用「%1$s」（%2$s），現在下載嗎？下好再用一次就行。</string>
+    <string name="b403_cmp_download">下載</string>
+    <string name="b403_cmp_done">「%1$s」已下載好</string>
+    <string name="b403_polish">潤色</string>
+    <string name="b403_polish_doing">正在潤色…</string>
+    <string name="b403_polish_done">已潤色，可以再改改再發</string>
+    <string name="b403_polish_fail">沒潤色成功，原文沒動</string>
+    <string name="b403_polish_nomodel">先載入一個模型再潤色</string>
+    <string name="b403_polish_long">文字太長了，2000 字以內才能潤色</string>
+    <string name="b403_egg_title">2027 年了，還在用 V4</string>
+    <string name="b403_egg_msg">謝謝你從 2026 一路用到現在。新年快樂，今年也一起把本地 AI 玩出花來。</string>
+    <string name="b403_egg_ok">新年快樂</string>
+    <string name="b403_n1">輸入框 ＋ 選單新增「潤色」：用已載入的模型把你寫的字改通順，改完還能再改再發</string>
+    <string name="b403_n2">用到某個功能卻缺元件時，直接彈窗問要不要下載，點一下就裝好</string>
+    <string name="b403_n3">一個藏在 2027 年的小彩蛋</string>
+    <string name="v4i_h6">一鍵潤色你寫的字</string>
 </resources>

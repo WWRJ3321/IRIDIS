@@ -2945,4 +2945,21 @@
     <string name="b402_n7">Standardempfehlung jetzt Spark X2.6 1.7B + Gemma 4 E2B; Gemma-Modelle standardmäßig im offiziellen LiteRT-Format</string>
     <string name="v4i_h4">Werkstatt: Seitenleisten-Karte wischen</string>
     <string name="v4i_h5">Langaufgaben-Modus pausiert, wenn das Handy heiß wird</string>
+    <string name="b403_cmp_need_title">Komponente erforderlich</string>
+    <string name="b403_cmp_need_msg">Dafür wird „%1$s“ (%2$s) benötigt. Jetzt herunterladen? Danach einfach erneut versuchen.</string>
+    <string name="b403_cmp_download">Herunterladen</string>
+    <string name="b403_cmp_done">„%1$s“ ist bereit</string>
+    <string name="b403_polish">Glätten</string>
+    <string name="b403_polish_doing">Wird geglättet…</string>
+    <string name="b403_polish_done">Geglättet – noch anpassen oder senden</string>
+    <string name="b403_polish_fail">Glätten fehlgeschlagen, Text unverändert</string>
+    <string name="b403_polish_nomodel">Zum Glätten zuerst ein Modell laden</string>
+    <string name="b403_polish_long">Zu lang zum Glätten (max. 2.000 Zeichen)</string>
+    <string name="b403_egg_title">2027 – und immer noch V4</string>
+    <string name="b403_egg_msg">Danke, dass du seit 2026 dabei bist. Frohes neues Jahr – machen wir dieses Jahr noch mehr mit lokaler KI.</string>
+    <string name="b403_egg_ok">Frohes Neues</string>
+    <string name="b403_n1">Neu im +-Menü: „Glätten“ – das geladene Modell überarbeitet deinen Text, du kannst ihn vor dem Senden noch anpassen</string>
+    <string name="b403_n2">Fehlt einer Funktion eine Komponente, kannst du sie jetzt direkt mit einem Tipp herunterladen</string>
+    <string name="b403_n3">Eine kleine Überraschung, versteckt im Jahr 2027</string>
+    <string name="v4i_h6">Texte mit einem Tipp glätten</string>
 </resources>
