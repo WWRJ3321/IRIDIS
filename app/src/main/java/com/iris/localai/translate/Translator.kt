@@ -86,6 +86,15 @@ class Translator(
         }
     }
 
+    /** 4.0.0 Beta4 第 2 包：同声翻译自己选好方向和引擎（[offline] = 离线包，否则当前对话模型），不看翻译设置。 */
+    fun translateWith(text: String, source: TransLang, target: TransLang, offline: Boolean): Flow<String> =
+        if (offline) viaOffline(text, source, target) else viaModel(text, target)
+
+    fun packInstalled(source: TransLang, target: TransLang): Boolean =
+        BergamotNative.available && TranslatePack.of(source, target)?.let { packs.installed(it) } == true
+
+    fun modelBusy(): Boolean = engine.busy.value != null
+
     fun targetFor(text: String): TransLang = LangDetect.target(text, settings.current.translateTarget, I18n.uiLang().substringBefore('-'))
 
     private fun viaModel(text: String, target: TransLang): Flow<String> = flow {

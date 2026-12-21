@@ -295,6 +295,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: android.content.Intent?) {
         // 3.0：桌面快捷方式 / 小组件 / 悬浮窗
         intent?.getStringExtra(QuickNav.EXTRA)?.let { a -> intent.removeExtra(QuickNav.EXTRA); QuickNav.open(a); return }
+        intent?.getStringExtra(QuickNav.EXTRA_PAGE)?.let { p -> intent.removeExtra(QuickNav.EXTRA_PAGE); QuickNav.openPage(p); return }
         if (intent?.getStringExtra(com.iris.localai.service.ImageGenJobService.EXTRA_OPEN) == com.iris.localai.service.ImageGenJobService.OPEN_IMAGEGEN) {
             intent.removeExtra(com.iris.localai.service.ImageGenJobService.EXTRA_OPEN)
             com.iris.localai.service.ImageGenMonitor.requestOpen()
@@ -398,6 +399,8 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
             QuickNav.VOICE -> stack = listOf(Route.CHAT.name)
             QuickNav.IMAGEGEN -> push(Route.IMAGEGEN)
             QuickNav.TOOLBOX -> push(Route.TOOLBOX)
+            QuickNav.VOICE_PAGE -> push(Route.VOICE)
+            QuickNav.TRANSLATE_PAGE -> push(Route.TRANSLATE)
         }
     }
     val appSettings by chat.settings.collectAsStateWithLifecycle()

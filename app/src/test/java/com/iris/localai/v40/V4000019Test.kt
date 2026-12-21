@@ -44,7 +44,7 @@ class V4000019Test {
     @Test fun release() {
         assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
         assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[1].version)
-        assertTrue(src("app/build.gradle.kts").contains("versionCode = 4000019"))
+        assertTrue(Regex("versionCode = 40000(19|2\\d)").containsMatchIn(src("app/build.gradle.kts"))) // 第 2 包起 4000020+
         assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
         assertFalse(UpdateNotes.RELEASES.first().items.any { it.text.contains("未测试") })
         LANGS.forEach { l ->

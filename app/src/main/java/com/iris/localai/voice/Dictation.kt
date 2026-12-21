@@ -55,13 +55,11 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         if (recognizer.supportsPartial()) liveJob = scope.launch(Dispatchers.Default) { runLive() }
     }
 
-    /** 录音期间的实时识别循环（取消即停；出错只停实时，不影响松手后的定稿）。 */
+    /** 录音期间的实时识别循环（取消即停；出错只停实时，不影响松手后的定稿）。分句识别在 [LiveSegmenter]（同声翻译共用）。 */
     private suspend fun runLive() {
-        val vad = runCatching { recognizer.newVad(minSilenceSec = 0.4f) }.getOrNull() ?: return
+        val seg = runCatching { LiveSegmenter(recognizer, tentative = true) }.getOrNull() ?: return
         val live = LivePartial()
-        val pending = ArrayList<Float>()
         var nextFrame = 0
-        var fed = 0
         try {
             runCatching { recognizer.prepare(warmLanguage) }
             while (true) {
@@ -69,25 +67,9 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
                 val fresh = synchronized(frames) { frames.subList(nextFrame, frames.size).toList() }
                 nextFrame += fresh.size
                 if (fresh.isEmpty()) continue
-                for (f in fresh) for (x in f) pending.add(x)
-                val window = FloatArray(VAD_WINDOW)
-                var i = 0
-                while (i + VAD_WINDOW <= pending.size) {
-                    for (k in 0 until VAD_WINDOW) window[k] = pending[i + k]
-                    vad.acceptWaveform(window)
-                    i += VAD_WINDOW
-                }
-                fed += i
-                if (i > 0) pending.subList(0, i).clear()
-                while (!vad.empty()) {
-                    val seg = vad.front(); vad.pop()
-                    live.finalize(recognizer.transcribe(seg.samples), seg.start + seg.samples.size)
-                }
-                if (vad.isSpeechDetected()) {
-                    val from = maxOf(live.doneUpTo, fed - MAX_TENTATIVE)
-                    val clip = synchronized(frames) { slice(frames, from, fed) }
-                    if (clip.size >= ASR_SAMPLE_RATE / 4) live.tentative(recognizer.transcribe(clip))
-                } else live.tentative("")
+                val r = seg.step(fresh)
+                for (f in r.finals) live.finalize(f.text, f.end)
+                r.tentative?.let { live.tentative(it) }
                 _partial.value = live.text().ifBlank { null }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -95,7 +77,7 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         } catch (t: Throwable) {
             android.util.Log.w("Dictation", "live partial stopped", t)
         } finally {
-            vad.release()
+            seg.release()
         }
     }
 
@@ -167,20 +149,7 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         /** 实时识别的刷新间隔。 */
         const val PARTIAL_MS = 700L
         /** 暂定句最多重解码最后 15 s。 */
-        const val MAX_TENTATIVE = 15 * ASR_SAMPLE_RATE
-
-        /** samples [from, to) of the recorded frames, as one array. */
-        fun slice(frames: List<FloatArray>, from: Int, to: Int): FloatArray {
-            val out = FloatArray((to - from).coerceAtLeast(0))
-            var pos = 0
-            for (f in frames) {
-                val a = maxOf(from, pos); val b = minOf(to, pos + f.size)
-                if (a < b) f.copyInto(out, a - from, a - pos, b - pos)
-                pos += f.size
-                if (pos >= to) break
-            }
-            return out
-        }
+        const val MAX_TENTATIVE = LiveSegmenter.MAX_TENTATIVE
     }
 }
 

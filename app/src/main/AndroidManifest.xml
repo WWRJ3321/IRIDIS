@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 4.0.0 Beta4 第 2 包：同声翻译（录麦克风；选「手机声音」时经用户同意录别的 App 的声音） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- 3.0 振动重做（合成原语） -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 3.0 悬浮窗（同声传译用麦克风） -->
@@ -210,6 +213,17 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating assistant bubble the user turned on (translate, live interpretation, screen reading); runs until the user closes it." />
         </service>
+        <!-- 4.0.0 Beta4 第 2 包：同声翻译悬浮窗。只在用户打开窗口且没暂停时录音，关窗口即停。 -->
+        <service
+            android:name=".live.LiveTranslateService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaProjection" />
+        <activity
+            android:name=".live.LiveTranslateActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- 3.0 桌面小组件：快速开始新对话 / 语音 / 生图 / 工具箱。 -->
         <receiver
             android:name=".widget.QuickWidget"

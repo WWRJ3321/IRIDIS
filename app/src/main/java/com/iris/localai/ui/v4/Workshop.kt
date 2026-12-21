@@ -106,6 +106,9 @@ fun WorkshopScreen(
             }
             SectionTitle(I18n.s(R.string.b402_ws_useful))
             SettingsGroup {
+                // 4.0.0 Beta4 第 2 包：同声翻译悬浮窗（缺悬浮窗 / 麦克风权限时先申请）
+                SettingsRow(I18n.s(R.string.b405_lt), subtitle = I18n.s(R.string.b405_lt_sub), icon = IrisIcons.Voice, onClick = { com.iris.localai.live.LiveTranslateActivity.open(context) }, trailing = { Chevron() })
+                Divider()
                 WorkshopNav.USEFUL.forEachIndexed { i, idea ->
                     if (i > 0) Divider()
                     SettingsRow(I18n.s(idea.title), subtitle = I18n.s(R.string.b402_ws_try), icon = IrisIcons.Edit, onClick = { put(idea.prompt) })

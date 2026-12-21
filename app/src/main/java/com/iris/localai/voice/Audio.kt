@@ -96,6 +96,58 @@ object Microphone {
     }
 }
 
+/**
+ * 4.0.0 Beta4 第 2 包：「手机声音」——用 [android.media.AudioPlaybackCaptureConfiguration] 录别的 App 正在放的声音
+ * （媒体 / 游戏 / 未标注用途；App 自己禁止被录的录不到）。需要 RECORD_AUDIO 和用户同意过的 MediaProjection，
+ * 并且调用方的前台服务带 mediaProjection 类型。输出和 [Microphone.frames] 一样：16 kHz 单声道、VAD 大小的帧；
+ * 设备不支持直接 16 kHz 时按 48 kHz 录、三取一平均降采样。
+ */
+object PlaybackCapture {
+    @SuppressLint("MissingPermission")
+    fun frames(projection: android.media.projection.MediaProjection): Flow<FloatArray> = callbackFlow {
+        val cfg = android.media.AudioPlaybackCaptureConfiguration.Builder(projection)
+            .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+            .addMatchingUsage(AudioAttributes.USAGE_GAME)
+            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+            .build()
+        fun open(rate: Int): AudioRecord? = runCatching {
+            AudioRecord.Builder()
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build())
+                .setBufferSizeInBytes(maxOf(AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT), VAD_WINDOW * 4 * 8 * (rate / ASR_SAMPLE_RATE)))
+                .setAudioPlaybackCaptureConfig(cfg)
+                .build()
+        }.getOrNull()?.takeIf { it.state == AudioRecord.STATE_INITIALIZED || run { it.release(); false } }
+        var rate = ASR_SAMPLE_RATE
+        val record = open(rate) ?: run { rate = 48_000; open(rate) }
+        if (record == null) { close(IllegalStateException("无法录制手机声音")); return@callbackFlow }
+        try { record.startRecording() } catch (t: Throwable) {
+            record.release(); close(IllegalStateException("无法录制手机声音：${t.message}")); return@callbackFlow
+        }
+        val factor = rate / ASR_SAMPLE_RATE
+        val job = launch(Dispatchers.IO) {
+            try {
+                val raw = FloatArray(VAD_WINDOW * factor)
+                while (isActive) {
+                    var off = 0
+                    while (off < raw.size && isActive) {
+                        val n = record.read(raw, off, raw.size - off, AudioRecord.READ_BLOCKING)
+                        if (n < 0) { close(IllegalStateException("录音中断 ($n)")); return@launch }
+                        off += n
+                    }
+                    trySend(if (factor == 1) raw.copyOf() else FloatArray(VAD_WINDOW) { i -> var s = 0f; for (k in 0 until factor) s += raw[i * factor + k]; s / factor })
+                }
+            } finally {
+                runCatching { record.stop() }
+                record.release()
+            }
+        }
+        awaitClose {
+            runCatching { record.stop() }
+            job.cancel()
+        }
+    }.flowOn(Dispatchers.IO)
+}
+
 /** 3.4.1：TTS 播放缓冲参数。Pure. */
 object PcmBuffering {
     const val BUFFER_SEC = 2

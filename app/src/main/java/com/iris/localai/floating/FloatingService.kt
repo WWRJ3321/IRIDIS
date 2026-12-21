@@ -510,6 +510,8 @@ class FloatingService : Service() {
             // Beta3：搜索并进问 AI（面板里有「搜索」按钮）
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_spark, I18n.s(R.string.v30_fl_ask), { openMode(FloatingLogic.Mode.ASK) }),
         ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on } + listOf(
+            // 4.0.0 Beta4 第 2 包：同声翻译（单独的悬浮字幕窗；缺权限时先打开透明页申请）
+            Triple<Int, String, () -> Unit>(R.drawable.w30_ic_mic, I18n.s(R.string.b405_lt), { hideMenu(); runCatching { com.iris.localai.live.LiveTranslateActivity.open(this) } }),
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_open, I18n.s(R.string.v31_fl_app), { hideMenu(); runCatching { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }),
         )
         val root = LinearLayout(this).apply {

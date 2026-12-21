@@ -32,6 +32,13 @@ object QuickNav {
         _pending.value = action
     }
 
+    /** 4.0.0 Beta4 第 2 包：同声翻译悬浮窗里的「去下载」直接打开对应页面（不算快捷动作，不进 [ALL]）。 */
+    const val EXTRA_PAGE = "iris.page"
+    const val VOICE_PAGE = "page_voice"
+    const val TRANSLATE_PAGE = "page_translate"
+    val PAGES = setOf(VOICE_PAGE, TRANSLATE_PAGE)
+    fun openPage(page: String?) { if (page != null && page in PAGES) _pending.value = page }
+
     fun consume() { _pending.value = null }
     fun consumeVoice() { _voice.value = false }
 }
