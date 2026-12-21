@@ -973,7 +973,8 @@ private fun MonitorCard(
     generating: Boolean, apiRunning: Boolean, onClick: () -> Unit, modifier: Modifier,
 ) {
     val c = Iris.colors
-    var snap by remember { mutableStateOf(DrawerMonitor.Snapshot()) }
+    // Beta3（RJ 录屏：切回监控时 CPU / RAM 显示「—」）：从上次的读数开始，不从空白开始
+    var snap by remember { mutableStateOf(DrawerMonitor.last) }
     val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
     LaunchedEffect(open) {
         if (!open) return@LaunchedEffect
@@ -986,11 +987,11 @@ private fun MonitorCard(
             DrawerMonitor.Snapshot(r?.cpuPercent, r?.rssBytes, mi?.availMem?.takeIf { it > 0 }, mi?.totalMem?.takeIf { it > 0 })
         }
         val first = read() // 内存立刻有；CPU 需要两次采样（沿用上次的 CPU 读数，不闪「—」）
-        snap = first.copy(cpuPercent = first.cpuPercent ?: snap.cpuPercent)
+        snap = first.copy(cpuPercent = first.cpuPercent ?: snap.cpuPercent); DrawerMonitor.last = snap
         kotlinx.coroutines.delay(DrawerMonitor.FIRST_SAMPLE_MS)
         while (true) {
             val next = read()
-            if (next != snap) snap = next
+            if (next != snap) { snap = next; DrawerMonitor.last = next }
             kotlinx.coroutines.delay(DrawerMonitor.SAMPLE_MS)
         }
     }

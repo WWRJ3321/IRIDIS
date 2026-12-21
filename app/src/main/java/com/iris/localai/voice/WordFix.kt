@@ -11,7 +11,7 @@ import kotlin.math.ln
  * 被换掉的字本身是生僻字（[GUARD_CHAR] 以下，多半是专有名词，如「骁龙」）的不换；用户热词当成很常用的词，不会被改。
  *
  * 词库：jieba dict.txt（MIT，assets/licenses/mit-jieba.txt），只留 1–4 个汉字、词频 ≥3 的 30 万条，
- * assets/wordfix/words.txt.gz（约 1.5 MB）。按长度分桶存成一整块 CharArray + 词频 IntArray，二分查找，
+ * 源文件 assets/wordfix/words.txt.gz（约 1.5 MB；打包后是 wordfix/words.txt）。按长度分桶存成一整块 CharArray + 词频 IntArray，二分查找，
  * 常驻约 3 MB；第一次按住说话时在后台加载。
  *
  * 纯 JVM（单测）：读音由调用方传进来（App 里用系统 ICU，见 [IcuPinyin]）。
@@ -160,8 +160,9 @@ object WordFix {
         synchronized(lock) {
             loaded?.let { return it }
             val d = runCatching {
-                context.assets.open("wordfix/words.txt.gz").use { raw ->
-                    java.util.zip.GZIPInputStream(raw.buffered()).bufferedReader().useLines { parse(it, IcuPinyin) }
+                // 打包时 AGP 会把 .gz 资源解开并去掉扩展名（APK 里是 wordfix/words.txt，照样 zip 压缩）
+                context.assets.open("wordfix/words.txt").use { raw ->
+                    raw.bufferedReader().useLines { parse(it, IcuPinyin) }
                 }
             }.onFailure { android.util.Log.w("WordFix", "load failed", it) }.getOrNull()
             loaded = d

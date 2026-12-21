@@ -93,9 +93,10 @@ object DrawerStack {
     fun outgoing(drag: Float, dir: Float, c: Float, h: Float): Pose {
         val held = drag * FOLLOW
         val cc = c.coerceIn(0f, 1f)
-        val dy = held + (dir * h * 0.08f - held) * cc
+        // Beta3（RJ 录屏：换卡时下面露出一截蓝边）：往后缩、不往外退，边缘始终在进来那张里面；过半就淡出
+        val dy = held * (1f - cc) * (1f - cc) * (1f - cc)
         val scale = 1f - 0.04f * (abs(drag) / h.coerceAtLeast(1f)).coerceIn(0f, 1f) * (1f - cc) - 0.1f * cc
-        val alpha = if (cc < 0.75f) 1f else 1f - (cc - 0.75f) / 0.25f
+        val alpha = if (cc < 0.5f) 1f else 1f - (cc - 0.5f) / 0.5f
         return Pose(dy, scale, 0f, alpha, 0f)
     }
 
@@ -117,7 +118,10 @@ internal fun MonitorWorkshopStack(
     val scope = rememberCoroutineScope()
     val vt = remember { androidx.compose.ui.input.pointer.util.VelocityTracker() }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
-    @Composable fun card(i: Int, m: Modifier) = if (i == 0) monitor(m) else workshop(m)
+    // Beta3（RJ 录屏）：堆叠里的卡不要水波纹——手指按住准备滑时卡上会出一个灰色大圆
+    @Composable fun card(i: Int, m: Modifier) = androidx.compose.runtime.CompositionLocalProvider(
+        LocalDrawerNoRipple provides true,
+    ) { if (i == 0) monitor(m) else workshop(m) }
     fun Modifier.pose(p: DrawerStack.Pose) = graphicsLayer {
         translationY = p.dy; scaleX = p.scale; scaleY = p.scale
         rotationX = p.tiltX; alpha = p.alpha

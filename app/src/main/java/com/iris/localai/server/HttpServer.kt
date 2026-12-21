@@ -99,7 +99,7 @@ class HttpServer(
         scope.cancel()
         // Blocking socket reads/writes ignore coroutine cancellation; closing the sockets is what
         // actually ends in-flight requests (and with them their generations).
-        clients.toList().forEach { runCatching { it.close() } }
+        ArrayList(clients).forEach { runCatching { it.close() } } // 4.0.0 Beta3：toList() 遇到并发移除会抛 NoSuchElementException
         clients.clear()
     }
 

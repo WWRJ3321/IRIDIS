@@ -70,7 +70,7 @@ class V4000009Test {
         assertEquals("hello world", DictationPolish.polish("hello world"))
         assertEquals("为什么天是蓝的？", DictationPolish.polish("为什么天是蓝的"))
         assertEquals("好的。", DictationPolish.polish("好的。"))
-        assertEquals("", DictationPolish.polish("嗯"))
+        assertEquals("嗯", DictationPolish.polish("嗯")) // Beta3：整句只有嗯 / 呃就保留
     }
 
     @Test fun workshopStack() {

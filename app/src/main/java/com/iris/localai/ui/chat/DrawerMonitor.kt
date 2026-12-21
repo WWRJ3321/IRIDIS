@@ -11,6 +11,8 @@ import java.util.Locale
  * 只在抽屉打开时采样（[SAMPLE_MS]），关上即停；采样在 IO 线程。纯函数放这里，单测直接测。
  */
 internal object DrawerMonitor {
+    /** Beta3：最近一次读数（堆叠卡切走再切回、抽屉重开时先显示它，不闪「—」）。 */
+    @Volatile var last: Snapshot = Snapshot()
     /** 抽屉打开后第一次出 CPU 读数的等待（需要两次采样算差）与之后的采样间隔。 */
     const val FIRST_SAMPLE_MS = 1_000L
     const val SAMPLE_MS = 1_500L
