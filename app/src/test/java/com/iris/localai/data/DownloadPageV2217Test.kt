@@ -22,7 +22,7 @@ class DownloadPageV2217Test {
         assertTrue(RecommendedCatalog.section(Section.FEATURED).isEmpty())
         assertTrue(RecommendedCatalog.section(Section.SPEECH).isNotEmpty())
         // folded: 6 top chat models, expand shows all
-        assertEquals(6, RecommendedCatalog.visible(Section.CHAT, false).map { it.name }.distinct().size) // 3.3.3：仍是 6 张卡
+        assertEquals(7, RecommendedCatalog.visible(Section.CHAT, false).map { it.name }.distinct().size) // 4.0.0 Beta2：+Spark X2.6 1.7B（默认推荐）；3.3.3：6 张卡
         assertEquals(47, RecommendedCatalog.visible(Section.CHAT, true).size) // 3.5.3: +南北阁 4.3; 3.3.3; vc344: Q3 → APEX; vc341: +MiniCPM5 Q4 / Q3; vc340: MiniCPM5×2 → LCO×1; 2.5.1: +2 REAP; 2.6.5: +Edge0; 3.2.5: +MiniCPM5×2
         assertEquals(0, RecommendedCatalog.visible(Section.FEATURED, false).size)
         // plain purposes, no jargon walls

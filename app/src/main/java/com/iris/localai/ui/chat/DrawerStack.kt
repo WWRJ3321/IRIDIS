@@ -80,7 +80,9 @@ object DrawerStack {
     fun incoming(t: Float, dir: Float, c: Float, h: Float): Pose {
         val peek = -dir * h * PEEK * easeOut(t)
         val dy = peek * (1f - c)
-        val scale = BACK_SCALE + (1f - BACK_SCALE) * (0.25f * t + 0.75f * c).coerceAtMost(1.02f)
+        // 拖动时最多长到 BACK_SCALE 再大一点；换卡时从那里长到 1（弹簧过冲会略大于 1 再回落）
+        val dragScale = BACK_SCALE + (1f - BACK_SCALE) * 0.25f * t
+        val scale = dragScale + (1f - dragScale) * c
         // 远离前卡的那条边往后倒，靠前卡那条边当轴
         val tilt = dir * TILT * (1f - c.coerceIn(0f, 1f))
         val alpha = if (c > 0f) 1f else (t / 0.12f).coerceIn(0f, 1f)
