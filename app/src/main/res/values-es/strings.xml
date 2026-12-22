@@ -3037,4 +3037,8 @@
     <string name="b406_n3">La nieve navideña cae sobre el contenido del chat y ya no tapa la barra lateral ni el cuadro de texto</string>
     <string name="b406_n4">La API local admite llamadas a herramientas al estilo OpenAI (tools / tool_choice): las llamadas vuelven como tool_calls; las peticiones sin tools funcionan igual que antes</string>
     <string name="b407_n1">El texto de los separadores «comprimido» y «nuevo contexto» del chat ahora tiene un área de toque solo un poco mayor que el texto, para no borrar el contexto por error al desplazarse</string>
+    <string name="b408_incog_short">Incógnito</string>
+    <string name="b408_n1">El indicador de incógnito ahora es una pequeña píldora translúcida «Incógnito» bajo la barra superior, en lugar de un banner llamativo sobre los mensajes; tócala para salir del modo incógnito</string>
+    <string name="b408_n2">El menú desplegable ☰ responde mejor: se abre tras mantener 0,25 s o arrastrar un poco hacia abajo; los iconos aparecen mientras se despliega, sin hueco en blanco ni rebote, y puedes deslizar para elegir mientras aún se abre, aunque el dedo se salga un poco de la franja</string>
+    <string name="b408_n3">Qwen3-VL se quitó de los modelos recomendados</string>
 </resources>

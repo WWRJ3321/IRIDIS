@@ -837,9 +837,9 @@ private fun ChatScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                // 3.5.2（I-048）：无痕模式时顶栏下方一枚明显的强调色胶囊，点一下关闭无痕
+                // 3.5.2（I-048）：无痕模式时顶栏下方的标识，点一下关闭无痕；4.0.0 Beta4 第 6 包改成安静的半透明小胶囊「无痕」
                 if (incognito) {
-                    IncognitoBadge(Modifier.align(Alignment.CenterHorizontally).padding(top = IrisDimens.space4)) {
+                    IncognitoBadge(Modifier.align(Alignment.CenterHorizontally).padding(top = IncognitoBadgeSpec.TOP_GAP_DP.dp)) {
                         if (ui.conversation.messages.isNotEmpty()) capsuleCloseIncognito = true else vm.stopIncognito()
                     }
                 }

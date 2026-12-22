@@ -12,7 +12,7 @@ class RecommendedV2212Test {
     @Test fun groups() {
         val all = com.iris.localai.data.RecommendedCatalog.ITEMS
         assertEquals(all.size, all.map { it.id }.toSet().size)
-        assertTrue(all.any { it.id == "taobao-mnn/Qwen3-VL-4B-Thinking-MNN" }) // 3.3.3：Opus 蒸馏去掉
+        assertFalse(all.any { it.name.startsWith("Qwen3-VL") }) // 3.3.3：Opus 蒸馏去掉；4.0.0 Beta4 第6包：Qwen3-VL 也不再推荐
         assertFalse(all.any { it.id.contains("LFM", true) || it.id.contains("9B-Claude") }) // 3.4.6：LFM 常量随 D-11 删除
         for (r in all) {
             val k = r.kind

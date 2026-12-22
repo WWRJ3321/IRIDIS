@@ -85,8 +85,6 @@ object RecommendedCatalog {
     }.toTypedArray()
     private fun qwen35(size: String, q40: Long, q4km: Long, proj: Long, purpose: String) =
         pair("Qwen3.5 $size", "unsloth/Qwen3.5-$size-GGUF", "Qwen3.5-$size", q40, q4km, purpose, "mmproj-BF16.gguf", proj, top = size != "9B")
-    private fun qwenVl(size: String, q40: Long, q4km: Long, proj: Long) =
-        pair("Qwen3-VL $size Thinking", "unsloth/Qwen3-VL-$size-Thinking-GGUF", "Qwen3-VL-$size-Thinking", q40, q4km, I18n.s(R.string.v333_vl_purpose), "mmproj-BF16.gguf", proj)
     private fun gemma4(size: String, q40: Long, q4km: Long, proj: Long, purpose: String): Array<Item> {
         val low = if (size == "12B") "12b" else size
         return pair("Gemma 4 $size", "unsloth/gemma-4-$low-it-GGUF", "gemma-4-$low-it", q40, q4km, purpose, "mmproj-BF16.gguf", proj, licence = null)
@@ -167,12 +165,7 @@ object RecommendedCatalog {
         mnn("Qwen3.5 4B", "Qwen3.5-4B-MNN", I18n.s(R.string.data_8b23d8), 2.9, top = true).v("MNN"),
         *qwen35("9B", 5_379_417_312L, 5_680_522_464L, 921_705_024L, I18n.s(R.string.data_7d4f8f)),
         mnn("Qwen3.5 9B", "Qwen3.5-9B-MNN", I18n.s(R.string.data_7d4f8f), 7.274875830).v("MNN"),
-        *qwenVl("2B", 1_056_784_544L, 1_107_411_104L, 822_540_960L),
-        mnn("Qwen3-VL 2B Thinking", "Qwen3-VL-2B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 1.475).v("MNN"),
-        *qwenVl("4B", 2_375_774_976L, 2_497_282_816L, 839_326_368L),
-        mnn("Qwen3-VL 4B Thinking", "Qwen3-VL-4B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 2.958).v("MNN"),
-        *qwenVl("8B", 4_787_334_432L, 5_027_786_016L, 1_162_569_280L),
-        mnn("Qwen3-VL 8B Thinking", "Qwen3-VL-8B-Thinking-MNN", I18n.s(R.string.v333_vl_purpose), 5.454).v("MNN"),
+        // 4.0.0 Beta4 第 6 包（RJ）：推荐去掉 Qwen3-VL 2B/4B/8B Thinking（GGUF + MNN）；魔搭镜像表保留，搜索 / 手动下载仍可用
         *pair("Spark X2.6 1.7B", "bartowski/Spark-X2.6-1.7B-GGUF", "Spark-X2.6-1.7B", 1_038_105_504L, 1_088_465_824L, I18n.s(R.string.data_7c8f8e), top = true),
         *pair("Spark X2.6 4B", "bartowski/Spark-X2.6-4B-GGUF", "Spark-X2.6-4B", 2_412_137_088L, 2_621_104_768L, I18n.s(R.string.data_aca2d5), top = true),
         // 3.5.3：南北阁 Nanbeige4.3 3B 官方 GGUF（同 nanbeige 架构，b12939 可读；Q4_K_M 为官方量化感知训练档，2026-12-12 HF / 魔搭同大小同 sha256 13e6af49…）

@@ -3037,4 +3037,8 @@
     <string name="b406_n3">Weihnachtsschnee fällt jetzt über dem Chatinhalt und verdeckt Seitenleiste und Eingabefeld nicht mehr</string>
     <string name="b406_n4">Lokale API unterstützt Tool-Aufrufe im OpenAI-Format (tools / tool_choice): Aufrufe kommen als tool_calls zurück; Anfragen ohne tools verhalten sich wie bisher</string>
     <string name="b407_n1">Der Text auf den Trennlinien „komprimiert“ und „neuer Kontext“ im Chat hat jetzt eine nur wenig größere Tippfläche, damit beim Scrollen der Kontext nicht versehentlich gelöscht wird</string>
+    <string name="b408_incog_short">Inkognito</string>
+    <string name="b408_n1">Die Inkognito-Anzeige ist jetzt eine kleine, durchscheinende „Inkognito“-Pille unter der oberen Leiste statt eines auffälligen Banners über den Nachrichten; Antippen beendet Inkognito</string>
+    <string name="b408_n2">Das ☰-Aufklappmenü reagiert direkter: Es öffnet nach 0,25 s Halten oder einem kurzen Zug nach unten; die Symbole werden beim Aufklappen sichtbar, ohne leere Fläche oder Nachfedern, und man kann schon während des Öffnens wischen – auch etwas neben der Leiste</string>
+    <string name="b408_n3">Qwen3-VL aus den empfohlenen Modellen entfernt</string>
 </resources>

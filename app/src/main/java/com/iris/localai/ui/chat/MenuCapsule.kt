@@ -81,6 +81,10 @@ import com.iris.localai.ui.theme.IrisElevation
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import kotlin.math.roundToInt
 
 /**
  * 3.5.2（I-048）：☰ 下拉胶囊的界面状态。[open] = 胶囊在；[holding] = 手指还按在 ☰ 上（按住下拖模式）；
@@ -93,23 +97,25 @@ internal class MenuCapsuleState {
     var everHovered = false
     /** ☰ 按钮在根坐标里的位置（胶囊从这里掉下来）。 */
     var anchor by mutableStateOf(Rect.Zero)
-    internal val rows = HashMap<Int, Rect>()
-    /** 竖条内容的完整高度（像素），展开动画按它插值。 */
+    /** 竖条内容实测高度（像素）；展开动画按常量算出的最终高度插值，实测更高时取实测。 */
     var contentH by mutableIntStateOf(0)
-    internal var left = 0f
-    internal var right = 0f
+    /** 1dp 的像素数（按钮手势里登记，胶囊还没组合时也能算最终布局）。 */
+    internal var dp = 0f
+    /** 竖条左边最小值（浮层根左边 + 半个页边距，浮层登记）。 */
+    internal var minLeft = 0f
     var entries: List<MenuCapsule.Entry> = emptyList()
+
+    /** 4.0.0 Beta4 第 6 包：竖条展开完成后的左边 / 顶边（根坐标），由常量现算，不等动画、不等测量。 */
+    fun finalLeft(): Float = (anchor.center.x - MenuCapsule.WIDTH_DP * dp / 2f).coerceAtLeast(minLeft)
+    fun finalTop(): Float = anchor.bottom + MenuCapsule.GAP_DP * dp
 
     fun openHolding() { open = true; holding = true; hovered = -1; everHovered = false }
     fun close() { open = false; holding = false; hovered = -1; everHovered = false }
 
     /** 手指（根坐标）移到这里：返回新的高亮行（变了才变）。 */
     fun hover(p: Offset): Int {
-        val n = entries.size
-        val tops = FloatArray(n) { rows[it]?.top ?: Float.NaN }
-        val bottoms = FloatArray(n) { rows[it]?.bottom ?: Float.NaN }
-        val enabled = BooleanArray(n) { entries[it].enabled }
-        val h = MenuCapsule.hit(p.x, p.y, left, right, tops, bottoms, enabled)
+        // 4.0.0 Beta4 第 6 包：按最终行布局命中（展开途中就能滑选），左右各放宽 16dp
+        val h = MenuCapsule.hitLayout(p.x, p.y, finalLeft(), finalTop(), dp, entries)
         if (h >= 0) everHovered = true
         hovered = h
         return h
@@ -151,7 +157,10 @@ internal fun MenuCapsuleButton(
             }
             .pointerInput(Unit) {
                 val slop = viewConfiguration.touchSlop
-                val lpt = viewConfiguration.longPressTimeoutMillis
+                // 4.0.0 Beta4 第 6 包：按住 250ms 就开（原系统长按超时）；往下拖半个 touchSlop 就拉出
+                val lpt = MenuCapsule.LONG_PRESS_MS
+                val dragSlop = MenuCapsule.dragSlop(slop)
+                state.dp = 1.dp.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val p = PressInteraction.Press(down.position)
@@ -168,7 +177,7 @@ internal fun MenuCapsuleButton(
                                 else -> {
                                     val d = ch.position - down.position
                                     when {
-                                        MenuCapsule.opensByDrag(d.x, d.y, slop) -> { ch.consume(); 2 }
+                                        MenuCapsule.opensByDrag(d.x, d.y, dragSlop) -> { ch.consume(); 2 }
                                         MenuCapsule.opensHistory(d.x, d.y, slop) -> { ch.consume(); 3 }
                                         MenuCapsule.abandons(d.x, d.y, slop) -> 1
                                         else -> -1
@@ -239,8 +248,13 @@ internal fun MenuCapsuleOverlay(
     val p = remember { Animatable(0f) }
     LaunchedEffect(state.open, reduce) {
         val target = if (state.open) 1f else 0f
+        // 4.0.0 Beta4 第 6 包（RJ「动画怪」）：不再弹性回弹；展开 180ms 减速、收起 120ms 加速，尺寸不超过终点
         if (reduce) p.snapTo(target)
-        else p.animateTo(target, if (state.open) IrisMotion.Bouncy.float() else IrisMotion.Smooth.float())
+        else p.animateTo(
+            target,
+            if (state.open) tween(MenuCapsule.OPEN_MS, easing = Easing { MenuCapsule.openEase(it) })
+            else tween(MenuCapsule.CLOSE_MS, easing = Easing { MenuCapsule.closeEase(it) }),
+        )
     }
     androidx.activity.compose.BackHandler(enabled = state.open) { state.close() }
     // 3.6.7（审查 14：展开动画每帧重组 + 重测量）：组合里只看「显不显示」，动画值只在布局 / 绘制阶段读
@@ -249,8 +263,9 @@ internal fun MenuCapsuleOverlay(
     var origin by remember { mutableStateOf(Offset.Zero) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val widthPx = with(density) { MenuCapsule.WIDTH_DP.dp.toPx() }
-    val gapPx = with(density) { MenuCapsule.GAP_DP.dp.toPx() }
     val marginPx = with(density) { IrisDimens.screenMargin.toPx() }
+    state.dp = density.density
+    val fullHPx = with(density) { MenuCapsule.contentHeightDp(entries).dp.toPx() }
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         // 背后轻压暗 + 点外面收起（只在打开时接触摸）
         Box(
@@ -264,20 +279,20 @@ internal fun MenuCapsuleOverlay(
                     } else Modifier,
                 ),
         )
-        val a = state.anchor
-        // 3.5.5：窄条对准 ☰ 正下方（居中）
-        val leftRoot = (a.center.x - widthPx / 2f).coerceAtLeast(origin.x + marginPx * 0.5f)
-        val topRoot = a.bottom + gapPx
-        state.left = leftRoot; state.right = leftRoot + widthPx
+        // 3.5.5：窄条对准 ☰ 正下方（居中）；4.0.0 Beta4 第 6 包：和手势命中共用同一套最终位置
+        state.minLeft = origin.x + marginPx * 0.5f
+        val leftRoot = state.finalLeft()
+        val topRoot = state.finalTop()
         // 3.6.3（RJ 12-14「应该像模型那些胶囊一样延展出来，而不是凭空出现」）：
-        // 不再整块缩放淡入，而是从 ☰ 按钮本身「长」出来——位置、宽高、圆角都从按钮插值到竖条，内容裁在里面、后半程渐显。
+        // 不再整块缩放淡入，而是从 ☰ 按钮本身「长」出来——位置、宽高、圆角都从按钮插值到竖条，内容裁在里面（4.0.0 Beta4 第 6 包起不再渐显，见下）。
         val radiusFull = with(density) { MenuCapsule.RADIUS_DP.dp.toPx() }
         // 位置、宽高、圆角都按当前动画值现算（只在 offset / layout / 画外框时读，不触发重组）
         fun geom(): CapsuleGeom {
             val v = p.value
             val lin = v.coerceIn(0f, 1f)
             val an = state.anchor
-            val fullH = state.contentH.toFloat().takeIf { it > 0f } ?: (an.height * 4f)
+            // 最终高度由常量算（第一帧就对，不再先按按钮 ×4 猜）
+            val fullH = maxOf(fullHPx, state.contentH.toFloat())
             val btnR = minOf(an.width, an.height) / 2f
             return CapsuleGeom(
                 left = an.left + (leftRoot - an.left) * lin,
@@ -301,21 +316,23 @@ internal fun MenuCapsuleOverlay(
                 .background(bento.card, shape)
                 .clip(shape),
         ) {
+        // 4.0.0 Beta4 第 6 包（RJ「动画怪、先出一块白」）：图标一开始就在、不再后 70% 才淡入；
+        // 内容钉在最终位置不动，外框长大时像帘子一样从上往下把它露出来（外框 clip 负责裁）。
         Column(
             Modifier
                 .wrapContentSize(Alignment.TopStart, unbounded = true)
+                .offset { val g = geom(); IntOffset((leftRoot - g.left).roundToInt(), (topRoot - g.top).roundToInt()) }
                 .width(MenuCapsule.WIDTH_DP.dp)
                 .onSizeChanged { state.contentH = it.height }
-                .graphicsLayer { alpha = ((p.value - 0.3f) / 0.7f).coerceIn(0f, 1f) }
                 .padding(MenuCapsule.PAD_DP.dp),
         ) {
             entries.forEachIndexed { i, e ->
                 if (MenuCapsule.dividerBefore(entries, i)) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(1.dp).background(c.outline.copy(alpha = 0.5f)))
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = MenuCapsule.DIVIDER_PAD_DP.dp).height(MenuCapsule.DIVIDER_LINE_DP.dp).background(c.outline.copy(alpha = 0.5f)))
                 }
                 CapsuleRow(
                     e, incognito, highlighted = state.hovered == i, accent = accent,
-                    modifier = Modifier.onGloballyPositioned { state.rows[i] = it.boundsInRoot() },
+                    modifier = Modifier,
                     onClick = { if (state.open && !state.holding && e.enabled) { state.close(); onPick(e) } },
                 )
             }
@@ -380,21 +397,30 @@ private fun CapsuleRow(
     }
 }
 
-/** 无痕模式时顶栏下方的明显标识：一枚强调色胶囊「无痕模式 · 不保存记录」，点一下关闭无痕。 */
+/**
+ * 无痕模式时顶栏下方的标识。4.0.0 Beta4 第 6 包（RJ「太显眼、盖住消息」）：从实心强调色大胶囊
+ * 「无痕模式 · 不保存记录」改成一枚安静的半透明玻璃小胶囊：灰色 14dp 图标 +「无痕」，高约 22dp；
+ * 完整说明留给读屏（contentDescription）。点一下仍关闭无痕（同样的确认逻辑）。
+ */
 @Composable
 internal fun IncognitoBadge(modifier: Modifier = Modifier, onClose: () -> Unit) {
-    val bento = bentoColors()
-    val accent = Color(AccentFill.onWhite(bento.accent.toArgb().toLong() and 0xFFFFFFFFL))
+    val c = Iris.colors
+    val full = I18n.s(R.string.cap352_badge)
     Row(
         modifier
+            .height(IncognitoBadgeSpec.HEIGHT_DP.dp)
+            .glassSurface(CircleShape, elevation = 0.dp)
             .clip(CircleShape)
-            .background(accent)
-            .clickable(onClickLabel = I18n.s(R.string.cap352_incog_off), onClick = onClose)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .clickable(onClickLabel = I18n.s(R.string.cap352_incog_off), role = Role.Button, onClick = onClose)
+            .semantics { contentDescription = full }
+            .padding(horizontal = IncognitoBadgeSpec.PAD_H_DP.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.VisibilityOff, null, tint = Color.White, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(I18n.s(R.string.cap352_badge), style = IrisType.caption, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Outlined.VisibilityOff, null, tint = c.textSecondary, modifier = Modifier.size(IncognitoBadgeSpec.ICON_DP.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(
+            I18n.s(R.string.b408_incog_short), style = IrisType.micro, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }

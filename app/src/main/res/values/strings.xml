@@ -3038,4 +3038,8 @@
     <string name="b406_n3">圣诞雪改在对话内容上方飘，不再盖住侧边栏和输入框</string>
     <string name="b406_n4">本地 API 支持 OpenAI 格式的工具调用（tools / tool_choice）：模型要调用时返回 tool_calls，不带 tools 的请求和以前完全一样</string>
     <string name="b407_n1">对话里「已压缩」「新上下文」分隔线上的文字，点击范围收紧到只比文字大一点，滑动时不容易误点清空上下文</string>
+    <string name="b408_incog_short">无痕</string>
+    <string name="b408_n1">无痕模式的标识改成顶栏下一枚半透明小胶囊「无痕」，不再用大块强调色盖住消息；点一下仍可关闭无痕</string>
+    <string name="b408_n2">☰ 下拉菜单更跟手：按住 0.25 秒就弹出，往下轻拖一点就拉出；图标一开始就在、随菜单展开露出，不再先冒一块空白也不回弹；菜单还在展开时就能滑选，手指偏出窄条一点也算</string>
+    <string name="b408_n3">推荐模型去掉 Qwen3-VL</string>
 </resources>

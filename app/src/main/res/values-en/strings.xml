@@ -3037,4 +3037,8 @@
     <string name="b406_n3">Christmas snow now falls over the chat content, no longer covering the sidebar or the input bar</string>
     <string name="b406_n4">Local API supports OpenAI-style tool calling (tools / tool_choice): the model\'s calls come back as tool_calls; requests without tools work exactly as before</string>
     <string name="b407_n1">The text on the \"compressed\" and \"new context\" dividers in a chat now has a tap area only slightly larger than the text, so scrolling no longer clears the context by accident</string>
+    <string name="b408_incog_short">Incognito</string>
+    <string name="b408_n1">The incognito indicator is now a small translucent \"Incognito\" pill under the top bar instead of a loud accent banner over your messages; tap it to turn incognito off</string>
+    <string name="b408_n2">The ☰ pull-down menu feels more responsive: it opens after a 0.25 s hold or a short drag down; icons are revealed as it unfolds with no blank flash or bounce, and you can slide to pick while it is still opening, even slightly outside the strip</string>
+    <string name="b408_n3">Qwen3-VL removed from the recommended models</string>
 </resources>
