@@ -27,17 +27,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.DriveFileRenameOutline
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.iris.localai.ui.icons.IrisIcons
 
 /** pure helpers of the 文件 page (unit-tested). */
 object FilesOps {
@@ -194,7 +184,7 @@ fun FilesPage(onBack: () -> Unit) {
     }
 
     SubpageScaffold(I18n.s(R.string.chat_2a0c47), onBack, scrollUnder = false, actions = {
-        PressableIcon(Icons.AutoMirrored.Outlined.Undo, I18n.s(R.string.agent_e9f3fb), enabled = undoCount > 0) {
+        PressableIcon(IrisIcons.Undo, I18n.s(R.string.agent_e9f3fb), enabled = undoCount > 0) {
             scope.launch {
                 message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
                 agent.changed()
@@ -221,12 +211,12 @@ fun FilesPage(onBack: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter, vertical = IrisDimens.space4)) {
                     IrisButton(
-                        I18n.s(R.string.agent_8d9a07), onClick = { importer.launch(arrayOf("*/*")) }, icon = Icons.Outlined.Add,
+                        I18n.s(R.string.agent_8d9a07), onClick = { importer.launch(arrayOf("*/*")) }, icon = IrisIcons.Plus,
                         style = IrisButtonStyle.Tonal, compact = true,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = IrisDimens.space4))
                     IrisButton(
-                        I18n.s(R.string.agent_f3a485), onClick = { newFolder = true }, icon = Icons.Outlined.CreateNewFolder,
+                        I18n.s(R.string.agent_f3a485), onClick = { newFolder = true }, icon = IrisIcons.FolderPlus,
                         style = IrisButtonStyle.Tonal, compact = true,
                     )
                 }
@@ -237,7 +227,7 @@ fun FilesPage(onBack: () -> Unit) {
                     EmptyState(
                         title = if (rel.isEmpty()) I18n.s(R.string.agent_e83b67) else I18n.s(R.string.agent_e96910),
                         message = I18n.s(R.string.agent_1b4e0b),
-                        icon = Icons.Outlined.FolderOpen,
+                        icon = IrisIcons.Folder,
                         modifier = Modifier.padding(top = 48.dp),
                     )
                 }
@@ -254,18 +244,18 @@ fun FilesPage(onBack: () -> Unit) {
                     if (!first) Divider()
                     SettingsRow(
                         it.name,
-                        icon = if (it.dir) Icons.Outlined.Folder else Icons.Outlined.Description,
+                        icon = if (it.dir) IrisIcons.Folder else IrisIcons.FileText,
                         subtitle = (if (it.dir) I18n.s(R.string.agent_b5d2d7, it.children) else FilesOps.size(it.size)) + " · " +
                             java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(it.modified)),
                         subtitleMaxLines = 1,
                         onClick = { if (it.dir) rel = it.path else viewing = it },
                         trailing = {
                             Box {
-                                PressableIcon(Icons.Outlined.MoreVert, I18n.s(R.string.agent_ea320a, it.name), size = 40.dp, iconSize = IrisDimens.space20) { menuFor = it.path }
+                                PressableIcon(IrisIcons.More, I18n.s(R.string.agent_ea320a, it.name), size = 40.dp, iconSize = IrisDimens.space20) { menuFor = it.path }
                                 IrisMenu(expanded = menuFor == it.path, onDismiss = { menuFor = null }) {
-                                    IrisMenuItem(I18n.s(R.string.chat_c8ce4b), Icons.Outlined.DriveFileRenameOutline) { menuFor = null; renaming = it }
-                                    if (!it.dir) IrisMenuItem(I18n.s(R.string.agent_961d7f), Icons.Outlined.FileUpload) { menuFor = null; exporting = it; exportLauncher.launch(it.name) }
-                                    IrisMenuItem(I18n.s(R.string.chat_2f4aad), Icons.Outlined.DeleteOutline, destructive = true) { menuFor = null; deleting = it }
+                                    IrisMenuItem(I18n.s(R.string.chat_c8ce4b), IrisIcons.Rename) { menuFor = null; renaming = it }
+                                    if (!it.dir) IrisMenuItem(I18n.s(R.string.agent_961d7f), IrisIcons.Upload) { menuFor = null; exporting = it; exportLauncher.launch(it.name) }
+                                    IrisMenuItem(I18n.s(R.string.chat_2f4aad), IrisIcons.Trash, destructive = true) { menuFor = null; deleting = it }
                                 }
                             }
                         },

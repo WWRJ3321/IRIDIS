@@ -26,11 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckBox
-import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +66,7 @@ import com.iris.localai.ui.theme.LocalChatTextScale
 import com.iris.localai.ui.theme.chatScaled
 import com.iris.localai.ui.theme.clipDraw
 import kotlinx.coroutines.delay
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * Renders Markdown. While [streaming], parsing is incremental (only the tail after the last
@@ -197,7 +193,7 @@ private fun Block(block: MdBlock, c: IrisColors, color: androidx.compose.ui.grap
                     modifier = Modifier.widthIn(min = 22.dp),
                 )
                 else -> Icon(
-                    if (block.checked) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank, null,
+                    if (block.checked) IrisIcons.CheckboxOn else IrisIcons.CheckboxOff, null,
                     tint = c.textSecondary, modifier = Modifier.padding(top = IrisDimens.space4, end = IrisDimens.space6).size(18.dp),
                 )
             }
@@ -258,7 +254,7 @@ private fun CodeBlock(block: MdBlock.Code, c: IrisColors) {
                 fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f),
             )
             PressableIcon(
-                if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                if (copied) IrisIcons.Check else IrisIcons.Copy,
                 contentDescription = if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.markdown_224996), size = 36.dp, iconSize = IrisDimens.space16, tint = c.textSecondary,
             ) {
                 clipboard.setText(AnnotatedString(block.code))

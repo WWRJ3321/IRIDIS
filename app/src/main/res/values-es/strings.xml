@@ -3041,4 +3041,5 @@
     <string name="b408_n1">El indicador de incógnito ahora es una pequeña píldora translúcida «Incógnito» bajo la barra superior, en lugar de un banner llamativo sobre los mensajes; tócala para salir del modo incógnito</string>
     <string name="b408_n2">El menú desplegable ☰ responde mejor: se abre tras mantener 0,25 s o arrastrar un poco hacia abajo; los iconos aparecen mientras se despliega, sin hueco en blanco ni rebote, y puedes deslizar para elegir mientras aún se abre, aunque el dedo se salga un poco de la franja</string>
     <string name="b408_n3">Qwen3-VL se quitó de los modelos recomendados</string>
+    <string name="b409_n1">Iconos redondeados totalmente nuevos</string>
 </resources>

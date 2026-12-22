@@ -37,12 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.StopCircle
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -183,8 +177,8 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     trailing = {
                         when (preview) {
                             SettingsViewModel.Preview.Loading -> TypingDots()
-                            SettingsViewModel.Preview.Playing -> Icon(Icons.Outlined.StopCircle, I18n.s(R.string.settings_d22e11), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
-                            else -> Icon(Icons.Outlined.PlayArrow, I18n.s(R.string.settings_f4a352), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
+                            SettingsViewModel.Preview.Playing -> Icon(IrisIcons.StopCircle, I18n.s(R.string.settings_d22e11), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
+                            else -> Icon(IrisIcons.Play, I18n.s(R.string.settings_f4a352), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
                         }
                     },
                 )
@@ -528,7 +522,7 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
                         status.addresses.forEachIndexed { i, a ->
                             if (i > 0) Divider()
                             SettingsRow(a, trailing = {
-                                PressableIcon(Icons.Outlined.ContentCopy, I18n.s(R.string.settings_d4bf75), iconSize = 18.dp, tint = c.textSecondary, haptic = true) {
+                                PressableIcon(IrisIcons.Copy, I18n.s(R.string.settings_d4bf75), iconSize = 18.dp, tint = c.textSecondary, haptic = true) {
                                     clipboard.setText(AnnotatedString(a))
                                 }
                             })
@@ -540,7 +534,7 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     val example = I18n.s(R.string.settings_e767f5, base, auth)
                     CodeSurface(example, Modifier.padding(horizontal = IrisDimens.groupGutter))
                     Row(Modifier.padding(start = IrisDimens.space8, top = IrisDimens.space4), verticalAlignment = Alignment.CenterVertically) {
-                        IrisButton(I18n.s(R.string.settings_d8a8a4), { clipboard.setText(AnnotatedString(example)) }, style = IrisButtonStyle.Text, compact = true, icon = Icons.Outlined.ContentCopy)
+                        IrisButton(I18n.s(R.string.settings_d8a8a4), { clipboard.setText(AnnotatedString(example)) }, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.Copy)
                     }
                     // 多模态端点
                     Text(I18n.s(R.string.api264_more), style = IrisType.caption, color = c.textTertiary,
@@ -611,7 +605,7 @@ private fun ZonosPick(title: String, sub: String, selected: Boolean, onClick: ()
             Text(title, style = IrisType.body, color = c.text)
             if (sub.isNotEmpty()) Text(sub, style = IrisType.secondary, color = c.textSecondary)
         }
-        if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
+        if (selected) Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
     }
 }
 

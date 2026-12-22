@@ -36,9 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -563,7 +560,7 @@ private fun BackendRow(
                 Text(I18n.s(R.string.chat_4403fc), style = IrisType.labelSmall, color = Iris.colors.accent, modifier = Modifier.clickable(onClick = trailingAction).padding(IrisDimens.space8))
             }
             Box(Modifier.size(IrisDimens.iconLarge), contentAlignment = Alignment.Center) {
-                SelectCheck(selected) { Icon(Icons.Outlined.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium)) }
+                SelectCheck(selected) { Icon(IrisIcons.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium)) }
             }
         }
     }

@@ -30,13 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +59,7 @@ import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /** Chinese status words of a step card (unit-tested). */
 object StepText {
@@ -151,10 +145,10 @@ private fun StepFoldRow(text: String, expanded: Boolean, onClick: () -> Unit) {
             .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Build, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
+        Icon(IrisIcons.Tool, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         Text(text, style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
+        Icon(IrisIcons.ChevronDown, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
     }
 }
 
@@ -170,11 +164,11 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
     // A plan step never shows the model-facing text ("# Current plan …"); only its checklist.
     val expandable = if (planStep) plan != null else step.detail.isNotBlank()
     val (icon, tint) = when (step.status) {
-        StepStatus.OK -> Icons.Outlined.CheckCircle to c.accent
-        StepStatus.ERROR -> Icons.Outlined.ErrorOutline to c.danger
-        StepStatus.DENIED -> Icons.Outlined.Block to c.textTertiary
-        StepStatus.ASKING -> Icons.AutoMirrored.Outlined.HelpOutline to c.accent
-        StepStatus.RUNNING -> Icons.Outlined.Build to c.textSecondary
+        StepStatus.OK -> IrisIcons.CheckCircle to c.accent
+        StepStatus.ERROR -> IrisIcons.Error to c.danger
+        StepStatus.DENIED -> IrisIcons.Block to c.textTertiary
+        StepStatus.ASKING -> IrisIcons.Help to c.accent
+        StepStatus.RUNNING -> IrisIcons.Tool to c.textSecondary
     }
     // the moment a step finishes it says so — the icon pops with a light tick, a failure
     // shakes with a heavier one (iOS-style "it worked / it didn't").
@@ -216,7 +210,7 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
             else Text(StepText.status(step.status), style = IrisType.caption, color = tint, maxLines = 1, softWrap = false)
             if (expandable) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph,
+                    IrisIcons.ChevronDown, null, tint = c.glyph,
                     modifier = Modifier.padding(start = IrisDimens.space2).size(IrisDimens.space16).graphicsLayer { rotationZ = turn },
                 )
             }
@@ -324,7 +318,7 @@ fun AgentPermissionPill(toolLabel: String, bottom: androidx.compose.ui.unit.Dp, 
                 .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = c.onAccent, modifier = Modifier.size(IrisDimens.space16).pulse(true, min = 0.5f))
+            Icon(IrisIcons.Help, null, tint = c.onAccent, modifier = Modifier.size(IrisDimens.space16).pulse(true, min = 0.5f))
             Spacer(Modifier.width(IrisDimens.space6))
             Text(
                 I18n.s(R.string.ask245_pill, toolLabel), style = IrisType.labelSmall, color = c.onAccent,

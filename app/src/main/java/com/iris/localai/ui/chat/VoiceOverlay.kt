@@ -38,11 +38,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -86,6 +81,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import com.iris.localai.ui.icons.IrisIcons
 
 /** Full-screen hands-free voice conversation, ChatGPT-voice style. */
 @Composable
@@ -291,7 +287,7 @@ fun VoiceOverlay(
             ) {
                 VoiceControl(if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1)) {
                     PressableIcon(
-                        if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1),
+                        if (muted) IrisIcons.MicOff else IrisIcons.Mic, if (muted) I18n.s(R.string.chat_6e1019) else I18n.s(R.string.chat_351cb1),
                         size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp,
                         background = if (muted) c.text else c.surfaceVariant,
                         tint = if (muted) c.chatBackground else c.text,
@@ -299,13 +295,13 @@ fun VoiceOverlay(
                 }
                 VoiceControl(I18n.s(R.string.chat_7c1e51)) {
                     PressableIcon(
-                        Icons.Outlined.PanTool, I18n.s(R.string.chat_7c1e51), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp, background = c.surfaceVariant,
+                        IrisIcons.Hand, I18n.s(R.string.chat_7c1e51), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp, background = c.surfaceVariant,
                         enabled = state.phase == VoicePhase.SPEAKING || state.phase == VoicePhase.THINKING,
                     ) { vm.voice.interrupt() }
                 }
                 VoiceControl(I18n.s(R.string.chat_12f1d7)) {
                     PressableIcon(
-                        Icons.Outlined.Close, I18n.s(R.string.chat_137760), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp,
+                        IrisIcons.Close, I18n.s(R.string.chat_137760), size = VoiceLayout.BUTTON_DP.dp, iconSize = VoiceLayout.ICON_DP.dp,
                         background = c.danger, tint = Color.White, haptic = true, onClick = onClose,
                     )
                 }

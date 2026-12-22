@@ -20,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -200,7 +197,7 @@ private fun FileRow(f: Found, onOpen: () -> Unit, onShare: () -> Unit, onDelete:
                 when (f.ref.group) {
                     ChatFiles.Group.IMAGE -> IrisIcons.Image
                     ChatFiles.Group.MEDIA -> IrisIcons.Voice
-                    ChatFiles.Group.DOC -> IrisIcons.File
+                    ChatFiles.Group.DOC -> IrisIcons.FileText
                     ChatFiles.Group.WORKSPACE -> IrisIcons.Folder
                 }, null, tint = c.textSecondary, modifier = Modifier.size(20.dp),
             )
@@ -213,8 +210,8 @@ private fun FileRow(f: Found, onOpen: () -> Unit, onShare: () -> Unit, onDelete:
                 style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1,
             )
         }
-        PressableIcon(Icons.Outlined.IosShare, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { onShare() }
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.b370_files_delete), size = 40.dp, iconSize = 20.dp) { onDelete() }
+        PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { onShare() }
+        PressableIcon(IrisIcons.Trash, I18n.s(R.string.b370_files_delete), size = 40.dp, iconSize = 20.dp) { onDelete() }
     }
 }
 

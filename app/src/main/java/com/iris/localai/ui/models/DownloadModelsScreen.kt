@@ -44,15 +44,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +54,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -324,9 +314,9 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
                         query, { query = it }, singleLine = true,
                         textStyle = IrisType.body.copy(color = c.text),
                         placeholder = { Text(SearchText.HINT, style = IrisType.body, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium)) },
+                        leadingIcon = { Icon(IrisIcons.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium)) },
                         trailingIcon = if (query.isNotEmpty()) ({
-                            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_288f0c)) { query = ""; DownloadText.modeOf(tab)?.let { vm.browse(it, "") } }
+                            PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_288f0c)) { query = ""; DownloadText.modeOf(tab)?.let { vm.browse(it, "") } }
                         }) else null,
                         shape = IrisRadius.pillShape,
                         colors = com.iris.localai.ui.components.irisTextFieldColors(),
@@ -409,7 +399,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
                                 if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.models_2c77b8, all.size),
                                 { expanded = if (open) expanded - sec else expanded + sec },
                                 style = IrisButtonStyle.Text, compact = true,
-                                icon = Icons.Outlined.ExpandMore,
+                                icon = IrisIcons.ChevronDown,
                                 modifier = Modifier.padding(horizontal = IrisDimens.space8),
                             )
                         }
@@ -436,7 +426,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
                     Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                         Text(SourceText.IMPORT_HINT, style = IrisType.secondary, color = c.textSecondary)
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                            IrisButton(SourceText.IMPORT, importFile, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Add)
+                            IrisButton(SourceText.IMPORT, importFile, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Plus)
                             IrisButton(I18n.s(R.string.models_238420), { folderPicker.launch(null) }, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Folder)
                         }
                         Text(SourceText.AUTO_SWITCH, style = IrisType.caption, color = c.textTertiary)
@@ -456,7 +446,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
                         val hidden = search.hits.count { !GgufSearch.listed(it, false) }
                         if (hidden > 0 || showAll) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = IrisDimens.space4)) {
                             Text(if (showAll) I18n.s(R.string.v331_dl_all_on) else I18n.s(R.string.v331_dl_hidden, hidden), style = IrisType.caption, color = c.textTertiary, modifier = Modifier.weight(1f))
-                            com.iris.localai.ui.components.ToggleChip(I18n.s(R.string.v331_dl_show_all), Icons.Outlined.FilterList, showAll) { showAll = !showAll }
+                            com.iris.localai.ui.components.ToggleChip(I18n.s(R.string.v331_dl_show_all), IrisIcons.Filter, showAll) { showAll = !showAll }
                         }
                     }
                 }
@@ -641,8 +631,8 @@ private fun DownloadBlock(s: RecStatus, onPause: () -> Unit, onRetry: () -> Unit
         is RecStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
             SelectionContainer { Text(s.reason, style = IrisType.caption, color = c.danger) }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                IrisButton(SourceText.RETRY_OTHER, onRetry, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Refresh)
-                IrisButton(SourceText.IMPORT, onImport, style = IrisButtonStyle.Text, compact = true, icon = Icons.Outlined.Add)
+                IrisButton(SourceText.RETRY_OTHER, onRetry, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Reload)
+                IrisButton(SourceText.IMPORT, onImport, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.Plus)
             }
         }
         else -> Unit
@@ -740,7 +730,7 @@ private fun RecDetailSheet(
 @Composable
 internal fun StarButton(on: Boolean, onClick: () -> Unit) {
     PressableIcon(
-        if (on) Icons.Filled.Star else Icons.Outlined.StarBorder,
+        if (on) IrisIcons.StarFill else IrisIcons.Star,
         if (on) I18n.s(R.string.v340_fav_remove) else I18n.s(R.string.v340_fav_add),
         tint = if (on) Iris.colors.accent else Iris.colors.textSecondary,
         onClick = onClick,

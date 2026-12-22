@@ -92,7 +92,7 @@ internal fun systemIcon(s: SystemFolder): ImageVector = when (s) {
 }
 
 
-internal fun entryIcon(e: FileEntry): ImageVector = e.system?.let(::systemIcon) ?: if (e.isDir) IrisIcons.Folder else IrisIcons.File
+internal fun entryIcon(e: FileEntry): ImageVector = e.system?.let(::systemIcon) ?: if (e.isDir) IrisIcons.Folder else IrisIcons.FileText
 
 private val timeFormat = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
 

@@ -28,8 +28,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -146,7 +144,7 @@ internal fun InAppGallery(room: Int, onPick: (List<Uri>) -> Unit, onSystem: () -
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
-                PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_625fb2), tint = c.text) { onCancel() }
+                PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_625fb2), tint = c.text) { onCancel() }
                 Text(I18n.s(R.string.b360_gallery_title), style = IrisType.title, color = c.text, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 Text(
                     I18n.s(R.string.b360_system_gallery), style = IrisType.label, color = c.accent,

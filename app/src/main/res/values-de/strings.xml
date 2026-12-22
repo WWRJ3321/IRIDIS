@@ -3041,4 +3041,5 @@
     <string name="b408_n1">Die Inkognito-Anzeige ist jetzt eine kleine, durchscheinende „Inkognito“-Pille unter der oberen Leiste statt eines auffälligen Banners über den Nachrichten; Antippen beendet Inkognito</string>
     <string name="b408_n2">Das ☰-Aufklappmenü reagiert direkter: Es öffnet nach 0,25 s Halten oder einem kurzen Zug nach unten; die Symbole werden beim Aufklappen sichtbar, ohne leere Fläche oder Nachfedern, und man kann schon während des Öffnens wischen – auch etwas neben der Leiste</string>
     <string name="b408_n3">Qwen3-VL aus den empfohlenen Modellen entfernt</string>
+    <string name="b409_n1">Komplett neue, abgerundete Symbole</string>
 </resources>

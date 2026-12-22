@@ -43,7 +43,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
-import androidx.compose.material.icons.outlined.DragHandle
 import android.app.Application
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,15 +77,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -595,7 +585,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
     SubpageScaffold(
         title = ModelsText.TITLE,
         onBack = onBack,
-        actions = { PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.models_694fc5)) { vm.refresh() } },
+        actions = { PressableIcon(IrisIcons.Reload, I18n.s(R.string.models_694fc5)) { vm.refresh() } },
     ) {
         val listState = rememberLazyListState()
         TrackTopBarScroll(listState)
@@ -613,12 +603,12 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                     if (vm.mnnSupported) {
                         IrisButton(
                             DownloadText.TITLE, onClick = onOpenDownload,
-                            icon = Icons.Outlined.CloudDownload, modifier = Modifier.fillMaxWidth().tourTarget(TourId.DOWNLOAD),
+                            icon = IrisIcons.CloudDownload, modifier = Modifier.fillMaxWidth().tourTarget(TourId.DOWNLOAD),
                         )
                         Row(Modifier.padding(top = IrisDimens.space8).tourTarget(TourId.IMPORT), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                             IrisButton(
                                 I18n.s(R.string.models_c60fdb), onClick = { picker.launch(arrayOf("*/*")) },
-                                enabled = !import.active, style = IrisButtonStyle.Tonal, icon = Icons.Outlined.Add,
+                                enabled = !import.active, style = IrisButtonStyle.Tonal, icon = IrisIcons.Plus,
                                 modifier = Modifier.weight(1f),
                             )
                             IrisButton(
@@ -630,7 +620,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                     } else {
                         IrisButton(
                             I18n.s(R.string.models_c60fdb), onClick = { picker.launch(arrayOf("*/*")) },
-                            enabled = !import.active, icon = Icons.Outlined.Add,
+                            enabled = !import.active, icon = IrisIcons.Plus,
                             modifier = Modifier.fillMaxWidth().tourTarget(TourId.IMPORT),
                         )
                     }
@@ -894,7 +884,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.material3.Icon(
-            Icons.Outlined.DragHandle, I18n.s(R.string.models_138a26), tint = c.glyph,
+            IrisIcons.DragHandle, I18n.s(R.string.models_138a26), tint = c.glyph,
             modifier = dragHandle.size(40.dp).padding(IrisDimens.space8),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(IrisDimens.space2)) {
@@ -935,8 +925,8 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
             loading -> Text(I18n.s(R.string.models_fb4ca1), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8).pulse())
             else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !mtkGone && !busy && state !is EngineState.Loading)
         }
-        PressableIcon(Icons.Outlined.Tune, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
+        PressableIcon(IrisIcons.Settings, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
+        PressableIcon(IrisIcons.Trash, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
     }
 }
 

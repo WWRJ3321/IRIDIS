@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -63,6 +60,7 @@ import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 /** 3.3.6：设置 › 外部模型——OpenAI 兼容的在线模型（地址 + 密钥 + 模型名）。 */
 @Composable
@@ -78,7 +76,7 @@ fun RemoteModelsPage(onBack: () -> Unit) {
     SubpageScaffold(I18n.s(R.string.rm336_title), onBack) {
         ScrollBody {
             Spacer(Modifier.height(IrisDimens.space8))
-            IrisButton(I18n.s(R.string.rm336_add), { adding = true }, icon = Icons.Outlined.Add, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
+            IrisButton(I18n.s(R.string.rm336_add), { adding = true }, icon = IrisIcons.Plus, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
             if (providers.isEmpty()) {
                 Text(I18n.s(R.string.rm336_empty), style = IrisType.secondary, color = c.textTertiary, modifier = Modifier.padding(horizontal = IrisDimens.groupGutter + IrisDimens.rowPadding, vertical = IrisDimens.space16))
             }
@@ -223,7 +221,7 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(m, style = IrisType.body, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Box(Modifier.size(18.dp)) { if (on) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(18.dp)) }
+                        Box(Modifier.size(18.dp)) { if (on) Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.size(18.dp)) }
                     }
                 }
             }

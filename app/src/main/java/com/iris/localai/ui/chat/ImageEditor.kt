@@ -21,11 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.Crop
-import androidx.compose.material.icons.outlined.RotateLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +53,7 @@ import com.iris.localai.ui.theme.IrisFontSize
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
+import com.iris.localai.ui.icons.IrisIcons
 
 /** geometry of the picture editor (crop box, view ↔ picture mapping). Pure, unit-tested. */
 object ImageEditMath {
@@ -326,11 +322,11 @@ internal fun ImageEditor(source: Bitmap, onCancel: () -> Unit, onDone: (Bitmap) 
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ToolButton(Icons.Outlined.Crop, I18n.s(R.string.img262_crop), tool == EditTool.CROP) { pick(EditTool.CROP) }
-                ToolButton(Icons.Outlined.RotateLeft, I18n.s(R.string.img262_rotate), false) { commit(ImageEditOps.rotateLeft(bake())); tool = null }
-                ToolButton(Icons.Outlined.Brush, I18n.s(R.string.img262_draw), tool == EditTool.DRAW) { pick(EditTool.DRAW) }
+                ToolButton(IrisIcons.Crop, I18n.s(R.string.img262_crop), tool == EditTool.CROP) { pick(EditTool.CROP) }
+                ToolButton(IrisIcons.RotateLeft, I18n.s(R.string.img262_rotate), false) { commit(ImageEditOps.rotateLeft(bake())); tool = null }
+                ToolButton(IrisIcons.Brush, I18n.s(R.string.img262_draw), tool == EditTool.DRAW) { pick(EditTool.DRAW) }
                 ToolButton(
-                    Icons.AutoMirrored.Outlined.Undo, I18n.s(R.string.img262_undo), false,
+                    IrisIcons.Undo, I18n.s(R.string.img262_undo), false,
                     enabled = strokes.isNotEmpty() || history.size > 1,
                 ) {
                     if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex)

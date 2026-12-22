@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +55,7 @@ import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.softShadow
 import com.iris.localai.ui.theme.clipDraw
+import com.iris.localai.ui.icons.IrisIcons
 
 /*
  * design kit (Kimi-like): floating round buttons and pills with one soft shadow, 20 dp
@@ -201,7 +200,7 @@ fun IrisTopBar(
         ) {
             TitleLoadPill(title, Modifier.padding(top = barPad).padding(horizontal = sideInset).then(titleModifier))
             Row(Modifier.fillMaxWidth().padding(top = barPad), verticalAlignment = Alignment.CenterVertically) {
-                FloatingIconButton(Icons.AutoMirrored.Outlined.ArrowBack, I18n.s(R.string.components_5f4112), onClick = onBack)
+                FloatingIconButton(IrisIcons.ArrowLeft, I18n.s(R.string.components_5f4112), onClick = onBack)
                 Spacer(Modifier.weight(1f))
                 var hasActions by remember { mutableStateOf(false) }
                 CompositionLocalProvider(LocalPressableIconSize provides IrisDimens.floatingButton) {

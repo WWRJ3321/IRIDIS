@@ -62,25 +62,9 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Api
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.DriveFileRenameOutline
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -384,7 +368,7 @@ fun HistoryDrawer(
                         .padding(horizontal = IrisDimens.space4),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_6be271), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.text) { selected = emptySet() }
+                    PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_6be271), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.text) { selected = emptySet() }
                     Text(I18n.s(R.string.chat_1e06ae, shownCount), style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = IrisDimens.space4))
                     IrisButton(
                         if (all) I18n.s(R.string.chat_101195) else I18n.s(R.string.chat_66eeac),
@@ -491,7 +475,7 @@ fun HistoryDrawer(
                 EmptyState(
                     title = if (query.isBlank()) I18n.s(R.string.chat_48abff) else I18n.s(R.string.chat_192363),
                     message = if (query.isBlank()) I18n.s(R.string.chat_9502a9) else I18n.s(R.string.chat_4000cb),
-                    icon = if (query.isBlank()) Icons.Outlined.Forum else Icons.Outlined.SearchOff,
+                    icon = if (query.isBlank()) IrisIcons.Chat else IrisIcons.SearchOff,
                     modifier = Modifier.padding(top = IrisDimens.space32),
                 )
             } else {
@@ -776,13 +760,13 @@ fun HistoryDrawer(
                     for (a in DrawerBento.SELECTS) {
                         val on = selecting && DrawerBento.enabled(a, chosen.size)
                         when (a) {
-                            DrawerBento.Select.PIN -> SelectAction(Icons.Outlined.PushPin, if (allPinned) I18n.s(R.string.chat_84e4fa) else I18n.s(R.string.chat_3d43ff), on, bento.tile, modifier = w) {
+                            DrawerBento.Select.PIN -> SelectAction(IrisIcons.Pin, if (allPinned) I18n.s(R.string.chat_84e4fa) else I18n.s(R.string.chat_3d43ff), on, bento.tile, modifier = w) {
                                 chosen.forEach { if (it.pinned == allPinned) onPin(it.id, !allPinned) }
                                 selected = emptySet()
                             }
                             // 分享 / 导出 the chosen conversations (Markdown / TXT / JSON, one file).
                             DrawerBento.Select.SHARE -> Box(w) {
-                                SelectAction(Icons.Outlined.Share, I18n.s(R.string.ex263_share), on, bento.tile, modifier = Modifier.fillMaxSize()) { exportMenu = true }
+                                SelectAction(IrisIcons.Share, I18n.s(R.string.ex263_share), on, bento.tile, modifier = Modifier.fillMaxSize()) { exportMenu = true }
                                 IrisMenu(exportMenu, onDismiss = { exportMenu = false }) {
                                     for (f in ChatExport.Format.entries) {
                                         IrisMenuItem(ExportText.label(f), null) {
@@ -791,10 +775,10 @@ fun HistoryDrawer(
                                     }
                                 }
                             }
-                            DrawerBento.Select.RENAME -> SelectAction(Icons.Outlined.DriveFileRenameOutline, I18n.s(R.string.chat_c8ce4b), on, bento.tile, modifier = w) {
+                            DrawerBento.Select.RENAME -> SelectAction(IrisIcons.Rename, I18n.s(R.string.chat_c8ce4b), on, bento.tile, modifier = w) {
                                 renaming = chosen.first(); selected = emptySet()
                             }
-                            DrawerBento.Select.DELETE -> SelectAction(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), on, bento.tile, destructive = true, modifier = w) { deletingMany = true }
+                            DrawerBento.Select.DELETE -> SelectAction(IrisIcons.Trash, I18n.s(R.string.chat_2f4aad), on, bento.tile, destructive = true, modifier = w) { deletingMany = true }
                         }
                     }
                 }
@@ -952,7 +936,7 @@ private fun NewChatBar(b: BentoColors, onNewChat: () -> Unit) {
     ) {
         // 内部小方块圆角再同心一档（16 − 6 = 10）
         Box(Modifier.size(DrawerBento.NEW_ICON_DP.dp).clip(RoundedCornerShape(10.dp)).background(b.accent), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.EditNote, null, tint = Color.White, modifier = Modifier.size(IrisDimens.iconSmall))
+            Icon(IrisIcons.NewChat, null, tint = Color.White, modifier = Modifier.size(IrisDimens.iconSmall))
         }
         Spacer(Modifier.width(IrisDimens.space8))
         // 3.5.1 第 4 包：右卡放宽 + 短字，一行放得下；万一还放不下（超大字号）FitText 先缩字号再省略，绝不换行
@@ -1089,7 +1073,7 @@ private fun HistoryHeader(
                 .padding(horizontal = IrisDimens.space8, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.DeleteOutline, label, tint = fg, modifier = Modifier.size(IrisDimens.iconSmall))
+            Icon(IrisIcons.Trash, label, tint = fg, modifier = Modifier.size(IrisDimens.iconSmall))
             if (trashCount > 0) {
                 Spacer(Modifier.width(IrisDimens.space4))
                 Text(trashCount.toString(), style = IrisType.caption, color = if (trashMode) Color.White else c.textSecondary, maxLines = 1)
@@ -1112,7 +1096,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             .padding(start = DrawerBento.SEARCH_START_DP.dp, end = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = c.glyph, modifier = Modifier.size(DrawerBento.SEARCH_ICON_DP.dp))
+        Icon(IrisIcons.Search, null, tint = c.glyph, modifier = Modifier.size(DrawerBento.SEARCH_ICON_DP.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         BasicTextField(
             value, onChange, singleLine = true,
@@ -1127,7 +1111,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             },
         )
         AnimatedVisibility(value.isNotEmpty(), enter = IrisMotion.fadeIn(), exit = IrisMotion.fadeOut()) {
-            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_4403fc), size = 36.dp, iconSize = IrisDimens.iconSmall, tint = c.glyph) { onChange("") }
+            PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_4403fc), size = 36.dp, iconSize = IrisDimens.iconSmall, tint = c.glyph) { onChange("") }
         }
     }
 }
@@ -1206,7 +1190,7 @@ private fun ConversationItem(
                 }
             }
             if (s.pinned) {
-                Icon(Icons.Outlined.PushPin, null, tint = c.glyph, modifier = Modifier.size(14.dp))
+                Icon(IrisIcons.Pin, null, tint = c.glyph, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(IrisDimens.space6))
             }
             Text(
@@ -1354,8 +1338,8 @@ private fun TrashList(
                     Text(e.title.ifBlank { I18n.s(R.string.chat_1ac07a) }, style = IrisType.body, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(I18n.s(R.string.chat_cab824, com.iris.localai.data.TrashPolicy.daysLeft(e.deletedAt, now)), style = IrisType.caption, color = c.textTertiary, maxLines = 1)
                 }
-                PressableIcon(Icons.Outlined.Restore, I18n.s(R.string.chat_c7db6d), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.accent) { onRestore(e.id) }
-                PressableIcon(Icons.Outlined.DeleteForever, I18n.s(R.string.chat_2f4aad), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.danger) { onPurge(e.id) }
+                PressableIcon(IrisIcons.Restore, I18n.s(R.string.chat_c7db6d), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.accent) { onRestore(e.id) }
+                PressableIcon(IrisIcons.TrashX, I18n.s(R.string.chat_2f4aad), size = 40.dp, iconSize = IrisDimens.iconMedium, tint = c.danger) { onPurge(e.id) }
             }
         }
     }

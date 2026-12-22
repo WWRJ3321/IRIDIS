@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -151,7 +148,7 @@ fun MemoryListPage(onBack: () -> Unit) {
             OutlinedTextField(
                 query, { query = it },
                 singleLine = true,
-                leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.textTertiary) },
+                leadingIcon = { Icon(IrisIcons.Search, null, tint = c.textTertiary) },
                 placeholder = { Text(MemoryListText.SEARCH, style = IrisType.body, color = c.textTertiary) },
                 textStyle = IrisType.body.copy(color = c.text),
                 shape = IrisRadius.pillShape,
@@ -210,7 +207,7 @@ fun MemoryListPage(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(IrisDimens.space16))
-            IrisButton(MemoryListText.ADD, { adding = true }, style = IrisButtonStyle.Outline, icon = Icons.Outlined.Add, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
+            IrisButton(MemoryListText.ADD, { adding = true }, style = IrisButtonStyle.Outline, icon = IrisIcons.Plus, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
             Spacer(Modifier.height(IrisDimens.space24))
         }
     }

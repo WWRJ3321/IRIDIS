@@ -120,7 +120,7 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
         else -> {
             val tools = listOf(
                 Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v340_tb_float_on) else I18n.s(R.string.v30_tb_float_sub2)),
-                Tool("tts", IrisIcons.Sound, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
+                Tool("tts", IrisIcons.Speaker, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
                 Tool("stt", IrisIcons.Chat, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
                 Tool("find", IrisIcons.Search, I18n.s(R.string.v30_tb_find), I18n.s(R.string.v30_tb_find_sub)),
             ).associateBy { it.id }
@@ -236,7 +236,7 @@ private fun TtsSection(chat: ChatViewModel) {
             Spacer(Modifier.height(IrisDimens.space12))
             Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                 if (speaking == TB_SPEAK_ID) IrisButton(I18n.s(R.string.v30_island_stop), { chat.stopSpeaking() }, compact = true, style = IrisButtonStyle.Tonal)
-                else IrisButton(I18n.s(R.string.v30_tb_speak), { chat.speakText(text, TB_SPEAK_ID) }, compact = true, enabled = text.isNotBlank(), icon = IrisIcons.Sound)
+                else IrisButton(I18n.s(R.string.v30_tb_speak), { chat.speakText(text, TB_SPEAK_ID) }, compact = true, enabled = text.isNotBlank(), icon = IrisIcons.Speaker)
             }
         }
     }
@@ -391,7 +391,7 @@ private fun FindSection() {
         hits.take(20).forEach { h ->
             SettingsRow(
                 h.file.name, subtitle = h.file.parent.orEmpty().substringAfter("/0/"), subtitleMaxLines = 1,
-                icon = if (FindScore.kindWords(h.file.extension).startsWith("照片")) IrisIcons.Image else IrisIcons.File,
+                icon = if (FindScore.kindWords(h.file.extension).startsWith("照片")) IrisIcons.Image else IrisIcons.FileText,
                 onClick = { openFile(ctx, h.file) },
             )
         }

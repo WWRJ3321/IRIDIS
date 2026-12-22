@@ -50,18 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -156,12 +144,12 @@ fun UserMessage(
         VersionSwitcher(message, onSwitchVersion)
       }
         IrisMenu(menu, { menu = false }) {
-            IrisMenuItem(I18n.s(R.string.ui_79d3ab), Icons.Outlined.ContentCopy) { clipboard.setText(AnnotatedString(message.content)); menu = false }
+            IrisMenuItem(I18n.s(R.string.ui_79d3ab), IrisIcons.Copy) { clipboard.setText(AnnotatedString(message.content)); menu = false }
             IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { menu = false; translator.translateMessage(message.id, message.content) }
             LocalSelectionActions.current?.onSelectText?.let { open -> IrisMenuItem(I18n.s(R.string.sel335_title), IrisIcons.Copy) { menu = false; open(message.content) } }
-            IrisMenuItem(I18n.s(R.string.chat_27a36e), Icons.Outlined.Edit) { menu = false; onEdit() }
+            IrisMenuItem(I18n.s(R.string.chat_27a36e), IrisIcons.Edit) { menu = false; onEdit() }
             if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { menu = false; onRemember() }
-            if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), Icons.Outlined.DeleteOutline, destructive = true) { menu = false; onDelete() }
+            if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), IrisIcons.Trash, destructive = true) { menu = false; onDelete() }
         }
     }
 }
@@ -247,7 +235,7 @@ fun AssistantMessage(
         }
         message.error?.let { err ->
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger, modifier = Modifier.padding(top = IrisDimens.space2).size(18.dp))
+                Icon(IrisIcons.Error, null, tint = c.danger, modifier = Modifier.padding(top = IrisDimens.space2).size(18.dp))
                 MessageSelection { Text(err, style = IrisType.secondary, color = c.danger) }
             }
         }
@@ -388,10 +376,10 @@ private fun ActionRow(
             size = btn, iconSize = iconSize, tint = c.glyph, haptic = true,
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(IrisIcons.Retry, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
+            PressableIcon(IrisIcons.Reload, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
         PressableIcon(
-            if (speaking) IrisIcons.StopSpeak else IrisIcons.Speaker,
+            if (speaking) IrisIcons.StopCircle else IrisIcons.Speaker,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
             size = btn, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
             modifier = Modifier.pulse(speaking, min = 0.55f),
@@ -412,7 +400,7 @@ private fun ActionRow(
                     if (onEdit != null) IrisMenuItem(VersionText.EDIT_REPLY, IrisIcons.Edit) { overflow = false; onEdit() }
                     if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { overflow = false; onRemember() }
                     if (onShowPrompt != null) IrisMenuItem(ActionRowText.SHOW_PROMPT, IrisIcons.Prompt) { overflow = false; onShowPrompt() }
-                    if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), Icons.Outlined.DeleteOutline, destructive = true) { overflow = false; onDelete() }
+                    if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), IrisIcons.Trash, destructive = true) { overflow = false; onDelete() }
                 }
             }
         }
@@ -771,7 +759,7 @@ private fun MemorySuggestionChip(text: String, onAccept: () -> Unit, onDismiss: 
             MemoryChipText.label(text), style = IrisType.secondary, color = c.onAccentContainer, maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
         )
-        PressableIcon(Icons.Outlined.Close, MemoryChipText.DISMISS, size = 32.dp, iconSize = 16.dp, tint = c.onAccentContainer, onClick = onDismiss)
+        PressableIcon(IrisIcons.Close, MemoryChipText.DISMISS, size = 32.dp, iconSize = 16.dp, tint = c.onAccentContainer, onClick = onDismiss)
     }
 }
 
@@ -807,7 +795,7 @@ private fun SourceFold(count: Int, content: @Composable () -> Unit) {
         ) {
             Text("${I18n.s(R.string.chat_26ca20)} · $count", style = IrisType.caption, color = c.textSecondary, maxLines = 1)
             Icon(
-                Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary,
+                IrisIcons.ChevronDown, null, tint = c.textTertiary,
                 modifier = Modifier.padding(start = 2.dp).size(16.dp).graphicsLayer { rotationZ = turn },
             )
         }

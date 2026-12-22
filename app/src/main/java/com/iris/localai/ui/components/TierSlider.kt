@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +48,7 @@ import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.LocalReduceMotion
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * resource tier slider, shared by the composer card and the settings page. It is the
@@ -129,7 +128,7 @@ fun TierSlider(
 
     Column(modifier) {
         Row(Modifier.fillMaxWidth().height(IrisDimens.space24), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Bolt, null, tint = c.textSecondary, modifier = Modifier.size(IrisDimens.space16))
+            Icon(IrisIcons.Bolt, null, tint = c.textSecondary, modifier = Modifier.size(IrisDimens.space16))
             Spacer(Modifier.width(IrisDimens.space6))
             AnimatedContent(
                 targetState = cur,

@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -107,15 +102,15 @@ object LayoutText {
     })
 
     fun icon(i: HomeItem): ImageVector = when (i) {
-        HomeItem.MENU -> Icons.Outlined.Menu
+        HomeItem.MENU -> IrisIcons.Menu
         HomeItem.MODEL -> IrisIcons.Cube
         HomeItem.CHARACTER -> IrisIcons.Person
-        HomeItem.NEW_CHAT -> Icons.Outlined.EditNote
+        HomeItem.NEW_CHAT -> IrisIcons.NewChat
         HomeItem.AGENT -> IrisIcons.Agent
         HomeItem.SKILLS -> IrisIcons.Skill
         HomeItem.ATTACH -> IrisIcons.Plus
         HomeItem.THINK -> IrisIcons.Think
-        HomeItem.SPEED -> Icons.Rounded.Bolt
+        HomeItem.SPEED -> IrisIcons.Bolt
         HomeItem.VOICE -> IrisIcons.Voice
     }
 }

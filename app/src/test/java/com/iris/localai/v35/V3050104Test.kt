@@ -90,7 +90,7 @@ class V3050104Test {
         val header = d.substringAfter("private fun HistoryHeader(").substringBefore("\n}\n")
         // 位置：标题 → 日期 → 回收站按钮
         assertTrue(header.indexOf("R.string.b351_history") < header.indexOf("date()"))
-        assertTrue(header.indexOf("date()") < header.indexOf("Icons.Outlined.DeleteOutline"))
+        assertTrue(header.indexOf("date()") < header.indexOf("IrisIcons.Trash"))
         val ticker = d.substringAfter("private fun DrawerDateTicker(").substringBefore("\n}\n")
         assertTrue(ticker.contains("derivedStateOf") && ticker.contains("DrawerDates.topKey(days, state.firstVisibleItemIndex)"))
         assertTrue(ticker.contains("val k = key ?: return"))           // 没记录不显示

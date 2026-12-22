@@ -23,12 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AudioFile
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +60,7 @@ import com.iris.localai.voice.ClonedVoice
 import com.iris.localai.voice.PackState
 import com.iris.localai.voice.VoicePack
 import java.util.Locale
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * which read-aloud voice is in force, and the settings changes for a pick (pure; unit-tested).
@@ -136,10 +131,10 @@ internal fun CloneVoiceSection(vm: SettingsViewModel) {
                 ) {
                     if (playing && preview == SettingsViewModel.Preview.Loading) TypingDots(Modifier.padding(horizontal = IrisDimens.space8))
                     else PressableIcon(
-                        if (playing) Icons.Outlined.StopCircle else Icons.Outlined.PlayArrow, if (playing) I18n.s(R.string.service_095e93) else I18n.s(R.string.settings_f4a352),
+                        if (playing) IrisIcons.StopCircle else IrisIcons.Play, if (playing) I18n.s(R.string.service_095e93) else I18n.s(R.string.settings_f4a352),
                         iconSize = 22.dp, tint = c.text,
                     ) { vm.previewVoice(v) }
-                    PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.space20, tint = c.textSecondary) { deleting = v }
+                    PressableIcon(IrisIcons.Trash, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.space20, tint = c.textSecondary) { deleting = v }
                 }
             }
             if (voices.isNotEmpty()) Divider()
@@ -211,7 +206,7 @@ private fun CloneDialog(vm: SettingsViewModel, onClose: () -> Unit, onSaved: () 
                 is SettingsViewModel.CloneDraft.Recording -> {
                     Text(String.format(Locale.US, I18n.s(R.string.settings_479b73), d.seconds), style = IrisType.rowStrong, color = c.text)
                     IrisProgressBar(progress = (d.seconds / 15f).coerceIn(0f, 1f))
-                    IrisButton(I18n.s(R.string.settings_2d6864), vm::stopCloneRecording, icon = Icons.Outlined.StopCircle, modifier = Modifier.fillMaxWidth())
+                    IrisButton(I18n.s(R.string.settings_2d6864), vm::stopCloneRecording, icon = IrisIcons.StopCircle, modifier = Modifier.fillMaxWidth())
                 }
                 is SettingsViewModel.CloneDraft.Processing -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,11 +222,11 @@ private fun CloneDialog(vm: SettingsViewModel, onClose: () -> Unit, onSaved: () 
                                 if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.startCloneRecording()
                                 else mic.launch(Manifest.permission.RECORD_AUDIO)
                             },
-                            icon = Icons.Outlined.Mic, style = if (ready != null) IrisButtonStyle.Outline else IrisButtonStyle.Primary,
+                            icon = IrisIcons.Mic, style = if (ready != null) IrisButtonStyle.Outline else IrisButtonStyle.Primary,
                             modifier = Modifier.weight(1f),
                         )
                         IrisButton(
-                            I18n.s(R.string.settings_71f07b), { pick.launch(arrayOf("audio/*")) }, icon = Icons.Outlined.AudioFile,
+                            I18n.s(R.string.settings_71f07b), { pick.launch(arrayOf("audio/*")) }, icon = IrisIcons.FileAudio,
                             style = IrisButtonStyle.Outline, modifier = Modifier.weight(1f),
                         )
                     }
@@ -240,7 +235,7 @@ private fun CloneDialog(vm: SettingsViewModel, onClose: () -> Unit, onSaved: () 
             if (ready != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(String.format(Locale.US, I18n.s(R.string.settings_d8a081), ready.seconds), style = IrisType.rowStrong, color = c.text, modifier = Modifier.weight(1f))
-                    IrisButton(I18n.s(R.string.settings_ab387f), vm::playDraft, icon = Icons.Outlined.PlayArrow, style = IrisButtonStyle.Text, compact = true)
+                    IrisButton(I18n.s(R.string.settings_ab387f), vm::playDraft, icon = IrisIcons.Play, style = IrisButtonStyle.Text, compact = true)
                 }
                 ready.note?.let { Text(it, style = IrisType.caption, color = c.textTertiary) }
                 OutlinedTextField(

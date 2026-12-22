@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3.0 小组件图标（Material Icons, Apache-2.0）。 -->
+<!-- 4.0.0 Beta4 第 7 包：IRIDIS 自绘图标 v3「A 圆润线条」·图片（与 IrisIcons.Image 同一路径；线宽 2，圆端点圆转角）。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FF5660F0" android:pathData="M19,3H5C3.9,3 3,3.9 3,5v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5C21,3.9 20.1,3 19,3zM19,19H5V5h14V19zM13.96,12.29l-2.75,3.54l-1.96,-2.36L6.5,17h11L13.96,12.29z" />
+    <path android:strokeColor="#FF5660F0" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M9.5 4H14.5C19.38 4 21 5.62 21 10.5V13.5C21 18.38 19.38 20 14.5 20H9.5C4.62 20 3 18.38 3 13.5V10.5C3 5.62 4.62 4 9.5 4z" />
+    <path android:strokeColor="#FF5660F0" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M3.5 16.25l3.9-3.9a1.75 1.75 0 0 1 2.45 0l6.9 6.9 M14 16l1.4-1.4a1.75 1.75 0 0 1 2.45 0l2.8 2.8" />
+    <path android:fillColor="#FF5660F0" android:pathData="M13.75 9a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0z" />
 </vector>

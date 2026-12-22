@@ -22,7 +22,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,15 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -411,7 +401,7 @@ fun AgentSettingsPage(
                 }
                 Divider()
                 SettingsRow(
-                    I18n.s(R.string.agent_e9f3fb), icon = Icons.AutoMirrored.Outlined.Undo,
+                    I18n.s(R.string.agent_e9f3fb), icon = IrisIcons.Undo,
                     subtitle = undoInfo.second?.let { I18n.s(R.string.agent_506e19, it, undoInfo.first) } ?: I18n.s(R.string.agent_40caf8),
                     enabled = undoInfo.first > 0,
                     onClick = {

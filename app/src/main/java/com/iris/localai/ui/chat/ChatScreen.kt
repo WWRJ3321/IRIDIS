@@ -41,12 +41,6 @@ import com.iris.localai.util.thinking.ThinkParser
 import com.iris.localai.voice.VoiceKind
 import com.iris.localai.ui.tour.TourId
 import com.iris.localai.ui.tour.tourTarget
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Eject
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.snap
@@ -92,12 +86,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import com.iris.localai.ui.components.chatEdgeFade
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -170,6 +158,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 @Composable
 fun ChatScreen(
@@ -811,7 +800,7 @@ private fun ChatScreenContent(
                                     .graphicsLayer { alpha = if (charMenu || charMorph.value > 0f) 0f else 1f },
                                 expanded = { charMorph.value },
                             ) { hideKeyboard(); modelMenu = false; charMenu = !charMenu }
-                            HomeItem.NEW_CHAT -> FloatingIconButton(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
+                            HomeItem.NEW_CHAT -> FloatingIconButton(IrisIcons.NewChat, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
                             else -> {}
                         }
                     }
@@ -867,7 +856,7 @@ private fun ChatScreenContent(
                     .padding(bottom = with(density) { composerHeight.toDp() } + IrisSpace.S),
             ) {
                 PressableIcon(
-                    Icons.Outlined.KeyboardArrowDown, I18n.s(R.string.chat_5d94f1), size = 40.dp, iconSize = 22.dp,
+                    IrisIcons.ChevronDown, I18n.s(R.string.chat_5d94f1), size = 40.dp, iconSize = 22.dp,
                     modifier = Modifier.glass(backdrop, CircleShape, GlassStyle(tint = c.glassTintOpaque)),
                 ) { follow = true; scope.launch { scrollToEnd(true) } }
             }

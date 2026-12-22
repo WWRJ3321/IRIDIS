@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeveloperBoard
-import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +45,7 @@ import com.iris.localai.ui.components.ToggleChip
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * 设置 › 性能与资源 › 资源档配置. Per backend kind (CPU / GPU·NPU) and per tier: threads,
@@ -70,7 +68,7 @@ fun TierProfilesPage(vm: SettingsViewModel, onBack: () -> Unit) {
             SettingsGroup {
                 SegmentedRow(
                     I18n.s(R.string.models_e778d6), listOf("CPU", "GPU / NPU"), kindIndex, { kindIndex = it },
-                    icon = Icons.Outlined.DeveloperBoard,
+                    icon = IrisIcons.Chip,
                     subtitle = if (kind == ResourceBackendKind.CPU) I18n.s(R.string.settings_6fc6f4)
                     else LiveResourcePolicy.GPU_SCOPE_NOTE,
                 )
@@ -125,15 +123,15 @@ private fun TierProfileEditor(vm: SettingsViewModel, kind: ResourceBackendKind, 
             Spacer(Modifier.width(0.dp).padding(top = IrisDimens.space8))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8), modifier = Modifier.padding(top = IrisDimens.space8)) {
                 TierProfiles.clusterChoices(vm.topology).forEach { (name, cl) ->
-                    ToggleChip("$name ${TierProfiles.cpuRange(cl)}", Icons.Outlined.DeveloperBoard, selected = cpus.containsAll(cl) && cpus.size == cl.size) {
+                    ToggleChip("$name ${TierProfiles.cpuRange(cl)}", IrisIcons.Chip, selected = cpus.containsAll(cl) && cpus.size == cl.size) {
                         cpus = cl.toSet()
                     }
                 }
-                ToggleChip(I18n.s(R.string.settings_9ee927), Icons.Outlined.DeveloperBoard, selected = cpus.size == all.size) { cpus = all.toSet() }
+                ToggleChip(I18n.s(R.string.settings_9ee927), IrisIcons.Chip, selected = cpus.size == all.size) { cpus = all.toSet() }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8), modifier = Modifier.padding(top = IrisDimens.space8)) {
                 all.forEach { id ->
-                    ToggleChip("cpu$id", Icons.Outlined.Memory, selected = id in cpus) {
+                    ToggleChip("cpu$id", IrisIcons.Chip, selected = id in cpus) {
                         cpus = if (id in cpus) cpus - id else cpus + id
                     }
                 }
@@ -149,7 +147,7 @@ private fun TierProfileEditor(vm: SettingsViewModel, kind: ResourceBackendKind, 
             val sel = gpuHint ?: TierProfiles.defaultGpuHint(tier)
             SegmentedRow(
                 I18n.s(R.string.settings_117661), hints.map { it.label }, hints.indexOf(sel), { gpuHint = hints[it] },
-                icon = Icons.Outlined.DeveloperBoard,
+                icon = IrisIcons.Chip,
                 subtitle = I18n.s(R.string.settings_febd08),
             )
         }

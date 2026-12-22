@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -214,7 +211,7 @@ internal fun AttachTray(
                         .clickable(enabled = f < 0.5f) { onOpenChange(true) },
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
+                    Icon(IrisIcons.ChevronUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
                 }
             }
         }
@@ -255,7 +252,7 @@ internal fun AttachTray(
                 ) {
                     // 3.6.3（RJ 12-14「附件展开栏上有两个指示标，只留一个箭头」）：去掉中间小横条，只留「⌄」
                     Icon(
-                        Icons.Rounded.KeyboardArrowDown, null, tint = c.textSecondary,
+                        IrisIcons.ChevronDown, null, tint = c.textSecondary,
                         modifier = Modifier.align(Alignment.CenterEnd)
                             .padding(end = (AttachTrayStyle.TAB_END_DP - AttachTrayStyle.INSET_DP - IrisSpace.S.value.toInt() + (AttachTrayStyle.TAB_W_DP - 22) / 2).coerceAtLeast(0).dp)
                             .size(22.dp),

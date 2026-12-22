@@ -62,28 +62,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Api
-import androidx.compose.material.icons.outlined.BatterySaver
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.ScreenLockPortrait
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -584,7 +562,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 ) { v -> vm.update { it.copy(idleUnloadMinutes = (v / 5).toInt() * 5) } }
                 Divider()
                 SwitchRow(
-                    I18n.s(R.string.settings_ab603e), s.backgroundGeneration, icon = Icons.Outlined.Notifications,
+                    I18n.s(R.string.settings_ab603e), s.backgroundGeneration, icon = IrisIcons.Bell,
                     subtitle = I18n.s(R.string.settings_539f31),
                 ) { on -> vm.update { it.copy(backgroundGeneration = on) } }
                 // HyperOS freezes IRIS in the background unless it may run there.
@@ -638,7 +616,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 // 4.0.0 Beta2 ③ 长任务模式：42.5°C 暂停并卸载（Beta4 第3包起，原 43°C），降温后自动接着写
                 SwitchRow(I18n.s(R.string.b402_lt_title), s.longTaskMode, subtitle = I18n.s(R.string.b402_lt_sub)) { on -> vm.update { it.copy(longTaskMode = on) } }
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = Icons.Outlined.ScreenLockPortrait) { on -> vm.update { it.copy(keepScreenOn = on) } }
+                SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = IrisIcons.ScreenOn) { on -> vm.update { it.copy(keepScreenOn = on) } }
                 Divider()
                 // 3.7.4：去掉「高级」折叠，线程数和跑分直接显示（#36）。
                 SliderRow(
@@ -1356,7 +1334,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
             SettingsGroup {
                 SwitchRow(I18n.s(R.string.settings_487676), s.haptics, icon = IrisIcons.Haptic) { on -> vm.update { it.copy(haptics = on) } }
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Sound) { on -> vm.update { it.copy(sound = on) } }
+                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Speaker) { on -> vm.update { it.copy(sound = on) } }
             }
             RenderSettingsSection(s, vm::update) // 2.2 渲染网页代码 / 加载网络图片
             // 3.7.4：「更多」——不常用的界面小玩意（灵动岛、闲言碎语、太阳系、经典输入框），放在外观页底部（#36 改编）。

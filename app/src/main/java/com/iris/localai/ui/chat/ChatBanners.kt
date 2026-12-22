@@ -8,12 +8,6 @@ import com.iris.localai.ui.glass.GlassBackdrop
 import com.iris.localai.ui.motion.RollingText
 import com.iris.localai.ui.theme.IrisSpace
 import com.iris.localai.util.diagnostics.Activity
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Eject
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.snap
@@ -61,12 +55,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -136,6 +124,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 // split out of ChatScreen.kt unchanged — banners and the activity indicator over the chat.
 
@@ -158,7 +147,7 @@ internal fun SlowLoadBanner(engine: EngineState, backdrop: GlassBackdrop, onUseC
         BannerCard(backdrop, Modifier.padding(bottom = IrisDimens.space8).fillMaxWidth()) {
             Text(lastText.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IrisButton(SlowLoadHint.ACTION, { dismissedFor = loading?.since; onUseCpu() }, style = IrisButtonStyle.Text, compact = true)
-            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.ui_b15d91), size = 40.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { dismissedFor = loading?.since }
+            PressableIcon(IrisIcons.Close, I18n.s(R.string.ui_b15d91), size = 40.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { dismissedFor = loading?.since }
         }
     }
 }
@@ -185,7 +174,7 @@ internal fun BannerCard(
             .heightIn(min = IrisDimens.space32),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Info, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconSmall + 2.dp))
+        Icon(IrisIcons.Info, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconSmall + 2.dp))
         Spacer(Modifier.size(IrisDimens.space8))
         content()
     }

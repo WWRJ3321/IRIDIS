@@ -21,13 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.outlined.UnfoldMore
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.LinkOff
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +48,7 @@ import com.iris.localai.ui.motion.motionSpec
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /** "1.2k / 4k" with a thin fill bar; turns to the warning colour near the limit. Tap = context menu. */
 @Composable
@@ -163,31 +157,31 @@ fun ContextSheet(
         SectionTitle(I18n.s(R.string.chat_1107b5))
         SettingsGroup {
             SettingsRow(
-                I18n.s(R.string.chat_f2e622), icon = Icons.Outlined.ContentCut, enabled = hasMessages,
+                I18n.s(R.string.chat_f2e622), icon = IrisIcons.Scissors, enabled = hasMessages,
                 subtitle = I18n.s(R.string.chat_b31514),
                 onClick = { onBreakHere(); onDismiss() },
             )
             if (usage.hasBreak) {
                 Divider()
-                SettingsRow(I18n.s(R.string.chat_97702e), icon = Icons.Outlined.LinkOff, subtitle = I18n.s(R.string.chat_87afd1), onClick = { onClearBreak(); onDismiss() })
+                SettingsRow(I18n.s(R.string.chat_97702e), icon = IrisIcons.Unlink, subtitle = I18n.s(R.string.chat_87afd1), onClick = { onClearBreak(); onDismiss() })
             }
             if (usage.hasSummary) {
                 Divider()
-                SettingsRow(I18n.s(R.string.chat_d20427), icon = Icons.Outlined.DeleteSweep, subtitle = summary, subtitleMaxLines = 4, onClick = { onClearSummary(); onDismiss() })
+                SettingsRow(I18n.s(R.string.chat_d20427), icon = IrisIcons.Eraser, subtitle = summary, subtitleMaxLines = 4, onClick = { onClearSummary(); onDismiss() })
             }
         }
         // deterministic compaction (no model call).
         SectionTitle(I18n.s(R.string.chat_1b6c77))
         SettingsGroup {
             SettingsRow(
-                ContextText.COMPACT, icon = Icons.Outlined.Compress, enabled = hasMessages,
+                ContextText.COMPACT, icon = IrisIcons.Compress, enabled = hasMessages,
                 subtitle = ContextText.COMPACT_HINT,
                 onClick = { onCompact(); onDismiss() },
             )
             if (usage.compactedMessages > 0) {
                 Divider()
                 SettingsRow(
-                    ContextText.UNDO_COMPACT, icon = Icons.Outlined.UnfoldMore,
+                    ContextText.UNDO_COMPACT, icon = IrisIcons.Uncompress,
                     subtitle = ContextText.compacted(usage) + "\n" + compactionText, subtitleMaxLines = 6,
                     onClick = { onClearCompaction(); onDismiss() },
                 )
@@ -201,7 +195,7 @@ fun ContextSheet(
 private fun StrategyRow(title: String, subtitle: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     SettingsRow(title, subtitle = subtitle, enabled = enabled, role = Role.RadioButton, onClick = onClick) {
         Box(Modifier.size(IrisDimens.iconLarge), contentAlignment = Alignment.Center) {
-            SelectCheck(selected) { Icon(Icons.Outlined.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.text, modifier = Modifier.size(IrisDimens.iconMedium)) }
+            SelectCheck(selected) { Icon(IrisIcons.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.text, modifier = Modifier.size(IrisDimens.iconMedium)) }
         }
     }
 }
@@ -263,7 +257,7 @@ fun CompactionDivider(count: Int, onClear: () -> Unit) {
         Box(Modifier.weight(1f).height(1.dp).padding(end = IrisDimens.space8)) {
             Canvas(Modifier.fillMaxWidth().height(1.dp)) { drawRect(c.outline.copy(alpha = 0.6f)) }
         }
-        Icon(Icons.Outlined.Compress, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
+        Icon(IrisIcons.Compress, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
         // 4.0.0 Beta4 第5包：纵向热区只到可见高度 ×1.25（原先 Compose 默认补到 48 dp，滚动时易误点清空上下文）
         com.iris.localai.ui.components.CappedTouchTarget { m ->
             Text(

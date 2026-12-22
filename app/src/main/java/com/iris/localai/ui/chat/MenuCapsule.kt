@@ -25,13 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DriveFileRenameOutline
-import androidx.compose.material.icons.outlined.IosShare
-import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,6 +78,7 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlin.math.roundToInt
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * 3.5.2（I-048）：☰ 下拉胶囊的界面状态。[open] = 胶囊在；[holding] = 手指还按在 ☰ 上（按住下拖模式）；
@@ -225,7 +219,7 @@ internal fun MenuCapsuleButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Outlined.Menu, contentDescription, tint = c.text, modifier = Modifier.size(iconSize))
+        Icon(IrisIcons.Menu, contentDescription, tint = c.text, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -363,11 +357,11 @@ private fun CapsuleRow(
 ) {
     val c = Iris.colors
     val (icon, label) = when (e.kind) {
-        MenuCapsule.Kind.INCOGNITO -> Icons.Outlined.VisibilityOff to I18n.s(if (incognito) R.string.cap352_incog_off else R.string.cap352_incog_on)
-        MenuCapsule.Kind.EXPORT -> Icons.Outlined.IosShare to I18n.s(R.string.cap352_export)
-        MenuCapsule.Kind.CHAT_FILES -> Icons.Outlined.AttachFile to I18n.s(R.string.b370_files_entry)
-        MenuCapsule.Kind.RENAME -> Icons.Outlined.DriveFileRenameOutline to I18n.s(R.string.cap352_rename)
-        MenuCapsule.Kind.DELETE -> Icons.Outlined.DeleteOutline to I18n.s(R.string.cap352_delete)
+        MenuCapsule.Kind.INCOGNITO -> IrisIcons.EyeOff to I18n.s(if (incognito) R.string.cap352_incog_off else R.string.cap352_incog_on)
+        MenuCapsule.Kind.EXPORT -> IrisIcons.Share to I18n.s(R.string.cap352_export)
+        MenuCapsule.Kind.CHAT_FILES -> IrisIcons.Paperclip to I18n.s(R.string.b370_files_entry)
+        MenuCapsule.Kind.RENAME -> IrisIcons.Rename to I18n.s(R.string.cap352_rename)
+        MenuCapsule.Kind.DELETE -> IrisIcons.Trash to I18n.s(R.string.cap352_delete)
         // 3.5.7：工具图标 / 名称与侧栏便当格同一套（IrisIcons + DrawerNavText），风格一致
         MenuCapsule.Kind.IMAGE_GEN -> com.iris.localai.ui.icons.IrisIcons.Image to DrawerNavText.IMAGEGEN
         MenuCapsule.Kind.TOOLBOX -> com.iris.localai.ui.icons.IrisIcons.Tool to DrawerNavText.TOOLBOX
@@ -416,7 +410,7 @@ internal fun IncognitoBadge(modifier: Modifier = Modifier, onClose: () -> Unit) 
             .padding(horizontal = IncognitoBadgeSpec.PAD_H_DP.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.VisibilityOff, null, tint = c.textSecondary, modifier = Modifier.size(IncognitoBadgeSpec.ICON_DP.dp))
+        Icon(IrisIcons.EyeOff, null, tint = c.textSecondary, modifier = Modifier.size(IncognitoBadgeSpec.ICON_DP.dp))
         Spacer(Modifier.width(4.dp))
         Text(
             I18n.s(R.string.b408_incog_short), style = IrisType.micro, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,

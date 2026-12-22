@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -53,7 +50,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
@@ -65,6 +61,7 @@ import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /** Inset of section headers above a group (HyperOS: a little inside the card edge). */
 internal val SectionInset = IrisDimens.groupGutter + 14.dp
@@ -251,7 +248,7 @@ fun CheckRow(title: String, selected: Boolean, subtitle: String? = null, onClick
                 enter = if (LocalReduceMotion.current) EnterTransition.None else IrisMotion.popIn(0.4f),
                 exit = if (LocalReduceMotion.current) ExitTransition.None else IrisMotion.popOut(0.4f),
             ) {
-                Icon(Icons.Outlined.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium))
+                Icon(IrisIcons.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium))
             }
         }
     }
@@ -327,7 +324,7 @@ fun AdvancedFold(key: String, title: String = I18n.s(R.string.components_dfac15)
         title, onClick = { open = !open }, role = Role.Button,
         trailing = {
             Icon(
-                androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
+                IrisIcons.ChevronDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
                 tint = Iris.colors.glyph,
                 modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
             )
@@ -350,7 +347,7 @@ fun SectionFold(key: String, title: String, content: @Composable ColumnScope.() 
             title, onClick = { open = !open }, role = Role.Button,
             trailing = {
                 Icon(
-                    androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
+                    IrisIcons.ChevronDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
                     tint = Iris.colors.glyph,
                     modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
                 )
@@ -368,7 +365,7 @@ fun HairlineDivider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPad
 
 @Composable
 fun Chevron() = Icon(
-    Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+    IrisIcons.ChevronRight, null,
     tint = Iris.colors.glyph, modifier = Modifier.size(IrisDimens.iconMedium),
 )
 

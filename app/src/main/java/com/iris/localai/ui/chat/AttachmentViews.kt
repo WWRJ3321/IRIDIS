@@ -25,12 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Audiotrack
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.InsertDriveFile
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +57,7 @@ import com.iris.localai.util.io.Attachments
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * a row of attachments (composer: removable; messages: read-only).
@@ -165,7 +160,7 @@ fun AttachmentStrip(
                 if (onRemove != null) {
                     Box(Modifier.align(Alignment.TopEnd).padding(IrisSpace.XS)) {
                         PressableIcon(
-                            Icons.Rounded.Close, I18n.s(R.string.chat_8506eb, a.name), size = 22.dp, iconSize = 13.dp,
+                            IrisIcons.Close, I18n.s(R.string.chat_8506eb, a.name), size = 22.dp, iconSize = 13.dp,
                             tint = Iris.colors.onAccent, background = Iris.colors.text.copy(alpha = 0.55f),
                             onClick = { onRemove(a) },
                         )
@@ -212,7 +207,7 @@ private fun ImageThumb(a: Attachment, size: Dp, onOpen: () -> Unit) {
     ) {
         val b = bmp
         if (b != null) Image(b, a.name, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
-        else Icon(Icons.Outlined.InsertDriveFile, null, tint = c.textTertiary, modifier = Modifier.size(20.dp))
+        else Icon(IrisIcons.File, null, tint = c.textTertiary, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -231,10 +226,10 @@ private fun FileChip(a: Attachment) {
         Box(Modifier.size(32.dp).background(c.accentContainer, CircleShape), contentAlignment = Alignment.Center) {
             Icon(
                 when (a.kind) {
-                    AttachmentKind.TEXT -> Icons.Outlined.Description
-                    AttachmentKind.AUDIO -> Icons.Outlined.Audiotrack // 3.6.3
-                    AttachmentKind.VIDEO -> Icons.Outlined.Movie // 3.6.4
-                    else -> Icons.Outlined.InsertDriveFile
+                    AttachmentKind.TEXT -> IrisIcons.FileText
+                    AttachmentKind.AUDIO -> IrisIcons.MusicNote // 3.6.3
+                    AttachmentKind.VIDEO -> IrisIcons.Video // 3.6.4
+                    else -> IrisIcons.File
                 },
                 null, tint = c.onAccentContainer, modifier = Modifier.size(17.dp),
             )
