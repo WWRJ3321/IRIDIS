@@ -264,10 +264,13 @@ fun CompactionDivider(count: Int, onClear: () -> Unit) {
             Canvas(Modifier.fillMaxWidth().height(1.dp)) { drawRect(c.outline.copy(alpha = 0.6f)) }
         }
         Icon(Icons.Outlined.Compress, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
-        Text(
-            ContextText.divider(count), style = IrisType.caption, color = c.textTertiary,
-            modifier = Modifier.clip(IrisRadius.pillShape).clickable(onClick = onClear).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
-        )
+        // 4.0.0 Beta4 第5包：纵向热区只到可见高度 ×1.25（原先 Compose 默认补到 48 dp，滚动时易误点清空上下文）
+        com.iris.localai.ui.components.CappedTouchTarget { m ->
+            Text(
+                ContextText.divider(count), style = IrisType.caption, color = c.textTertiary,
+                modifier = m.clip(IrisRadius.pillShape).clickable(onClick = onClear).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
+            )
+        }
         Box(Modifier.weight(1f).height(1.dp).padding(start = IrisDimens.space8)) {
             Canvas(Modifier.fillMaxWidth().height(1.dp)) { drawRect(c.outline.copy(alpha = 0.6f)) }
         }
@@ -285,10 +288,13 @@ fun ContextBreakDivider(onClear: () -> Unit) {
         Box(Modifier.weight(1f).height(1.dp).padding(end = IrisDimens.space8)) {
             Canvas(Modifier.fillMaxWidth().height(1.dp)) { drawRect(c.outline) }
         }
-        Text(
-            I18n.s(R.string.chat_c7217c), style = IrisType.caption, color = c.textTertiary,
-            modifier = Modifier.clip(IrisRadius.pillShape).clickable(onClick = onClear).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
-        )
+        // 4.0.0 Beta4 第5包：纵向热区只到可见高度 ×1.25（原先 Compose 默认补到 48 dp，滚动时易误点清空上下文）
+        com.iris.localai.ui.components.CappedTouchTarget { m ->
+            Text(
+                I18n.s(R.string.chat_c7217c), style = IrisType.caption, color = c.textTertiary,
+                modifier = m.clip(IrisRadius.pillShape).clickable(onClick = onClear).padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space4),
+            )
+        }
         Box(Modifier.weight(1f).height(1.dp).padding(start = IrisDimens.space8)) {
             Canvas(Modifier.fillMaxWidth().height(1.dp)) { drawRect(c.outline) }
         }

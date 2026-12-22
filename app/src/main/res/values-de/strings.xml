@@ -3036,4 +3036,5 @@
     <string name="b406_n2">Langzeitmodus schützt früher: pausiert bei 42,5 °C, schreibt bei 39,5 °C weiter</string>
     <string name="b406_n3">Weihnachtsschnee fällt jetzt über dem Chatinhalt und verdeckt Seitenleiste und Eingabefeld nicht mehr</string>
     <string name="b406_n4">Lokale API unterstützt Tool-Aufrufe im OpenAI-Format (tools / tool_choice): Aufrufe kommen als tool_calls zurück; Anfragen ohne tools verhalten sich wie bisher</string>
+    <string name="b407_n1">Der Text auf den Trennlinien „komprimiert“ und „neuer Kontext“ im Chat hat jetzt eine nur wenig größere Tippfläche, damit beim Scrollen der Kontext nicht versehentlich gelöscht wird</string>
 </resources>

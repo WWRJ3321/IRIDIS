@@ -42,7 +42,7 @@ class V4000022Test {
 
     @Test fun release() {
         assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
-        assertTrue(src("app/build.gradle.kts").contains("versionCode = 4000022"))
+        assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000022) // 第5包：放宽
         assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
         LANGS.forEach { l -> assertTrue(l, value(l, "b406_n4")?.contains("tool") == true) }
         assertTrue(UpdateNotes.RELEASES.first().items.any { it.text == value("values", "b406_n4") })

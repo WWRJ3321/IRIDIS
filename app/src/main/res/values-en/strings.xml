@@ -3036,4 +3036,5 @@
     <string name="b406_n2">Long-task mode protects the phone earlier: pauses at 42.5°C, continues at 39.5°C</string>
     <string name="b406_n3">Christmas snow now falls over the chat content, no longer covering the sidebar or the input bar</string>
     <string name="b406_n4">Local API supports OpenAI-style tool calling (tools / tool_choice): the model\'s calls come back as tool_calls; requests without tools work exactly as before</string>
+    <string name="b407_n1">The text on the \"compressed\" and \"new context\" dividers in a chat now has a tap area only slightly larger than the text, so scrolling no longer clears the context by accident</string>
 </resources>

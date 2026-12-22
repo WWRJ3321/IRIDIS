@@ -3036,4 +3036,5 @@
     <string name="b406_n2">長任務模式更早保護手機：42.5°C 先暫停，降到 39.5°C 接著寫</string>
     <string name="b406_n3">聖誕雪改在對話內容上方飄，不再蓋住側邊欄和輸入框</string>
     <string name="b406_n4">本地 API 支援 OpenAI 格式的工具呼叫（tools / tool_choice）：模型要呼叫時回傳 tool_calls，不帶 tools 的請求和以前完全一樣</string>
+    <string name="b407_n1">對話裡「已壓縮」「新上下文」分隔線上的文字，點擊範圍收緊到只比文字大一點，滑動時不容易誤點清空上下文</string>
 </resources>
