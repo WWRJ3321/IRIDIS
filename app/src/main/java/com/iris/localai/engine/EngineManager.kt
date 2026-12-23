@@ -189,12 +189,6 @@ class EngineManager(
         else -> GenieX.ENGINE_LLAMA
     }
 
-    /** 4.0.0 Beta5：这次加载要不要先试实验性引擎 ARKE Spark（开关开着、芯片能跑、没崩过、模型是 Spark X2.6）。 */
-    private fun arkeWanted(model: LocalModel): Boolean =
-        settings.current.arkeEngine && com.iris.localai.engine.arke.ArkeNative.available &&
-            !com.iris.localai.engine.arke.ArkeSupport.tripped(appContext) &&
-            com.iris.localai.engine.arke.ArkeSupport.eligible(java.io.File(model.path))
-
     /** this build has the GenieX engine (full flavour). */
     val hasGeniex: Boolean get() = EngineFactory.geniex(appContext) != null
 
@@ -591,8 +585,6 @@ class EngineManager(
                     if (model.format == ModelFormat.GGUF && b == Backend.NPU)
                         GgufEngineRule.npuEngines(hasGeniex && env.geniexBlock == null, env.htpReady)
                             .ifEmpty { listOf(engineFor(model, cfg, b, options)) }.map { b to it }
-                    // 4.0.0 Beta5：实验性引擎 ARKE Spark 开着、模型是 Spark X2.6（spark2_5）、CPU 上 → 先试它，不行接着 llama.cpp
-                    else if (b == Backend.CPU && model.format == ModelFormat.GGUF && arkeWanted(model)) listOf(b to com.iris.localai.engine.arke.ArkeEngine.ENGINE_ARKE, b to engineFor(model, cfg, b, options))
                     else listOf(b to engineFor(model, cfg, b, options))
                 }
                 for ((backend, engineId) in attempts) {
@@ -663,11 +655,6 @@ class EngineManager(
                         e = null
                         if (t is CancellationException) throw t
                         Log.w(TAG, "load on $backend failed", t)
-                        // 不悄悄回退（RJ 规矩）：实验性引擎没加载成功要说一声，接着用 llama.cpp
-                        if (engineId == com.iris.localai.engine.arke.ArkeEngine.ENGINE_ARKE) {
-                            _notices.tryEmit(I18n.s(R.string.b503_arke_fallback, t.message ?: t.javaClass.simpleName))
-                            continue
-                        }
                         errors.append("[${backend.label}] ").append(t.message ?: t.javaClass.simpleName).append('\n')
                     }
                 }

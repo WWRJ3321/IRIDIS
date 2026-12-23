@@ -395,25 +395,6 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
                 }
             }
 
-            // 4.0.0 Beta5：实验性引擎 ARKE Spark（RJ 自研，CPU）。只在能跑的芯片上显示开关；崩过一次自动停用，重新打开再给一次机会。
-            SectionTitle(I18n.s(R.string.b503_arke_section))
-            SettingsGroup {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                val ok = com.iris.localai.engine.arke.ArkeNative.available
-                val tripped = remember(s.arkeEngine) { com.iris.localai.engine.arke.ArkeSupport.tripped(context) }
-                SwitchRow(
-                    "ARKE Spark", s.arkeEngine && ok, enabled = ok,
-                    subtitle = when {
-                        !ok -> I18n.s(R.string.b503_arke_cpu)
-                        tripped && s.arkeEngine -> I18n.s(R.string.b503_arke_tripped)
-                        else -> I18n.s(R.string.b503_arke_sub)
-                    },
-                ) { on ->
-                    if (on) com.iris.localai.engine.arke.ArkeSupport.reset(context)
-                    vm.update { it.copy(arkeEngine = on) }
-                }
-            }
-
             // 加载选项 moved to 设置 › 生成 (模型与加载 manages models only).
 }
 

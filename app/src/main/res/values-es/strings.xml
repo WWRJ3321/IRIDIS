@@ -3061,17 +3061,5 @@
     <string name="b501_n5">Iconos pulidos: Habilidades es una pieza de puzle, Ajustes un engranaje, minijuegos un mando; más claros Pantalla encendida, Procesador, Renombrar, Archivar y Girar a la izquierda; corregidos algunos iconos mal usados</string>
     <string name="b502_cmp_not_needed">No hace falta en este chip; GGUF usa el motor integrado</string>
     <string name="b502_vision">Visión</string>
-    <string name="b503_arke_section">Motor experimental</string>
-    <string name="b503_arke_sub">Ejecuta Spark X2.6 1.7B en la CPU con nuestro motor; vuelve a llama.cpp si no carga</string>
-    <string name="b503_arke_cpu">No compatible con este chip (requiere i8mm: Snapdragon 8 Gen 1 / Dimensity 9000 o posterior)</string>
-    <string name="b503_arke_tripped">En pausa tras un error; apágalo y enciéndelo para volver a intentarlo</string>
-    <string name="b503_arke_model">El motor experimental solo admite Spark X2.6 1.7B</string>
-    <string name="b503_arke_load">El motor experimental no pudo cargar: %1$s</string>
-    <string name="b503_arke_fallback">El motor experimental no pudo cargar (%1$s); se usa llama.cpp</string>
-    <string name="b503_arke_not_loaded">El motor experimental no tiene modelo cargado</string>
-    <string name="b503_arke_text_only">El motor experimental solo admite texto; apágalo para usar imágenes</string>
-    <string name="b503_arke_too_long">Esta conversación supera el contexto del motor experimental (%1$d tokens); inicia una nueva</string>
-    <string name="b503_threads">hilos</string>
-    <string name="b503_n1">Nuevo motor experimental (Ajustes › Modelos y carga): Spark X2.6 1.7B puede usar nuestro motor ARKE Spark en CPU, con reutilización multiturno, muestreo y razonamiento; vuelve a llama.cpp si falla</string>
     <string name="b503_n2">Ajustes del modelo: muestreo, rendimiento y caché ya no se pliegan; visión tiene su propio grupo</string>
 </resources>

@@ -3062,17 +3062,5 @@
     <string name="b501_n5">图标再打磨：技能改成标准拼图块，设置换齿轮、小游戏换手柄，屏幕常亮、处理器、重命名、归档、向左旋转更清楚，几处用错的图标改对</string>
     <string name="b502_cmp_not_needed">本机芯片不需要，GGUF 直接用内置引擎</string>
     <string name="b502_vision">识图</string>
-    <string name="b503_arke_section">实验性引擎</string>
-    <string name="b503_arke_sub">Spark X2.6 1.7B 在 CPU 上改用自研引擎；加载不了会自动换回 llama.cpp</string>
-    <string name="b503_arke_cpu">这台手机的芯片不支持（需要 i8mm，骁龙 8 Gen 1 / 天玑 9000 及以后）</string>
-    <string name="b503_arke_tripped">上次运行出错，已暂停使用；关掉再打开可以再试一次</string>
-    <string name="b503_arke_model">实验性引擎只支持 Spark X2.6 1.7B</string>
-    <string name="b503_arke_load">实验性引擎加载失败：%1$s</string>
-    <string name="b503_arke_fallback">实验性引擎没能加载（%1$s），已改用 llama.cpp</string>
-    <string name="b503_arke_not_loaded">实验性引擎还没加载模型</string>
-    <string name="b503_arke_text_only">实验性引擎只支持文字，看图请关掉实验性引擎</string>
-    <string name="b503_arke_too_long">这段对话超过实验性引擎的上下文（%1$d tokens），请新开对话</string>
-    <string name="b503_threads">线程</string>
-    <string name="b503_n1">新增「实验性引擎」（设置 › 模型与加载）：打开后 Spark X2.6 1.7B 在 CPU 上用自研的 ARKE Spark 引擎，支持多轮复用、温度采样和思考；加载不了会自动换回 llama.cpp</string>
     <string name="b503_n2">模型设置里「采样、性能与缓存」不再折叠，识图单独一组</string>
 </resources>

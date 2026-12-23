@@ -28,11 +28,7 @@ object EngineFactory {
     fun geniex(context: Context): GenieXSupport = GenieXRuntime.get(context)
 
     fun create(context: Context, format: ModelFormat, engine: String = GenieX.ENGINE_LLAMA): InferenceEngine = when (format) {
-        ModelFormat.GGUF -> when (engine) {
-            GenieX.ENGINE_GENIEX -> GenieXEngine(context)
-            com.iris.localai.engine.arke.ArkeEngine.ENGINE_ARKE -> com.iris.localai.engine.arke.ArkeEngine(context)
-            else -> LlamaEngine(context)
-        }
+        ModelFormat.GGUF -> if (engine == GenieX.ENGINE_GENIEX) GenieXEngine(context) else LlamaEngine(context)
         ModelFormat.LITERT -> LiteRtEngine(context)
         ModelFormat.MNN -> MnnEngine(context)
         ModelFormat.QAIRT -> GenieXEngine(context)

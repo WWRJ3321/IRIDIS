@@ -1,4 +1,0 @@
-{
-  global: Java_com_iris_localai_engine_arke_ArkeNative_*;
-  local: *;
-};

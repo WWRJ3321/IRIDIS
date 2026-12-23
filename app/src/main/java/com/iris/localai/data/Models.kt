@@ -438,8 +438,6 @@ data class AppSettings(
     val thermalCutoffC: Int = 48, // 4.0.0 Beta5：新装默认 48°C 终止
     /** 4.0.0 Beta5 第 2 包（RJ 12-23「做你认为对的」）：升级时两根都是「无限制」的，一次性改成 44 / 48；做过就不再动。 */
     val thermalDefaults5: Boolean = false,
-    /** 4.0.0 Beta5：实验性引擎 ARKE Spark（Spark X2.6 1.7B 在 CPU 上先试它，不行回到 llama.cpp），默认关。 */
-    val arkeEngine: Boolean = false,
     /** 4.0.0 Beta2 性能 ›「长任务模式」：42.5°C 暂停并卸载，39.5°C 自动重新加载接着写（LongTask）。 */
     val longTaskMode: Boolean = false,
     /** 4.0.0 Beta2 语音 ›「语音输入自动美化」（Beta3 起再按常用词库改同音错字，WordFix，不用模型）：去语气词、口吃重复，补标点（DictationPolish）。 */

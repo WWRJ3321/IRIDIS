@@ -3061,17 +3061,5 @@
     <string name="b501_n5">Icon polish: Skills is now a proper puzzle piece, Settings a gear, mini games a gamepad; clearer Keep screen on, Processor, Rename, Archive and Rotate left; a few mismatched icons fixed</string>
     <string name="b502_cmp_not_needed">Not needed on this chip; GGUF uses the built-in engine</string>
     <string name="b502_vision">Vision</string>
-    <string name="b503_arke_section">Experimental engine</string>
-    <string name="b503_arke_sub">Run Spark X2.6 1.7B on the CPU with our own engine; falls back to llama.cpp if it can\'t load</string>
-    <string name="b503_arke_cpu">Not supported on this chip (needs i8mm: Snapdragon 8 Gen 1 / Dimensity 9000 or newer)</string>
-    <string name="b503_arke_tripped">Paused after an error last time; turn it off and on to try again</string>
-    <string name="b503_arke_model">The experimental engine only supports Spark X2.6 1.7B</string>
-    <string name="b503_arke_load">Experimental engine failed to load: %1$s</string>
-    <string name="b503_arke_fallback">Experimental engine couldn\'t load (%1$s); using llama.cpp</string>
-    <string name="b503_arke_not_loaded">The experimental engine has no model loaded</string>
-    <string name="b503_arke_text_only">The experimental engine is text-only; turn it off to use images</string>
-    <string name="b503_arke_too_long">This chat exceeds the experimental engine\'s context (%1$d tokens); start a new chat</string>
-    <string name="b503_threads">threads</string>
-    <string name="b503_n1">New experimental engine (Settings › Models &amp; loading): Spark X2.6 1.7B can run on our own ARKE Spark CPU engine, with multi-turn reuse, sampling and thinking; falls back to llama.cpp</string>
     <string name="b503_n2">Model settings: sampling, performance and cache are no longer folded; vision has its own group</string>
 </resources>
