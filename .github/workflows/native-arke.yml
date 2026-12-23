@@ -1,0 +1,49 @@
+# 4.0.0 Beta5: builds libiris_arke.so (ARKE Spark experimental engine, app/src/main/cpp/arke) with the NDK.
+# The result goes to the branch ci/arke-out (binary only, never merged) and is copied into prebuilt-native.
+name: native-arke
+on:
+  push:
+    branches: ['native-arke/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  arke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: libiris_arke.so
+        run: |
+          cmake -G Ninja -S app/src/main/cpp/arke -B build-arke \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-31 \
+            -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
+          ninja -C build-arke iris_arke
+          mkdir -p arke-out
+          BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
+          "$BIN/llvm-strip" --strip-unneeded -o arke-out/libiris_arke.so build-arke/libiris_arke.so
+      - name: Verify (only JNI exported, no libc++_shared, i8mm only in the engine)
+        run: |
+          BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
+          f=arke-out/libiris_arke.so
+          "$BIN/llvm-readelf" -d "$f" | grep NEEDED
+          ! "$BIN/llvm-readelf" -d "$f" | grep -q c++_shared
+          "$BIN/llvm-nm" -D --defined-only "$f" | tee arke-out/exports.txt
+          test "$(grep -vc ' Java_com_iris_localai_engine_arke_ArkeNative_' arke-out/exports.txt)" = 0
+          "$BIN/llvm-objdump" -d --mattr=+i8mm "$f" | grep -cE '\s(smmla|ummla|usmmla)\s' || true
+      - name: Commit binary
+        run: |
+          sha256sum arke-out/libiris_arke.so | tee arke-out/sha256.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan arke-out
+          git rm -rq --cached .
+          git add -f arke-out
+          git commit -qm "arke lib for ${GITHUB_SHA::7}"
+          git push -f origin "HEAD:refs/heads/ci/arke-out"
