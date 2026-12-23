@@ -3054,7 +3054,7 @@
     <string name="b501_unl_limit_msg">Die Ausgabe wird bei Hitze nie gebremst; nur das System drosselt. Das Handy kann heiß werden und schnell Akku verlieren.</string>
     <string name="b501_unl_cutoff_msg">Die Ausgabe stoppt bei Hitze nie; lange Läufe können das Handy überhitzen.</string>
     <string name="b501_unl_ok">Trotzdem aufheben</string>
-    <string name="b501_n1">Ältere Chips (z. B. Dimensity 8100, Snapdragon 855–888) brauchen keine Legacy-APK mehr: einfach die Komponente „Engine für ältere Chips“ laden</string>
+    <string name="b501_n1">Ältere Chips (z. B. Dimensity 8100, Snapdragon 855–888) brauchen keine Legacy-APK mehr: einfach die Komponente „Engine für ältere Chips“ laden; jetzt auch mit MiniCPM5</string>
     <string name="b501_n2">Komponenten kommen jetzt aus GitHub Releases (stabiler); scheitert es weiter, im Browser laden und „Aus Datei importieren“</string>
     <string name="b501_n3">Standard jetzt: Bremsen bei 44 °C, Stopp bei 48 °C (beim Update auch, wenn beides unbegrenzt war); Bremsen ab 45 °C oder Stopp ab 50 °C zeigt einen Hinweis, Aufheben fragt nach</string>
     <string name="b501_n4">Globus-Kürzel oben rechts in den Einstellungen entfernt; die Sprache bleibt in den Einstellungen</string>

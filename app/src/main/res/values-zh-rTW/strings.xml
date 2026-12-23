@@ -3054,7 +3054,7 @@
     <string name="b501_unl_limit_msg">手機再熱也不會自動放慢，只能靠系統自己降頻，可能燙手、掉電快。</string>
     <string name="b501_unl_cutoff_msg">再熱也不會自動停止，長時間生成可能讓手機過熱。</string>
     <string name="b501_unl_ok">仍然取消</string>
-    <string name="b501_n1">舊晶片（如天璣 8100、驍龍 855–888）不用再找 legacy 安裝包：執行 GGUF 時提示下載「舊晶片相容引擎」元件就能用</string>
+    <string name="b501_n1">舊晶片（如天璣 8100、驍龍 855–888）不用再找 legacy 安裝包：執行 GGUF 時提示下載「舊晶片相容引擎」元件就能用，也能跑 MiniCPM5</string>
     <string name="b501_n2">元件改從 GitHub 發布頁下載，更穩；下載一直失敗時可以在瀏覽器下載後再「從檔案匯入」</string>
     <string name="b501_n3">預設 44°C 限速、48°C 停止（以前兩項都是無限制的，升級後也改成這樣）；限速 45°C 以上、停止 50°C 以上會提醒，取消限制要確認</string>
     <string name="b501_n4">設定頁右上角的語言小地球拿掉了，語言仍在設定的「介面」裡</string>

@@ -3054,7 +3054,7 @@
     <string name="b501_unl_limit_msg">Generation will never slow down for heat; only the system throttles. The phone may get hot and drain fast.</string>
     <string name="b501_unl_cutoff_msg">Generation will never stop for heat; long runs may overheat the phone.</string>
     <string name="b501_unl_ok">Remove anyway</string>
-    <string name="b501_n1">Older chips (e.g. Dimensity 8100, Snapdragon 855–888) no longer need a legacy APK: download the Legacy chip engine component when prompted</string>
+    <string name="b501_n1">Older chips (e.g. Dimensity 8100, Snapdragon 855–888) no longer need a legacy APK: download the Legacy chip engine component when prompted; it now runs MiniCPM5 too</string>
     <string name="b501_n2">Components now download from GitHub Releases, which is more reliable; if it keeps failing, download in a browser and use Import from file</string>
     <string name="b501_n3">Default heat limits are now slow down at 44°C and stop at 48°C (also applied on upgrade if both were unlimited); 45°C+ slow-down or 50°C+ stop shows a warning, and removing a limit asks first</string>
     <string name="b501_n4">Removed the globe shortcut at the top right of Settings; Language is still in Settings</string>

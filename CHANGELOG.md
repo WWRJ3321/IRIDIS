@@ -4,7 +4,7 @@
 
 ## 4.0.0 Beta5
 
-- 老芯片（无 i8mm，如天玑 8100、骁龙 855–888）跑 GGUF 不用再找 legacy 安装包：兼容引擎做成「老芯片兼容引擎」组件，第一次加载 GGUF 时弹窗一键下载（GitHub #41）。
+- 老芯片（无 i8mm，如天玑 8100、骁龙 855–888）跑 GGUF 不用再找 legacy 安装包，兼容引擎也升到和主引擎同一版，能跑 MiniCPM5：兼容引擎做成「老芯片兼容引擎」组件，第一次加载 GGUF 时弹窗一键下载（GitHub #41）。
 - 组件改从 GitHub 发布页（Release 附件）下载，比分支稳；下载总失败时可在浏览器下好 .gz 再「从文件导入」，导入同样校验（#42）。
 - 新装默认 44°C 限速、48°C 停止；限速 45°C 以上、停止 50°C 以上标出提醒，拉到「无限制」要确认；老用户已有设置不变（#42）。
 - 设置页右上角语言小地球删掉，语言只在「界面 › 语言」（#42）。
@@ -12,7 +12,7 @@
 
 ### 4.0.0 Beta5 技术说明（4000026）
 
-- Components：新增 Id.COMPAT（llama-compat，b12099，libiris_llama_compat.so 42,340,273 B）；Spec.urls() = Release（components-r1）→ GH 镜像 → 原 components-4.0.1 分支（COMPAT 只在 Release）；known()/match()/importFile() 按 SHA-256 + 大小认 .gz 或 .so；needsCompat 按 CpuFeatures 判断，组件页只在需要时列出。
+- Components：新增 Id.COMPAT（llama-compat，b13171 = 主引擎同一份 llama.cpp 88405c1 与补丁，CI native-compat.yml 重编，libiris_llama_compat.so 38,146,809 B）；Spec.urls() = Release（components-r1）→ GH 镜像 → 原 components-4.0.1 分支（COMPAT 只在 Release）；known()/match()/importFile() 按 SHA-256 + 大小认 .gz 或 .so；needsCompat 按 CpuFeatures 判断，组件页只在需要时列出。
 - LlamaNative.unavailableReason 改为成功才缓存（组件下好不重启可用），CPU 不支持 / 主库失败记 permanentFailure；兼容库先 loadLibrary（旧 legacy 包）再 System.load 组件；缺组件弹窗只在 LlamaEngine.ensureHandle 里触发；IrisApp 设 LlamaNative.appContext。
 - AppSettings.thermalLimitC 默认 44、thermalCutoffC 默认 48；ThermalSlider.warn / needsConfirm / CUTOFF_WARN_C；CompactTempRow 加 warn。
 - IrisIcons 116 → 118（Gear、Game），定义在设计资源 icons-v3/defs.py。

@@ -76,9 +76,11 @@ object Components {
     /**
      * 4.0.0 Beta5（#41）：没有 i8mm 的老芯片（天玑 8100、骁龙 855–888 等）用的 GGUF 兼容引擎。
      * 以前要另装 legacy 安装包（2.5.0 之后没再发过）；现在作为组件下载，System.load 加载。
+     * 第 3 包起用 CI（native-compat.yml）重编的 b13171（与主引擎同一份 llama.cpp 88405c1 与补丁，含 MiniCPM5 / LCO），
+     * armv8.2-a+dotprod+fp16、无 KleidiAI；JNI 导出与主库一致（34 个）。
      */
-    val COMPAT_FILE = CFile("libiris_llama_compat.so", 13351741L, "8783ea5578d059f277d238cfcf347134d2d1919e52c3c0670b72bf58c9381e9a", 42340273L, "0901df84b1028e247f86ea4b6927891cbe754012ab9745723c7bafec99952004")
-    val COMPAT = Spec(Id.COMPAT, "b12099", listOf(COMPAT_FILE))
+    val COMPAT_FILE = CFile("libiris_llama_compat.so", 12181147L, "a11756bbd422ab7a788705599543db8a13aaf37eef82635352eb00bb7523f8e7", 38146809L, "779043a3358eea7df26b6f6aead9b403a6fad5c2904da6d4f6cd3c7f7b8dbb87")
+    val COMPAT = Spec(Id.COMPAT, "b13171", listOf(COMPAT_FILE))
 
     /** 本机要不要兼容引擎（CPU 没 i8mm 但有 dotprod + fp16）。 */
     val needsCompat: Boolean by lazy {

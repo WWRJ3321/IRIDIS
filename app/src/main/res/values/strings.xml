@@ -3055,7 +3055,7 @@
     <string name="b501_unl_limit_msg">手机再热也不会自动放慢，只能靠系统自己降频，可能烫手、掉电快。</string>
     <string name="b501_unl_cutoff_msg">再热也不会自动停止，长时间生成可能让手机过热。</string>
     <string name="b501_unl_ok">仍然取消</string>
-    <string name="b501_n1">老芯片（如天玑 8100、骁龙 855–888）不用再找 legacy 安装包：跑 GGUF 时提示下载「老芯片兼容引擎」组件就能用</string>
+    <string name="b501_n1">老芯片（如天玑 8100、骁龙 855–888）不用再找 legacy 安装包：跑 GGUF 时提示下载「老芯片兼容引擎」组件就能用，也能跑 MiniCPM5</string>
     <string name="b501_n2">组件改从 GitHub 发布页下载，更稳；下载总失败时可以在浏览器下好再「从文件导入」</string>
     <string name="b501_n3">默认 44°C 限速、48°C 停止（以前两项都是无限制的，升级后也改成这样）；限速 45°C 以上、停止 50°C 以上会提醒，取消限制要确认</string>
     <string name="b501_n4">设置页右上角的语言小地球去掉了，语言仍在设置的「界面」里</string>

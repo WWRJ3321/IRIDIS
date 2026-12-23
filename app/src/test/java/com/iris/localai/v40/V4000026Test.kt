@@ -42,7 +42,7 @@ class V4000026Test {
         assertEquals(Components.Id.COMPAT, s.id)
         assertEquals("llama-compat", s.id.dir)
         assertEquals(listOf("libiris_llama_compat.so"), s.files.map { it.name })
-        assertEquals(42340273L, s.installedBytes)
+        assertEquals(38146809L, s.installedBytes)
         assertEquals(Components.COMPAT, Components.spec(Components.Id.COMPAT))
         // 兼容库只在 Release 里，不退回分支
         val urls = s.urls(s.files[0])

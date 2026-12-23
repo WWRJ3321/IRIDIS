@@ -3054,7 +3054,7 @@
     <string name="b501_unl_limit_msg">La generación no se frenará por calor; solo el sistema reducirá rendimiento. El móvil puede calentarse y gastar batería.</string>
     <string name="b501_unl_cutoff_msg">La generación nunca se detendrá por calor; sesiones largas pueden sobrecalentar el móvil.</string>
     <string name="b501_unl_ok">Quitar igualmente</string>
-    <string name="b501_n1">Los chips antiguos (Dimensity 8100, Snapdragon 855–888…) ya no necesitan el APK legacy: descarga el componente Motor para chips antiguos</string>
+    <string name="b501_n1">Los chips antiguos (Dimensity 8100, Snapdragon 855–888…) ya no necesitan el APK legacy: descarga el componente Motor para chips antiguos; ahora también ejecuta MiniCPM5</string>
     <string name="b501_n2">Los componentes se descargan de GitHub Releases, más estable; si falla, bájalos en el navegador y usa Importar archivo</string>
     <string name="b501_n3">Por defecto ahora frena a 44 °C y para a 48 °C (también al actualizar si ambos estaban sin límite); frenar desde 45 °C o parar desde 50 °C avisa y quitar un límite pide confirmación</string>
     <string name="b501_n4">Se quitó el globo de idioma arriba a la derecha en Ajustes; el idioma sigue en Ajustes</string>

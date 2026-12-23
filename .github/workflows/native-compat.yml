@@ -1,0 +1,71 @@
+# 4.0.0 Beta5: rebuilds libiris_llama_compat.so (no-i8mm chips, e.g. Dimensity 8100 / Snapdragon 855–888)
+# from the same llama.cpp + patches as native.yml, so the compat component can load MiniCPM5 / LCO too.
+# Only this library; the result goes to the branch ci/compat-out (binary only, never merged) and is
+# shipped as the llama-compat component (Release asset), not inside the APK.
+name: native-compat
+on:
+  push:
+    branches: ['native-compat/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build glslc patchelf
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Vulkan + SPIR-V headers
+        run: |
+          git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git "$RUNNER_TEMP/vk"
+          git clone -q --depth 1 https://github.com/KhronosGroup/SPIRV-Headers.git "$RUNNER_TEMP/spirv-src"
+          cmake -S "$RUNNER_TEMP/spirv-src" -B "$RUNNER_TEMP/spirv-build" -G Ninja -DSPIRV_HEADERS_ENABLE_TESTS=OFF -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/spirv"
+          cmake --install "$RUNNER_TEMP/spirv-build"
+          cp -r "$RUNNER_TEMP/spirv/include/spirv" "$RUNNER_TEMP/vk/include/"
+      - name: llama.cpp
+        run: sh scripts/fetch-deps.sh || test -f third_party/llama.cpp/CMakeLists.txt
+      - name: libiris_llama_compat.so (armv8.2-a+dotprod+fp16, no i8mm, no KleidiAI)
+        run: |
+          SYSROOT="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/sysroot | head -1)"
+          cmake -G Ninja -S app/src/main/cpp -B build-compat \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-31 \
+            -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release \
+            -DIRIS_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DIRIS_KLEIDIAI=OFF -DIRIS_LTO=ON -DIRIS_IMAGEGEN=OFF -DIRIS_MNN=OFF \
+            -DLLAMA_DIR="$PWD/third_party/llama.cpp" \
+            -DIRIS_VULKAN=ON -DVulkan_INCLUDE_DIR="$RUNNER_TEMP/vk/include" \
+            -DVulkan_LIBRARY="$SYSROOT/usr/lib/aarch64-linux-android/31/libvulkan.so" \
+            -DVulkan_GLSLC_EXECUTABLE="$(command -v glslc)" \
+            -DSPIRV-Headers_DIR="$RUNNER_TEMP/spirv/share/cmake/SPIRV-Headers" -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
+          grep -E "GGML_CPU_ARM_ARCH|GGML_CPU_KLEIDIAI|IRIS_LTO|GGML_VULKAN:|GGML_OPENCL:" build-compat/CMakeCache.txt
+          ninja -C build-compat iris_llama
+          mkdir -p compat-out
+          BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
+          "$BIN/llvm-strip" --strip-unneeded -o compat-out/libiris_llama_compat.so build-compat/libiris_llama.so
+          patchelf --set-soname libiris_llama_compat.so compat-out/libiris_llama_compat.so
+      - name: Verify (no i8mm instructions, LCO support present)
+        run: |
+          BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
+          f=compat-out/libiris_llama_compat.so
+          "$BIN/llvm-readelf" -d "$f" | grep SONAME
+          "$BIN/llvm-nm" -D --defined-only "$f" | grep -w iris_les_lco_support || { echo "::error::lacks iris_les_lco_support"; exit 1; }
+          n=$("$BIN/llvm-objdump" -d --mattr=+i8mm "$f" | grep -cE '\s(smmla|ummla|usmmla|usdot|sudot)\s' || true)
+          echo "i8mm instructions: $n"; test "$n" = 0
+      - name: Commit binary
+        run: |
+          git -C third_party/llama.cpp rev-parse HEAD > compat-out/llama-commit.txt
+          sha256sum compat-out/libiris_llama_compat.so | tee compat-out/sha256.txt
+          gzip -9 -n -k compat-out/libiris_llama_compat.so
+          sha256sum compat-out/libiris_llama_compat.so.gz | tee -a compat-out/sha256.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan compat-out
+          git rm -rq --cached .
+          git add -f compat-out
+          git commit -qm "compat lib for ${GITHUB_SHA::7} (llama.cpp $(cut -c1-7 compat-out/llama-commit.txt))"
+          git push -f origin "HEAD:refs/heads/ci/compat-out"

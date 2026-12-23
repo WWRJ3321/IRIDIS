@@ -3054,7 +3054,7 @@
     <string name="b501_unl_limit_msg">発熱しても生成は遅くならず、システムの制御だけになります。本体が熱くなり電池も早く減ります。</string>
     <string name="b501_unl_cutoff_msg">発熱しても自動停止しません。長時間の生成で本体が過熱するおそれがあります。</string>
     <string name="b501_unl_ok">それでも外す</string>
-    <string name="b501_n1">旧チップ（Dimensity 8100、Snapdragon 855–888 など）は legacy 版が不要に。GGUF 実行時に「旧チップ互換エンジン」をダウンロードするだけ</string>
+    <string name="b501_n1">旧チップ（Dimensity 8100、Snapdragon 855–888 など）は legacy 版が不要に。GGUF 実行時に「旧チップ互換エンジン」をダウンロードするだけ。MiniCPM5 も動きます</string>
     <string name="b501_n2">コンポーネントは GitHub Releases から取得するようになり安定。失敗が続くときはブラウザで入手して「ファイルから取り込む」</string>
     <string name="b501_n3">既定は 44°C で減速、48°C で停止に（両方とも無制限だった場合は更新時にも適用）。減速 45°C 以上・停止 50°C 以上は注意表示、制限解除は確認あり</string>
     <string name="b501_n4">設定右上の言語アイコンを削除。言語は引き続き設定内にあります</string>
