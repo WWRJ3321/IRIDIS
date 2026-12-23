@@ -210,6 +210,7 @@ fun AppSettings.migrated(): AppSettings {
     if (!s.downloadSourceMigrated) {
         s = s.copy(downloadSource = if (s.downloadSource == DownloadSource.HF_MIRROR) DownloadSource.AUTO else s.downloadSource, downloadSourceMigrated = true)
     }
+    if (!s.thermalDefaults5) s = s.thermalDefaults5Migrated()
     if (s.kvCacheType < 0) s = s.copy(kvCacheType = if (s.kvQuant) 1 else 0)
     if (s.visualEffects < 0) s = s.copy(visualEffects = if (s.glassEffects) 1 else 0)
     // 「GGUF 默认引擎 = GenieX」 is gone; the backend decides (NPU = GenieX). Keep the user's choice as the GGUF default backend.
@@ -223,4 +224,15 @@ fun AppSettings.migrated(): AppSettings {
     // 3.4.6：「液态玻璃」风格已移除，选过它的用户换成柔光。
     if (s.uiStyle == IrisStyle.REMOVED_LIQUID) s = s.copy(uiStyle = IrisStyle.SOFT.id)
     return s
+}
+
+/**
+ * 4.0.0 Beta5 第 2 包（#42）：以前默认「无限制」（存 0），老用户大多没动过。两根都是 0 的一次性改成新默认 44 / 48；
+ * 只开了一根的说明自己调过，原样保留。之后用户再拉回无限制（要确认）也不会被改回。Pure（V4000027Test）。
+ */
+fun AppSettings.thermalDefaults5Migrated(): AppSettings {
+    val d = AppSettings()
+    val bothOff = thermalLimitC <= 0 && thermalCutoffC <= 0
+    return if (bothOff) copy(thermalLimitC = d.thermalLimitC, thermalCutoffC = d.thermalCutoffC, thermalDefaults5 = true)
+    else copy(thermalDefaults5 = true)
 }

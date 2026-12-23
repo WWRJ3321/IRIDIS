@@ -57,7 +57,7 @@ object ComponentsText {
 fun ComponentsPage(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val specs = remember { Components.all() }
+    val specs = remember { Components.listed() }
     var tick by remember { mutableIntStateOf(0) } // 装好 / 删除后刷新
     var removing by remember { mutableStateOf<Components.Spec?>(null) }
     val c = Iris.colors
@@ -91,8 +91,10 @@ fun ComponentsPage(onBack: () -> Unit) {
                     val st by Components.state(s.id).collectAsStateWithLifecycle()
                     val ok = remember(tick, st) { Components.installed(context, s) }
                     val old = remember(tick, st) { Components.outdated(context, s) }
+                    val notNeeded = s.id == Components.Id.COMPAT && !Components.needsCompat
                     val status = when {
                         ok -> I18n.s(R.string.cmp_installed, ComponentsText.mb(s.installedBytes))
+                        notNeeded -> I18n.s(R.string.b502_cmp_not_needed)
                         old && st !is Components.State.Downloading && st !is Components.State.Failed -> I18n.s(R.string.b402_cmp_update_sub, s.version, ComponentsText.mb(s.downloadBytes))
                         st is Components.State.Downloading -> I18n.s(R.string.cmp_downloading, ((st as Components.State.Downloading).fraction * 100).toInt())
                         st is Components.State.Failed -> I18n.s(R.string.cmp_failed, (st as Components.State.Failed).message)
@@ -103,7 +105,7 @@ fun ComponentsPage(onBack: () -> Unit) {
                         LinearProgressIndicator(progress = { it.fraction }, color = c.accent, trackColor = c.outline,
                             modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding))
                     }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                    if (!notNeeded || ok) Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                         if (ok) {
                             IrisButton(I18n.s(R.string.cmp_remove), { removing = s }, style = IrisButtonStyle.Tonal, compact = true, destructive = true, modifier = Modifier.weight(1f))
                         } else {

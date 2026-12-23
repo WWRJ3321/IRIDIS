@@ -3056,7 +3056,8 @@
     <string name="b501_unl_ok">仍然取消</string>
     <string name="b501_n1">舊晶片（如天璣 8100、驍龍 855–888）不用再找 legacy 安裝包：執行 GGUF 時提示下載「舊晶片相容引擎」元件就能用</string>
     <string name="b501_n2">元件改從 GitHub 發布頁下載，更穩；下載一直失敗時可以在瀏覽器下載後再「從檔案匯入」</string>
-    <string name="b501_n3">新安裝預設 44°C 限速、48°C 停止；限速調到 45°C 以上、停止調到 50°C 以上會提醒，取消限制要確認</string>
+    <string name="b501_n3">預設 44°C 限速、48°C 停止（以前兩項都是無限制的，升級後也改成這樣）；限速 45°C 以上、停止 50°C 以上會提醒，取消限制要確認</string>
     <string name="b501_n4">設定頁右上角的語言小地球拿掉了，語言仍在設定的「介面」裡</string>
     <string name="b501_n5">圖示再打磨：技能改成標準拼圖塊，設定換齒輪、小遊戲換手把，螢幕常亮、處理器、重新命名、封存、向左旋轉更清楚，幾處用錯的圖示改正</string>
+    <string name="b502_cmp_not_needed">本機晶片不需要，GGUF 直接用內建引擎</string>
 </resources>

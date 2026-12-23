@@ -3056,7 +3056,8 @@
     <string name="b501_unl_ok">Quitar igualmente</string>
     <string name="b501_n1">Los chips antiguos (Dimensity 8100, Snapdragon 855–888…) ya no necesitan el APK legacy: descarga el componente Motor para chips antiguos</string>
     <string name="b501_n2">Los componentes se descargan de GitHub Releases, más estable; si falla, bájalos en el navegador y usa Importar archivo</string>
-    <string name="b501_n3">Las instalaciones nuevas frenan a 44 °C y paran a 48 °C; frenar desde 45 °C o parar desde 50 °C muestra un aviso y quitar un límite pide confirmación</string>
+    <string name="b501_n3">Por defecto ahora frena a 44 °C y para a 48 °C (también al actualizar si ambos estaban sin límite); frenar desde 45 °C o parar desde 50 °C avisa y quitar un límite pide confirmación</string>
     <string name="b501_n4">Se quitó el globo de idioma arriba a la derecha en Ajustes; el idioma sigue en Ajustes</string>
     <string name="b501_n5">Iconos pulidos: Habilidades es una pieza de puzle, Ajustes un engranaje, minijuegos un mando; más claros Pantalla encendida, Procesador, Renombrar, Archivar y Girar a la izquierda; corregidos algunos iconos mal usados</string>
+    <string name="b502_cmp_not_needed">No hace falta en este chip; GGUF usa el motor integrado</string>
 </resources>

@@ -3056,7 +3056,8 @@
     <string name="b501_unl_ok">Trotzdem aufheben</string>
     <string name="b501_n1">Ältere Chips (z. B. Dimensity 8100, Snapdragon 855–888) brauchen keine Legacy-APK mehr: einfach die Komponente „Engine für ältere Chips“ laden</string>
     <string name="b501_n2">Komponenten kommen jetzt aus GitHub Releases (stabiler); scheitert es weiter, im Browser laden und „Aus Datei importieren“</string>
-    <string name="b501_n3">Neuinstallationen bremsen standardmäßig bei 44 °C und stoppen bei 48 °C; Bremsen ab 45 °C oder Stopp ab 50 °C zeigt einen Hinweis, Aufheben fragt nach</string>
+    <string name="b501_n3">Standard jetzt: Bremsen bei 44 °C, Stopp bei 48 °C (beim Update auch, wenn beides unbegrenzt war); Bremsen ab 45 °C oder Stopp ab 50 °C zeigt einen Hinweis, Aufheben fragt nach</string>
     <string name="b501_n4">Globus-Kürzel oben rechts in den Einstellungen entfernt; die Sprache bleibt in den Einstellungen</string>
     <string name="b501_n5">Icons verfeinert: Skills als echtes Puzzleteil, Einstellungen als Zahnrad, Minispiele als Gamepad; klarere Symbole für Bildschirm an, Prozessor, Umbenennen, Archiv und Links drehen; einige falsch gewählte Icons korrigiert</string>
+    <string name="b502_cmp_not_needed">Auf diesem Chip nicht nötig; GGUF nutzt die eingebaute Engine</string>
 </resources>

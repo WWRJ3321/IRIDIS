@@ -97,6 +97,9 @@ object Components {
     /** 本机能用的组件（NPU 只在支持的骁龙上出现）。 */
     fun all(): List<Spec> = listOfNotNull(COMPAT.takeIf { needsCompat }, LITERT, npuSpec(hexagonArch), VOICE)
 
+    /** 组件页列出的（RJ 12-23「老芯片适配不放这吗」）：兼容引擎总是列出，新芯片上标「本机不需要」、不给下载。 */
+    fun listed(): List<Spec> = listOfNotNull(COMPAT, LITERT, npuSpec(hexagonArch), VOICE)
+
     fun spec(id: Id): Spec? = when (id) { Id.LITERT -> LITERT; Id.VOICE -> VOICE; Id.NPU -> npuSpec(hexagonArch); Id.COMPAT -> COMPAT }
 
     fun dir(context: Context, s: Spec): File = File(context.filesDir, "components/${s.id.dir}-${s.version}")

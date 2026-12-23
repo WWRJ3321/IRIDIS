@@ -3057,7 +3057,8 @@
     <string name="b501_unl_ok">仍然取消</string>
     <string name="b501_n1">老芯片（如天玑 8100、骁龙 855–888）不用再找 legacy 安装包：跑 GGUF 时提示下载「老芯片兼容引擎」组件就能用</string>
     <string name="b501_n2">组件改从 GitHub 发布页下载，更稳；下载总失败时可以在浏览器下好再「从文件导入」</string>
-    <string name="b501_n3">新装默认 44°C 限速、48°C 停止；限速调到 45°C 以上、停止调到 50°C 以上会提醒，取消限制要确认</string>
+    <string name="b501_n3">默认 44°C 限速、48°C 停止（以前两项都是无限制的，升级后也改成这样）；限速 45°C 以上、停止 50°C 以上会提醒，取消限制要确认</string>
     <string name="b501_n4">设置页右上角的语言小地球去掉了，语言仍在设置的「界面」里</string>
     <string name="b501_n5">图标再打磨：技能改成标准拼图块，设置换齿轮、小游戏换手柄，屏幕常亮、处理器、重命名、归档、向左旋转更清楚，几处用错的图标改对</string>
+    <string name="b502_cmp_not_needed">本机芯片不需要，GGUF 直接用内置引擎</string>
 </resources>

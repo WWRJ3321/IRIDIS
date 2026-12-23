@@ -3056,7 +3056,8 @@
     <string name="b501_unl_ok">それでも外す</string>
     <string name="b501_n1">旧チップ（Dimensity 8100、Snapdragon 855–888 など）は legacy 版が不要に。GGUF 実行時に「旧チップ互換エンジン」をダウンロードするだけ</string>
     <string name="b501_n2">コンポーネントは GitHub Releases から取得するようになり安定。失敗が続くときはブラウザで入手して「ファイルから取り込む」</string>
-    <string name="b501_n3">新規インストールは 44°C で減速、48°C で停止が既定に。減速 45°C 以上・停止 50°C 以上は注意表示、制限解除は確認あり</string>
+    <string name="b501_n3">既定は 44°C で減速、48°C で停止に（両方とも無制限だった場合は更新時にも適用）。減速 45°C 以上・停止 50°C 以上は注意表示、制限解除は確認あり</string>
     <string name="b501_n4">設定右上の言語アイコンを削除。言語は引き続き設定内にあります</string>
     <string name="b501_n5">アイコンを改善：スキルは正しいパズルピースに、設定は歯車、ミニゲームはゲームパッドに。画面点灯・プロセッサ・名前変更・アーカイブ・左回転を見やすくし、誤った箇所を修正</string>
+    <string name="b502_cmp_not_needed">このチップでは不要。GGUF は内蔵エンジンを使います</string>
 </resources>
