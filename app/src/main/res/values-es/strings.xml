@@ -3042,4 +3042,21 @@
     <string name="b408_n2">El menú desplegable ☰ responde mejor: se abre tras mantener 0,25 s o arrastrar un poco hacia abajo; los iconos aparecen mientras se despliega, sin hueco en blanco ni rebote, y puedes deslizar para elegir mientras aún se abre, aunque el dedo se salga un poco de la franja</string>
     <string name="b408_n3">Qwen3-VL se quitó de los modelos recomendados</string>
     <string name="b409_n1">Iconos redondeados totalmente nuevos</string>
+    <string name="b501_cmp_compat">Motor para chips antiguos</string>
+    <string name="b501_cmp_compat_sub">Necesario para modelos GGUF en este chip antiguo</string>
+    <string name="b501_cmp_import">Importar archivo</string>
+    <string name="b501_cmp_page">Abrir página de descarga</string>
+    <string name="b501_cmp_import_note">Si la descarga sigue fallando: abre la página de descarga en el navegador, baja los archivos .gz y pulsa Importar archivo. También se verifican.</string>
+    <string name="b501_cmp_imported">Importado: %1$s</string>
+    <string name="b501_cmp_unknown">No es un archivo de componente de IRIDIS: %1$s</string>
+    <string name="b501_hot_warn">Valor alto: el móvil puede calentarse mucho</string>
+    <string name="b501_unl_title">¿Quitar el límite de temperatura?</string>
+    <string name="b501_unl_limit_msg">La generación no se frenará por calor; solo el sistema reducirá rendimiento. El móvil puede calentarse y gastar batería.</string>
+    <string name="b501_unl_cutoff_msg">La generación nunca se detendrá por calor; sesiones largas pueden sobrecalentar el móvil.</string>
+    <string name="b501_unl_ok">Quitar igualmente</string>
+    <string name="b501_n1">Los chips antiguos (Dimensity 8100, Snapdragon 855–888…) ya no necesitan el APK legacy: descarga el componente Motor para chips antiguos</string>
+    <string name="b501_n2">Los componentes se descargan de GitHub Releases, más estable; si falla, bájalos en el navegador y usa Importar archivo</string>
+    <string name="b501_n3">Las instalaciones nuevas frenan a 44 °C y paran a 48 °C; frenar desde 45 °C o parar desde 50 °C muestra un aviso y quitar un límite pide confirmación</string>
+    <string name="b501_n4">Se quitó el globo de idioma arriba a la derecha en Ajustes; el idioma sigue en Ajustes</string>
+    <string name="b501_n5">Iconos pulidos: Habilidades es una pieza de puzle, Ajustes un engranaje, minijuegos un mando; más claros Pantalla encendida, Procesador, Renombrar, Archivar y Girar a la izquierda; corregidos algunos iconos mal usados</string>
 </resources>

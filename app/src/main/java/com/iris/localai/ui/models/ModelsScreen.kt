@@ -925,7 +925,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
             loading -> Text(I18n.s(R.string.models_fb4ca1), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8).pulse())
             else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !mtkGone && !busy && state !is EngineState.Loading)
         }
-        PressableIcon(IrisIcons.Settings, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
+        PressableIcon(IrisIcons.Gear, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
         PressableIcon(IrisIcons.Trash, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
     }
 }

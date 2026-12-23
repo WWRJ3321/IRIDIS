@@ -33,15 +33,26 @@ object Components {
     /** 仓库里放组件的分支（RJ 12-20 同意推这个分支）。 */
     const val BRANCH = "components-4.0.1" // 4.0.0 Beta2：LiteRT-LM 0.21.0（旧分支 components-4.0 留给 Beta1）
     const val BASE = "https://raw.githubusercontent.com/WWRJ3321/IRIDIS/$BRANCH/components/"
+    /**
+     * 4.0.0 Beta5（#42，RJ 12-23）：组件改放 GitHub Release 附件（比 raw 分支稳），先试 Release，
+     * 再试 Release 的镜像，最后退回原来的分支地址。Release 里的文件名就是「文件名.gz」。
+     */
+    const val RELEASE_TAG = "components-r1"
+    const val RELEASE_BASE = "https://github.com/WWRJ3321/IRIDIS/releases/download/$RELEASE_TAG/"
+    const val RELEASE_PAGE = "https://github.com/WWRJ3321/IRIDIS/releases/tag/$RELEASE_TAG"
 
     data class CFile(val name: String, val gzSize: Long, val gzSha: String, val size: Long, val sha: String)
 
-    enum class Id(val dir: String) { LITERT("litert"), VOICE("voice"), NPU("npu") }
+    enum class Id(val dir: String) { LITERT("litert"), VOICE("voice"), NPU("npu"), COMPAT("llama-compat") }
 
     data class Spec(val id: Id, val version: String, val files: List<CFile>) {
         val downloadBytes: Long get() = files.sumOf { it.gzSize }
         val installedBytes: Long get() = files.sumOf { it.size }
         fun url(f: CFile) = BASE + id.dir + "/" + f.name + ".gz"
+        fun releaseUrl(f: CFile) = RELEASE_BASE + f.name + ".gz"
+        /** 下载顺序：Release → Release 镜像 → 分支（兼容库只在 Release 里）。Pure. */
+        fun urls(f: CFile): List<String> =
+            DownloadSources.githubUrls(releaseUrl(f)) + (if (id == Id.COMPAT) emptyList() else DownloadSources.githubUrls(url(f)))
     }
 
     // 4.0.0 Beta2：LiteRT-LM 0.21.0。JNI 依赖 libLiteRt.so（先加载）；GPU 加速器按名字 dlopen，预先加载就能找到。
@@ -62,6 +73,18 @@ object Components {
     val LITERT = Spec(Id.LITERT, "0.21.0", listOf(LITERT_RT_FILE, LITERT_GPU_FILE, LITERT_FILE))
     val VOICE = Spec(Id.VOICE, "1.13.8", listOf(VOICE_FILE))
 
+    /**
+     * 4.0.0 Beta5（#41）：没有 i8mm 的老芯片（天玑 8100、骁龙 855–888 等）用的 GGUF 兼容引擎。
+     * 以前要另装 legacy 安装包（2.5.0 之后没再发过）；现在作为组件下载，System.load 加载。
+     */
+    val COMPAT_FILE = CFile("libiris_llama_compat.so", 13351741L, "8783ea5578d059f277d238cfcf347134d2d1919e52c3c0670b72bf58c9381e9a", 42340273L, "0901df84b1028e247f86ea4b6927891cbe754012ab9745723c7bafec99952004")
+    val COMPAT = Spec(Id.COMPAT, "b12099", listOf(COMPAT_FILE))
+
+    /** 本机要不要兼容引擎（CPU 没 i8mm 但有 dotprod + fp16）。 */
+    val needsCompat: Boolean by lazy {
+        runCatching { com.iris.localai.engine.llama.CpuFeatures.llamaLibrary() == com.iris.localai.engine.llama.CpuFeatures.LIB_COMPAT }.getOrDefault(false)
+    }
+
     /** 本机芯片要的 NPU 文件（JNI + host + 这一代的 skel）；不支持的芯片返回 null。Pure. */
     fun npuSpec(arch: Int?): Spec? {
         val a = arch?.takeIf { it in LlamaHtpRules.ARCHS } ?: return null
@@ -72,9 +95,9 @@ object Components {
     val hexagonArch: Int? by lazy { runCatching { NpuIds.hexagonArch(Build.SOC_MANUFACTURER, Build.SOC_MODEL) }.getOrNull() }
 
     /** 本机能用的组件（NPU 只在支持的骁龙上出现）。 */
-    fun all(): List<Spec> = listOfNotNull(LITERT, npuSpec(hexagonArch), VOICE)
+    fun all(): List<Spec> = listOfNotNull(COMPAT.takeIf { needsCompat }, LITERT, npuSpec(hexagonArch), VOICE)
 
-    fun spec(id: Id): Spec? = when (id) { Id.LITERT -> LITERT; Id.VOICE -> VOICE; Id.NPU -> npuSpec(hexagonArch) }
+    fun spec(id: Id): Spec? = when (id) { Id.LITERT -> LITERT; Id.VOICE -> VOICE; Id.NPU -> npuSpec(hexagonArch); Id.COMPAT -> COMPAT }
 
     fun dir(context: Context, s: Spec): File = File(context.filesDir, "components/${s.id.dir}-${s.version}")
     fun file(context: Context, s: Spec, name: String): File = File(dir(context, s), name)
@@ -123,7 +146,7 @@ object Components {
                 if (out.length() == f.size) { done += f.gzSize; continue }
                 val gz = File(d, f.name + ".gz")
                 var last: Throwable? = null
-                for (u in DownloadSources.githubUrls(s.url(f))) {
+                for (u in s.urls(f)) {
                     try {
                         HttpDownload.fetchOnce(u, gz, f.gzSize, f.gzSha) { b -> st.value = State.Downloading(((done + b).toFloat() / total).coerceIn(0f, 1f)) }
                         last = null; break
@@ -203,6 +226,52 @@ object Components {
             .getOrElse { "语音组件加载失败：${it.message}" }
     }
 
+    /** 老芯片：先看安装包里有没有（旧 legacy 包），没有就加载下载的兼容引擎组件。null = 加载好了。 */
+    @Synchronized
+    fun loadCompat(context: Context?): String? {
+        if (runCatching { System.loadLibrary(com.iris.localai.engine.llama.CpuFeatures.LIB_COMPAT) }.isSuccess) return null
+        val ctx = context ?: return MISSING_COMPAT
+        if (!installed(ctx, COMPAT)) return MISSING_COMPAT // 弹窗只在真正要加载 GGUF 时问（LlamaEngine），开屏的检查不打扰
+        return runCatching { System.load(file(ctx, COMPAT, COMPAT_FILE.name).absolutePath); null }
+            .getOrElse { "兼容引擎组件加载失败：${it.message}" }
+    }
+
+    // ---- 从本地文件导入（#42：下载不顺时，在电脑上从 Release 页下好 .gz 再导入）----
+
+    /** 本机可能用到的全部文件（含所有 NPU 代际）。 */
+    fun known(): List<Pair<Spec, CFile>> =
+        (listOf(COMPAT, LITERT, VOICE) + listOfNotNull(npuSpec(hexagonArch))).flatMap { s -> s.files.map { s to it } }
+
+    /** 按 SHA-256 认文件：压缩包（true）或解压后的 .so（false）。Pure. */
+    fun match(sha: String, size: Long, list: List<Pair<Spec, CFile>> = known()): Triple<Spec, CFile, Boolean>? {
+        list.firstOrNull { it.second.gzSha.equals(sha, true) && it.second.gzSize == size }?.let { return Triple(it.first, it.second, true) }
+        list.firstOrNull { it.second.sha.equals(sha, true) && it.second.size == size }?.let { return Triple(it.first, it.second, false) }
+        return null
+    }
+
+    /**
+     * 导入一个文件（已拷到 [tmp]）：认得就放进对应组件目录，组件文件齐了写 .ok。
+     * 返回认出的组件；认不出返回 null（调用方提示「不是 IRIDIS 组件文件」）。
+     */
+    suspend fun importFile(context: Context, tmp: File): Spec? {
+        val m = match(HttpDownload.sha256Of(tmp), tmp.length()) ?: return null
+        val (s, f, gz) = m
+        val d = dir(context, s); d.mkdirs()
+        val out = File(d, f.name)
+        val part = File(d, f.name + ".tmp")
+        if (gz) GZIPInputStream(tmp.inputStream().buffered()).use { ins -> part.outputStream().use { ins.copyTo(it, 1 shl 20) } }
+        else tmp.inputStream().use { ins -> part.outputStream().use { ins.copyTo(it, 1 shl 20) } }
+        if (part.length() != f.size || !HttpDownload.sha256Of(part).equals(f.sha, true)) { part.delete(); throw IOException("${f.name} 校验失败") }
+        out.delete(); if (!part.renameTo(out)) throw IOException("${f.name} 无法保存")
+        if (s.files.all { File(d, it.name).length() == it.size }) {
+            File(d, ".ok").writeText(s.version)
+            File(context.filesDir, "components").listFiles()?.filter { it.name.startsWith(s.id.dir + "-") && it != d }?.forEach { it.deleteRecursively() }
+        }
+        states.getValue(s.id).value = State.Idle
+        return s
+    }
+
+    const val MISSING_COMPAT = "这台手机的芯片较老，需先下载「老芯片兼容引擎」组件"
     const val MISSING_LITERT = "需先下载 LiteRT-LM 组件"
     const val MISSING_VOICE = "需先下载语音引擎组件"
     const val MISSING_NPU = "需先下载骁龙 NPU 组件"

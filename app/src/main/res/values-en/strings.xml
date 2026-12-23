@@ -3042,4 +3042,21 @@
     <string name="b408_n2">The ☰ pull-down menu feels more responsive: it opens after a 0.25 s hold or a short drag down; icons are revealed as it unfolds with no blank flash or bounce, and you can slide to pick while it is still opening, even slightly outside the strip</string>
     <string name="b408_n3">Qwen3-VL removed from the recommended models</string>
     <string name="b409_n1">Brand-new rounded icons</string>
+    <string name="b501_cmp_compat">Legacy chip engine</string>
+    <string name="b501_cmp_compat_sub">Needed to run GGUF models on this older chip</string>
+    <string name="b501_cmp_import">Import from file</string>
+    <string name="b501_cmp_page">Open download page</string>
+    <string name="b501_cmp_import_note">If downloads keep failing: open the download page in a browser, get the matching .gz files, then tap Import from file. Imported files are verified too.</string>
+    <string name="b501_cmp_imported">Imported: %1$s</string>
+    <string name="b501_cmp_unknown">Not an IRIDIS component file: %1$s</string>
+    <string name="b501_hot_warn">High setting: the phone may get very warm</string>
+    <string name="b501_unl_title">Remove the temperature limit?</string>
+    <string name="b501_unl_limit_msg">Generation will never slow down for heat; only the system throttles. The phone may get hot and drain fast.</string>
+    <string name="b501_unl_cutoff_msg">Generation will never stop for heat; long runs may overheat the phone.</string>
+    <string name="b501_unl_ok">Remove anyway</string>
+    <string name="b501_n1">Older chips (e.g. Dimensity 8100, Snapdragon 855–888) no longer need a legacy APK: download the Legacy chip engine component when prompted</string>
+    <string name="b501_n2">Components now download from GitHub Releases, which is more reliable; if it keeps failing, download in a browser and use Import from file</string>
+    <string name="b501_n3">New installs slow down at 44°C and stop at 48°C by default; a slow-down of 45°C+ or a stop of 50°C+ shows a warning, and removing a limit asks first</string>
+    <string name="b501_n4">Removed the globe shortcut at the top right of Settings; Language is still in Settings</string>
+    <string name="b501_n5">Icon polish: Skills is now a proper puzzle piece, Settings a gear, mini games a gamepad; clearer Keep screen on, Processor, Rename, Archive and Rotate left; a few mismatched icons fixed</string>
 </resources>

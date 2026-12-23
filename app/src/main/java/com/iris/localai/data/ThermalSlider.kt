@@ -25,4 +25,12 @@ object ThermalSlider {
     fun steps(min: Int, max: Int): Int = max - min
 
     fun unlimited(c: Int): Boolean = c <= 0
+
+    /** 4.0.0 Beta5（#42）：限速 45°C 起、终止 50°C 起提醒「偏高」（终止默认 48°C，不该一进来就报警）。 */
+    const val WARN_C = 45
+    const val CUTOFF_WARN_C = 50
+    fun warn(c: Int, at: Int = WARN_C): Boolean = c >= at
+
+    /** 从有限制拉到「无限制」要先确认。 */
+    fun needsConfirm(old: Int, new: Int): Boolean = new <= 0 && old > 0
 }

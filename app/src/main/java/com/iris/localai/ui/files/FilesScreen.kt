@@ -86,7 +86,7 @@ internal fun systemIcon(s: SystemFolder): ImageVector = when (s) {
     SystemFolder.VOICE -> IrisIcons.Voice
     SystemFolder.SKILLS -> IrisIcons.Skill
     SystemFolder.KNOWLEDGE -> IrisIcons.Memory
-    SystemFolder.CONFIG -> IrisIcons.Settings
+    SystemFolder.CONFIG -> IrisIcons.Gear
     SystemFolder.WORKSPACE -> IrisIcons.Agent
     SystemFolder.BACKUP -> IrisIcons.Archive
 }

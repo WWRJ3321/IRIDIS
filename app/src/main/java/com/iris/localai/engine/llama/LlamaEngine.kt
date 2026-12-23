@@ -81,7 +81,10 @@ class LlamaEngine(private val context: android.content.Context? = null) : Infere
     }
 
     private fun ensureHandle(npu: Boolean = false): Long {
-        LlamaNative.unavailableReason?.let { throw EngineException(it) }
+        LlamaNative.unavailableReason?.let {
+            if (it == com.iris.localai.components.Components.MISSING_COMPAT) com.iris.localai.components.Components.askMissing(com.iris.localai.components.Components.Id.COMPAT)
+            throw EngineException(it)
+        }
         val want = if (npu) {
             val ctx = context ?: throw EngineException(I18n.s(R.string.engine_fabc89))
             LlamaHtpRuntime.ensureLoaded(ctx)?.let { throw EngineException(it) }

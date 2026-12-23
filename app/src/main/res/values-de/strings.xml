@@ -3042,4 +3042,21 @@
     <string name="b408_n2">Das ☰-Aufklappmenü reagiert direkter: Es öffnet nach 0,25 s Halten oder einem kurzen Zug nach unten; die Symbole werden beim Aufklappen sichtbar, ohne leere Fläche oder Nachfedern, und man kann schon während des Öffnens wischen – auch etwas neben der Leiste</string>
     <string name="b408_n3">Qwen3-VL aus den empfohlenen Modellen entfernt</string>
     <string name="b409_n1">Komplett neue, abgerundete Symbole</string>
+    <string name="b501_cmp_compat">Engine für ältere Chips</string>
+    <string name="b501_cmp_compat_sub">Nötig für GGUF-Modelle auf diesem älteren Chip</string>
+    <string name="b501_cmp_import">Aus Datei importieren</string>
+    <string name="b501_cmp_page">Downloadseite öffnen</string>
+    <string name="b501_cmp_import_note">Wenn Downloads immer scheitern: Downloadseite im Browser öffnen, passende .gz-Dateien laden und „Aus Datei importieren“ tippen. Auch importierte Dateien werden geprüft.</string>
+    <string name="b501_cmp_imported">Importiert: %1$s</string>
+    <string name="b501_cmp_unknown">Keine IRIDIS-Komponentendatei: %1$s</string>
+    <string name="b501_hot_warn">Hoher Wert: Das Handy kann sehr warm werden</string>
+    <string name="b501_unl_title">Temperaturgrenze aufheben?</string>
+    <string name="b501_unl_limit_msg">Die Ausgabe wird bei Hitze nie gebremst; nur das System drosselt. Das Handy kann heiß werden und schnell Akku verlieren.</string>
+    <string name="b501_unl_cutoff_msg">Die Ausgabe stoppt bei Hitze nie; lange Läufe können das Handy überhitzen.</string>
+    <string name="b501_unl_ok">Trotzdem aufheben</string>
+    <string name="b501_n1">Ältere Chips (z. B. Dimensity 8100, Snapdragon 855–888) brauchen keine Legacy-APK mehr: einfach die Komponente „Engine für ältere Chips“ laden</string>
+    <string name="b501_n2">Komponenten kommen jetzt aus GitHub Releases (stabiler); scheitert es weiter, im Browser laden und „Aus Datei importieren“</string>
+    <string name="b501_n3">Neuinstallationen bremsen standardmäßig bei 44 °C und stoppen bei 48 °C; Bremsen ab 45 °C oder Stopp ab 50 °C zeigt einen Hinweis, Aufheben fragt nach</string>
+    <string name="b501_n4">Globus-Kürzel oben rechts in den Einstellungen entfernt; die Sprache bleibt in den Einstellungen</string>
+    <string name="b501_n5">Icons verfeinert: Skills als echtes Puzzleteil, Einstellungen als Zahnrad, Minispiele als Gamepad; klarere Symbole für Bildschirm an, Prozessor, Umbenennen, Archiv und Links drehen; einige falsch gewählte Icons korrigiert</string>
 </resources>

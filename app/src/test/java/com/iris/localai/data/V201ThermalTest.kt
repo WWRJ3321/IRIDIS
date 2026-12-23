@@ -8,7 +8,7 @@ import java.io.File
 
 class V201ThermalTest {
     @Test fun defaultOffAndSanitized() {
-        assertEquals(0, AppSettings().thermalLimitC)
+        assertEquals(44, AppSettings().thermalLimitC) // 4.0.0 Beta5 起新装默认 44°C
         assertEquals(0, ThermalGovernor.sanitize(0))
         assertEquals(35, ThermalGovernor.sanitize(20))
         assertEquals(50, ThermalGovernor.sanitize(70))

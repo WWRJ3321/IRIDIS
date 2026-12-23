@@ -117,7 +117,7 @@ fun WorkshopScreen(
             SectionTitle(I18n.s(R.string.b402_ws_fun))
             SettingsGroup {
                 // 4.0.0 Beta4：小游戏（一句话让模型写网页小游戏，内置 3 个示例）
-                SettingsRow(I18n.s(R.string.b404_mg), subtitle = I18n.s(R.string.b404_mg_sub), icon = IrisIcons.Bolt, onClick = onOpenGames, trailing = { Chevron() })
+                SettingsRow(I18n.s(R.string.b404_mg), subtitle = I18n.s(R.string.b404_mg_sub), icon = IrisIcons.Game, onClick = onOpenGames, trailing = { Chevron() })
                 Divider()
                 WorkshopNav.FUN.forEachIndexed { i, idea ->
                     if (i > 0) Divider()

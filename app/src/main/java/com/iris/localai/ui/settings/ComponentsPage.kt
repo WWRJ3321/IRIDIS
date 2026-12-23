@@ -39,11 +39,13 @@ object ComponentsText {
         Components.Id.LITERT -> I18n.s(R.string.cmp_litert)
         Components.Id.VOICE -> I18n.s(R.string.cmp_voice)
         Components.Id.NPU -> I18n.s(R.string.cmp_npu)
+        Components.Id.COMPAT -> I18n.s(R.string.b501_cmp_compat)
     }
     fun sub(id: Components.Id): String = when (id) {
         Components.Id.LITERT -> I18n.s(R.string.cmp_litert_sub)
         Components.Id.VOICE -> I18n.s(R.string.cmp_voice_sub)
         Components.Id.NPU -> I18n.s(R.string.cmp_npu_sub)
+        Components.Id.COMPAT -> I18n.s(R.string.b501_cmp_compat_sub)
     }
     /** 每个组件版本只提示一次更新。 */
     fun askedKey(s: Components.Spec): String = "asked_${s.id.dir}_${s.version}"
@@ -59,6 +61,26 @@ fun ComponentsPage(onBack: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) } // 装好 / 删除后刷新
     var removing by remember { mutableStateOf<Components.Spec?>(null) }
     val c = Iris.colors
+    // 4.0.0 Beta5（#42）：下载总失败时，在浏览器从 Release 页下好 .gz 再导入（也认解压后的 .so），按 SHA-256 认文件、照样校验。
+    val importer = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        val app = context.applicationContext
+        scope.launch {
+            val msgs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                uris.map { uri ->
+                    val name = uri.lastPathSegment?.substringAfterLast('/') ?: "?"
+                    val tmp = java.io.File(app.cacheDir, "cmp-import.tmp")
+                    try {
+                        app.contentResolver.openInputStream(uri)?.use { ins -> tmp.outputStream().use { ins.copyTo(it, 1 shl 20) } }
+                        val spec = Components.importFile(app, tmp)
+                        if (spec == null) I18n.s(R.string.b501_cmp_unknown, name) else I18n.s(R.string.b501_cmp_imported, ComponentsText.title(spec.id))
+                    } catch (t: Throwable) { t.message ?: name } finally { tmp.delete() }
+                }
+            }
+            tick++
+            android.widget.Toast.makeText(app, msgs.distinct().joinToString("\n"), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     SubpageScaffold(I18n.s(R.string.cmp_nav), onBack) {
         ScrollBody {
@@ -95,6 +117,13 @@ fun ComponentsPage(onBack: () -> Unit) {
                 }
             }
             GroupFootnote(I18n.s(R.string.cmp_note))
+            Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
+                IrisButton(I18n.s(R.string.b501_cmp_import), { importer.launch(arrayOf("*/*")) }, style = IrisButtonStyle.Tonal, compact = true, modifier = Modifier.weight(1f))
+                IrisButton(I18n.s(R.string.b501_cmp_page), {
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Components.RELEASE_PAGE))) }
+                }, style = IrisButtonStyle.Tonal, compact = true, modifier = Modifier.weight(1f))
+            }
+            GroupFootnote(I18n.s(R.string.b501_cmp_import_note))
             Spacer(Modifier.height(IrisDimens.space16))
         }
     }

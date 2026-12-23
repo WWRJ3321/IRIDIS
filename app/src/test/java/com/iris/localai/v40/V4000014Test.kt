@@ -19,7 +19,7 @@ class V4000014Test {
 
     @Test fun release() {
         // Beta4 起首位换成 Beta4；Beta3 那条仍在第二位
-        assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[1].version)
+        assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta4" } + 1].version)
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("b403_n1", "b403_n2", "b403_n3", "b403_cmp_need_msg", "b403_egg_title", "v4i_h6").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }

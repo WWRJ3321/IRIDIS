@@ -3042,4 +3042,21 @@
     <string name="b408_n2">☰ 下拉選單更跟手：按住 0.25 秒就彈出，往下輕拖一點就拉出；圖示一開始就在、隨選單展開露出，不再先冒一塊空白也不回彈；選單還在展開時就能滑選，手指偏出窄條一點也算</string>
     <string name="b408_n3">推薦模型移除 Qwen3-VL</string>
     <string name="b409_n1">全新圓潤圖示</string>
+    <string name="b501_cmp_compat">舊晶片相容引擎</string>
+    <string name="b501_cmp_compat_sub">本機晶片較舊，執行 GGUF 模型需要它</string>
+    <string name="b501_cmp_import">從檔案匯入</string>
+    <string name="b501_cmp_page">開啟下載頁</string>
+    <string name="b501_cmp_import_note">下載一直失敗時：在電腦或瀏覽器開啟下載頁，下載對應的 .gz 檔，再點「從檔案匯入」，匯入後同樣會校驗。</string>
+    <string name="b501_cmp_imported">已匯入：%1$s</string>
+    <string name="b501_cmp_unknown">不是 IRIDIS 元件檔：%1$s</string>
+    <string name="b501_hot_warn">溫度偏高，手機會明顯發燙</string>
+    <string name="b501_unl_title">取消溫度限制？</string>
+    <string name="b501_unl_limit_msg">手機再熱也不會自動放慢，只能靠系統自己降頻，可能燙手、掉電快。</string>
+    <string name="b501_unl_cutoff_msg">再熱也不會自動停止，長時間生成可能讓手機過熱。</string>
+    <string name="b501_unl_ok">仍然取消</string>
+    <string name="b501_n1">舊晶片（如天璣 8100、驍龍 855–888）不用再找 legacy 安裝包：執行 GGUF 時提示下載「舊晶片相容引擎」元件就能用</string>
+    <string name="b501_n2">元件改從 GitHub 發布頁下載，更穩；下載一直失敗時可以在瀏覽器下載後再「從檔案匯入」</string>
+    <string name="b501_n3">新安裝預設 44°C 限速、48°C 停止；限速調到 45°C 以上、停止調到 50°C 以上會提醒，取消限制要確認</string>
+    <string name="b501_n4">設定頁右上角的語言小地球拿掉了，語言仍在設定的「介面」裡</string>
+    <string name="b501_n5">圖示再打磨：技能改成標準拼圖塊，設定換齒輪、小遊戲換手把，螢幕常亮、處理器、重新命名、封存、向左旋轉更清楚，幾處用錯的圖示改正</string>
 </resources>

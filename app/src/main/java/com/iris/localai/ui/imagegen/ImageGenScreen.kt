@@ -595,7 +595,7 @@ private fun SelfCheckCard(report: String?, onRun: () -> Unit) {
             Text(I18n.s(R.string.imagegen_82fc22), style = IrisType.secondary, color = Iris.colors.textSecondary)
             Spacer(Modifier.height(IrisDimens.space8))
             Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
-                IrisButton(ImageGenText.RUN, onClick = onRun, compact = true, style = IrisButtonStyle.Tonal, icon = IrisIcons.Gauge)
+                IrisButton(ImageGenText.RUN, onClick = onRun, compact = true, style = IrisButtonStyle.Tonal, icon = IrisIcons.Sparkles)
                 if (report != null) IrisButton(ImageGenText.COPY, compact = true, style = IrisButtonStyle.Text, icon = IrisIcons.Copy, onClick = {
                     clipboard.setText(AnnotatedString(report))
                     com.iris.localai.ui.feedback.CopyFeedback.toast(context, I18n.s(R.string.chat_52e6ab))

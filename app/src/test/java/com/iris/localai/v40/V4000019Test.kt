@@ -42,11 +42,11 @@ class V4000019Test {
     private fun zh(key: String): String? = Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/values/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
-        assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[1].version)
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
+        assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta4" } + 1].version)
         assertTrue(Regex("versionCode = 40000(19|2\\d)").containsMatchIn(src("app/build.gradle.kts"))) // 第 2 包起 4000020+
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
-        assertFalse(UpdateNotes.RELEASES.first().items.any { it.text.contains("未测试") })
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertFalse(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.any { it.text.contains("未测试") })
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("b404_n1", "b404_n4", "b404_mg", "b404_mg_small", "b404_dl_more", "b404_tool_kb", "b404_tool_kb_sub", "v4i_h7").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }

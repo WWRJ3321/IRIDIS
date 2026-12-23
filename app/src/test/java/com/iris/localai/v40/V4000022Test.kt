@@ -41,11 +41,11 @@ class V4000022Test {
     private fun spec(vararg names: String) = ApiTools.Spec(names.map { ApiTools.Fn(it, null, null) }, ApiTools.Choice.Auto)
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000022) // 第5包：放宽
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
         LANGS.forEach { l -> assertTrue(l, value(l, "b406_n4")?.contains("tool") == true) }
-        assertTrue(UpdateNotes.RELEASES.first().items.any { it.text == value("values", "b406_n4") })
+        assertTrue(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.any { it.text == value("values", "b406_n4") })
         val doc = src("docs/API.md")
         assertTrue(doc.contains("### 工具调用") && doc.contains("tool_calls") && doc.contains("\"tool_calls\""))
         assertFalse(doc.contains("`tools` / `tool_choice`（`tool` 角色消息会被丢弃）"))

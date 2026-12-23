@@ -228,7 +228,7 @@ fun MiniGamesScreen(onBack: () -> Unit, vm: MiniGamesViewModel = viewModel()) {
             SettingsGroup {
                 listOf(R.string.b404_mg_s1, R.string.b404_mg_s2, R.string.b404_mg_s3).zip(MiniGames.SAMPLES).forEachIndexed { i, (t, file) ->
                     if (i > 0) Divider()
-                    SettingsRow(I18n.s(t), subtitle = I18n.s(R.string.b404_mg_sample_sub), icon = IrisIcons.Bolt, onClick = { vm.playSample(file) })
+                    SettingsRow(I18n.s(t), subtitle = I18n.s(R.string.b404_mg_sample_sub), icon = IrisIcons.Game, onClick = { vm.playSample(file) })
                 }
             }
             GroupFootnote(I18n.s(R.string.b404_mg_note))

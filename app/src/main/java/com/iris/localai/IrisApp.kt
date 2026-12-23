@@ -114,6 +114,7 @@ class IrisApp : Application() {
     override fun onCreate() {
         super.onCreate()
         I18n.init(this) // 2.3.1
+        com.iris.localai.engine.llama.LlamaNative.appContext = this // 4.0.0 Beta5：老芯片兼容引擎组件
         // 3.0.0：悬浮窗识屏 / 问 AI 的默认提示词跟随界面语言
         com.iris.localai.prompts.Prompts.localized = { k ->
             when (k) {

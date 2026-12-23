@@ -366,7 +366,7 @@ private fun CapsuleRow(
         MenuCapsule.Kind.IMAGE_GEN -> com.iris.localai.ui.icons.IrisIcons.Image to DrawerNavText.IMAGEGEN
         MenuCapsule.Kind.TOOLBOX -> com.iris.localai.ui.icons.IrisIcons.Tool to DrawerNavText.TOOLBOX
         MenuCapsule.Kind.FILES -> com.iris.localai.ui.icons.IrisIcons.Folder to DrawerNavText.FILES
-        MenuCapsule.Kind.SETTINGS -> com.iris.localai.ui.icons.IrisIcons.Settings to DrawerNavText.SETTINGS
+        MenuCapsule.Kind.SETTINGS -> com.iris.localai.ui.icons.IrisIcons.Gear to DrawerNavText.SETTINGS
     }
     val base = when {
         !e.enabled -> c.textTertiary.copy(alpha = 0.5f)

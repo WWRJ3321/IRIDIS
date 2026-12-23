@@ -735,7 +735,7 @@ fun HistoryDrawer(
                         DrawerBento.Tool.IMAGEGEN -> IrisIcons.Image to DrawerNavText.IMAGEGEN
                         DrawerBento.Tool.TOOLBOX -> IrisIcons.Tool to DrawerNavText.TOOLBOX
                         DrawerBento.Tool.FILES -> IrisIcons.Folder to DrawerNavText.FILES
-                        DrawerBento.Tool.SETTINGS -> IrisIcons.Settings to DrawerNavText.SETTINGS
+                        DrawerBento.Tool.SETTINGS -> IrisIcons.Gear to DrawerNavText.SETTINGS
                     }
                     DrawerNavButton(
                         icon, label, tile = bento.tile,

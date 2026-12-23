@@ -30,12 +30,12 @@ class V4000025Test {
     }
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
-        assertEquals(4000025, Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt())
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
+        assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000025)
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
         LANGS.forEach { l -> assertFalse(l, value(l, "b409_n1").isNullOrBlank()) }
         assertEquals("全新圆润图标", value("values", "b409_n1"))
-        assertEquals("全新圆润图标", UpdateNotes.RELEASES.first().items.first().text)
+        assertEquals("全新圆润图标", UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.first().text)
     }
 
     // ---- 1 IrisIcons：A 方案全集、线宽 2、无 B 浅色块
@@ -45,7 +45,7 @@ class V4000025Test {
         assertFalse(icons.contains("1.75f"))
         assertTrue(icons.contains("strokeLineCap = StrokeCap.Round") && icons.contains("strokeLineJoin = StrokeJoin.Round"))
         assertFalse("A 不用 S: 浅色块", icons.contains("\"S:") || icons.contains("fillAlpha"))
-        assertEquals(116, decls.size)
+        assertTrue(decls.size >= 116) // Beta5 加了 Gear、Game
         val names = decls.map { it.first }
         assertEquals(names.size, names.toSet().size)
         // NAMES 列表与声明一致

@@ -392,8 +392,8 @@ class V3070001Test {
         assertEquals(15, ThermalSlider.steps(35, 50)) // 35..51 共 17 个位置
         for (c in listOf(0, 35, 42, 50)) assertEquals(c, ThermalSlider.value(ThermalSlider.position(c, 35, 50), 35, 50))
         assertTrue(ThermalSlider.unlimited(0)); assertFalse(ThermalSlider.unlimited(48))
-        // 默认都是无限制（和以前开关默认关一致）
-        assertEquals(0, AppSettings().thermalLimitC); assertEquals(0, AppSettings().thermalCutoffC)
+        // 4.0.0 Beta5（#42，RJ 12-23）：新装默认 44 / 48（老存档里的 0 = 无限制照旧）
+        assertEquals(44, AppSettings().thermalLimitC); assertEquals(48, AppSettings().thermalCutoffC)
         // 老存档：开着的温度保留；「过热暂停」的键被忽略
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
         val s = json.decodeFromString(AppSettings.serializer(), "{\"thermalLimitC\":44,\"thermalCutoffC\":0,\"coolPauseC\":45,\"coolStopNow\":true}")

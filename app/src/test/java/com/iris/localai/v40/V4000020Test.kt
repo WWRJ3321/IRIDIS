@@ -24,10 +24,10 @@ class V4000020Test {
     private fun zh(key: String): String? = Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/values/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000020) // 第3包：放宽
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
-        assertTrue(UpdateNotes.RELEASES.first().items.any { it.text.startsWith("同声翻译") })
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.any { it.text.startsWith("同声翻译") })
         val keys = listOf("b405_lt", "b405_lt_sub", "b405_lt_pause", "b405_lt_resume", "b405_lt_dir_auto", "b405_lt_dir_zhen", "b405_lt_dir_enzh",
             "b405_lt_src_mic", "b405_lt_src_play", "b405_lt_close", "b405_lt_need_voice", "b405_lt_need_asr", "b405_lt_no_tr", "b405_lt_go",
             "b405_lt_play_denied", "b405_lt_play_fail", "b405_lt_need_mic", "b405_lt_need_overlay", "b405_n1", "v4i_h8")

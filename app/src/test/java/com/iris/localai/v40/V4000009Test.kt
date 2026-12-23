@@ -18,7 +18,7 @@ class V4000009Test {
 
     @Test fun release() {
         // Beta3 起首位换成 Beta3；Beta2 那条仍在第二位
-        assertEquals("4.0.0 Beta2", UpdateNotes.RELEASES[2].version) // Beta4 起 Beta2 在第三位
+        assertEquals("4.0.0 Beta2", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta3" } + 1].version) // 按位置找，不随新版本移动
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("b402_n1", "b402_n4", "b402_lt_title", "b402_lt_paused", "b402_dp_title", "b402_ws", "b402_ws_u1p", "b402_ws_l6s", "b402_ws_card").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }

@@ -121,7 +121,7 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
             val tools = listOf(
                 Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v340_tb_float_on) else I18n.s(R.string.v30_tb_float_sub2)),
                 Tool("tts", IrisIcons.Speaker, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
-                Tool("stt", IrisIcons.Chat, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
+                Tool("stt", IrisIcons.Mic, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
                 Tool("find", IrisIcons.Search, I18n.s(R.string.v30_tb_find), I18n.s(R.string.v30_tb_find_sub)),
             ).associateBy { it.id }
             val prefs = remember { ctx.getSharedPreferences(ToolboxCatalog.PREFS, android.content.Context.MODE_PRIVATE) }

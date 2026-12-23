@@ -362,7 +362,7 @@ data class AppSettings(
     @kotlinx.serialization.SerialName("notes_seen")
     val notesSeen: String = "",
     /** 温度限速 — pace generation from this temperature (°C, 35–50); 0 = off. */
-    val thermalLimitC: Int = 0,
+    val thermalLimitC: Int = 44, // 4.0.0 Beta5（#42，RJ 12-23）：新装默认 44°C 限速（老用户存的值不动）
     /** 引用知识库: 对话 replies quote up to 3 snippets from workspace/knowledge (only when it has files). */
     val knowledgeInChat: Boolean = true,
     /** 2.2 渲染网页代码: a closed ```html / ```svg block (or a whole-reply HTML document) shows as a sandboxed preview card. */
@@ -435,7 +435,7 @@ data class AppSettings(
     /** 语音 › 朗读引擎: "local" (本机模型 / 克隆音色) or "system" (Android 系统 TTS). */
     val ttsEngine: String = "local",
     /** 性能 ›「终止温度」°C (0 = off, 40–60): stop everything and unload all models. */
-    val thermalCutoffC: Int = 0,
+    val thermalCutoffC: Int = 48, // 4.0.0 Beta5：新装默认 48°C 终止
     /** 4.0.0 Beta2 性能 ›「长任务模式」：42.5°C 暂停并卸载，39.5°C 自动重新加载接着写（LongTask）。 */
     val longTaskMode: Boolean = false,
     /** 4.0.0 Beta2 语音 ›「语音输入自动美化」（Beta3 起再按常用词库改同音错字，WordFix，不用模型）：去语气词、口吃重复，补标点（DictationPolish）。 */

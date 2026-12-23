@@ -30,7 +30,7 @@ class V3070401Test {
 
     @Test fun globeOnlyTwice() {
         val s = src("ui/settings/SettingsScreens.kt")
-        assertTrue(s.contains("s.settingsOpens < 2"))
+        assertFalse("4.0.0 Beta5 起删掉小地球（#42，RJ 12-23）", s.contains("showGlobe"))
         assertEquals(0, AppSettings().settingsOpens)
     }
 

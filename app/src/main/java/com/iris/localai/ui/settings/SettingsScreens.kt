@@ -236,14 +236,8 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
     val s by vm.settings.collectAsStateWithLifecycle()
     val api by vm.apiStatus.collectAsStateWithLifecycle()
 
-    // 3.7.4：右上角小地球直达语言，只在前两次打开设置时显示（RJ 12-19）。
-    val showGlobe = remember { s.settingsOpens < 2 }
-    LaunchedEffect(Unit) { vm.update { it.copy(settingsOpens = (it.settingsOpens + 1).coerceAtMost(99)) } }
-    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack, actions = {
-        if (showGlobe) androidx.compose.material3.IconButton(onClick = { onOpen(SettingsPage.LANGUAGE) }) {
-            androidx.compose.material3.Icon(IrisIcons.Globe, I18n.s(R.string.b374_lang_btn), tint = Iris.colors.glyph)
-        }
-    }) {
+    // 4.0.0 Beta5（#42，RJ 12-23「删」）：右上角小地球去掉，语言只在「界面 › 语言」一个入口。
+    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack) {
         ScrollBody {
             // 3.7.4（RJ 12-19 草稿 + 优化）：模型 → 使用 → 扩展 → 界面 → 系统。保存值不变，只换位置。
             SectionTitle(I18n.s(R.string.b374_grp_model))
@@ -592,6 +586,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 val TG = com.iris.localai.engine.resources.ThermalGovernor
                 val TC = ThermalCutoff
                 val TS = com.iris.localai.data.ThermalSlider
+                var unlimitAsk by remember { mutableStateOf(0) } // 0 = 不问，1 = 限速，2 = 终止
                 // ① 限速温度：到点降速（原温度限速）
                 CompactTempRow(
                     I18n.s(R.string.settings_d31153),
@@ -601,7 +596,11 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     else I18n.s(R.string.b370_limit_on, nowText, s.thermalLimitC),
                     position = TS.position(s.thermalLimitC, TG.MIN_C, TG.MAX_C),
                     range = TS.range(TG.MIN_C, TG.MAX_C), steps = TS.steps(TG.MIN_C, TG.MAX_C),
-                ) { v -> vm.update { it.copy(thermalLimitC = TS.value(v, TG.MIN_C, TG.MAX_C)) } }
+                    warn = TS.warn(s.thermalLimitC),
+                ) { v ->
+                    val nv = TS.value(v, TG.MIN_C, TG.MAX_C)
+                    if (TS.needsConfirm(s.thermalLimitC, nv)) unlimitAsk = 1 else vm.update { it.copy(thermalLimitC = nv) }
+                }
                 Divider()
                 // ② 终止温度：到点立刻停止并卸载所有模型，要手动重新加载（原终止温度）
                 CompactTempRow(
@@ -611,7 +610,22 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     else I18n.s(R.string.b370_cutoff_on, nowText, s.thermalCutoffC),
                     position = TS.position(s.thermalCutoffC, TC.MIN_C, TC.MAX_C),
                     range = TS.range(TC.MIN_C, TC.MAX_C), steps = TS.steps(TC.MIN_C, TC.MAX_C),
-                ) { v -> vm.update { it.copy(thermalCutoffC = TS.value(v, TC.MIN_C, TC.MAX_C)) } }
+                    warn = TS.warn(s.thermalCutoffC, TS.CUTOFF_WARN_C),
+                ) { v ->
+                    val nv = TS.value(v, TC.MIN_C, TC.MAX_C)
+                    if (TS.needsConfirm(s.thermalCutoffC, nv)) unlimitAsk = 2 else vm.update { it.copy(thermalCutoffC = nv) }
+                }
+                // 4.0.0 Beta5（#42）：拉到「无限制」要确认
+                if (unlimitAsk != 0) {
+                    val which = unlimitAsk
+                    com.iris.localai.ui.components.ConfirmDialog(
+                        I18n.s(R.string.b501_unl_title),
+                        I18n.s(if (which == 1) R.string.b501_unl_limit_msg else R.string.b501_unl_cutoff_msg),
+                        I18n.s(R.string.b501_unl_ok),
+                        onConfirm = { vm.update { if (which == 1) it.copy(thermalLimitC = 0) else it.copy(thermalCutoffC = 0) } },
+                        onDismiss = { unlimitAsk = 0 },
+                    )
+                }
                 Divider()
                 // 4.0.0 Beta2 ③ 长任务模式：42.5°C 暂停并卸载（Beta4 第3包起，原 43°C），降温后自动接着写
                 SwitchRow(I18n.s(R.string.b402_lt_title), s.longTaskMode, subtitle = I18n.s(R.string.b402_lt_sub)) { on -> vm.update { it.copy(longTaskMode = on) } }
@@ -1449,6 +1463,7 @@ private fun DefaultModelRow(vm: SettingsViewModel, current: String) {
 private fun CompactTempRow(
     title: String, value: String, subtitle: String,
     position: Float, range: ClosedFloatingPointRange<Float>, steps: Int,
+    warn: Boolean = false,
     onChange: (Float) -> Unit,
 ) {
     val c = Iris.colors
@@ -1456,9 +1471,10 @@ private fun CompactTempRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = IrisType.row, color = c.text, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(IrisDimens.space12))
-            Text(value, style = IrisType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.textSecondary)
+            Text(value, style = IrisType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = if (warn) c.warning else c.textSecondary)
         }
         Text(subtitle, style = IrisType.rowSummary, color = c.textTertiary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (warn) Text(I18n.s(R.string.b501_hot_warn), style = IrisType.rowSummary, color = c.warning, maxLines = 1)
         val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         androidx.compose.material3.Slider(
             value = position.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps,

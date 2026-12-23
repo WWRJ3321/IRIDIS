@@ -365,7 +365,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                     // 3.4.0：手动测速，找这台手机上最快的后端 / 线程 / 批大小组合
                     if (model.format != ModelFormat.REMOTE) {
                         com.iris.localai.ui.components.SettingsRow(
-                            I18n.s(R.string.v340_tune), icon = com.iris.localai.ui.icons.IrisIcons.Gauge,
+                            I18n.s(R.string.v340_tune), icon = com.iris.localai.ui.icons.IrisIcons.Settings,
                             subtitle = I18n.s(R.string.v340_tune_sub), onClick = { SpeedTuner.ask(model) },
                         )
                         Divider()

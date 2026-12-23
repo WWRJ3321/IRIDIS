@@ -21,10 +21,10 @@ class V4000021Test {
         Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/$l/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000021) // 第4包：放宽
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
-        val items = UpdateNotes.RELEASES.first().items
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
+        val items = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items
         assertTrue(items.any { it.text.contains("42.5°C") && it.text.contains("39.5°C") })
         assertTrue(items.any { it.text.startsWith("圣诞雪") })
         assertFalse(items.any { it.text.contains("未测试") })

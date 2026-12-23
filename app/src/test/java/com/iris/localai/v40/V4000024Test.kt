@@ -24,11 +24,11 @@ class V4000024Test {
     private val eps = 1e-4f
 
     @Test fun release() {
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES.first().version)
+        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000024)
-        assertTrue(src("app/build.gradle.kts").contains("versionName = \"4.0.0 Beta4\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[4-9]\"").containsMatchIn(src("app/build.gradle.kts")))
         for (k in listOf("b408_n1", "b408_n2", "b408_n3", "b408_incog_short")) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
-        val texts = UpdateNotes.RELEASES.first().items.map { it.text }
+        val texts = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.map { it.text }
         for (k in listOf("b408_n1", "b408_n2", "b408_n3")) assertTrue(k, value("values", k) in texts)
         assertEquals("无痕", value("values", "b408_incog_short"))
     }

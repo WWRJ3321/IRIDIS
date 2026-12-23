@@ -69,7 +69,7 @@ object V4Intro {
     val HIGHLIGHTS: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, Int>> get() = listOf(
         IrisIcons.Spark to R.string.v4i_h1,   // 全新的版本开屏
         IrisIcons.Voice to R.string.v4i_h8,   // 同声翻译（Beta4 第 2 包）
-        IrisIcons.Bolt to R.string.v4i_h7,    // 工坊小游戏（Beta4）
+        IrisIcons.Game to R.string.v4i_h7,    // 工坊小游戏（Beta4）
         IrisIcons.Layers to R.string.v4i_h4,  // 工坊（Beta2）
         IrisIcons.Clock to R.string.v4i_h5,   // 长任务模式（Beta2）
         IrisIcons.Cube to R.string.v4i_h2,    // 引擎升级：MNN、LiteRT-LM

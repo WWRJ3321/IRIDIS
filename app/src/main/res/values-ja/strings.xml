@@ -3042,4 +3042,21 @@
     <string name="b408_n2">☰ のプルダウンメニューの追従性を改善：0.25 秒の長押しか少し下にドラッグで開きます。アイコンは展開とともに現れ、空白や跳ね返りはなし。開いている途中でもスライドで選べ、細い帯から少しはみ出しても反応します</string>
     <string name="b408_n3">おすすめモデルから Qwen3-VL を外しました</string>
     <string name="b409_n1">丸みのある新しいアイコン</string>
+    <string name="b501_cmp_compat">旧チップ互換エンジン</string>
+    <string name="b501_cmp_compat_sub">この旧チップで GGUF モデルを動かすのに必要</string>
+    <string name="b501_cmp_import">ファイルから取り込む</string>
+    <string name="b501_cmp_page">ダウンロードページを開く</string>
+    <string name="b501_cmp_import_note">ダウンロードが失敗し続ける場合：ブラウザでダウンロードページを開いて .gz ファイルを入手し、「ファイルから取り込む」を押してください。取り込んだファイルも検証されます。</string>
+    <string name="b501_cmp_imported">取り込みました：%1$s</string>
+    <string name="b501_cmp_unknown">IRIDIS のコンポーネントファイルではありません：%1$s</string>
+    <string name="b501_hot_warn">高めの設定です。本体がかなり熱くなります</string>
+    <string name="b501_unl_title">温度制限を外しますか？</string>
+    <string name="b501_unl_limit_msg">発熱しても生成は遅くならず、システムの制御だけになります。本体が熱くなり電池も早く減ります。</string>
+    <string name="b501_unl_cutoff_msg">発熱しても自動停止しません。長時間の生成で本体が過熱するおそれがあります。</string>
+    <string name="b501_unl_ok">それでも外す</string>
+    <string name="b501_n1">旧チップ（Dimensity 8100、Snapdragon 855–888 など）は legacy 版が不要に。GGUF 実行時に「旧チップ互換エンジン」をダウンロードするだけ</string>
+    <string name="b501_n2">コンポーネントは GitHub Releases から取得するようになり安定。失敗が続くときはブラウザで入手して「ファイルから取り込む」</string>
+    <string name="b501_n3">新規インストールは 44°C で減速、48°C で停止が既定に。減速 45°C 以上・停止 50°C 以上は注意表示、制限解除は確認あり</string>
+    <string name="b501_n4">設定右上の言語アイコンを削除。言語は引き続き設定内にあります</string>
+    <string name="b501_n5">アイコンを改善：スキルは正しいパズルピースに、設定は歯車、ミニゲームはゲームパッドに。画面点灯・プロセッサ・名前変更・アーカイブ・左回転を見やすくし、誤った箇所を修正</string>
 </resources>

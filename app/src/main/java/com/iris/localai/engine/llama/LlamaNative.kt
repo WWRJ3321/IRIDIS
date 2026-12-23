@@ -2,6 +2,7 @@ package com.iris.localai.engine.llama
 
 import com.iris.localai.I18n
 import com.iris.localai.R
+
 import androidx.annotation.Keep
 import java.io.File
 
@@ -22,28 +23,45 @@ fun interface LoadProgressListener {
 @Keep
 object LlamaNative {
 
-    /** null when the library is usable, otherwise a user-facing reason. */
-    val unavailableReason: String? by lazy { tryLoad() }
+    /**
+     * null when the library is usable, otherwise a user-facing reason.
+     * 4.0.0 Beta5（#41）：老芯片的兼容引擎改成组件下载，下好后不重启也要能用——成功才缓存，失败下次再试。
+     */
+    val unavailableReason: String?
+        get() {
+            if (loadedLibrary != null) return null
+            synchronized(this) {
+                if (loadedLibrary != null) return null
+                permanentFailure?.let { return it }
+                return tryLoad()
+            }
+        }
+
+    /** 设置后由 IrisApp 填入，兼容引擎组件要用。 */
+    @Volatile var appContext: android.content.Context? = null
 
     /** which build was loaded ("iris_llama" or the no-i8mm "iris_llama_compat"), null before / on failure. */
     @Volatile var loadedLibrary: String? = null
         private set
 
+    /** CPU 不支持、主库加载失败这类重试也没用的原因。 */
+    @Volatile private var permanentFailure: String? = null
+
     private fun tryLoad(): String? {
-        CpuFeatures.missingForLlama()?.let { return it }
-        val lib = CpuFeatures.llamaLibrary() ?: return CpuFeatures.missingForLlama()
+        CpuFeatures.missingForLlama()?.let { permanentFailure = it; return it }
+        val lib = CpuFeatures.llamaLibrary() ?: return CpuFeatures.missingForLlama().also { permanentFailure = it }
+        if (lib == CpuFeatures.LIB_COMPAT) {
+            val err = com.iris.localai.components.Components.loadCompat(appContext)
+            if (err == null) { loadedLibrary = lib; android.util.Log.i("IrisLlama", "loaded compat engine") }
+            return err
+        }
         return try {
             System.loadLibrary(lib)
             loadedLibrary = lib
             android.util.Log.i("IrisLlama", "loaded lib$lib.so")
             null
         } catch (t: Throwable) {
-            // the regular APK ships without libiris_llama_compat.so; a no-i8mm CPU needs the legacy build.
-            if (lib == CpuFeatures.LIB_COMPAT) {
-                android.util.Log.w("IrisLlama", "lib$lib.so missing: ${t.message}")
-                runCatching { I18n.s(R.string.v250_compat_needed) }
-                    .getOrDefault("手机芯片较老，用不了这个安装包里的模型引擎。请到发布页下载文件名带 legacy 的安装包重装")
-            } else "无法加载 llama.cpp 原生库：${t.message ?: t.javaClass.simpleName}"
+            ("无法加载 llama.cpp 原生库：${t.message ?: t.javaClass.simpleName}").also { permanentFailure = it }
         }
     }
 

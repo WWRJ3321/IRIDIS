@@ -356,7 +356,7 @@ fun KnowledgePage(
                 trashItems.forEach { t ->
                     val days = ((KbTrash.KEEP_MS - (System.currentTimeMillis() - t.deletedAt)) / 86_400_000L).coerceAtLeast(0)
                     SettingsRow(
-                        t.path, icon = if (t.folder) IrisIcons.Folder else IrisIcons.Copy,
+                        t.path, icon = if (t.folder) IrisIcons.Folder else IrisIcons.FileText,
                         subtitle = I18n.s(R.string.kb233_days_left, days),
                         trailing = {
                             Row {
@@ -513,7 +513,7 @@ private fun KbFolderRow(path: String, onOpen: () -> Unit, onRename: () -> Unit, 
         Box {
             PressableIcon(IrisIcons.More, I18n.s(R.string.agent_0ec9ea), size = 40.dp, iconSize = 18.dp, tint = c.textSecondary) { menu = true }
             IrisMenu(menu, { menu = false }) {
-                IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Edit) { menu = false; onRename() }
+                IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Rename) { menu = false; onRename() }
                 IrisMenuItem(KnowledgeText.DELETE, null, destructive = true) { menu = false; onDelete() }
             }
         }
