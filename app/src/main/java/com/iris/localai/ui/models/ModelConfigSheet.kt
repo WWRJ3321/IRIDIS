@@ -20,7 +20,6 @@ import com.iris.localai.engine.MtpTag
 import com.iris.localai.engine.llama.MmprojPairing
 import com.iris.localai.engine.load.CpuFasterHint
 import com.iris.localai.engine.load.ModelCache
-import com.iris.localai.ui.components.SectionFold
 import com.iris.localai.ui.components.TypingDots
 import com.iris.localai.ui.icons.IrisIcons
 import com.iris.localai.ui.theme.IrisSpace
@@ -327,10 +326,11 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                 }
             }
 
-            // 2.0.x: what is rarely touched folds away; unsupported options are not drawn one by
-            // one as grey rows any more but named once under their group.
+            // 2.0.x: unsupported options are not drawn one by one as grey rows but named once under their group.
+            // 4.0.0 Beta5（RJ 12-23「怎么直接折叠了，精简一下不要折叠」）：去掉「采样、性能与缓存」折叠，直接展开；
+            // 识图单独成组，分隔线只画在真的有下一行的地方。
             val unsupported = UnsupportedOptions.names(features, model.format)
-            SectionFold("model-adv-" + model.id, I18n.s(R.string.models_528fa3)) {
+            run {
                 // ---- Sampling ----
                 SectionTitle(I18n.s(R.string.models_42ac9b))
                 // 3.7.0 二维语义控制板：只写这个引擎支持的项（单模型覆盖）
@@ -351,8 +351,8 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                     Divider()
                     OvSlider("Top-K", eff.topK.toFloat(), o.topK == null, 0f..100f, if (eff.topK == 0) I18n.s(R.string.ui_b15d91) else "${eff.topK}",
                         onChange = { v -> set { it.copy(topK = v.toInt()) } }, onReset = { set { it.copy(topK = null) } })
-                    Divider()
                     if (features.repeatPenalty) {
+                        Divider()
                         OvSlider(I18n.s(R.string.settings_43a45e), eff.repeatPenalty, o.repeatPenalty == null, 1f..1.5f, f2(eff.repeatPenalty),
                             onChange = { v -> set { it.copy(repeatPenalty = (v * 100).toInt() / 100f) } }, onReset = { set { it.copy(repeatPenalty = null) } })
                     }
@@ -376,8 +376,8 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                         if (eff.threads == 0) I18n.s(R.string.settings_eb0286, tierPlan.threads) else "${eff.threads}", steps = 11,
                         onChange = { v -> set { it.copy(threads = v.toInt()) } }, onReset = { set { it.copy(threads = null) } },
                     )
-                    Divider()
                     if (features.batchSize) {
+                        Divider()
                         OvSlider(
                             I18n.s(R.string.settings_b65a0d), eff.batchSize.toFloat(), o.batchSize == null, 0f..2048f,
                             if (eff.batchSize == 0) I18n.s(R.string.settings_eb0286, tierPlan.batch) else "${eff.batchSize}",
@@ -385,12 +385,12 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                             onChange = { v -> set { it.copy(batchSize = (v / 64).toInt() * 64) } }, onReset = { set { it.copy(batchSize = null) } },
                         )
                     }
-                    Divider()
                     if (features.flashAttention) {
+                        Divider()
                         OvSwitch("Flash Attention", eff.flashAttention, o.flashAttention == null, onChange = { on -> set { it.copy(flashAttention = on) } }, onReset = { set { it.copy(flashAttention = null) } })
                     }
-                    Divider()
                     if (features.kvQuant) {
+                        Divider()
                         SegmentedRow(
                             I18n.s(R.string.settings_1747d7) + if (o.kvCacheType == null) I18n.s(R.string.models_c63342) else "",
                             listOf("F16", "Q8_0", "Q4_0"), eff.kvCacheType,
@@ -398,13 +398,25 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                             subtitle = if (eff.flashAttention) I18n.s(R.string.models_f3d41d) else I18n.s(R.string.settings_1cf9cd),
                         )
                     }
-                    Divider()
                     if (features.mmap) {
+                        Divider()
                         OvSwitch(I18n.s(R.string.settings_475473), eff.useMmap, o.useMmap == null, subtitle = I18n.s(R.string.models_f1f0d5),
                             onChange = { on -> set { it.copy(useMmap = on) } }, onReset = { set { it.copy(useMmap = null) } })
                     }
-                    if (model.format == ModelFormat.GGUF) {
+                    if (hasMtp) {
                         Divider()
+                        OvSwitch(I18n.s(R.string.v259_mtp), eff.mtp, o.mtp == null, subtitle = I18n.s(R.string.v259_mtp_sub) +
+                            (if (MtpTag.gpuNote(eff.backend, loaded?.details?.backend)) I18n.s(R.string.v2510_mtp_gpu) else ""),
+                            onChange = { on -> set { it.copy(mtp = on) } }, onReset = { set { it.copy(mtp = null) } })
+                    }
+                    Divider()
+                    OvSwitch(I18n.s(R.string.settings_810ed9), eff.warmup, o.warmup == null, subtitle = I18n.s(R.string.settings_004e27),
+                        onChange = { on -> set { it.copy(warmup = on) } }, onReset = { set { it.copy(warmup = null) } })
+                }
+                if (model.format == ModelFormat.GGUF) {
+                    SectionTitle(I18n.s(R.string.b502_vision))
+                    SettingsGroup {
+                    if (model.format == ModelFormat.GGUF) {
                         SettingsRow(
                             // always offered for GGUF — 挂载视觉投影 (mmproj)
                             I18n.s(R.string.mm235_attach),
@@ -450,15 +462,7 @@ fun ModelConfigSheet(model: LocalModel, onDismiss: () -> Unit) {
                             )
                         }
                     }
-                    if (hasMtp) {
-                        Divider()
-                        OvSwitch(I18n.s(R.string.v259_mtp), eff.mtp, o.mtp == null, subtitle = I18n.s(R.string.v259_mtp_sub) +
-                            (if (MtpTag.gpuNote(eff.backend, loaded?.details?.backend)) I18n.s(R.string.v2510_mtp_gpu) else ""),
-                            onChange = { on -> set { it.copy(mtp = on) } }, onReset = { set { it.copy(mtp = null) } })
                     }
-                    Divider()
-                    OvSwitch(I18n.s(R.string.settings_810ed9), eff.warmup, o.warmup == null, subtitle = I18n.s(R.string.settings_004e27),
-                        onChange = { on -> set { it.copy(warmup = on) } }, onReset = { set { it.copy(warmup = null) } })
                 }
 
                 if (unsupported.isNotEmpty()) GroupFootnote(I18n.s(R.string.models_773920) + unsupported.joinToString(I18n.s(R.string.agent_b50566)))

@@ -3060,4 +3060,18 @@
     <string name="b501_n4">設定右上の言語アイコンを削除。言語は引き続き設定内にあります</string>
     <string name="b501_n5">アイコンを改善：スキルは正しいパズルピースに、設定は歯車、ミニゲームはゲームパッドに。画面点灯・プロセッサ・名前変更・アーカイブ・左回転を見やすくし、誤った箇所を修正</string>
     <string name="b502_cmp_not_needed">このチップでは不要。GGUF は内蔵エンジンを使います</string>
+    <string name="b502_vision">画像認識</string>
+    <string name="b503_arke_section">実験的エンジン</string>
+    <string name="b503_arke_sub">Spark X2.6 1.7B を CPU で自社エンジンで実行。読み込めない場合は llama.cpp に戻ります</string>
+    <string name="b503_arke_cpu">このチップは非対応です（i8mm が必要：Snapdragon 8 Gen 1 / Dimensity 9000 以降）</string>
+    <string name="b503_arke_tripped">前回エラーが起きたため停止中です。オフにして再度オンにすると再試行します</string>
+    <string name="b503_arke_model">実験的エンジンは Spark X2.6 1.7B のみ対応です</string>
+    <string name="b503_arke_load">実験的エンジンの読み込みに失敗しました：%1$s</string>
+    <string name="b503_arke_fallback">実験的エンジンを読み込めませんでした（%1$s）。llama.cpp を使います</string>
+    <string name="b503_arke_not_loaded">実験的エンジンにモデルが読み込まれていません</string>
+    <string name="b503_arke_text_only">実験的エンジンはテキストのみです。画像を使うにはオフにしてください</string>
+    <string name="b503_arke_too_long">この会話は実験的エンジンのコンテキスト（%1$d トークン）を超えています。新しい会話を始めてください</string>
+    <string name="b503_threads">スレッド</string>
+    <string name="b503_n1">実験的エンジンを追加（設定 › モデルと読み込み）：Spark X2.6 1.7B を自社の ARKE Spark CPU エンジンで実行。マルチターン再利用・サンプリング・思考に対応、失敗時は llama.cpp に戻ります</string>
+    <string name="b503_n2">モデル設定：サンプリング・性能・キャッシュを折りたたまず表示、画像認識は別グループに</string>
 </resources>

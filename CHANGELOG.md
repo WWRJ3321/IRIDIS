@@ -4,6 +4,8 @@
 
 ## 4.0.0 Beta5
 
+- 4000029（Beta5 第4包）：实验性引擎 ARKE Spark（RJ 自研 CPU 引擎）接入。源码 app/src/main/cpp/arke/（spark.cpp 来自 ARKE v0.4.0-rc1，加 spark_continue 多轮复用；arke_jni.cpp 新写：上下文 512–8192、温度/Top-K/Top-P/Min-P/重复惩罚采样；只导出 JNI）。libiris_arke.so 由 CI native-arke.yml 编（分支 native-arke/b5 → ci/arke-out，sha256 a30431a9…550f）。Kotlin：engine/arke（ArkeTokenizer 按 GGUF 读词表、ArkePrompt 按模型模板、ArkeEngine、ArkeSupport）。设置 › 模型与加载 › 实验性引擎（默认关）；只对 spark2_5 / 28 层 / 2048 宽的 GGUF，CPU 上先试它，失败提示后回到 llama.cpp；首次加载/预填时崩溃会自动停用。模型设置「采样、性能与缓存」不再折叠，识图单独一组。V4000029Test。
+
 - 老芯片（无 i8mm，如天玑 8100、骁龙 855–888）跑 GGUF 不用再找 legacy 安装包，兼容引擎也升到和主引擎同一版，能跑 MiniCPM5：兼容引擎做成「老芯片兼容引擎」组件，第一次加载 GGUF 时弹窗一键下载（GitHub #41）。
 - 组件改从 GitHub 发布页（Release 附件）下载，比分支稳；下载总失败时可在浏览器下好 .gz 再「从文件导入」，导入同样校验（#42）。
 - 新装默认 44°C 限速、48°C 停止；限速 45°C 以上、停止 50°C 以上标出提醒，拉到「无限制」要确认；老用户已有设置不变（#42）。

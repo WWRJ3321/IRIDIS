@@ -3060,4 +3060,18 @@
     <string name="b501_n4">Globus-Kürzel oben rechts in den Einstellungen entfernt; die Sprache bleibt in den Einstellungen</string>
     <string name="b501_n5">Icons verfeinert: Skills als echtes Puzzleteil, Einstellungen als Zahnrad, Minispiele als Gamepad; klarere Symbole für Bildschirm an, Prozessor, Umbenennen, Archiv und Links drehen; einige falsch gewählte Icons korrigiert</string>
     <string name="b502_cmp_not_needed">Auf diesem Chip nicht nötig; GGUF nutzt die eingebaute Engine</string>
+    <string name="b502_vision">Bilderkennung</string>
+    <string name="b503_arke_section">Experimentelle Engine</string>
+    <string name="b503_arke_sub">Spark X2.6 1.7B auf der CPU mit eigener Engine ausführen; fällt auf llama.cpp zurück, wenn sie nicht lädt</string>
+    <string name="b503_arke_cpu">Auf diesem Chip nicht unterstützt (benötigt i8mm: Snapdragon 8 Gen 1 / Dimensity 9000 oder neuer)</string>
+    <string name="b503_arke_tripped">Nach einem Fehler pausiert; aus- und wieder einschalten, um es erneut zu versuchen</string>
+    <string name="b503_arke_model">Die experimentelle Engine unterstützt nur Spark X2.6 1.7B</string>
+    <string name="b503_arke_load">Experimentelle Engine konnte nicht laden: %1$s</string>
+    <string name="b503_arke_fallback">Experimentelle Engine konnte nicht laden (%1$s); llama.cpp wird verwendet</string>
+    <string name="b503_arke_not_loaded">In der experimentellen Engine ist kein Modell geladen</string>
+    <string name="b503_arke_text_only">Die experimentelle Engine kann nur Text; für Bilder bitte ausschalten</string>
+    <string name="b503_arke_too_long">Dieser Chat überschreitet den Kontext der experimentellen Engine (%1$d Tokens); neuen Chat starten</string>
+    <string name="b503_threads">Threads</string>
+    <string name="b503_n1">Neue experimentelle Engine (Einstellungen › Modelle &amp; Laden): Spark X2.6 1.7B läuft auf der eigenen ARKE-Spark-CPU-Engine, mit Mehrfach-Wiederverwendung, Sampling und Denken; Rückfall auf llama.cpp</string>
+    <string name="b503_n2">Modelleinstellungen: Sampling, Leistung und Cache sind nicht mehr eingeklappt; Bilderkennung als eigene Gruppe</string>
 </resources>
