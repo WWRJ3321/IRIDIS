@@ -782,11 +782,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                             onSettings = { configure = m },
                             dragHandle = handle,
                         )
-                        // 1.10.2 / 1.10.3 (from the old 档位与加载 sheet): last load time + 「改用 CPU」 hint
-                        LoadTelemetry.latest(loadRecords.values, m.id)?.let(LoadTelemetry::summary)?.let { t ->
-                            Text(t, style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = 48.dp, end = IrisDimens.space16, bottom = IrisDimens.space6))
-                        }
+                        // Beta6 第3包（RJ 12-24）：去掉「上次加载 N 秒 · 已用缓存」一行，列表更矮；「改用 CPU」提示保留
                         if (CpuFasterHint.shouldShow(loadRecords.values, m.id, vm.preferredBackendLabel(m))) {
                             Row(Modifier.fillMaxWidth().padding(start = 48.dp, end = IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
                                 Text(CpuFasterHint.TEXT, style = IrisType.caption, color = c.accent, maxLines = 2,
@@ -888,7 +884,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
             modifier = dragHandle.size(40.dp).padding(IrisDimens.space8),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(IrisDimens.space2)) {
-            Text(m.displayName, style = IrisType.rowStrong, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(m.displayName, style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis) // Beta6 第3包：一行，行高一致
             Row(verticalAlignment = Alignment.Top) {
                 run {
                     // 视觉 badge for every format, using the same test its engine uses when loading:
@@ -912,7 +908,7 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
                         I18n.s(R.string.mm235_badge), tone = c.accent, modifier = Modifier.padding(end = IrisDimens.space4),
                     )
                 }
-                Text(m.metaLine(tag), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)
+                Text(ModelsText.tidyMeta(m.metaLine(tag)), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)；Beta6 第3包：只在「·」后换行，「990 MB」不拆开
             }
             // 3.4.6：天玑 NPU 已移除，老用户下过的天玑 NPU 版模型标明不可用，可直接删除。
             if (mtkGone) Text(I18n.s(R.string.b346_mtk_gone), style = IrisType.caption, color = c.danger)
@@ -962,5 +958,8 @@ object SourceText {
 
 /** merged page texts (unit-tested). */
 object ModelsText {
+    /** Beta6 第3包：标签行只在「·」后换行——数字和单位、「·」和前一项之间用不换行空格。 */
+    fun tidyMeta(s: String): String = s.replace(Regex("(\\d) (MB|GB|KB|B)\\b"), "$1\u00A0$2").replace(" · ", "\u00A0· ")
+
     val TITLE: String get() = I18n.s(R.string.chat_035516)
 }

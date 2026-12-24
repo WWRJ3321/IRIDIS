@@ -304,4 +304,11 @@ class V4000032Test {
         assertTrue(ui("agent/tools/Tools.kt").contains("McpCap.select(runCatching { mcp() }.getOrDefault(emptyList()), mcpCap).injected"))
         assertTrue(ui("ui/chat/ChatViewModelMemory.kt").contains("agentMcpCap()"))
     }
+
+    // 第3包（RJ 12-24）：模型列表去掉加载时长 / 缓存一行；标签行只在「·」后换行
+    @Test fun modelListTidy() {
+        val ms = ui("ui/models/ModelsScreen.kt")
+        assertFalse(ms.contains("LoadTelemetry::summary"))
+        assertEquals("GenieX\u00A0· NPU\u00A0· 990\u00A0MB", com.iris.localai.ui.models.ModelsText.tidyMeta("GenieX · NPU · 990 MB"))
+    }
 }

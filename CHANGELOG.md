@@ -4,6 +4,7 @@
 
 ## 4.0.0 Beta6
 
+- 4000034（Beta6 第3包）：模型列表（RJ「加载时长和缓存去掉、变矮、规整」）：去掉「上次加载 N 秒 · 已用缓存」行；模型名一行省略；标签行只在「·」后换行（数字与单位不拆开）。
 - 4000033（Beta6 第2包）：输入框工具钮间距（RJ「有点宽了」）：44 dp 可点区不变，排间距与 ＋/语音侧留白扣掉 3 dp 透明外圈，看得见的圆钮之间回到 8 dp。
 - 4000032（Beta6 第1包）：按「IRIDIS 改进建议」U1 U2（部分）U3 U4 U8 M4-a M8-a A2-a 逐条核实后做。外观：柔光的 6 套配色不再压成纯中性灰，改 Tinted Neutral（页面混主色 2.5%、卡片 0.8%、气泡 6%），夜间四级灰阶 #0D0E11 / #17191E / #22252C / #2C3039（无 OLED 开关，不用纯黑），Material 容器分层；主按钮、选中胶囊、量化切换白字走 AccentFill（≥4.5:1）。新增 IrisStroke（0.5/1.5/2/2 dp），进度环、单选圈、思考竖线、配色选中圈、语音胶囊外圈不再借用 space2 当描边；新增 ui/components/Tags.kt（IrisBadge 只读、IrisChip 可点 44 dp 热区），迁移下载页 Badge、模型页识图标、生图 Pill/TagChip、关于页版本阶段；空函数 Divider() 改为 0.5 dp、描边色 50%、缩进 16 dp 的发丝线。Markdown：H1/H2/H3 22/19/17 sp，块间 10 dp、标题上方 14/8 dp、代码/表格/引用上下多 4 dp；纯 Kotlin LiteSyntax（关键字/字符串/注释/数字，11 类语言，>2 万字不着色），代码块独立顶栏 + 折叠渐隐；行内代码圆角胶囊（drawBehind）；引用块浅底 + 2.5 dp 主色竖条；表格斑马纹 + 可横滑边缘渐隐。U2：灵动岛、关于页光团与阴影、看图面板、选字浮条改为主题派生色（主页星空灰阶、V4 介绍页品牌色与纯白卡片按 RJ 早先决定不动）；IrisTopBar 柔光加状态栏 + 24 dp 淡羽化；柔光下玻璃面板不再叠第二道 .border（经典保留，玻璃管线未删）。U8：经典输入框死分支删除（唯一调用处恒为 modern = true），工具开着时展开「图标 + 名字」，输入框按钮 44 dp 可点区域。M4-a：search_knowledge 走 KnowledgeBase.searchHybrid（BM25 + 向量 RRF），命中后 KbMerge.expand 拼相邻段（700 字）；对话模式的「引用知识库」保持收紧不合并。M8-a：整包备份带上 config/knowledge、config/characters、v3 的 config/skills 与共享记忆（config/memory，恢复写回当前记忆目录），跳过隐藏项与 .trash。A2-a：对话里手机快捷指令（手电筒/亮度/音量/响铃）直接执行，一次性 phone 回合从旧工具表补工具（AgentTools.forTurn）；McpCap.forContext（≤8K 6 个、≤16K 10 个、更大 16 个）；内置 daily-news / note-taking 改用 web / read / write / edit / list。V4000032Test；旧测试按新令牌与 Beta6 更新。；工具按钮仍不展开文字（RJ 3.6.5）
 
