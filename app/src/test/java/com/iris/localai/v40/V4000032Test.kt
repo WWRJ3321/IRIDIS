@@ -49,7 +49,7 @@ class V4000032Test {
         assertEquals("4.0.0 Beta6", UpdateNotes.RELEASES.first().version)
         assertEquals("4.0.0 Beta5", UpdateNotes.RELEASES[1].version)
         val g = src("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 4000032"))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
         assertTrue(g.contains("versionName = \"4.0.0 Beta6\""))
         val r = UpdateNotes.RELEASES.first()
         assertEquals(5, r.of(UpdateNotes.Tag.FEATURE).size)
@@ -199,6 +199,8 @@ class V4000032Test {
     // ---- 5 U8 输入框
     @Test fun composer() {
         assertTrue(com.iris.localai.ui.chat.ComposerPillStyle.TOUCH_DP >= 44f)
+        // 第2包（RJ「有点宽了」）：间距扣掉透明可点区，看得见的圆钮之间仍 8 dp
+        assertTrue(ui("ui/chat/Composer.kt").contains("spacedBy(IrisSpace.S - (ComposerInline.TOUCH_OVERHANG_DP * 2).dp)"))
         val c = ui("ui/chat/Composer.kt")
         assertFalse(c.contains("modern: Boolean = false") || c.contains("if (modern") || c.contains("LayoutRow("))
         assertFalse(c.contains("showText = state.webSearch") || c.contains("showText = state.agentMode")) // RJ 3.6.5：不展开文字

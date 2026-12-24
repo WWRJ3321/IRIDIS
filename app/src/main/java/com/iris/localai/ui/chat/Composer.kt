@@ -441,8 +441,9 @@ fun Composer(
         val sideDensity = androidx.compose.ui.platform.LocalDensity.current
         var plusW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
         var voiceW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val plusSide = with(sideDensity) { plusW.toDp() } + IrisSpace.S
-        val voiceSide = with(sideDensity) { voiceW.toDp() } + IrisSpace.S
+        // Beta6 第2包（RJ「有点宽了」）：＋ 和工具钮外面各多 3 dp 透明可点区，看得见的间距扣掉它，保持原来的 8 dp
+        val plusSide = with(sideDensity) { plusW.toDp() } + IrisSpace.S - (ComposerInline.TOUCH_OVERHANG_DP * 2).dp
+        val voiceSide = with(sideDensity) { voiceW.toDp() } + IrisSpace.S - ComposerInline.TOUCH_OVERHANG_DP.dp
         // 和外层 animateContentSize 同一个弹簧（Snappy），左右让位和高度一起到位
         val sideSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
             // 3.7.6 第 2 包（RJ 16:48 闪退「Padding must be non-negative」）：Snappy 会冲过 0 变负数；改不冲过头的 Smooth，取值再锁 ≥ 0
@@ -561,7 +562,7 @@ fun Composer(
             Row(
                 Modifier.fillMaxWidth().padding(start = plusSide, end = voiceSide).tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()), // Beta6（U8）：按钮自带 44 dp 可点区域，不再另加上下留白
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
+                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S - (ComposerInline.TOUCH_OVERHANG_DP * 2).dp), // 看得见的圆钮之间仍是 8 dp
             ) {
                     // 3.6.5 第二包（RJ「做成一坨了，不符合软件风格」）：全用原来的胶囊按钮——关着是同色小圆钮只有图标，开着才是蓝色胶囊带字
                     // 4.0.0 Beta6（U8）：开着的工具展开成「图标 + 名字」的主色胶囊（联网 / 思考 / 智能体 / 技能一眼看出开没开），关着仍是小圆钮
