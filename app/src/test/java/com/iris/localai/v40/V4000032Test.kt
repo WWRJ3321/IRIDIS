@@ -366,4 +366,15 @@ class V4000032Test {
         assertTrue(com.iris.localai.ui.chat.VoiceCapsule.canDictate(com.iris.localai.ui.chat.ComposerAction.SEND))
         assertFalse(com.iris.localai.ui.chat.VoiceCapsule.canDictate(com.iris.localai.ui.chat.ComposerAction.STOP))
     }
+
+    @Test fun streamTailNoMarkdownFlash() {
+        val T = com.iris.localai.ui.markdown.StreamTail
+        assertEquals("你好\n\n**请注意：我是**", T.tidy("你好\n\n**请注意：我是"))
+        assertEquals("a\n", T.tidy("a\n**"))
+        assertEquals("a\n", T.tidy("a\n- "))
+        assertEquals("看 **粗体** 和 ", T.tidy("看 **粗体** 和 "))
+        assertEquals("用 `ls", T.tidy("用 `ls").dropLast(1))
+        assertEquals("```kt\nval a = \"**\"", T.tidy("```kt\nval a = \"**\""))
+        assertEquals("结尾 ", T.tidy("结尾 **"))
+    }
 }
