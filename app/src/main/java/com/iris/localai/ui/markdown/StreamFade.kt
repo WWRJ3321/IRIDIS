@@ -38,4 +38,36 @@ object StreamFade {
         }
         return b.toAnnotatedString()
     }
+
+    /**
+     * 4.0.0 Beta6 第6包：按「每个字自己的年龄」淡入。以前每来一批字整条尾巴从 0 重来，
+     * 刚变实的字又被压灰，出字快时尾巴一直一亮一暗（RJ 12-24 录屏「一直闪」）。
+     * 现在每批字只走一次 0→1，已经变实的字不会再变灰。
+     */
+    fun ageAlpha(ageMs: Long): Float {
+        val t = (ageMs.toFloat() / SETTLE_MS).coerceIn(0f, 1f)
+        val e = 1f - (1f - t) * (1f - t) // 先快后慢
+        return MIN_ALPHA + (1f - MIN_ALPHA) * e
+    }
+
+    /** 一批新字：[start, end) 与它出现的时刻（纳秒）。 */
+    data class Batch(val start: Int, val end: Int, val bornNanos: Long)
+
+    fun settled(batches: List<Batch>, nowNanos: Long): Boolean =
+        batches.all { (nowNanos - it.bornNanos) / 1_000_000L >= SETTLE_MS }
+
+    fun applyAged(text: AnnotatedString, color: Color, batches: List<Batch>, nowNanos: Long): AnnotatedString {
+        if (batches.isEmpty() || text.isEmpty() || color == Color.Unspecified) return text
+        val n = text.length
+        var b: AnnotatedString.Builder? = null
+        for (x in batches) {
+            val s0 = x.start.coerceIn(0, n); val e0 = x.end.coerceIn(0, n)
+            if (s0 >= e0) continue
+            val a = ageAlpha((nowNanos - x.bornNanos) / 1_000_000L)
+            if (a >= 1f) continue
+            if (b == null) b = AnnotatedString.Builder(text)
+            b.addStyle(SpanStyle(color = color.copy(alpha = color.alpha * a)), s0, e0)
+        }
+        return b?.toAnnotatedString() ?: text
+    }
 }

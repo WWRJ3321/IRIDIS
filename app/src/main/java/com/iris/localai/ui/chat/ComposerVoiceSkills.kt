@@ -97,8 +97,12 @@ object VoiceCapsule {
         ComposerAction.VOICE -> CapsuleTap.CALL
     }
 
-    /** Long-press dictation only while the input is empty and nothing is generating. */
-    fun canDictate(action: ComposerAction): Boolean = action == ComposerAction.VOICE
+    /**
+     * Long-press dictation: empty input (语音) or, since 4.0.0 Beta6 第6包, with text (发送 — tap still
+     * sends, hold dictates and appends after the text; RJ 12-24). While generating, 发送 keeps its
+     * 「打断并发送」 hold menu (handled before this check).
+     */
+    fun canDictate(action: ComposerAction): Boolean = action == ComposerAction.VOICE || action == ComposerAction.SEND
 
     fun label(action: ComposerAction): String = when (action) {
         ComposerAction.STOP -> ComposerText.STOP

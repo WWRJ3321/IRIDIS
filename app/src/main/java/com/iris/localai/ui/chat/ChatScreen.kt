@@ -848,7 +848,8 @@ private fun ChatScreenContent(
 
             // ---- Scroll-to-bottom ----
             AnimatedVisibility(
-                visible = !atBottom && messages.isNotEmpty(),
+                // 4.0.0 Beta6 第6包：跟随出字时（follow）不显示——以前每长一行就「不在底部」一瞬，按钮一闪一闪。
+                visible = !atBottom && !follow && messages.isNotEmpty(),
                 enter = fadeIn(IrisMotion.enter()) + scaleIn(IrisMotion.enter(), initialScale = 0.8f),
                 exit = fadeOut(IrisMotion.standard()) + scaleOut(IrisMotion.standard(), targetScale = 0.8f),
                 modifier = Modifier

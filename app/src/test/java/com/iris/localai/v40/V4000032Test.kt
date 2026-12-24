@@ -349,4 +349,21 @@ class V4000032Test {
         assertFalse(ui("ui/chat/ChatViewModelReply.kt").contains("isEnabled(RecallTool)),"))
         assertTrue(ui("ui/chat/ChatViewModelReply.kt").contains("lead = ContextAssembly.lead(compaction),"))
     }
+
+    // 第6包：生成中尾字按各自年龄淡入、不再反复变灰；跟随出字时不闪「回到底部」
+    @Test fun streamFadeNoFlicker() {
+        val sf = com.iris.localai.ui.markdown.StreamFade
+        assertEquals(sf.MIN_ALPHA, sf.ageAlpha(0), 1e-4f)
+        assertEquals(1f, sf.ageAlpha(sf.SETTLE_MS.toLong()), 1e-4f)
+        assertTrue(sf.ageAlpha(100) < sf.ageAlpha(200))
+        val m = ui("ui/markdown/MarkdownView.kt")
+        assertFalse(m.contains("prog.snapTo(0f)"))
+        assertTrue(m.contains("StreamFade.applyAged("))
+        assertTrue(ui("ui/chat/ChatScreen.kt").contains("visible = !atBottom && !follow && messages.isNotEmpty(),"))
+    }
+
+    @Test fun holdSendToDictate() {
+        assertTrue(com.iris.localai.ui.chat.VoiceCapsule.canDictate(com.iris.localai.ui.chat.ComposerAction.SEND))
+        assertFalse(com.iris.localai.ui.chat.VoiceCapsule.canDictate(com.iris.localai.ui.chat.ComposerAction.STOP))
+    }
 }

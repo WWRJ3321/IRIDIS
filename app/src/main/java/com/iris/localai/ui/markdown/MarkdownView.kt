@@ -32,6 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -101,15 +105,25 @@ private const val CITE_TAG = "iris.cite"
 private fun InlineText(text: String, c: IrisColors, style: TextStyle, modifier: Modifier = Modifier, fadeTail: Boolean = false) {
     val a0 = rememberInline(text, c)
     val reduce = com.iris.localai.ui.theme.LocalReduceMotion.current
-    // 每来一批字从 0 重新走到 1：一直在出字时尾巴一直淡，停下来 [StreamFade.SETTLE_MS] 内变实。
-    // 这一段不再是最后一段（下一段开始了）时不重置，只把剩下的淡入走完，不会「啪」一下变黑。
-    val prog = remember { androidx.compose.animation.core.Animatable(1f) }
+    // 4.0.0 Beta6 第6包：每批新字各自从淡到实走一次（按自己的年龄），已经变实的字不再被压灰——
+    // 以前每来一批字整条尾巴从 0 重来，出字快时一直一亮一暗（RJ 12-24「一直闪」）。
+    // 这一段不再是最后一段时不再记新批次，剩下的照常走完，不会「啪」一下变黑。
+    val batches = remember { mutableStateListOf<StreamFade.Batch>() }
+    var lastLen by remember { mutableIntStateOf(a0.length) }
+    var now by remember { mutableLongStateOf(0L) }
     if (!reduce) LaunchedEffect(a0.length, fadeTail) {
-        if (fadeTail) prog.snapTo(0f)
-        prog.animateTo(1f, androidx.compose.animation.core.tween(((1f - prog.value) * StreamFade.SETTLE_MS).toInt().coerceAtLeast(1), easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+        val t0 = withFrameNanos { it }
+        val len = a0.length
+        if (len < lastLen) batches.clear()
+        else if (fadeTail && len > lastLen) batches.add(StreamFade.Batch(lastLen, len, t0))
+        lastLen = len
+        now = t0
+        while (batches.isNotEmpty()) {
+            now = withFrameNanos { it }
+            batches.removeAll { (now - it.bornNanos) / 1_000_000L >= StreamFade.SETTLE_MS }
+        }
     }
-    val p = if (reduce) 1f else prog.value
-    val a = if (p >= 1f) a0 else remember(a0, p, style.color) { StreamFade.apply(a0, style.color, p) }
+    val a = if (reduce || batches.isEmpty()) a0 else StreamFade.applyAged(a0, style.color, batches.toList(), now)
     val f = LocalChatTextScale.current
     val cites = remember(a, c, f) {
         a.getStringAnnotations(CITE_TAG, 0, a.length).associate { r ->
