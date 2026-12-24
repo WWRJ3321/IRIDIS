@@ -148,7 +148,7 @@ object ListTool : AgentTool {
     override val name = "list"
     override val label = "列出文件"
     override val description = "列出工作区和 config/（只读）的文件，按名字（* 通配）或内容查找"
-    override val promptLine = "list(path?, name?, contains?): list a folder; name = pattern like *.md (searches subfolders); contains = text in files"
+    override val promptLine = "list(path?, name?, contains?): list dir; name=glob(*.md,recursive); contains=text search"
     override val risk = ToolRisk.READ
 
     private data class Item(val rel: String, val isDir: Boolean, val size: Long, val file: File?, val text: String? = null)
@@ -308,7 +308,7 @@ object ReadTool : AgentTool {
     override val name = "read"
     override val label = "读取文件"
     override val description = "读取工作区或 config/ 里的文件（文字分段读；图片交给能看图的模型）"
-    override val promptLine = "read(path, offset?, limit?): read from line offset; shows pictures if you can see images"
+    override val promptLine = "read(path, offset?, limit?): read lines; supports images if vision model"
     override val risk = ToolRisk.READ
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -415,7 +415,7 @@ object WriteTool : AgentTool {
     override val name = "write"
     override val label = "写入文件"
     override val description = "新建或覆盖工作区文件，append 追加到末尾（覆盖前自动备份，可撤销）"
-    override val promptLine = "write(path, content, append?): create/overwrite a file; append=true adds to the end"
+    override val promptLine = "write(path, content, append?): write/overwrite; append=true to append"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -431,7 +431,7 @@ object EditTool : AgentTool {
     override val name = "edit"
     override val label = "修改文件"
     override val description = "只改文件的一段或在某行前插入（修改前自动备份，可撤销）"
-    override val promptLine = "edit(path, old, new, all?): replace exact text; or new + line=N inserts before line N"
+    override val promptLine = "edit(path, old, new, all?): replace exact text, or new+line=N to insert"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -450,7 +450,7 @@ object TidyTool : AgentTool {
     override val name = "tidy"
     override val label = "整理文件"
     override val description = "移动、改名或删除工作区里的文件（每次先问你，可撤销）"
-    override val promptLine = "tidy(action: move|delete, path, to?): move/rename (to = new path) or delete; user confirms; undoable"
+    override val promptLine = "tidy(action:move|delete, path, to?): move/rename(to) or delete (user confirms)"
     override val risk = ToolRisk.DELETE
     /** 删除文件夹时最多备份这么多文件 / 字节，超过就拒绝（撤销要能整份恢复）。 */
     const val MAX_FILES = 500
@@ -536,7 +536,7 @@ object WebTool : SuspendTool {
     override val name = "web"
     override val label = "联网"
     override val description = "搜索网页或新闻；给链接就读那一页；加 save 把文件下载到工作区"
-    override val promptLine = "web(query?, url?, save?): query = search web/news; url = read the page; url + save = download into the workspace (save = folder or path)"
+    override val promptLine = "web(query?, url?, save?): query=search; url=read page; url+save=download to path/dir"
     override val risk = ToolRisk.NETWORK
     override val defaultPermission: Permission = Permission.ALLOW
     const val MAX_DOWNLOAD = 200L * 1024 * 1024

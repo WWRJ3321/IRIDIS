@@ -3071,6 +3071,7 @@
     <string name="b601_n6">The agent\'s knowledge search now also uses vector search (when an embedding model is installed), and found passages come with their surrounding text</string>
     <string name="b601_n7">Full backups now include knowledge files, characters, skills and memory kept in the config folder</string>
     <string name="b601_n8">Saying "turn on the flashlight", "max brightness" or "silent mode" in chat works again; built-in skills use the current tool names; MCP tools are capped by model size so small models are not flooded</string>
+    <string name="b601_n9">Agent and phone-control prompts are shorter and clearer, so small models call the wrong tool less often and mis-tap less</string>
     <string name="b601_quick_ok">Done.</string>
     <string name="b601_quick_fail">Could not do that: %1$s</string>
 </resources>

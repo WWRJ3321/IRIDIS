@@ -71,7 +71,7 @@ object ContextAssembly {
         state?.let { Compactor.render(it) + if (recall) "\n" + RECALL_HINT else "" }.orEmpty()
 
     /** pi-vcc: after a compaction the original messages stay searchable — say how. */
-    const val RECALL_HINT = "需要早期原文细节时用 recall 查，别重做已完成的事。"
+    const val RECALL_HINT = "早期细节用 recall 查，勿重做已完成项。"
 
     /**
      * Whether automatic compaction runs for this reply. 2.2.9 E: one switch 「快满时自动整理」; 对话 only

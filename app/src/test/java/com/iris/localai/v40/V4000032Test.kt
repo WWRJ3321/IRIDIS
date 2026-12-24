@@ -52,7 +52,7 @@ class V4000032Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
         assertTrue(g.contains("versionName = \"4.0.0 Beta6\""))
         val r = UpdateNotes.RELEASES.first()
-        assertEquals(5, r.of(UpdateNotes.Tag.FEATURE).size)
+        assertEquals(6, r.of(UpdateNotes.Tag.FEATURE).size)
         assertEquals(3, r.of(UpdateNotes.Tag.FIX).size)
         assertFalse(r.items.any { it.text.contains("未测试") })
         // b503_n3 归到 Bug 修复
@@ -310,5 +310,37 @@ class V4000032Test {
         val ms = ui("ui/models/ModelsScreen.kt")
         assertFalse(ms.contains("LoadTelemetry::summary"))
         assertEquals("GenieX\u00A0· NPU\u00A0· 990\u00A0MB", com.iris.localai.ui.models.ModelsText.tidyMeta("GenieX · NPU · 990 MB"))
+    }
+
+    // 第4包：智能体 / 手机操作提示词精简
+    @Test fun promptsTrimmed() {
+        val mem = com.iris.localai.agent.tools.ToolGroup.MEMORY.hint
+        assertFalse(mem.contains("recall"))
+        val p = com.iris.localai.agent.core.AgentPrompt.build(AgentTools.all)
+        assertFalse(p.contains("recall"))
+        assertFalse(p.contains("\"system\" 不是工具"))
+        val glm = com.iris.localai.agent.gui.GuiPrompt.system(com.iris.localai.agent.gui.GuiProfile.AUTOGLM)
+        assertTrue(glm.contains("不要支付、发送、删除"))
+        // 规则在动作表前面
+        assertTrue(glm.indexOf("规则：") < glm.indexOf("do(action=\"Launch\""))
+        val mu = com.iris.localai.agent.gui.GuiPrompt.system(com.iris.localai.agent.gui.GuiProfile.QWEN_VL)
+        assertTrue(mu.indexOf("Rules:") < mu.indexOf("Actions:"))
+        val loop = com.iris.localai.agent.gui.LoopGuard.hint(3)
+        assertTrue(loop.contains("3 次"))
+        assertFalse(Regex("[A-Za-z]{4,}").containsMatchIn(loop))
+        val cjk = Regex("[\\u4e00-\\u9fff]")
+        for (h in listOf(
+            com.iris.localai.agent.core.AgentPrompt.retryHint("x"),
+            com.iris.localai.agent.core.AgentPrompt.FAKE_LOG_HINT,
+            com.iris.localai.agent.core.AgentPrompt.unknownToolHint("foo", setOf("list")),
+            com.iris.localai.agent.core.AgentPrompt.STEP_LIMIT,
+            com.iris.localai.agent.core.AgentPrompt.mustCall("screen"),
+            com.iris.localai.agent.core.AgentPrompt.mustCall("web"),
+            com.iris.localai.agent.core.AgentPrompt.ANSWER_NOW,
+            com.iris.localai.agent.core.AgentPrompt.ELIDED,
+        )) {
+            assertTrue(h, cjk.containsMatchIn(h))
+            assertFalse(h, h.contains("Error:") || h.contains("The user") || h.contains("Your last"))
+        }
     }
 }

@@ -19,7 +19,7 @@ object WorkspaceNotes {
     const val MAX_LINES = 20  // 3070102：40 → 20（8k 小模型）
     const val SCAN = 2000
     const val HEAD = "〔工作区现有文件（仅供参考，用户没提到就不要读）〕"
-    const val CHANGED = "〔工作区变化（仅供参考，不是用户的话；用户没提到就不要读）〕"
+    const val CHANGED = "〔工作区变化（仅供参考，不是用户的话，用户没提到就不要读）〕"
     /** 系统提示里清单段的开头（[baseSystem] 按它切掉）。 */
     private const val SYS_SEP = "\n\n"
     private const val DIFF_NAMES = 20

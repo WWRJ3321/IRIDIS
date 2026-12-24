@@ -114,14 +114,13 @@ object AgentPrompt {
         append('\n')
 
         append(PromptSkeleton.CALL).append('\n')
-        append("需要工具时只回复下面这一段，然后停下等结果：\n")
+        append("调工具时仅输出1个合法JSON块，停下等 <tool_response>（勿伪造）：\n")
         // 3.7.1：示例用真实工具名和真实参数（实测 2B 会照抄「工具名 / 参数」占位，照抄真实调用至少能跑）
         val ex = example(tools)
         append(callBlock(ex.first, ex.second, style)).append('\n')
-        append("- 每次只调用一个，JSON 要合法。结果会放在 <tool_response> 里，不要自己写。\n")
-        append("- 只能调用下面列出的工具；被问到有哪些工具，用文字回答。\n")
+        append("- 限下方工具；被问有哪些工具时文字答。\n")
         // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读工作区文件）：示例旁边放一条不调用的反例
-        append("- 不需要工具就直接回答，例如：你好 → 你好！有什么可以帮你？\n\n")
+        append("- 无需工具直答（例：你好 → 你好！有什么可以帮你？）\n\n")
 
         if (tools.isNotEmpty()) {
             // grouped, one shared hint per group. Group order and tool order are fixed
@@ -151,17 +150,17 @@ object AgentPrompt {
                 }
             }
             if (skills.isNotEmpty() && tools.any { it.name == SkillTool.name }) {
-                append('\n').append(PromptSkeleton.SKILLS).append("（任务对得上时用 skill(name) 载入）\n")
+                append('\n').append(PromptSkeleton.SKILLS).append("（匹配时用 skill(name) 载入）\n")
                 skills.take(MAX_SKILLS_LISTED).forEach { append("- ").append(it.name).append(": ").append(it.description.take(SKILL_DESC_MAX)).append('\n') }
             }
         } else {
-            append(PromptSkeleton.TOOLS).append("\n没有开启的工具，直接用文字回答。\n")
+            append(PromptSkeleton.TOOLS).append("\n没有开启的工具，直接用文字答。\n")
         }
         // 3.7.1 第二包（RJ 12-17：「今日新闻」把几个月前的旧闻当今天的）：一行当前日期
         today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
         // 3.7.1 第二包：原 # Workspace 段与 Files 组说明重复，并进 ToolGroup.FILES.hint；文件名清单由 WorkspaceNotes 接在系统提示末尾
         if (planFirst && tools.any { it.name == PlanTool.name }) {
-            append('\n').append(PromptSkeleton.PLAN).append("\n- 多步骤的任务：先调用 plan(action: set, steps: [...])，用一句话把计划给用户看并请他确认，同意后再开始。\n")
+            append('\n').append(PromptSkeleton.PLAN).append("\n- 多步任务先调 plan(action:\"set\", steps:[...])，简述计划待用户确认后执行。\n")
         }
         if (userSystem.isNotBlank()) append('\n').append(PromptSkeleton.USER).append('\n').append(userSystem.trim()).append('\n')
         if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
@@ -227,10 +226,9 @@ object AgentPrompt {
     ): String = buildString {
         if (userSystem.isNotBlank()) append(userSystem.trim()).append("\n\n")
         append(PromptSkeleton.WEB).append('\n')
-        append("需要最新消息、实时数据或拿不准的事实时，只回复下面这一段，然后停下等结果：\n")
+        append("需实时信息或不确定事实时，仅输出此块并等 <tool_response>（勿伪造）：\n")
         append(callBlock("web", "{\"query\": \"今天的新闻\"}", style)).append('\n')
-        append("- 给了网址就把 query 换成 url，读那一页。结果会放在 <tool_response> 里，不要自己写。\n")
-        append("- 用到搜索结果时说明来源；不需要联网就直接回答。\n")
+        append("- 有网址则把 query 换 url 读页；引用结果注明来源；无需联网直答。\n")
         today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
         if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
     }.trimEnd()
@@ -246,30 +244,27 @@ object AgentPrompt {
         "<tool_response>\n{\"tool\": \"$name\", \"ok\": ${r.ok}}\n${r.output}\n</tool_response>"
 
 fun retryHint(error: String): String =
-        "<tool_response>\nError: your tool call could not be read ($error). Reply again with exactly one tool call " +
-            "in the format from the system prompt (valid JSON, double quotes), or answer without any tool.\n</tool_response>"
+        "<tool_response>\n格式错误($error)。按系统格式输出1个合法双引号JSON调用，或直接文字答。\n</tool_response>"
     /** the model wrote a 〔本轮已执行的工具〕 log itself — nothing ran. */
     const val FAKE_LOG_HINT =
-        "<tool_response>\nError: no tool ran. You wrote a tool log yourself and its results are invented. " +
-            "That block in history is written by the app, never by you. If you need a tool, reply with exactly one real tool call " +
-            "in the format from the system prompt; otherwise answer the user without that block.\n</tool_response>"
+        "<tool_response>\n错误：未运行工具，禁止伪造工具日志。请按格式发起1次真实调用，或直接文字答。\n</tool_response>"
 
     /** silent retry hint after a call to a tool that does not exist. */
     fun unknownToolHint(name: String, available: Set<String>): String =
-        "<tool_response>\nError: there is no tool \"$name\". Do not guess tool names. Use one of: ${available.joinToString()} — or answer the user in plain text without any tool.\n</tool_response>"
+        "<tool_response>\n错误：无工具\"$name\"，勿猜。仅可用：${available.joinToString()}；否则直接答。\n</tool_response>"
 
-    const val STEP_LIMIT = "Step limit reached. Do not call any more tools. Answer the user in Chinese now with what the tool results above show, and what is left."
+    const val STEP_LIMIT = "已达步数上限，停止调工具。立即用中文据结果作答并说明未完成项。"
     /**
      * added to the newest user turn when a reply came back empty (only thinking, a call
      * buried in unfinished thinking, or nothing): one more turn to give the actual answer.
      */
     /** the user picked [tool] with @ but the reply did not call it. */
     fun mustCall(tool: String): String = if (tool == "screen")
-        "(The user picked the screen tool: you CAN operate this phone through it. Call screen now with the task in the user's words. Do not refuse or explain.)"
-    else "(The user picked the $tool tool for this request. Call $tool now.)"
+        "（用户指定 screen 操控手机：你可操作，立即用原话调 screen，勿拒勿解释。）"
+    else "（用户指定 $tool，立即调用。）"
 
-    const val ANSWER_NOW = "(Your last reply was empty. Answer the user now in Chinese with what the tool results above show: key facts, dates, sources. No tool call; keep thinking short.)"
-    const val ELIDED = "<tool_response>\n(earlier tool output removed to save context)\n</tool_response>"
+    const val ANSWER_NOW = "（上条回复空。禁调工具、短思考，立即用中文据结果答要点、日期与来源。）"
+    const val ELIDED = "<tool_response>\n(已省略早期结果)\n</tool_response>"
 }
 
 /** [truncated] (2.4.5): the engine stopped at the output-length / context limit, not at the end of the reply. */

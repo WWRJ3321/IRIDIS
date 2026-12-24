@@ -76,7 +76,7 @@ object MemoryTool : AgentTool {
     override val name = "memory"
     override val label = "长期记忆"
     override val description = "增删改长期记忆（关于你 / 记住的事，最多 200 条，每条 300 字）"
-    override val promptLine = "memory(action: add|replace|remove, target: user|memory, content?, old?): lasting facts"
+    override val promptLine = "memory(action:add|replace|remove, target:user|memory, content?, old?): save facts"
     override val risk = ToolRisk.MEMORY
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
