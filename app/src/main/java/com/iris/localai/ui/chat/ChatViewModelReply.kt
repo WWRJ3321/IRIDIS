@@ -254,7 +254,7 @@ internal fun ChatViewModel.planFor(conv: Conversation, ready: EngineState.Ready?
             messages = msgs,
             // the compaction summary leads the history (system prompt stays cacheable).
             // 智能体 with recall → the summary says the folded originals can be searched.
-            lead = ContextAssembly.lead(compaction, recall = agent && c.agent.history != null && c.agent.settings.current.isEnabled(RecallTool)),
+            lead = ContextAssembly.lead(compaction), // Beta6 第5包：recall 已退入旧工具表、不再给模型，压缩摘要后不再叫模型用 recall
             strategy = ContextStrategy.of(conv.contextStrategy ?: s.contextStrategy),
             contextTokens = ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength,
             // room for the reasoning budget too (the planner caps the reserve at half the window).

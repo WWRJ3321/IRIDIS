@@ -343,4 +343,10 @@ class V4000032Test {
             assertFalse(h, h.contains("Error:") || h.contains("The user") || h.contains("Your last"))
         }
     }
+
+    // 第5包：压缩后不再提示模型用不存在的 recall
+    @Test fun noRecallHintAfterCompaction() {
+        assertFalse(ui("ui/chat/ChatViewModelReply.kt").contains("isEnabled(RecallTool)),"))
+        assertTrue(ui("ui/chat/ChatViewModelReply.kt").contains("lead = ContextAssembly.lead(compaction),"))
+    }
 }
