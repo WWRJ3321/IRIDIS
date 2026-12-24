@@ -164,7 +164,7 @@ class KbSemantic(
      * Hybrid hits for [query] (BM25 + cosine, RRF, cosine gate, ≤ [KbChat.MAX_SNIPPETS]), skipping [exclude];
      * null when there is no usable model / vectors / embedding (the caller falls back to BM25).
      */
-    fun hits(query: String, boostFiles: Collection<String>, exclude: Set<Pair<String, Int>>): List<KbHit>? {
+    fun hits(query: String, boostFiles: Collection<String>, exclude: Set<Pair<String, Int>>, limit: Int = KbChat.MAX_SNIPPETS): List<KbHit>? {
         val m = model() ?: return null
         val all = kb.allChunks()
         if (all.isEmpty()) return null
@@ -181,7 +181,7 @@ class KbSemantic(
         val bm = kb.search(query, KbVectors.TOP_EACH + exclude.size, boostFiles).filter { (it.file to it.chunkIndex) !in exclude }
             .sortedByDescending { it.score } // RRF 用纯分数名次（search 的结果是按文件分散过的顺序）
         if (cos.any { it.isNaN() }) indexChanged()
-        return KbVectors.select(chunks, bm, cos, m.minCos)
+        return KbVectors.select(chunks, bm, cos, m.minCos, limit)
     }
 
     companion object {

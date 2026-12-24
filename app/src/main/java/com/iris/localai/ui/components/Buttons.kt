@@ -1,5 +1,6 @@
 package com.iris.localai.ui.components
 
+import com.iris.localai.ui.theme.accentFill
 import com.iris.localai.I18n
 import com.iris.localai.R
 import com.iris.localai.ui.feedback.FeedbackEvent
@@ -146,7 +147,8 @@ fun IrisButton(
     val interaction = remember { MutableInteractionSource() }
     val reduce = LocalReduceMotion.current
     val (bgTarget, fgTarget) = when (style) {
-        IrisButtonStyle.Primary -> c.accent to c.onAccent
+        // 4.0.0 Beta6（U1）：白字压在主色上对比度 ≥ 4.5（主色太亮时同色相压深）
+        IrisButtonStyle.Primary -> c.accentFill to c.onAccent
         IrisButtonStyle.Tonal -> c.surfaceVariant to (if (destructive) c.danger else c.text)
         IrisButtonStyle.Outline -> Color.Transparent to (if (destructive) c.danger else c.text)
         IrisButtonStyle.Text -> Color.Transparent to (if (destructive) c.danger else c.text)
@@ -393,7 +395,7 @@ fun IrisRadio(selected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier.size(48.dp).drawBehind {
             val r = 10.dp.toPx()
-            drawCircle(ring, r, style = androidx.compose.ui.graphics.drawscope.Stroke(IrisDimens.space2.toPx()))
+            drawCircle(ring, r, style = androidx.compose.ui.graphics.drawscope.Stroke(com.iris.localai.ui.theme.IrisStroke.Medium.toPx())) // Beta6（U3）：4 dp → 2 dp
             val inner = 5.dp.toPx() * p.value
             if (inner > 0.1f) drawCircle(c.accent, inner)
         },

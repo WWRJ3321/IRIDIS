@@ -87,7 +87,7 @@ internal fun AttachDropMenu(
                 }
                 .width(DropMenuGeometry.PANEL_W_DP.dp)
                 .glassSurface(shape, IrisElevation.menu, strong = true)
-                .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)
+                .then(if (com.iris.localai.ui.components.softStyle()) Modifier else Modifier.border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)) // Beta6（U2）：柔光自带描边
                 .clip(shape)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(vertical = DropMenuGeometry.V_PAD_DP.dp),

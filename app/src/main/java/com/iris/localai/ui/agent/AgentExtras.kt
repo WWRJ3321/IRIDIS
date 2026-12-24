@@ -158,7 +158,7 @@ fun BackupSection() {
                 runCatching {
                     (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use {
                         Backup.export(Backup.dataDir(context), it, BuildConfig.VERSION_NAME,
-                            workspace = agent.appRoot, includeApiKey = withKey)
+                            workspace = agent.appRoot, includeApiKey = withKey, memoryDir = agent.memoryDocsDir)
                     }
                 }.fold({ I18n.s(R.string.agent_dfdfa5, it) + if (withKey) I18n.s(R.string.agent_732b53) else "" }, { I18n.s(R.string.agent_dc5948, it.message) })
             }
@@ -264,7 +264,7 @@ fun BackupSection() {
                 confirmRestore = null
                 scope.launch {
                     val r = withContext(Dispatchers.IO) {
-                        runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.restore(Backup.dataDir(context), it, workspace = agent.appRoot) } }
+                        runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.restore(Backup.dataDir(context), it, workspace = agent.appRoot, memoryDir = agent.memoryDocsDir) } }
                     }
                     r.onSuccess { Backup.restart(context) }.onFailure { message = I18n.s(R.string.agent_5afd82, it.message) }
                 }

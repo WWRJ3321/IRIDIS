@@ -3063,4 +3063,14 @@
     <string name="b502_vision">Visión</string>
     <string name="b503_n2">Ajustes del modelo: muestreo, rendimiento y caché ya no se pliegan; visión tiene su propio grupo</string>
     <string name="b503_n3">Corregidos cierres en traducción simultánea, lectura en voz alta y lista de archivos del chat; la memoria se conserva al actualizar; las betas reciben la versión estable</string>
+    <string name="b601_n1">En el estilo Suave cada paleta tiñe su fondo: páginas, tarjetas y burbujas llevan un toque del color de acento; el modo oscuro usa grises por capas para distinguir tarjetas y diálogos; el texto blanco de los botones se lee mejor</string>
+    <string name="b601_n2">Detalles más finos: anillos de progreso, círculos de selección y línea de razonamiento más delgados; las etiquetas son solo de dos tipos (insignias de lectura y chips pulsables); separadores muy suaves entre filas de ajustes</string>
+    <string name="b601_n3">Respuestas más legibles: tamaños de título más claros y más aire entre párrafos; los bloques de código tienen colores de sintaxis y cabecera propia, con degradado al plegarse; código en línea redondeado; las tablas anchas se difuminan en el borde para indicar que se desplazan</string>
+    <string name="b601_n4">Botones del cuadro de entrada más fáciles de pulsar (área táctil mayor)</string>
+    <string name="b601_n5">La isla dinámica, la página Acerca de y el visor de imágenes siguen tu tema de color; las subpáginas en modo suave tienen un degradado superior</string>
+    <string name="b601_n6">La búsqueda en la base de conocimiento del agente también usa búsqueda vectorial (con un modelo de incrustaciones instalado) y los fragmentos encontrados incluyen su contexto</string>
+    <string name="b601_n7">Las copias de seguridad completas incluyen ahora archivos de conocimiento, personajes, habilidades y la memoria guardada en la carpeta config</string>
+    <string name="b601_n8">Decir «enciende la linterna», «brillo al máximo» o «modo silencio» en el chat vuelve a funcionar directamente; las habilidades integradas usan los nombres de herramientas actuales; las herramientas MCP se limitan según el tamaño del modelo para no saturar los modelos pequeños</string>
+    <string name="b601_quick_ok">Hecho.</string>
+    <string name="b601_quick_fail">No se pudo hacer: %1$s</string>
 </resources>

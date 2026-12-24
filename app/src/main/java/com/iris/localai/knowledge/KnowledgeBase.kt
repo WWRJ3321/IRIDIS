@@ -205,6 +205,13 @@ class KnowledgeBase(
     /** Top [limit] chunks for [query]; refreshes the index first (at most every few seconds). */
     fun search(query: String, limit: Int, boostFiles: Collection<String> = emptyList()): List<KbHit> = ranker().search(query, limit, boostFiles)
 
+    /**
+     * 4.0.0 Beta6（M4-a）：混合检索（BM25 + 向量，RRF），与对话模式「引用知识库」同一管线；
+     * 没有嵌入模型 / 向量没建好时返回 null（调用方退回 [search]）。智能体的 search_knowledge 用它。
+     */
+    fun searchHybrid(query: String, limit: Int): List<KbHit>? =
+        semantic?.let { s -> runCatching { s.hits(query, emptyList(), emptySet(), limit) }.getOrNull() }?.takeIf { it.isNotEmpty() }
+
     /** every indexed chunk (refreshed like [search]); the same list until the index changes. */
     fun allChunks(): List<KbChunk> = ranker().chunks
 

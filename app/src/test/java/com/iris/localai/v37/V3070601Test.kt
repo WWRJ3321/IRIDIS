@@ -79,7 +79,8 @@ class V3070601Test {
         assertTrue(c.contains("liftPx = plusTop - composerTop"))
         assertTrue(d.contains("focusable = false, dismissOnClickOutside = true") && d.contains("BackHandler(enabled = expanded)"))
         // 第 3 包：外框不再整块 animateContentSize，工具排自己 expand/shrink
-        assertTrue(c.contains("if (reduce || modern) Modifier else Modifier.animateContentSize") && c.contains("expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top)"))
+        // 4.0.0 Beta6（U8）：经典分支删掉后外框干脆不再有 animateContentSize
+        assertTrue(!c.contains("Modifier.animateContentSize(IrisMotion.Snappy.size())") && c.contains("expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top)"))
         assertTrue(src("ui/components/Dialogs.kt").contains("outlined: Boolean = false"))
     }
 

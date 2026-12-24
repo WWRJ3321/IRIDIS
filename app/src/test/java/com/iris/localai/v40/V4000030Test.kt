@@ -13,7 +13,7 @@ class V4000030Test {
 
     @Test fun versionAndNotes() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000030)
-        val items = UpdateNotes.RELEASES.first().items
+        val items = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta5" }.items // Beta6 起不再是首位
         assertFalse(items.any { it.text.contains("实验性引擎") })
         assertTrue(items.any { it.text.contains("不再折叠") })
     }

@@ -290,13 +290,22 @@ fun SliderRow(
 }
 
 /**
- * Separator between rows of a group. 1.8.0 (HyperOS): grouped cards have no hairlines, rows are
- * separated by their own padding, so this draws nothing. Kept so call sites stay unchanged; use
- * [HairlineDivider] where a visible line is really wanted.
+ * Separator between rows of a group. 1.8.0 (HyperOS) drew nothing here; 4.0.0 Beta6（U3）：分组卡里的行之间
+ * 画一条极浅的 0.5 dp 发丝线（描边色 [DividerSpec.ALPHA] 透明度），左侧缩进 [start]（默认与行内文字对齐），
+ * 长表单好对齐、又不抢眼。[HairlineDivider] 仍是满色的那条。
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
-fun Divider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPadding) = Unit
+fun Divider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPadding) {
+    val line = Iris.colors.outline
+    Box(modifier.padding(start = start).fillMaxWidth().height(com.iris.localai.ui.theme.IrisStroke.Hairline).background(line.copy(alpha = line.alpha * DividerSpec.ALPHA)))
+}
+
+/** 4.0.0 Beta6（U3）：分组卡内分割线（纯常量，单测）。 */
+object DividerSpec {
+    const val ALPHA = 0.5f
+    /** 行首有图标时的缩进（16 行距 + 20 图标 + 16 间距）。 */
+    const val ICON_INDENT_DP = 52
+}
 
 /**
  * Animated show / hide for a part of a page or group (expand from the top + fade, IrisMotion

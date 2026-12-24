@@ -1,5 +1,6 @@
 package com.iris.localai.ui.chat
 
+import com.iris.localai.ui.theme.accentFill
 import com.iris.localai.I18n
 import com.iris.localai.R
 import com.iris.localai.ui.theme.IrisDarkColors
@@ -9,6 +10,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -75,8 +80,10 @@ object ComposerPillStyle {
     const val DISABLED_ALPHA = 0.4f
     /** the small 「智能体」 pill in the card's top-left corner (same colours, smaller). */
     const val COMPACT_HEIGHT_DP = 32f
-    /** 3.6.5 新输入框只有图标的圆钮。 */
+    /** 3.6.5 新输入框只有图标的圆钮（看得见的大小）。 */
     const val ICON_ONLY_DP = 38f
+    /** 4.0.0 Beta6（U8）：输入框按钮的可点区域至少这么大（看得见的圆钮 / 胶囊仍是原尺寸）。 */
+    const val TOUCH_DP = 44f
     const val ICON_ONLY_ICON_DP = 20f
     const val COMPACT_MIN_WIDTH_DP = 48f
     const val COMPACT_H_PADDING_DP = 12f
@@ -146,21 +153,17 @@ internal fun ComposerPill(
     val dark = c.isDark
     val on = selected && enabled
     val interaction = remember { MutableInteractionSource() }
-    val bgC by animateColorAsState(bg ?: ComposerPillStyle.background(on, dark, Iris.colors.accent, Iris.colors.surfaceVariant), motionSpec(IrisMotion.Color), label = "pillBg")
+    val bgC by animateColorAsState(bg ?: ComposerPillStyle.background(on, dark, Iris.colors.accentFill, Iris.colors.surfaceVariant), motionSpec(IrisMotion.Color), label = "pillBg")
     val fgC by animateColorAsState(fg ?: ComposerPillStyle.content(on, dark, Iris.colors.onAccent, Iris.colors.text), motionSpec(IrisMotion.Color), label = "pillFg")
     val a = if (enabled) 1f else ComposerPillStyle.DISABLED_ALPHA
     val clickable = (enabled || onDisabledClick != null) && !customGesture
-    Row(
+    val reduce = com.iris.localai.ui.theme.LocalReduceMotion.current
+    // 4.0.0 Beta6（U8）：外层是透明的 44 dp 可点区域，里面才是看得见的圆钮 / 胶囊（按下反馈画在胶囊上）；
+    // 开关打开时由调用方让 [showText] 变 true，胶囊平滑展开出文字。
+    Box(
         modifier
-            .then(
-                if (showText) Modifier
-                    .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
-                    .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
-                else Modifier.size(ComposerPillStyle.ICON_ONLY_DP.dp) // 3.6.5 第三包：新输入框圆钮大一点
-            )
-            .pressScale(interaction, 0.95f)
-            .clip(IrisRadius.pillShape)
-            .drawBehind { drawRect(bgC.copy(alpha = bgC.alpha * a)) }
+            .heightIn(min = ComposerPillStyle.TOUCH_DP.dp)
+            .widthIn(min = ComposerPillStyle.TOUCH_DP.dp)
             .semantics {
                 if (toggle) {
                     role = Role.Switch
@@ -172,16 +175,31 @@ internal fun ComposerPill(
                 if (onLongClick != null) Modifier.combinedClickable(
                     enabled = clickable,
                     interactionSource = interaction,
-                    indication = LocalIndication.current,
+                    indication = null,
                     onLongClick = { if (enabled) onLongClick() else onDisabledClick?.invoke() },
                     onClick = { if (enabled) onClick() else onDisabledClick?.invoke() },
                 ) else Modifier.clickable(
                     enabled = clickable,
                     interactionSource = interaction,
-                    indication = LocalIndication.current,
+                    indication = null,
                     onClick = { if (enabled) onClick() else onDisabledClick?.invoke() },
                 )
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+    Row(
+        Modifier
+            .then(if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size()))
+            .then(
+                if (showText) Modifier
+                    .height((if (compact) ComposerPillStyle.COMPACT_HEIGHT_DP else ComposerPillStyle.PILL_HEIGHT_DP).dp)
+                    .widthIn(min = (if (compact) ComposerPillStyle.COMPACT_MIN_WIDTH_DP else ComposerPillStyle.PILL_MIN_WIDTH_DP).dp)
+                else Modifier.size(ComposerPillStyle.ICON_ONLY_DP.dp) // 3.6.5 第三包：新输入框圆钮大一点
             )
+            .pressScale(interaction, 0.95f)
+            .clip(IrisRadius.pillShape)
+            .drawBehind { drawRect(bgC.copy(alpha = bgC.alpha * a)) }
+            .indication(interaction, LocalIndication.current)
             .padding(horizontal = if (showText) (if (compact) ComposerPillStyle.COMPACT_H_PADDING_DP else ComposerPillStyle.PILL_H_PADDING_DP).dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) IrisSpace.XS else IrisSpace.XS, Alignment.CenterHorizontally),
@@ -189,5 +207,6 @@ internal fun ComposerPill(
         if (icon != null) Icon(icon, null, tint = fgC.copy(alpha = a), modifier = Modifier.size(if (!showText) ComposerPillStyle.ICON_ONLY_ICON_DP.dp else (if (compact) ComposerPillStyle.COMPACT_ICON_DP else ComposerPillStyle.PILL_ICON_DP).dp))
         if (showText) Text(text, style = IrisType.labelSmall.copy(fontSize = (if (compact) ComposerPillStyle.COMPACT_FONT_SP else ComposerPillStyle.PILL_FONT_SP).sp), color = fgC.copy(alpha = a), maxLines = 1)
         if (trailingIcon != null) Icon(trailingIcon, null, tint = fgC.copy(alpha = a * 0.7f), modifier = Modifier.size(ComposerPillStyle.PILL_ICON_DP.dp))
+    }
     }
 }

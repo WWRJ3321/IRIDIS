@@ -43,6 +43,21 @@ object IrisCorner {
     val L = 28.dp
 }
 
+/**
+ * 4.0.0 Beta6（U3）：线条粗细与布局间距分开。以前描边借用 [IrisDimens.space2]（= 4 dp 间距），进度环、单选圈、
+ * 思考竖线都粗得发笨；描边一律从这里取。
+ */
+object IrisStroke {
+    /** 发丝线：分割线、卡片描边。 */
+    val Hairline = 0.5.dp
+    /** 细线：次要描边。 */
+    val Thin = 1.5.dp
+    /** 标准线：单选圈、思考竖线、选中圈。 */
+    val Medium = 2.dp
+    /** 进度环。 */
+    val Ring = 2.dp
+}
+
 /** the allowed values, for tests and the literal-normalising script. */
 object IrisDesignScale {
     val FONT_SP = listOf(28f, 20f, 16f, 14f, 12f)
@@ -121,6 +136,10 @@ object IrisRadius {
     /** was 30 dp. */
     val sheet = IrisCorner.L
     val dialog = IrisCorner.L
+
+    /** 4.0.0 Beta6（U3 / U4）：徽章、行内代码的小圆角。 */
+    val xs = 6.dp
+    val xsShape = RoundedCornerShape(xs)
 
     val smallShape = smoothShape(small)
     val mediumShape = smoothShape(medium)
@@ -204,11 +223,27 @@ object IrisType {
     val voiceReply = TextStyle(fontSize = IrisFontSize.L, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
     /** Markdown inside replies — same body metrics as [message], so streaming plain text
      *  and the finished Markdown never change line height. */
-    val mdH1 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 29.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
-    val mdH2 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp)
-    val mdH3 = TextStyle(fontSize = IrisFontSize.M, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold)
+    // 4.0.0 Beta6（U4）：标题字阶拉开——H1 22 / H2 19 / H3 17 sp（以前 H1 与 H2 同大、H3 与正文同大）。
+    val mdH1 = TextStyle(fontSize = MdScale.H1_SP.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp)
+    val mdH2 = TextStyle(fontSize = MdScale.H2_SP.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp)
+    val mdH3 = TextStyle(fontSize = MdScale.H3_SP.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
     val mono = TextStyle(fontSize = IrisFontSize.S, lineHeight = 20.sp, fontFamily = FontFamily.Monospace)
     val monoSmall = TextStyle(fontSize = IrisFontSize.XS, lineHeight = 18.sp, fontFamily = FontFamily.Monospace)
+}
+
+/** 4.0.0 Beta6（U4）：回复里 Markdown 的字阶与块间距（纯常量，单测）。 */
+object MdScale {
+    const val H1_SP = 22f
+    const val H2_SP = 19f
+    const val H3_SP = 17f
+    const val BODY_SP = 16f
+    /** 段落 / 块之间。 */
+    const val BLOCK_GAP_DP = 10f
+    /** 代码块、表格、引用块上下多留的空。 */
+    const val BLOCK_AIR_DP = 4f
+    /** 标题上方：H1/H2、H3 及以下。 */
+    const val HEAD_TOP_DP = 14f
+    const val HEAD_TOP_SMALL_DP = 8f
 }
 
 /** True when the user turned animations off (developer options / accessibility "remove animations"). */

@@ -3063,4 +3063,14 @@
     <string name="b502_vision">Bilderkennung</string>
     <string name="b503_n2">Modelleinstellungen: Sampling, Leistung und Cache sind nicht mehr eingeklappt; Bilderkennung als eigene Gruppe</string>
     <string name="b503_n3">Abstürze bei Live-Übersetzung, Vorlesen und Chat-Dateiliste behoben; Erinnerungen bleiben beim Upgrade erhalten; Beta-Versionen erhalten jetzt das stabile Update</string>
+    <string name="b601_n1">Im Stil „Sanft“ färbt jede Farbpalette ihren Hintergrund: Seiten, Karten und Blasen tragen einen Hauch der Akzentfarbe; der Dunkelmodus nutzt gestufte Grautöne, Karten und Dialoge heben sich ab; weiße Schrift auf Schaltflächen ist besser lesbar</string>
+    <string name="b601_n2">Feinere Details: dünnere Fortschrittsringe, Auswahlkreise und Denklinie; Tags gibt es nur noch als Abzeichen (nur Anzeige) und Chips (antippbar); dezente Trennlinien zwischen Einstellungszeilen</string>
+    <string name="b601_n3">Besser lesbare Antworten: deutlichere Überschriftgrößen und mehr Abstand zwischen Absätzen; Codeblöcke mit Syntaxfarben und eigener Kopfzeile, eingeklappt mit Ausblendung; abgerundeter Inline-Code; breite Tabellen blenden am Rand aus und zeigen, dass sie scrollen</string>
+    <string name="b601_n4">Eingabeleiste: Schaltflächen leichter zu treffen (größere Tippfläche)</string>
+    <string name="b601_n5">Dynamic Island, Info-Seite und Bildansicht folgen dem Farbschema; Unterseiten im Soft-Look mit sanftem Verlauf oben</string>
+    <string name="b601_n6">Die Wissenssuche des Agenten nutzt jetzt auch die Vektorsuche (mit installiertem Embedding-Modell), gefundene Abschnitte kommen mit Kontext</string>
+    <string name="b601_n7">Vollständige Sicherungen enthalten jetzt Wissensdateien, Charaktere, Fähigkeiten und das Gedächtnis im config-Ordner</string>
+    <string name="b601_n8">„Taschenlampe an“, „Helligkeit auf Maximum“ oder „Lautlos“ im Chat funktionieren wieder direkt; eingebaute Fähigkeiten nutzen die aktuellen Werkzeugnamen; MCP-Werkzeuge sind je nach Modellgröße begrenzt, kleine Modelle werden nicht überladen</string>
+    <string name="b601_quick_ok">Erledigt.</string>
+    <string name="b601_quick_fail">Das hat nicht geklappt: %1$s</string>
 </resources>

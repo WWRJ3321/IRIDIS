@@ -484,10 +484,10 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
                 modifier = Modifier
                     .padding(start = IrisDimens.space6, top = IrisDimens.space4)
                     .drawBehind {
-                        val w = IrisDimens.space2.toPx()
+                        val w = com.iris.localai.ui.theme.IrisStroke.Medium.toPx() // Beta6（U3）：竖线 4 dp → 2 dp 圆头
                         drawRoundRect(line, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
                     }
-                    .padding(start = IrisDimens.space2 + IrisDimens.space12),
+                    .padding(start = com.iris.localai.ui.theme.IrisStroke.Medium + IrisDimens.space12),
             )
         }
     }

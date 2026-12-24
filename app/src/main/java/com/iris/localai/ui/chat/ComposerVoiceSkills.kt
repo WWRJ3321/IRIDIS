@@ -227,7 +227,7 @@ internal fun VoiceCapsuleButton(
                         topLeft = Offset(-grow, -grow),
                         size = Size(size.width + 2 * grow, size.height + 2 * grow),
                         cornerRadius = CornerRadius(size.height / 2 + grow),
-                        style = Stroke(IrisDimens.space2.toPx()),
+                        style = Stroke(com.iris.localai.ui.theme.IrisStroke.Medium.toPx()), // Beta6（U3）
                     )
                 }
             }

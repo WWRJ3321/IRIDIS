@@ -882,6 +882,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (attachments.isEmpty() && refs.isEmpty()) LaunchIntent.appName(trimmed)?.let { app ->
             if (launchCommand(trimmed, app)) return true
         }
+        // 4.0.0 Beta6（A2-a）：「打开手电筒 / 亮度调到最高 / 静音」在对话模式直接调系统接口（不叫模型）；
+        // 以前交给只带 phone 工具的一次性智能体回合，而 phone 早已不在工具表里，过滤出来是空的，指令失灵。
+        if (attachments.isEmpty() && refs.isEmpty() && !c.agent.settings.current.agentMode)
+            com.iris.localai.agent.tools.PhoneQuick.parse(trimmed)?.let { act -> if (phoneQuickCommand(trimmed, act)) return true }
         // Beta3「打开手电筒 / 亮度调到最高 / 静音」→ 系统接口直接做（不叫模型、不走无障碍）。
         // r4：手电筒/亮度/音量交给模型调用 phone 工具。r5：只在这一轮带 phone 工具走一次智能体，不再永久打开智能体模式。
         run {
@@ -1161,6 +1165,24 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         append(ChatMessage(role = Role.USER, content = userText))
         append(ChatMessage(role = Role.ASSISTANT, content = reply))
         return true
+    }
+
+    /** 4.0.0 Beta6（A2-a）：手机快捷指令直接执行；phone 工具被关或设为「禁止」时返回 false（照旧交给模型）。 */
+    internal fun phoneQuickCommand(userText: String, act: com.iris.localai.agent.tools.PhoneQuick.Act): Boolean {
+        val ag = c.agent.settings.current
+        if (!ag.isEnabled(PhoneTool) || ag.permission(PhoneTool) == Permission.DENY) return false
+        val raw = runCatching { com.iris.localai.agent.tools.PhoneQuick.run(act, c.agent.phone) }.getOrElse { "Could not: " + (it.message ?: it.javaClass.simpleName) }
+        val reply = if (com.iris.localai.agent.tools.PhoneQuick.ok(raw)) I18n.s(R.string.b601_quick_ok) else I18n.s(R.string.b601_quick_fail, raw.removePrefix("Could not").trimStart(':', ' '))
+        append(ChatMessage(role = Role.USER, content = userText))
+        append(ChatMessage(role = Role.ASSISTANT, content = reply))
+        return true
+    }
+
+    /** 4.0.0 Beta6（A2-a）：这次智能体回复最多带几个 MCP 工具（按当前上下文长度）。 */
+    internal fun agentMcpCap(): Int {
+        val ready = c.engine.state.value as? EngineState.Ready
+        val ctx = ready?.details?.contextLength?.takeIf { it > 0 } ?: c.engine.effective().contextLength
+        return com.iris.localai.agent.mcp.McpCap.forContext(ctx)
     }
 
     /** 「记住：…」: the user's line and a short confirmation are added to the chat; the model is not called. */
@@ -1561,7 +1583,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (t != null && t.convId == conv.id && conv.messages.lastOrNull()?.id == t.anchorId) return t.messages
         val ag = c.agent.settings.current
         val memoryOn = c.agent.memorySettings.current.enabled
-        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached())
+        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached(), agentMcpCap())
         val eff = c.engine.effective()
         val maxNew = AgentOutput.maxNew(eff.maxNewTokens, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)
         freezeMemory(agentMode = true, ready = ready)

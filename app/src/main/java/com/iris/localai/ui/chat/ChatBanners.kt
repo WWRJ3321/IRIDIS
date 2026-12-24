@@ -168,7 +168,7 @@ internal fun BannerCard(
     Row(
         modifier
             .glass(backdrop, shape, GlassStyle(tint = c.glassTintOpaque))
-            .border(IrisDimens.hairline, c.outline.copy(alpha = 0.5f), shape)
+            .then(if (com.iris.localai.ui.components.softStyle()) Modifier else Modifier.border(IrisDimens.hairline, c.outline.copy(alpha = 0.5f), shape)) // Beta6（U2）：柔光不再叠第二道描边
             .then(if (onClick != null) Modifier.clickable(onClick = onClick, onClickLabel = I18n.s(R.string.chat_c335e9)) else Modifier)
             .padding(start = IrisDimens.space12, end = IrisDimens.space12, top = IrisDimens.space8, bottom = IrisDimens.space8)
             .heightIn(min = IrisDimens.space32),

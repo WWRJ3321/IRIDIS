@@ -51,7 +51,7 @@ class V3070501Test {
         val s = src("ui/settings/SettingsScreens.kt")
         assertFalse(s.contains("R.string.b365_classic)"))
         assertFalse(s.contains("R.string.settings_917205"))
-        assertTrue(src("ui/chat/ChatScreen.kt").contains("modern = true"))
+        assertFalse(src("ui/chat/Composer.kt").contains("modern: Boolean = false")) // 4.0.0 Beta6：Composer 只剩新输入框
         assertTrue(src("ui/MainActivity.kt").contains("level = 2,"))
     }
 

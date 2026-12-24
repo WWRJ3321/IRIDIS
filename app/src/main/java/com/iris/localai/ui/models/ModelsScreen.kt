@@ -908,9 +908,8 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
                             }
                         }.getOrDefault(false)
                     }
-                    if (vision) Text(
-                        I18n.s(R.string.mm235_badge), style = IrisType.caption, color = c.accent, maxLines = 1,
-                        modifier = Modifier.padding(end = IrisDimens.space4).border(IrisDimens.hairline, c.accent.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = IrisSpace.XS),
+                    if (vision) com.iris.localai.ui.components.IrisBadge( // Beta6（U3）：统一只读徽章
+                        I18n.s(R.string.mm235_badge), tone = c.accent, modifier = Modifier.padding(end = IrisDimens.space4),
                     )
                 }
                 Text(m.metaLine(tag), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)

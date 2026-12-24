@@ -271,7 +271,8 @@ fun IrisMenu(
                 Column(
                     Modifier
                         .glassSurface(IrisRadius.largeShape, IrisElevation.menu)
-                        .then(if (outlined) Modifier.border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.largeShape) else Modifier)
+                        // Beta6（U2）：柔光下 glassSurface 已自带发丝描边，[outlined] 只在经典风格补一道
+                        .then(if (outlined && !softStyle()) Modifier.border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), IrisRadius.largeShape) else Modifier)
                         .width(androidx.compose.foundation.layout.IntrinsicSize.Max)
                         .widthIn(min = MenuGeometry.MIN_WIDTH)
                         .padding(vertical = IrisDimens.space4),

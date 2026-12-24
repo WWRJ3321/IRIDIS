@@ -43,6 +43,24 @@ object Backup {
         "databases/iris_history.db",
     )
     const val SETTINGS_PREFS = "shared_prefs/iris_settings_v2.xml"
+    /**
+     * 4.0.0 Beta6（M8-a）：以前整包备份漏了 config/ 里的用户数据——知识库文件、角色卡、
+     * 第三版布局下搬到 下载/IRIDIS/config/memory 的记忆，且 v3 下技能在 config/skills（以前按旧路径找不到）。
+     * zip 里放在 config/<名字>/…；隐藏项（如知识库回收站 .trash）不带。旧版 App 读这种 zip 时会忽略这些条目。
+     */
+    const val CONFIG_PREFIX = "config/"
+    val CONFIG_ITEMS = listOf(com.iris.localai.agent.workspace.StorageLayout.KNOWLEDGE, com.iris.localai.agent.workspace.StorageLayout.CHARACTERS)
+    const val MEMORY_PREFIX = "config/memory/"
+
+    /** 一个文件夹里要备份的文件（跳过符号链接与以 . 开头的隐藏项）。Pure java.io. */
+    fun userFiles(dir: File): List<File> {
+        if (!dir.isDirectory) return emptyList()
+        val base = dir.canonicalFile
+        return dir.walkTopDown().onEnter { d -> d == dir || !d.name.startsWith(".") }
+            .filter { it.isFile && !it.name.startsWith(".") && !java.nio.file.Files.isSymbolicLink(it.toPath()) }
+            .filter { it.canonicalPath.startsWith(base.path + File.separator) }
+            .toList()
+    }
 
     @kotlinx.serialization.Serializable
     data class Manifest(
@@ -88,18 +106,31 @@ object Backup {
     fun export(
         root: File, out: OutputStream, version: String,
         workspace: File? = null, includeApiKey: Boolean = false, now: Long = System.currentTimeMillis(),
+        /** 4.0.0 Beta6（M8-a）：记忆实际所在的文件夹；不在 files/memory（已搬到 config/memory）时单独带上。 */
+        memoryDir: File? = null,
     ): Int {
         val entries = ArrayList<Pair<String, File>>()
         ITEMS.map { File(root, it) }.filter { it.exists() }.forEach { top ->
             top.walkTopDown().filter { it.isFile }.forEach { f -> entries += f.relativeTo(root).path.replace('\\', '/') to f }
         }
-        workspace?.let { File(it, "skills") }?.takeIf { it.isDirectory }?.let { skills ->
+        // v3 布局下 skills / knowledge / characters 在 config/ 里（[IridisLayout.configRoot]）
+        val cfg = workspace?.let { com.iris.localai.agent.workspace.IridisLayout.configRoot(it) }
+        cfg?.let { File(it, "skills") }?.takeIf { it.isDirectory }?.let { skills ->
             skills.walkTopDown().filter { it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) }.forEach { f ->
                 entries += SKILLS_PREFIX + f.relativeTo(skills).path.replace('\\', '/') to f
             }
         }
+        if (cfg != null) for (item in CONFIG_ITEMS) {
+            val dir = File(cfg, item)
+            userFiles(dir).forEach { f -> entries += CONFIG_PREFIX + item + "/" + f.relativeTo(dir).path.replace('\\', '/') to f }
+        }
+        if (memoryDir != null && sharedMemory(root, memoryDir)) {
+            userFiles(memoryDir).forEach { f -> entries += MEMORY_PREFIX + f.relativeTo(memoryDir).path.replace('\\', '/') to f }
+        }
+        val prefixes = (listOf(SKILLS_PREFIX) + CONFIG_ITEMS.map { "$CONFIG_PREFIX$it/" } + MEMORY_PREFIX)
+            .filter { p -> entries.any { e -> e.first.startsWith(p) } }
         val manifest = Manifest(appVersion = version, createdAt = now, includesApiKey = includeApiKey, files = entries.size,
-            items = ITEMS.filter { File(root, it).exists() } + listOfNotNull(SKILLS_PREFIX.takeIf { entries.any { e -> e.first.startsWith(SKILLS_PREFIX) } }))
+            items = ITEMS.filter { File(root, it).exists() } + prefixes)
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(MARKER)); zip.write("IRIDIS backup\nversion=$version\nformat=$FORMAT_VERSION\n".toByteArray()); zip.closeEntry()
             zip.putNextEntry(ZipEntry(MANIFEST)); zip.write(manifestJson(manifest).toByteArray()); zip.closeEntry()
@@ -112,6 +143,10 @@ object Backup {
         }
         return entries.size
     }
+
+    /** [memoryDir] 不是私有的 files/memory（第三版布局下搬到了 config/memory）。 */
+    fun sharedMemory(root: File, memoryDir: File): Boolean =
+        runCatching { memoryDir.canonicalPath != File(root, "files/memory").canonicalPath }.getOrDefault(false)
 
     /** What a backup holds, for the confirm dialog. Legacy (1.12.0 – 2.0.0) zips get formatVersion 1. */
     data class Info(val manifest: Manifest, val dataFiles: Int, val legacy: Boolean)
@@ -142,13 +177,16 @@ object Backup {
      * Skills go into [workspace]`/skills` (merged, same-named files replaced) when given (2.1.1: Download/IRIDIS).
      * Returns the file count.
      */
-    fun restore(root: File, input: InputStream, workspace: File? = null): Int {
+    fun restore(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Int {
         val canon = root.canonicalPath
         var n = 0
         var marked = false
         val staged = ArrayList<Pair<File, File>>()
         val stage = File(root, "files/.restore").apply { deleteRecursively(); mkdirs() }
-        val skillsRoot = workspace?.let { File(it, "skills") }
+        val cfg = workspace?.let { com.iris.localai.agent.workspace.IridisLayout.configRoot(it) }
+        val skillsRoot = cfg?.let { File(it, "skills") }
+        // 4.0.0 Beta6（M8-a）：记忆写回当前记忆文件夹（没给就私有 files/memory）
+        val memRoot = memoryDir ?: File(root, "files/memory")
         try {
             ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
@@ -162,6 +200,23 @@ object Backup {
                         val sr = skillsRoot ?: continue
                         val dest = File(sr, e.name.removePrefix(SKILLS_PREFIX))
                         if (!dest.canonicalPath.startsWith(sr.canonicalPath + File.separator)) continue
+                        val tmp = File(stage, "$n")
+                        tmp.outputStream().use { zip.copyTo(it) }
+                        staged += tmp to dest; n++
+                        continue
+                    }
+                    // 4.0.0 Beta6（M8-a）：config/memory/… → 记忆文件夹；config/knowledge|characters/… → config 根下（同名替换、其余保留）
+                    val cfgDest: File? = when {
+                        e.name.startsWith(MEMORY_PREFIX) -> File(memRoot, e.name.removePrefix(MEMORY_PREFIX)).takeIf { it.canonicalPath.startsWith(memRoot.canonicalPath + File.separator) }
+                        e.name.startsWith(CONFIG_PREFIX) -> cfg?.let { c ->
+                            val item = CONFIG_ITEMS.firstOrNull { e.name.startsWith("$CONFIG_PREFIX$it/") } ?: return@let null
+                            val base = File(c, item)
+                            File(base, e.name.removePrefix("$CONFIG_PREFIX$item/")).takeIf { it.canonicalPath.startsWith(base.canonicalPath + File.separator) }
+                        }
+                        else -> null
+                    }
+                    if (e.name.startsWith(CONFIG_PREFIX)) {
+                        val dest = cfgDest ?: continue
                         val tmp = File(stage, "$n")
                         tmp.outputStream().use { zip.copyTo(it) }
                         staged += tmp to dest; n++

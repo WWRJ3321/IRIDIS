@@ -477,16 +477,10 @@ internal fun Field(
     )
 }
 
+/** 4.0.0 Beta6（U3）：可点的芯片统一用 [com.iris.localai.ui.components.IrisChip]（44 dp 可点区域）。 */
 @Composable
-private fun Pill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val c = Iris.colors
-    Box(
-        Modifier.clip(IrisRadius.pillShape)
-            .background(com.iris.localai.ui.motion.selectTint(if (selected) c.accentContainer else c.surfaceVariant))
-            .clickable(onClick = onClick)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
-    ) { Text(text, style = IrisType.labelSmall, color = com.iris.localai.ui.motion.selectTint(if (selected) c.onAccentContainer else c.textSecondary)) }
-}
+private fun Pill(text: String, selected: Boolean, onClick: () -> Unit) =
+    com.iris.localai.ui.components.IrisChip(text, selected = selected, onClick = onClick)
 
 /** Tier/model chip: name, size, 已下载/未下载 + 下载. */
 @Composable
@@ -636,16 +630,9 @@ private fun TagRow(
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun TagChip(t: PromptTag, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
-    val c = Iris.colors
-    Box(
-        Modifier.clip(IrisRadius.pillShape).border(1.dp, c.outline, IrisRadius.pillShape)
-            .combinedClickable(onClick = onClick, onLongClick = onLong)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
-    ) { Text(tagLabel(t), style = IrisType.labelSmall, color = if (t.custom) c.accent else c.textSecondary, maxLines = 1) }
-}
+private fun TagChip(t: PromptTag, onClick: () -> Unit, onLong: (() -> Unit)? = null) =
+    com.iris.localai.ui.components.IrisChip(tagLabel(t), selected = false, onClick = onClick, onLongClick = onLong, accentText = t.custom)
 
 /** 词库管理：搜索 + 分类筛选，逐条编辑 / 删除，添加，恢复内置。 */
 @Composable

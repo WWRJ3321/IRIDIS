@@ -554,6 +554,9 @@ class AgentContainer(context: Context) {
         knowledge = object : KnowledgeSearch {
             override fun search(query: String, limit: Int) = knowledge.search(query, limit)
             override fun cite(files: Collection<String>) = knowledge.cite(files)
+            // 4.0.0 Beta6（M4-a）：智能体也走混合检索（以前只有关键词，装了嵌入模型也用不上），并能拼相邻段
+            override fun hybrid(query: String, limit: Int) = knowledge.searchHybrid(query, limit)
+            override fun chunks(file: String) = knowledge.chunksOf(file)
         },
         imageGen = imageGen,
         imageModelId = settings.current.imageModel,

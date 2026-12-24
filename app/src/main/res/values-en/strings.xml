@@ -3063,4 +3063,14 @@
     <string name="b502_vision">Vision</string>
     <string name="b503_n2">Model settings: sampling, performance and cache are no longer folded; vision has its own group</string>
     <string name="b503_n3">Fixed crashes in live translation, read-aloud and the chat files list; memory is kept on upgrade; beta builds now get the stable update</string>
+    <string name="b601_n1">In the Soft look every palette now tints its own background: pages, cards and bubbles carry a hint of the accent; dark mode uses layered greys so cards and dialogs stand apart; white text on buttons is easier to read</string>
+    <string name="b601_n2">Finer details: thinner progress rings, radio circles and thinking line; tags are now just two kinds (read-only badges and tappable chips); faint dividers between settings rows</string>
+    <string name="b601_n3">Easier-to-read replies: clearer heading sizes and more room between paragraphs; code blocks get syntax colours and their own header, with a fade when folded; rounded inline code; wide tables fade at the edge to show they scroll</string>
+    <string name="b601_n4">Composer buttons are easier to tap (larger touch area)</string>
+    <string name="b601_n5">Dynamic island, About page and image viewer follow your colour theme; soft-look subpages get a gentle top fade</string>
+    <string name="b601_n6">The agent\'s knowledge search now also uses vector search (when an embedding model is installed), and found passages come with their surrounding text</string>
+    <string name="b601_n7">Full backups now include knowledge files, characters, skills and memory kept in the config folder</string>
+    <string name="b601_n8">Saying "turn on the flashlight", "max brightness" or "silent mode" in chat works again; built-in skills use the current tool names; MCP tools are capped by model size so small models are not flooded</string>
+    <string name="b601_quick_ok">Done.</string>
+    <string name="b601_quick_fail">Could not do that: %1$s</string>
 </resources>

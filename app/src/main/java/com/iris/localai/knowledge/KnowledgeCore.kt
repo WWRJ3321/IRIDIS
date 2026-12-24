@@ -411,6 +411,8 @@ object KbPrompt {
     const val INJECT_SNIPPETS = 2
     const val INJECT_CHARS = 1200
     const val TOOL_SNIPPETS = 4
+    /** 4.0.0 Beta6（M4-a）：search_knowledge 一段（含拼上的相邻段）最多这么多字。 */
+    const val TOOL_MERGE_CHARS = 700
     /** a snippet gets at least this many characters; with less room fewer snippets go in. */
     const val MIN_SNIPPET_CHARS = 120
 

@@ -76,7 +76,7 @@ fun PaletteSwatches(selectedId: String, onSelect: (IrisPalette) -> Unit) {
                     Box(
                         Modifier
                             .size(44.dp)
-                            .border(IrisDimens.space2, ring, CircleShape)
+                            .border(com.iris.localai.ui.theme.IrisStroke.Medium, ring, CircleShape) // Beta6（U3）：选中圈 4 dp → 2 dp
                             .padding(IrisDimens.space4)
                             .clip(CircleShape)
                             .then(p.swatchGradient?.let { g -> Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(g)) } ?: Modifier.background(p.colors(c.isDark).accent)),

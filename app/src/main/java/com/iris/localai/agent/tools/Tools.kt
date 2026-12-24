@@ -669,11 +669,23 @@ object AgentTools {
      * the tools of one agent reply — enabled in settings, minus those whose backing is
      * missing (recall without the history database, memory while memory is off).
      */
-    fun enabled(s: AgentSettings, historyAvailable: Boolean, memoryOn: Boolean, knowledgeOn: Boolean = false, imageGenOn: Boolean = false): List<AgentTool> =
+    fun enabled(s: AgentSettings, historyAvailable: Boolean, memoryOn: Boolean, knowledgeOn: Boolean = false, imageGenOn: Boolean = false,
+        /** 4.0.0 Beta6（A2-a）：这次最多注入几个 MCP 工具（[com.iris.localai.agent.mcp.McpCap.forContext]）。 */
+        mcpCap: Int = com.iris.localai.agent.mcp.McpCap.UNLIMITED): List<AgentTool> =
         all.filter { MemoryGate.listed(it, s, memoryOn) }.filter {
                 // generate_image only while a runnable image model is downloaded (no prompt cost otherwise).
                 (it.name != GenerateImageTool.name || imageGenOn)
-        } + onDemandFor(s, knowledgeOn) + runCatching { mcp() }.getOrDefault(emptyList())
+        } + onDemandFor(s, knowledgeOn) + com.iris.localai.agent.mcp.McpCap.select(runCatching { mcp() }.getOrDefault(emptyList()), mcpCap).injected
+
+    /**
+     * 4.0.0 Beta6（A2-a）：对话模式里临时带的工具（[only]，如手机指令的 phone）不在 [all] 里时从旧工具表里补上——
+     * 3.7.1 把 phone 移进旧工具表后，「打开手电筒」这类一次性回合过滤出来是空列表，模型手里没有工具。
+     */
+    fun forTurn(base: List<AgentTool>, only: Set<String>?): List<AgentTool> {
+        if (only.isNullOrEmpty()) return base
+        val have = base.map { it.name }.toSet()
+        return base + only.filter { it !in have }.mapNotNull { n -> legacy.firstOrNull { it.name == n } }
+    }
 
     /** 4.0.0 Beta4：search_knowledge 只在 [knowledgeOn]（知识库有文件 且「应用知识库」开着）并且设置里没关掉时提供。 */
     fun onDemandFor(s: AgentSettings, knowledgeOn: Boolean): List<AgentTool> =

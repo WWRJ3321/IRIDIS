@@ -1,5 +1,6 @@
 package com.iris.localai.ui.imagegen
 
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.width
@@ -285,11 +286,13 @@ internal fun HistoryViewer(
 
 /** 看图页深色面板的配色（与黑底同系，不跟随浅色主题）。 */
 private object ViewerChrome {
-    val PANEL = Color(0xFF16171A)
+    /** 4.0.0 Beta6（U2）：面板近黑里混一点主题主色（以前写死 #16171A）。 */
+    val PANEL: Color @androidx.compose.runtime.Composable get() = Color(com.iris.localai.ui.theme.TintedNeutral.mix(0xFF16171A, com.iris.localai.ui.theme.Iris.colors.accent.toArgb().toLong() and 0xFFFFFFFFL, 0.05f))
     val TEXT1 = Color.White.copy(alpha = 0.92f)
     val TEXT2 = Color.White.copy(alpha = 0.62f)
     val TEXT3 = Color.White.copy(alpha = 0.45f)
-    val DANGER = Color(0xFFFF6B6B)
+    /** 深底上的危险色：主题夜间那一档的危险色。 */
+    val DANGER: Color @androidx.compose.runtime.Composable get() = com.iris.localai.ui.theme.SoftLook.mix(com.iris.localai.ui.theme.Iris.colors.danger, Color.White, 0.15f).copy(alpha = 1f)
 }
 
 @Composable

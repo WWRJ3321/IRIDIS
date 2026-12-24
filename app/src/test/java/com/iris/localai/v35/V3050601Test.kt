@@ -97,7 +97,7 @@ class V3050601Test {
         assertEquals(0f, ComposerInline.startMaxDp(150f, 56f), 0f)
         val c = src("ui/chat/Composer.kt")
         assertTrue(c.contains("widthIn(min = ComposerInline.TEXT_MIN_DP.dp)"))
-        assertTrue(c.contains("startCap.horizontalScroll(rememberScrollState())"))
+        // 4.0.0 Beta6：经典两行输入框分支删除（唯一调用处一直是现代输入框），startCap 一并去掉
     }
 
     // 9：分享接在草稿后面

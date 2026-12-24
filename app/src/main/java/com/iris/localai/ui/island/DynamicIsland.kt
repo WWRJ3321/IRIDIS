@@ -1,5 +1,7 @@
 package com.iris.localai.ui.island
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.VisibilityThreshold
@@ -196,11 +198,12 @@ private fun bigDone(t: TaskProgress.Task?): Boolean =
 @Composable
 private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, gap: Float, reduce: Boolean, compact: Boolean = false, onTap: () -> Unit, onOpen: () -> Unit) {
     val c = Iris.colors
-    val ink = Color(0xFF0E0F13)
+    // 4.0.0 Beta6（U2）：岛体、进度色跟当前主题主色走（以前写死 #0E0F13 / #6EAAFF）
+    val ink = IslandTone.ink(c.accent)
     val accent = when (t.phase) {
         TaskProgress.Phase.FAILED -> c.danger
         TaskProgress.Phase.DONE -> c.success
-        else -> Color(0xFF6EAAFF)
+        else -> IslandTone.progress(c.accent)
     }
     val big = bigDone(t)
     val open = expanded || big
@@ -218,6 +221,7 @@ private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, ga
             // 以前放在里层按目标尺寸画，展开时被矩形裁成直角黑块、收起时文字漏出圆角外。
             .clip(shape)
             .background(ink)
+            .then(if (c.isDark) Modifier.border(com.iris.localai.ui.theme.IrisStroke.Hairline, Color.White.copy(alpha = IslandTone.DARK_RIM_ALPHA), shape) else Modifier)
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)
             .animateContentSize(if (reduce) androidx.compose.animation.core.snap() else IslandLogic.SPRING.size())
             .widthIn(min = if (open) 300.dp else 0.dp, max = if (open) 360.dp else 260.dp),
@@ -306,7 +310,7 @@ private fun Trail(t: TaskProgress.Task, accent: Color) {
         val s = IslandLogic.trailing(t)
         val rm = LocalReduceMotion.current
         AnimatedContent(t.finished, transitionSpec = { if (rm) com.iris.localai.ui.motion.IrisMotion.none else com.iris.localai.ui.motion.IrisMotion.crossfade() }, label = "islandTrail") { done ->
-            if (s.isNotEmpty()) Text(s, style = IrisType.labelSmall, color = if (done) accent else Color(0xFF9CC2FF))
+            if (s.isNotEmpty()) Text(s, style = IrisType.labelSmall, color = if (done) accent else IslandTone.soft(Iris.colors.accent))
         }
         if (!t.finished && t.percent < 0) { Spacer(Modifier.size(6.dp)); ProgressRing(t.percent, accent) }
     }
@@ -373,4 +377,15 @@ private fun iconOf(k: TaskProgress.Kind) = when (k) {
     TaskProgress.Kind.VOICE -> IrisIcons.Voice
     TaskProgress.Kind.CHAT -> IrisIcons.Chat
     TaskProgress.Kind.OTHER -> IrisIcons.Spark
+}
+
+/** 4.0.0 Beta6（U2）：灵动岛配色从主题主色派生（岛体是近黑的深色，任何主题都一样深）。 */
+internal object IslandTone {
+    const val DARK_RIM_ALPHA = 0.12f
+    /** 岛体：近黑里混一点主色。 */
+    fun ink(accent: Color): Color = Color(com.iris.localai.ui.theme.TintedNeutral.mix(0xFF0E0F13, accent.toArgb().toLong() and 0xFFFFFFFFL, 0.06f))
+    /** 深底上的进度色：主色提亮。 */
+    fun progress(accent: Color): Color = com.iris.localai.ui.theme.SoftLook.mix(accent, Color.White, 0.3f).copy(alpha = 1f)
+    /** 进行中的百分比字：更浅一档。 */
+    fun soft(accent: Color): Color = com.iris.localai.ui.theme.SoftLook.mix(accent, Color.White, 0.55f).copy(alpha = 1f)
 }

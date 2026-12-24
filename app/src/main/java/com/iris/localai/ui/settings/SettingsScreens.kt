@@ -782,10 +782,11 @@ private fun AboutHeroCard() {
             .fillMaxWidth()
             .aspectRatio(1.475f)
             // Beta2：卡片边界跟页面底色分开——轻阴影 + 发丝描边，混色也铺满到边
-            .shadow(6.dp, shape, ambientColor = Color(0xFF3A4BD8).copy(alpha = 0.18f), spotColor = Color(0xFF3A4BD8).copy(alpha = 0.22f))
+            // Beta6（U2）：阴影、描边、光团都从当前主题主色派生（以前写死蓝紫 #3A4BD8 与四团固定色）
+            .shadow(6.dp, shape, ambientColor = c.accent.copy(alpha = 0.18f), spotColor = c.accent.copy(alpha = 0.22f))
             .clip(shape)
             .background(c.surface)
-            .border(0.6.dp, if (c.isDark) Color.White.copy(alpha = 0.10f) else Color(0xFF3A4BD8).copy(alpha = 0.10f), shape)
+            .border(com.iris.localai.ui.theme.IrisStroke.Hairline, if (c.isDark) Color.White.copy(alpha = 0.10f) else c.accent.copy(alpha = 0.10f), shape)
             .then(Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                 val now = System.currentTimeMillis()
                 taps = if (now - lastTap < 600) taps + 1 else 1
@@ -802,7 +803,7 @@ private fun AboutHeroCard() {
         contentAlignment = Alignment.Center,
     ) {
         // Beta2：HyperOS / ColorOS 式动态流动混色——几团柔光沿各自的李萨如轨迹慢慢游走、互相混合
-        AboutFlowBackground(hueShift = hue.value, spin = spin.value, dark = c.isDark, base = c.surface)
+        AboutFlowBackground(hueShift = hue.value, spin = spin.value, dark = c.isDark, base = c.surface, accent = c.accent)
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
             0f to c.surface.copy(alpha = if (c.isDark) 0.04f else 0.10f), 0.6f to Color.Transparent, 1f to c.surface.copy(alpha = if (c.isDark) 0.18f else 0.16f),
         )))
@@ -835,21 +836,7 @@ private fun AboutVersion(versionName: String) {
         )
         if (stage != null) {
             Spacer(Modifier.width(IrisDimens.space8))
-            Box(
-                Modifier.clip(IrisRadius.pillShape)
-                    .background(c.text.copy(alpha = if (c.isDark) 0.12f else 0.08f))
-                    .then(Modifier.border(0.5.dp, c.text.copy(alpha = 0.14f), IrisRadius.pillShape))
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    stage.uppercase(),
-                    style = IrisType.micro.copy(
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                        letterSpacing = androidx.compose.ui.unit.TextUnit(1.6f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    ),
-                    color = c.text.copy(alpha = 0.72f),
-                )
-            }
+            com.iris.localai.ui.components.IrisBadge(stage.uppercase(), tone = c.accent) // Beta6（U3）：统一只读徽章
         }
     }
 }
@@ -871,7 +858,7 @@ object AboutVersionText {
  * 叠在卡片底色上自然混色；减弱动态时静止。[hueShift] 给彩蛋变色，[spin] 让彩蛋时整片转动。
  */
 @Composable
-private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, base: Color) {
+private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, base: Color, accent: Color) {
     val reduce = com.iris.localai.ui.theme.LocalReduceMotion.current
     val t = if (reduce) 0f else {
         val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "aboutFlow")
@@ -882,12 +869,13 @@ private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, bas
         ).value
     }
     val blobs = AboutFlow.BLOBS
+    val tones = remember(accent, dark) { blobs.map { AboutFlow.tone(accent, it.hue, dark) } }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = spin / 3f; scaleX = 1.25f; scaleY = 1.25f }) {
         drawRect(base)
         val w = size.width; val h = size.height
-        for (b in blobs) {
+        for ((i, b) in blobs.withIndex()) {
             val (fx, fy) = AboutFlow.position(b, t)
-            val col = AboutFlow.shift(if (dark) b.dark else b.light, hueShift)
+            val col = AboutFlow.shift(tones[i], hueShift)
             val r = b.radius * maxOf(w, h)
             val center = androidx.compose.ui.geometry.Offset(fx * w, fy * h)
             drawCircle(
@@ -905,14 +893,25 @@ private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, bas
 
 /** 流动混色的柔光参数与轨迹（纯函数，单测）。 */
 object AboutFlow {
-    class Blob(val light: Color, val dark: Color, val cx: Float, val cy: Float, val ax: Float, val ay: Float, val kx: Int, val ky: Int, val phase: Float, val radius: Float)
+    /** [hue] = 与主题主色的色相差（度）：四团是主色的 HSL 邻近色。 */
+    class Blob(val hue: Float, val cx: Float, val cy: Float, val ax: Float, val ay: Float, val kx: Int, val ky: Int, val phase: Float, val radius: Float)
 
     val BLOBS = listOf(
-        Blob(Color(0xFF7C83FF), Color(0xFF5660F0), 0.30f, 0.32f, 0.22f, 0.18f, 3, 2, 0.0f, 0.62f),
-        Blob(Color(0xFF5FD6EA), Color(0xFF18B4D2), 0.72f, 0.40f, 0.20f, 0.24f, 2, 3, 1.7f, 0.58f),
-        Blob(Color(0xFFD69CFF), Color(0xFF9B5CF0), 0.55f, 0.78f, 0.26f, 0.16f, 4, 3, 3.1f, 0.55f),
-        Blob(Color(0xFFFFB3A6), Color(0xFFE0708A), 0.22f, 0.80f, 0.18f, 0.20f, 3, 5, 4.4f, 0.48f),
+        Blob(0f, 0.30f, 0.32f, 0.22f, 0.18f, 3, 2, 0.0f, 0.62f),
+        Blob(-40f, 0.72f, 0.40f, 0.20f, 0.24f, 2, 3, 1.7f, 0.58f),
+        Blob(35f, 0.55f, 0.78f, 0.26f, 0.16f, 4, 3, 3.1f, 0.55f),
+        Blob(70f, 0.22f, 0.80f, 0.18f, 0.20f, 3, 5, 4.4f, 0.48f),
     )
+
+    /** 4.0.0 Beta6（U2）：一团光的颜色 = 主色转 [hue] 度；浅色提亮、夜间略压，饱和度保底。 */
+    fun tone(accent: Color, hue: Float, dark: Boolean): Color {
+        val hsl = FloatArray(3)
+        androidx.core.graphics.ColorUtils.colorToHSL(accent.toArgb(), hsl)
+        hsl[0] = ((hsl[0] + hue) % 360f + 360f) % 360f
+        hsl[1] = hsl[1].coerceAtLeast(0.55f)
+        hsl[2] = if (dark) 0.55f else 0.72f
+        return Color(androidx.core.graphics.ColorUtils.HSLToColor(hsl))
+    }
 
     /** [t] ∈ [0,1) 一整圈；每团的整数倍频保证 t=1 与 t=0 首尾相接、不跳。 */
     fun position(b: Blob, t: Float): Pair<Float, Float> {

@@ -179,7 +179,7 @@ fun ProgressRing(progress: Float, done: Boolean, modifier: Modifier = Modifier) 
     // Beta4 r2：进度环不再一格一格跳，跟进度条一样用 Smooth 弹簧追新值。
     val p by androidx.compose.animation.core.animateFloatAsState(progress.coerceIn(0f, 1f), com.iris.localai.ui.motion.motionSpec(com.iris.localai.ui.motion.IrisMotion.Smooth, 0.0005f), label = "ring")
     Canvas(modifier) {
-        val w = IrisDimens.space2.toPx()
+        val w = com.iris.localai.ui.theme.IrisStroke.Ring.toPx() // Beta6（U3）：18 dp 的环用 4 dp 太粗 → 2 dp
         drawCircle(track, size.minDimension / 2 - w / 2, style = Stroke(w))
         drawArc(fill, -90f, 360f * p, false, style = Stroke(w, cap = StrokeCap.Round),
             topLeft = Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w))

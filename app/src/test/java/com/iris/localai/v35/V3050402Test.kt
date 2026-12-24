@@ -17,7 +17,8 @@ class V3050402Test {
 
     @Test fun taller() {
         assertTrue(ComposerInline.FIELD_MIN_DP >= 56)
-        assertTrue(src("ui/chat/Composer.kt").contains("ComposerInline.FIELD_MIN_DP).dp)"))
+        // 4.0.0 Beta6（U8）：经典输入框分支删掉，只剩新输入框的最小高度
+        assertTrue(src("ui/chat/Composer.kt").contains("ComposerInline.FIELD_MIN_MODERN_DP.dp"))
     }
 
     @Test fun attachRetiredAndTray() {

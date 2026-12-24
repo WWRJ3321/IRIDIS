@@ -1,5 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.iris.localai.ui.models
+import com.iris.localai.ui.theme.accentFill
 import androidx.compose.foundation.text.selection.SelectionContainer
 
 import com.iris.localai.I18n
@@ -514,15 +515,9 @@ private fun CardShell(onClick: (() -> Unit)?, content: @Composable androidx.comp
     }
 }
 
+/** 4.0.0 Beta6（U3）：只读标签统一用 [com.iris.localai.ui.components.IrisBadge]。 */
 @Composable
-private fun Badge(text: String, tone: Color? = null) {
-    val c = Iris.colors
-    Text(
-        text, style = IrisType.micro, color = tone ?: c.textSecondary, maxLines = 1, softWrap = false,
-        modifier = Modifier.clip(IrisRadius.pillShape).background(tone?.copy(alpha = 0.12f) ?: c.surfaceVariant)
-            .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
-    )
-}
+private fun Badge(text: String, tone: Color? = null) = com.iris.localai.ui.components.IrisBadge(text, tone = tone)
 
 @Composable
 private fun ramTone(hint: String): Color = if (hint == I18n.s(R.string.models_60a35c)) Iris.colors.success else Iris.colors.warning
@@ -549,7 +544,7 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
                 val on = a.id == item.id
                 Text(
                     (a.variant ?: a.engine.label), style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accent else Iris.colors.accent.copy(alpha = 0f)))
+                    modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accentFill else Iris.colors.accent.copy(alpha = 0f))) // Beta6（U1）：白字对比度 ≥ 4.5
                         .clickable(enabled = !on) { onSwitch(a) }
                         .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
                 )
