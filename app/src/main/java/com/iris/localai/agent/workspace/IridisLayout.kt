@@ -1,5 +1,9 @@
 package com.iris.localai.agent.workspace
 
+import com.iris.localai.memory.MemoryFile
+import com.iris.localai.memory.MemoryMerge
+import com.iris.localai.memory.MemoryStore
+import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
@@ -123,16 +127,45 @@ object IridisLayout {
         if (!dst.isDirectory) return false
         val done = ArrayList<File>()
         for (f in files) {
+            // 4.0.0 Beta5：共享目录已有 memory.json（重装 / 上次没搬完）——按条目合并进去，不再改名成「（迁移）」让记忆读不到。
+            // 任一份读不了才退回老办法（改名保留，不覆盖）。
+            if (f.name == MemoryStore.FILE && File(dst, f.name).isFile && mergeMemoryJson(f, File(dst, f.name))) {
+                done += f; continue
+            }
             val taken = dst.list()?.map { it.lowercase() }?.toSet().orEmpty()
             val name = if (f.name.lowercase() in taken) StorageLayout.alternative(f.name, taken) else f.name
             val out = File(dst, name)
             val ok = runCatching { f.copyTo(out, overwrite = false); out.length() == f.length() }.getOrDefault(false)
-            if (!ok) { out.takeIf { it.exists() && it !in done }?.delete(); return false }
+            if (!ok) { out.takeIf { it.exists() }?.delete(); return false }
             done += f
         }
         done.forEach { it.delete() }
         return true
     }
+
+    private val memJson = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
+
+    /**
+     * 把 [src] 的记忆条目合并进 [dst]（同一件事去重；同一类槽位留更新的那条；「等你确认」按文字去重并集），
+     * 原子写回并重新读一遍确认能解析。任一份读不了 = false（两边都不动）。
+     */
+    fun mergeMemoryJson(src: File, dst: File): Boolean = runCatching {
+        val a = memJson.decodeFromString(MemoryFile.serializer(), src.readText(Charsets.UTF_8))
+        val b = memJson.decodeFromString(MemoryFile.serializer(), dst.readText(Charsets.UTF_8))
+        var items = b.items
+        for (it in a.items) {
+            val r = MemoryMerge.merge(items, it, it.updatedAt)
+            if (r is MemoryMerge.Replaced && r.old.updatedAt > it.updatedAt) continue
+            items = r.items
+        }
+        val pending = (b.pending + a.pending).distinctBy { MemoryMerge.key(it.text) }
+            .filterNot { p -> items.any { MemoryMerge.sameFact(it.text, p.text) } }
+        val text = memJson.encodeToString(MemoryFile.serializer(), b.copy(items = items, pending = pending))
+        val tmp = File(dst.parentFile, dst.name + ".tmp")
+        tmp.writeText(text, Charsets.UTF_8)
+        if (!tmp.renameTo(dst)) { dst.writeText(text, Charsets.UTF_8); tmp.delete() }
+        memJson.decodeFromString(MemoryFile.serializer(), dst.readText(Charsets.UTF_8)).items.size == items.size
+    }.getOrDefault(false)
 
     fun writeMarker(root: File): Boolean = runCatching { File(root, MARKER).apply { if (!exists()) writeText("3\n") }.exists() }.getOrDefault(false)
 

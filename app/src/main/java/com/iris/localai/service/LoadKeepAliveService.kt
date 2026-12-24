@@ -63,7 +63,7 @@ class LoadKeepAliveService : LifecycleService() {
     private fun notification(s: EngineState): Notification {
         val l = s as? EngineState.Loading
         val open = PendingIntent.getActivity(
-            this, 20,
+            this, 22, // 4.0.0 Beta5：原来和生图通知共用 20，FLAG_UPDATE_CURRENT 会改掉对方的跳转
             Intent(this, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -89,7 +89,8 @@ class LoadKeepAliveService : LifecycleService() {
     companion object {
         private const val TAG = "IrisLoad"
         private const val CHANNEL = "model_load"
-        private const val ID = 2101
+        // 4.0.0 Beta5：原来 2101 和生图进度通知同号，两边会互相顶掉 / 关掉对方的通知
+        private const val ID = 2103
         /** Safety net; the service stops when the load ends. */
         private const val MAX_WAKE_MS = 20 * 60_000L
 

@@ -3062,4 +3062,5 @@
     <string name="b502_cmp_not_needed">No hace falta en este chip; GGUF usa el motor integrado</string>
     <string name="b502_vision">Visión</string>
     <string name="b503_n2">Ajustes del modelo: muestreo, rendimiento y caché ya no se pliegan; visión tiene su propio grupo</string>
+    <string name="b503_n3">Corregidos cierres en traducción simultánea, lectura en voz alta y lista de archivos del chat; la memoria se conserva al actualizar; las betas reciben la versión estable</string>
 </resources>

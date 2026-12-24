@@ -101,7 +101,9 @@ internal fun ChatFilesSheet(conv: Conversation, onDismiss: () -> Unit) {
     val data by produceState<Pair<List<Pair<ChatFiles.Group, List<Found>>>, Int>?>(null, conv.id, conv.messages.size, reload) {
         value = withContext(Dispatchers.IO) {
             val refs = ChatFiles.collect(conv)
+            // 4.0.0 Beta5：相对路径和绝对路径可能指同一个文件——按真实路径去重（否则列表 key 重复会闪退）
             val found = refs.mapNotNull { r -> resolve(ctx, r)?.let { Found(r, it) } }
+                .distinctBy { runCatching { it.file.canonicalPath }.getOrDefault(it.file.path) }
             val byRef = found.associateBy { it.ref }
             ChatFiles.grouped(found.map { it.ref }).map { (g, list) -> g to list.mapNotNull { byRef[it] } } to (refs.size - found.size)
         }

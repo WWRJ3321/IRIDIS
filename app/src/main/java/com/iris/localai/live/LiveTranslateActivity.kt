@@ -10,6 +10,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.iris.localai.I18n
 import com.iris.localai.R
 import com.iris.localai.floating.FloatingService
@@ -53,7 +57,11 @@ class LiveTranslateActivity : ComponentActivity() {
             if (runCatching { projection.launch(consent) }.isFailure) { LiveTranslateService.sendProjectionDenied(this); finish() }
         } else {
             LiveTranslateService.start(this)
-            finish()
+            // 4.0.0 Beta5：等服务真的进了前台再关自己（App 在后台时，Activity 先关掉会让麦克风前台服务失去资格而失败），最多等 2 秒
+            lifecycleScope.launch {
+                withTimeoutOrNull(2_000) { LiveTranslateService.running.first { it } }
+                finish()
+            }
         }
     }
 

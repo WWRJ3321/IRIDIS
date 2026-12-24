@@ -55,7 +55,21 @@ object UpdateCheck {
             val d = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
             if (d != 0) return d
         }
-        return 0
+        return preRank(a).compareTo(preRank(b))
+    }
+
+    private val PRE = Regex("""(?i)(alpha|beta|rc)[\s._-]*(\d*)""")
+
+    /**
+     * 4.0.0 Beta5：预发布标记参与比较——数字相同时 正式版 > rc > beta > alpha，同类比后面的数字
+     * （"4.0.0" > "4.0.0 Beta5" > "4.0.0 Beta4"）。"-full" / "-compat" / "+5" 这类变体后缀不算预发布。
+     */
+    private fun preRank(v: String): Long {
+        val m = PRE.find(v.trim().removePrefix("v").removePrefix("V").substringAfter(' ', "").ifEmpty {
+            v.trim().removePrefix("v").removePrefix("V").substringAfter('-', "")
+        }) ?: return Long.MAX_VALUE
+        val kind = when (m.groupValues[1].lowercase()) { "alpha" -> 0L; "beta" -> 1L; else -> 2L }
+        return kind * 1_000_000L + (m.groupValues[2].toLongOrNull() ?: 0L).coerceAtMost(999_999L)
     }
 
     /** [remoteTag] 是合法版本号且比 [local] 新。 */

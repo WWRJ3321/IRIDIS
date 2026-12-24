@@ -3062,4 +3062,5 @@
     <string name="b502_cmp_not_needed">Not needed on this chip; GGUF uses the built-in engine</string>
     <string name="b502_vision">Vision</string>
     <string name="b503_n2">Model settings: sampling, performance and cache are no longer folded; vision has its own group</string>
+    <string name="b503_n3">Fixed crashes in live translation, read-aloud and the chat files list; memory is kept on upgrade; beta builds now get the stable update</string>
 </resources>

@@ -3063,4 +3063,5 @@
     <string name="b502_cmp_not_needed">本机芯片不需要，GGUF 直接用内置引擎</string>
     <string name="b502_vision">识图</string>
     <string name="b503_n2">模型设置里「采样、性能与缓存」不再折叠，识图单独一组</string>
+    <string name="b503_n3">修复同声翻译、朗读和聊天文件列表的几处闪退；升级时记忆不再丢；测试版能正常收到正式版更新</string>
 </resources>

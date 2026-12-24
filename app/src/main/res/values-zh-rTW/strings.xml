@@ -3062,4 +3062,5 @@
     <string name="b502_cmp_not_needed">本機晶片不需要，GGUF 直接用內建引擎</string>
     <string name="b502_vision">識圖</string>
     <string name="b503_n2">模型設定裡「取樣、效能與快取」不再摺疊，識圖單獨一組</string>
+    <string name="b503_n3">修復同聲翻譯、朗讀和聊天檔案列表的幾處閃退；升級時記憶不再遺失；測試版能正常收到正式版更新</string>
 </resources>

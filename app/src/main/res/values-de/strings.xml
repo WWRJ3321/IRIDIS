@@ -3062,4 +3062,5 @@
     <string name="b502_cmp_not_needed">Auf diesem Chip nicht nötig; GGUF nutzt die eingebaute Engine</string>
     <string name="b502_vision">Bilderkennung</string>
     <string name="b503_n2">Modelleinstellungen: Sampling, Leistung und Cache sind nicht mehr eingeklappt; Bilderkennung als eigene Gruppe</string>
+    <string name="b503_n3">Abstürze bei Live-Übersetzung, Vorlesen und Chat-Dateiliste behoben; Erinnerungen bleiben beim Upgrade erhalten; Beta-Versionen erhalten jetzt das stabile Update</string>
 </resources>
