@@ -49,6 +49,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -180,12 +182,12 @@ internal fun HistoryViewer(
                     .padding(horizontal = IrisDimens.space8, vertical = IrisDimens.space6),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundIcon(IrisIcons.Close, onClose)
+                RoundIcon(IrisIcons.Close, I18n.s(R.string.b701_close), onClose)
                 Text(HistoryText.position(i, paths.size), style = IrisType.labelSmall, color = Color.White, modifier = Modifier.weight(1f).padding(start = IrisDimens.space8))
-                RoundIcon(IrisIcons.Info) { info.targetState = !info.targetState }
+                RoundIcon(IrisIcons.Info, I18n.s(R.string.b701_info)) { info.targetState = !info.targetState }
             }
-            if (i > 0) Box(Modifier.align(Alignment.CenterStart).padding(IrisDimens.space8)) { RoundIcon(IrisIcons.ChevronLeft) { onIndex(i - 1) } }
-            if (i < paths.size - 1) Box(Modifier.align(Alignment.CenterEnd).padding(IrisDimens.space8)) { RoundIcon(IrisIcons.ChevronRight) { onIndex(i + 1) } }
+            if (i > 0) Box(Modifier.align(Alignment.CenterStart).padding(IrisDimens.space8)) { RoundIcon(IrisIcons.ChevronLeft, I18n.s(R.string.b701_prev)) { onIndex(i - 1) } }
+            if (i < paths.size - 1) Box(Modifier.align(Alignment.CenterEnd).padding(IrisDimens.space8)) { RoundIcon(IrisIcons.ChevronRight, I18n.s(R.string.b701_next)) { onIndex(i + 1) } }
 
             val p = params
             val copy: (String) -> Unit = { t ->
@@ -218,7 +220,8 @@ internal fun HistoryViewer(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(I18n.s(R.string.b4r3_prompt), style = IrisType.micro, color = ViewerChrome.TEXT3, modifier = Modifier.weight(1f))
                             Row(
-                                Modifier.height(40.dp).clip(com.iris.localai.ui.theme.IrisRadius.pillShape).clickable { copy(p.prompt) }
+                                Modifier.height(48.dp).clip(com.iris.localai.ui.theme.IrisRadius.pillShape)
+                                    .clickable(onClickLabel = I18n.s(R.string.b701_copy_prompt)) { copy(p.prompt) }
                                     .padding(horizontal = IrisDimens.space12),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -249,24 +252,41 @@ internal fun HistoryViewer(
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = IrisDimens.space8))
                     }
                     Box(Modifier.padding(vertical = IrisDimens.space8).fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.10f)))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        if (p != null) ViewerAction(IrisIcons.Reload, HistoryText.REUSE) { vm.reuse(p); onReused() }
-                        ViewerAction(IrisIcons.Download, ImageGenText.SAVE) {
+                    // Beta7：主行四等分「复用参数 / 保存 / 发到聊天 / 更多」，标签不再截断；分享、高清放大、删除收进「更多」
+                    val ui by vm.ui.collectAsState()
+                    val upAvailable = androidx.compose.runtime.remember { com.iris.localai.imagegen.UpscaleNative.available }
+                    val busy = ui.upscaling != null
+                    if (busy) {
+                        val st = if (ui.upscaleDownloading) I18n.s(R.string.b5_upscale_dl, (ui.upscaleProgress * 100).toInt())
+                            else I18n.s(R.string.b5_upscale_run, (ui.upscaleProgress * 100).toInt())
+                        Text(st, style = IrisType.micro, color = ViewerChrome.TEXT2, modifier = Modifier.padding(bottom = IrisDimens.space6))
+                    }
+                    var reuseAsk by androidx.compose.runtime.remember(path) { androidx.compose.runtime.mutableStateOf<String?>(null) }
+                    var more by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    var upMenu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    Row(Modifier.fillMaxWidth()) {
+                        val w = Modifier.weight(1f)
+                        if (p != null) ViewerAction(IrisIcons.Reload, I18n.s(R.string.b701_reuse), w) {
+                            val diff = vm.reuseCheck(p)
+                            if (diff == null) { vm.reuse(p); onReused() } else reuseAsk = diff
+                        }
+                        ViewerAction(IrisIcons.Download, I18n.s(R.string.b701_save), w) {
                             val ok = runCatching { ChatImageLoader.saveToGallery(context, file.readBytes()) }.getOrDefault(false)
                             toast(if (ok) I18n.s(R.string.imagegen_e8561b) else I18n.s(R.string.imagegen_6de920))
                         }
-                        // Beta5：放大 2×/4×（第一次用时下 17.9 MB 模型），结果作为新图存进历史并切过去
-                        val ui by vm.ui.collectAsState()
-                        var upMenu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                        val busy = ui.upscaling != null
-                        val upLabel = when {
-                            ui.upscaling == null -> I18n.s(R.string.b5_upscale)
-                            ui.upscaleDownloading -> I18n.s(R.string.b5_upscale_dl, (ui.upscaleProgress * 100).toInt())
-                            else -> I18n.s(R.string.b5_upscale_run, (ui.upscaleProgress * 100).toInt())
-                        }
-                        // 包里没有 libiris_upscale.so 时不显示（免得先下 18 MB 再报错）
-                        if (androidx.compose.runtime.remember { com.iris.localai.imagegen.UpscaleNative.available }) Box {
-                            ViewerAction(IrisIcons.Expand, upLabel) { if (!busy) upMenu = true }
+                        ViewerAction(IrisIcons.Chat, ImageGenText.TO_CHAT, w) { onClose(); onSendToChat(path) }
+                        Box(w) {
+                            ViewerAction(IrisIcons.More, I18n.s(R.string.b701_more), Modifier.fillMaxWidth()) { more = true }
+                            com.iris.localai.ui.components.IrisMenu(more, { more = false }) {
+                                // Beta5：放大 2×/4×（第一次用时下 17.9 MB 模型）；包里没有放大库时不显示
+                                if (upAvailable && !busy) com.iris.localai.ui.components.IrisMenuItem(I18n.s(R.string.b5_upscale), IrisIcons.Expand) { more = false; upMenu = true }
+                                com.iris.localai.ui.components.IrisMenuItem(ImageGenText.SHARE, IrisIcons.Share) {
+                                    more = false
+                                    val ok = runCatching { ChatImageLoader.share(context, file.readBytes()) }.isSuccess
+                                    if (!ok) toast(I18n.s(R.string.imagegen_6de920))
+                                }
+                                com.iris.localai.ui.components.IrisMenuItem(ImageGenText.DELETE, IrisIcons.Trash, destructive = true) { more = false; onDelete(path) }
+                            }
                             com.iris.localai.ui.components.IrisMenu(upMenu, { upMenu = false }) {
                                 for (k in listOf(2, 4)) com.iris.localai.ui.components.IrisMenuItem(I18n.s(R.string.b5_upscale_x, k), IrisIcons.Expand) {
                                     upMenu = false
@@ -274,9 +294,15 @@ internal fun HistoryViewer(
                                 }
                             }
                         }
-                        ViewerAction(IrisIcons.Share, ImageGenText.SHARE) { runCatching { ChatImageLoader.share(context, file.readBytes()) } }
-                        ViewerAction(IrisIcons.Chat, ImageGenText.TO_CHAT) { onClose(); onSendToChat(path) }
-                        ViewerAction(IrisIcons.Trash, ImageGenText.DELETE, tint = ViewerChrome.DANGER) { onDelete(path) }
+                    }
+                    reuseAsk?.let { msg ->
+                        com.iris.localai.ui.components.IrisDialog(
+                            onDismiss = { reuseAsk = null }, title = I18n.s(R.string.b701_reuse_diff_title),
+                            confirmText = I18n.s(R.string.b701_reuse_go),
+                            onConfirm = { reuseAsk = null; if (p != null) { vm.reuse(p); onReused() } },
+                            dismissText = I18n.s(R.string.b701_reuse_prompt_only),
+                            onDismissClick = { reuseAsk = null; if (p != null) { vm.reusePrompt(p); onReused() } },
+                        ) { Text(msg, style = IrisType.body, color = com.iris.localai.ui.theme.Iris.colors.textSecondary) }
                     }
                 }
             }
@@ -296,16 +322,16 @@ private object ViewerChrome {
 }
 
 @Composable
-private fun ViewerAction(icon: ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
+private fun ViewerAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Color.White, onClick: () -> Unit) {
     Column(
-        Modifier.width(58.dp).clip(IrisRadius.mediumShape).clickable(onClick = onClick).padding(vertical = IrisDimens.space6),
+        modifier.heightIn(min = 68.dp).clip(IrisRadius.mediumShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(vertical = IrisDimens.space6),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-            Icon(icon, label, tint = tint, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
-        Text(label, style = IrisType.micro, color = if (tint == Color.White) ViewerChrome.TEXT2 else tint, maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = IrisDimens.space4))
+        Text(label, style = IrisType.caption, color = if (tint == Color.White) ViewerChrome.TEXT1 else tint, maxLines = 1,
+            softWrap = false, modifier = Modifier.padding(top = IrisDimens.space4))
     }
 }
 
@@ -363,9 +389,15 @@ private fun metaLine(p: ImageGenFiles.Params, file: File): String = listOfNotNul
 ).joinToString(" · ")
 
 @Composable
-private fun RoundIcon(icon: ImageVector, onClick: () -> Unit) {
+private fun RoundIcon(icon: ImageVector, desc: String, onClick: () -> Unit) {
+    // Beta7：看得见的圆 40 dp，可点范围 48 dp，读屏有名字
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClick),
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = desc, onClick = onClick)
+            .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+    }
 }

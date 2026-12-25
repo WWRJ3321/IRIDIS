@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -119,7 +120,7 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
         "float" -> SubpageScaffold(I18n.s(R.string.v30_floating), { open = null }) { ScrollBody { FloatSection(chat, floating) } }
         else -> {
             val tools = listOf(
-                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v340_tb_float_on) else I18n.s(R.string.v30_tb_float_sub2)),
+                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), I18n.s(R.string.v30_tb_float_sub2)),
                 Tool("tts", IrisIcons.Speaker, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
                 Tool("stt", IrisIcons.Mic, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
                 Tool("find", IrisIcons.Search, I18n.s(R.string.v30_tb_find), I18n.s(R.string.v30_tb_find_sub)),
@@ -140,9 +141,10 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
                     ToolboxCatalog.Group.entries.forEach { g ->
                         SectionTitle(groupTitle.getValue(g))
                         Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter), verticalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                            ToolboxCatalog.ordered(g, recent).mapNotNull { tools[it] }.chunked(2).forEach { row ->
+                            // Beta7：入口位置固定（以前按最近使用重排，点完右边那张回来左右会互换）
+                            ToolboxCatalog.ordered(g, emptyList()).mapNotNull { tools[it] }.chunked(2).forEach { row ->
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                                    row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight()) { tap(t.id) } }
+                                    row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight(), on = t.id == "float" && floating) { tap(t.id) } }
                                     if (row.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
@@ -204,7 +206,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
 }
 
 @Composable
-private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
+private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Modifier, on: Boolean = false, onClick: () -> Unit) {
     val c = Iris.colors
     IrisCard(modifier.clickable(onClick = onClick)) {
         Column(Modifier.fillMaxWidth().padding(IrisDimens.space16)) {
@@ -213,7 +215,16 @@ private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Mo
             }
             Spacer(Modifier.height(IrisDimens.space12))
             // 3.0.1 r2: name first (SemiBold), the one-line use steps back to tertiary
-            Text(title, style = IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.text)
+            // Beta7：运行状态另起一枚小标记，不替换用途说明
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.text, modifier = Modifier.weight(1f, fill = false))
+                if (on) {
+                    Spacer(Modifier.width(IrisDimens.space6))
+                    Box(Modifier.size(6.dp).background(c.success, androidx.compose.foundation.shape.CircleShape))
+                    Spacer(Modifier.width(IrisDimens.space4))
+                    Text(I18n.s(R.string.b701_tb_on), style = IrisType.caption, color = c.success)
+                }
+            }
             Spacer(Modifier.height(IrisDimens.space2))
             Text(sub, style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

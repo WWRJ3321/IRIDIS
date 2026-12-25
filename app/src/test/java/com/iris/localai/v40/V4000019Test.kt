@@ -54,7 +54,7 @@ class V4000019Test {
         // 开屏要点最多 6 行，含小游戏
         val block = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt").substringAfter("val HIGHLIGHTS").substringBefore("\n    )")
         assertEquals(6, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
-        assertTrue(block.contains("R.string.v4i_h7"))
+        assertTrue(block.contains("R.string.v4i_h9") && !block.contains("R.string.v4i_h7")) // Beta7：小游戏并进工坊那一行
     }
 
     // ---------------- 1. 小游戏 ----------------

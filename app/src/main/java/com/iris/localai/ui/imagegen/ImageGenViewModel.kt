@@ -122,6 +122,10 @@ data class ImageGenUi(
     val progress: SdProgress.State = SdProgress.State(),
     val startedAt: Long = 0L,
     val error: String? = null,
+    /** Beta7：换模型后尺寸被改掉时，尺寸行下的一句说明（再改尺寸就清掉）。 */
+    val sizeNote: String? = null,
+    /** Beta7：换模型覆盖了手调的步数 / CFG 时，可「撤销」回到换模型前。 */
+    val undoSnap: ImageGenUi? = null,
     val result: String? = null,
     val history: List<String> = emptyList(),
     /** disk used by [history]. */
@@ -298,7 +302,14 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         refresh()
     }
 
-    fun edit(f: (ImageGenUi) -> ImageGenUi) = _ui.update(f)
+    fun edit(f: (ImageGenUi) -> ImageGenUi) = _ui.update { cur ->
+        val n = f(cur)
+        // Beta7：自己再调步数 / CFG 后撤销就不再有意义；自己改尺寸后那句尺寸说明也去掉
+        n.copy(
+            undoSnap = if (n.steps != cur.steps || n.cfg != cur.cfg) null else n.undoSnap,
+            sizeNote = if (n.width != cur.width || n.height != cur.height) null else n.sizeNote,
+        )
+    }
 
     /** 许可确认（同意后开始下载，之后不再问）。 */
     fun acceptLicense(accept: Boolean) {
@@ -371,6 +382,8 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectModel(m: ImageModel) {
+        // Beta7：再点一下已选的卡不改任何值（以前会把调过的步数 / CFG 复位）
+        if (m.id == _ui.value.modelId) return
         _ui.update {
             val old = it.model
             // a model's suggested prompt / negative fill fields that are empty or still the previous model's default
@@ -381,9 +394,20 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
             val pack = if (m.animaQnn) packFor(m) else emptyList()
             val (w, h) = ImageSizes.pick(it.width, it.height, ImageSizes.options(m, arch, pack),
                 sameBase = !old.animaQnn && !m.animaQnn && old.fixedSize == null && m.fixedSize == null && ImageSizes.base(old, it.loraBase) == ImageSizes.base(m, arch))
+            val tuned = it.steps != old.defaultSteps || it.cfg != old.defaultCfg
+            val tunedLost = tuned && (it.steps != m.defaultSteps || it.cfg != m.defaultCfg)
+            val sizeNote = if (w != it.width || h != it.height) I18n.s(R.string.b701_size_changed, "${w}×${h}") else null
             it.copy(modelId = m.id, steps = m.defaultSteps, cfg = m.defaultCfg, width = w, height = h, packSizes = pack,
-                prompt = pick(it.prompt, old.defaultPrompt, m.defaultPrompt), negative = pick(it.negative, old.defaultNegative, m.defaultNegative))
+                prompt = pick(it.prompt, old.defaultPrompt, m.defaultPrompt), negative = pick(it.negative, old.defaultNegative, m.defaultNegative),
+                sizeNote = sizeNote, undoSnap = if (tunedLost) it.copy(undoSnap = null, sizeNote = null) else null)
         }
+        updateLoraBase()
+    }
+
+    /** Beta7：撤销上一次换模型（回到换之前的模型和整份参数）。 */
+    fun undoSelect() {
+        val snap = _ui.value.undoSnap ?: return
+        _ui.update { cur -> snap.copy(downloaded = cur.downloaded, downloads = cur.downloads, history = cur.history, running = cur.running, undoSnap = null, sizeNote = null) }
         updateLoraBase()
     }
 
@@ -890,12 +914,32 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
      * 「用这组参数」: fills prompt / negative / steps / CFG / seed / size from a history image.
      * Switches to its model when that model is still in the catalog; the size is kept for fixed-size models.
      */
+    /**
+     * Beta7：复用前先说清楚会变什么——原模型不在了（改用当前模型）、尺寸会被模型改掉。
+     * 返回 null = 和原图一致，直接复用。
+     */
+    fun reuseCheck(p: ImageGenFiles.Params): String? {
+        val target = p.modelId?.let { id -> ImageCatalog.byId(id) }?.takeIf { m -> catalog.any { it.id == m.id } }
+        val m = target ?: _ui.value.model
+        val parts = mutableListOf<String>()
+        if (p.modelId != null && target == null)
+            parts += I18n.s(R.string.b701_reuse_model, ImageCatalog.byId(p.modelId)?.name ?: p.modelId, m.name)
+        val fs = m.fixedSize
+        if (fs != null && p.width != null && p.height != null && (p.width != fs || p.height != fs))
+            parts += I18n.s(R.string.b701_reuse_size, "${p.width}×${p.height}", "${fs}×${fs}")
+        return parts.takeIf { it.isNotEmpty() }?.joinToString("\n")
+    }
+
+    /** 只把提示词 / 负面词带回来，模型和其余参数不动。 */
+    fun reusePrompt(p: ImageGenFiles.Params) = _ui.update { it.copy(prompt = p.prompt, negative = p.negative, error = null) }
+
     fun reuse(p: ImageGenFiles.Params) {
         val target = p.modelId?.let { id -> ImageCatalog.byId(id) }?.takeIf { m -> catalog.any { it.id == m.id } }
         if (target != null && target.id != _ui.value.modelId) selectModel(target)
         _ui.update { u ->
             val m = u.model
             u.copy(
+                undoSnap = null, sizeNote = null,
                 prompt = p.prompt, negative = p.negative,
                 steps = p.steps ?: u.steps, cfg = p.cfg ?: u.cfg,
                 seed = p.seed?.toString() ?: u.seed,
