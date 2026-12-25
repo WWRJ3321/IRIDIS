@@ -93,6 +93,10 @@ object DownloadSources {
             "Qwen3-VL-2B-Thinking", "Qwen3-VL-4B-Thinking", "Qwen3-VL-8B-Thinking").map { "unsloth/$it-GGUF" } +
             listOf("Spark-X2.6-1.7B", "Spark-X2.6-4B", "MiniCPM5-15B-A2.5B").map { "bartowski/$it-GGUF" }).forEach { put(it, MsRepo(it)) }
         put("taobao-mnn/stable-diffusion-v1-5-mnn-general", MsRepo("MNN/stable-diffusion-v1-5-mnn", "general/"))
+        // 生图模型：魔搭同名仓库，文件同大小同 sha256（HF paths-info vs 魔搭 API 2026-12-25）
+        listOf("second-state/stable-diffusion-v1-5-GGUF", "leejet/FLUX.2-klein-4B-GGUF", "Comfy-Org/Flux-2-Klein-4B",
+            "black-forest-labs/FLUX.2-klein-4b-fp8", "leejet/Z-Image-Turbo-GGUF", "Comfy-Org/Z-Image-Turbo",
+            "Kijai/Z-Image_comfy_fp8_scaled").forEach { put(it, MsRepo(it)) }
         put("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03", MsRepo("csukuangfj/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03"))
     }
 
