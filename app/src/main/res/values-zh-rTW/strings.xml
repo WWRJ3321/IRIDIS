@@ -3072,6 +3072,9 @@
     <string name="b601_n7">整包備份現在包含知識庫檔案、角色卡、技能，以及放在 config 裡的記憶</string>
     <string name="b601_n8">對話裡說「打開手電筒」「亮度調到最高」「靜音」又能直接執行；內建技能改用現在的工具名稱；MCP 工具依模型大小限量，小模型不再被塞滿</string>
     <string name="b601_n9">智慧體和手機操作的提示詞更短更清楚，小模型更少亂調工具、更少誤點</string>
+    <string name="b601_n10">生成時文字不再一閃一閃；粗體等符號不再先露出來再跳變</string>
+    <string name="b601_n11">輸入框有字時，長按傳送鍵也能語音輸入</string>
+    <string name="b601_n12">模型列表更整齊：名字一行顯示，標籤對齊換行</string>
     <string name="b601_quick_ok">好了，已經幫你設定好。</string>
     <string name="b601_quick_fail">沒能完成：%1$s</string>
 </resources>

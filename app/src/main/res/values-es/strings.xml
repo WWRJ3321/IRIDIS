@@ -3072,6 +3072,9 @@
     <string name="b601_n7">Las copias de seguridad completas incluyen ahora archivos de conocimiento, personajes, habilidades y la memoria guardada en la carpeta config</string>
     <string name="b601_n8">Decir «enciende la linterna», «brillo al máximo» o «modo silencio» en el chat vuelve a funcionar directamente; las habilidades integradas usan los nombres de herramientas actuales; las herramientas MCP se limitan según el tamaño del modelo para no saturar los modelos pequeños</string>
     <string name="b601_n9">Las instrucciones del agente y del control del móvil son más cortas y claras: los modelos pequeños llaman menos a herramientas equivocadas y tocan menos por error</string>
+    <string name="b601_n10">El texto ya no parpadea mientras se genera y la negrita u otras marcas de Markdown ya no aparecen primero para luego saltar</string>
+    <string name="b601_n11">Mantén pulsado Enviar para dictar aunque ya haya texto en el cuadro</string>
+    <string name="b601_n12">Lista de modelos más ordenada: nombres en una línea y etiquetas bien alineadas</string>
     <string name="b601_quick_ok">Hecho.</string>
     <string name="b601_quick_fail">No se pudo hacer: %1$s</string>
 </resources>

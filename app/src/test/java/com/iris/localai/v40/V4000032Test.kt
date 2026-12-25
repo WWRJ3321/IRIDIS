@@ -52,12 +52,12 @@ class V4000032Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
         assertTrue(g.contains("versionName = \"4.0.0 Beta6\""))
         val r = UpdateNotes.RELEASES.first()
-        assertEquals(6, r.of(UpdateNotes.Tag.FEATURE).size)
-        assertEquals(3, r.of(UpdateNotes.Tag.FIX).size)
+        assertEquals(8, r.of(UpdateNotes.Tag.FEATURE).size)
+        assertEquals(4, r.of(UpdateNotes.Tag.FIX).size)
         assertFalse(r.items.any { it.text.contains("未测试") })
         // b503_n3 归到 Bug 修复
         assertTrue(UpdateNotes.RELEASES[1].of(UpdateNotes.Tag.FIX).any { it.text.contains("测试版能正常收到正式版更新") })
-        val keys = (1..8).map { "b601_n$it" } + listOf("b601_quick_ok", "b601_quick_fail")
+        val keys = (1..12).map { "b601_n$it" } + listOf("b601_quick_ok", "b601_quick_fail")
         for (k in keys) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
         LANGS.forEach { l -> assertTrue(l, value(l, "b601_quick_fail")!!.contains("%1\$s")) }
     }

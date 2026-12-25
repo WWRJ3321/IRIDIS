@@ -3073,6 +3073,9 @@
     <string name="b601_n7">整包备份现在包含知识库文件、角色卡、技能，以及放在 config 里的记忆</string>
     <string name="b601_n8">对话里说「打开手电筒」「亮度调到最高」「静音」又能直接执行；内置技能改用现在的工具名；MCP 工具按模型大小限量，小模型不再被挤满</string>
     <string name="b601_n9">智能体和手机操作的提示词更短更清楚，小模型更少乱调工具、更少误点</string>
+    <string name="b601_n10">生成时文字不再一闪一闪；粗体等符号不再先露出来再跳变</string>
+    <string name="b601_n11">输入框有字时，长按发送键也能语音输入</string>
+    <string name="b601_n12">模型列表更整齐：名字一行显示，标签对齐换行</string>
     <string name="b601_quick_ok">好了，已经帮你设置好。</string>
     <string name="b601_quick_fail">没能完成：%1$s</string>
 </resources>

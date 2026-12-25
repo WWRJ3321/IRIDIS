@@ -3072,6 +3072,9 @@
     <string name="b601_n7">Vollständige Sicherungen enthalten jetzt Wissensdateien, Charaktere, Fähigkeiten und das Gedächtnis im config-Ordner</string>
     <string name="b601_n8">„Taschenlampe an“, „Helligkeit auf Maximum“ oder „Lautlos“ im Chat funktionieren wieder direkt; eingebaute Fähigkeiten nutzen die aktuellen Werkzeugnamen; MCP-Werkzeuge sind je nach Modellgröße begrenzt, kleine Modelle werden nicht überladen</string>
     <string name="b601_n9">Kürzere, klarere Anweisungen für den Agenten und die Handysteuerung: Kleine Modelle rufen seltener falsche Werkzeuge auf und tippen seltener daneben</string>
+    <string name="b601_n10">Kein Flackern mehr beim Generieren; Fettschrift und andere Markdown-Zeichen erscheinen nicht mehr kurz roh</string>
+    <string name="b601_n11">Senden lange drücken zum Diktieren – auch wenn schon Text im Eingabefeld steht</string>
+    <string name="b601_n12">Aufgeräumtere Modellliste: Namen in einer Zeile, Tags sauber umbrochen</string>
     <string name="b601_quick_ok">Erledigt.</string>
     <string name="b601_quick_fail">Das hat nicht geklappt: %1$s</string>
 </resources>
