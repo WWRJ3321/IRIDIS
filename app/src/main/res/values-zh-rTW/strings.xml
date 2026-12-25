@@ -3134,4 +3134,5 @@
     <string name="b701_n5">知識庫重建索引後顯示結果（檔案數和段數，失敗可重試），存放位置可以完整查看和複製</string>
     <string name="b701_n6">工具箱的入口位置固定不再換位；懸浮窗開著時另顯示「已開啟」</string>
     <string name="b701_n7">再點一下已選的生圖模型不再把調過的步數和 CFG 復位；換模型時可復原</string>
+    <string name="b701_n8">生圖模型改從魔搭下載，國內速度更快（NPU 版除外）</string>
 </resources>

@@ -3134,4 +3134,5 @@
     <string name="b701_n5">Al reconstruir el índice se muestra el resultado (archivos y fragmentos, reintento si falla) y la ruta se puede ver completa y copiar</string>
     <string name="b701_n6">Las entradas de la caja de herramientas ya no cambian de sitio; la ventana flotante muestra «Activado» mientras funciona</string>
     <string name="b701_n7">Volver a tocar el modelo seleccionado ya no restablece pasos y CFG; el cambio de modelo se puede deshacer</string>
+    <string name="b701_n8">Los modelos de imagen también se descargan de ModelScope, mucho más rápido en China continental (salvo la versión NPU)</string>
 </resources>

@@ -3134,4 +3134,5 @@
     <string name="b701_n5">Nach dem Neuaufbau des Wissensindex wird das Ergebnis angezeigt (Dateien, Abschnitte, bei Fehler erneut); der Speicherort ist vollständig sichtbar und kopierbar</string>
     <string name="b701_n6">Werkzeugkasten-Einträge bleiben an ihrem Platz; das schwebende Fenster zeigt „An“, solange es läuft</string>
     <string name="b701_n7">Erneutes Tippen auf das gewählte Bildmodell setzt Schritte und CFG nicht mehr zurück; Modellwechsel lässt sich rückgängig machen</string>
+    <string name="b701_n8">Bildmodelle laden jetzt auch von ModelScope, in Festlandchina deutlich schneller (außer NPU-Version)</string>
 </resources>

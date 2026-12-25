@@ -3134,4 +3134,5 @@
     <string name="b701_n5">Rebuilding the knowledge index now shows the result (files and chunks, retry on failure), and the storage path can be read in full and copied</string>
     <string name="b701_n6">Toolbox entries stay in place; the floating window shows \"On\" while it runs</string>
     <string name="b701_n7">Tapping the selected image model again no longer resets your steps and CFG; switching models can be undone</string>
+    <string name="b701_n8">Image models now download from ModelScope too, much faster in mainland China (except the NPU version)</string>
 </resources>
