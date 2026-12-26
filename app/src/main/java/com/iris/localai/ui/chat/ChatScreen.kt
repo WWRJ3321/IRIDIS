@@ -661,7 +661,9 @@ private fun ChatScreenContent(
                             listScrolling.value = com.iris.localai.ui.components.FoldMotion.userScrolling(listScrolling.value, d, p)
                         }
                     }
-                    androidx.compose.runtime.CompositionLocalProvider(LocalListScrolling provides listScrolling) {
+                    // 4000043：一个对话只画最新那张计划卡
+                    val latestPlanStep = remember(messages) { com.iris.localai.ui.agent.PlanCards.latestId(messages.flatMap { it.agentSteps }) }
+                    androidx.compose.runtime.CompositionLocalProvider(LocalListScrolling provides listScrolling, com.iris.localai.ui.agent.LocalLatestPlanStep provides latestPlanStep) {
                     LazyColumn(
                         state = listState,
                         // 3.3.5：上下边缘渐隐（滚到顶栏 / 输入框底下的内容渐渐透明，外侧轻模糊；生成中不模糊）。

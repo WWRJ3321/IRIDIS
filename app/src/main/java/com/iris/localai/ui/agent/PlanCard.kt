@@ -63,13 +63,38 @@ import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.icons.IrisIcons
 
 /**
+ * 4000043（RJ 12-26：「计划已完成」浮条一直盖着回复）：计划全部完成后浮条停一下就自动收起；
+ * 打开一个早已完成计划的对话时不再出现。计划有新变化（updatedAt 变了）再出来。纯函数，单测 V4000043Test。
+ */
+object PlanBar {
+    const val AUTO_HIDE_MS = 1_600L
+
+    fun shows(plan: Plan?, collapsedAt: Long?): Boolean =
+        plan != null && plan.steps.isNotEmpty() && !(plan.finished && collapsedAt == plan.updatedAt)
+
+    /** 刚在眼前完成的停 [AUTO_HIDE_MS] 再收；一打开就是完成的立刻收。 */
+    fun hideDelay(sawRunning: Boolean): Long = if (sawRunning) AUTO_HIDE_MS else 0L
+}
+
+/**
  * 计划卡片: the conversation's plan above the composer — one line (计划 · 2/5 · 当前步骤)
  * that opens into a vertical flow: a node per step joined by a line, the current one breathing,
  * finished ones drawing their check. Finishing the whole plan gives a success haptic.
  */
 @Composable
 fun PlanCard(plan: Plan?, backdrop: GlassBackdrop, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(plan != null && plan.steps.isNotEmpty(), enter = IrisMotion.expand(), exit = IrisMotion.collapse(), modifier = modifier) {
+    var collapsedAt by remember { mutableStateOf(plan?.takeIf { it.finished }?.updatedAt) }
+    val sawRunning = remember { booleanArrayOf(false) }
+    if (plan != null && !plan.finished) sawRunning[0] = true
+    LaunchedEffect(plan?.finished, plan?.updatedAt) {
+        val p = plan
+        if (p != null && p.finished && collapsedAt != p.updatedAt) {
+            kotlinx.coroutines.delay(PlanBar.hideDelay(sawRunning[0]))
+            collapsedAt = p.updatedAt
+            sawRunning[0] = false
+        }
+    }
+    AnimatedVisibility(PlanBar.shows(plan, collapsedAt), enter = IrisMotion.expand(), exit = IrisMotion.collapse(), modifier = modifier) {
         val p = plan ?: return@AnimatedVisibility
         val c = Iris.colors
         val haptic = com.iris.localai.ui.feedback.rememberIrisFeedback()

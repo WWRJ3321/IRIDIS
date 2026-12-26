@@ -88,9 +88,27 @@ object StepText {
     val PLAN_HINT: String get() = I18n.s(R.string.agent_9af3f4)
 }
 
+/**
+ * 4000043（RJ 12-26：计划卡 0/3、0/1、1/1 叠了好几张）：一个对话里只画最新那张计划卡。
+ * [latestId] 取整段对话最后一个带清单的计划步骤；[visible] 把其余计划步骤从某条回复的步骤里拿掉。纯函数，单测 V4000043Test。
+ */
+object PlanCards {
+    fun latestId(allSteps: List<AgentStep>): String? = allSteps.lastOrNull { StepText.isPlan(it) }?.id
+
+    fun visible(steps: List<AgentStep>, latestId: String?): List<AgentStep> =
+        if (latestId == null) steps else steps.filter { !hidden(it, latestId) }
+
+    /** 旧的计划卡不画（它前面模型写的话照常显示）。 */
+    fun hidden(step: AgentStep, latestId: String?): Boolean = latestId != null && StepText.isPlan(step) && step.id != latestId
+}
+
+/** 对话页提供：本对话最新一张计划卡的步骤 id（null = 不过滤，比如别处复用步骤卡时）。 */
+val LocalLatestPlanStep = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
 /** The tool steps of one agent reply, above its answer. */
 @Composable
 fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (AgentStep) -> Unit = {}) {
+    val latestPlan = LocalLatestPlanStep.current
     if (steps.isEmpty()) return
     // long runs (search → fetch → write …) no longer push the answer off screen: finished
     // earlier steps fold into one 「已执行 N 步」 row; the newest steps always stay visible.
@@ -108,7 +126,7 @@ fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (Ag
                     hidden.forEach { st ->
                         androidx.compose.runtime.key(st.id) {
                             if (st.lead.isNotBlank()) lead(st)
-                            AgentStepCard(st, streaming)
+                            if (!PlanCards.hidden(st, latestPlan)) AgentStepCard(st, streaming)
                         }
                     }
                 }
@@ -118,7 +136,7 @@ fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (Ag
         steps.drop(hiddenCount.coerceAtLeast(0)).forEach { st ->
             androidx.compose.runtime.key(st.id) {
                 if (st.lead.isNotBlank()) lead(st)
-                AgentStepCard(st, streaming)
+                if (!PlanCards.hidden(st, latestPlan)) AgentStepCard(st, streaming)
             }
         }
     }

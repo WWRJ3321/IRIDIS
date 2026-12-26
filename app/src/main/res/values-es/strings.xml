@@ -3142,4 +3142,8 @@
     <string name="b704_gone">El archivo ya no está</string>
     <string name="b704_game">Guardar en minijuegos</string>
     <string name="b704_game_ok">Guardado en Taller › Minijuegos</string>
+    <string name="b701_n13">Las páginas web guardadas en Minijuegos desde el chat ya no se abren en blanco en el Taller</string>
+    <string name="b701_n14">Un chat muestra solo la tarjeta de plan más reciente y la barra del plan se pliega al completarse todos los pasos</string>
+    <string name="b701_n15">Tras activar Web en un chat, Regenerar y los mensajes editados también la usan (y dejan de usarla al desactivarla)</string>
+    <string name="b701_n16">Las tarjetas de archivo muestran un icono según el tipo; las páginas web ya no comparten el icono de mando con Guardar en minijuegos</string>
 </resources>

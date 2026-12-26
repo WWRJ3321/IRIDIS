@@ -3142,4 +3142,8 @@
     <string name="b704_gone">Datei nicht mehr vorhanden</string>
     <string name="b704_game">Als Minispiel speichern</string>
     <string name="b704_game_ok">Unter Werkstatt › Minispiele gespeichert</string>
+    <string name="b701_n13">Aus dem Chat in Minispiele gespeicherte Webseiten öffnen sich in der Werkstatt nicht mehr als weiße Seite</string>
+    <string name="b701_n14">Ein Chat zeigt nur noch die neueste Plankarte; die Planleiste klappt ein, sobald alle Schritte erledigt sind</string>
+    <string name="b701_n15">Nach dem Einschalten von Web nutzen auch Neu erzeugen und bearbeitete Nachrichten die Websuche (ausgeschaltet entsprechend nicht)</string>
+    <string name="b701_n16">Dateikarten im Chat zeigen ein Symbol je Dateityp; Webseiten teilen sich das Gamepad-Symbol nicht mehr mit „Als Minispiel speichern“</string>
 </resources>

@@ -169,6 +169,10 @@ class MiniGamesViewModel(app: Application) : AndroidViewModel(app) {
 fun MiniGamesScreen(onBack: () -> Unit, vm: MiniGamesViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val c = Iris.colors
+    // 4000043：这个 ViewModel 跟整个界面同寿命——每次进来重读「我的游戏」（聊天里刚存的也在），
+    // 离开时收起正在玩的那个，下次进来不会停在旧游戏上。
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.refresh() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopPlaying() } }
     val playing = ui.playing
     if (playing != null) {
         // 全屏玩：返回键 / 关闭回到列表

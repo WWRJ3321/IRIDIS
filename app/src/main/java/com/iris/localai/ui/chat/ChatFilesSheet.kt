@@ -271,7 +271,7 @@ internal fun StepFileCard(path: String) {
             .padding(start = IrisDimens.space12, top = IrisDimens.space4, bottom = IrisDimens.space4, end = IrisDimens.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(if (html) IrisIcons.Game else IrisIcons.FileText, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
+        Icon(kindIcon(ChatFiles.kindOf(name)), null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         Column(Modifier.weight(1f)) {
             Text(name, style = IrisType.row, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -293,3 +293,14 @@ internal fun StepFileCard(path: String) {
     }
 }
 
+/** 4000043：文件卡左侧图标（网页 = 地球；「存进小游戏」按钮才用手柄）。 */
+private fun kindIcon(k: ChatFiles.Kind) = when (k) {
+    ChatFiles.Kind.WEB -> IrisIcons.Globe
+    ChatFiles.Kind.IMAGE -> IrisIcons.Image
+    ChatFiles.Kind.AUDIO -> IrisIcons.FileAudio
+    ChatFiles.Kind.VIDEO -> IrisIcons.Video
+    ChatFiles.Kind.CODE -> IrisIcons.Code
+    ChatFiles.Kind.ARCHIVE -> IrisIcons.Archive
+    ChatFiles.Kind.TEXT -> IrisIcons.FileText
+    ChatFiles.Kind.OTHER -> IrisIcons.File
+}

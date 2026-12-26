@@ -193,6 +193,7 @@ class MiniGameStore(private val dir: File) {
 internal object MiniGameSave {
     fun store(ctx: android.content.Context, html: String, title: String) {
         val store = MiniGameStore(File(ctx.applicationContext.filesDir, MiniGames.DIR))
-        store.save(html, MiniGames.titleFor(html, title, title), title, System.currentTimeMillis())
+        val clean = com.iris.localai.ui.markdown.GameLoad.normalize(html)
+        store.save(clean, MiniGames.titleFor(clean, title, title), title, System.currentTimeMillis())
     }
 }

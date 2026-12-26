@@ -233,19 +233,38 @@ private fun WebPreview(doc: String, allowImages: Boolean, fills: Boolean = false
  * style beats the page's CSS). Load only once the view has a real size; on later size changes (card height,
  * rotation) also fire `resize` so pages that listen re-fit.
  */
-private fun WebView.loadWhenSized(doc: String) {
+private fun WebView.loadWhenSized(doc: String, guard: GameLoadGuard? = null) {
     var loaded = false
+    fun load(web: WebView) {
+        if (loaded) return
+        loaded = true
+        web.post { if (web.alive()) web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+        // 4000043：小游戏页加了看门狗——加载后迟迟没「页面完成」就再加载一次（只一次）
+        if (guard != null) web.postDelayed({
+            if (web.alive() && GameLoad.shouldRetry(guard.finished, guard.retried)) {
+                guard.retried = true
+                runCatching { web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+            }
+        }, GameLoad.RETRY_AFTER_MS)
+    }
     addOnLayoutChangeListener { v, l, t, r, b, ol, ot, or0, ob ->
         val w = r - l; val h = b - t
         if (w <= 0 || h <= 0) return@addOnLayoutChangeListener
         val web = v as WebView
         if (!loaded) {
-            loaded = true
-            web.post { web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+            load(web)
         } else if (w != or0 - ol || h != ob - ot) {
-            web.postDelayed({ web.evaluateJavascript(HtmlSandbox.RESIZE_JS, null) }, 120)
+            web.postDelayed({ if (web.alive()) web.evaluateJavascript(HtmlSandbox.RESIZE_JS, null) }, 120)
         }
     }
+    // 4000043：小游戏页兜底——一直没等到有尺寸的布局回调也照样加载（之后尺寸变了照常发 resize）
+    if (guard != null) postDelayed({ if (alive()) runCatching { load(this) } }, GameLoad.FALLBACK_MS)
+}
+
+/** 4000043：小游戏 WebView 的加载状态（看门狗用）。 */
+private class GameLoadGuard {
+    @Volatile var finished = false
+    @Volatile var retried = false
 }
 
 @Composable
@@ -285,10 +304,16 @@ private fun HtmlFullscreen(doc: String, source: String, kind: HtmlBlocks.Kind, a
  */
 @Composable
 fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () -> Unit = {}) {
-    val doc = remember(source) { HtmlSandbox.document(source, HtmlBlocks.Kind.HTML, allowImages = false) }
+    val doc = remember(source) { HtmlSandbox.document(GameLoad.normalize(source), HtmlBlocks.Kind.HTML, allowImages = false) }
     key(doc) {
         AndroidView(
-            factory = { ctx -> sandboxWebView(ctx, allowImages = false, onHeight = null, onGone = onGone).also { it.loadWhenSized(doc) } },
+            factory = { ctx ->
+                val guard = GameLoadGuard()
+                sandboxWebView(ctx, allowImages = false, onHeight = null, onGone = onGone, onFinished = { guard.finished = true }).also {
+                    it.layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+                    it.loadWhenSized(doc, guard)
+                }
+            },
             onRelease = { destroyWebView(it) },
             modifier = modifier,
         )
@@ -304,7 +329,7 @@ private fun blocked() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked
  * navigation never happens inside: a tapped http(s) link opens in the external browser.
  */
 @SuppressLint("SetJavaScriptEnabled")
-private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) -> Unit)?, onGone: () -> Unit): WebView = WebView(ctx).apply {
+private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) -> Unit)?, onGone: () -> Unit, onFinished: (() -> Unit)? = null): WebView = WebView(ctx).apply {
     settings.apply {
         javaScriptEnabled = true
         allowFileAccess = false
@@ -348,8 +373,10 @@ private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) 
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
+            onFinished?.invoke()
             val report = onHeight ?: return
             val measure = Runnable {
+                if (!view.alive()) return@Runnable
                 view.evaluateJavascript("Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)") { v ->
                     v?.trim('"')?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 }?.let(report)
                 }
@@ -365,10 +392,19 @@ private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) 
     }
 }
 
+/**
+ * 4000043：以前这里调 `web.handler.removeCallbacksAndMessages(null)`——那个 handler 是整个窗口共用的，
+ * 一个预览收起时会把同一窗口里所有待执行的 post（包括另一个 WebView 刚排上的「加载页面」）一起清掉，
+ * 新开的网页就可能永远不加载、一片白。现在只给自己打「已销毁」标记，自己排的任务见到标记就跳过。
+ */
+private val DESTROYED = Any()
+
+private fun WebView.alive(): Boolean = tag !== DESTROYED
+
 private fun destroyWebView(web: WebView) {
     runCatching {
+        web.tag = DESTROYED
         web.stopLoading()
-        web.handler?.removeCallbacksAndMessages(null)
         web.destroy()
     }
 }

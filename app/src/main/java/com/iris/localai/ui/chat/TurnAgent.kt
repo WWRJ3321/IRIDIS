@@ -17,6 +17,17 @@ object TurnAgent {
     fun withWeb(base: Set<String>?, agentOn: Boolean, webOn: Boolean, webUsable: Boolean): Set<String>? =
         if (!agentOn && webOn && webUsable) (base ?: emptySet()) + WEB else base
 
+    /**
+     * 4000043（RJ 12-26：对话中途打开联网，提示里没有联网）：联网开关和智能体开关一样，在回复开始时按当时的开关算，
+     * 不只在「发送」那一刻算——重新生成、改了再发、长任务接着写都走这里，开了就带上联网工具，关了就去掉。
+     * [chatTurn] = 文字对话（语音不在这里加）。
+     */
+    fun replyTools(chatTurn: Boolean, sendTools: Set<String>?, agentOn: Boolean, webOn: Boolean, webUsable: Boolean): Set<String>? {
+        if (!chatTurn) return null
+        val base = sendTools?.minus(WEB)?.takeIf { it.isNotEmpty() }
+        return withWeb(base, agentOn, webOn, webUsable)
+    }
+
     /** 3.7.6：对话模式下这一轮只带联网工具（用精简提示）。 */
     fun webOnly(agentOn: Boolean, toolNames: List<String>): Boolean = !agentOn && toolNames == listOf(WEB)
 

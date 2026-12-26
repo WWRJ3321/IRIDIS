@@ -144,7 +144,7 @@ class V4000019Test {
         }
         // 全屏玩复用对话网页预览的沙箱（CSP 禁网络、无文件访问）
         val rv = src("app/src/main/java/com/iris/localai/ui/markdown/RichViews.kt")
-        assertTrue(rv.contains("fun SandboxGameView") && rv.contains("HtmlSandbox.document(source, HtmlBlocks.Kind.HTML, allowImages = false)"))
+        assertTrue(rv.contains("fun SandboxGameView") && rv.contains("HtmlSandbox.document(GameLoad.normalize(source), HtmlBlocks.Kind.HTML, allowImages = false)"))
         val scr = src("app/src/main/java/com/iris/localai/ui/v4/MiniGamesScreen.kt")
         assertTrue(scr.contains("BackHandler") && scr.contains("MiniGames.CONTINUE") && scr.contains("R.string.b404_mg_no_model"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/v4/Workshop.kt").contains("onOpenGames"))

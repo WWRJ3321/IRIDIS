@@ -3142,4 +3142,8 @@
     <string name="b704_gone">ファイルがありません</string>
     <string name="b704_game">ミニゲームに保存</string>
     <string name="b704_game_ok">工房 › ミニゲームに保存しました</string>
+    <string name="b701_n13">チャットからミニゲームに保存したWebページが工房で真っ白にならないように</string>
+    <string name="b701_n14">1つの会話では最新の計画カードだけを表示。すべて完了すると下の計画バーは自動で閉じます</string>
+    <string name="b701_n15">チャットでWeb検索をオンにすると、再生成や編集して再送する場合にも使われます（オフも同様）</string>
+    <string name="b701_n16">チャットのファイルカードは種類別のアイコンに。Webページは「ミニゲームに保存」と同じゲームパッドアイコンを使いません</string>
 </resources>

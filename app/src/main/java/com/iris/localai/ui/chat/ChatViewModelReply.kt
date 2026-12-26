@@ -379,7 +379,9 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
                 // 智能体 mode. 2.1.7: voice uses tools too — 智能体 on, or a spoken task (VoiceRouting).
                 val agentOn = c.agent.settings.current.agentMode
                 // r5：手机指令的临时工具只用这一轮（取走即清空）。
-                val oneShot = if (requester == Requester.CHAT) turnTools else null
+                // 4000043：联网开关在这里按当前状态重算（和 agentOn 一样），重新生成 / 改了再发也带上或去掉联网
+                val oneShot = TurnAgent.replyTools(requester == Requester.CHAT, turnTools, agentOn,
+                    c.settings.current.chatWebSearch, webUsable())
                 turnTools = null
                 val viaAgent = when (requester) {
                     // 「帮我打开设置把亮度调最高」 in 对话 mode runs once through the 智能体 (`screen`).

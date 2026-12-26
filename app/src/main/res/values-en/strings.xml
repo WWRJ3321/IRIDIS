@@ -3142,4 +3142,8 @@
     <string name="b704_gone">File is gone</string>
     <string name="b704_game">Save to mini games</string>
     <string name="b704_game_ok">Saved to Workshop › Mini games</string>
+    <string name="b701_n13">Web pages saved to Mini games from a chat no longer open as a blank white screen in the Workshop</string>
+    <string name="b701_n14">A chat now shows only its latest plan card, and the plan bar folds away once every step is done</string>
+    <string name="b701_n15">After turning on Web in a chat, Regenerate and edited messages use it too (and stop using it once it is off)</string>
+    <string name="b701_n16">File cards in a chat show an icon for their type; web pages no longer share the gamepad icon with Save to mini games</string>
 </resources>

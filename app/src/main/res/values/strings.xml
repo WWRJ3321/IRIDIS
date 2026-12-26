@@ -3143,4 +3143,8 @@
     <string name="b704_gone">文件已不在</string>
     <string name="b704_game">存进小游戏</string>
     <string name="b704_game_ok">已存进 工坊 › 小游戏</string>
+    <string name="b701_n13">聊天里存进小游戏的网页，在工坊打开不再白屏</string>
+    <string name="b701_n14">一个对话里只显示最新的一张计划卡；计划全部完成后，底部的计划条自动收起</string>
+    <string name="b701_n15">聊天里打开联网后，重新生成或改了再发也会用上联网（关掉同理）</string>
+    <string name="b701_n16">聊天里的文件卡按类型显示图标，网页文件不再和「存进小游戏」用同一个手柄图标</string>
 </resources>

@@ -118,4 +118,23 @@ object ChatFiles {
     fun textPreviewable(name: String): Boolean = ext(name) in setOf("txt", "md", "markdown", "csv", "json", "log", "xml", "yaml", "yml", "html", "htm", "py", "kt", "js", "ts", "java", "c", "cpp", "h", "sh", "srt")
 
     fun isImage(name: String) = ext(name) in IMAGE_EXT
+
+    /** 4000043：文件卡左侧图标按类型（网页用地球，不再和「存进小游戏」的手柄重复）。纯函数，单测 V4000043Test。 */
+    enum class Kind { WEB, IMAGE, AUDIO, VIDEO, CODE, ARCHIVE, TEXT, OTHER }
+
+    private val AUDIO_EXT = setOf("mp3", "wav", "m4a", "aac", "ogg", "opus", "flac", "amr")
+    private val VIDEO_EXT = setOf("mp4", "mkv", "webm", "mov", "avi", "3gp")
+    private val CODE_EXT = setOf("py", "kt", "kts", "js", "mjs", "ts", "java", "c", "cpp", "cc", "h", "hpp", "sh", "css", "json", "xml", "yaml", "yml", "go", "rs", "swift", "sql")
+    private val ARCHIVE_EXT = setOf("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz")
+
+    fun kindOf(name: String): Kind = when (ext(name)) {
+        "html", "htm", "xhtml", "svg" -> Kind.WEB
+        in IMAGE_EXT -> Kind.IMAGE
+        in AUDIO_EXT -> Kind.AUDIO
+        in VIDEO_EXT -> Kind.VIDEO
+        in CODE_EXT -> Kind.CODE
+        in ARCHIVE_EXT -> Kind.ARCHIVE
+        in DOC_EXT, "log", "srt" -> Kind.TEXT
+        else -> Kind.OTHER
+    }
 }
