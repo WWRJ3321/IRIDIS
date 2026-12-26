@@ -101,8 +101,8 @@ import java.util.Locale
 fun UserMessage(
     message: ChatMessage,
     onEdit: () -> Unit,
-    /** 2.0.x: 「记住这条」 (null = hidden). */
-    onRemember: (() -> Unit)? = null,
+    /** 4000045（#43）：单击气泡 = 编辑后重新发送（null = 单击不做事，如生成中）。长按菜单照旧。 */
+    onTap: (() -> Unit)? = null,
     /** 2.0.x: ‹ › between the versions of this message (and the conversation that followed each). */
     onSwitchVersion: (Int) -> Unit = {},
     /** 「删除」 (null = hidden). */
@@ -133,7 +133,7 @@ fun UserMessage(
                 .background(c.surfaceVariant, IrisRadius.bubbleShape)
                 .combinedClickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, // r4：长按不再留大圆水波影子
-                    onClick = {}, onLongClick = {
+                    onClick = { onTap?.invoke() }, onLongClick = {
                     haptics.perform(FeedbackEvent.LONG_PRESS); menu = true
                 })
                 .padding(horizontal = IrisDimens.space16, vertical = IrisSpace.S),
@@ -148,7 +148,7 @@ fun UserMessage(
             IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { menu = false; translator.translateMessage(message.id, message.content) }
             LocalSelectionActions.current?.onSelectText?.let { open -> IrisMenuItem(I18n.s(R.string.sel335_title), IrisIcons.Copy) { menu = false; open(message.content) } }
             IrisMenuItem(I18n.s(R.string.chat_27a36e), IrisIcons.Edit) { menu = false; onEdit() }
-            if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { menu = false; onRemember() }
+            // 4000045（RJ）：用户消息长按菜单去掉「记住这条」
             if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), IrisIcons.Trash, destructive = true) { menu = false; onDelete() }
         }
     }

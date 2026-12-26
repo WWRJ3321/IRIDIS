@@ -70,7 +70,7 @@ class V4000044Test {
             for (k in listOf("b701_n17", "b705_run_big", "b705_run_fail", "b705_run_gone")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
             assertTrue(dir, Regex("name=\"b705_run_big\">[^<]*%1\\\$s").containsMatchIn(xml))
         }
-        assertTrue(File(root, "app/build.gradle.kts").readText().contains("versionCode = 4000044"))
+        assertTrue(Regex("versionCode = (\\d+)").find(File(root, "app/build.gradle.kts").readText())!!.groupValues[1].toInt() >= 4000044) // 第6包：放宽
         assertTrue(File(root, "CHANGELOG.md").readText().substringBefore("## 4.0.0 Beta6").contains("4000044（Beta7 第5包）"))
     }
 }

@@ -3150,4 +3150,5 @@
     <string name="b705_run_fail">Couldn\'t read this page, or it\'s empty.</string>
     <string name="b705_run_gone">The page stopped running and was closed.</string>
     <string name="b701_n17">Web pages the agent sends you now run full screen in the app with one tap (same safe sandbox as Mini games), no more source view or jumping to a browser</string>
+    <string name="b701_n18">Tap your own message to edit and resend it; when you leave editing, any unsent text you had in the input box comes back. \"Remember this\" is gone from the long-press menu</string>
 </resources>

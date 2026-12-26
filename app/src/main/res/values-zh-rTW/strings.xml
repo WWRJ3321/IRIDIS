@@ -3150,4 +3150,5 @@
     <string name="b705_run_fail">網頁讀不出來或是空的，無法執行</string>
     <string name="b705_run_gone">網頁執行中斷了，已關閉</string>
     <string name="b701_n17">智慧體傳來的網頁檔案，點一下就在 App 裡全螢幕執行（和小遊戲同一個安全沙箱），不用再看原始碼或跳到瀏覽器</string>
+    <string name="b701_n18">點一下自己傳的訊息就能直接改了再傳；退出編輯時，輸入框裡原本沒傳的字會放回去。長按選單拿掉「記住這則」</string>
 </resources>

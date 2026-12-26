@@ -293,6 +293,8 @@ private fun ChatScreenContent(
     val draft by vm.draft.collectAsStateWithLifecycle()
     LaunchedEffect(draft) { draft?.let { input = if (vm.draftAppend) ShareDraft.merge(input, it) else it; vm.setDraft(null) } }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    // 4000045（#43）：进编辑前输入框里没发的草稿，退出编辑 / 改完发出后放回
+    var draftBeforeEdit by rememberSaveable { mutableStateOf<String?>(null) }
     // 2.0.x: 「记住这条」 dialog for this message (null = closed).
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
     var deletingMsg by remember { mutableStateOf<ChatMessage?>(null) }
@@ -691,8 +693,12 @@ private fun ChatScreenContent(
                                 if (m.role == Role.USER) {
                                     UserMessage(
                                         m,
-                                        onEdit = { editingId = m.id; input = m.content; scope.launch { delay(50); runCatching { inputFocus.requestFocus() } } },
-                                        onRemember = { remembering = m },
+                                        onEdit = { draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; input = m.content; scope.launch { delay(50); runCatching { inputFocus.requestFocus() } } },
+                                        // 4000045（#43）：单击 = 编辑后重新发送；生成中 / 已在改这条时单击不做事
+                                        onTap = if (EditDraft.tapEdits(ui.isGenerating, editingId, m.id)) ({
+                                            draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; input = m.content
+                                            scope.launch { delay(50); runCatching { inputFocus.requestFocus() } }
+                                        }) else null,
                                         onSwitchVersion = { v -> vm.switchVersion(m.id, v) },
                                         onDelete = { deletingMsg = m },
                                     )
@@ -719,6 +725,7 @@ private fun ChatScreenContent(
                                         onShowPrompt = { promptView = m.id },
                                         // 2.0.x: edit the reply in place (same composer edit mode as a user message).
                                         onEdit = {
+                                            draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit)
                                             editingId = m.id
                                             input = ThinkParser.parse(m.content).answer
                                             scope.launch { delay(50); runCatching { inputFocus.requestFocus() } }
@@ -972,7 +979,9 @@ private fun ChatScreenContent(
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
                             ComposerTray.dismiss()
-                            input = ""
+                            // 4000045：改完发出后把进编辑前的草稿放回
+                            input = if (id != null) EditDraft.restore(draftBeforeEdit) else ""
+                            if (id != null) draftBeforeEdit = null
                             editingId = null
                         }
                     },
@@ -983,10 +992,10 @@ private fun ChatScreenContent(
                         if (vm.send(input, pending, refs, interrupt = true)) {
                             pending = emptyList(); refs = emptyList()
                             feedback.perform(FeedbackEvent.SEND)
-                            hideKeyboard(); input = ""; editingId = null
+                            hideKeyboard(); input = if (editingId != null) EditDraft.restore(draftBeforeEdit) else ""; draftBeforeEdit = null; editingId = null
                         }
                     },
-                    onCancelEdit = { editingId = null; input = "" },
+                    onCancelEdit = { editingId = null; input = EditDraft.restore(draftBeforeEdit); draftBeforeEdit = null }, // 4000045：✕ 退出编辑放回原草稿
                     onToggleThinking = { vm.toggleThinking(!vm.state.value.deepThinking) },
                     onThinkLevel = { vm.setThinkLevel(it) },
                     onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictOrig = input; com.iris.localai.voice.DictationText.splitAt(input, com.iris.localai.ui.chat.ComposerCursor.start, com.iris.localai.ui.chat.ComposerCursor.end).let { (b, t) -> dictBase = b; dictTail = t }; if (settings.dictationPolish) com.iris.localai.voice.WordFix.preload(context); vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
