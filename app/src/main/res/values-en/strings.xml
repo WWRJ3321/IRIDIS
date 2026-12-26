@@ -3146,4 +3146,8 @@
     <string name="b701_n14">A chat now shows only its latest plan card, and the plan bar folds away once every step is done</string>
     <string name="b701_n15">After turning on Web in a chat, Regenerate and edited messages use it too (and stop using it once it is off)</string>
     <string name="b701_n16">File cards in a chat show an icon for their type; web pages no longer share the gamepad icon with Save to mini games</string>
+    <string name="b705_run_big">This page is too large (%1$s) to run in the app. Share it to a browser instead.</string>
+    <string name="b705_run_fail">Couldn\'t read this page, or it\'s empty.</string>
+    <string name="b705_run_gone">The page stopped running and was closed.</string>
+    <string name="b701_n17">Web pages the agent sends you now run full screen in the app with one tap (same safe sandbox as Mini games), no more source view or jumping to a browser</string>
 </resources>

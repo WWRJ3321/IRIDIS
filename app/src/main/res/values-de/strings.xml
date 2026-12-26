@@ -3146,4 +3146,8 @@
     <string name="b701_n14">Ein Chat zeigt nur noch die neueste Plankarte; die Planleiste klappt ein, sobald alle Schritte erledigt sind</string>
     <string name="b701_n15">Nach dem Einschalten von Web nutzen auch Neu erzeugen und bearbeitete Nachrichten die Websuche (ausgeschaltet entsprechend nicht)</string>
     <string name="b701_n16">Dateikarten im Chat zeigen ein Symbol je Dateityp; Webseiten teilen sich das Gamepad-Symbol nicht mehr mit „Als Minispiel speichern“</string>
+    <string name="b705_run_big">Die Seite ist zu groß (%1$s), um sie in der App auszuführen. Teile sie stattdessen mit einem Browser.</string>
+    <string name="b705_run_fail">Die Seite konnte nicht gelesen werden oder ist leer.</string>
+    <string name="b705_run_gone">Die Seite wurde unterbrochen und geschlossen.</string>
+    <string name="b701_n17">Vom Agenten gesendete Webseiten laufen jetzt per Tippen im Vollbild in der App (gleiche sichere Sandbox wie Minispiele) – kein Quelltext, kein Browserwechsel mehr</string>
 </resources>

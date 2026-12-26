@@ -320,6 +320,47 @@ fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () ->
     }
 }
 
+/**
+ * 4000044：聊天里智能体发来的网页文件（html / htm），点文件卡在 App 内全屏直接运行。
+ * 用的就是工坊小游戏那一套 [SandboxGameView]（CSP 禁网络、base https://iridis.local/、0.4 秒兜底加载、
+ * 2.5 秒没「页面完成」重载一次）。关闭按钮 / 系统返回键收起，WebView 随对话框离场销毁。
+ * [onSaveGame] 不为空时顶栏多一个「存进小游戏」。RJ 12-26。
+ */
+@Composable
+fun HtmlFileRunner(title: String, source: String, onDismiss: () -> Unit, onGone: () -> Unit, onSaveGame: (suspend () -> Boolean)? = null) {
+    val c = Iris.colors
+    val scope = rememberCoroutineScope()
+    var note by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // 同 HtmlFullscreen：转屏后把对话框窗口重新撑满屏幕
+        val cfg = LocalConfiguration.current
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        LaunchedEffect(cfg.screenWidthDp, cfg.screenHeightDp, cfg.orientation) {
+            dialogWindow?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space4), verticalAlignment = Alignment.CenterVertically) {
+                PressableIcon(IrisIcons.Close, I18n.s(R.string.ui_b15d91), tint = c.text, onClick = onDismiss)
+                Text(
+                    note ?: title, color = if (note != null) c.textSecondary else c.text, fontSize = IrisFontSize.M,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                if (onSaveGame != null) CardAction(IrisIcons.Game, I18n.s(R.string.b704_game)) {
+                    if (saving) return@CardAction
+                    saving = true
+                    scope.launch {
+                        val ok = runCatching { onSaveGame() }.getOrDefault(false)
+                        note = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+                        saving = false
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) { SandboxGameView(source, Modifier.fillMaxSize(), onGone = onGone) }
+        }
+    }
+}
+
 private fun blocked() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
 /**

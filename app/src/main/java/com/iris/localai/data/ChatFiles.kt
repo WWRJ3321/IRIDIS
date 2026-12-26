@@ -119,6 +119,33 @@ object ChatFiles {
 
     fun isImage(name: String) = ext(name) in IMAGE_EXT
 
+    /**
+     * 4000044：文件卡点一下做什么。网页（html / htm）在 App 内全屏运行（同工坊小游戏的沙箱）；
+     * 图片和文本照旧预览；其余交给别的应用打开。纯函数，单测 V4000044Test。
+     */
+    enum class Tap { RUN, PREVIEW, EXTERNAL }
+
+    private val RUN_EXT = setOf("html", "htm")
+
+    fun runsInApp(name: String): Boolean = ext(name) in RUN_EXT
+
+    fun tapAction(name: String): Tap = when {
+        runsInApp(name) -> Tap.RUN
+        isImage(name) || textPreviewable(name) -> Tap.PREVIEW
+        else -> Tap.EXTERNAL
+    }
+
+    /** 能直接运行的网页最大字节数（再大就提示，不硬塞进 WebView 白屏）。 */
+    const val RUN_MAX_BYTES: Long = 5L * 1024 * 1024
+
+    enum class RunCheck { OK, EMPTY, TOO_BIG }
+
+    fun runCheck(size: Long): RunCheck = when {
+        size <= 0L -> RunCheck.EMPTY
+        size > RUN_MAX_BYTES -> RunCheck.TOO_BIG
+        else -> RunCheck.OK
+    }
+
     /** 4000043：文件卡左侧图标按类型（网页用地球，不再和「存进小游戏」的手柄重复）。纯函数，单测 V4000043Test。 */
     enum class Kind { WEB, IMAGE, AUDIO, VIDEO, CODE, ARCHIVE, TEXT, OTHER }
 

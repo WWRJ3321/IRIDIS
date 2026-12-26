@@ -3147,4 +3147,8 @@
     <string name="b701_n14">一个对话里只显示最新的一张计划卡；计划全部完成后，底部的计划条自动收起</string>
     <string name="b701_n15">聊天里打开联网后，重新生成或改了再发也会用上联网（关掉同理）</string>
     <string name="b701_n16">聊天里的文件卡按类型显示图标，网页文件不再和「存进小游戏」用同一个手柄图标</string>
+    <string name="b705_run_big">网页太大（%1$s），没法在 App 里直接运行，可以分享给浏览器打开</string>
+    <string name="b705_run_fail">网页读不出来或是空的，没法运行</string>
+    <string name="b705_run_gone">网页运行中断了，已关闭</string>
+    <string name="b701_n17">智能体发来的网页文件，点一下就在 App 里全屏运行（和小游戏同一个安全沙箱），不用再看源码或跳到浏览器</string>
 </resources>
