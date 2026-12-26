@@ -3135,4 +3135,11 @@
     <string name="b701_n6">Werkzeugkasten-Einträge bleiben an ihrem Platz; das schwebende Fenster zeigt „An“, solange es läuft</string>
     <string name="b701_n7">Erneutes Tippen auf das gewählte Bildmodell setzt Schritte und CFG nicht mehr zurück; Modellwechsel lässt sich rückgängig machen</string>
     <string name="b701_n8">Bildmodelle laden jetzt auch von ModelScope, in Festlandchina deutlich schneller (außer NPU-Version)</string>
+    <string name="b701_n9">Lange Antworten (z. B. viel Code) stoppen jetzt, wenn der Kontext fast voll ist, statt abzustürzen (Gemma und andere LiteRT-Modelle)</string>
+    <string name="b701_n10">Sätze wie „soll auf dem Handy laufen“ starten nicht mehr die Handysteuerung</string>
+    <string name="b701_n11">Der Agent kann Dateien aus dem Arbeitsbereich direkt in den Chat schicken: öffnen, teilen, Webseiten als Minispiel speichern</string>
+    <string name="b701_n12">Diktierter Text landet an der Cursorposition und ersetzt markierten Text, statt immer ans Ende zu kommen</string>
+    <string name="b704_gone">Datei nicht mehr vorhanden</string>
+    <string name="b704_game">Als Minispiel speichern</string>
+    <string name="b704_game_ok">Unter Werkstatt › Minispiele gespeichert</string>
 </resources>

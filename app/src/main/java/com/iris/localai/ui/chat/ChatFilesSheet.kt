@@ -245,3 +245,51 @@ private fun PreviewDialog(f: Found, onDismiss: () -> Unit, onExternal: () -> Uni
         }
     }
 }
+
+/**
+ * 4000043：智能体 send_file 发来的文件，画在步骤卡里。点一下预览（文本 / 图片，可用其他应用打开），
+ * 右边分享；网页（html）多一个「存进小游戏」，到 工坊 › 小游戏 里直接玩。RJ 12-26。
+ */
+@Composable
+internal fun StepFileCard(path: String) {
+    val ctx = LocalContext.current
+    val c = Iris.colors
+    val name = ChatFiles.nameOf(path)
+    val ref = remember(path) { ChatFiles.Ref(name, path, ChatFiles.Group.WORKSPACE, ChatFiles.Origin.GENERATED, "", 0L) }
+    val found by produceState<Found?>(null, path) { value = withContext(Dispatchers.IO) { resolve(ctx, ref)?.takeIf { it.isFile }?.let { Found(ref, it) } } }
+    var preview by remember { mutableStateOf<Found?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val html = ChatFiles.ext(name) in setOf("html", "htm")
+    Row(
+        Modifier.padding(start = IrisDimens.space24, top = IrisDimens.space6).fillMaxWidth()
+            .clip(IrisRadius.smallShape).background(c.surface)
+            .clickable(enabled = found != null) {
+                val f = found ?: return@clickable
+                if (ChatFiles.isImage(name) || ChatFiles.textPreviewable(name)) preview = f
+                else if (!openExternal(ctx, f)) message = I18n.s(R.string.b370_files_open_fail)
+            }
+            .padding(start = IrisDimens.space12, top = IrisDimens.space4, bottom = IrisDimens.space4, end = IrisDimens.space4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(if (html) IrisIcons.Game else IrisIcons.FileText, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(IrisDimens.space8))
+        Column(Modifier.weight(1f)) {
+            Text(name, style = IrisType.row, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(found?.let { Format.bytes(it.file.length()) } ?: I18n.s(R.string.b704_gone), style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1)
+        }
+        val f = found
+        if (f != null && html) PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game), size = 40.dp, iconSize = 20.dp) {
+            val ok = runCatching {
+                val text = f.file.readText()
+                com.iris.localai.ui.v4.MiniGameSave.store(ctx, text, name.substringBeforeLast('.'))
+            }.isSuccess
+            message = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+        }
+        if (f != null) PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { share(ctx, f) }
+    }
+    preview?.let { pf -> PreviewDialog(pf, onDismiss = { preview = null }, onExternal = { if (!openExternal(ctx, pf)) message = I18n.s(R.string.b370_files_open_fail) }) }
+    message?.let { m ->
+        IrisDialog(onDismiss = { message = null }, title = m, confirmText = I18n.s(R.string.b370_notice_ok), onConfirm = { message = null }, dismissText = null)
+    }
+}
+

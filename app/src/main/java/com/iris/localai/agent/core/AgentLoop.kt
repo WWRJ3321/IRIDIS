@@ -36,6 +36,8 @@ data class AgentStep(
     val plan: Plan? = null,
     /** workspace-relative pictures the step made (generate_image), drawn as thumbnails. */
     val images: List<String> = emptyList(),
+    /** 4000043：send_file 发给用户的工作区文件（相对路径），画成文件卡（打开 / 分享 / 存进小游戏）。 */
+    val files: List<String> = emptyList(),
 )
 
 /**
@@ -559,7 +561,7 @@ class AgentLoop(
                             )
                         }
                     }
-                    update(step.copy(result = result.summary, status = status, detail = result.output, plan = result.plan, images = result.images))
+                    update(step.copy(result = result.summary, status = status, detail = result.output, plan = result.plan, images = result.images, files = result.files))
                     // the model's own text (cut at the end of its call), not a rewritten
                     // canonical block: it matches what the engine decoded, so the KV cache is kept.
                     msgs += PromptMessage(PromptMessage.ASSISTANT, rawCall(answer, call))

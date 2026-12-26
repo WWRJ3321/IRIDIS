@@ -97,6 +97,7 @@ object ChatFiles {
             val steps = m.agentSteps + m.versions.flatMap { it.agentSteps }
             for (s in steps) {
                 for (img in s.images) put(Ref(nameOf(img), img, Group.IMAGE, Origin.GENERATED, m.id, m.createdAt))
+                for (fp in s.files) put(Ref(nameOf(fp), fp, generatedGroup(fp), Origin.GENERATED, m.id, m.createdAt))
                 writtenPath(s.tool, s.args)?.let { p -> put(Ref(nameOf(p), p, generatedGroup(p), Origin.GENERATED, m.id, m.createdAt)) }
             }
             if (m.role == Role.ASSISTANT) for (mt in MD_IMAGE.findAll(m.content)) {

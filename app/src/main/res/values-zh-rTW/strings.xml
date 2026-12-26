@@ -3135,4 +3135,11 @@
     <string name="b701_n6">工具箱的入口位置固定不再換位；懸浮窗開著時另顯示「已開啟」</string>
     <string name="b701_n7">再點一下已選的生圖模型不再把調過的步數和 CFG 復位；換模型時可復原</string>
     <string name="b701_n8">生圖模型改從魔搭下載，國內速度更快（NPU 版除外）</string>
+    <string name="b701_n9">長回覆（例如寫一大段程式碼）快把上下文寫滿時自動停下，不再閃退（Gemma 等 LiteRT 模型）</string>
+    <string name="b701_n10">只說「能在手機上執行」之類的話不再被當成操控手機</string>
+    <string name="b701_n11">智慧體可以把工作區裡的檔案直接發到聊天裡，能開啟、分享，網頁還能存進小遊戲</string>
+    <string name="b701_n12">語音輸入的字插在游標處，選取一段就取代那段，不再一律接在末尾</string>
+    <string name="b704_gone">檔案已不在</string>
+    <string name="b704_game">存進小遊戲</string>
+    <string name="b704_game_ok">已存進 工坊 › 小遊戲</string>
 </resources>

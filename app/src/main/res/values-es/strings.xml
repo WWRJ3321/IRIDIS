@@ -3135,4 +3135,11 @@
     <string name="b701_n6">Las entradas de la caja de herramientas ya no cambian de sitio; la ventana flotante muestra «Activado» mientras funciona</string>
     <string name="b701_n7">Volver a tocar el modelo seleccionado ya no restablece pasos y CFG; el cambio de modelo se puede deshacer</string>
     <string name="b701_n8">Los modelos de imagen también se descargan de ModelScope, mucho más rápido en China continental (salvo la versión NPU)</string>
+    <string name="b701_n9">Las respuestas largas (como mucho código) ahora se detienen cuando el contexto está casi lleno en lugar de cerrarse (Gemma y otros modelos LiteRT)</string>
+    <string name="b701_n10">Frases como «que funcione en el móvil» ya no activan el control del teléfono</string>
+    <string name="b701_n11">El agente puede enviar un archivo del espacio de trabajo al chat: abrirlo, compartirlo y guardar páginas web como minijuegos</string>
+    <string name="b701_n12">El texto dictado va donde está el cursor y reemplaza lo seleccionado, en vez de ir siempre al final</string>
+    <string name="b704_gone">El archivo ya no está</string>
+    <string name="b704_game">Guardar en minijuegos</string>
+    <string name="b704_game_ok">Guardado en Taller › Minijuegos</string>
 </resources>

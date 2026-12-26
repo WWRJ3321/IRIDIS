@@ -409,6 +409,27 @@ internal fun progressNote(rel: String, readTo: Int, total: Int, times: Int): Str
     append("这行提示不是文件内容。]")
 }
 
+/** 4000043 send_file：把工作区文件发到聊天里（文件卡），模型不用再把整个文件贴一遍。RJ 12-26。 */
+object SendFileTool : AgentTool {
+    override val group = ToolGroup.FILES
+    override val name = "send_file"
+    override val label = "发给用户"
+    override val description = "把工作区文件发到聊天里"
+    override val promptLine = "send_file(path): give a workspace file to the user as a card (open/share); use it when the user wants the file, never paste a long file"
+    override val risk = ToolRisk.READ
+
+    override fun run(args: JsonObject, env: ToolEnv): ToolResult {
+        val path = Args.str(args, "path", "file", "file_path", "filename", "name") ?: throw IllegalArgumentException("缺少参数 path")
+        val t = env.target(path)
+        if (t !is AgentPaths.Workspace) return ToolResult(false, "Error: only files in the workspace can be sent", "只能发工作区里的文件")
+        val f = env.sandbox.resolve(t.path)
+        if (f.isDirectory) return ToolResult(false, "Error: $path is a folder; send one file", "是文件夹")
+        if (!f.isFile) return notFound(path, env)
+        val rel = env.sandbox.relative(f)
+        return ToolResult(true, "Sent to the user as a file card: $rel. Do not paste its content; tell the user in one short line.", "已发给你：${f.name}", files = listOf(rel))
+    }
+}
+
 /** write：新建 / 覆盖 / 追加（append=true）工作区文件；覆盖前备份，可撤销。config/ 只读。 */
 object WriteTool : AgentTool {
     override val group = ToolGroup.FILES

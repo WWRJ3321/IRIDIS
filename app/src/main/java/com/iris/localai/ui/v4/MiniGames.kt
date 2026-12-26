@@ -188,3 +188,11 @@ class MiniGameStore(private val dir: File) {
 
     fun read(id: String): String? = if (MiniGames.validId(id)) html(id).takeIf { it.isFile }?.readText() else null
 }
+
+/** 4000043：聊天里的网页文件存进 工坊 › 小游戏（和工坊同一个目录）。 */
+internal object MiniGameSave {
+    fun store(ctx: android.content.Context, html: String, title: String) {
+        val store = MiniGameStore(File(ctx.applicationContext.filesDir, MiniGames.DIR))
+        store.save(html, MiniGames.titleFor(html, title, title), title, System.currentTimeMillis())
+    }
+}

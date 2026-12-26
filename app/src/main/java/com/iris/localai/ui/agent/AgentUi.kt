@@ -232,6 +232,8 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
                 step.images.take(4).forEach { if (big) ImageThumbnail(it, 168.dp) else ImageThumbnail(it) }
             }
         }
+        // 4000043：send_file 发来的文件 → 文件卡（打开 / 分享 / 网页存进小游戏）
+        step.files.take(4).forEach { com.iris.localai.ui.chat.StepFileCard(it) }
         if (plan != null) ScrollSafeFold(open) {
             Column(Modifier.padding(top = IrisDimens.space6).fillMaxWidth()) {
                 if (plan.title.isNotBlank()) Text(plan.title, style = IrisType.labelSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -341,7 +341,7 @@ class V3070101Test {
     }
 
     @Test fun toolSetIsTheSplitEleven() {
-        assertEquals(listOf("list", "read", "write", "edit", "tidy", "memory", "plan", "web", "screen", "skill", "generate_image", "calculator"), AgentTools.all.map { it.name })
+        assertEquals(listOf("list", "read", "write", "edit", "tidy", "memory", "plan", "web", "screen", "skill", "generate_image", "calculator", "send_file"), AgentTools.all.map { it.name })
         assertFalse(CalculatorTool.defaultEnabled)
         assertFalse(AgentSettings().isEnabled(CalculatorTool))
         assertTrue(AgentTools.all.none { it.name == "activate" })

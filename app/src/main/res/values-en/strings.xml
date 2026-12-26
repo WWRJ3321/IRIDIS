@@ -3135,4 +3135,11 @@
     <string name="b701_n6">Toolbox entries stay in place; the floating window shows \"On\" while it runs</string>
     <string name="b701_n7">Tapping the selected image model again no longer resets your steps and CFG; switching models can be undone</string>
     <string name="b701_n8">Image models now download from ModelScope too, much faster in mainland China (except the NPU version)</string>
+    <string name="b701_n9">Long replies (like a big block of code) now stop when the context is nearly full instead of crashing (Gemma and other LiteRT models)</string>
+    <string name="b701_n10">Saying things like \"should run on a phone\" no longer hands the chat to phone control</string>
+    <string name="b701_n11">The agent can send a workspace file straight into the chat: open or share it, and save web pages as mini games</string>
+    <string name="b701_n12">Dictated text goes where the cursor is and replaces any selected text, instead of always going at the end</string>
+    <string name="b704_gone">File is gone</string>
+    <string name="b704_game">Save to mini games</string>
+    <string name="b704_game_ok">Saved to Workshop › Mini games</string>
 </resources>

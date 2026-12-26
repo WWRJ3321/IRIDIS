@@ -57,6 +57,8 @@ data class ToolResult(
     val images: List<String> = emptyList(),
     /** 3.7.1 read：交给模型看的图片（本机绝对路径），跟着这次工具结果进提示（只在能看图的模型上）。 */
     val seeImages: List<String> = emptyList(),
+    /** 4000043 send_file：发给用户看的工作区文件（相对路径），步骤卡上画成文件卡。 */
+    val files: List<String> = emptyList(),
 )
 
 /** Everything a tool touches, injected so the tools stay testable on the JVM. */
@@ -638,7 +640,7 @@ object AgentTools {
     val all: List<AgentTool> = listOf(
         // 3.7.1 拆开版：list · read · write · edit · tidy · web · plan · skill · screen · generate_image（+ memory、calculator、mcp_*）；删 activate
         ListTool, ReadTool, WriteTool, EditTool, TidyTool, MemoryTool, PlanTool, WebTool,
-        ScreenTool, SkillTool, GenerateImageTool, CalculatorTool,
+        ScreenTool, SkillTool, GenerateImageTool, CalculatorTool, SendFileTool,
     )
 
     /**

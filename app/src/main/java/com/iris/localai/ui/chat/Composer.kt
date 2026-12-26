@@ -103,6 +103,15 @@ import com.iris.localai.ui.theme.chatScaled
 import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 
+/** 4000043：输入框当前的光标 / 选区，按住说话时把字插到这里。外部改字后由 [caret] 指定新光标。 */
+internal object ComposerCursor {
+    @Volatile var start = -1
+    @Volatile var end = -1
+    /** 下一次外部改字（听写）后光标放在哪（null = 末尾）。 */
+    @Volatile var caret: Int? = null
+    fun caretFor(len: Int): Int = (caret ?: len).coerceIn(0, len)
+}
+
 data class ComposerState(
     val text: String,
     val editing: Boolean,
@@ -465,7 +474,8 @@ fun Composer(
                 // puts the cursor after the last character instead of leaving it at the start.
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
                 val fieldValue = if (tfv.text == state.text) tfv
-                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))
+                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(ComposerCursor.caretFor(state.text.length)))
+                androidx.compose.runtime.SideEffect { if (tfv !== fieldValue) { tfv = fieldValue; ComposerCursor.caret = null }; ComposerCursor.start = fieldValue.selection.min; ComposerCursor.end = fieldValue.selection.max }
                 // 3.0.1 r3：系统「粘贴」浮条跟着输入框走，键盘收起 / 打字 / 失焦时收掉（见 FieldToolbar）。
                 val sysToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
                 val fieldToolbar = remember(sysToolbar) { FieldToolbar(sysToolbar) }
@@ -487,6 +497,7 @@ fun Composer(
                     value = fieldValue,
                     onValueChange = { v ->
                         tfv = v; typedText = v.text
+                        ComposerCursor.start = v.selection.min; ComposerCursor.end = v.selection.max; ComposerCursor.caret = null
                         if (v.text != state.text) {
                             // 3.5.7：自己动手改字（键盘 / 手写 / 删字）时，语音特效立刻收掉，不留方块
                             if (glitch.active()) glitch.reset()

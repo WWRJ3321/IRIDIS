@@ -252,21 +252,27 @@ private fun ChatScreenContent(
     var input by rememberSaveable { mutableStateOf("") }
     // 2.7.0 边说边出字：按住说话时输入框原有内容 + 识别中的文字（null = 不在听写）。
     var dictBase by remember { mutableStateOf<String?>(null) }
+    // 4000043：光标后面的原文（听写插在光标处）和按下时的整段原文（取消时还原）
+    var dictTail by remember { mutableStateOf("") }
+    var dictOrig by remember { mutableStateOf<String?>(null) }
     val dictPartial by vm.dictation.partial.collectAsState()
     // 3.0 逐字打出：新识别出的字一个个出现（落后多时加速），识别改写前文时从共同前缀接着打。
     LaunchedEffect(dictPartial) {
         val b = dictBase; val p = dictPartial
         if (b != null && p != null) {
-            val target = com.iris.localai.voice.DictationText.join(b, p)
-            var cur = input.take(input.commonPrefixWith(target).length)
+            val tail = dictTail
+            fun show(t: String) { com.iris.localai.ui.chat.ComposerCursor.caret = t.length; input = t + tail }
+            val target = com.iris.localai.voice.DictationText.head(b, p, tail)
+            val now = if (tail.isNotEmpty() && input.endsWith(tail)) input.dropLast(tail.length) else input
+            var cur = now.take(now.commonPrefixWith(target).length)
             if (cur.length < b.length.coerceAtMost(target.length)) cur = target.take(b.length.coerceAtMost(target.length))
-            input = cur
+            show(cur)
             while (cur.length < target.length) {
                 val behind = target.length - cur.length
                 val step = if (behind > 24) 3 else if (behind > 10) 2 else 1
                 var n = (cur.length + step).coerceAtMost(target.length)
                 if (n < target.length && Character.isHighSurrogate(target[n - 1])) n++
-                cur = target.take(n); input = cur
+                cur = target.take(n); show(cur)
                 kotlinx.coroutines.delay(if (behind > 10) 16L else 32L)
             }
         }
@@ -926,7 +932,7 @@ private fun ChatScreenContent(
                         if (TurnRefs.needsAgent(refs, agentSettings.agentMode)) { vm.setAgentMode(true); vm.showNotice(ComposerText.AGENT_FOR_REF) }
                     },
                     onRemoveRef = { r -> refs = refs - r },
-                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); dictBase?.let { input = it }; dictBase = null } },
+                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); (dictOrig ?: dictBase)?.let { com.iris.localai.ui.chat.ComposerCursor.caret = null; input = it }; dictBase = null; dictOrig = null; dictTail = "" } },
                     // 3.6.2（RJ 12-13「默认用系统，长按才用我们的」）：点 = 系统相机 / 系统相册，长按 = 自带的
                     onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
                     onPickPhotos = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else systemPhotos() },
@@ -981,12 +987,13 @@ private fun ChatScreenContent(
                     onCancelEdit = { editingId = null; input = "" },
                     onToggleThinking = { vm.toggleThinking(!vm.state.value.deepThinking) },
                     onThinkLevel = { vm.setThinkLevel(it) },
-                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictBase = input; if (settings.dictationPolish) com.iris.localai.voice.WordFix.preload(context); vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
+                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictOrig = input; com.iris.localai.voice.DictationText.splitAt(input, com.iris.localai.ui.chat.ComposerCursor.start, com.iris.localai.ui.chat.ComposerCursor.end).let { (b, t) -> dictBase = b; dictTail = t }; if (settings.dictationPolish) com.iris.localai.voice.WordFix.preload(context); vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
                     onHoldToTalkEnd = {
                         if (listening) {
                             listening = false
                             transcribing = true
                             val base = dictBase ?: input
+                            val tail = if (dictBase != null) dictTail else ""
                             val shown = dictPartial
                             scope.launch {
                                 val text = try {
@@ -1000,12 +1007,14 @@ private fun ChatScreenContent(
                                 } finally {
                                     transcribing = false
                                 }
-                                dictBase = null
+                                dictBase = null; dictOrig = null; dictTail = ""
                                 // 定稿：整段识别结果替换实时文字；整段没认出时保留实时文字。
                                 val raw = com.iris.localai.voice.DictationText.pickFinal(text, shown)
                                 // 4.0.0 Beta3：先按常用词库改同音错字（几毫秒，不用模型；词库没加载好就跳过），再去语气词、补标点
                                 val fixed = if (settings.dictationPolish) com.iris.localai.voice.WordFix.fixIfReady(raw, com.iris.localai.voice.Hotwords.parse(settings.asrHotwords)) else raw
-                                input = com.iris.localai.voice.DictationText.join(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(fixed) else raw)
+                                val head = com.iris.localai.voice.DictationText.head(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(fixed) else raw, tail)
+                                com.iris.localai.ui.chat.ComposerCursor.caret = head.length
+                                input = head + tail
                             }
                         }
                     },

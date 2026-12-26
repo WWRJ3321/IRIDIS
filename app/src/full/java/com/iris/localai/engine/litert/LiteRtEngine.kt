@@ -16,6 +16,7 @@ import com.iris.localai.engine.load.LoadTelemetry
 import com.iris.localai.engine.resources.NativeThreadPolicy
 import com.iris.localai.engine.resources.ThermalGovernor
 import com.iris.localai.util.VisionModels
+import com.iris.localai.util.TokenEstimator
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
@@ -292,6 +293,10 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 var chars = 0
                 var thinking = false
                 var failure: Throwable? = null
+                // 上下文写满前先停：LiteRT-LM 的 KV 写满会在原生层直接崩掉整个 App（长代码回复两次同处闪退）。
+                val ctxBudget = LiteRtCtxGuard.budget(maxTokens, history.sumOf { TokenEstimator.message(it.content) })
+                var outTokens = 0
+                ctxFull = false
                 live = conv
                 val finished = CompletableDeferred<Unit>()
                 ThermalGovernor.beginReply()
@@ -302,6 +307,12 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                         if (firstTokenAt == 0L) firstTokenAt = System.currentTimeMillis()
                         emitted = true
                         chars += s.length
+                        outTokens += TokenEstimator.estimate(s)
+                        if (!ctxFull && outTokens >= ctxBudget) {
+                            ctxFull = true
+                            android.util.Log.w("IrisGen", "litert: context nearly full ($outTokens/$ctxBudget out of $maxTokens), stopping before the KV cache overflows")
+                            Thread { runCatching { conv.cancelProcess() } }.start() // not from inside the runtime's callback
+                        }
                         ThermalGovernor.pace()
                         trySend(GenEvent.Piece(s))
                     }
@@ -345,7 +356,8 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 val end = System.currentTimeMillis()
                 val bench = runCatching { conv.getBenchmarkInfo() }.getOrNull()
                 val genTokens = bench?.lastDecodeTokenCount?.takeIf { it > 0 } ?: (chars / 3)
-                val hitLimit = params.maxNewTokens in 1..genTokens
+                val hitLimit = params.maxNewTokens in 1..genTokens || ctxFull
+                if (ctxFull) { runCatching { conversation?.close() }; conversation = null; conversationKey = null; conversationHistory = null }
                 Triple(
                     if (hitLimit) StopReason.MAX_TOKENS else StopReason.END,
                     GenerationStats(
@@ -365,6 +377,13 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 if (t is CancellationException) throw t
                 val m = rootMessage(t)
                 when {
+                    ctxFull -> {
+                        // the window is full: drop this conversation so the next turn is rebuilt (and trimmed) from history.
+                        runCatching { conversation?.close() }
+                        conversation = null
+                        conversationKey = null
+                        Triple(StopReason.MAX_TOKENS, null, null)
+                    }
                     "cancel" in m.lowercase() -> {
                         // a soft stop (the agent cut a finished tool call, or the user's stop
                         // button) keeps the conversation and its KV cache: the next turn that extends
@@ -405,6 +424,7 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
     }
 
     @Volatile private var softStop = false
+    @Volatile private var ctxFull = false
 
     override suspend fun resetContext() = withContext(worker) {
         runCatching { conversation?.close() }
@@ -549,5 +569,13 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
 {% endif %}
 {%- endif -%}
 """.trimStart()
+    }
+}
+
+/** 4000042：LiteRT 回复最多还能写多少（估算 token），留出余量，避免 KV 写满原生崩溃。纯函数。 */
+object LiteRtCtxGuard {
+    fun budget(maxTokens: Int, promptTokens: Int): Int {
+        val margin = maxOf(128, maxTokens / 16)
+        return (maxTokens - promptTokens - margin).coerceAtLeast(64)
     }
 }
