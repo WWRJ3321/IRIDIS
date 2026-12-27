@@ -1066,6 +1066,22 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         return true
     }
 
+    /**
+     * 4000046「编辑」（只改字）：只改这条用户消息的文字并存盘，后面的回复和消息全留着，不生成。
+     * 返回是否收下（拒收时调用方不退出编辑，同 [editAndResend]）。
+     */
+    fun editTextOnly(messageId: String, newText: String): Boolean {
+        if (viewingOther()) return false
+        if (busy() || newText.isBlank()) return false
+        val old = conversation.value.messages
+        val next = MessageVersions.editTextOnly(old, messageId, newText) ?: return false
+        if (next === old) return true // 文字没变：直接退出编辑
+        conversation.update { it.copy(messages = next, updatedAt = System.currentTimeMillis()) }
+        measured.update { it - conversation.value.id }
+        persist()
+        return true
+    }
+
     /** 2.0.x: edits an assistant reply in place (no regeneration); the old text stays as a version. */
     fun editAssistant(messageId: String, newText: String): Boolean { // 3.3.4：返回是否收下，拒收时调用方不清空编辑状态
         if (viewingOther()) return false

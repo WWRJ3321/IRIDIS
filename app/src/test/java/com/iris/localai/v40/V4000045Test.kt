@@ -28,7 +28,8 @@ class V4000045Test {
         // ChatScreen：单击和长按「编辑」走同一套（收草稿 → editingId → 填内容 → 聚焦）
         val screen = src("ui/chat/ChatScreen.kt")
         val tap = screen.substringAfter("onTap = if (EditDraft.tapEdits(ui.isGenerating, editingId, m.id)) ({").substringBefore("}) else null")
-        assertTrue(tap.contains("draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; input = m.content"))
+        // 第7包：进编辑时顺带把「编辑｜重发」回到默认
+        assertTrue(tap.contains("draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; editMode = EditMode.DEFAULT; input = m.content"))
         assertTrue(tap.contains("inputFocus.requestFocus()"))
     }
 
@@ -63,7 +64,7 @@ class V4000045Test {
 
     @Test fun version() {
         val g = file("app/build.gradle.kts")
-        assertTrue(g.contains("versionCode = 4000045"))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000045) // 第7包：放宽
         assertTrue(g.contains("versionName = \"4.0.0 Beta7\""))
         assertTrue(file("CHANGELOG.md").contains("4000045（Beta7 第6包）"))
         assertTrue(src("data/UpdateNotes.kt").contains("R.string.b701_n18"))

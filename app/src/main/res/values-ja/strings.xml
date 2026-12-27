@@ -249,7 +249,7 @@
     <string name="chat_4403fc">消去</string>
     <string name="chat_443f46">複数選択</string>
     <string name="chat_d679ae">実行中</string>
-    <string name="chat_27a36e">編集して再送信</string>
+    <string name="chat_27a36e">編集/再送信</string>
     <string name="chat_fff96e">その他の操作</string>
     <string name="chat_48ba23">プロンプトを表示</string>
     <string name="chat_829778">停止しました</string>
@@ -3151,4 +3151,9 @@
     <string name="b705_run_gone">ページの実行が中断されたため閉じました。</string>
     <string name="b701_n17">エージェントが送ったウェブページは、タップするとアプリ内で全画面実行されます（ミニゲームと同じ安全なサンドボックス）。ソース表示やブラウザへの移動は不要に</string>
     <string name="b701_n18">自分のメッセージをタップするとそのまま編集して再送信できます。編集をやめると、入力欄にあった未送信の文字が戻ります。長押しメニューから「これを記憶」を削除</string>
+    <string name="b707_mode_edit">編集</string>
+    <string name="b707_mode_resend">再送信</string>
+    <string name="b707_save_edit">修正を保存</string>
+    <string name="b707_resend">再送信</string>
+    <string name="b701_n19">自分のメッセージを編集するとき「編集」か「再送信」を選べます。編集はその文だけを書き換え、後の返信はすべて残ります。再送信は今まで通り作り直します。長押しメニューの項目名は「編集/再送信」に</string>
 </resources>

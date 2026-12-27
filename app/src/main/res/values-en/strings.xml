@@ -249,7 +249,7 @@
     <string name="chat_4403fc">Clear</string>
     <string name="chat_443f46">Select</string>
     <string name="chat_d679ae">Running</string>
-    <string name="chat_27a36e">Edit and resend</string>
+    <string name="chat_27a36e">Edit/Resend</string>
     <string name="chat_fff96e">More actions</string>
     <string name="chat_48ba23">View prompt</string>
     <string name="chat_829778">Stopped</string>
@@ -3151,4 +3151,9 @@
     <string name="b705_run_gone">The page stopped running and was closed.</string>
     <string name="b701_n17">Web pages the agent sends you now run full screen in the app with one tap (same safe sandbox as Mini games), no more source view or jumping to a browser</string>
     <string name="b701_n18">Tap your own message to edit and resend it; when you leave editing, any unsent text you had in the input box comes back. \"Remember this\" is gone from the long-press menu</string>
+    <string name="b707_mode_edit">Edit</string>
+    <string name="b707_mode_resend">Resend</string>
+    <string name="b707_save_edit">Save edit</string>
+    <string name="b707_resend">Resend</string>
+    <string name="b701_n19">When editing your own message, pick Edit or Resend: Edit only changes that message\'s text and keeps every reply after it; Resend regenerates as before. The long-press menu item is now called Edit/Resend</string>
 </resources>

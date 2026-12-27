@@ -250,7 +250,7 @@
     <string name="chat_4403fc">清除</string>
     <string name="chat_443f46">多选</string>
     <string name="chat_d679ae">运行中</string>
-    <string name="chat_27a36e">编辑后重新发送</string>
+    <string name="chat_27a36e">编辑/重发</string>
     <string name="chat_fff96e">更多操作</string>
     <string name="chat_48ba23">查看提示内容</string>
     <string name="chat_829778">已停止</string>
@@ -3152,4 +3152,9 @@
     <string name="b705_run_gone">网页运行中断了，已关闭</string>
     <string name="b701_n17">智能体发来的网页文件，点一下就在 App 里全屏运行（和小游戏同一个安全沙箱），不用再看源码或跳到浏览器</string>
     <string name="b701_n18">点一下自己发的消息就能直接改了再发；退出编辑时，输入框里原来没发的字会放回去。长按菜单去掉「记住这条」</string>
+    <string name="b707_mode_edit">编辑</string>
+    <string name="b707_mode_resend">重发</string>
+    <string name="b707_save_edit">保存修改</string>
+    <string name="b707_resend">重新发送</string>
+    <string name="b701_n19">改自己的消息时可以选「编辑」或「重发」：编辑只改这条的字，后面的回复都留着；重发和原来一样重新生成。长按菜单里的「编辑后重新发送」改叫「编辑/重发」</string>
 </resources>

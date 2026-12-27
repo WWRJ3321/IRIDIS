@@ -28,6 +28,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -135,6 +137,8 @@ data class ComposerState(
     val attachments: List<Attachment> = emptyList(),
     /** 2.2 「技能」: skills / tools picked for the next message (chips above the text). */
     val refs: List<TurnRef> = emptyList(),
+    /** 4000046：改用户消息时「编辑｜重发」选的哪个（null = 不显示切换：没在编辑或在改回复）。 */
+    val editMode: EditMode? = null,
 )
 
 /** the round action (empty input = 语音对话). 2.2: the face of the one voice capsule ([VoiceCapsule]). */
@@ -230,6 +234,8 @@ fun Composer(
     onSend: () -> Unit,
     onStop: () -> Unit,
     onCancelEdit: () -> Unit,
+    /** 4000046：「编辑｜重发」切换。 */
+    onEditMode: (EditMode) -> Unit = {},
     onToggleThinking: () -> Unit,
     /** long-press 思考 → 0 关, 1 低, 2 中, 3 高. */
     onThinkLevel: (Int) -> Unit = {},
@@ -351,7 +357,13 @@ fun Composer(
             ) {
                 Icon(IrisIcons.Edit, null, tint = c.textSecondary, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(IrisSpace.XS))
-                Text(I18n.s(R.string.chat_2fb441), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.weight(1f))
+                Text(I18n.s(R.string.chat_2fb441), style = IrisType.labelSmall, color = c.textSecondary)
+                // 4000046（RJ 12-27）：「编辑消息」右边的小切换：编辑（只改字）｜重发（原来的改了再发）
+                state.editMode?.let { mode ->
+                    Spacer(Modifier.width(IrisSpace.S))
+                    EditModeToggle(mode, onEditMode)
+                }
+                Spacer(Modifier.weight(1f))
                 PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_cbb465), size = 32.dp, iconSize = 16.dp, tint = c.textSecondary, onClick = onCancelEdit)
             }
         }
@@ -413,6 +425,13 @@ fun Composer(
                         onCall = onVoiceMode,
                         generating = state.generating,
                         onInterruptSend = onInterruptSend,
+                        // 4000046：改用户消息时，发送键 = 编辑（对勾，保存修改）/ 重发（上箭头，重新发送）
+                        sendCheck = EditMode.checkIcon(state.editMode),
+                        sendLabel = when (state.editMode) {
+                            EditMode.EDIT -> I18n.s(R.string.b707_save_edit)
+                            EditMode.RESEND -> I18n.s(R.string.b707_resend)
+                            null -> null
+                        },
                         onHoldStart = onHoldToTalkStart,
                         onHoldEnd = onHoldToTalkEnd,
                         onHoldCancel = onHoldToTalkCancel,
@@ -725,4 +744,32 @@ internal object ComposerFold {
     /** 3.7.6 第 4 包：新输入框键盘收起时还聚焦着 → 失焦（收起状态不留光标）。 */
     fun dropFocus(modern: Boolean, imeOpen: Boolean, focused: Boolean): Boolean = modern && !imeOpen && focused
     fun mayReopen(closedAt: Long, now: Long): Boolean = now - closedAt > REOPEN_GUARD_MS
+}
+
+/** 4000046：「编辑消息」右边的两段小切换（编辑｜重发），和输入框里的小胶囊同一套颜色，高 24dp 不撑高顶栏。 */
+@Composable
+private fun EditModeToggle(mode: EditMode, onSelect: (EditMode) -> Unit) {
+    val c = Iris.colors
+    val shape = IrisRadius.pillShape
+    Row(
+        Modifier.height(24.dp).clip(shape).border(1.dp, c.outline, shape).padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for ((m, label) in listOf(EditMode.EDIT to I18n.s(R.string.b707_mode_edit), EditMode.RESEND to I18n.s(R.string.b707_mode_resend))) {
+            val selected = m == mode
+            val bg by androidx.compose.animation.animateColorAsState(if (selected) c.accentContainer else androidx.compose.ui.graphics.Color.Transparent, label = "editModeBg")
+            val fg by androidx.compose.animation.animateColorAsState(if (selected) c.onAccentContainer else c.textSecondary, label = "editModeFg")
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(bg, shape)
+                    .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton) { if (!selected) onSelect(m) }
+                    .padding(horizontal = IrisSpace.S),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = IrisType.labelSmall, color = fg, maxLines = 1)
+            }
+        }
+    }
 }

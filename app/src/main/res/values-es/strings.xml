@@ -249,7 +249,7 @@
     <string name="chat_4403fc">Borrar</string>
     <string name="chat_443f46">Seleccionar</string>
     <string name="chat_d679ae">En curso</string>
-    <string name="chat_27a36e">Editar y reenviar</string>
+    <string name="chat_27a36e">Editar/Reenviar</string>
     <string name="chat_fff96e">Más acciones</string>
     <string name="chat_48ba23">Ver prompt</string>
     <string name="chat_829778">Detenido</string>
@@ -3151,4 +3151,9 @@
     <string name="b705_run_gone">La página dejó de ejecutarse y se cerró.</string>
     <string name="b701_n17">Las páginas web que envía el agente se ejecutan a pantalla completa en la app con un toque (mismo entorno seguro que los minijuegos), sin ver el código ni saltar al navegador</string>
     <string name="b701_n18">Toca tu propio mensaje para editarlo y reenviarlo; al salir de la edición vuelve el texto sin enviar que tenías en el cuadro. «Recordar esto» se quitó del menú de pulsación larga</string>
+    <string name="b707_mode_edit">Editar</string>
+    <string name="b707_mode_resend">Reenviar</string>
+    <string name="b707_save_edit">Guardar cambio</string>
+    <string name="b707_resend">Volver a enviar</string>
+    <string name="b701_n19">Al editar tu propio mensaje puedes elegir Editar o Reenviar: Editar solo cambia el texto y conserva todas las respuestas posteriores; Reenviar vuelve a generar como antes. La opción del menú de pulsación larga ahora se llama Editar/Reenviar</string>
 </resources>
