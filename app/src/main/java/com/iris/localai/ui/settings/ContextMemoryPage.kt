@@ -71,6 +71,8 @@ object ContextMemoryText {
     val NAV: String get() = I18n.s(R.string.agent_84fa29)
     val NAV_SUB: String get() = I18n.s(R.string.settings_e011af)
     val PRIVACY: String get() = I18n.s(R.string.settings_8c4fa6)
+    /** 4.0.0 Beta7 第9包（A11）：记忆文件放在公共下载目录时，横幅说准确（其它应用可能读到）。 */
+    fun privacy(memoryShared: Boolean): String = if (memoryShared) I18n.s(R.string.b709_privacy_shared) else PRIVACY
     val HINT: String get() = I18n.s(R.string.settings_949d51)
     val FOOTNOTE: String get() = I18n.s(R.string.settings_f7ccc4)
     val SEC_CONTEXT: String get() = I18n.s(R.string.chat_50f198)
@@ -239,7 +241,9 @@ private fun PrivacyBanner() {
         horizontalArrangement = Arrangement.spacedBy(IrisDimens.space12),
     ) {
         Box(Modifier.size(IrisDimens.space8 + IrisDimens.space4).clip(CircleShape).background(c.success))
-        Text(ContextMemoryText.PRIVACY, style = IrisType.body, color = fg)
+        val context = LocalContext.current
+        val shared = remember { runCatching { (context.applicationContext as IrisApp).container.agent.memoryShared }.getOrDefault(false) }
+        Text(ContextMemoryText.privacy(shared), style = IrisType.body, color = fg)
     }
 }
 

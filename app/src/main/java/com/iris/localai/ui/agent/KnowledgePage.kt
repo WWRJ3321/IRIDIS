@@ -113,7 +113,8 @@ object KnowledgeText {
 
     /** 「42 段 · 引用 6 次」 / 「正在读取…」. */
     fun fileLine(f: KbFileInfo): String = if (!f.indexed) I18n.s(R.string.chat_62a33a) else if (f.chunks == 0) I18n.s(R.string.agent_d554e5)
-        else if (f.truncated) I18n.s(R.string.v272_kb_truncated, com.iris.localai.knowledge.KbText.MAX_CHARS / 10_000, f.chunks)
+        // 4.0.0 Beta7 第9包（A7 / A12）：txt 超 800 万字、PDF / EPUB / Office 超页数字数、知识库总段数满了都可能截断，统一说「只收录了前一部分」
+        else if (f.truncated) I18n.s(R.string.b709_kb_partial, f.chunks)
         else I18n.s(R.string.agent_882d2c, f.chunks, f.cites)
 
     /** 2.7.2：超过上限没收录的文件（不再静默）。 */

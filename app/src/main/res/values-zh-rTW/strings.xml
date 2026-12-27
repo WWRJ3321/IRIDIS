@@ -3157,4 +3157,21 @@
     <string name="b707_resend">重新傳送</string>
     <string name="b701_n19">編輯自己的訊息時可以選「編輯」或「重發」：編輯只改這則的文字，後面的回覆都保留；重發和原來一樣重新生成。長按選單裡的「編輯後重新傳送」改叫「編輯/重發」</string>
     <string name="b701_n20">從工坊點子放進輸入框後 刪光字輸入框會變回一行 游標停在末尾</string>
+    <string name="b709_mem_saved_always">已記住：%1$s（之後每次對話都會參考）</string>
+    <string name="b709_mem_saved_related">已記住：%1$s（聊到相關話題時會參考）</string>
+    <string name="b709_mem_add">記到「%1$s」</string>
+    <string name="b709_mem_edit">修改「%1$s」裡的一條</string>
+    <string name="b709_mem_remove">刪除「%1$s」裡的一條</string>
+    <string name="b709_mem_old">原條目：%1$s</string>
+    <string name="b709_mem_content">內容：%1$s</string>
+    <string name="b709_mem_bad_target">目標無效</string>
+    <string name="b709_mem_all">記憶</string>
+    <string name="b709_kb_part">%1$s · 第 %2$d 段</string>
+    <string name="b709_kb_cited">引用 %1$d 段知識庫</string>
+    <string name="b709_kb_partial">只收錄了前一部分 · %1$d 段</string>
+    <string name="b709_privacy_shared">不上傳；記憶檔案在公共下載資料夾裡，其他應用程式可能讀到</string>
+    <string name="b701_n21">修復 記憶有時會被新內容錯誤覆蓋</string>
+    <string name="b701_n22">說「記住：」時按內容分成關於你和普通事實 更詳細的說法會更新舊的</string>
+    <string name="b701_n23">相關記憶不再在長對話裡越堆越多 刪改記憶馬上生效 清空記憶刪得更乾淨</string>
+    <string name="b701_n24">知識庫 意思相近的段落也能找到 刪檔案後馬上清理 超大檔案更穩 只收了一部分時會提示</string>
 </resources>

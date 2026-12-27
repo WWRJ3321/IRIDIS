@@ -41,7 +41,8 @@ class MemoryEnglishOfferTest {
 
     @Test fun messagesComeFromStrings() {
         // JVM tests read res/values (简中)
-        assertTrue(MemoryCommand.userMessage(ItemsEdit.Ok(emptyList(), "added"), "x", MemoryTarget.USER).contains("关于你"))
+        // 4.0.0 Beta7 第9包（A2）：确认文案按类型两种（原来带「关于你 / 记住的事」标签）
+        assertTrue(MemoryCommand.userMessage(ItemsEdit.Ok(emptyList(), "added"), "x", MemoryItem.Kind.ABOUT).contains("每次对话"))
         assertTrue(MemoryCommand.DISABLED.isNotBlank())
         assertEquals("关于你", MemoryCommand.targetLabel(MemoryTarget.USER))
     }

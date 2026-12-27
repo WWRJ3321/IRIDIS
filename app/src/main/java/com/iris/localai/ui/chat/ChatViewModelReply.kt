@@ -247,7 +247,7 @@ internal fun ChatViewModel.planFor(conv: Conversation, ready: EngineState.Ready?
     // engine sees next turn is the one it already holds (KV-cache reuse).
     val msgs = ContextAssembly.forPlanner(active, compaction, withTools = agent)
         // plus each message's 【相关记忆】 (memory FACTs), both modes.
-        .let { m -> KbChat.attachAll(m, if (agent || !s.knowledgeInChat) memOnly() else turnBlocks(conv, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)) }
+        .let { m -> KbChat.attachAll(m, if (agent || !s.knowledgeInChat) memOnly(conv) else turnBlocks(conv, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)) }
     return ContextPlanner.plan(
         ContextRequest(
             system = system,

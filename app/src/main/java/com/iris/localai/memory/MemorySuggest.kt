@@ -46,6 +46,37 @@ object MemorySuggest {
         return emptyList()
     }
 
+    /** 4.0.0 Beta7 第9包（A2）：忌口 / 过敏这类要一直记着的身份信息。 */
+    private val ALWAYS = Regex("过敏|忌口|吃素|素食|不耐受")
+
+    /**
+     * 4.0.0 Beta7 第9包（A2）：用户明说要记住的一句是哪一类（关于你 / 偏好；null = 都不像，按事实存）。
+     * 和 [kindOf] 同一套句式，但不做「是不是在提问 / 打比方 / 求助」的过滤（那是给自动提议用的）。Pure.
+     */
+    fun classify(text: String): MemoryItem.Kind? {
+        val s = text.replace(SPACES, " ").trim().trimEnd('。', '.', '!', '！', ';', '；', '~', '～', ' ')
+        if (s.isEmpty()) return null
+        if (LATIN.containsMatchIn(s)) {
+            val l = s.lowercase().replace('’', '\'')
+            return when {
+                EN_MY_X_IS.containsMatchIn(l) -> MemoryItem.Kind.ABOUT
+                EN_RULE.containsMatchIn(l) -> MemoryItem.Kind.PREF
+                EN_LIKE.containsMatchIn(l) -> MemoryItem.Kind.PREF
+                EN_ABOUT.containsMatchIn(l) || Regex("\\ballerg").containsMatchIn(l) -> MemoryItem.Kind.ABOUT
+                else -> null
+            }
+        }
+        val compact = s.replace(" ", "")
+        return when {
+            MY_X_IS.containsMatchIn(compact) -> MemoryItem.Kind.ABOUT
+            RULE.containsMatchIn(compact) -> MemoryItem.Kind.PREF
+            LIKE.containsMatchIn(compact) -> MemoryItem.Kind.PREF
+            ALWAYS.containsMatchIn(compact) -> MemoryItem.Kind.ABOUT
+            ABOUT.containsMatchIn(compact) -> MemoryItem.Kind.ABOUT
+            else -> null
+        }
+    }
+
     /** Kind of a fact by the same rules (null = no rule matches). */
     fun kindOf(text: String): MemoryItem.Kind? = check(text)?.kind
 

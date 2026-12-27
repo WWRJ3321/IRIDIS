@@ -3157,4 +3157,21 @@
     <string name="b707_resend">Volver a enviar</string>
     <string name="b701_n19">Al editar tu propio mensaje puedes elegir Editar o Reenviar: Editar solo cambia el texto y conserva todas las respuestas posteriores; Reenviar vuelve a generar como antes. La opción del menú de pulsación larga ahora se llama Editar/Reenviar</string>
     <string name="b701_n20">Tras usar una idea del Taller el cursor queda al final y al borrar el texto el cuadro vuelve a una línea</string>
+    <string name="b709_mem_saved_always">Recordado: %1$s (se usará en cada chat a partir de ahora)</string>
+    <string name="b709_mem_saved_related">Recordado: %1$s (se usará cuando salga el tema)</string>
+    <string name="b709_mem_add">Guardar en «%1$s»</string>
+    <string name="b709_mem_edit">Cambiar una entrada de «%1$s»</string>
+    <string name="b709_mem_remove">Borrar una entrada de «%1$s»</string>
+    <string name="b709_mem_old">Entrada: %1$s</string>
+    <string name="b709_mem_content">Contenido: %1$s</string>
+    <string name="b709_mem_bad_target">Destino no válido</string>
+    <string name="b709_mem_all">Memoria</string>
+    <string name="b709_kb_part">%1$s · fragmento %2$d</string>
+    <string name="b709_kb_cited">%1$d fragmentos citados</string>
+    <string name="b709_kb_partial">Solo se añadió la primera parte · %1$d fragmentos</string>
+    <string name="b709_privacy_shared">No se sube nada. Los archivos de memoria están en la carpeta pública de descargas y otras apps podrían leerlos</string>
+    <string name="b701_n21">Corregido que a veces un recuerdo nuevo sobrescribía otro sin relación</string>
+    <string name="b701_n22">«Recuerda:» clasifica según el contenido en Sobre ti o en dato y una versión más detallada actualiza la anterior</string>
+    <string name="b701_n23">Los recuerdos relacionados ya no se acumulan en chats largos los cambios se aplican al momento y borrar la memoria quita también los restos</string>
+    <string name="b701_n24">La base de conocimiento encuentra pasajes de sentido parecido limpia al borrar archivos es más estable con archivos enormes y avisa si solo añadió una parte</string>
 </resources>

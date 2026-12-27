@@ -18,6 +18,7 @@ import com.iris.localai.data.Role
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -89,10 +90,11 @@ class MemoryV229Test {
         assertEquals("name", MemoryMerge.slot("我叫小明"))
         assertEquals("name", MemoryMerge.slot("我的名字是阿强"))
         assertEquals("device", MemoryMerge.slot("我用小米手机"))
-        assertEquals(MemoryMerge.slot("以后代码注释用中文"), MemoryMerge.slot("以后代码注释用英文"))
+        // 4.0.0 Beta7 第9包（A1）：「以后…」规则整句相同才算同一条（原来只比前 4 字，这两条算同一条）
+        assertNotEquals(MemoryMerge.slot("以后代码注释用中文"), MemoryMerge.slot("以后代码注释用英文"))
         assertNull(MemoryMerge.slot("我在做本地 AI"))
         val rules = ok(MemoryOps.add(listOf(item("以后代码注释用中文", Kind.PREF)), Kind.PREF, "以后代码注释都用英文", Source.USER))
-        assertEquals(listOf("以后代码注释都用英文"), rules.items.map { it.text })
+        assertEquals(listOf("以后代码注释用中文", "以后代码注释都用英文"), rules.items.map { it.text })
     }
 
     @Test fun agentToolOldCallsStillWork() {

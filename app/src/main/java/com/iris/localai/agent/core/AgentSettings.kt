@@ -506,6 +506,8 @@ class AgentContainer(context: Context) {
     val memoryRevision: StateFlow<Int> = _memoryRevision.asStateFlow()
     fun memoryChanged() {
         _memoryRevision.value++
+        // 4.0.0 Beta7 第9包（A6）：删 / 改了「关于你 / 偏好」→ 已冻结的记忆快照作废，下一条消息重取（同清空记忆的做法）。
+        if (runCatching { memoryDocs.store.consumeFixedChange() }.getOrDefault(false)) memorySettings.update { it.copy(epoch = it.epoch + 1) }
         // 3.7.1：记忆在 config/memory 时顺手写一份 USER.md / MEMORY.md（给人在文件管理器里看；内容以 memory.json 为准）
         val dir = memoryDocsDir
         if (dir.parentFile?.name == IridisLayout.CONFIG) Thread({
@@ -515,6 +517,9 @@ class AgentContainer(context: Context) {
             }
         }, "iris-memory-mirror").start()
     }
+
+    /** 4.0.0 Beta7 第9包（A11）：记忆文件放在公共「下载/IRIDIS/config/memory」里（其它有存储权限的应用可能读到）。 */
+    val memoryShared: Boolean get() = memoryDocsDir.parentFile?.name == IridisLayout.CONFIG
 
     /** 3.7.1：智能体看到的只读 config/。 */
     fun configView(): ConfigView = ConfigView(appRoot, {

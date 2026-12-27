@@ -147,7 +147,8 @@ class KnowledgeBase(
         val old = load()
         val plan = KbChanges.plan(old.files, files, force)
         if (plan.changed || force) {
-            val fresh = plan.reindex.map { f -> index(f) }
+            // 4.0.0 Beta7 第9包（A7）：整个知识库最多 [KbCap.MAX_CHUNKS] 段，超出的新文件只收录前一部分（标「只收录了前一部分」）。
+            val fresh = KbCap.fit(plan.keep, plan.reindex.map { f -> index(f) })
             val next = KbIndexData(files = (plan.keep + fresh).sortedBy { it.path.lowercase() })
             data = next
             ranker = null
@@ -179,8 +180,9 @@ class KnowledgeBase(
             val c = runCatching { external()?.read("$FOLDER/${f.path}", KbFormats.maxBytes(f.path, MAX_BYTES))?.let { KbText.chunkStream(it.inputStream()) } }.getOrNull()
             return KbFileEntry(f.path, f.size, f.mtime, c?.chunks.orEmpty(), truncated = c?.truncated == true)
         }
-        val text = read(f.path)?.let { KbFormats.text(f.path, it) }.orEmpty()
-        return KbFileEntry(f.path, f.size, f.mtime, KbChunker.chunk(text))
+        // 4.0.0 Beta7 第9包（A12）：PDF / EPUB / Office 超页数 / 字数时也记下「只收录了前一部分」。
+        val x = read(f.path)?.let { KbFormats.extract(f.path, it) }
+        return KbFileEntry(f.path, f.size, f.mtime, KbChunker.chunk(x?.text.orEmpty()), truncated = x?.truncated == true)
     }
 
     /** Whether the folder holds at least one indexable file (lists the folder; no reading). */
@@ -289,6 +291,7 @@ class KnowledgeBase(
         }
         ranker = null
         loadStats().let { m -> if (m.remove(path) != null) saveStats(m) }
+        semantic?.prune() // 4.0.0 Beta7 第9包（A8）：向量也马上清
         true
     }
 
@@ -425,6 +428,7 @@ class KnowledgeBase(
         dropIndex { KbPaths.under(it, p) }
         loadStats().let { m -> if (m.keys.removeAll { KbPaths.under(it, p) }) saveStats(m) }
         lastScan = 0
+        semantic?.prune() // A8
         true
     }
 

@@ -176,7 +176,7 @@ class MemoryDocs(dir: File) {
     fun snapshot(maxTokens: Int = Int.MAX_VALUE / 2): String = MemoryRecall.block(MemoryRecall.fixed(store.items(), maxTokens))
 
     /** C: the FACT block for the user message [query] ("" when nothing is relevant). */
-    fun turn(query: String, maxTokens: Int): String = MemoryRecall.turnBlock(store.items(), query, maxTokens)
+    fun turn(query: String, maxTokens: Int, exclude: Set<String> = emptySet()): String = MemoryRecall.turnBlock(store.items(), query, maxTokens, exclude)
 }
 
 /** How the snapshot enters the system prompt. Pure. */
@@ -275,6 +275,12 @@ object MemoryCommand {
         return if (one.length <= ENTRY_MAX) one else one.take(ENTRY_MAX - 1).trimEnd() + "…"
     }
 
+    /**
+     * 4.0.0 Beta7 第9包（A2）：「记住：…」和 memory 工具没写 target 时按内容判类型：身份（我叫 / 我是 / 我住在 / 过敏…）→ 关于你，
+     * 偏好与规则（我喜欢… / 以后…）→ 偏好，这两类每次对话都带上；其余 → 事实（聊到相关话题时带上）。Pure.
+     */
+    fun kindOf(text: String): MemoryItem.Kind = MemorySuggest.classify(text) ?: MemoryItem.Kind.FACT
+
     /** About the user ("我…", "my …") → USER.md; anything else → MEMORY.md. */
     fun suggestTarget(text: String): MemoryTarget {
         val t = text.trim().lowercase()
@@ -289,9 +295,13 @@ object MemoryCommand {
         MemoryTarget.MEMORY -> I18n.s(R.string.mem27e_memory)
     }
 
-    /** What the user sees after a save ([MemoryOps] messages are written for the model, in English). */
-    fun userMessage(r: ItemsEdit, entry: String, target: MemoryTarget): String = when (r) {
-        is ItemsEdit.Ok -> if (r.replaced != null) I18n.s(R.string.mem27e_updated, entry, r.replaced) else I18n.s(R.string.mem27e_saved, entry, targetLabel(target))
+    /**
+     * What the user sees after a save ([MemoryOps] messages are written for the model, in English).
+     * 4.0.0 Beta7 第9包（A2）：按类型两种说法：关于你 / 偏好「之后每次对话都会参考」，事实「聊到相关话题时会参考」。
+     */
+    fun userMessage(r: ItemsEdit, entry: String, kind: MemoryItem.Kind): String = when (r) {
+        is ItemsEdit.Ok -> if (r.replaced != null) I18n.s(R.string.mem27e_updated, entry, r.replaced)
+            else I18n.s(if (kind == MemoryItem.Kind.FACT) R.string.b709_mem_saved_related else R.string.b709_mem_saved_always, entry)
         is ItemsEdit.Err -> when {
             r.message.startsWith("already") -> I18n.s(R.string.mem27e_dup, entry)
             r.message.startsWith("memory is full") -> I18n.s(R.string.mem27e_full, MemoryStore.MAX_ITEMS)

@@ -3158,4 +3158,21 @@
     <string name="b707_resend">重新发送</string>
     <string name="b701_n19">改自己的消息时可以选「编辑」或「重发」：编辑只改这条的字，后面的回复都留着；重发和原来一样重新生成。长按菜单里的「编辑后重新发送」改叫「编辑/重发」</string>
     <string name="b701_n20">从工坊点子放进输入框后 删光字输入框会变回一行 光标停在末尾</string>
+    <string name="b709_mem_saved_always">已记住：%1$s（之后每次对话都会参考）</string>
+    <string name="b709_mem_saved_related">已记住：%1$s（聊到相关话题时会参考）</string>
+    <string name="b709_mem_add">记到「%1$s」</string>
+    <string name="b709_mem_edit">修改「%1$s」里的一条</string>
+    <string name="b709_mem_remove">删除「%1$s」里的一条</string>
+    <string name="b709_mem_old">原条目：%1$s</string>
+    <string name="b709_mem_content">内容：%1$s</string>
+    <string name="b709_mem_bad_target">目标无效</string>
+    <string name="b709_mem_all">记忆</string>
+    <string name="b709_kb_part">%1$s · 第 %2$d 段</string>
+    <string name="b709_kb_cited">引用 %1$d 段知识库</string>
+    <string name="b709_kb_partial">只收录了前一部分 · %1$d 段</string>
+    <string name="b709_privacy_shared">不上传；记忆文件在公共下载文件夹里，其他应用可能读到</string>
+    <string name="b701_n21">修复 记忆有时会被新内容错误覆盖</string>
+    <string name="b701_n22">说「记住：」时按内容分成关于你和普通事实 更详细的说法会更新旧的</string>
+    <string name="b701_n23">相关记忆不再在长对话里越堆越多 删改记忆马上生效 清空记忆删得更干净</string>
+    <string name="b701_n24">知识库 意思相近的段落也能找到 删文件后马上清理 超大文件更稳 只收了一部分时会提示</string>
 </resources>

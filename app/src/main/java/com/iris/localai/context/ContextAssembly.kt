@@ -93,8 +93,8 @@ object ContextAssembly {
      * C: the relevant FACT items for the user message [query], put in front of that message
      * (not the system prompt). Half the memory budget; "" when nothing matches.
      */
-    fun turnMemory(items: List<MemoryItem>, query: String, contextTokens: Int): String =
-        MemoryRecall.turnBlock(items, query, MemoryPrompt.budget(contextTokens) / 2)
+    fun turnMemory(items: List<MemoryItem>, query: String, contextTokens: Int, exclude: Set<String> = emptySet()): String =
+        MemoryRecall.turnBlock(items, query, MemoryPrompt.budget(contextTokens) / 2, exclude)
 
     /** Prompt messages of the base system + planner output, for tests and the agent prompt. */
     fun prompt(system: String, history: List<CtxMessage>, lead: String = ""): List<PromptMessage> =

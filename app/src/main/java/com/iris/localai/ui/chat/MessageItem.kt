@@ -834,7 +834,7 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
     SourceFold(sources.size) {
         sources.forEach { label ->
             val n = all.indexOf(label) + 1
-            SourceLine(if (n > 0) "$n" else "·", label, null) { open = label }
+            SourceLine(if (n > 0) "$n" else "·", KbSource.display(label), null) { open = label }
         }
     }
     open?.let { label ->
@@ -845,7 +845,7 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
             }
         }
         IrisDialog(
-            onDismiss = { open = null }, title = label, confirmText = I18n.s(R.string.ui_b15d91), onConfirm = { open = null }, dismissText = null,
+            onDismiss = { open = null }, title = KbSource.display(label), confirmText = I18n.s(R.string.ui_b15d91), onConfirm = { open = null }, dismissText = null,
         ) {
             androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 360.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 Text(

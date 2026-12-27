@@ -3157,4 +3157,21 @@
     <string name="b707_resend">Resend</string>
     <string name="b701_n19">When editing your own message, pick Edit or Resend: Edit only changes that message\'s text and keeps every reply after it; Resend regenerates as before. The long-press menu item is now called Edit/Resend</string>
     <string name="b701_n20">After a Workshop idea fills the input box the cursor sits at the end and clearing the text shrinks the box back to one line</string>
+    <string name="b709_mem_saved_always">Remembered: %1$s (used in every chat from now on)</string>
+    <string name="b709_mem_saved_related">Remembered: %1$s (used when the topic comes up)</string>
+    <string name="b709_mem_add">Save to \"%1$s\"</string>
+    <string name="b709_mem_edit">Change an entry in \"%1$s\"</string>
+    <string name="b709_mem_remove">Delete an entry from \"%1$s\"</string>
+    <string name="b709_mem_old">Entry: %1$s</string>
+    <string name="b709_mem_content">Content: %1$s</string>
+    <string name="b709_mem_bad_target">Invalid target</string>
+    <string name="b709_mem_all">Memory</string>
+    <string name="b709_kb_part">%1$s · part %2$d</string>
+    <string name="b709_kb_cited">Cited %1$d knowledge snippets</string>
+    <string name="b709_kb_partial">Only the first part added · %1$d parts</string>
+    <string name="b709_privacy_shared">Never uploaded. Memory files sit in the public Download folder, so other apps may read them</string>
+    <string name="b701_n21">Fixed memories sometimes being overwritten by unrelated new ones</string>
+    <string name="b701_n22">\"Remember:\" now sorts what you say into about you or a plain fact and a more detailed version updates the old one</string>
+    <string name="b701_n23">Related memories no longer pile up in long chats and edits take effect right away and clearing memory removes leftovers too</string>
+    <string name="b701_n24">Knowledge base finds passages with similar meaning and cleans up right after deleting files and handles huge files more safely and says when only part was added</string>
 </resources>

@@ -808,13 +808,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** kbBlocks + memBlocks, memory first, for [KbChat.attachAll]. */
     internal fun turnBlocks(conv: Conversation, nCtx: Int): Map<String, String> {
         val kb = keptKb(conv, nCtx).mapValues { it.value.text }
-        val mem = memOnly()
+        val mem = memOnly(conv)
         if (mem.isEmpty()) return kb
         return (mem.keys + kb.keys).associateWith { listOfNotNull(mem[it], kb[it]).joinToString("\n\n") }
     }
 
-    /** Non-empty memory blocks ("" = looked, nothing relevant: kept so the message stays as answered). */
-    internal fun memOnly(): Map<String, String> = synchronized(memBlocks) { memBlocks.filterValues { it.isNotEmpty() } }
+    /**
+     * Non-empty memory blocks ("" = looked, nothing relevant: kept so the message stays as answered).
+     * 4.0.0 Beta7 第9包（A4）：只留最近 2 条用户消息的块（和知识库一样），不再每一轮都留着。
+     */
+    internal fun memOnly(conv: Conversation): Map<String, String> = synchronized(memBlocks) {
+        com.iris.localai.memory.MemoryTurns.kept(conv.messages.filter { it.role == Role.USER && it.content.isNotBlank() }.map { it.id }, HashMap(memBlocks))
+    }
 
     /** 「压缩上下文」 in the context sheet. */
     fun compactNow() {
@@ -1204,7 +1209,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** 「记住：…」: the user's line and a short confirmation are added to the chat; the model is not called. */
     internal fun rememberCommand(userText: String, fact: String) {
         append(ChatMessage(role = Role.USER, content = userText))
-        val reply = saveMemory(fact, MemoryTarget.MEMORY)
+        // 4.0.0 Beta7 第9包（A2）：按内容判类型（原来一律存成「事实」，偏好 / 身份说了也不会每次带上）。
+        val entry = MemoryCommand.entryFrom(fact)
+        val kind = MemoryCommand.kindOf(entry)
+        val reply = saveMemoryItem(entry, kind, if (kind == com.iris.localai.memory.MemoryItem.Kind.FACT) MemoryTarget.MEMORY else MemoryTarget.USER)
         append(ChatMessage(role = Role.ASSISTANT, content = reply))
     }
 

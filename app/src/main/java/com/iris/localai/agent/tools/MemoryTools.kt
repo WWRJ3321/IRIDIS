@@ -10,6 +10,8 @@ import com.iris.localai.memory.MemoryOps
 import com.iris.localai.memory.MemoryTarget
 import com.iris.localai.memory.kindFor
 import com.iris.localai.memory.kinds
+import com.iris.localai.I18n
+import com.iris.localai.R
 import kotlinx.serialization.json.JsonObject
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -82,23 +84,26 @@ object MemoryTool : AgentTool {
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
         val docs = env.memory?.takeIf { env.memoryOn() } ?: return ToolResult(false, MemoryGate.OFF_ERROR, "记忆已关闭")
         val action = (Args.str(args, "action", "op", "operation", "mode") ?: "add").trim().lowercase()
-        val target = MemoryTarget.parse(Args.str(args, "target", "file", "doc", "where"))
+        val rawTarget = Args.str(args, "target", "file", "doc", "where")
+        val target = MemoryTarget.parse(rawTarget)
             ?: return ToolResult(false, "Error: target must be user or memory", "目标无效")
+        // 4.0.0 Beta7 第9包（A2）：没写 target 时按内容判类型（原来一律当「事实」）；改 / 删时在全部条目里找。
+        val guess = rawTarget.isNullOrBlank()
         val content = Args.str(args, "content", "text", "new", "new_text", "entry", "value")
         val old = Args.str(args, "old", "old_text", "match", "find", "entry_to_replace")
         val r = when (action) {
             "add", "append", "save" -> {
                 val c = content ?: throw IllegalArgumentException("缺少参数 content")
-                docs.edit { MemoryOps.add(it, target.kindFor(c), c, MemoryItem.Source.AGENT) }
+                docs.edit { MemoryOps.add(it, MemoryToolKind.kind(rawTarget, c), c, MemoryItem.Source.AGENT) }
             }
             "replace", "update", "edit" -> {
                 val o = old ?: throw IllegalArgumentException("缺少参数 old")
                 val c = content ?: throw IllegalArgumentException("缺少参数 content")
-                docs.edit { MemoryOps.replace(it, target.kinds, o, c) }
+                docs.edit { MemoryOps.replace(it, if (guess) MemoryItem.Kind.entries.toSet() else target.kinds, o, c) }
             }
             "remove", "delete", "forget" -> {
                 val o = old ?: content ?: throw IllegalArgumentException("缺少参数 old")
-                docs.edit { MemoryOps.remove(it, target.kinds, o) }
+                docs.edit { MemoryOps.remove(it, if (guess) MemoryItem.Kind.entries.toSet() else target.kinds, o) }
             }
             else -> return ToolResult(false, "Error: action must be add, replace or remove", "操作无效")
         }
@@ -115,18 +120,41 @@ object MemoryTool : AgentTool {
     }
 }
 
-/** Confirmation preview of a memory call (shown in the 允许 / 拒绝 dialog). */
+/** 4.0.0 Beta7 第9包（A2）：memory 工具新增条目的类型。没写 target → 按内容判；写了 → 按 target。Pure. */
+object MemoryToolKind {
+    fun kind(rawTarget: String?, content: String): MemoryItem.Kind {
+        if (rawTarget.isNullOrBlank()) return com.iris.localai.memory.MemoryCommand.kindOf(content)
+        return (MemoryTarget.parse(rawTarget) ?: MemoryTarget.MEMORY).kindFor(content)
+    }
+}
+
+/**
+ * Confirmation preview of a memory call (shown in the 允许 / 拒绝 dialog).
+ * 4.0.0 Beta7 第9包（A10）：走资源字符串（6 种语言），不再露出 USER.md / MEMORY.md 文件名。
+ */
 fun memoryPreview(call: ToolCall): String {
     val a = call.args
-    val target = MemoryTarget.parse(Args.str(a, "target", "file", "doc", "where"))
+    val raw = Args.str(a, "target", "file", "doc", "where")
+    val target = MemoryTarget.parse(raw)
     val action = (Args.str(a, "action", "op", "operation", "mode") ?: "add").lowercase()
-    val verb = when (action) { "replace", "update", "edit" -> "修改"; "remove", "delete", "forget" -> "删除"; else -> "添加" }
     val old = Args.str(a, "old", "old_text", "match", "find", "entry_to_replace")
     val content = Args.str(a, "content", "text", "new", "new_text", "entry", "value")
+    val label = when {
+        target == null -> I18n.s(R.string.b709_mem_bad_target)
+        action in setOf("add", "append", "save") && content != null ->
+            com.iris.localai.memory.MemoryCommand.targetLabel(if (MemoryToolKind.kind(raw, content) == MemoryItem.Kind.FACT) MemoryTarget.MEMORY else MemoryTarget.USER)
+        raw.isNullOrBlank() -> I18n.s(R.string.b709_mem_all)
+        else -> com.iris.localai.memory.MemoryCommand.targetLabel(target)
+    }
+    val head = when (action) {
+        "replace", "update", "edit" -> R.string.b709_mem_edit
+        "remove", "delete", "forget" -> R.string.b709_mem_remove
+        else -> R.string.b709_mem_add
+    }
     return buildString {
-        append("$verb ${target?.fileName ?: "?"}（${target?.label ?: "目标无效"}）")
-        if (old != null) append("\n原条目：").append(old.take(200))
-        if (content != null) append("\n内容：").append(content.take(300))
+        append(I18n.s(head, label))
+        if (old != null) append("\n").append(I18n.s(R.string.b709_mem_old, old.take(200)))
+        if (content != null) append("\n").append(I18n.s(R.string.b709_mem_content, content.take(300)))
     }
 }
 

@@ -76,6 +76,23 @@ object KbChunker {
 @Serializable
 data class KbChunk(val file: String, val text: String, val index: Int = 0)
 
+/**
+ * 4.0.0 Beta7 第9包（A7）：整个知识库的段数上限。大概能放下一本 800 万字的书；再多向量与索引常驻内存
+ * 容易不够（App 没开 largeHeap）。超了的新文件只收录前面能放下的部分并标「只收录了前一部分」。Pure.
+ */
+object KbCap {
+    const val MAX_CHUNKS = 20_000
+
+    /** 已收录的 [keep] 先占位，[fresh]（按顺序）依次放进剩下的名额；放不下的部分截掉并标 truncated。 */
+    fun fit(keep: List<KbFileEntry>, fresh: List<KbFileEntry>, max: Int = MAX_CHUNKS): List<KbFileEntry> {
+        var left = (max - keep.sumOf { it.chunks.size }).coerceAtLeast(0)
+        return fresh.map { e ->
+            if (e.chunks.size <= left) { left -= e.chunks.size; e }
+            else e.copy(chunks = e.chunks.take(left), truncated = true).also { left = 0 }
+        }
+    }
+}
+
 /** One indexed file: its path in knowledge/, and size + mtime to notice changes. */
 @Serializable
 data class KbFileEntry(
@@ -396,6 +413,12 @@ object KbSource {
     fun parse(label: String): Pair<String, Int> = RE.find(label)?.let { it.groupValues[1] to it.groupValues[2].toInt() - 1 } ?: (label to -1)
     fun chip(label: String): String = "出处：$label"
 
+    /** 4.0.0 Beta7 第9包（A10）：界面上显示的出处（「文件 · 第 N 段」按界面语言；存着的标签格式不变）。 */
+    fun display(label: String): String {
+        val (file, idx) = parse(label)
+        return if (idx >= 0) com.iris.localai.I18n.s(com.iris.localai.R.string.b709_kb_part, file, idx + 1) else label
+    }
+
     /** 2.7.2：注入给模型的出处：「《书名》（文件 哈利波特1.txt · 第 3 段）」，多本书同时出现时模型分得清。Pure. */
     fun title(h: KbHit): String {
         val name = h.file.substringAfterLast('/')
@@ -438,7 +461,7 @@ object KbPrompt {
         else hits.mapIndexed { i, h -> "${i + 1}. [${KbSource.title(h)}] ${clip(h.text, perChars)}" }.joinToString("\n")
 
     /** Label under a reply that was given knowledge snippets (2.4.1: only shown when the reply cites them, [cited]). */
-    fun chip(n: Int): String = "引用 $n 段知识库"
+    fun chip(n: Int): String = com.iris.localai.I18n.s(com.iris.localai.R.string.b709_kb_cited, n) // A10：按界面语言
 
     /**
      * the [sources] labels (「租房合同.md · 第 3 段」, in injection order) that [reply] actually cites: by
@@ -524,12 +547,21 @@ object KbFormats {
     fun streamable(name: String): Boolean = ext(name) in TEXT
 
     /** 2.7.2：编码自动识别（BOM / UTF-8 / GB18030 / Big5，[KbText.decode]）。 */
-    fun text(name: String, bytes: ByteArray): String? {
-        if (ext(name) in EPUB) return EpubText.toText(bytes)
-        if (ext(name) in OFFICE) return DocText.toText(name, bytes)
-        if (ext(name) in PDF) return pdf?.invoke(bytes)
-        val s = KbText.decode(bytes) ?: return null
-        return if (ext(name) in HTML) HtmlText.toText(s) else s
+    fun text(name: String, bytes: ByteArray): String? = extract(name, bytes).text
+
+    /** 4.0.0 Beta7 第9包（A12）：PDF 文字层，带「是否超页数 / 字数、只读了前一部分」（App 启动时接上 PdfBox）。 */
+    @Volatile var pdfCut: ((ByteArray) -> Extracted)? = null
+
+    /** 读出的文字与是否只读了前一部分。 */
+    data class Extracted(val text: String?, val truncated: Boolean = false)
+
+    /** [text] 加上截断标记：EPUB / Office 超字数、PDF 超页数或字数时 [Extracted.truncated] = true。 */
+    fun extract(name: String, bytes: ByteArray): Extracted {
+        if (ext(name) in EPUB) return EpubText.extract(bytes)
+        if (ext(name) in OFFICE) return DocText.extract(name, bytes)
+        if (ext(name) in PDF) return pdfCut?.invoke(bytes) ?: Extracted(pdf?.invoke(bytes))
+        val s = KbText.decode(bytes) ?: return Extracted(null)
+        return Extracted(if (ext(name) in HTML) HtmlText.toText(s) else s)
     }
 }
 
@@ -603,9 +635,12 @@ object EpubText {
             .map { resolve(base, it) }.distinct().toList()
     }
 
-    fun toText(bytes: ByteArray): String? {
+    fun toText(bytes: ByteArray): String? = extract(bytes).text
+
+    /** A12：[KbFormats.Extracted.truncated] = 超过 [maxChars] 字，后面的章节没读。 */
+    fun extract(bytes: ByteArray, maxChars: Int = MAX_CHARS): KbFormats.Extracted {
         val files = unzip(bytes)
-        if (files.isEmpty()) return null
+        if (files.isEmpty()) return KbFormats.Extracted(null)
         fun str(b: ByteArray) = b.toString(Charsets.UTF_8).removePrefix("\uFEFF")
         val opfPath = files["META-INF/container.xml"]?.let { ROOTFILE.find(str(it))?.value?.let { t -> attr(t, "full-path") } }
             ?.trimStart('/')?.takeIf { it in files }
@@ -613,14 +648,15 @@ object EpubText {
         val order = opfPath?.let { p -> spine(p, str(files.getValue(p))).filter { it in files } }.orEmpty()
             .ifEmpty { files.keys.filter { it.substringAfterLast('.').lowercase() in setOf("xhtml", "html", "htm") }.sorted() }
         val sb = StringBuilder()
-        for (p in order) {
+        var cut = false
+        for ((k, p) in order.withIndex()) {
             val t = HtmlText.toText(str(files.getValue(p))).trim()
             if (t.isEmpty()) continue
             if (sb.isNotEmpty()) sb.append("\n\n")
             sb.append(t)
-            if (sb.length >= MAX_CHARS) break
+            if (sb.length >= maxChars) { cut = sb.length > maxChars || order.drop(k + 1).any { q -> HtmlText.toText(str(files.getValue(q))).isNotBlank() }; break }
         }
-        return sb.toString().take(MAX_CHARS).ifBlank { null }
+        return KbFormats.Extracted(sb.toString().take(maxChars).ifBlank { null }, cut)
     }
 }
 

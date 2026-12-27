@@ -3157,4 +3157,21 @@
     <string name="b707_resend">再送信</string>
     <string name="b701_n19">自分のメッセージを編集するとき「編集」か「再送信」を選べます。編集はその文だけを書き換え、後の返信はすべて残ります。再送信は今まで通り作り直します。長押しメニューの項目名は「編集/再送信」に</string>
     <string name="b701_n20">ワークショップのアイデアを入れた後 カーソルは末尾に 文字を消すと入力欄は1行に戻ります</string>
+    <string name="b709_mem_saved_always">覚えました：%1$s（今後の会話で毎回参照）</string>
+    <string name="b709_mem_saved_related">覚えました：%1$s（関連する話題のときに参照）</string>
+    <string name="b709_mem_add">「%1$s」に追加</string>
+    <string name="b709_mem_edit">「%1$s」の項目を変更</string>
+    <string name="b709_mem_remove">「%1$s」の項目を削除</string>
+    <string name="b709_mem_old">元の項目：%1$s</string>
+    <string name="b709_mem_content">内容：%1$s</string>
+    <string name="b709_mem_bad_target">対象が無効です</string>
+    <string name="b709_mem_all">メモリー</string>
+    <string name="b709_kb_part">%1$s · 第 %2$d 段落</string>
+    <string name="b709_kb_cited">ナレッジを %1$d 件引用</string>
+    <string name="b709_kb_partial">最初の一部のみ収録 · %1$d 段落</string>
+    <string name="b709_privacy_shared">アップロードされません。メモリーのファイルは公開のダウンロードフォルダにあり、他のアプリが読める場合があります</string>
+    <string name="b701_n21">新しい内容でメモリーが誤って上書きされることがある問題を修正</string>
+    <string name="b701_n22">「覚えて：」は内容で「あなたについて」と事実に分けて保存 より詳しい言い方は古いものを更新</string>
+    <string name="b701_n23">長い会話で関連メモリーが積み重ならないように 削除や変更はすぐ反映 メモリー消去で残りファイルも削除</string>
+    <string name="b701_n24">ナレッジは意味の近い段落も見つかる ファイル削除後すぐ整理 巨大ファイルでも安定 一部だけ収録したときは表示</string>
 </resources>

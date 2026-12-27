@@ -3157,4 +3157,21 @@
     <string name="b707_resend">Erneut senden</string>
     <string name="b701_n19">Beim Bearbeiten einer eigenen Nachricht wählst du Bearbeiten oder Neu senden: Bearbeiten ersetzt nur den Text und behält alle Antworten danach, Neu senden erzeugt wie bisher neu. Der Eintrag im Langdruck-Menü heißt jetzt Bearbeiten/Neu senden</string>
     <string name="b701_n20">Nach einer Werkstatt-Idee steht der Cursor am Ende und das leere Eingabefeld wird wieder einzeilig</string>
+    <string name="b709_mem_saved_always">Gemerkt: %1$s (gilt ab jetzt in jedem Chat)</string>
+    <string name="b709_mem_saved_related">Gemerkt: %1$s (wird genutzt, wenn das Thema aufkommt)</string>
+    <string name="b709_mem_add">In „%1$s“ speichern</string>
+    <string name="b709_mem_edit">Eintrag in „%1$s“ ändern</string>
+    <string name="b709_mem_remove">Eintrag aus „%1$s“ löschen</string>
+    <string name="b709_mem_old">Eintrag: %1$s</string>
+    <string name="b709_mem_content">Inhalt: %1$s</string>
+    <string name="b709_mem_bad_target">Ungültiges Ziel</string>
+    <string name="b709_mem_all">Gedächtnis</string>
+    <string name="b709_kb_part">%1$s · Abschnitt %2$d</string>
+    <string name="b709_kb_cited">%1$d Wissensabschnitte zitiert</string>
+    <string name="b709_kb_partial">Nur der erste Teil aufgenommen · %1$d Abschnitte</string>
+    <string name="b709_privacy_shared">Nichts wird hochgeladen. Die Gedächtnisdateien liegen im öffentlichen Download-Ordner, andere Apps können sie eventuell lesen</string>
+    <string name="b701_n21">Behoben dass Erinnerungen manchmal von neuen Inhalten falsch überschrieben wurden</string>
+    <string name="b701_n22">„Merk dir:“ ordnet nach Inhalt in Über dich oder Fakt ein und eine genauere Fassung ersetzt die alte</string>
+    <string name="b701_n23">Passende Erinnerungen häufen sich in langen Chats nicht mehr an und Änderungen wirken sofort und Löschen entfernt auch Reste</string>
+    <string name="b701_n24">Wissensbasis findet auch sinnverwandte Stellen räumt nach dem Löschen sofort auf ist bei sehr großen Dateien stabiler und zeigt an wenn nur ein Teil aufgenommen wurde</string>
 </resources>
