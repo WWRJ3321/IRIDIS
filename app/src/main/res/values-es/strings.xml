@@ -3156,4 +3156,5 @@
     <string name="b707_save_edit">Guardar cambio</string>
     <string name="b707_resend">Volver a enviar</string>
     <string name="b701_n19">Al editar tu propio mensaje puedes elegir Editar o Reenviar: Editar solo cambia el texto y conserva todas las respuestas posteriores; Reenviar vuelve a generar como antes. La opción del menú de pulsación larga ahora se llama Editar/Reenviar</string>
+    <string name="b701_n20">Tras usar una idea del Taller el cursor queda al final y al borrar el texto el cuadro vuelve a una línea</string>
 </resources>

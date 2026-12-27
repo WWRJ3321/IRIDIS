@@ -3157,4 +3157,5 @@
     <string name="b707_save_edit">保存修改</string>
     <string name="b707_resend">重新发送</string>
     <string name="b701_n19">改自己的消息时可以选「编辑」或「重发」：编辑只改这条的字，后面的回复都留着；重发和原来一样重新生成。长按菜单里的「编辑后重新发送」改叫「编辑/重发」</string>
+    <string name="b701_n20">从工坊点子放进输入框后 删光字输入框会变回一行 光标停在末尾</string>
 </resources>

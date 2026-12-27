@@ -111,7 +111,17 @@ internal object ComposerCursor {
     @Volatile var end = -1
     /** 下一次外部改字（听写）后光标放在哪（null = 末尾）。 */
     @Volatile var caret: Int? = null
-    fun caretFor(len: Int): Int = (caret ?: len).coerceIn(0, len)
+    /**
+     * 4000047：[caret] 是给哪段字定的。只有输入框换成这段字时才用它，别的外部改字（工坊点子、分享、草稿）一律放末尾；
+     * 原来听写定稿时字没变就不会清掉 [caret]，下次预填提示词光标会落在中间（如结尾换行前面）。
+     */
+    @Volatile var caretText: String? = null
+    /** 外部改字前调用：[text] 是要放进输入框的字，[at] = 光标位置（null = 末尾）。 */
+    fun place(text: String, at: Int?) { caretText = text; caret = at }
+    fun caretFor(text: String): Int {
+        val at = if (caretText == text) caret else null
+        return (at ?: text.length).coerceIn(0, text.length)
+    }
 }
 
 data class ComposerState(
@@ -183,6 +193,20 @@ object ComposerInput {
     fun maxLines(screenHeightDp: Int, imeOpen: Boolean): Int {
         val share = if (imeOpen) 0.20f else 0.30f
         return ((screenHeightDp * share) / LINE_DP).toInt().coerceIn(MIN_LINES, MAX_LINES)
+    }
+
+    /** 看不见的字符：零宽空格 / 连接符、字序标记等。 */
+    private fun invisible(ch: Char): Boolean =
+        ch == '\u200B' || ch == '\u200C' || ch == '\u200D' || ch == '\u2060' || ch == '\uFEFF' || ch == '\u00AD'
+
+    /**
+     * 4000047（RJ 12-27 截图）：输入框里只剩换行 / 看不见的字符时当成空。
+     * 工坊「解释代码」等提示词结尾带换行，删光看得见的字后常留下一个换行：字不空 → 不显示占位、工具排不收、
+     * 框按两行算高，发送键又按「没字」显示成语音，看起来就是空框撑高回不来。只剩普通空格（一行）不动。
+     */
+    fun settle(text: String): String {
+        if (text.isEmpty() || !text.all { it.isWhitespace() || invisible(it) }) return text
+        return if (text.all { it == ' ' }) text else ""
     }
 }
 
@@ -493,8 +517,8 @@ fun Composer(
                 // puts the cursor after the last character instead of leaving it at the start.
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
                 val fieldValue = if (tfv.text == state.text) tfv
-                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(ComposerCursor.caretFor(state.text.length)))
-                androidx.compose.runtime.SideEffect { if (tfv !== fieldValue) { tfv = fieldValue; ComposerCursor.caret = null }; ComposerCursor.start = fieldValue.selection.min; ComposerCursor.end = fieldValue.selection.max }
+                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(ComposerCursor.caretFor(state.text)))
+                androidx.compose.runtime.SideEffect { if (tfv !== fieldValue) { tfv = fieldValue; ComposerCursor.caret = null; ComposerCursor.caretText = null }; ComposerCursor.start = fieldValue.selection.min; ComposerCursor.end = fieldValue.selection.max }
                 // 3.0.1 r3：系统「粘贴」浮条跟着输入框走，键盘收起 / 打字 / 失焦时收掉（见 FieldToolbar）。
                 val sysToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
                 val fieldToolbar = remember(sysToolbar) { FieldToolbar(sysToolbar) }
@@ -507,6 +531,10 @@ fun Composer(
                 var imeWasOpen by remember { mutableStateOf(imeOpen) }
                 androidx.compose.runtime.LaunchedEffect(imeOpen) { if (imeWasOpen && !imeOpen) fieldToolbar.hide(); imeWasOpen = imeOpen }
                 androidx.compose.runtime.LaunchedEffect(state.text) { fieldToolbar.hide() }
+                // 4000047：外面放进来 / 旧版存下的只剩换行的字也清掉（听写中不动）
+                androidx.compose.runtime.LaunchedEffect(state.text, recording) {
+                    if (!recording) ComposerInput.settle(state.text).let { if (it != state.text) onTextChange(it) }
+                }
                 androidx.compose.runtime.LaunchedEffect(fieldY) { kotlinx.coroutines.delay(160); fieldToolbar.settle() }
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalTextToolbar provides fieldToolbar) {
                 // 3.5.5（I-057）：语音出字的「故障输入」效果（测试，先只给语音用）
@@ -514,9 +542,12 @@ fun Composer(
                 val glitch = rememberGlitch(state.text, typedText, voice = recording, enabled = !reduce)
                 BasicTextField(
                     value = fieldValue,
-                    onValueChange = { v ->
+                    onValueChange = { raw ->
+                        // 4000047：删到只剩换行 / 看不见的字符就清空，框回到一行、占位和收起都正常
+                        val kept = ComposerInput.settle(raw.text)
+                        val v = if (kept == raw.text) raw else androidx.compose.ui.text.input.TextFieldValue(kept, androidx.compose.ui.text.TextRange(kept.length))
                         tfv = v; typedText = v.text
-                        ComposerCursor.start = v.selection.min; ComposerCursor.end = v.selection.max; ComposerCursor.caret = null
+                        ComposerCursor.start = v.selection.min; ComposerCursor.end = v.selection.max; ComposerCursor.caret = null; ComposerCursor.caretText = null
                         if (v.text != state.text) {
                             // 3.5.7：自己动手改字（键盘 / 手写 / 删字）时，语音特效立刻收掉，不留方块
                             if (glitch.active()) glitch.reset()

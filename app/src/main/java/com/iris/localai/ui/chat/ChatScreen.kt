@@ -261,7 +261,7 @@ private fun ChatScreenContent(
         val b = dictBase; val p = dictPartial
         if (b != null && p != null) {
             val tail = dictTail
-            fun show(t: String) { com.iris.localai.ui.chat.ComposerCursor.caret = t.length; input = t + tail }
+            fun show(t: String) { com.iris.localai.ui.chat.ComposerCursor.place(t + tail, t.length); input = t + tail }
             val target = com.iris.localai.voice.DictationText.head(b, p, tail)
             val now = if (tail.isNotEmpty() && input.endsWith(tail)) input.dropLast(tail.length) else input
             var cur = now.take(now.commonPrefixWith(target).length)
@@ -291,7 +291,8 @@ private fun ChatScreenContent(
     }
     val translator = rememberTranslator()
     val draft by vm.draft.collectAsStateWithLifecycle()
-    LaunchedEffect(draft) { draft?.let { input = if (vm.draftAppend) ShareDraft.merge(input, it) else it; vm.setDraft(null) } }
+    // 4000047：工坊点子 / 分享 / 工具箱放进来的字，光标一律放末尾（带结尾换行的提示词，光标就在下一行等着贴内容）
+    LaunchedEffect(draft) { draft?.let { val t = ComposerDraft.fill(input, it, vm.draftAppend); com.iris.localai.ui.chat.ComposerCursor.place(t, null); input = t; vm.setDraft(null) } }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     // 4000045（#43）：进编辑前输入框里没发的草稿，退出编辑 / 改完发出后放回
     var draftBeforeEdit by rememberSaveable { mutableStateOf<String?>(null) }
@@ -948,7 +949,7 @@ private fun ChatScreenContent(
                         if (TurnRefs.needsAgent(refs, agentSettings.agentMode)) { vm.setAgentMode(true); vm.showNotice(ComposerText.AGENT_FOR_REF) }
                     },
                     onRemoveRef = { r -> refs = refs - r },
-                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); (dictOrig ?: dictBase)?.let { com.iris.localai.ui.chat.ComposerCursor.caret = null; input = it }; dictBase = null; dictOrig = null; dictTail = "" } },
+                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); (dictOrig ?: dictBase)?.let { com.iris.localai.ui.chat.ComposerCursor.place(it, null); input = it }; dictBase = null; dictOrig = null; dictTail = "" } },
                     // 3.6.2（RJ 12-13「默认用系统，长按才用我们的」）：点 = 系统相机 / 系统相册，长按 = 自带的
                     onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
                     onPickPhotos = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else systemPhotos() },
@@ -1033,7 +1034,7 @@ private fun ChatScreenContent(
                                 // 4.0.0 Beta3：先按常用词库改同音错字（几毫秒，不用模型；词库没加载好就跳过），再去语气词、补标点
                                 val fixed = if (settings.dictationPolish) com.iris.localai.voice.WordFix.fixIfReady(raw, com.iris.localai.voice.Hotwords.parse(settings.asrHotwords)) else raw
                                 val head = com.iris.localai.voice.DictationText.head(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(fixed) else raw, tail)
-                                com.iris.localai.ui.chat.ComposerCursor.caret = head.length
+                                com.iris.localai.ui.chat.ComposerCursor.place(head + tail, head.length)
                                 input = head + tail
                             }
                         }

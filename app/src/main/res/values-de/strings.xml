@@ -3156,4 +3156,5 @@
     <string name="b707_save_edit">Änderung speichern</string>
     <string name="b707_resend">Erneut senden</string>
     <string name="b701_n19">Beim Bearbeiten einer eigenen Nachricht wählst du Bearbeiten oder Neu senden: Bearbeiten ersetzt nur den Text und behält alle Antworten danach, Neu senden erzeugt wie bisher neu. Der Eintrag im Langdruck-Menü heißt jetzt Bearbeiten/Neu senden</string>
+    <string name="b701_n20">Nach einer Werkstatt-Idee steht der Cursor am Ende und das leere Eingabefeld wird wieder einzeilig</string>
 </resources>

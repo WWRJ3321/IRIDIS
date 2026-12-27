@@ -1796,3 +1796,12 @@ internal object ShareDraft {
         else -> existing.trimEnd('\n') + "\n" + shared
     }
 }
+
+/**
+ * 4000047：外面放进输入框的字（工坊点子、下载页试一试、工具箱「发到聊天」、系统分享）。
+ * 预填 = 整段换掉（原来只剩换行 / 看不见的字也一起换掉），分享 = 接在后面；光标由调用处放到末尾。纯 JVM（单测）。
+ */
+internal object ComposerDraft {
+    fun fill(existing: String, incoming: String, append: Boolean): String =
+        ComposerInput.settle(if (append) ShareDraft.merge(ComposerInput.settle(existing), incoming) else incoming)
+}

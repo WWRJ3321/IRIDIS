@@ -3156,4 +3156,5 @@
     <string name="b707_save_edit">Save edit</string>
     <string name="b707_resend">Resend</string>
     <string name="b701_n19">When editing your own message, pick Edit or Resend: Edit only changes that message\'s text and keeps every reply after it; Resend regenerates as before. The long-press menu item is now called Edit/Resend</string>
+    <string name="b701_n20">After a Workshop idea fills the input box the cursor sits at the end and clearing the text shrinks the box back to one line</string>
 </resources>

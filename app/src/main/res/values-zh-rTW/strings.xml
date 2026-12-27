@@ -3156,4 +3156,5 @@
     <string name="b707_save_edit">儲存修改</string>
     <string name="b707_resend">重新傳送</string>
     <string name="b701_n19">編輯自己的訊息時可以選「編輯」或「重發」：編輯只改這則的文字，後面的回覆都保留；重發和原來一樣重新生成。長按選單裡的「編輯後重新傳送」改叫「編輯/重發」</string>
+    <string name="b701_n20">從工坊點子放進輸入框後 刪光字輸入框會變回一行 游標停在末尾</string>
 </resources>
