@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-NDK=${NDK:-/workspace/toolchain/android-ndk-r30}
+NDK=${NDK:?set NDK}
 SRC=${MNN_SRC:-$ROOT/build/mnn-src}
 MNN_COMMIT=${MNN_COMMIT:-b0239771b07b317a258fbc384683bbd540741406} # 3.7.8: MNN 3.6.2 (taobao-mnn 11 月重导模型要求)
 if [ ! -d "$SRC" ]; then

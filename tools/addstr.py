@@ -1,6 +1,6 @@
 # usage: python3 addstr.py file.json  ; json: {key: {"zh":..,"tw":..,"en":..,"ja":..,"de":..,"es":..,"hi":..}}
-import json,sys,html
-R='/workspace/work/iridis-src/app/src/main/res/'
+import json,sys,html,os
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','app','src','main','res')+'/'
 loc={'zh':'values','tw':'values-zh-rTW','en':'values-en','ja':'values-ja','de':'values-de','es':'values-es','hi':'values-hi'}
 d=json.load(open(sys.argv[1]))
 def esc(t): return html.escape(t,quote=False).replace("'","\\'").replace('"','\\"').replace('\n','\\n')

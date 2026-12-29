@@ -647,12 +647,13 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
             }
             plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { prepareKnowledge(requester, reply.id); if (requester != Requester.API) prepareTurnMemory(agentMode = false, ready = ready); planFor(conversation.value, ready, voice = requester == Requester.VOICE, thinkingBudget = budget) }
             // frozen memory + deterministic compaction (typed chat only); planned again when either changed.
-            if (requester == Requester.CHAT) {
+            // 第10包：语音也拍记忆快照（记忆一改 epoch 就变，语音不重拍会整块没有「关于你/偏好」）；压缩仍只在打字对话
+            if (requester != Requester.API) {
                 val hadSnapshot = conversation.value.memorySnapshot
                 freezeMemory(agentMode = false, ready = ready)
-                val n = compactIfNeeded(agentMode = false, ready = ready, maxNew = eff0.maxNewTokens + budget, manual = false)
+                val n = if (requester == Requester.CHAT) compactIfNeeded(agentMode = false, ready = ready, maxNew = eff0.maxNewTokens + budget, manual = false) else 0
                 if (n > 0) notice.value = ContextText.compactNotice(n)
-                if (n > 0 || hadSnapshot != conversation.value.memorySnapshot) plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planFor(conversation.value, ready, voice = false, thinkingBudget = budget) }
+                if (n > 0 || hadSnapshot != conversation.value.memorySnapshot) plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planFor(conversation.value, ready, voice = requester == Requester.VOICE, thinkingBudget = budget) }
             }
             if (plan.toSummarize.isNotEmpty() && requester == Requester.CHAT) {
                 if (summarize(plan)) plan = planFor(conversation.value, ready, voice = false, thinkingBudget = budget)

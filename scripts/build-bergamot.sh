@@ -4,7 +4,7 @@
 # (packaged with -Piris.prebuiltNative=prebuilt-native like the other native libs).
 # Needs: cmake ≥ 3.20, ninja, git, NDK (r27+; built with r30). ~40 min on 2 cores. ~7.8 MB stripped.
 set -euo pipefail
-NDK=${NDK:-/workspace/tools/android-ndk-r30}
+NDK=${NDK:?set NDK}
 SRC=${BERGAMOT_SRC:-$PWD/third_party/bergamot-translator}
 APP=$(cd "$(dirname "$0")/.." && pwd)
 BMT_REV=9271618ebbdc5d21ac4dc4df9e72beb7ce644774   # browsermt/bergamot-translator main

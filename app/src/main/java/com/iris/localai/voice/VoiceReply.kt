@@ -1,5 +1,7 @@
 package com.iris.localai.voice
 
+import com.iris.localai.I18n
+import com.iris.localai.R
 import com.iris.localai.agent.web.SearchText
 import com.iris.localai.util.streaming.SpeechText
 import com.iris.localai.engine.PromptMessage
@@ -73,8 +75,9 @@ object VoiceStyle {
 
 /** Deterministic text → speech cleanup (markdown, code, links, emoji, tables), applied per sentence. */
 object VoiceSpeakable {
-    const val CODE_SAID = "代码已放在屏幕上。"
-    const val MORE_SAID = "详细的我放在屏幕上了。"
+    // 4000049：念出来的固定句按界面语言取
+    val CODE_SAID: String get() = I18n.s(R.string.b710_v_code)
+    val MORE_SAID: String get() = I18n.s(R.string.b710_v_more)
     const val MAX_SENTENCES = 3
 
     private val URL = Regex("(https?://|www\\.)[^\\s，。、；！？）)\\]」>\\u4e00-\\u9fff]+", RegexOption.IGNORE_CASE)
@@ -240,11 +243,12 @@ object VoiceRouting {
 
 /** short spoken confirmations before a tool runs (no model call, no tokens). */
 object VoiceCues {
-    val POOL = listOf("我查一下。", "好，我来弄。", "稍等，我看看。")
-    const val CONFIRM_ON_SCREEN = "这个要你在屏幕上确认，我先不动。"
+    // 4000049：按界面语言取
+    val POOL: List<String> get() = listOf(I18n.s(R.string.b710_v_cue1), I18n.s(R.string.b710_v_cue2), I18n.s(R.string.b710_v_cue3))
+    val CONFIRM_ON_SCREEN: String get() = I18n.s(R.string.b710_v_confirm)
 
     fun before(toolName: String, n: Int): String = when {
         toolName.contains("search", true) || toolName.contains("fetch", true) || toolName.contains("weather", true) -> POOL[0]
-        else -> POOL[Math.floorMod(n, POOL.size)]
+        else -> POOL.let { it[Math.floorMod(n, it.size)] }
     }
 }

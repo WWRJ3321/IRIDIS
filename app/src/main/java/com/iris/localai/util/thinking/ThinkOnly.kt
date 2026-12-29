@@ -5,6 +5,8 @@ import com.iris.localai.util.diagnostics.*
 import com.iris.localai.util.io.*
 import com.iris.localai.util.streaming.*
 import com.iris.localai.engine.StopReason
+import com.iris.localai.I18n
+import com.iris.localai.R
 
 /**
  * per-reply accounting of reasoning vs. answer output, for the IrisGen end-of-reply log
@@ -97,7 +99,11 @@ object ThinkOnlyPolicy {
 
     data class Verdict(val action: Action, val message: String? = null)
 
-    const val THINK_ONLY = "模型只输出了思考，没有给出正文"
+    // 4000049：聊天提示按界面语言取；API（api = true）和其他 API 错误一样用固定英文。
+    val THINK_ONLY: String get() = I18n.s(R.string.b710_think_only)
+
+    /** 提示的几种情况（纯逻辑，文字由 [message] 给）。 */
+    enum class Kind { ERROR, CONTEXT_FULL, LENGTH, ENDED }
 
     fun decide(
         parts: ThinkParser.Parts,
@@ -105,26 +111,29 @@ object ThinkOnlyPolicy {
         error: String?,
         alreadyContinued: Boolean,
         maxNewTokens: Int,
+        api: Boolean = false,
     ): Verdict {
         if (parts.answer.isNotBlank()) return Verdict(Action.NONE)
         if (!parts.hasThinking) return Verdict(Action.NONE)
+        fun notice(kind: Kind) = Verdict(Action.NOTICE, message(kind, error, maxNewTokens, api))
         return when (reason) {
             StopReason.CANCELLED -> Verdict(Action.NONE)
-            StopReason.ERROR -> Verdict(Action.NOTICE, "$THINK_ONLY：推理出错（${error ?: "未知错误"}）")
-            StopReason.CONTEXT_FULL -> Verdict(
-                Action.NOTICE,
-                "$THINK_ONLY：上下文已满，思考用完了剩余空间。可在输入框上方的上下文菜单里改用「自动摘要」或「从这里开始新上下文」",
-            )
+            StopReason.ERROR -> notice(Kind.ERROR)
+            StopReason.CONTEXT_FULL -> notice(Kind.CONTEXT_FULL)
             StopReason.END, StopReason.MAX_TOKENS ->
                 if (!alreadyContinued) Verdict(Action.CONTINUE)
-                else Verdict(
-                    Action.NOTICE,
-                    THINK_ONLY + if (reason == StopReason.MAX_TOKENS)
-                        "：补写正文也达到了最大回复长度（$maxNewTokens tokens），可在模型设置里调大"
-                    else "：自动补写正文后模型仍直接结束",
-                )
+                else notice(if (reason == StopReason.MAX_TOKENS) Kind.LENGTH else Kind.ENDED)
         }
     }
+
+    fun message(kind: Kind, error: String?, maxNewTokens: Int, api: Boolean): String =
+        if (api) ApiThinkOnly.message(kind, error, maxNewTokens)
+        else when (kind) {
+            Kind.ERROR -> I18n.s(R.string.b710_think_err, error ?: I18n.s(R.string.b710_unknown_err))
+            Kind.CONTEXT_FULL -> I18n.s(R.string.b710_think_ctx)
+            Kind.LENGTH -> I18n.s(R.string.b710_think_len, maxNewTokens)
+            Kind.ENDED -> I18n.s(R.string.b710_think_end)
+        }
 
     /** What to append to the stored reply before the continued answer: closes an unfinished block. */
     fun bridge(parts: ThinkParser.Parts): String = if (parts.thinkingOpen) "\n</think>\n\n" else "\n\n"
@@ -140,9 +149,19 @@ object ApiThinkOnly {
     enum class Step { DONE, CONTINUE, FAIL }
     data class Decision(val step: Step, val message: String? = null)
 
+    /** 4000049：API 错误和其他 API 错误一样用固定英文，不跟界面语言。 */
+    const val THINK_ONLY = "the model produced only reasoning and no answer"
+
+    fun message(kind: ThinkOnlyPolicy.Kind, error: String?, maxNewTokens: Int): String = THINK_ONLY + when (kind) {
+        ThinkOnlyPolicy.Kind.ERROR -> ": inference failed (${error ?: "unknown error"})"
+        ThinkOnlyPolicy.Kind.CONTEXT_FULL -> ": the context window is full, reasoning used up the remaining space"
+        ThinkOnlyPolicy.Kind.LENGTH -> ": the continued answer also hit max_tokens ($maxNewTokens), raise max_tokens"
+        ThinkOnlyPolicy.Kind.ENDED -> ": the model stopped again after an automatic continuation with thinking off"
+    }
+
     fun afterFirst(thinkingOff: Boolean, reasoning: String, answer: String, reason: StopReason, error: String?, maxNewTokens: Int): Decision {
         if (thinkingOff) return Decision(Step.DONE)
-        val v = ThinkOnlyPolicy.decide(ThinkParser.Parts(reasoning, answer, false), reason, error, alreadyContinued = false, maxNewTokens = maxNewTokens)
+        val v = ThinkOnlyPolicy.decide(ThinkParser.Parts(reasoning, answer, false), reason, error, alreadyContinued = false, maxNewTokens = maxNewTokens, api = true)
         return when (v.action) {
             ThinkOnlyPolicy.Action.NONE -> Decision(Step.DONE)
             ThinkOnlyPolicy.Action.CONTINUE -> Decision(Step.CONTINUE)
@@ -153,7 +172,7 @@ object ApiThinkOnly {
     /** After the continuation: [reasoning] is the first pass's, [answer] what the continuation wrote. */
     fun afterContinuation(reasoning: String, answer: String, reason: StopReason, error: String?, maxNewTokens: Int): Decision {
         if (reason == StopReason.CANCELLED) return Decision(Step.DONE)
-        val v = ThinkOnlyPolicy.decide(ThinkParser.Parts(reasoning.ifBlank { "…" }, answer, false), reason, error, alreadyContinued = true, maxNewTokens = maxNewTokens)
+        val v = ThinkOnlyPolicy.decide(ThinkParser.Parts(reasoning.ifBlank { "…" }, answer, false), reason, error, alreadyContinued = true, maxNewTokens = maxNewTokens, api = true)
         return if (v.action == ThinkOnlyPolicy.Action.NONE) Decision(Step.DONE) else Decision(Step.FAIL, v.message)
     }
 }

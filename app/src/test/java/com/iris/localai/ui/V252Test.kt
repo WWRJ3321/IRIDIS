@@ -31,7 +31,7 @@ class V252Test {
 
     @Test fun llamaApiNames() {
         // 核对 llama.h 的 API 名（compat 副本存在时）
-        val h = File("/workspace/work/compat/llama.cpp/include/llama.h")
+        val h = File(System.getenv("COMPAT_DIR") ?: "compat", "llama.cpp/include/llama.h")
         if (!h.isFile) return
         val t = h.readText()
         for (n in listOf("llama_token llama_vocab_eos(", "llama_token llama_vocab_sep(", "int32_t llama_model_meta_val_str(",

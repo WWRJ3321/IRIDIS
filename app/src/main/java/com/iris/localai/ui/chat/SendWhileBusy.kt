@@ -1,5 +1,8 @@
 package com.iris.localai.ui.chat
 
+import com.iris.localai.I18n
+import com.iris.localai.R
+
 /**
  * a message sent while a reply / 智能体 run is still going. Either it stops the run and
  * becomes a new turn ([Kind.INTERRUPT]: 「停」「等等」「不对」「算了」…, or 「打断并发送」 on a long
@@ -39,10 +42,11 @@ object SendIntent {
     /** How a 补充 is told to the 智能体 before its next step. */
     fun agentNote(texts: List<String>): String = texts.joinToString("\n") { "用户补充：${it.trim()}" }
 
-    const val QUEUED_LABEL = "待回复"
-    const val QUEUED_AGENT_LABEL = "下一步会告诉智能体"
-    const val INTERRUPT_AND_SEND = "打断并发送"
-    const val QUEUED_HINT = "已排队，点按可取消"
+    // 4000049：界面文案走多语言资源（上面的 WORDS / PARTICLES 是匹配用的，不翻译）
+    val QUEUED_LABEL: String get() = I18n.s(R.string.b710_queued_label)
+    val QUEUED_AGENT_LABEL: String get() = I18n.s(R.string.b710_queued_agent_label)
+    val INTERRUPT_AND_SEND: String get() = I18n.s(R.string.b710_interrupt_send)
+    val QUEUED_HINT: String get() = I18n.s(R.string.b710_queued_hint)
 }
 
 /** One message waiting to be answered (plain chat) or read by the 智能体 (补充). */

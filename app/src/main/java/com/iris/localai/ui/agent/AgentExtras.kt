@@ -140,6 +140,8 @@ fun BackupSection() {
     var message by remember { mutableStateOf<String?>(null) }
     // restore shows what the backup holds first; export asks whether to include the API key.
     var confirmRestore by remember { mutableStateOf<Pair<android.net.Uri, Backup.Info>?>(null) }
+    // 第10包：恢复动过磁盘但有文件没写进去时，提示框关掉后再重启
+    var restartAfter by remember { mutableStateOf(false) }
     var askExport by remember { mutableStateOf(false) }
     var includeApiKey by remember { mutableStateOf(false) }
     // 2.7.2：设置导出 / 导入（JSON）
@@ -264,9 +266,15 @@ fun BackupSection() {
                 confirmRestore = null
                 scope.launch {
                     val r = withContext(Dispatchers.IO) {
-                        runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.restore(Backup.dataDir(context), it, workspace = agent.appRoot, memoryDir = agent.memoryDocsDir) } }
+                        runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.restoreChecked(Backup.dataDir(context), it, workspace = agent.appRoot, memoryDir = agent.memoryDocsDir) } }
                     }
-                    r.onSuccess { Backup.restart(context) }.onFailure { message = I18n.s(R.string.agent_5afd82, it.message) }
+                    r.onSuccess { res ->
+                        when (Backup.after(res)) {
+                            Backup.After.RESTART -> Backup.restart(context)
+                            Backup.After.WARN_THEN_RESTART -> { restartAfter = true; message = I18n.s(R.string.b710_restore_partial, res.failed) }
+                            Backup.After.FAILED -> message = I18n.s(R.string.b710_restore_none, res.failed)
+                        }
+                    }.onFailure { message = I18n.s(R.string.agent_5afd82, it.message) }
                 }
             },
         ) {
@@ -280,7 +288,8 @@ fun BackupSection() {
     message?.let { m ->
         // 首行当标题，全文放正文（可滚动、可复制）
         val head = m.lineSequence().first().take(40)
-        IrisDialog(onDismiss = { message = null }, title = head, confirmText = I18n.s(R.string.settings_ac2c8f), onConfirm = { message = null }, dismissText = null) {
+        val close: () -> Unit = { message = null; if (restartAfter) Backup.restart(context) }
+        IrisDialog(onDismiss = close, title = head, confirmText = I18n.s(R.string.settings_ac2c8f), onConfirm = close, dismissText = null) {
             if (m != head) Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                 SelectionContainer { Text(m, style = IrisType.secondary, color = Iris.colors.textSecondary) }
             }

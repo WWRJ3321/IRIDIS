@@ -294,11 +294,19 @@ internal fun StepFileCard(path: String) {
         }
         val f = found
         if (f != null && html) PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game), size = 40.dp, iconSize = 20.dp) {
-            val ok = runCatching {
-                val text = f.file.readText()
-                com.iris.localai.ui.v4.MiniGameSave.store(ctx, text, name.substringBeforeLast('.'))
-            }.isSuccess
-            message = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+            // 4000049：和「点卡片运行」一样在 IO 线程读、超过 5 MB 不读，不再卡主线程
+            scope.launch {
+                when (val r = readRunnable(f.file)) {
+                    is RunLoad.TooBig -> message = I18n.s(R.string.b705_run_big, Format.bytes(r.size))
+                    RunLoad.Failed -> message = I18n.s(R.string.b370_files_open_fail)
+                    is RunLoad.Ok -> {
+                        val ok = withContext(Dispatchers.IO) {
+                            runCatching { com.iris.localai.ui.v4.MiniGameSave.store(ctx, r.html, name.substringBeforeLast('.')) }.isSuccess
+                        }
+                        message = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+                    }
+                }
+            }
         }
         if (f != null) PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { share(ctx, f) }
     }

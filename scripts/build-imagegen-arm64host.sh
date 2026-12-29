@@ -4,7 +4,7 @@
 # 库不依赖 C++ 标准库，只链 libc/libdl/liblog/libandroid。
 set -eu
 cd "$(dirname "$0")/.."
-NDK=${NDK:-/workspace/tools/android-ndk-r27c}
+NDK=${NDK:?set NDK}
 SR=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot
 L=$SR/usr/lib/aarch64-linux-android/31
 Z="python3 -m ziglang"

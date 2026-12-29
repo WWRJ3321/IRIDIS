@@ -109,6 +109,7 @@ class LoadKeepAliveService : LifecycleService() {
 object LoadKeepAliveText {
     val TITLE: String get() = I18n.s(R.string.service_e79aea)
 
+    // 4000049：正文按界面语言取
     fun text(model: String?, backend: String?): String =
-        "${model ?: "模型"}${backend?.let { " · $it" } ?: ""} · 编译完成前请让 IRIDIS 保持运行"
+        "${model ?: I18n.s(R.string.b710_model)}${backend?.let { " · $it" } ?: ""} · " + I18n.s(R.string.b710_keep_running)
 }

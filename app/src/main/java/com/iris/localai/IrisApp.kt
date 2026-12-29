@@ -299,7 +299,7 @@ class IrisApp : Application() {
         if (!ThermalCutoff.check(tempC, status, headroom, thermalActive())) return
         // an MNN prefill cannot be interrupted, so the unload waits for it — say so.
         val waiting = runCatching { container.engine.busyNow }.getOrDefault(false)
-        val msg = ThermalCutoff.notice(tempC) + (if (waiting) "，当前计算结束后完成卸载" else "")
+        val msg = if (waiting) ThermalCutoff.noticeWaiting(tempC) else ThermalCutoff.notice(tempC)
         android.util.Log.w("IrisThermal", msg)
         container.scope.launch {
             // Stop everything first (GUI agent, every engine generation, image gen), then unload.

@@ -4,6 +4,8 @@ import com.iris.localai.util.*
 import com.iris.localai.util.diagnostics.*
 import com.iris.localai.util.streaming.*
 import com.iris.localai.util.thinking.*
+import com.iris.localai.I18n
+import com.iris.localai.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -20,7 +22,7 @@ object BackgroundGuard {
     const val STALL_MS = 20_000L
     const val STALL_MAX_PIECES = 2L
 
-    const val STALL_NOTICE = "后台被系统暂停，回复中断了"
+    val STALL_NOTICE: String get() = I18n.s(R.string.b710_stall)
 
     fun isExempt(context: Context): Boolean =
         runCatching { context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName) }.getOrDefault(true)

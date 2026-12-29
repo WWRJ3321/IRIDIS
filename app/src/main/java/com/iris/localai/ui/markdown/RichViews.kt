@@ -304,7 +304,7 @@ private fun HtmlFullscreen(doc: String, source: String, kind: HtmlBlocks.Kind, a
  */
 @Composable
 fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () -> Unit = {}) {
-    val doc = remember(source) { HtmlSandbox.document(GameLoad.normalize(source), HtmlBlocks.Kind.HTML, allowImages = false) }
+    val doc = remember(source) { GameStorageShim.inject(HtmlSandbox.document(GameLoad.normalize(source), HtmlBlocks.Kind.HTML, allowImages = false)) }
     key(doc) {
         AndroidView(
             factory = { ctx ->
@@ -317,6 +317,32 @@ fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () ->
             onRelease = { destroyWebView(it) },
             modifier = modifier,
         )
+    }
+}
+
+/**
+ * 4000049：沙箱关了 DOM Storage，游戏顶层读 localStorage 会抛错白屏。
+ * 在错误条脚本后面补一段：localStorage / sessionStorage 不能用时换成只在内存里的替身，
+ * 关掉页面就没了，不持久化、不联网，沙箱设置不变。小游戏和聊天里全屏运行网页文件都走这里。
+ */
+object GameStorageShim {
+    const val SCRIPT: String = "<script>(function(){function mk(){var d=Object.create(null);var s={" +
+        "getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null}," +
+        "setItem:function(k,v){d[String(k)]=String(v)}," +
+        "removeItem:function(k){delete d[String(k)]}," +
+        "clear:function(){d=Object.create(null)}," +
+        "key:function(i){var a=Object.keys(d);return i>=0&&i<a.length?a[i]:null}};" +
+        "try{Object.defineProperty(s,'length',{get:function(){return Object.keys(d).length}})}catch(e){}return s}" +
+        "function fix(n){var ok=false;try{var x=window[n];if(x){x.setItem('__iris_t','1');x.removeItem('__iris_t');ok=true}}catch(e){}" +
+        "if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true,writable:true})}catch(e){}}}" +
+        "fix('localStorage');fix('sessionStorage');})();</script>"
+
+    /** 插在错误条脚本之后（CSP 之后、页面自己的脚本之前）；找不到错误条就原样返回。 */
+    fun inject(doc: String): String {
+        val at = doc.indexOf(HtmlSandbox.ERROR_OVERLAY)
+        if (at < 0) return doc
+        val end = at + HtmlSandbox.ERROR_OVERLAY.length
+        return doc.substring(0, end) + SCRIPT + doc.substring(end)
     }
 }
 

@@ -44,6 +44,10 @@ object LlamaNative {
     @Volatile var loadedLibrary: String? = null
         private set
 
+    /** 4000049：上次加载失败是因为没下载老芯片兼容引擎组件（LlamaEngine 据此弹下载窗，不比文字）。 */
+    @Volatile var compatMissing: Boolean = false
+        private set
+
     /** CPU 不支持、主库加载失败这类重试也没用的原因。 */
     @Volatile private var permanentFailure: String? = null
 
@@ -52,6 +56,7 @@ object LlamaNative {
         val lib = CpuFeatures.llamaLibrary() ?: return CpuFeatures.missingForLlama().also { permanentFailure = it }
         if (lib == CpuFeatures.LIB_COMPAT) {
             val err = com.iris.localai.components.Components.loadCompat(appContext)
+            compatMissing = err != null && com.iris.localai.components.Components.compatMissing
             if (err == null) { loadedLibrary = lib; android.util.Log.i("IrisLlama", "loaded compat engine") }
             return err
         }

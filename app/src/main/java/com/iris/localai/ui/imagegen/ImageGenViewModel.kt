@@ -173,6 +173,10 @@ data class ImageGenUi(
     /** r5：Anima NPU 包里编好的尺寸（引擎加载后写在模型目录）。 */
     val packSizes: List<Pair<Int, Int>> = emptyList(),
 ) {
+    /** 4000049：撤销换模型，只把模型相关的几项退回 [snap] 的值，其余保持当前。 */
+    fun undoModel(snap: ImageGenUi): ImageGenUi = copy(modelId = snap.modelId, steps = snap.steps, cfg = snap.cfg,
+        width = snap.width, height = snap.height, packSizes = snap.packSizes, undoSnap = null, sizeNote = null)
+
     /** r5：按模型类型给的尺寸选项（固定尺寸包只有那一档）。 */
     val sizeOptions: List<ImageSizes.Option> get() = ImageSizes.options(model, loraBase, packSizes)
     /** 当前尺寸不在选项里（换模型、导入模型识别出结构后）→ 用默认值。 */
@@ -404,10 +408,10 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         updateLoraBase()
     }
 
-    /** Beta7：撤销上一次换模型（回到换之前的模型和整份参数）。 */
+    /** Beta7：撤销上一次换模型。4000049：只退回模型 / 步数 / CFG / 尺寸，换完后写的提示词、出的图等都留着。 */
     fun undoSelect() {
-        val snap = _ui.value.undoSnap ?: return
-        _ui.update { cur -> snap.copy(downloaded = cur.downloaded, downloads = cur.downloads, history = cur.history, running = cur.running, undoSnap = null, sizeNote = null) }
+        if (_ui.value.undoSnap == null) return
+        _ui.update { cur -> cur.undoSnap?.let { cur.undoModel(it) } ?: cur }
         updateLoraBase()
     }
 
@@ -774,8 +778,9 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         val req0 = s.request().let { r -> r.copy(loras = loras, steps = turboSteps ?: r.steps) }.normalize(model)
         // 关了风险提示弹窗 = 跳过内存预检，直接生成
         if (!container.settings.current.warnPopups) engines.sdEngine().forceOnce = true
+        // 4000049：开始生成就不再提供「撤销换模型」
         _ui.update { it.copy(running = true, step = 0, total = req0.steps, error = null, lowMem = false, lastSeed = null, usedPrompt = null,
-            progress = SdProgress.State(), startedAt = System.currentTimeMillis(), preview = null) }
+            progress = SdProgress.State(), startedAt = System.currentTimeMillis(), preview = null, undoSnap = null) }
         ownSerial = ImageGenMonitor.begin(model.name, req0.steps) { cancel() }
         // 前台服务：离开生图页、切到后台都继续生成，通知栏显示进度
         ImageGenJobService.start(getApplication())

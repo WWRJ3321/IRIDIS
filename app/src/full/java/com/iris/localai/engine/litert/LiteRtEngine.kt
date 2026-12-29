@@ -261,7 +261,17 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 val last = turns.lastOrNull() ?: return@withContext Triple(StopReason.ERROR, null, "没有可发送的消息")
                 val prior = history.dropLast(1)
                 val key = ConvKey(params.copy(threads = 0, resources = null), system) // threads / cores don't affect the conversation
-                val reuse = conversation?.isAlive == true && conversationKey == key && sameHistory(conversationHistory, prior)
+                // 4000049：本轮真正要发的图片；每张按保守视觉 token 估算。
+                val sendImages = if (visionOn) last.images.filter { java.io.File(it).isFile } else emptyList()
+                val imgTokens = LiteRtCtxGuard.imageTokens(sendImages.size)
+                val estTokens = history.sumOf { TokenEstimator.message(it.content) } + imgTokens
+                val canReuse = conversation?.isAlive == true && conversationKey == key && sameHistory(conversationHistory, prior)
+                // 复用时 KV 里还有之前几轮的思考 / 图片，按运行时实际已用量算；拿不到就只按估算。
+                val usedTokens = if (canReuse) runCatching { conversation?.getTokenCount() }.getOrNull() else null
+                val reusePrompt = LiteRtCtxGuard.promptTokens(estTokens, usedTokens, TokenEstimator.message(last.content) + imgTokens)
+                // 复用已接近写满：按历史重建（不带旧思考），空间就回来了。
+                val reuse = canReuse && !LiteRtCtxGuard.shouldRebuild(maxTokens, reusePrompt, estTokens)
+                if (canReuse) android.util.Log.i("IrisGen", "litert ctx: getTokenCount=$usedTokens est=$estTokens prompt=$reusePrompt max=$maxTokens images=${sendImages.size} rebuild=${!reuse}")
                 val conv = if (reuse) conversation!! else {
                     runCatching { conversation?.close() }
                     fun config(thinking: ThinkingConfig?) = ConversationConfig(
@@ -294,7 +304,7 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 var thinking = false
                 var failure: Throwable? = null
                 // 上下文写满前先停：LiteRT-LM 的 KV 写满会在原生层直接崩掉整个 App（长代码回复两次同处闪退）。
-                val ctxBudget = LiteRtCtxGuard.budget(maxTokens, history.sumOf { TokenEstimator.message(it.content) })
+                val ctxBudget = LiteRtCtxGuard.budget(maxTokens, if (reuse) reusePrompt else estTokens)
                 var outTokens = 0
                 ctxFull = false
                 live = conv
@@ -316,7 +326,7 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                         ThermalGovernor.pace()
                         trySend(GenEvent.Piece(s))
                     }
-                    val images = if (visionOn) last.images.filter { java.io.File(it).isFile } else emptyList()
+                    val images = sendImages
                     conv.sendMessageAsync(
                         if (images.isEmpty()) Message.user(last.content)
                         else Message.user(Contents.of(images.map { Content.ImageFile(it) } + Content.Text(last.content))),
@@ -356,10 +366,11 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                 val end = System.currentTimeMillis()
                 val bench = runCatching { conv.getBenchmarkInfo() }.getOrNull()
                 val genTokens = bench?.lastDecodeTokenCount?.takeIf { it > 0 } ?: (chars / 3)
-                val hitLimit = params.maxNewTokens in 1..genTokens || ctxFull
+                val hitLimit = params.maxNewTokens in 1..genTokens
                 if (ctxFull) { runCatching { conversation?.close() }; conversation = null; conversationKey = null; conversationHistory = null }
                 Triple(
-                    if (hitLimit) StopReason.MAX_TOKENS else StopReason.END,
+                    // 4000049：主动停是上下文满，界面据此提示「上下文已满」；已写出的部分保留。
+                    when { ctxFull -> StopReason.CONTEXT_FULL; hitLimit -> StopReason.MAX_TOKENS; else -> StopReason.END },
                     GenerationStats(
                         generatedTokens = genTokens,
                         prefillMs = if (firstTokenAt > 0) firstTokenAt - t0 else 0,
@@ -382,7 +393,7 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
                         runCatching { conversation?.close() }
                         conversation = null
                         conversationKey = null
-                        Triple(StopReason.MAX_TOKENS, null, null)
+                        Triple(StopReason.CONTEXT_FULL, null, null)
                     }
                     "cancel" in m.lowercase() -> {
                         // a soft stop (the agent cut a finished tool call, or the user's stop
@@ -574,8 +585,21 @@ class LiteRtEngine(private val context: Context) : InferenceEngine {
 
 /** 4000042：LiteRT 回复最多还能写多少（估算 token），留出余量，避免 KV 写满原生崩溃。纯函数。 */
 object LiteRtCtxGuard {
-    fun budget(maxTokens: Int, promptTokens: Int): Int {
-        val margin = maxOf(128, maxTokens / 16)
-        return (maxTokens - promptTokens - margin).coerceAtLeast(64)
-    }
+    /** 4000049：每张图的视觉 token 保守估算。 */
+    const val IMG_TOKENS = 300
+
+    fun margin(maxTokens: Int): Int = maxOf(128, maxTokens / 16)
+
+    fun budget(maxTokens: Int, promptTokens: Int): Int =
+        (maxTokens - promptTokens - margin(maxTokens)).coerceAtLeast(64)
+
+    fun imageTokens(count: Int): Int = count.coerceAtLeast(0) * IMG_TOKENS
+
+    /** 复用会话时的已占用量：取估算和「运行时实际数 + 本条消息」中较大的；实际数拿不到时只用估算。 */
+    fun promptTokens(estTokens: Int, usedTokens: Int?, lastTokens: Int): Int =
+        if (usedTokens == null || usedTokens < 0) estTokens else maxOf(estTokens, usedTokens + lastTokens)
+
+    /** 复用后留给回复的空间不足四分之一窗口，且按历史重建能省出空间时，改为重建。 */
+    fun shouldRebuild(maxTokens: Int, reusePrompt: Int, estTokens: Int): Boolean =
+        maxTokens - reusePrompt - margin(maxTokens) < maxTokens / 4 && estTokens < reusePrompt
 }

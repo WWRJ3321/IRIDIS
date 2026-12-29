@@ -22,13 +22,26 @@ object V4YearEgg {
 
     fun shouldShow(today: java.time.LocalDate, versionName: String, shown: Boolean): Boolean =
         !shown && !today.isBefore(FROM) && V4Intro.major(versionName) == 4
+
+    /** 4000049：首次安装早于 2027-01-01（本机时区）才算「从 2026 一路用过来」；拿不到安装时间（null / ≤0）就不弹。 */
+    fun installedBefore(firstInstallAt: Long?, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Boolean =
+        firstInstallAt != null && firstInstallAt > 0L && firstInstallAt < FROM.atStartOfDay(zone).toInstant().toEpochMilli()
+
+    /** 4000049：V4 开屏、此次更新、导览询问、导览都不在时才弹，免得几层弹窗叠在一起。 */
+    fun othersClear(v4Up: Boolean, notesUp: Boolean, askTour: Boolean, tourUp: Boolean): Boolean =
+        !v4Up && !notesUp && !askTour && !tourUp
+
+    fun mayShow(today: java.time.LocalDate, versionName: String, shown: Boolean, firstInstallAt: Long?,
+                zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Boolean =
+        shouldShow(today, versionName, shown) && installedBefore(firstInstallAt, zone)
 }
 
 @Composable
 fun V4YearEggPrompt() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(V4YearEgg.PREFS, android.content.Context.MODE_PRIVATE) }
-    var show by remember { mutableStateOf(V4YearEgg.shouldShow(java.time.LocalDate.now(), BuildConfig.VERSION_NAME, prefs.getBoolean(V4YearEgg.KEY, false))) }
+    val installedAt = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrNull() }
+    var show by remember { mutableStateOf(V4YearEgg.mayShow(java.time.LocalDate.now(), BuildConfig.VERSION_NAME, prefs.getBoolean(V4YearEgg.KEY, false), installedAt)) }
     if (!show) return
     ConfirmDialog(
         I18n.s(R.string.b403_egg_title), I18n.s(R.string.b403_egg_msg), I18n.s(R.string.b403_egg_ok),

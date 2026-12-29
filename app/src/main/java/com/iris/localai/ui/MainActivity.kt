@@ -246,6 +246,8 @@ class MainActivity : ComponentActivity() {
                             tourSteps = TourLogic.steps(tourMode),
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
+                            // 4000049：2027 彩蛋等 V4 开屏、此次更新、导览询问、导览都结束后再弹
+                            eggAllowed = com.iris.localai.ui.v4.V4YearEgg.othersClear(v4Up, notesUp, askTour, tourUp),
                         )
                         }
                         if (askTour) com.iris.localai.ui.components.IrisDialog(
@@ -369,7 +371,7 @@ private fun CrashExportButton() {
 }
 
 @Composable
-private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSteps: List<com.iris.localai.ui.tour.TourStep> = com.iris.localai.ui.tour.TourSteps.ALL, onTourDone: () -> Unit = {}) {
+private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSteps: List<com.iris.localai.ui.tour.TourStep> = com.iris.localai.ui.tour.TourSteps.ALL, onTourDone: () -> Unit = {}, eggAllowed: Boolean = false) {
     var stack by rememberSaveable { mutableStateOf(listOf(Route.CHAT.name)) }
     fun push(r: Route) { if (stack.last() != r.name) stack = stack + r.name }
     fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
@@ -503,7 +505,7 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
     // 4.0.0 Beta3：缺组件弹窗在哪个页面都要能弹（语音、LiteRT 模型、NPU 可能在别的页触发）
     if (!tour.active) com.iris.localai.ui.settings.ComponentMissingPrompt()
     // 4.0.0 Beta3：2027 年还在用 V4 的新年彩蛋（只弹一次）
-    if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.v4.V4YearEggPrompt()
+    if (eggAllowed && !tour.active && top == Route.CHAT.name) com.iris.localai.ui.v4.V4YearEggPrompt()
     }
     }
 }

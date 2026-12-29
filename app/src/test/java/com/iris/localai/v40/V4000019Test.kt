@@ -170,15 +170,12 @@ class V4000019Test {
     @Test fun shortNotices() {
         assertEquals("这个模型不支持思考", zh("chat_e3d835"))
         assertEquals("已切到智能体模式", zh("chat_338074"))
-        listOf("chat_5e0b54", "chat_a29a4d", "chat_d4d648", "engine_e222fc", "engine_b8f9e9", "chat_24e46f", "cap352_incog_started").forEach { k ->
+        listOf("chat_5e0b54", "chat_a29a4d", "chat_d4d648", "engine_e222fc", "engine_b8f9e9", "chat_24e46f", "cap352_incog_started", "b710_queued_hint", "b710_stall", "b710_miss_voice").forEach { k -> // 4000049：STALL_NOTICE、MISSING_VOICE 改资源
             val v = zh(k)!!.replace(Regex("%\\d\\$[sd]"), "")
             assertTrue("$k $v", v.length <= 18)
         }
         val consts = listOf(
-            "app/src/main/java/com/iris/localai/util/io/BackgroundGuard.kt" to "STALL_NOTICE",
             "app/src/main/java/com/iris/localai/agent/tools/ScreenTool.kt" to "CHAT_NOTICE",
-            "app/src/main/java/com/iris/localai/ui/chat/SendWhileBusy.kt" to "QUEUED_HINT",
-            "app/src/main/java/com/iris/localai/components/Components.kt" to "MISSING_VOICE",
             "app/src/main/java/com/iris/localai/agent/web/WebSearch.kt" to "CHAT_MODE",
         )
         consts.forEach { (f, name) ->

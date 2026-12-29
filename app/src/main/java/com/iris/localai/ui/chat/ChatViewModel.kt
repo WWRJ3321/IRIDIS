@@ -686,7 +686,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun dismissMemWarn() { memWarn.value = null }
     /** a tap on another model while a reply / background run goes used to do nothing at all. */
     fun noteSwitchBlocked() {
-        notice.value = if (viewing.value != null) "后台对话在生成，停下后再切模型"
+        notice.value = if (viewing.value != null) I18n.s(R.string.b710_switch_bg_busy)
             else I18n.s(R.string.chat_7a0481)
     }
     fun unloadModel() = viewModelScope.launch {

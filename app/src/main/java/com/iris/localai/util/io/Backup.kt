@@ -177,16 +177,45 @@ object Backup {
      * Skills go into [workspace]`/skills` (merged, same-named files replaced) when given (2.1.1: Download/IRIDIS).
      * Returns the file count.
      */
-    fun restore(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Int {
+    fun restore(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Int =
+        restoreChecked(root, input, workspace, memoryDir).files
+
+    /**
+     * 恢复结果：[files] 要写的文件数，[failed] 没写进去的文件数，[touched] 是否已经动过磁盘
+     * （删过对话等文件夹或写进了任一文件；动过就必须重启，不然内存里的旧状态会把磁盘写乱）。
+     */
+    data class Restored(val files: Int, val failed: Int, val touched: Boolean)
+
+    /** 恢复后怎么办：照常重启 / 先提示有文件没写进去再重启 / 什么都没动、只报失败不重启。 */
+    enum class After { RESTART, WARN_THEN_RESTART, FAILED }
+
+    fun after(r: Restored): After = when {
+        r.failed == 0 -> After.RESTART
+        r.touched -> After.WARN_THEN_RESTART
+        else -> After.FAILED
+    }
+
+    /**
+     * 4.0.0 Beta7 第10包：每个文件单独兜异常（重装后 config/ 里的旧文件不归新安装所有，没给全部文件访问时写不进去），
+     * 不再一个失败就整体抛出、留下换了一半的对话不重启。
+     */
+    fun restoreChecked(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Restored {
         val canon = root.canonicalPath
         var n = 0
         var marked = false
+        var failed = 0
+        var touched = false
         val staged = ArrayList<Pair<File, File>>()
+        // 第10包：旧备份 files/memory/… 改写到共享记忆目录的那几条（同一目标还有 config/memory/… 时以后者为准）
+        val legacyMem = HashSet<Int>()
+        val cfgMem = HashSet<Int>()
         val stage = File(root, "files/.restore").apply { deleteRecursively(); mkdirs() }
         val cfg = workspace?.let { com.iris.localai.agent.workspace.IridisLayout.configRoot(it) }
         val skillsRoot = cfg?.let { File(it, "skills") }
         // 4.0.0 Beta6（M8-a）：记忆写回当前记忆文件夹（没给就私有 files/memory）
         val memRoot = memoryDir ?: File(root, "files/memory")
+        // 第10包：记忆在公共目录（config/memory）时，旧备份的 files/memory/… 也写到那里，不然 App 读不到
+        val memShared = memoryDir != null && sharedMemory(root, memoryDir)
         try {
             ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
@@ -219,6 +248,15 @@ object Backup {
                         val dest = cfgDest ?: continue
                         val tmp = File(stage, "$n")
                         tmp.outputStream().use { zip.copyTo(it) }
+                        if (e.name.startsWith(MEMORY_PREFIX)) cfgMem += staged.size
+                        staged += tmp to dest; n++
+                        continue
+                    }
+                    if (memShared && e.name.startsWith(LEGACY_MEMORY_PREFIX)) {
+                        val dest = legacyMemoryDest(memRoot, e.name) ?: continue
+                        val tmp = File(stage, "$n")
+                        tmp.outputStream().use { zip.copyTo(it) }
+                        legacyMem += staged.size
                         staged += tmp to dest; n++
                         continue
                     }
@@ -235,13 +273,40 @@ object Backup {
                 }
             }
             if (!marked) throw IllegalArgumentException(I18n.s(R.string.util_584fd2))
+            // 同一个记忆文件两份都有：以 config/memory/… 为准，旧的 files/memory/… 不写
+            val cfgMemDests = cfgMem.map { staged[it].second.canonicalPath }.toSet()
+            val skip = legacyMem.filter { staged[it].second.canonicalPath in cfgMemDests }.toSet()
+            n -= skip.size
             // Replace whole folders so deleted conversations do not come back half-merged.
             ITEMS.filter { item -> staged.any { (_, d) -> d.path.startsWith(File(root, item).path) } }
-                .map { File(root, it) }.filter { it.isDirectory }.forEach { it.deleteRecursively() }
-            staged.forEach { (tmp, dest) -> dest.parentFile?.mkdirs(); tmp.copyTo(dest, overwrite = true) }
+                .map { File(root, it) }.filter { it.isDirectory }.forEach { touched = true; it.deleteRecursively() }
+            staged.forEachIndexed { i, (tmp, dest) ->
+                if (i in skip) return@forEachIndexed
+                if (copyOne(tmp, dest)) touched = true else failed++
+            }
             File(root, "databases/iris_history.db-wal").delete(); File(root, "databases/iris_history.db-shm").delete()
         } finally { stage.deleteRecursively() }
-        return n
+        return Restored(n, failed, touched)
+    }
+
+    /** 旧版（3.7.x / 私有模式）备份里的记忆条目前缀。 */
+    const val LEGACY_MEMORY_PREFIX = "files/memory/"
+
+    /** files/memory/… 在 [memRoot] 下的目标；越界（含 ..、符号链接跳出）返回 null。Pure java.io. */
+    fun legacyMemoryDest(memRoot: File, name: String): File? {
+        if (!name.startsWith(LEGACY_MEMORY_PREFIX) || name.split('/', '\\').any { it == ".." }) return null
+        val rel = name.removePrefix(LEGACY_MEMORY_PREFIX).ifEmpty { return null }
+        return File(memRoot, rel).takeIf { it.canonicalPath.startsWith(memRoot.canonicalPath + File.separator) }
+    }
+
+    /** 写一个文件；失败返回 false，并删掉写了一半的残留（旧文件删不掉时什么也不动）。 */
+    fun copyOne(tmp: File, dest: File): Boolean = try {
+        dest.parentFile?.mkdirs()
+        tmp.copyTo(dest, overwrite = true)
+        true
+    } catch (e: Exception) {
+        runCatching { if (dest.isFile && dest.length() != tmp.length()) dest.delete() }
+        false
     }
 
     /** Restarts the app (after a restore). */

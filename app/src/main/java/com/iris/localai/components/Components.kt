@@ -3,6 +3,8 @@ package com.iris.localai.components
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.iris.localai.I18n
+import com.iris.localai.R
 import com.iris.localai.data.DownloadSources
 import com.iris.localai.engine.NpuIds
 import com.iris.localai.engine.llama.LlamaHtpRules
@@ -234,12 +236,17 @@ object Components {
     /** 老芯片：先看安装包里有没有（旧 legacy 包），没有就加载下载的兼容引擎组件。null = 加载好了。 */
     @Synchronized
     fun loadCompat(context: Context?): String? {
+        compatMissing = false
         if (runCatching { System.loadLibrary(com.iris.localai.engine.llama.CpuFeatures.LIB_COMPAT) }.isSuccess) return null
-        val ctx = context ?: return MISSING_COMPAT
-        if (!installed(ctx, COMPAT)) return MISSING_COMPAT // 弹窗只在真正要加载 GGUF 时问（LlamaEngine），开屏的检查不打扰
+        val ctx = context ?: return MISSING_COMPAT.also { compatMissing = true }
+        if (!installed(ctx, COMPAT)) return MISSING_COMPAT.also { compatMissing = true } // 弹窗只在真正要加载 GGUF 时问（LlamaEngine），开屏的检查不打扰
         return runCatching { System.load(file(ctx, COMPAT, COMPAT_FILE.name).absolutePath); null }
             .getOrElse { "兼容引擎组件加载失败：${it.message}" }
     }
+
+    /** 4000049：上次 [loadCompat] 是因为兼容引擎组件没下载而失败。调用方据此弹下载窗，不再比较提示文字。 */
+    @Volatile var compatMissing = false
+        private set
 
     // ---- 从本地文件导入（#42：下载不顺时，在电脑上从 Release 页下好 .gz 再导入）----
 
@@ -276,10 +283,11 @@ object Components {
         return s
     }
 
-    const val MISSING_COMPAT = "这台手机的芯片较老，需先下载「老芯片兼容引擎」组件"
-    const val MISSING_LITERT = "需先下载 LiteRT-LM 组件"
-    const val MISSING_VOICE = "需先下载语音引擎组件"
-    const val MISSING_NPU = "需先下载骁龙 NPU 组件"
+    // 4000049：缺组件提示按界面语言取（4.0 退回成了写死中文）
+    val MISSING_COMPAT: String get() = I18n.s(R.string.b710_miss_compat)
+    val MISSING_LITERT: String get() = I18n.s(R.string.b710_miss_litert)
+    val MISSING_VOICE: String get() = I18n.s(R.string.b710_miss_voice)
+    val MISSING_NPU: String get() = I18n.s(R.string.b710_miss_npu)
 
     /**
      * 4.0.0 Beta3（RJ 12-20 14:06「缺组件时能不能弹窗一键下载」）：缺组件时记一下，主页弹「要下载 XX 吗」，点下载就装。

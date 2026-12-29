@@ -82,6 +82,19 @@ object MiniGames {
     /** 写完整了：有文档开头也有 </html>。 */
     fun isComplete(html: String): Boolean = DOC_START.containsMatchIn(html) && html.contains(END, ignoreCase = true)
 
+    /** 能存进「我的游戏」：必须写完整（有文档开头也有 </html>），半截的不存。 */
+    fun canSave(html: String?): Boolean = html != null && isComplete(html)
+
+    enum class Fail { ERROR, INCOMPLETE, NOT_PLAYABLE }
+
+    /** 存不了的原因：引擎报错优先，其次是写了一半，再其次是根本不像网页；能存返回 null。 */
+    fun failReason(html: String?, error: String?): Fail? = when {
+        canSave(html) -> null
+        !error.isNullOrBlank() -> Fail.ERROR
+        html != null && looksPlayable(html) -> Fail.INCOMPLETE
+        else -> Fail.NOT_PLAYABLE
+    }
+
     /** 看起来像游戏网页（至少有文档开头或 <script>/<canvas>），用来判定生成失败。 */
     fun looksPlayable(html: String): Boolean =
         DOC_START.containsMatchIn(html) || html.contains("<script", ignoreCase = true) || html.contains("<canvas", ignoreCase = true)

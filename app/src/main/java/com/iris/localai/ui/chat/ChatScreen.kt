@@ -298,6 +298,13 @@ private fun ChatScreenContent(
     var draftBeforeEdit by rememberSaveable { mutableStateOf<String?>(null) }
     // 4000046：改用户消息时「编辑｜重发」，每次进编辑回到默认（重发）
     var editMode by rememberSaveable { mutableStateOf(EditMode.DEFAULT) }
+    // 4000049：换了对话、或正在改的那条不在当前对话里了，就退出编辑并放回草稿（否则按发送没反应）
+    LaunchedEffect(ui.conversation.id, ui.conversation.messages) {
+        val id = editingId
+        if (id != null && ui.conversation.messages.none { it.id == id }) {
+            editingId = null; input = EditDraft.restore(draftBeforeEdit); draftBeforeEdit = null
+        }
+    }
     // 2.0.x: 「记住这条」 dialog for this message (null = closed).
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
     var deletingMsg by remember { mutableStateOf<ChatMessage?>(null) }

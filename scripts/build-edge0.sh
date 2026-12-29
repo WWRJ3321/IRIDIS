@@ -1,10 +1,10 @@
 #!/bin/bash
 # 2.6.5: cross-compile libiris_edge0.so (edge0-infer + its own static ggml 0.24.0, all symbols hidden).
-# Usage: EDGE0_DIR=/workspace/work/edge0/edge0-infer bash scripts/build-edge0.sh
+# Usage: EDGE0_DIR=<edge0-infer 目录> COMPAT_DIR=<兼容工具链目录> bash scripts/build-edge0.sh
 set -eu
-C=/workspace/work/compat
+C=${COMPAT_DIR:?set COMPAT_DIR}
 S=$(cd "$(dirname "$0")/.." && pwd)
-E=${EDGE0_DIR:-/workspace/work/edge0/edge0-infer}
+E=${EDGE0_DIR:?set EDGE0_DIR}
 B=${B:-$C/edge0-build}
 [ -f $B/build.ninja ] || cmake -G Ninja -S $S/app/src/main/cpp/edge0 -B $B -DCMAKE_TOOLCHAIN_FILE=$C/toolchain.cmake \
   -DCMAKE_BUILD_TYPE=Release -DEDGE0_DIR=$E -DBUILD_SHARED_LIBS=OFF \

@@ -126,22 +126,31 @@ class MiniGamesViewModel(app: Application) : AndroidViewModel(app) {
         if (engine.busy.value != null) { _ui.update { it.copy(message = I18n.s(R.string.b404_mg_busy)) }; return }
         _ui.update { it.copy(generating = true, continuing = false, chars = 0, message = null) }
         job = viewModelScope.launch {
+            // 引擎报的错（Done 带 error）记下来，失败时告诉用户
+            val errs = mutableListOf<String>()
             val result = runCatching {
                 val sys = PromptMessage(PromptMessage.SYSTEM, MiniGames.SYSTEM)
-                val first = genOnce(listOf(sys) + turn, 0)
+                val first = genOnce(listOf(sys) + turn, 0, errs)
                 var html = MiniGames.extractHtml(first)
                 if (!MiniGames.isComplete(html) && MiniGames.looksPlayable(html)) {
                     // 没写到 </html>：把写了的部分作为助手回复，再让它接着写一次
                     _ui.update { it.copy(continuing = true) }
-                    val more = genOnce(listOf(sys) + turn + PromptMessage(PromptMessage.ASSISTANT, html) + PromptMessage(PromptMessage.USER, MiniGames.CONTINUE), html.length)
+                    val more = genOnce(listOf(sys) + turn + PromptMessage(PromptMessage.ASSISTANT, html) + PromptMessage(PromptMessage.USER, MiniGames.CONTINUE), html.length, errs)
                     html = MiniGames.merge(html, more)
                 }
                 html
             }
             val html = result.getOrNull()
-            if (html == null || !MiniGames.looksPlayable(html)) {
+            // 没写完整（没到 </html>）不保存，免得存下白屏的半截游戏
+            if (html == null || !MiniGames.canSave(html)) {
                 if (result.exceptionOrNull() is kotlinx.coroutines.CancellationException) return@launch
-                _ui.update { it.copy(generating = false, continuing = false, message = I18n.s(R.string.b404_mg_fail)) }
+                val why = MiniGames.failReason(html, errs.lastOrNull() ?: result.exceptionOrNull()?.message)
+                val msg = when (why) {
+                    MiniGames.Fail.ERROR -> I18n.s(R.string.b710_mg_fail_why, errs.lastOrNull() ?: result.exceptionOrNull()?.message.orEmpty())
+                    MiniGames.Fail.INCOMPLETE -> I18n.s(R.string.b710_mg_incomplete)
+                    else -> I18n.s(R.string.b404_mg_fail)
+                }
+                _ui.update { it.copy(generating = false, continuing = false, message = msg) }
                 return@launch
             }
             val title = keepTitle ?: MiniGames.titleFor(html, prompt, I18n.s(R.string.b404_mg_untitled))
@@ -152,12 +161,13 @@ class MiniGamesViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** 一次生成（不思考），流式更新字数；[base] = 之前已写的字数。 */
-    private suspend fun genOnce(messages: List<PromptMessage>, base: Int): String {
+    private suspend fun genOnce(messages: List<PromptMessage>, base: Int, errs: MutableList<String>): String {
         val s0 = engine.samplingFor(true)
         val sampling = s0.copy(maxNewTokens = s0.maxNewTokens.coerceAtLeast(MiniGames.MIN_NEW_TOKENS), contextShift = false)
         val sb = StringBuilder()
         engine.generate(messages, sampling, Requester.CHAT).collect { ev ->
             if (ev is GenEvent.Piece) { sb.append(ev.text); _ui.update { it.copy(chars = base + sb.length) } }
+            else if (ev is GenEvent.Done) { val e = ev.error; if (!e.isNullOrBlank()) errs.add(e) }
         }
         return sb.toString()
     }
