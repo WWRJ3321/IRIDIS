@@ -181,6 +181,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
         }
         SwitchRow(I18n.s(R.string.v31_fl_set_peek), st.floatPeek) { on -> chat.updateSettings { it.copy(floatPeek = on) } }
         SliderRow(I18n.s(R.string.v31_fl_set_size), st.floatSize.toFloat(), 40f..64f, "${st.floatSize} dp", steps = 5) { v -> chat.updateSettings { it.copy(floatSize = v.toInt()) } }
+        SliderRow(I18n.s(R.string.b8_fl_alpha), st.floatAlpha.toFloat(), 20f..100f, "${st.floatAlpha}%", steps = 7) { v -> chat.updateSettings { it.copy(floatAlpha = v.toInt()) } }
     }
     SectionTitle(I18n.s(R.string.v31_fl_set_menu))
     SettingsGroup {

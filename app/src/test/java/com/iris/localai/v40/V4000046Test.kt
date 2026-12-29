@@ -125,7 +125,7 @@ class V4000046Test {
     @Test fun version() {
         val g = file("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000046)
-        assertTrue(g.contains("versionName = \"4.0.0 Beta7\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[78])?\"").containsMatchIn(g)) // Beta8 起放宽
         assertTrue(file("CHANGELOG.md").contains("4000046（Beta7 第7包）"))
         assertTrue(src("data/UpdateNotes.kt").contains("R.string.b701_n19"))
     }

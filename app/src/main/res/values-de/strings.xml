@@ -2170,6 +2170,7 @@
     <string name="v31_fl_set_on">Schwebender Knopf</string>
     <string name="v31_fl_set_peek">Im Leerlauf an den Rand</string>
     <string name="v31_fl_set_size">Knopfgröße</string>
+    <string name="b8_fl_alpha">Deckkraft im Leerlauf</string>
     <string name="v31_fl_set_menu">Menü</string>
     <string name="v31_fl_perm">Overlay-Berechtigung nötig</string>
     <string name="v31_fl_a11y">Bildschirm lesen und übersetzen braucht Bedienungshilfen</string>
@@ -3218,4 +3219,7 @@
     <string name="b710_n6">Beim Chatwechsel endet das Bearbeiten und der Entwurf kommt zurück, Modellwechsel rückgängig behält den neuen Prompt</string>
     <string name="b710_n7">Die 2027-Überraschung wartet auf das Ende der Begrüßung und erscheint nicht bei Neuinstallationen</string>
     <string name="b710_n8">Mehr Hinweise folgen jetzt der App-Sprache statt immer Chinesisch</string>
+    <string name="b801_n1">Bei geöffnetem schwebendem Menü oder Panel schließt Zurück jetzt zuerst dieses, statt die App darunter zu verlassen</string>
+    <string name="b801_n2">Für den schwebenden Knopf lässt sich die Deckkraft im Leerlauf einstellen (gegen Einbrennen); er wird im Leerlauf auch ohne Randparken blasser</string>
+    <string name="b801_n3">Wiederherstellen einer Sicherung ist sicherer: Scheitert es mittendrin, wird alles zurückgesetzt statt halb wiederhergestellt; dazu kleine Korrekturen bei Chats, Wissensbasis, Downloads und Bildgenerierung</string>
 </resources>

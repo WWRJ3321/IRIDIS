@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.0 Beta8（RJ 12-30，最后一个测试版）：问卷反馈里能修的 + Beta7 复核修复
+        Release("4.0.0 Beta8", listOf(
+            b(R.string.b801_n1, "悬浮菜单和悬浮面板开着时，按返回键先关掉悬浮窗，不再退出下面的应用"),
+            f(R.string.b801_n2, "悬浮球可以调闲置时的不透明度，调低一点防烧屏；不贴边时闲置也会变淡"),
+            b(R.string.b801_n3, "备份恢复更稳：中途失败会回滚到恢复前，不会只恢复一半；会话、知识库、下载和生图也修了一批小问题"),
+        )),
         // 4.0.0 Beta7（RJ 12-25，按 Astra 界面审查只做不大改的细节）：生图底栏主按钮、看图页四键、外部模型弹窗、知识库重建、工具箱固定位置
         Release("4.0.0 Beta7", listOf(
             f(R.string.b701_n1, "生图页底部固定一个主按钮，按模型状态显示下载、下载中、填写提示词或生成，不用滚到底"),

@@ -2170,6 +2170,7 @@
     <string name="v31_fl_set_on">Botón flotante</string>
     <string name="v31_fl_set_peek">Ocultar en el borde en reposo</string>
     <string name="v31_fl_set_size">Tamaño del botón</string>
+    <string name="b8_fl_alpha">Opacidad en reposo</string>
     <string name="v31_fl_set_menu">Menú</string>
     <string name="v31_fl_perm">Requiere permiso de superposición</string>
     <string name="v31_fl_a11y">Leer y traducir la pantalla requiere Accesibilidad</string>
@@ -3218,4 +3219,7 @@
     <string name="b710_n6">Cambiar de chat sale de la edición y recupera el borrador, y deshacer el cambio de modelo conserva tu prompt</string>
     <string name="b710_n7">La sorpresa de 2027 espera a que termine la bienvenida y no aparece en instalaciones nuevas</string>
     <string name="b710_n8">Más avisos siguen ahora el idioma de la app en vez de mostrarse en chino</string>
+    <string name="b801_n1">Con el menú o panel flotante abierto, Atrás ahora lo cierra en lugar de salir de la app de debajo</string>
+    <string name="b801_n2">El botón flotante tiene ajuste de opacidad en reposo para evitar quemado de pantalla; también se atenúa en reposo aunque no se oculte en el borde</string>
+    <string name="b801_n3">Restaurar una copia es más seguro: si falla a mitad, todo vuelve al estado anterior en lugar de quedar a medias; además, pequeños arreglos en chats, base de conocimiento, descargas y generación de imágenes</string>
 </resources>

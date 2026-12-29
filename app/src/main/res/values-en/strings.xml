@@ -2170,6 +2170,7 @@
     <string name="v31_fl_set_on">Floating button</string>
     <string name="v31_fl_set_peek">Tuck into edge when idle</string>
     <string name="v31_fl_set_size">Button size</string>
+    <string name="b8_fl_alpha">Idle opacity</string>
     <string name="v31_fl_set_menu">Menu</string>
     <string name="v31_fl_perm">Needs overlay permission</string>
     <string name="v31_fl_a11y">Screen reading and translation need Accessibility</string>
@@ -3218,4 +3219,7 @@
     <string name="b710_n6">Switching chats exits message editing and restores your draft, and undoing a model change keeps your new prompt</string>
     <string name="b710_n7">The 2027 surprise waits until the welcome screens finish and skips new installs</string>
     <string name="b710_n8">More messages now follow your app language instead of always showing Chinese</string>
+    <string name="b801_n1">With the floating menu or panel open, Back now closes it instead of leaving the app underneath</string>
+    <string name="b801_n2">The floating button has an idle opacity setting to reduce burn-in; it also fades when idle without tucking into the edge</string>
+    <string name="b801_n3">Restoring a backup is safer: if it fails midway, everything rolls back instead of half-restoring; plus a batch of small fixes for chats, knowledge base, downloads and image generation</string>
 </resources>

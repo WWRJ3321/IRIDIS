@@ -2171,6 +2171,7 @@
     <string name="v31_fl_set_on">开启悬浮窗</string>
     <string name="v31_fl_set_peek">闲置时贴边半隐</string>
     <string name="v31_fl_set_size">小球大小</string>
+    <string name="b8_fl_alpha">闲置时不透明度</string>
     <string name="v31_fl_set_menu">菜单</string>
     <string name="v31_fl_perm">需要悬浮窗权限</string>
     <string name="v31_fl_a11y">识屏和屏幕翻译需要开启无障碍</string>
@@ -3219,4 +3220,7 @@
     <string name="b710_n6">切换对话时退出正在改的消息 草稿放回 生图撤销换模型不再冲掉新写的提示词</string>
     <string name="b710_n7">2027 彩蛋等开屏和导览结束后再出现 新装的不弹</string>
     <string name="b710_n8">更多提示跟随界面语言 不再固定显示中文</string>
+    <string name="b801_n1">悬浮菜单和悬浮面板开着时，按返回键先关掉悬浮窗，不再退出下面的应用</string>
+    <string name="b801_n2">悬浮球可以调闲置时的不透明度，调低一点防烧屏；不贴边时闲置也会变淡</string>
+    <string name="b801_n3">备份恢复更稳：中途失败会回滚到恢复前，不会只恢复一半；会话、知识库、下载和生图也修了一批小问题</string>
 </resources>

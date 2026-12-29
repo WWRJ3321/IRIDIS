@@ -62,7 +62,7 @@ class V4000044Test {
     }
 
     @Test fun releaseNote() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta7" }
         assertEquals("4.0.0 Beta7", r.version)
         assertTrue(r.items.any { it.text.contains("全屏运行") && it.res != 0 })
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {

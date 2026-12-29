@@ -178,7 +178,7 @@ class V4000048KbTest {
         }
         val g = file("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000048)
-        assertTrue(g.contains("versionName = \"4.0.0 Beta7\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[78])?\"").containsMatchIn(g)) // Beta8 起放宽
         assertTrue(file("CHANGELOG.md").contains("4000048（Beta7 第9包）"))
         val notes = src("data/UpdateNotes.kt")
         for (k in listOf("b701_n21", "b701_n22", "b701_n23", "b701_n24")) assertTrue(k, notes.contains("R.string.$k"))

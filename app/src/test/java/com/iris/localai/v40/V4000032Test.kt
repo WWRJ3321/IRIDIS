@@ -46,17 +46,18 @@ class V4000032Test {
 
     // ---- 8 版本与更新说明
     @Test fun release() {
-        assertEquals("4.0.0 Beta6", UpdateNotes.RELEASES[1].version) // Beta7 起 Beta6 退到第二
-        assertEquals("4.0.0 Beta5", UpdateNotes.RELEASES[2].version)
+        val vs = UpdateNotes.RELEASES.map { it.version } // Beta8 起按相对顺序查
+        assertEquals(vs.indexOf("4.0.0 Beta7") + 1, vs.indexOf("4.0.0 Beta6"))
+        assertEquals(vs.indexOf("4.0.0 Beta6") + 1, vs.indexOf("4.0.0 Beta5"))
         val g = src("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
         assertTrue(g.contains("versionName = \"4.0.0 Beta"))
-        val r = UpdateNotes.RELEASES[1]
+        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta6" }
         assertEquals(8, r.of(UpdateNotes.Tag.FEATURE).size)
         assertEquals(4, r.of(UpdateNotes.Tag.FIX).size)
         assertFalse(r.items.any { it.text.contains("未测试") })
         // b503_n3 归到 Bug 修复
-        assertTrue(UpdateNotes.RELEASES[2].of(UpdateNotes.Tag.FIX).any { it.text.contains("测试版能正常收到正式版更新") })
+        assertTrue(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta5" }.of(UpdateNotes.Tag.FIX).any { it.text.contains("测试版能正常收到正式版更新") })
         val keys = (1..12).map { "b601_n$it" } + listOf("b601_quick_ok", "b601_quick_fail")
         for (k in keys) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
         LANGS.forEach { l -> assertTrue(l, value(l, "b601_quick_fail")!!.contains("%1\$s")) }

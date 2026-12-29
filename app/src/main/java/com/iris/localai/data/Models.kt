@@ -466,6 +466,8 @@ data class AppSettings(
     val floatPeek: Boolean = true,
     /** Beta3 悬浮窗：小球直径（dp）。 */
     val floatSize: Int = 48,
+    /** 4.0.0 Beta8 悬浮窗：小球闲置时的不透明度（%），调低防烧屏。 */
+    val floatAlpha: Int = 60,
     /** Beta3 悬浮窗：菜单里显示哪些功能（[com.iris.localai.floating.FloatingLogic.Mode] 名）。 */
     val floatItems: Set<String> = setOf("TRANSLATE", "SCREEN", "ASK"),
     /** 自定义提示词：键 = [com.iris.localai.prompts.PromptKey.id]，值 = 用户改写的文本（空 = 用默认）。 */

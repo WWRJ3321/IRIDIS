@@ -2170,6 +2170,7 @@
     <string name="v31_fl_set_on">フローティングボタン</string>
     <string name="v31_fl_set_peek">待機中は端に隠す</string>
     <string name="v31_fl_set_size">ボタンの大きさ</string>
+    <string name="b8_fl_alpha">待機中の不透明度</string>
     <string name="v31_fl_set_menu">メニュー</string>
     <string name="v31_fl_perm">オーバーレイ権限が必要</string>
     <string name="v31_fl_a11y">画面の読み取りと翻訳にはユーザー補助が必要</string>
@@ -3218,4 +3219,7 @@
     <string name="b710_n6">会話を切り替えると編集を終えて下書きを戻し、モデル変更の取り消しで新しいプロンプトが消えなくなりました</string>
     <string name="b710_n7">2027 のサプライズは案内の後に表示され、新規インストールでは出ません</string>
     <string name="b710_n8">より多くの表示がアプリの言語に従うようになりました</string>
+    <string name="b801_n1">フローティングメニューやパネルを開いているとき、戻るキーでまずそれを閉じ、下のアプリを終了しなくなりました</string>
+    <string name="b801_n2">フローティングボタンの待機中の不透明度を調整できます（焼き付き対策）。端に隠さない設定でも待機中は薄くなります</string>
+    <string name="b801_n3">バックアップの復元がより安全に：途中で失敗したら復元前に戻し、半分だけ復元されることはありません。会話・ナレッジ・ダウンロード・画像生成の細かな不具合も修正</string>
 </resources>
