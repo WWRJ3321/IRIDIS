@@ -3222,4 +3222,8 @@
     <string name="b801_n1">With the floating menu or panel open, Back now closes it instead of leaving the app underneath</string>
     <string name="b801_n2">The floating button has an idle opacity setting to reduce burn-in; it also fades when idle without tucking into the edge</string>
     <string name="b801_n3">Restoring a backup is safer: if it fails midway, everything rolls back instead of half-restoring; plus a batch of small fixes for chats, knowledge base, downloads and image generation</string>
+    <string name="b8_need_model">No chat model yet. Download or import one first</string>
+    <string name="b8_rec_title_plain">Recommended</string>
+    <string name="b8_stt_get">Download a speech model first</string>
+    <string name="b801_n4">Sending with no chat model now keeps your text in the box and points you to a download, instead of asking for permissions and leaving an unanswered message; models short on memory are no longer marked as recommended; fresh installs no longer falsely report previously downloaded models; with no speech model the button now offers the download; the download page no longer asks for notifications on open</string>
 </resources>

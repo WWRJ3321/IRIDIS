@@ -175,10 +175,11 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
     // 额外推荐（12 GB / 16 GB 机的 Gemma 4 19B REAP），排在原推荐之后
     val forDeviceExtra = remember { DeviceRecommend.extras(total, chip) }
     // downloads show their progress in the notification shade; ask once (Android 13+).
-    run {
+    // Beta8：不在打开页面时问，等用户第一次点下载再问（askNotif）。
+    val askNotif: () -> Unit = run {
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-        androidx.compose.runtime.LaunchedEffect(Unit) {
+        val f: () -> Unit = {
             val prefs = ctx.getSharedPreferences("iris_dl244", android.content.Context.MODE_PRIVATE)
             if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false) &&
                 ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -186,6 +187,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
                 runCatching { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
             }
         }
+        f
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showAll by rememberSaveable { mutableStateOf(false) } // 3.3.1：在线列表默认藏需申请 / 语音 / 生图
@@ -251,14 +253,16 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
         }
     }
     fun size(item: RecommendedCatalog.Item): Long = (item.kind as? RecommendedCatalog.Kind.Voice)?.let { k -> VoicePack.byId(k.packId)?.let { voiceSizes[it] }?.takeIf { it > 0 } } ?: item.sizeBytes
-    fun suits(item: RecommendedCatalog.Item): Boolean =
-        (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip)
     fun ramHint(item: RecommendedCatalog.Item): MemoryPreflight.Level? =
         if (ram > 0 && item.section != Section.SPEECH && item.section != Section.TRANSLATE && item.sizeBytes > 0) GgufSearch.fitHint(RecommendedCatalog.runBytes(item), ram) else null // Edge0 按运行内存
+    /** Beta8：内存提示不是「够用」时不再同时标「适合你的手机」（两个说法互相矛盾）。 */
+    fun suits(item: RecommendedCatalog.Item): Boolean =
+        (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip) &&
+            ramHint(item).let { it == null || it == MemoryPreflight.Level.OK }
     val actions = object : RecActions {
         override fun primary(item: RecommendedCatalog.Item, s: RecStatus, withVision: Boolean) {
             when (s) {
-                RecStatus.Idle -> vm.downloadCatalog(item, withVision)
+                RecStatus.Idle -> { askNotif(); vm.downloadCatalog(item, withVision) }
                 is RecStatus.Paused -> vm.resumeDownload()
                 is RecStatus.Installed -> when (val k = item.kind) {
                     is RecommendedCatalog.Kind.Voice -> VoicePack.byId(k.packId)?.let(vm::useVoice)
@@ -353,7 +357,9 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
             }
             if (tab == 0) {
                 forDevice?.let { rec ->
-                    item(key = "for-device-title", contentType = "title") { SectionTitle(I18n.s(R.string.v250_rec_title)) }
+                    // Beta8：首推的内存提示不是「够用」时标题不写「为本机推荐」
+                    val fits = ramHint(rec).let { it == null || it == MemoryPreflight.Level.OK }
+                    item(key = "for-device-title", contentType = "title") { SectionTitle(I18n.s(if (fits) R.string.v250_rec_title else R.string.b8_rec_title_plain)) }
                     item(key = "for-device", contentType = "rec") {
                         RecCard(rec, status(rec), size(rec), ramHint(rec), actions, onOpen = { detailId = rec.id }, mtpPath = ggufPath(rec), suits = suits(rec))
                     }

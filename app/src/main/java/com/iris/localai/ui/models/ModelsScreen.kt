@@ -186,7 +186,8 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
                 com.iris.localai.data.LostModelsHint.show(
                     sdk = android.os.Build.VERSION.SDK_INT,
                     allFilesAccess = runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false),
-                    sharedDirExists = shared?.isDirectory == true,
+                    // Beta8：本次安装自己建的目录不算（新装只有 .nomedia 时误报）
+                    sharedDirExists = shared?.isDirectory == true && com.iris.localai.data.LostModelsHint.preexisted(getApplication()),
                     modelsFromShared = com.iris.localai.data.LostModelsHint.countUnder(shared, c.models.models.value.map { it.path }),
                 )
             }.getOrDefault(false)

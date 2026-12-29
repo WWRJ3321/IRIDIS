@@ -879,6 +879,18 @@ class EngineManager(
         return load(target, reason = I18n.s(R.string.engine_4978ec))
     }
 
+    /**
+     * 4.0.0 Beta8：[ensureLoaded] 找不到任何可加载的聊天模型（已扫描过目录、没在加载、没有默认 / 上次 / 刚下载的）。
+     * 发送前用它把消息留在输入框，不再先写进历史再报「请先加载模型」。拿不准时返回 false（照旧发送）。
+     */
+    fun nothingToLoad(modeDefault: String?): Boolean {
+        if (!models.scanned) return false
+        val st = state.value
+        if (st is EngineState.Ready || st is EngineState.Loading || readyModel != null) return false
+        return models.find(modeDefault?.takeIf { it.isNotBlank() }) == null && defaultModel() == null &&
+            com.iris.localai.data.GetStarted.fallback(models.models.value, { it.fileName }, com.iris.localai.knowledge.KbEmbedModels::isEmbedFile) == null
+    }
+
     /** 「默认模型」: the chosen default if still installed, else the last used model. */
     fun defaultModel(): LocalModel? =
         settings.current.defaultModelFile.takeIf { it.isNotBlank() }?.let { models.find(it) }

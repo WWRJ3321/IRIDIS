@@ -876,6 +876,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         // sending while a reply runs used to be dropped silently — now 「停/等等/不对…」 (or
         // 「打断并发送」) stops it and starts a new turn; anything else is a queued 补充.
         if (busy()) { sendWhileBusy(trimmed, attachments, refs, interrupt); return true }
+        // 4.0.0 Beta8：一个能用的聊天模型都没有 → 不写进历史、不弹权限，字和附件留在输入框（「记住：」「打开微信」等不需要模型的照常）。
+        if (!(attachments.isEmpty() && refs.isEmpty() && (MemoryCommand.parse(trimmed) != null || LaunchIntent.appName(trimmed) != null ||
+                (!c.agent.settings.current.agentMode && com.iris.localai.agent.tools.PhoneQuick.parse(trimmed) != null))) &&
+            c.engine.nothingToLoad(com.iris.localai.data.DefaultModels.fileFor(c.agent.settings.current.agentMode, c.settings.current))) {
+            notice.value = I18n.s(R.string.b8_need_model)
+            return false
+        }
         // 2.2 「技能」: a picked skill / tool needs the agent — turn 智能体 on for it.
         if (TurnRefs.needsAgent(refs, c.agent.settings.current.agentMode)) { setAgentMode(true); notice.value = ComposerText.AGENT_FOR_REF }
         // 2.0.x: 「记住：…」 / "remember: …" is saved to MEMORY.md directly (both modes, no model call).

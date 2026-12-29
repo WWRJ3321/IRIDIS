@@ -47,6 +47,10 @@ class ModelRepository(private val context: Context) {
     private val _models = MutableStateFlow<List<LocalModel>>(emptyList())
     val models: StateFlow<List<LocalModel>> = _models.asStateFlow()
 
+    /** 4.0.0 Beta8：至少扫描过一次目录（之前列表为空不代表没有模型）。 */
+    @Volatile var scanned = false
+        private set
+
     suspend fun refresh(): List<LocalModel> = withContext(Dispatchers.IO) {
         val loc = location()
         loc.dir.mkdirs()
@@ -72,6 +76,7 @@ class ModelRepository(private val context: Context) {
         val linkedList = linkedPaths().mapNotNull { p -> File(p).takeIf { it.isFile && it.length() > 0 }?.let { f -> entryOf(f, mnn)?.copy(linked = true) } }
         val list = ModelOrder.apply(ModelDirs.merge(listings + listOf(linkedList)) { it.fileName }.map { it.copy(alias = ModelAliases.of(it.fileName)) }.sortedBy { it.displayName.lowercase() }, savedOrder())
         _models.value = list
+        scanned = true
         list
     }
 

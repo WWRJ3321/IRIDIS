@@ -72,6 +72,24 @@ object LostModelsHint {
     fun show(sdk: Int, allFilesAccess: Boolean, sharedDirExists: Boolean, modelsFromShared: Int): Boolean =
         sdk >= 30 && !allFilesAccess && sharedDirExists && modelsFromShared == 0
 
+    private const val PREFS = "iris_lost_hint"
+    private const val KEY = "shared_preexisted"
+
+    /** 本次安装第一次启动时只记一次（升级用户此时目录多半已在 → true，提示照旧）。 */
+    fun recordFirstLaunch(ctx: android.content.Context) {
+        runCatching {
+            val p = ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            if (p.contains(KEY)) return
+            @Suppress("DEPRECATION")
+            val dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+            p.edit().putBoolean(KEY, ModelDirs.sharedDir(dl).isDirectory).apply()
+        }
+    }
+
+    /** 没记过（读不到）按 true，保持原来的提示。 */
+    fun preexisted(ctx: android.content.Context): Boolean =
+        runCatching { ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getBoolean(KEY, true) }.getOrDefault(true)
+
     /** [paths] 里位于 [sharedDir] 下的个数。 */
     fun countUnder(sharedDir: File?, paths: List<String>): Int {
         val base = sharedDir?.let(ModelDirs::norm) ?: return 0

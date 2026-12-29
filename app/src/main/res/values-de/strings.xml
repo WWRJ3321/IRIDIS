@@ -3222,4 +3222,8 @@
     <string name="b801_n1">Bei geöffnetem schwebendem Menü oder Panel schließt Zurück jetzt zuerst dieses, statt die App darunter zu verlassen</string>
     <string name="b801_n2">Für den schwebenden Knopf lässt sich die Deckkraft im Leerlauf einstellen (gegen Einbrennen); er wird im Leerlauf auch ohne Randparken blasser</string>
     <string name="b801_n3">Wiederherstellen einer Sicherung ist sicherer: Scheitert es mittendrin, wird alles zurückgesetzt statt halb wiederhergestellt; dazu kleine Korrekturen bei Chats, Wissensbasis, Downloads und Bildgenerierung</string>
+    <string name="b8_need_model">Noch kein Chatmodell. Lade zuerst eins herunter oder importiere eins</string>
+    <string name="b8_rec_title_plain">Empfohlene Modelle</string>
+    <string name="b8_stt_get">Zuerst ein Spracherkennungsmodell laden</string>
+    <string name="b801_n4">Senden ohne Chatmodell lässt den Text im Eingabefeld und verweist auf den Download, statt nach Berechtigungen zu fragen und eine unbeantwortete Nachricht zu hinterlassen; Modelle mit zu wenig Speicher gelten nicht mehr als empfohlen; Neuinstallationen melden keine früheren Modelle mehr fälschlich; ohne Spracherkennungsmodell bietet die Taste den Download an; die Download-Seite fragt beim Öffnen nicht mehr nach Benachrichtigungen</string>
 </resources>

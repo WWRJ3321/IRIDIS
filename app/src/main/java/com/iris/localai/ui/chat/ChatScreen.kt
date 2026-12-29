@@ -982,8 +982,6 @@ private fun ChatScreenContent(
                     trayEnd = trayEnd,
                     onSend = {
                         val askedBefore = settings.askedNotificationPermission || android.os.Build.VERSION.SDK_INT < 33
-                        maybeAskNotifications()
-                        if (askedBefore) maybeAskBattery()
                         val id = editingId
                         // 2.0.x: editing a reply saves an edited version; editing a user message re-sends it.
                         val editingReply = id != null && ui.conversation.messages.firstOrNull { it.id == id }?.role == Role.ASSISTANT
@@ -992,6 +990,9 @@ private fun ChatScreenContent(
                         val ok = if (id != null) { if (editingReply) vm.editAssistant(id, input) else if (editMode == EditMode.EDIT) vm.editTextOnly(id, input) else vm.editAndResend(id, input) }
                         else vm.send(input, pending, refs).also { if (it) { pending = emptyList(); refs = emptyList() } }
                         if (ok) {
+                            // Beta8：真的收下了才问通知 / 后台运行（没模型被拒收时不弹无关授权）
+                            maybeAskNotifications()
+                            if (askedBefore) maybeAskBattery()
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
                             ComposerTray.dismiss()

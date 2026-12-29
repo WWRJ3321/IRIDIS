@@ -3222,4 +3222,8 @@
     <string name="b801_n1">Con el menú o panel flotante abierto, Atrás ahora lo cierra en lugar de salir de la app de debajo</string>
     <string name="b801_n2">El botón flotante tiene ajuste de opacidad en reposo para evitar quemado de pantalla; también se atenúa en reposo aunque no se oculte en el borde</string>
     <string name="b801_n3">Restaurar una copia es más seguro: si falla a mitad, todo vuelve al estado anterior en lugar de quedar a medias; además, pequeños arreglos en chats, base de conocimiento, descargas y generación de imágenes</string>
+    <string name="b8_need_model">Aún no hay modelo de chat. Descarga o importa uno primero</string>
+    <string name="b8_rec_title_plain">Modelos recomendados</string>
+    <string name="b8_stt_get">Descarga primero un modelo de voz</string>
+    <string name="b801_n4">Enviar sin modelo de chat deja el texto en el cuadro y te lleva a descargar uno, en vez de pedir permisos y dejar un mensaje sin respuesta; los modelos sin memoria suficiente ya no salen como recomendados; las instalaciones nuevas ya no avisan por error de modelos anteriores; sin modelo de voz el botón ofrece la descarga; la página de descargas ya no pide notificaciones al abrirse</string>
 </resources>

@@ -3222,4 +3222,8 @@
     <string name="b801_n1">懸浮選單和懸浮面板開著時，按返回鍵先關掉懸浮窗，不再退出下面的應用</string>
     <string name="b801_n2">懸浮球可以調閒置時的不透明度，調低一點防烙印；不貼邊時閒置也會變淡</string>
     <string name="b801_n3">備份還原更穩：中途失敗會回滾到還原前，不會只還原一半；對話、知識庫、下載和生圖也修了一批小問題</string>
+    <string name="b8_need_model">還沒有可用的聊天模型，先下載或匯入一個</string>
+    <string name="b8_rec_title_plain">推薦模型</string>
+    <string name="b8_stt_get">先下載語音辨識模型</string>
+    <string name="b801_n4">還沒有聊天模型時按傳送，字留在輸入框並提示先下載，不再先彈權限、留下沒有回覆的訊息；記憶體不夠的模型不再標「為本機推薦」；新裝不再誤報「偵測到之前下載的模型」；沒裝語音辨識時按鈕改為先下載；下載頁開啟時不再要通知權限</string>
 </resources>

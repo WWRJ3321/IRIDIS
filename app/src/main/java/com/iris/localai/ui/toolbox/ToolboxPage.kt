@@ -298,9 +298,11 @@ private fun SttSection(chat: ChatViewModel) {
             Box(
                 Modifier.fillMaxWidth().height(52.dp)
                     .background(com.iris.localai.ui.motion.selectTint(if (holding) c.accent else c.surfaceVariant, "pttBg"), IrisRadius.pillShape)
-                    .pointerInput(lang) {
+                    .pointerInput(lang, asrPacks.isEmpty()) {
                         detectTapGestures(onPress = {
                             if (busy) return@detectTapGestures
+                            // Beta8：还没装语音识别模型 → 先去下载，不录音、不要麦克风权限
+                            if (asrPacks.isEmpty()) { com.iris.localai.ui.models.DownloadNav.opener?.invoke(); return@detectTapGestures }
                             if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                                 return@detectTapGestures
@@ -324,7 +326,7 @@ private fun SttSection(chat: ChatViewModel) {
                 val reduce = LocalReduceMotion.current
                 val fg = com.iris.localai.ui.motion.selectTint(if (holding) c.onAccent else c.text, "pttFg")
                 AnimatedContent(
-                    when { holding -> I18n.s(R.string.v30_ptt_release); busy -> I18n.s(R.string.v30_tb_recognizing); else -> I18n.s(R.string.v30_ptt_hold) },
+                    when { asrPacks.isEmpty() -> I18n.s(R.string.b8_stt_get); holding -> I18n.s(R.string.v30_ptt_release); busy -> I18n.s(R.string.v30_tb_recognizing); else -> I18n.s(R.string.v30_ptt_hold) },
                     transitionSpec = { motion(reduce) { IrisMotion.crossfade() } }, label = "ptt",
                 ) { t -> Text(t, style = IrisType.label, color = fg) }
             }

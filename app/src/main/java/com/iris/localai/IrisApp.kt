@@ -116,6 +116,9 @@ class IrisApp : Application() {
         I18n.init(this) // 2.3.1
         // the tiny restart process (AppRestart) needs none of the app.
         if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
+        // 4.0.0 Beta8：记下本次安装第一次启动时 下载/IRIDIS/models 是否已经存在（旧安装留下的）。
+        // 本次安装自己建的目录（只有 .nomedia）不再被当成「检测到之前下载的模型」。
+        com.iris.localai.data.LostModelsHint.recordFirstLaunch(this)
         // Finish or undo an interrupted restore before opening preferences, SQLite or the search index.
         val backup = com.iris.localai.util.io.Backup
         if (!ImageGenIpc.isImageGenProcess() && !backup.recover(backup.dataDir(this))) {
