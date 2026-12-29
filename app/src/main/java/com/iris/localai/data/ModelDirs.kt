@@ -81,7 +81,9 @@ object ModelDirs {
     fun samePath(a: File, b: File): Boolean = norm(a) == norm(b)
 
     fun norm(f: File): String {
-        var p = f.absoluteFile.normalize().path.trimEnd('/')
+        // Keep rooted Android paths intact when the host uses drive letters.
+        val rooted = if (f.invariantSeparatorsPath.startsWith('/')) f else f.absoluteFile
+        var p = rooted.normalize().invariantSeparatorsPath.trimEnd('/')
         for ((alias, real) in ALIASES) if (p == alias || p.startsWith("$alias/")) { p = real + p.removePrefix(alias); break }
         return p
     }
@@ -145,7 +147,7 @@ object ModelDirs {
         if (target.exists()) throw IOException(I18n.s(R.string.data_f95dbe, src.name))
         val total = totalBytes(src)
         if (rename(src, target)) { onBytes(total); return target }
-        val part = File(dstDir, src.name + ModelRepository.PART_SUFFIX)
+        val part = File(dstDir, src.name + ".move" + ModelRepository.PART_SUFFIX)
         part.deleteRecursively()
         try {
             var done = 0L

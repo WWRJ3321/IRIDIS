@@ -3181,7 +3181,9 @@
     <string name="b710_interrupt_send">打斷並傳送</string>
     <string name="b710_queued_hint">已排隊，輕觸可取消</string>
     <string name="b710_switch_bg_busy">背景對話在生成，停下後再切換模型</string>
-    <string name="b710_restore_partial">有 %1$d 個檔案沒寫進去（可能需要全部檔案存取權），點確定後重新啟動</string>
+    <string name="b710_restore_partial">還原失敗（%1$d 項寫入失敗），已復原原有資料。</string>
+    <string name="restore_legacy_warning">舊版備份可能缺少技能、角色、知識文件或記憶。請保留原裝置的工作區副本。</string>
+    <string name="restore_recovery">無法完成復原。請重新連接原儲存裝置並恢復檔案存取權後重開應用程式，保留備份和原工作區。</string>
     <string name="b710_restore_none">匯入失敗：有 %1$d 個檔案沒寫進去（可能需要全部檔案存取權），資料沒有變動</string>
     <string name="b710_miss_compat">這支手機的晶片較舊，需先下載「舊晶片相容引擎」元件</string>
     <string name="b710_miss_litert">需先下載 LiteRT-LM 元件</string>

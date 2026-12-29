@@ -217,9 +217,9 @@ object ImageRefs {
         val roots = (listOf(workspace) + extraRoots).mapNotNull { runCatching { it.canonicalFile }.getOrNull() }
         val p = path.trim().replace('\\', '/')
         val candidates = buildList {
-            if (p.startsWith("/")) add(File(p))
+            if (File(p).isAbsolute || p.startsWith("/")) add(File(p))
             workspaceRelative(p)?.let { rel -> if (rel.isNotEmpty()) add(File(workspace, rel)) }
-            if (!p.startsWith("/")) add(File(workspace, p))
+            if (!File(p).isAbsolute && !p.startsWith("/")) add(File(workspace, p))
         }
         for (c in candidates) {
             val f = runCatching { c.canonicalFile }.getOrNull() ?: continue

@@ -1,10 +1,11 @@
 # 架构
 
-## 现状速览（2.6.9）
-- 单模块 Android 应用 `app/`，包名 `com.iris.localai`，Kotlin + Compose，手动依赖注入（`IrisApp.kt` 的 AppContainer）。约 6.8 万行 Kotlin / 330 个文件。
-- 行数（按顶层包）：ui 31k · agent 9.7k · engine 6.3k · data 4.3k · util 3.3k · imagegen 3.2k · voice 3.0k · knowledge 1.7k · server 1.6k · memory 1.0k · 其余 <700。
-- 最大文件：ui/chat/ChatViewModel.kt 1371、ui/settings/SettingsScreens.kt 1157、engine/EngineManager.kt 1150、agent/core/ToolCallParser.kt 1015、ui/settings/StoragePage.kt 935（拆分留到 2.7.0）。
-- 原生库不在 APK 内编译：`prebuilt-native/arm64-v8a/*.so`（llama、edge0、mnn、imagegen、bergamot、compat）；`libiris_sd.so` 与 sdq 库运行时从 GitHub tag 下载并校验 SHA-256。
+## 4.0.0 Beta7
+
+- 单模块 Android 应用位于 `app/`，包名为 `com.iris.localai`，界面采用 Kotlin 和 Compose。主进程通过 `IrisApp.kt` 的 `AppContainer` 管理依赖。
+- 共享代码在 `src/main`，引擎实现按 `src/lite` 和 `src/full` 分开。Full 增加 LiteRT-LM、MNN 和 GenieX 支持。CMake 从源码构建本地引擎，也可以通过 `iris.prebuiltNative` 指定预编译目录。语音、生图和部分加速组件按需安装。
+- 恢复前将 ZIP 暂存到私有目录。`:restart` 进程关闭旧主进程，解析工作区偏好并按事务替换文件。如果进程中断，主进程会在初始化仓库前按私有日志回滚未提交的操作，保留已提交的内容。
+- 文件撤销按操作保存快照，目录树包含空目录。聊天的引用和记忆建议随回复版本保存，清空已保存会话也会通知历史索引。
 - 生图在独立进程 `:imagegen`（ImageGenProcess，Messenger IPC），模型清单 `imagegen/ImageCatalog.kt`（`builtIn` + 用户导入 `ImportedImages`）。
 
 ## 常见改动入口

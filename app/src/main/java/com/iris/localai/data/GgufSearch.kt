@@ -93,7 +93,9 @@ object GgufSearch {
         val size: Long get() = parts.sumOf { it.size }
         val quant: String? get() = main.quant
         val title: String get() = main.name.replace(SPLIT, ".gguf") + if (parts.size > 1) "（${parts.size} 个分卷）" else ""
-        val complete: Boolean get() = main.split?.let { (_, n) -> parts.size == n } ?: true
+        val complete: Boolean get() = main.split?.let { (_, n) ->
+            parts.size == n && parts.withIndex().all { (i, part) -> part.split == (i + 1 to n) }
+        } ?: true
     }
 
     data class Files(
@@ -243,7 +245,7 @@ object GgufSearch {
         val models = gguf.filterNot { it.projector }
         val (split, single) = models.partition { it.split != null }
         val grouped = split.groupBy { it.path.replace(SPLIT, "") + "#" + it.split!!.second }
-            .values.map { parts -> Choice(parts.sortedBy { it.split!!.first }) }
+            .values.map { parts -> Choice(parts.distinctBy { it.path }.sortedBy { it.split!!.first }) }
             .filter { it.main.split?.first == 1 }
         val choices = (single.map { Choice(listOf(it)) } + grouped).sortedBy { it.size }
         return Files(choices, projectors.sortedBy { it.size })
@@ -256,14 +258,8 @@ object GgufSearch {
         })
 
     /** RAM hint for a model of [bytes] against [availBytes] (4K context, CPU), reusing the load preflight. */
-    fun fitHint(bytes: Long, availBytes: Long): String {
-        val v = MemoryPreflight.check(availBytes, bytes, 4096, gpu = false)
-        return when (v.level) {
-            MemoryPreflight.Level.OK -> "内存够用"
-            MemoryPreflight.Level.TIGHT -> "内存偏紧"
-            MemoryPreflight.Level.SHORT -> "内存可能不够"
-        }
-    }
+    fun fitHint(bytes: Long, availBytes: Long): MemoryPreflight.Level =
+        MemoryPreflight.check(availBytes, bytes, 4096, gpu = false).level
 
     fun hfSearchPath(q: String, limit: Int = 20, sort: String = "downloads") =
         "/api/models?" + (if (q.isNotBlank()) "search=${enc(q)}&" else "") + "filter=gguf&sort=$sort&direction=-1&limit=$limit" +

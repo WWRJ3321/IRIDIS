@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_ram_short">メモリが不足する可能性があります</string>
+    <string name="catalog_sd15">旧機種にも対応 · 20 ステップ · GPU（Vulkan）· 約 1.8 GB</string>
+    <string name="catalog_flux">リアルな画像 · 4 ステップ · GPU（Vulkan）· 約 5.3 GB</string>
+    <string name="catalog_z_image">中国語・英語の文字に強い · 8 ステップ · GPU（Vulkan）· 約 6 GB</string>
+    <string name="catalog_z_image_npu">試験機能 · 中国語・英語の文字に強い · 8 ステップ · NPU（Snapdragon 8 Elite 以降）· 約 8.9 GB</string>
+    <string name="catalog_flux_npu">試験機能 · リアルな画像 · 4 ステップ · NPU（Snapdragon 8 Elite 以降）· 約 6.8 GB</string>
+</resources>

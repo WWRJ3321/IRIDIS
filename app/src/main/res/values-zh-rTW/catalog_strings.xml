@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_ram_short">記憶體可能不足</string>
+    <string name="catalog_sd15">舊機型也能用 · 20 步 · GPU（Vulkan），約 1.8 GB</string>
+    <string name="catalog_flux">通用寫實 · 4 步 · GPU（Vulkan），約 5.3 GB</string>
+    <string name="catalog_z_image">擅長中英文字 · 8 步 · GPU（Vulkan），約 6 GB</string>
+    <string name="catalog_z_image_npu">實驗 · 擅長中英文字 · 8 步 · NPU（驍龍 8 Elite 以上），約 8.9 GB</string>
+    <string name="catalog_flux_npu">實驗 · 通用寫實 · 4 步 · NPU（驍龍 8 Elite 以上），約 6.8 GB</string>
+</resources>

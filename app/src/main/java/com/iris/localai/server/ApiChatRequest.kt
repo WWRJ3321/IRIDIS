@@ -1,6 +1,9 @@
 package com.iris.localai.server
 
+import com.iris.localai.data.LocalModel
+import com.iris.localai.engine.GenEvent
 import com.iris.localai.engine.PromptMessage
+import com.iris.localai.engine.StopReason
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -215,6 +218,19 @@ class StopSequenceFilter(stops: List<String>) {
 
 /** Pure decisions of the API routes, kept apart from the engine so they can be unit-tested. */
 object ApiPolicy {
+    /** Full ids have priority over every display name, regardless of the user's sort order. */
+    fun matchModel(models: List<LocalModel>, name: String) =
+        models.firstOrNull { it.fileName == name }
+            ?: models.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+            ?: models.firstOrNull { it.fileName.substringBeforeLast('.') == name }
+
+    /** A cancelled engine may already have emitted tokens. Never label them as a complete reply. */
+    fun generationError(done: GenEvent.Done): HttpError? = when (done.reason) {
+        StopReason.CANCELLED -> HttpError(409, "generation cancelled")
+        StopReason.ERROR -> HttpError(500, done.error ?: "generation failed")
+        else -> null
+    }
+
     /**
      * the address the local API binds. Loopback must be the IPv4 127.0.0.1: on Android
      * InetAddress.getLoopbackAddress() returns ::1, so http://127.0.0.1:<port> was refused

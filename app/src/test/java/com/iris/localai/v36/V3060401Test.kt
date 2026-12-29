@@ -34,7 +34,7 @@ class V3060401Test {
         assertEquals(8, VideoInput.budgets(5).sum())
         assertEquals(500_000L, VideoInput.frameTimeUs(4_000, 0, 4))
         assertEquals(3_500_000L, VideoInput.frameTimeUs(4_000, 3, 4))
-        assertEquals("/d/v.f2s512.jpg", VideoInput.framePath("/d/v.mp4", 2, 512))
+        assertEquals(java.io.File("/d/v.f2s512.jpg").path, VideoInput.framePath("/d/v.mp4", 2, 512))
         assertTrue(Attachments.isDerivedMedia("v.mp4", "v.f0s1024.jpg") && Attachments.isDerivedMedia("a.m4a", "a.hear.wav.cut"))
         assertEquals(8, VideoInput.framesFor(0)); assertEquals(3, VideoInput.framesFor(4096)); assertEquals(8, VideoInput.framesFor(32768)); assertEquals(1, VideoInput.framesFor(512))
         assertTrue(Attachments.isDerivedMedia("v.mp4", "v.f0.jpg"))

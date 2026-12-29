@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_ram_short">Arbeitsspeicher reicht eventuell nicht aus</string>
+    <string name="catalog_sd15">Auch für ältere Geräte · 20 Schritte · GPU (Vulkan) · ca. 1,8 GB</string>
+    <string name="catalog_flux">Realistische Bilder · 4 Schritte · GPU (Vulkan) · ca. 5,3 GB</string>
+    <string name="catalog_z_image">Chinesischer und englischer Text · 8 Schritte · GPU (Vulkan) · ca. 6 GB</string>
+    <string name="catalog_z_image_npu">Experimentell · Chinesischer und englischer Text · 8 Schritte · NPU (ab Snapdragon 8 Elite) · ca. 8,9 GB</string>
+    <string name="catalog_flux_npu">Experimentell · Realistische Bilder · 4 Schritte · NPU (ab Snapdragon 8 Elite) · ca. 6,8 GB</string>
+</resources>

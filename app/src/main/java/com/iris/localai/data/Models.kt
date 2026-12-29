@@ -106,6 +106,10 @@ data class MessageVersion(
     val attachments: List<Attachment> = emptyList(),
     val edited: Boolean = false,
     val tail: List<ChatMessage> = emptyList(),
+    // Versions saved before per-answer attribution have no verifiable sources.
+    val kbRefs: Int = 0,
+    val kbSources: List<String> = emptyList(),
+    val memorySuggestion: String? = null,
 )
 
 @Serializable

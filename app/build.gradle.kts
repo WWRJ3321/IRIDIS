@@ -62,7 +62,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000049
+        versionCode = 4000050
         versionName = "4.0.0 Beta7"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -103,6 +103,11 @@ android {
             // Third engine: MNN-LLM (taobao-mnn model folders) in libiris_mnn.so.
             if (prebuiltNative == null) externalNativeBuild { cmake { arguments += "-DIRIS_MNN=ON" } }
         }
+    }
+
+    // A shared prebuilt directory may also contain the Full-only MNN bridge.
+    androidComponents.onVariants(androidComponents.selector().withFlavor("engines" to "lite")) {
+        it.packaging.jniLibs.excludes.add("**/libiris_mnn.so")
     }
 
     // 2.2.15: built-in llama.cpp Hexagon (NPU) runtime, full flavour only, as assets (scripts/build-llama-htp.sh).
@@ -183,7 +188,14 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
         // Tests read sources/assets by repo-relative paths (app/src/main/...), the same way runtests.sh runs them.
-        unitTests.all { it.workingDir = rootDir }
+        unitTests.all { test ->
+            test.workingDir = rootDir
+            prebuiltNative?.let { dir ->
+                val edge = dir.resolve("arm64-v8a/libiris_edge0.so")
+                test.systemProperty("iris.prebuiltNative", dir.absolutePath)
+                if (edge.isFile) test.inputs.file(edge)
+            }
+        }
     }
 
     lint {
@@ -195,6 +207,11 @@ android {
 }
 
 dependencies {
+    // AGP 8.7 uses a detached lint classpath. Only its bytecode reader needs
+    // Java 25 support for the LiteRT-LM AAR. Keep ASM out of the app runtime.
+    components.withModule("com.android.tools.lint:lint") {
+        allVariants { withDependencies { add("org.ow2.asm:asm:9.8") } }
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -216,7 +233,12 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     // Google LiteRT-LM runtime (.litertlm models: Gemma 4, Qwen3.5, …) — full flavour only
-    "fullImplementation"(libs.litertlm.android)
+    "fullImplementation"(libs.litertlm.android) {
+        // litert-api 2.5 brings Lifecycle 2.10 and Compose 1.9 lint checks built for a
+        // newer UAST. Use the same Lifecycle runtime as Lite, supplied by runtime-ktx
+        // above. LiteRT only references LifecycleOwner and the existing coroutine scope.
+        exclude(group = "androidx.lifecycle", module = "lifecycle-runtime")
+    }
     // Qualcomm GenieX 0.8.0 (GGUF on Hexagon / AI Hub QAIRT bundles) — full flavour only; classes only (see packaging).
     "fullImplementation"(libs.geniex.android)
     // sherpa-onnx: on-device ASR (SenseVoice), VAD (Silero) and TTS (Kokoro). Fetched by

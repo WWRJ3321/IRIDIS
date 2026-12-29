@@ -1,6 +1,6 @@
 package com.iris.localai.data
 
-import com.iris.localai.data.GgufSearch
+import com.iris.localai.engine.load.MemoryPreflight
 import com.iris.localai.data.DownloadSource
 import com.iris.localai.data.companionOf
 import com.iris.localai.data.isSplitTail
@@ -84,8 +84,8 @@ class GgufSearchV2216Test {
         assertEquals(listOf("https://hf-mirror.com", "https://huggingface.co"), GgufSearch.hfHosts(DownloadSource.MODELSCOPE))
         assertEquals(listOf("https://huggingface.co", "https://hf-mirror.com"), GgufSearch.hfHosts(DownloadSource.HUGGING_FACE))
         assertEquals(listOf(1, "a", 2, "b", 3), GgufSearch.interleave(listOf(1, 2, 3), listOf("a", "b")))
-        assertEquals("内存够用", GgufSearch.fitHint(1L shl 30, 8L shl 30))
-        assertEquals("内存可能不够", GgufSearch.fitHint(8L shl 30, 2L shl 30))
+        assertEquals(MemoryPreflight.Level.OK, GgufSearch.fitHint(1L shl 30, 8L shl 30))
+        assertEquals(MemoryPreflight.Level.SHORT, GgufSearch.fitHint(8L shl 30, 2L shl 30))
         assertEquals("53.2万", SearchText.count(531614)); assertEquals("999", SearchText.count(999))
         assertEquals("2025-06-08", GgufSearch.date("2025-06-08T08:08:00.000Z"))
     }

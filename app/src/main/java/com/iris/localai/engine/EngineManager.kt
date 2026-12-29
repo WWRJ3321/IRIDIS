@@ -57,6 +57,8 @@ sealed interface EngineState {
         val applyingTier: ResourceTier? = null,
         /** the backend being tried right now (null = not chosen yet); drives [SlowLoadHint]. */
         val backend: Backend? = null,
+        /** Stable while queued, unloading the old engine, loading and warming up. */
+        val request: InFlightLoad.Entry = InFlightLoad.Entry(model.path),
     ) : EngineState
     data class Ready(val model: LocalModel, val details: ModelDetails) : EngineState
     data class Failed(val model: LocalModel?, val message: String) : EngineState
@@ -400,7 +402,7 @@ class EngineManager(
     /**
      * [userConfirmedMemory]：3.4.5（C-06）用户已在「内存可能不足」里点了「仍要加载」——这次不缩上下文、不再重复内存提示。
      */
-    suspend fun load(model: LocalModel, reason: String = I18n.s(R.string.chat_f2d373), userConfirmedMemory: Boolean = false): Boolean = inFlight.run(model.path) {
+    suspend fun load(model: LocalModel, reason: String = I18n.s(R.string.chat_f2d373), userConfirmedMemory: Boolean = false): Boolean = inFlight.run(model.path) { request ->
         lifecycle.withLock {
             // the resident model is never reloaded by a plain load (same model = same backend
             // choice; a different backend / context only reloads through reload()).
@@ -421,14 +423,14 @@ class EngineManager(
             // stopped reply) to end. Show the new model as loading at once, and say why it waits.
             val prev = state.value
             val old = engine
-            val waiting = EngineState.Loading(model, 0f)
+            val waiting = EngineState.Loading(model, 0f, request = request)
             _state.value = waiting
             if (generation.isLocked || old?.busyNative == true) {
                 _notices.tryEmit("等上一个任务停下后切到 ${model.displayName}")
             }
             try {
                 // 3.3.4：排队等锁时被「取消加载」的，拿到锁后不再加载
-                val ok = loadLocked(model, applyingTier = null, reason = reason, queuedSince = waiting.since, memConfirmed = userConfirmedMemory)
+                val ok = loadLocked(model, applyingTier = null, reason = reason, queued = waiting, memConfirmed = userConfirmedMemory)
                 if (!ok && engine != null && engine === old && _state.value is EngineState.Idle) _state.value = prev
                 ok
             } catch (c: kotlinx.coroutines.CancellationException) {
@@ -500,22 +502,25 @@ class EngineManager(
         cpuOnly: Boolean = false,
         /** why this load happens (IrisLoad log). */
         reason: String = if (applyingTier != null) I18n.s(R.string.engine_883f2e) else I18n.s(R.string.models_4793ea),
-        /** 3.3.4：load() 排队时的 Loading.since；拿到锁前已被取消则直接返回 false。 */
-        queuedSince: Long = 0L,
+        /** One identity across the wait for generation and every suspend point in this load. */
+        queued: EngineState.Loading? = null,
         /** 3.4.5（C-06）：用户已确认内存风险（「仍要加载」）：不缩上下文、不再提示。 */
         memConfirmed: Boolean = false,
     ): Boolean =
         generation.withLock {
-            if (queuedSince != 0L && abandonedLoad == queuedSince) return@withLock false
+            val loading = queued ?: EngineState.Loading(model, 0f, applyingTier = applyingTier)
+            fun abandoned() = (_state.value as? EngineState.Loading)?.request !== loading.request
+            if (queued != null && abandoned()) return@withLock false
             engine?.unload()
             engine = null
             crashMemory.clearResidentMoe()
             loadedPlan = null
             loadedPreferred = null
-            val since = System.currentTimeMillis()
-            abandonedLoad = 0L
-            fun abandoned() = abandonedLoad == since
-            _state.value = EngineState.Loading(model, 0f, since, applyingTier)
+            // unload() may suspend long enough for the user to cancel. Never publish a new
+            // Loading state for a cancelled request, even when another load targets the same path.
+            if (queued == null) _state.value = loading
+            if (abandoned()) return@withLock false
+            val since = loading.since
             val cfg = effective(model)
             val sigAtLoad = modelConfigs.get(model.id).loadSignature()
             val useTier = tierOverride ?: tier
@@ -590,13 +595,13 @@ class EngineManager(
                 for ((backend, engineId) in attempts) {
                     if (abandoned()) break
                     plan = threadPolicy.plan(useTier, cfg.threads, backend)
+                    if (!publishLoad(loading) { it.copy(backend = backend) }) break
                     e = EngineFactory.create(appContext, model.format, engineId)
                     crashMemory.arm(model.id, backend)
                     // 3.2.5 vc335：整模型常驻的 MoE 走 CPU → 标记（被低内存杀后下次改中间模式）
                     if (model.format == ModelFormat.GGUF && MoeLowMemoryKill.shouldMark(quant?.moe == true, moeCpu, backend == Backend.CPU))
                         crashMemory.markResidentMoe(model.id)
                     else crashMemory.clearResidentMoe()
-                    if (!abandoned()) _state.value = EngineState.Loading(model, (_state.value as? EngineState.Loading)?.progress ?: 0f, since, applyingTier, backend)
                     val loadStart = System.currentTimeMillis()
                     // GPU compile-cache guards — a load that never finished last time, too little space.
                     val marker = gpuLoadMarker(model, backend)
@@ -634,9 +639,8 @@ class EngineManager(
                             ),
                         ) { p ->
                             // Native loaders report progress very often; only publish visible changes.
-                            val cur = _state.value
-                            if (!abandoned() && (cur !is EngineState.Loading || p - cur.progress >= 0.01f || p >= 1f)) {
-                                _state.value = EngineState.Loading(model, p, since, applyingTier, backend)
+                            publishLoad(loading) { cur ->
+                                if (p - cur.progress >= 0.01f || p >= 1f) cur.copy(progress = p, backend = backend) else cur
                             }
                         }
                         watchdog?.cancel()
@@ -686,21 +690,23 @@ class EngineManager(
                         _notices.tryEmit(WarmUpGuard.timeoutNotice(model.displayName))
                     }
                 }
-                if (abandoned()) {
-                    // 3.3.4：预热期间被取消，释放后不再变成 Ready
+                // Cancellation and publication of a fully initialized engine are mutually exclusive.
+                val accepted = publishLoad(loading) {
+                    engine = e
+                    lostByReload = null
+                    loadedPlan = plan
+                    loadedPreferred = preferred
+                    loadedSignature = sigAtLoad
+                    lastAppliedTier = plan.tier
+                    if (applyingTier == null) _tierApply.value = null   // a fresh model: no stale status
+                    EngineState.Ready(model, d.copy(fallbackNote = listOfNotNull(note, d.fallbackNote).joinToString(I18n.s(R.string.settings_c4530d)).ifEmpty { null }))
+                }
+                if (!accepted) {
                     withContext(NonCancellable) { runCatching { e?.unload() } }
                     crashMemory.clearResidentMoe()
                     guardFirstGeneration = null
                     return@withLock false
                 }
-                engine = e
-                lostByReload = null
-                loadedPlan = plan
-                loadedPreferred = preferred
-                loadedSignature = sigAtLoad
-                lastAppliedTier = plan.tier
-                if (applyingTier == null) _tierApply.value = null   // a fresh model: no stale status
-                _state.value = EngineState.Ready(model, d.copy(fallbackNote = listOfNotNull(note, d.fallbackNote).joinToString(I18n.s(R.string.settings_c4530d)).ifEmpty { null }))
                 settings.update { it.copy(lastModelFile = model.fileName) }
                 startupGuard.noteLoadSucceeded()
                 scheduleIdleUnload()
@@ -713,8 +719,7 @@ class EngineManager(
                     _state.value = EngineState.Idle
                     throw t
                 }
-                if (abandoned()) return@withLock false
-                _state.value = EngineState.Failed(model, t.message ?: t.javaClass.simpleName)
+                publishLoad(loading) { EngineState.Failed(model, t.message ?: t.javaClass.simpleName) }
                 false
             }
             } finally {
@@ -1174,8 +1179,17 @@ class EngineManager(
     @Deprecated("Not global any more: use cancel(owner), cancelBenchmark() or cancelAll()", ReplaceWith("cancelBenchmark()"))
     fun cancel() { cancelBenchmark() }
 
-    /** [EngineState.Loading.since] of a load the user cancelled (0 = none). */
-    @Volatile private var abandonedLoad = 0L
+    private val loadGuard = Any()
+
+    private inline fun publishLoad(
+        owner: EngineState.Loading,
+        update: (EngineState.Loading) -> EngineState,
+    ): Boolean = synchronized(loadGuard) {
+        val current = _state.value as? EngineState.Loading ?: return false
+        if (current.request !== owner.request) return false
+        _state.value = update(current)
+        true
+    }
 
     /**
      * 「取消加载」. The native load call itself cannot be interrupted, so the load is
@@ -1185,11 +1199,10 @@ class EngineManager(
     fun cancelLoad(): Boolean {
         val st = _state.value as? EngineState.Loading ?: return false
         if (st.applyingTier != null) return false   // a tier reload restores the model; never strand it
-        abandonedLoad = st.since
+        if (!publishLoad(st) { EngineState.Idle }) return false
         Log.i(LoadTelemetry.TAG, "load cancelled by user: ${st.model.fileName} after ${(System.currentTimeMillis() - st.since) / 1000}s")
-        _state.value = EngineState.Idle
-        // a message waiting for this load is released now (not when the native call returns).
-        inFlight.current()?.takeIf { it.key == st.model.path }?.let { inFlight.end(it, false) }
+        // A second request for the same path may already be waiting on lifecycle.
+        inFlight.end(st.request, false)
         _notices.tryEmit(LoadCancel.NOTICE)
         return true
     }

@@ -49,7 +49,7 @@ object CustomWorkspace {
     fun canonical(path: String): File? = runCatching { File(path).canonicalFile }.getOrNull()
 
     private fun under(child: File, parent: File): Boolean =
-        child.path == parent.path || child.path.startsWith(parent.path.trimEnd('/') + "/")
+        child.toPath().startsWith(parent.toPath())
 
     /**
      * Null = usable. [volumes] = mounted storage roots; [iridisRoot] = Download/IRIDIS (only its
@@ -58,12 +58,12 @@ object CustomWorkspace {
     fun validate(path: String?, allFiles: Boolean, volumes: List<File>, iridisRoot: File?, usable: (File) -> Boolean = WorkspaceResolver::probe): Problem? {
         if (path.isNullOrBlank()) return Problem.BLANK
         if (!allFiles) return Problem.NO_ACCESS
-        if (!path.startsWith("/")) return Problem.NOT_ABSOLUTE
+        if (!File(path).isAbsolute && !path.startsWith("/")) return Problem.NOT_ABSOLUTE
         val dir = canonical(path) ?: return Problem.OUTSIDE_STORAGE
         val roots = volumes.mapNotNull { canonical(it.path) }
         val vol = roots.firstOrNull { under(dir, it) } ?: return Problem.OUTSIDE_STORAGE
         if (dir.path == vol.path) return Problem.VOLUME_ROOT
-        val rel = dir.path.removePrefix(vol.path).trimStart('/')
+        val rel = dir.relativeTo(vol).invariantSeparatorsPath
         if (rel == "Android" || rel.startsWith("Android/")) return Problem.APP_DATA
         iridisRoot?.let { canonical(it.path) }?.let { ir ->
             val ws = File(ir, StorageLayout.WORKSPACE)
@@ -269,11 +269,17 @@ object WorkspaceMigration {
  * `Download/IRIDIS`. Paths are workspace-relative and already checked by the sandbox.
  */
 interface ExternalFiles {
-    data class Entry(val name: String, val isDir: Boolean, val size: Long)
+    data class Entry(val name: String, val isDir: Boolean, val size: Long, val modified: Long = 0L, val documentId: String? = null)
     fun list(relDir: String): List<Entry>?
     fun read(relPath: String, maxBytes: Long): ByteArray?
     /** overwrite (or create) a file through the grant; false = not possible. */
     fun write(relPath: String, bytes: ByteArray): Boolean = false
+    /** Create without overwriting. Implementations backed by a provider must use its create operation. */
+    fun createNew(relPath: String, bytes: ByteArray): Boolean {
+        val entries = list(relPath.substringBeforeLast('/', "")) ?: return false
+        if (entries.any { it.name.equals(relPath.substringAfterLast('/'), ignoreCase = true) }) return false
+        return write(relPath, bytes)
+    }
     /** delete a file through the grant; false = not possible. */
     fun delete(relPath: String): Boolean = false
 }

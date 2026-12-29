@@ -186,7 +186,7 @@ fun FilesPage(onBack: () -> Unit) {
     SubpageScaffold(I18n.s(R.string.chat_2a0c47), onBack, scrollUnder = false, actions = {
         PressableIcon(IrisIcons.Undo, I18n.s(R.string.agent_e9f3fb), enabled = undoCount > 0) {
             scope.launch {
-                message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
+                message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox, agent.externalFiles()) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
                 agent.changed()
             }
         }
@@ -337,8 +337,9 @@ fun FilesPage(onBack: () -> Unit) {
                     val ok = withContext(Dispatchers.IO) {
                         runCatching {
                             val target = agent.sandbox.resolve(f.path)
-                            target.walkBottomUp().filter { it.isFile }.forEach { agent.undo.snapshot(agent.sandbox, it, I18n.s(R.string.chat_2f4aad)) }
-                            target.deleteRecursively()
+                            val nodes = if (target.isDirectory) agent.undo.deletionNodes(agent.sandbox, target) else listOf(target)
+                            agent.undo.snapshotBatch(agent.sandbox, nodes, I18n.s(R.string.chat_2f4aad))
+                            nodes.asReversed().all { it.delete() }
                         }.getOrDefault(false)
                     }
                     message = if (ok) I18n.s(R.string.agent_b0b6b9, f.name) else I18n.s(R.string.agent_acf066)

@@ -35,9 +35,9 @@ object ModelLinks {
     fun canLink(file: File, modelDirs: List<File>): Boolean {
         val n = file.name
         if (!GgufFolder.isGguf(n) || isSplitTail(n) || isProjectorFile(n)) return false
-        if (!file.isFile || file.length() <= 0 || !file.canRead()) return false
-        val p = file.absolutePath
-        return modelDirs.none { d -> p == d.absolutePath || p.startsWith(d.absolutePath.trimEnd('/') + "/") }
+        if (!GgufFolder.isReadyOnDisk(file)) return false
+        val p = runCatching { file.canonicalFile.toPath() }.getOrNull() ?: return false
+        return modelDirs.none { d -> runCatching { p.startsWith(d.canonicalFile.toPath()) }.getOrDefault(true) }
     }
 
     /** 3.4.2：文件夹里（两层内）能直接用的 GGUF 主文件。 */
@@ -74,7 +74,7 @@ object LostModelsHint {
 
     /** [paths] 里位于 [sharedDir] 下的个数。 */
     fun countUnder(sharedDir: File?, paths: List<String>): Int {
-        val base = sharedDir?.absolutePath?.trimEnd('/') ?: return 0
-        return paths.count { it.startsWith("$base/") }
+        val base = sharedDir?.let(ModelDirs::norm) ?: return 0
+        return paths.count { ModelDirs.norm(File(it)).startsWith("$base/") }
     }
 }

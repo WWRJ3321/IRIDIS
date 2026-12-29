@@ -3181,7 +3181,9 @@
     <string name="b710_interrupt_send">Interrupt and send</string>
     <string name="b710_queued_hint">Queued (tap to cancel)</string>
     <string name="b710_switch_bg_busy">A chat is replying in the background. Stop it first to switch models</string>
-    <string name="b710_restore_partial">%1$d files could not be written (all files access may be needed). The app restarts when you tap OK</string>
+    <string name="b710_restore_partial">Restore failed on %1$d item(s). Your original data has been restored.</string>
+    <string name="restore_legacy_warning">Older backups may omit skills, characters, documents or memories. Keep a copy of the workspace on your old device.</string>
+    <string name="restore_recovery">Rollback is pending. Reconnect the original storage, restore file access and reopen the app. Keep the backup and workspace.</string>
     <string name="b710_restore_none">Import failed: %1$d files could not be written (all files access may be needed). Nothing was changed</string>
     <string name="b710_miss_compat">This phone has an older chip. Download the Legacy chip engine component first</string>
     <string name="b710_miss_litert">Download the LiteRT-LM component first</string>

@@ -36,7 +36,7 @@ jobs:
           echo "SPIRV_HEADERS=$RUNNER_TEMP/spirv" >> "$GITHUB_ENV"
           echo "GLSLC=$(command -v glslc)" >> "$GITHUB_ENV"
       - name: llama.cpp (MNN / sherpa are not needed here)
-        run: sh scripts/fetch-deps.sh || test -f third_party/llama.cpp/CMakeLists.txt
+        run: sh scripts/fetch-deps.sh --llama-only
       - name: libiris_llama.so (OpenCL + Vulkan)
         run: sh scripts/build-llama-native.sh
       - name: libiris_sd.so (stable-diffusion.cpp, CPU + Vulkan)

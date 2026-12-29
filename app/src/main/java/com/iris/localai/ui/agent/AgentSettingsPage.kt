@@ -406,7 +406,7 @@ fun AgentSettingsPage(
                     enabled = undoInfo.first > 0,
                     onClick = {
                         scope.launch {
-                            message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
+                            message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox, agent.externalFiles()) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
                             agent.changed()
                         }
                     },

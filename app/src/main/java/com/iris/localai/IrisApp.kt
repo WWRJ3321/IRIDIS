@@ -114,6 +114,16 @@ class IrisApp : Application() {
     override fun onCreate() {
         super.onCreate()
         I18n.init(this) // 2.3.1
+        // the tiny restart process (AppRestart) needs none of the app.
+        if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
+        // Finish or undo an interrupted restore before opening preferences, SQLite or the search index.
+        val backup = com.iris.localai.util.io.Backup
+        if (!ImageGenIpc.isImageGenProcess() && !backup.recover(backup.dataDir(this))) {
+            android.widget.Toast.makeText(this, I18n.s(R.string.restore_recovery), android.widget.Toast.LENGTH_LONG).show()
+            // Leave the journal intact. Never open repositories against a mixed snapshot.
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
+        }
         com.iris.localai.engine.llama.LlamaNative.appContext = this // 4.0.0 Beta5：老芯片兼容引擎组件
         // 3.0.0：悬浮窗识屏 / 问 AI 的默认提示词跟随界面语言
         com.iris.localai.prompts.Prompts.localized = { k ->
@@ -133,8 +143,6 @@ class IrisApp : Application() {
             val am = getSystemService(android.app.ActivityManager::class.java)
             com.iris.localai.imagegen.ImageLowMem.autoOn = com.iris.localai.imagegen.ImageLowMem.defaultOn(android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem)
         }
-        // the tiny restart process (AppRestart) needs none of the app.
-        if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
         CrashReporter.install(this)
         // 3.4.6：天玑 NPU 已移除，删掉它留在应用目录里的运行库副本（npu/mtk-*）。
         java.io.File(filesDir, "npu").listFiles()?.filter { it.name.startsWith("mtk-") }?.takeIf { it.isNotEmpty() }?.let { dirs ->

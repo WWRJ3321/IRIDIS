@@ -54,6 +54,7 @@ import com.iris.localai.service.ImageGenJobService
 import com.iris.localai.service.ImageGenMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -226,7 +227,7 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     private val loraStore = LoraStore(app.filesDir)
     private val baseArchCache = HashMap<String, LoraArch>()
     /** 本 ViewModel 发起的那张图的序号（其余的是别的页面实例发起的，接上显示）。 */
-    private var ownSerial = -1L
+    @Volatile private var ownSerial = -1L
 
     init {
         refresh()
@@ -781,51 +782,56 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         // 4000049：开始生成就不再提供「撤销换模型」
         _ui.update { it.copy(running = true, step = 0, total = req0.steps, error = null, lowMem = false, lastSeed = null, usedPrompt = null,
             progress = SdProgress.State(), startedAt = System.currentTimeMillis(), preview = null, undoSnap = null) }
-        ownSerial = ImageGenMonitor.begin(model.name, req0.steps) { cancel() }
+        var serial = -1L
+        ownSerial = ImageGenMonitor.begin(model.name, req0.steps) { cancelOwned(serial) }
+        serial = ownSerial
+        fun updateJob(block: (ImageGenUi) -> ImageGenUi) = _ui.update { ui ->
+            if (ImageGenMonitor.current?.serial == serial) block(ui) else ui
+        }
         // 前台服务：离开生图页、切到后台都继续生成，通知栏显示进度
         ImageGenJobService.start(getApplication())
         // 跑在应用级作用域：页面 / Activity 销毁也不打断
         job = container.scope.launch {
-            // 扩写在卸载文本模型之前（要用它）。
-            val req = if (s.expand && req0.initImagePath == null) {
-                _ui.update { it.copy(expanding = true, expandNoModel = false) }
-                // r5：标签模型扩写出来的提示词按标签约定整理顺序、去重（用户自己写的不动）。
-                val p = expandPrompt(req0.prompt, model).let { e -> if (model.tagStyle && e != req0.prompt) com.iris.localai.imagegen.PromptOrder.arrange(e) else e }
-                _ui.update { it.copy(expanding = false, usedPrompt = p.takeIf { x -> x != req0.prompt }) }
-                req0.copy(prompt = p, negative = PromptExpand.negative(req0.negative, model.tagStyle))
-            } else req0
-            // The NPU pipeline holds ≈1.1 GB: free the chat model first (it reloads on the next chat message).
-            if (com.iris.localai.imagegen.ImageGenGuard.unloadsChat(model.backend)) {
-                // 扩写期间有新回复开始了：同样不卸载，这次生图作罢
-                if (container.engine.busy.value != null) {
-                    ImageGenMonitor.finish(null, com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY, stopped = false)
-                    _ui.update { it.copy(running = false, preview = null, error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }
-                    return@launch
+            try {
+                // 扩写在卸载文本模型之前（要用它）。
+                val req = if (s.expand && req0.initImagePath == null) {
+                    updateJob { it.copy(expanding = true, expandNoModel = false) }
+                    // r5：标签模型扩写出来的提示词按标签约定整理顺序、去重（用户自己写的不动）。
+                    val p = expandPrompt(req0.prompt, model).let { e -> if (model.tagStyle && e != req0.prompt) com.iris.localai.imagegen.PromptOrder.arrange(e) else e }
+                    coroutineContext.ensureActive()
+                    updateJob { it.copy(expanding = false, usedPrompt = p.takeIf { x -> x != req0.prompt }) }
+                    req0.copy(prompt = p, negative = PromptExpand.negative(req0.negative, model.tagStyle))
+                } else req0
+                // The NPU pipeline holds ≈1.1 GB: free the chat model first (it reloads on the next chat message).
+                if (com.iris.localai.imagegen.ImageGenGuard.unloadsChat(model.backend)) {
+                    // 扩写期间有新回复开始了：同样不卸载，这次生图作罢
+                    if (container.engine.busy.value != null) {
+                        if (!ImageGenMonitor.finish(serial, null, com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY, stopped = false)) return@launch
+                        updateJob { it.copy(running = false, preview = null, error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }
+                        return@launch
+                    }
+                    runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
                 }
-                runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
-            }
-            val r = try {
-                withContext(Dispatchers.Default) {
+                coroutineContext.ensureActive()
+                val r = withContext(Dispatchers.Default) {
                     engines.generate(req, model, { step, total ->
-                        ImageGenMonitor.progress(step, total)
-                        _ui.update { it.copy(step = step, total = total, progress = SdProgress.next(it.progress, step, total, req.steps)) }
+                        if (ImageGenMonitor.progress(serial, step, total)) updateJob { it.copy(step = step, total = total, progress = SdProgress.next(it.progress, step, total, req.steps)) }
                     }, { f ->
-                        ImageGenMonitor.preview(f)
-                        _ui.update { it.copy(preview = f) }
+                        if (ImageGenMonitor.preview(serial, f)) updateJob { it.copy(preview = f) }
                     })
                 }
-            } catch (c: kotlinx.coroutines.CancellationException) {
-                ImageGenMonitor.finish(null, ImageGenText.CANCELLED, stopped = true)
-                throw c
-            }
-            val saved = r.mapCatching { png -> withContext(Dispatchers.IO) { repo.save(png, req, model) } }
-            saved.onSuccess { f ->
-                ImageGenMonitor.finish(f.path, null, stopped = false, seed = req.seed, usedPrompt = _ui.value.usedPrompt)
-                _ui.update { it.copy(running = false, preview = null, result = f.path, lastSeed = req.seed, history = listOf(f.path) + it.history.filter { p -> p != f.path }, historyBytes = it.historyBytes + f.length()) }
-            }.onFailure { e ->
+                val png = r.getOrThrow()
+                val f = withContext(Dispatchers.IO) { repo.save(png, req, model) }
+                if (!ImageGenMonitor.finish(serial, f.path, null, stopped = false, seed = req.seed, usedPrompt = _ui.value.usedPrompt)) return@launch
+                updateJob { it.copy(running = false, preview = null, result = f.path, lastSeed = req.seed, history = listOf(f.path) + it.history.filter { p -> p != f.path }, historyBytes = it.historyBytes + f.length()) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                if (ImageGenMonitor.finish(serial, null, ImageGenText.CANCELLED, stopped = true))
+                    updateJob { it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED) }
+                throw e
+            } catch (e: Exception) {
                 val msg = e.message ?: e.javaClass.simpleName
-                ImageGenMonitor.finish(null, msg, stopped = false, lowMem = e is SdRules.LowMemory)
-                _ui.update { it.copy(running = false, preview = null, error = msg, lowMem = e is SdRules.LowMemory) }
+                if (!ImageGenMonitor.finish(serial, null, msg, stopped = false, lowMem = e is SdRules.LowMemory)) return@launch
+                updateJob { it.copy(running = false, expanding = false, preview = null, error = msg, lowMem = e is SdRules.LowMemory) }
             }
             if (model.backend == Backend.SDCPP) refresh()
             // r5：Anima NPU 包第一次加载后才知道它有哪几档尺寸。
@@ -840,17 +846,19 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancel() {
+        ImageGenMonitor.current?.takeUnless { it.finished }?.let { ImageGenMonitor.requestStop(it.serial) }
+    }
+
+    private fun cancelOwned(serial: Long) {
+        if (ownSerial != serial || ImageGenMonitor.current?.serial != serial || !ImageGenMonitor.running) return
         engine.cancel()
-        val own = job
-        if (own == null && ImageGenMonitor.running) {
-            // 别的页面实例发起的那张：交给它停
-            ImageGenMonitor.requestStop()
-        } else {
-            own?.cancel()
-            job = null
-            if (ImageGenMonitor.running) ImageGenMonitor.finish(null, ImageGenText.CANCELLED, stopped = true)
+        job?.cancel()
+        job = null
+        ImageGenMonitor.finish(serial, null, ImageGenText.CANCELLED, stopped = true)
+        _ui.update {
+            if (ImageGenMonitor.current?.serial == serial) it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED)
+            else it
         }
-        _ui.update { it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED) }
     }
 
     /** recent sd.cpp log lines for a bug report (copied by the page). */

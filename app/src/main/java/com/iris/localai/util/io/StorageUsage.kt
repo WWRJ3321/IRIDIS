@@ -170,7 +170,10 @@ object StorageUsage {
                     KbEmbedModels.isEmbedName(f.name) -> LeftoverKind.EMBED // 知识库嵌入模型不是「无法识别」
                     else -> LeftoverKind.UNKNOWN
                 }
-                Leftover(f, sizeOf(f), kind, active = kind == LeftoverKind.PARTIAL && f.name in protectedParts, shared = shared)
+                val active = f.name in protectedParts ||
+                    (ModelRepository.SEG_RE.matches(f.name) && f.name.substringBeforeLast(".s") in protectedParts) ||
+                    (f.isDirectory && protectedParts.isNotEmpty() && protectedParts.any { File(f, it).exists() })
+                Leftover(f, sizeOf(f), kind, active = active, shared = shared)
             }
             .sortedByDescending { it.bytes }
     }

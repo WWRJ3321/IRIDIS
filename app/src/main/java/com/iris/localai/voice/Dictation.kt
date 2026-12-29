@@ -140,7 +140,9 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
             found
         }
         if (segments.isEmpty()) return ""
-        return segments.map { recognizer.transcribe(it) }.filter { it.isNotBlank() }.joinToString("")
+        return buildString {
+            for (segment in segments) DictationText.appendSegment(this, recognizer.transcribe(segment))
+        }
     }
 
     private companion object {
@@ -162,18 +164,32 @@ class LivePartial {
         private set
 
     fun finalize(text: String, endSample: Int) {
-        done.append(text.trim())
+        DictationText.appendSegment(done, text)
         pending = ""
         doneUpTo = maxOf(doneUpTo, endSample)
     }
 
     fun tentative(text: String) { pending = text.trim() }
 
-    fun text(): String = done.toString() + pending
+    fun text(): String = buildString {
+        append(done)
+        DictationText.appendSegment(this, pending)
+    }
 }
 
 /** 把听写文字接到输入框原有内容后面；4000043 起插在光标处（选中一段就替换那段）。 */
 object DictationText {
+    /** Live preview and final VAD segments use identical word boundaries. */
+    fun appendSegment(out: StringBuilder, text: String) {
+        val part = text.trim()
+        if (part.isEmpty()) return
+        val a = out.lastOrNull()
+        val b = part.first()
+        if (a != null && !isCjk(a) && !isCjk(b) && b.isLetterOrDigit() &&
+            (a.isLetterOrDigit() || a in ".,!?;:")) out.append(' ')
+        out.append(part)
+    }
+
     /**
      * 4000043：按住说话时输入框的光标 / 选区 → (光标前, 光标后)。选中的一段被替换；光标无效（-1 / 越界）= 接在末尾。RJ 12-26。
      */
@@ -193,7 +209,7 @@ object DictationText {
         else -> "$before $add"
     }
 
-    private fun isCjk(ch: Char): Boolean = ch.code in 0x2E80..0x9FFF || ch.code in 0xFF00..0xFFEF || ch.code in 0x3000..0x303F
+    private fun isCjk(ch: Char): Boolean = ch.code in 0x2E80..0x9FFF || ch.code in 0xFF00..0xFFEF || ch.code in 0xAC00..0xD7AF
 
     /** 听写出的整段（光标前 + 新字）。没有光标后内容时保持原来的接法。 */
     fun head(before: String, add: String, tail: String): String = if (tail.isEmpty()) join(before, add) else insert(before, add)

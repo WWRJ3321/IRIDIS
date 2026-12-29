@@ -1108,12 +1108,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         val upTo = old.compaction?.let { MessageVersions.markerAfterDelete(old.messages, it.upToId, messageId) }
         conversation.update {
             it.copy(
-                messages = next, updatedAt = System.currentTimeMillis(), contextStartAfterId = start,
-                compaction = it.compaction?.let { c -> if (upTo == null) null else c.copy(upToId = upTo) },
+                messages = next, updatedAt = maxOf(System.currentTimeMillis(), it.updatedAt + 1),
+                title = if (next.isEmpty() && !it.titled) "" else it.title,
+                contextStartAfterId = start.takeIf { next.isNotEmpty() },
+                summary = if (next.isEmpty()) "" else it.summary,
+                summaryUpToId = it.summaryUpToId.takeIf { next.isNotEmpty() },
+                compaction = it.compaction?.let { c -> if (upTo == null || next.isEmpty()) null else c.copy(upToId = upTo) },
             )
         }
         measured.update { it - conversation.value.id }
-        persist()
+        // Queue a clear behind prior saves, including a first send still pending on disk.
+        save(conversation.value, allowEmpty = true)
     }
 
     /** 2.0.x: ‹ › under a message with several versions; a user message brings its own branch back. */
@@ -1121,7 +1126,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (viewingOther()) return
         if (busy()) { notice.value = I18n.s(R.string.chat_308cc5); return }
         val next = MessageVersions.switchTo(conversation.value.messages, messageId, target) ?: return
-        conversation.update { it.copy(messages = next) }
+        conversation.update { it.copy(messages = next, updatedAt = maxOf(System.currentTimeMillis(), it.updatedAt + 1)) }
         measured.update { it - conversation.value.id }
         persist()
     }
@@ -1274,7 +1279,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal val saveQueue = Channel<Conversation>(Channel.UNLIMITED).also { q ->
         viewModelScope.launch { for (conv in q) if (conv.id !in deletedIds && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) runCatching { c.conversations.save(conv) } }
     }
-    internal fun save(conv: Conversation) { if (conv.messages.isNotEmpty() && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) saveQueue.trySend(conv) }
+    internal fun save(conv: Conversation, allowEmpty: Boolean = false) {
+        if (!allowEmpty && conv.messages.isEmpty()) return
+        if (conv.id !in deletedIds && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) saveQueue.trySend(conv)
+    }
 
     // ------------------------------------------------------------------ 3.5.2（I-048）无痕模式
     /**

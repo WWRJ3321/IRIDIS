@@ -51,9 +51,11 @@ object KbChunker {
      * end, then a space; consecutive pieces share about [overlap] characters. Pure.
      */
     fun chunk(text: String, size: Int = SIZE, overlap: Int = OVERLAP): List<String> {
+        require(size > 0 && overlap >= 0)
         val t = text.replace("\r\n", "\n").replace(Regex("[ \\t]+"), " ").replace(Regex("\n{3,}"), "\n\n").trim()
         if (t.isEmpty()) return emptyList()
         if (t.length <= size) return listOf(t)
+        val boundaries = java.text.BreakIterator.getCharacterInstance(java.util.Locale.ROOT).apply { setText(t) }
         val out = ArrayList<String>()
         var start = 0
         while (start < t.length) {
@@ -65,11 +67,23 @@ object KbChunker {
                     .firstOrNull { it >= min }
                 if (cut != null) end = start + cut + 1
             }
+            // Never split a surrogate pair or a combining sequence, even in the overlap.
+            if (!boundaries.isBoundary(end)) end = boundaries.preceding(end)
+            if (end <= start) end = boundaries.following(start)
             out += t.substring(start, end).trim()
             if (end >= t.length) break
-            start = (end - overlap).coerceAtLeast(start + 1)
+            val next = (end - overlap).coerceAtLeast(start + 1)
+            start = if (boundaries.isBoundary(next)) next else boundaries.following(next)
         }
         return out.filter { it.isNotEmpty() }
+    }
+
+    /** Truncation budgets use UTF-16 units, but never leave half a character. */
+    fun prefix(text: String, limit: Int): String {
+        if (limit >= text.length) return text
+        if (limit <= 0) return ""
+        val boundaries = java.text.BreakIterator.getCharacterInstance(java.util.Locale.ROOT).apply { setText(text) }
+        return text.substring(0, if (boundaries.isBoundary(limit)) limit else boundaries.preceding(limit))
     }
 }
 
@@ -99,13 +113,14 @@ data class KbFileEntry(
     val path: String, val size: Long, val mtime: Long, val chunks: List<String> = emptyList(),
     /** 2.7.2：文字超过 [KbText.MAX_CHARS]，只收录了前面一部分。 */
     val truncated: Boolean = false,
+    val documentId: String? = null,
 )
 
 @Serializable
-data class KbIndexData(val version: Int = 1, val files: List<KbFileEntry> = emptyList())
+data class KbIndexData(val version: Int = 1, val files: List<KbFileEntry> = emptyList(), val root: String? = null)
 
 /** A file as seen in the folder (mtime 0 when unknown, e.g. through the SAF grant). */
-data class KbSourceFile(val path: String, val size: Long, val mtime: Long)
+data class KbSourceFile(val path: String, val size: Long, val mtime: Long, val documentId: String? = null)
 
 /**
  * how well a hit covers its query. [matched] = distinct query terms found in the chunk (or its file name),
@@ -140,7 +155,7 @@ object KbChanges {
         val re = ArrayList<KbSourceFile>()
         for (f in now) {
             val o = byPath[f.path]
-            if (!force && o != null && o.size == f.size && o.mtime == f.mtime) keep += o else re += f
+            if (!force && o != null && o.size == f.size && o.mtime == f.mtime && o.documentId == f.documentId) keep += o else re += f
         }
         val present = now.map { it.path }.toSet()
         return Plan(keep, re, old.map { it.path }.filter { it !in present })
@@ -656,7 +671,7 @@ object EpubText {
             sb.append(t)
             if (sb.length >= maxChars) { cut = sb.length > maxChars || order.drop(k + 1).any { q -> HtmlText.toText(str(files.getValue(q))).isNotBlank() }; break }
         }
-        return KbFormats.Extracted(sb.toString().take(maxChars).ifBlank { null }, cut)
+        return KbFormats.Extracted(KbChunker.prefix(sb.toString(), maxChars).ifBlank { null }, cut)
     }
 }
 
@@ -803,11 +818,23 @@ object KbPaths {
     private val BAD = Regex("[/\\\\:*?\"<>|\\u0000-\\u001f]")
     val EDITABLE = setOf("txt", "md", "markdown")
 
-    /** A single safe file / folder name, or null. */
-    fun name(raw: String): String? {
-        val t = raw.trim()
-        if (t.isEmpty() || t == "." || t == ".." || t.startsWith(".") || t.length > MAX_NAME || BAD.containsMatchIn(t)) return null
-        return t
+    /** Folder names keep the UI limit. Existing files can be longer, including their extension. */
+    fun name(raw: String): String? = fileName(raw)?.takeIf { it.length <= MAX_NAME }
+
+    fun fileName(raw: String): String? = raw.trim().takeIf {
+        it.isNotEmpty() && !it.startsWith(".") && !BAD.containsMatchIn(it)
+    }
+
+    /** Leave enough UTF-8 bytes for both the extension and a collision suffix. */
+    fun importName(raw: String, number: Int = 1): String? {
+        val clean = fileName(raw.replace(BAD, "_").trim().ifEmpty { "file.txt" }) ?: return null
+        val ext = clean.lastIndexOf('.').let { if (it < 0) "" else clean.substring(it) }
+        val tail = (if (number == 1) "" else " ($number)") + ext
+        val budget = 255 - tail.toByteArray().size
+        if (budget <= 0) return null
+        var base = KbChunker.prefix(clean.removeSuffix(ext), budget)
+        while (base.toByteArray().size > budget) base = KbChunker.prefix(base, base.length - 1)
+        return base.takeIf { it.isNotBlank() }?.plus(tail)
     }
 
     private fun parts(path: String): List<String>? {
@@ -820,7 +847,12 @@ object KbPaths {
     fun folder(path: String): String? = parts(path.trim().trimEnd('/'))?.takeIf { it.size <= MAX_FOLDER_DEPTH }?.joinToString("/")
 
     /** A file path (at least the name), or null when unsafe or too deep. */
-    fun file(path: String): String? = parts(path.trim())?.takeIf { it.isNotEmpty() && it.size <= MAX_FOLDER_DEPTH + 1 }?.joinToString("/")
+    fun file(path: String): String? {
+        val leaf = path.substringAfterLast('/')
+        if (path.startsWith('/') || fileName(leaf) != leaf) return null
+        val parent = folder(parent(path)) ?: return null
+        return path.takeIf { join(parent, leaf) == it }
+    }
 
     fun join(folder: String, name: String): String = if (folder.isEmpty()) name else "$folder/$name"
     fun depth(folder: String): Int = if (folder.isEmpty()) 0 else folder.count { it == '/' } + 1

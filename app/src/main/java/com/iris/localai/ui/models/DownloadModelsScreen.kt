@@ -10,6 +10,7 @@ import com.iris.localai.data.ModelFormat
 import com.iris.localai.data.ModelSort
 import com.iris.localai.engine.GgufQuant
 import com.iris.localai.engine.MtpTag
+import com.iris.localai.engine.load.MemoryPreflight
 import com.iris.localai.imagegen.ImageCatalog
 import com.iris.localai.knowledge.KbEmbedModels
 import com.iris.localai.translate.TranslatePack
@@ -252,7 +253,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOp
     fun size(item: RecommendedCatalog.Item): Long = (item.kind as? RecommendedCatalog.Kind.Voice)?.let { k -> VoicePack.byId(k.packId)?.let { voiceSizes[it] }?.takeIf { it > 0 } } ?: item.sizeBytes
     fun suits(item: RecommendedCatalog.Item): Boolean =
         (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip)
-    fun ramHint(item: RecommendedCatalog.Item): String? =
+    fun ramHint(item: RecommendedCatalog.Item): MemoryPreflight.Level? =
         if (ram > 0 && item.section != Section.SPEECH && item.section != Section.TRANSLATE && item.sizeBytes > 0) GgufSearch.fitHint(RecommendedCatalog.runBytes(item), ram) else null // Edge0 按运行内存
     val actions = object : RecActions {
         override fun primary(item: RecommendedCatalog.Item, s: RecStatus, withVision: Boolean) {
@@ -519,12 +520,19 @@ private fun CardShell(onClick: (() -> Unit)?, content: @Composable androidx.comp
 @Composable
 private fun Badge(text: String, tone: Color? = null) = com.iris.localai.ui.components.IrisBadge(text, tone = tone)
 
+internal fun MemoryPreflight.Level.ramLabel(): String = I18n.s(when (this) {
+    MemoryPreflight.Level.OK -> R.string.models_60a35c
+    MemoryPreflight.Level.TIGHT -> R.string.engine_6c66e0
+    MemoryPreflight.Level.SHORT -> R.string.catalog_ram_short
+})
+
 @Composable
-private fun ramTone(hint: String): Color = if (hint == I18n.s(R.string.models_60a35c)) Iris.colors.success else Iris.colors.warning
+private fun RamBadge(level: MemoryPreflight.Level) =
+    Badge(level.ramLabel(), if (level == MemoryPreflight.Level.OK) Iris.colors.success else Iris.colors.warning)
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
+private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: MemoryPreflight.Level?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     // 「MTP」 only when the downloaded GGUF's header has MTP layers (read on IO).
     val mtp by androidx.compose.runtime.produceState(false, mtpPath) {
         value = mtpPath != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -551,7 +559,7 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
             }
         } else Badge(item.engine.label)
         if (mtp) Badge(MtpTag.LABEL)
-        ramHint?.let { Badge(it, ramTone(it)) }
+        ramHint?.let { RamBadge(it) }
     }
 }
 
@@ -568,7 +576,7 @@ private fun PrimaryButton(item: RecommendedCatalog.Item, s: RecStatus, actions: 
 }
 
 @Composable
-private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
+private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: MemoryPreflight.Level?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     val c = Iris.colors
     CardShell(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -651,7 +659,7 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
             Badge(h.site.tag)
             if (h.mnn) Badge("MNN")
             h.sizeRange?.let { r -> Badge(I18n.s(R.string.chat_768d35) + Format.bytes(r.first) + I18n.s(R.string.models_d59693)) }
-            if (ram > 0) h.sizeRange?.let { r -> GgufSearch.fitHint(r.first, ram).let { Badge(it, ramTone(it)) } }
+            if (ram > 0) h.sizeRange?.let { r -> GgufSearch.fitHint(r.first, ram).let { RamBadge(it) } }
             if (h.gated) Badge(I18n.s(R.string.models_dc6722), Iris.colors.warning)
         }
     }
@@ -660,7 +668,7 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
 /** The details behind a card: files, quant, licence, source; 特色模型 adds 看图 and a demo prompt. */
 @Composable
 private fun RecDetailSheet(
-    item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions,
+    item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: MemoryPreflight.Level?, actions: RecActions,
     onTry: (() -> Unit)?, onDismiss: () -> Unit, mtpPath: String? = null,
     /** null = 没有仓库（生图 / 语音 / 翻译包），不显示星标。 */
     starred: Boolean? = null, onStar: () -> Unit = {},

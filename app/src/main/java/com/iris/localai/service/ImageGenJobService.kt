@@ -83,15 +83,15 @@ object ImageGenMonitor {
     fun begin(model: String, total: Int, stop: () -> Unit): Long =
         TaskProgress.begin(ID, TaskProgress.Kind.IMAGE_GEN, runCatching { I18n.s(R.string.ig271_n_title) }.getOrDefault("生图"), model, total, Extra(), stop)
 
-    fun progress(step: Int, total: Int) = TaskProgress.progress(ID, step, total)
-    fun preview(f: PreviewFrame) = TaskProgress.payload(ID) { p -> ((p as? Extra) ?: Extra()).copy(preview = f) }
+    fun progress(serial: Long, step: Int, total: Int) = TaskProgress.progress(ID, step, total, serial)
+    fun preview(serial: Long, f: PreviewFrame) = TaskProgress.payload(ID, serial) { p -> ((p as? Extra) ?: Extra()).copy(preview = f) }
 
-    fun finish(result: String?, error: String?, stopped: Boolean, lowMem: Boolean = false, seed: Long? = null, usedPrompt: String? = null) {
+    fun finish(serial: Long, result: String?, error: String?, stopped: Boolean, lowMem: Boolean = false, seed: Long? = null, usedPrompt: String? = null): Boolean {
         val phase = when { stopped -> TaskProgress.Phase.STOPPED; result != null -> TaskProgress.Phase.DONE; else -> TaskProgress.Phase.FAILED }
-        TaskProgress.finish(ID, phase, result, error) { p -> ((p as? Extra) ?: Extra()).copy(lowMem = lowMem, seed = seed, usedPrompt = usedPrompt) }
+        return TaskProgress.finish(ID, phase, result, error, serial) { p -> ((p as? Extra) ?: Extra()).copy(lowMem = lowMem, seed = seed, usedPrompt = usedPrompt) }
     }
 
-    fun requestStop() = TaskProgress.requestStop(ID)
+    fun requestStop(serial: Long? = null) = TaskProgress.requestStop(ID, serial)
     val running: Boolean get() = TaskProgress.running(ID)
 }
 
@@ -161,7 +161,8 @@ class ImageGenJobService : LifecycleService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if (intent?.action == ACTION_STOP) {
-            ImageGenMonitor.requestStop()
+            ImageGenMonitor.requestStop(intent.getLongExtra("serial", -1))
+            if (!ImageGenMonitor.running) stopSelf(startId)
             return START_NOT_STICKY
         }
         val j = TaskProgress.current(ImageGenMonitor.ID)
@@ -181,6 +182,7 @@ class ImageGenJobService : LifecycleService() {
     }
 
     private fun onTask(j: TaskProgress.Task?) {
+        if (j != TaskProgress.current(ImageGenMonitor.ID)) return
         if (j == null) { stopSelf(); return }
         val nm = getSystemService(NotificationManager::class.java)
         if (j.finished) {
@@ -213,7 +215,8 @@ class ImageGenJobService : LifecycleService() {
         val text = (j?.subtitle?.takeIf { it.isNotEmpty() }?.take(32)?.let { "$it · " } ?: "") +
             (if (step <= 0) I18n.s(R.string.ig271_n_loading) else I18n.s(R.string.ig271_n_step, step, total))
         val chip = if (total > 0) I18n.s(R.string.ig271_n_chip, step, total) else "…"
-        val stop = PendingIntent.getService(this, 21, Intent(this, ImageGenJobService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, 21, Intent(this, ImageGenJobService::class.java)
+            .setAction(ACTION_STOP).setIdentifier(j?.serial.toString()).putExtra("serial", j?.serial ?: -1L), PendingIntent.FLAG_IMMUTABLE)
         val focus = if (HyperFocus.protocol(this) >= 1) Bundle().apply { putString(HyperFocus.EXTRA, HyperFocus.param(title, text, HyperFocus.percent(step, total), chip)) } else null
         if (android.os.Build.VERSION.SDK_INT >= LiveUpdate.MIN_SDK) {
             runCatching { return liveUpdate(title, text, chip, step, total, stop, focus, j?.startedAt) }

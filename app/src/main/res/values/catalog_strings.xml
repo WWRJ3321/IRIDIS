@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_ram_short">内存可能不够</string>
+    <string name="catalog_sd15">老机型也能用 · 20 步 · GPU（Vulkan），约 1.8 GB</string>
+    <string name="catalog_flux">通用写实 · 4 步 · GPU（Vulkan），约 5.3 GB</string>
+    <string name="catalog_z_image">擅长中英文字 · 8 步 · GPU（Vulkan），约 6 GB</string>
+    <string name="catalog_z_image_npu">实验 · 擅长中英文字 · 8 步 · NPU（骁龙 8 Elite 及以上），约 8.9 GB</string>
+    <string name="catalog_flux_npu">实验 · 通用写实 · 4 步 · NPU（骁龙 8 Elite 及以上），约 6.8 GB</string>
+</resources>

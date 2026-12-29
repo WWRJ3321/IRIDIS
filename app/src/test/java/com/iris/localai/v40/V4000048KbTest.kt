@@ -159,7 +159,7 @@ class V4000048KbTest {
         assertFalse(KbFormats.extract("a.txt", "hello".toByteArray()).truncated)
         assertEquals("hello", KbFormats.text("a.txt", "hello".toByteArray()))
         // 收录时写进 truncated，界面用「只收录了前一部分」
-        assertTrue(src("knowledge/KnowledgeBase.kt").contains("truncated = x?.truncated == true"))
+        assertTrue(src("knowledge/KnowledgeBase.kt").contains("truncated = x.truncated"))
         assertTrue(src("util/io/PdfText.kt").contains("doc.numberOfPages > MAX_PAGES"))
         assertTrue(src("IrisApp.kt").contains("KbFormats.pdfCut = "))
         assertTrue(src("ui/agent/KnowledgePage.kt").contains("R.string.b709_kb_partial"))

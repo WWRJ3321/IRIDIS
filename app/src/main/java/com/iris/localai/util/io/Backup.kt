@@ -7,6 +7,13 @@ import com.iris.localai.util.diagnostics.*
 import com.iris.localai.util.streaming.*
 import com.iris.localai.util.thinking.*
 import android.content.Context
+import com.iris.localai.agent.core.AgentSettings
+import com.iris.localai.agent.workspace.IridisLayout
+import com.iris.localai.agent.workspace.WorkspaceLocation
+import com.iris.localai.agent.workspace.WorkspaceResolver
+import java.io.IOException
+import java.nio.file.Files
+import javax.xml.parsers.DocumentBuilderFactory
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -56,7 +63,8 @@ object Backup {
     fun userFiles(dir: File): List<File> {
         if (!dir.isDirectory) return emptyList()
         val base = dir.canonicalFile
-        return dir.walkTopDown().onEnter { d -> d == dir || !d.name.startsWith(".") }
+        return dir.walkTopDown().onFail { _, error -> throw error }
+            .onEnter { d -> (d == dir || !d.name.startsWith(".")) && !Files.isSymbolicLink(d.toPath()) }
             .filter { it.isFile && !it.name.startsWith(".") && !java.nio.file.Files.isSymbolicLink(it.toPath()) }
             .filter { it.canonicalPath.startsWith(base.path + File.separator) }
             .toList()
@@ -111,12 +119,17 @@ object Backup {
     ): Int {
         val entries = ArrayList<Pair<String, File>>()
         ITEMS.map { File(root, it) }.filter { it.exists() }.forEach { top ->
-            top.walkTopDown().filter { it.isFile }.forEach { f -> entries += f.relativeTo(root).path.replace('\\', '/') to f }
+            top.walkTopDown().onFail { _, error -> throw error }
+                .onEnter { !Files.isSymbolicLink(it.toPath()) }
+                .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }
+                .forEach { f -> entries += f.relativeTo(root).invariantSeparatorsPath to f }
         }
         // v3 布局下 skills / knowledge / characters 在 config/ 里（[IridisLayout.configRoot]）
         val cfg = workspace?.let { com.iris.localai.agent.workspace.IridisLayout.configRoot(it) }
         cfg?.let { File(it, "skills") }?.takeIf { it.isDirectory }?.let { skills ->
-            skills.walkTopDown().filter { it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) }.forEach { f ->
+            skills.walkTopDown().onFail { _, error -> throw error }
+                .onEnter { !Files.isSymbolicLink(it.toPath()) }
+                .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }.forEach { f ->
                 entries += SKILLS_PREFIX + f.relativeTo(skills).path.replace('\\', '/') to f
             }
         }
@@ -149,12 +162,16 @@ object Backup {
         runCatching { memoryDir.canonicalPath != File(root, "files/memory").canonicalPath }.getOrDefault(false)
 
     /** What a backup holds, for the confirm dialog. Legacy (1.12.0 – 2.0.0) zips get formatVersion 1. */
-    data class Info(val manifest: Manifest, val dataFiles: Int, val legacy: Boolean)
+    data class Info(val manifest: Manifest, val dataFiles: Int, val legacy: Boolean, val warnMissingResources: Boolean)
 
     /** Reads only the zip directory/manifest; throws [IllegalArgumentException] when it is not a usable backup. */
     fun inspect(input: InputStream): Info {
         var marked = false
         var manifest: Manifest? = null
+        // A 3.7.x manifest may list an empty files/memory directory after migration.
+        // Inspect the ZIP entries themselves before promising the user those resources.
+        var hasSkill = false
+        var hasMemory = false
         var n = 0
         ZipInputStream(input.buffered()).use { zip ->
             while (true) {
@@ -162,14 +179,24 @@ object Backup {
                 when {
                     e.name == MARKER -> marked = true
                     e.name == MANIFEST -> manifest = parseManifest(zip.readBytes().toString(Charsets.UTF_8))
-                    !e.isDirectory -> n++
+                    !e.isDirectory -> {
+                        n++
+                        if (e.name.startsWith(SKILLS_PREFIX) && e.name.endsWith("/SKILL.md", ignoreCase = true)) hasSkill = true
+                        if (e.name == LEGACY_MEMORY_PREFIX + IridisLayout.MEMORY_FILE ||
+                            e.name == MEMORY_PREFIX + IridisLayout.MEMORY_FILE) hasMemory = true
+                    }
                 }
             }
         }
         val m = manifest
-        if (m != null) return Info(m, n, legacy = false)
+        if (m != null) {
+            require(m.files == n) { I18n.s(R.string.util_10f88b) }
+            return Info(m, n, legacy = false,
+                warnMissingResources = m.appVersion.startsWith("3.7.") && (!hasSkill || !hasMemory))
+        }
         if (!marked) throw IllegalArgumentException(I18n.s(R.string.util_584fd2))
-        return Info(Manifest(formatVersion = 1, app = "IRIS LocalAI", files = n, includesApiKey = true), n, legacy = true)
+        return Info(Manifest(formatVersion = 1, app = "IRIS LocalAI", files = n, includesApiKey = true),
+            n, legacy = true, warnMissingResources = true)
     }
 
     /**
@@ -177,116 +204,170 @@ object Backup {
      * Skills go into [workspace]`/skills` (merged, same-named files replaced) when given (2.1.1: Download/IRIDIS).
      * Returns the file count.
      */
-    fun restore(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Int =
-        restoreChecked(root, input, workspace, memoryDir).files
+    fun restore(
+        root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null,
+        downloads: File? = null,
+    ): Int {
+        val result = restoreChecked(root, input, workspace, memoryDir, downloads)
+        if (result.failed != 0) throw IOException("Backup restore failed")
+        return result.files
+    }
 
-    /**
-     * 恢复结果：[files] 要写的文件数，[failed] 没写进去的文件数，[touched] 是否已经动过磁盘
-     * （删过对话等文件夹或写进了任一文件；动过就必须重启，不然内存里的旧状态会把磁盘写乱）。
-     */
-    data class Restored(val files: Int, val failed: Int, val touched: Boolean)
-
-    /** 恢复后怎么办：照常重启 / 先提示有文件没写进去再重启 / 什么都没动、只报失败不重启。 */
-    enum class After { RESTART, WARN_THEN_RESTART, FAILED }
-
+    /** files counts planned files, touched includes changes subsequently rolled back. */
+    data class Restored(val files: Int, val failed: Int, val touched: Boolean, val recoveryRequired: Boolean = false)
+    enum class After { RESTART, WARN_THEN_RESTART, FAILED, RECOVERY_REQUIRED }
     fun after(r: Restored): After = when {
+        r.recoveryRequired -> After.RECOVERY_REQUIRED
         r.failed == 0 -> After.RESTART
         r.touched -> After.WARN_THEN_RESTART
         else -> After.FAILED
     }
 
-    /**
-     * 4.0.0 Beta7 第10包：每个文件单独兜异常（重装后 config/ 里的旧文件不归新安装所有，没给全部文件访问时写不进去），
-     * 不再一个失败就整体抛出、留下换了一半的对话不重启。
-     */
-    fun restoreChecked(root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null): Restored {
-        val canon = root.canonicalPath
-        var n = 0
-        var marked = false
-        var failed = 0
-        var touched = false
-        val staged = ArrayList<Pair<File, File>>()
-        // 第10包：旧备份 files/memory/… 改写到共享记忆目录的那几条（同一目标还有 config/memory/… 时以后者为准）
-        val legacyMem = HashSet<Int>()
-        val cfgMem = HashSet<Int>()
-        val stage = File(root, "files/.restore").apply { deleteRecursively(); mkdirs() }
-        val cfg = workspace?.let { com.iris.localai.agent.workspace.IridisLayout.configRoot(it) }
-        val skillsRoot = cfg?.let { File(it, "skills") }
-        // 4.0.0 Beta6（M8-a）：记忆写回当前记忆文件夹（没给就私有 files/memory）
-        val memRoot = memoryDir ?: File(root, "files/memory")
-        // 第10包：记忆在公共目录（config/memory）时，旧备份的 files/memory/… 也写到那里，不然 App 读不到
-        val memShared = memoryDir != null && sharedMemory(root, memoryDir)
-        try {
-            ZipInputStream(input.buffered()).use { zip ->
-                while (true) {
-                    val e = zip.nextEntry ?: break
-                    if (e.name == MARKER) { marked = true; continue }
-                    if (e.name == MANIFEST) { parseManifest(zip.readBytes().toString(Charsets.UTF_8)); marked = true; continue }
-                    if (e.isDirectory) continue
-                    // no "..", and the file must stay inside its own item folder.
-                    if (e.name.split('/', '\\').any { it == ".." }) continue
-                    if (e.name.startsWith(SKILLS_PREFIX)) {
-                        val sr = skillsRoot ?: continue
-                        val dest = File(sr, e.name.removePrefix(SKILLS_PREFIX))
-                        if (!dest.canonicalPath.startsWith(sr.canonicalPath + File.separator)) continue
-                        val tmp = File(stage, "$n")
-                        tmp.outputStream().use { zip.copyTo(it) }
-                        staged += tmp to dest; n++
-                        continue
-                    }
-                    // 4.0.0 Beta6（M8-a）：config/memory/… → 记忆文件夹；config/knowledge|characters/… → config 根下（同名替换、其余保留）
-                    val cfgDest: File? = when {
-                        e.name.startsWith(MEMORY_PREFIX) -> File(memRoot, e.name.removePrefix(MEMORY_PREFIX)).takeIf { it.canonicalPath.startsWith(memRoot.canonicalPath + File.separator) }
-                        e.name.startsWith(CONFIG_PREFIX) -> cfg?.let { c ->
-                            val item = CONFIG_ITEMS.firstOrNull { e.name.startsWith("$CONFIG_PREFIX$it/") } ?: return@let null
-                            val base = File(c, item)
-                            File(base, e.name.removePrefix("$CONFIG_PREFIX$item/")).takeIf { it.canonicalPath.startsWith(base.canonicalPath + File.separator) }
+    private const val AGENT_PREFS = "shared_prefs/iris_agent.xml"
+    private const val HISTORY = "databases/iris_history.db"
+
+    /** Parse only the location. Never use a path or URI supplied in the archive as a destination. */
+    private fun preference(file: File): WorkspaceLocation {
+        val xml = file.readText()
+        require(!xml.contains("<!DOCTYPE", ignoreCase = true))
+        val factory = DocumentBuilderFactory.newInstance().apply { isExpandEntityReferences = false }
+        val document = factory.newDocumentBuilder().apply {
+            setEntityResolver { _, _ -> throw org.xml.sax.SAXException("External reference") }
+        }.parse(org.xml.sax.InputSource(xml.reader()))
+        require(document.documentElement.tagName == "map")
+        val strings = document.getElementsByTagName("string")
+        val entry = (0 until strings.length).map { strings.item(it) }
+            .lastOrNull { it.attributes.getNamedItem("name")?.nodeValue == "agent" }
+            ?: return AgentSettings().workspaceLocation
+        val settings = json.decodeFromString(AgentSettings.serializer(), entry.textContent)
+        require(WorkspaceLocation.entries.any { it.name.equals(settings.workspace.trim(), true) })
+        return settings.workspaceLocation
+    }
+
+    @Synchronized
+    fun recover(root: File): Boolean {
+        val tx = RestoreTransaction(root)
+        return runCatching {
+            tx.exclusive {
+                if (!tx.recover()) return@exclusive false
+                // A killed installer can leave a complete, sensitive plaintext staging tree.
+                Trees.deleteNoFollow(File(root, "files/.restore").toPath())
+                true
+            }
+        }.getOrDefault(false)
+    }
+
+    @Synchronized
+    fun restoreChecked(
+        root: File, input: InputStream, workspace: File? = null, memoryDir: File? = null,
+        downloads: File? = null,
+    ): Restored {
+        val tx = RestoreTransaction(root)
+        return tx.exclusive {
+            if (!tx.recover()) return@exclusive Restored(0, 1, false, recoveryRequired = true)
+            val stage = File(root, "files/.restore")
+            Trees.deleteNoFollow(stage.toPath())
+            check(stage.mkdir())
+            try {
+                val entries = linkedMapOf<String, File>()
+                var marked = false
+                var manifest: Manifest? = null
+                var total = 0
+                ZipInputStream(input.buffered()).use { zip ->
+                    while (true) {
+                        val e = zip.nextEntry ?: break
+                        if (e.isDirectory) continue
+                        val name = e.name
+                        if (name == MARKER) { marked = true; continue }
+                        if (name == MANIFEST) {
+                            manifest = parseManifest(zip.readBytes().decodeToString())
+                            marked = true
+                            continue
                         }
+                        total++
+                        if ('\\' in name || name.split('/').any { it == ".." || it == "." || it.isBlank() || ':' in it }) continue
+                        if (name !in ITEMS && !name.startsWith("files/conversations/") &&
+                            !name.startsWith(LEGACY_MEMORY_PREFIX) && !name.startsWith(MEMORY_PREFIX) &&
+                            !name.startsWith(SKILLS_PREFIX) && CONFIG_ITEMS.none { name.startsWith("$CONFIG_PREFIX$it/") }) continue
+                        require(name !in entries && name != "files/conversations" && name != "files/memory")
+                        val tmp = File(stage, entries.size.toString())
+                        tmp.outputStream().use { zip.copyTo(it) }
+                        entries[name] = tmp
+                    }
+                }
+                require(marked) { I18n.s(R.string.util_584fd2) }
+                manifest?.let { require(it.files == total) { I18n.s(R.string.util_10f88b) } }
+
+                val privateRoot = File(root, "files/workspace")
+                val privateApp = WorkspaceResolver.privateAppRoot(privateRoot)
+                val privateMemory = File(root, "files/memory")
+                val loc = entries[AGENT_PREFS]?.let(::preference)
+                val target = when (loc) {
+                    null -> workspace
+                    WorkspaceLocation.PRIVATE -> privateApp
+                    else -> {
+                        val dl = downloads ?: workspace?.takeIf { it.canonicalFile != privateApp.canonicalFile }?.parentFile
+                        val choice = WorkspaceResolver.resolve(WorkspaceLocation.DOWNLOADS, dl, WorkspaceResolver.MOUNTED, privateRoot)
+                        // Never silently place shared resources into a transient fallback.
+                        if (choice.location != WorkspaceLocation.DOWNLOADS) return@exclusive Restored(entries.size, 1, false)
+                        choice.appRoot
+                    }
+                }
+                val cfg = target?.let(IridisLayout::configRoot)
+                val mem = if (loc == null) memoryDir ?: privateMemory else
+                    IridisLayout.memoryDir(target, loc != WorkspaceLocation.PRIVATE, privateMemory)
+                val sources = linkedMapOf<File, File?>()
+                val folders = linkedMapOf<File, File>()
+                var count = 0
+                fun checked(base: File, relative: String): File {
+                    val dst = File(base, relative)
+                    require(dst.canonicalFile == File(base.canonicalFile, relative).absoluteFile)
+                    require(generateSequence(dst) { it.parentFile }.takeWhile { it != base.parentFile }
+                        .none { Files.isSymbolicLink(it.toPath()) })
+                    return dst
+                }
+                for ((name, tmp) in entries) {
+                    val memory = name.startsWith(MEMORY_PREFIX) || name.startsWith(LEGACY_MEMORY_PREFIX)
+                    val relative = if (name.startsWith(LEGACY_MEMORY_PREFIX)) name.removePrefix(LEGACY_MEMORY_PREFIX) else name.removePrefix(MEMORY_PREFIX)
+                    if (name.startsWith(LEGACY_MEMORY_PREFIX) && MEMORY_PREFIX + relative in entries) continue
+                    val dst = when {
+                        name.startsWith(SKILLS_PREFIX) -> checked(requireNotNull(cfg), "skills/" + name.removePrefix(SKILLS_PREFIX))
+                        memory -> checked(mem, relative)
+                        name.startsWith(CONFIG_PREFIX) -> checked(requireNotNull(cfg), name.removePrefix(CONFIG_PREFIX))
+                        else -> checked(root, name)
+                    }
+                    val folder = when {
+                        name.startsWith("files/conversations/") -> File(root, "files/conversations")
+                        memory && mem.canonicalFile == privateMemory.canonicalFile -> mem
                         else -> null
                     }
-                    if (e.name.startsWith(CONFIG_PREFIX)) {
-                        val dest = cfgDest ?: continue
-                        val tmp = File(stage, "$n")
-                        tmp.outputStream().use { zip.copyTo(it) }
-                        if (e.name.startsWith(MEMORY_PREFIX)) cfgMem += staged.size
-                        staged += tmp to dest; n++
-                        continue
+                    if (folder != null) {
+                        val replacement = folders.getOrPut(folder) {
+                            File(stage, "folder-" + folders.size).also { check(it.mkdir()); sources[folder] = it }
+                        }
+                        val staged = File(replacement, dst.relativeTo(folder).path)
+                        staged.parentFile!!.mkdirs()
+                        check(!staged.exists() && tmp.renameTo(staged))
+                    } else {
+                        require(dst !in sources)
+                        sources[dst] = tmp
                     }
-                    if (memShared && e.name.startsWith(LEGACY_MEMORY_PREFIX)) {
-                        val dest = legacyMemoryDest(memRoot, e.name) ?: continue
-                        val tmp = File(stage, "$n")
-                        tmp.outputStream().use { zip.copyTo(it) }
-                        legacyMem += staged.size
-                        staged += tmp to dest; n++
-                        continue
-                    }
-                    if (ITEMS.none { e.name == it || e.name.startsWith("$it/") }) continue
-                    val dest = File(root, e.name)
-                    val inItem = ITEMS.any { item ->
-                        val base = File(root, item).canonicalPath
-                        dest.canonicalPath == base || dest.canonicalPath.startsWith(base + File.separator)
-                    }
-                    if (!inItem || !dest.canonicalPath.startsWith(canon + File.separator)) continue
-                    val tmp = File(stage, "$n")
-                    tmp.outputStream().use { zip.copyTo(it) }
-                    staged += tmp to dest; n++
+                    count++
                 }
-            }
-            if (!marked) throw IllegalArgumentException(I18n.s(R.string.util_584fd2))
-            // 同一个记忆文件两份都有：以 config/memory/… 为准，旧的 files/memory/… 不写
-            val cfgMemDests = cfgMem.map { staged[it].second.canonicalPath }.toSet()
-            val skip = legacyMem.filter { staged[it].second.canonicalPath in cfgMemDests }.toSet()
-            n -= skip.size
-            // Replace whole folders so deleted conversations do not come back half-merged.
-            ITEMS.filter { item -> staged.any { (_, d) -> d.path.startsWith(File(root, item).path) } }
-                .map { File(root, it) }.filter { it.isDirectory }.forEach { touched = true; it.deleteRecursively() }
-            staged.forEachIndexed { i, (tmp, dest) ->
-                if (i in skip) return@forEachIndexed
-                if (copyOne(tmp, dest)) touched = true else failed++
-            }
-            File(root, "databases/iris_history.db-wal").delete(); File(root, "databases/iris_history.db-shm").delete()
-        } finally { stage.deleteRecursively() }
-        return Restored(n, failed, touched)
+                // Unrelated databases and their sidecars must survive a settings-only import.
+                if (HISTORY in entries || File(root, "files/conversations") in folders) {
+                    for (suffix in listOf("", "-wal", "-shm", "-journal")) {
+                        val db = checked(root, HISTORY + suffix)
+                        if (db.exists() && db !in sources) sources[db] = null
+                    }
+                }
+                for (name in entries.keys.filter { it.startsWith("shared_prefs/") }) {
+                    val stale = checked(root, "$name.bak")
+                    if (stale.exists()) sources[stale] = null
+                }
+                tx.apply(sources.map { (dst, src) -> RestoreTransaction.Operation(dst, src) }, count)
+            } finally { Trees.deleteNoFollow(stage.toPath()) }
+        }
     }
 
     /** 旧版（3.7.x / 私有模式）备份里的记忆条目前缀。 */
@@ -299,22 +380,18 @@ object Backup {
         return File(memRoot, rel).takeIf { it.canonicalPath.startsWith(memRoot.canonicalPath + File.separator) }
     }
 
-    /** 写一个文件；失败返回 false，并删掉写了一半的残留（旧文件删不掉时什么也不动）。 */
-    fun copyOne(tmp: File, dest: File): Boolean = try {
+    /** Never truncate the old file when a copy fails. */
+    fun copyOne(tmp: File, dest: File): Boolean = runCatching {
         dest.parentFile?.mkdirs()
-        tmp.copyTo(dest, overwrite = true)
-        true
-    } catch (e: Exception) {
-        runCatching { if (dest.isFile && dest.length() != tmp.length()) dest.delete() }
-        false
-    }
+        val next = File.createTempFile(".restore-", ".tmp", dest.parentFile)
+        try {
+            tmp.inputStream().use { input -> next.outputStream().use { input.copyTo(it); it.fd.sync() } }
+            check(next.length() == tmp.length())
+            Files.move(next.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            true
+        } finally { next.delete() }
+    }.getOrDefault(false)
 
-    /** Restarts the app (after a restore). */
-    fun restart(ctx: Context) {
-        val i = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        if (i != null) ctx.startActivity(i)
-        android.os.Process.killProcess(android.os.Process.myPid())
-    }
 }
 
 /** the app's own log lines (IrisLoad, IrisGen, IrisAgent …) for bug reports, no adb needed. */

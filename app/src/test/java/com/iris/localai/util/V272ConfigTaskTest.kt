@@ -105,17 +105,20 @@ class V272ConfigTaskTest {
         var stop = 0
         val serial = ImageGenMonitor.begin("Anima", 20) { stop++ }
         assertTrue(ImageGenMonitor.running)
-        ImageGenMonitor.progress(3, 20)
+        ImageGenMonitor.progress(serial, 3, 20)
         val t = TaskProgress.current(ImageGenMonitor.ID)!!
         assertEquals(TaskProgress.Kind.IMAGE_GEN, t.kind); assertEquals("Anima", t.subtitle); assertEquals(3, t.step)
         ImageGenMonitor.requestStop(); assertEquals(1, stop)
-        ImageGenMonitor.finish("/x.png", null, stopped = false, seed = 42L, usedPrompt = "p")
+        ImageGenMonitor.finish(serial, "/x.png", null, stopped = false, seed = 42L, usedPrompt = "p")
         val j = ImageGenMonitor.current!!
         assertTrue(j.finished); assertFalse(j.stopped); assertEquals("/x.png", j.result); assertEquals(42L, j.seed)
         assertEquals("p", j.usedPrompt); assertEquals(serial, j.serial); assertEquals("Anima", j.model)
         assertFalse(ImageGenMonitor.running)
-        ImageGenMonitor.begin("B", 4) {}
-        ImageGenMonitor.finish(null, "内存不足", stopped = false, lowMem = true)
+        val b = ImageGenMonitor.begin("B", 4) {}
+        assertFalse(ImageGenMonitor.progress(serial, 4, 5))
+        assertFalse(ImageGenMonitor.finish(serial, null, "late", stopped = true))
+        assertTrue(ImageGenMonitor.running)
+        ImageGenMonitor.finish(b, null, "内存不足", stopped = false, lowMem = true)
         assertEquals(TaskProgress.Phase.FAILED, TaskProgress.current(ImageGenMonitor.ID)!!.phase)
         assertTrue(ImageGenMonitor.current!!.lowMem)
     }

@@ -110,12 +110,12 @@ curl http://127.0.0.1:8686/v1/chat/completions \
 ## 构建
 
 ```bash
-sh scripts/fetch-deps.sh
+NDK=/path/to/ndk-r30 sh scripts/fetch-deps.sh
 cp local.properties.example local.properties   # 填 sdk.dir / ndk.path
 ./gradlew assembleFullRelease                  # 仅 llama.cpp：assembleLiteRelease
 ```
 
-JDK 17 · Android SDK 36 · NDK r30（full 版需与预编译 MNN 一致；lite 版 r27c 起）· CMake。详见 [docs/BUILD.md](docs/BUILD.md)。
+JDK 17 · Android SDK 36 · NDK r30（full 版需与本地构建 MNN 一致；lite 版 r27c 起）· CMake。详见 [docs/BUILD.md](docs/BUILD.md)。
 
 ## 故事
 

@@ -95,10 +95,12 @@ class TranslateV230Test {
         assertEquals(3, TranslatePack.ZH_EN.files.size) // shared vocabulary listed once
         assertEquals(4, TranslatePack.EN_ZH.files.size)
         TranslatePack.entries.forEach { assertTrue(it.totalBytes in 20_000_000L..60_000_000L) }
-        val y = BergamotConfig.yaml(TranslatePack.EN_ZH, File("/x"), 2)
-        assertTrue(y.contains("  - /x/model.enzh.intgemm.alphas.bin"))
-        assertTrue(y.contains("  - /x/srcvocab.enzh.spm\n  - /x/trgvocab.enzh.spm"))
-        assertTrue(y.contains("shortlist:\n  - /x/lex.50.50.enzh.s2t.bin\n  - false"))
+        val dir = File("/x").absoluteFile
+        val prefix = dir.path + File.separator
+        val y = BergamotConfig.yaml(TranslatePack.EN_ZH, dir, 2)
+        assertTrue(y.contains("  - ${prefix}model.enzh.intgemm.alphas.bin"))
+        assertTrue(y.contains("  - ${prefix}srcvocab.enzh.spm\n  - ${prefix}trgvocab.enzh.spm"))
+        assertTrue(y.contains("shortlist:\n  - ${prefix}lex.50.50.enzh.s2t.bin\n  - false"))
         assertTrue(y.contains("gemm-precision: int8shiftAlphaAll"))
         assertTrue(y.contains("cpu-threads: 2"))
     }

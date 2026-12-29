@@ -110,12 +110,12 @@ Chats, memory and files stay on the device, and cloud backup is disabled. The ap
 ## Build
 
 ```bash
-sh scripts/fetch-deps.sh
+NDK=/path/to/ndk-r30 sh scripts/fetch-deps.sh
 cp local.properties.example local.properties   # set sdk.dir / ndk.path
 ./gradlew assembleFullRelease                  # llama.cpp only: assembleLiteRelease
 ```
 
-JDK 17 · Android SDK 36 · NDK r30 (full flavour, to match the prebuilt MNN; lite builds with r27c+) · CMake. See [docs/BUILD.md](docs/BUILD.md).
+JDK 17 · Android SDK 36 · NDK r30 (full flavour, to match the MNN build; lite builds with r27c+) · CMake. See [docs/BUILD.md](docs/BUILD.md).
 
 ## Story
 

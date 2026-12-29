@@ -3181,7 +3181,9 @@
     <string name="b710_interrupt_send">Interrumpir y enviar</string>
     <string name="b710_queued_hint">En cola, toca para cancelar</string>
     <string name="b710_switch_bg_busy">Un chat está respondiendo en segundo plano. Detenlo antes de cambiar de modelo</string>
-    <string name="b710_restore_partial">No se pudieron escribir %1$d archivos (puede hacer falta acceso a todos los archivos). La app se reinicia al tocar Aceptar</string>
+    <string name="b710_restore_partial">Error al restaurar %1$d elementos. Se recuperaron los datos originales.</string>
+    <string name="restore_legacy_warning">Las copias antiguas pueden omitir habilidades, personajes, documentos o recuerdos. Conserva el espacio de trabajo original.</string>
+    <string name="restore_recovery">Reversión pendiente. Vuelve a conectar el almacenamiento, permite el acceso y abre la aplicación de nuevo. Conserva la copia y el espacio de trabajo.</string>
     <string name="b710_restore_none">Error al importar: no se pudieron escribir %1$d archivos (puede hacer falta acceso a todos los archivos). No se cambió nada</string>
     <string name="b710_miss_compat">Este teléfono tiene un chip antiguo. Descarga primero el componente «Motor para chips antiguos»</string>
     <string name="b710_miss_litert">Descarga primero el componente LiteRT-LM</string>

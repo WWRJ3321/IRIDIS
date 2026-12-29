@@ -32,7 +32,7 @@ object PdfText {
                 endPage = minOf(doc.numberOfPages, MAX_PAGES)
             }.getText(doc)
             val all = com.iris.localai.knowledge.DocText.tidy(s)
-            val text = all.take(MAX_CHARS).takeIf { it.count { c -> !c.isWhitespace() } >= 16 }
+            val text = com.iris.localai.knowledge.KbChunker.prefix(all, MAX_CHARS).takeIf { it.count { c -> !c.isWhitespace() } >= 16 }
             com.iris.localai.knowledge.KbFormats.Extracted(text, text != null && (doc.numberOfPages > MAX_PAGES || all.length > MAX_CHARS))
         }
     }.getOrElse { com.iris.localai.knowledge.KbFormats.Extracted(null) }

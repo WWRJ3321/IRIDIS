@@ -26,7 +26,7 @@ object DocText {
             else -> null
         }
         val all = tidy(out.orEmpty())
-        KbFormats.Extracted(all.take(maxChars).ifBlank { null }, all.length > maxChars)
+        KbFormats.Extracted(KbChunker.prefix(all, maxChars).ifBlank { null }, all.length > maxChars)
     }.getOrElse { KbFormats.Extracted(null) }
 
     private fun str(b: ByteArray) = b.toString(Charsets.UTF_8).removePrefix("\uFEFF")

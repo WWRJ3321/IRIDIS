@@ -210,7 +210,7 @@ class V3050104Test {
         // 4.0.0 Beta1：卡片视图已删
         // 品牌色只留在开屏 / 标志里
         val main = File(file("app/src/main/java").path)
-        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.path.contains("/ui/splash/") && !it.path.contains("/ui/v4/") /* 4.0.0：V4 开屏也是品牌场景 */ }
+        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.invariantSeparatorsPath.contains("/ui/splash/") && !it.invariantSeparatorsPath.contains("/ui/v4/") /* 4.0.0：V4 开屏也是品牌场景 */ }
             .filter { f -> f.readText().let { it.contains("IridisBrand.MARK") || it.contains("0xFF5B6FF5") } }.map { it.name }.toList()
         assertEquals(emptyList<String>(), leaks)
     }

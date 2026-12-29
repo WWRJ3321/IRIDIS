@@ -154,7 +154,7 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
             val pb = Preview.Builder().setResolutionSelector(ratio)
             watchPhysicalLens(pb) { id, ok -> lensId = id; settled = ok }
-            stabilize(pb, p.getCameraInfo(sel))
+            stabilize(pb, p, sel)
             val preview = pb.build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             camera?.cameraInfo?.zoomState?.removeObservers(owner)
             p.unbindAll()
@@ -586,9 +586,13 @@ private fun watchPhysicalLens(b: Preview.Builder, onLens: (String, Boolean) -> U
  * 3.6.2 第四包（RJ「没有防抖吗」「我们自己做一个防抖」）：镜头有光学防抖就打开；电子防抖用我们自己的 [CameraStab]
  * （不再开 CameraX 的预览防抖，免得两层一起抵消）。
  */
-@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
-private fun stabilize(b: Preview.Builder, info: androidx.camera.core.CameraInfo) {
+@androidx.annotation.OptIn(
+    androidx.camera.camera2.interop.ExperimentalCamera2Interop::class,
+    androidx.camera.core.ExperimentalCameraInfo::class,
+)
+private fun stabilize(b: Preview.Builder, provider: ProcessCameraProvider, selector: CameraSelector) {
     runCatching {
+        val info = provider.getCameraInfo(selector)
         val modes = androidx.camera.camera2.interop.Camera2CameraInfo.from(info)
             .getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
         if (modes?.contains(android.hardware.camera2.CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true)

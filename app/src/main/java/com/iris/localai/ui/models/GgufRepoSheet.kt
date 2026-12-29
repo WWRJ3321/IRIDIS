@@ -116,7 +116,7 @@ internal fun GgufRepoSheet(vm: ModelsViewModel, hubActive: Boolean) {
                         Column(Modifier.weight(1f)) {
                             Text(I18n.s(R.string.v311_mnn_whole), style = IrisType.rowStrong, color = c.text)
                             Text(
-                                if (files.mnnBytes > 0) listOfNotNull(Format.bytes(files.mnnBytes), if (ram > 0) GgufSearch.fitHint(files.mnnBytes, ram) else null).joinToString(" · ")
+                                if (files.mnnBytes > 0) listOfNotNull(Format.bytes(files.mnnBytes), if (ram > 0) GgufSearch.fitHint(files.mnnBytes, ram).ramLabel() else null).joinToString(" · ")
                                 else I18n.s(R.string.v311_mnn_none),
                                 style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             )
@@ -148,7 +148,7 @@ internal fun GgufRepoSheet(vm: ModelsViewModel, hubActive: Boolean) {
                                 Column(Modifier.weight(1f)) {
                                     Text(ch.quant ?: ch.title, style = IrisType.rowStrong, color = if (best) c.accent else c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text(
-                                        listOfNotNull(Format.bytes(ch.size), if (ram > 0) GgufSearch.fitHint(ch.size, ram) else null, variant)
+                                        listOfNotNull(Format.bytes(ch.size), if (ram > 0) GgufSearch.fitHint(ch.size, ram).ramLabel() else null, variant)
                                             .joinToString(" · ") + if (!ch.complete) I18n.s(R.string.models_1366d0) else "",
                                         style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                     )

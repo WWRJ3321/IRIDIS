@@ -15,6 +15,7 @@ import com.iris.localai.engine.SamplingConfig
 import com.iris.localai.engine.StopReason
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
@@ -86,28 +87,27 @@ class Edge0Engine : InferenceEngine {
                                 val piece = stream.map(kind, String(text, Charsets.UTF_8))
                                 if (piece.isNotEmpty()) {
                                     if (first == 0L) first = System.currentTimeMillis()
-                                    trySend(GenEvent.Piece(piece))
+                                    // JNI delivers synchronously on the IO worker. Backpressure here
+                                    // preserves order without growing an unbounded queue of token strings.
+                                    if (trySendBlocking(GenEvent.Piece(piece)).isFailure) native?.let { Edge0Native.nativeCancel(it) }
                                 }
                             }
                         },
                     )
                 }
-                stream.finish().takeIf { it.isNotEmpty() }?.let { trySend(GenEvent.Piece(it)) }
-                val done = result.fold(
-                    onSuccess = { json ->
-                        val o = Json.parseToJsonElement(json).jsonObject
-                        val end = System.currentTimeMillis()
-                        val prefill = if (first > 0) first - t0 else end - t0
-                        val stats = GenerationStats(
-                            promptTokens = o.long("input").toInt(), reusedTokens = o.long("reused").toInt(),
-                            generatedTokens = o.long("generated").toInt(), prefillMs = prefill,
-                            generateMs = (end - t0 - prefill).coerceAtLeast(0),
-                        )
-                        GenEvent.Done(Edge0Prompt.stop(o["stop"]?.jsonPrimitive?.content), stats, o["error"]?.jsonPrimitive?.content)
-                    },
-                    onFailure = { GenEvent.Done(StopReason.ERROR, null, it.message) },
-                )
-                trySend(done)
+                stream.finish().takeIf { it.isNotEmpty() }?.let { send(GenEvent.Piece(it)) }
+                val done = result.mapCatching { json ->
+                    val o = Json.parseToJsonElement(json).jsonObject
+                    val end = System.currentTimeMillis()
+                    val prefill = if (first > 0) first - t0 else end - t0
+                    val stats = GenerationStats(
+                        promptTokens = o.long("input").toInt(), reusedTokens = o.long("reused").toInt(),
+                        generatedTokens = o.long("generated").toInt(), prefillMs = prefill,
+                        generateMs = (end - t0 - prefill).coerceAtLeast(0),
+                    )
+                    GenEvent.Done(Edge0Prompt.stop(o["stop"]?.jsonPrimitive?.content), stats, o["error"]?.jsonPrimitive?.content)
+                }.getOrElse { GenEvent.Done(StopReason.ERROR, null, it.message) }
+                send(done)
             }
             close()
         }

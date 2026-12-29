@@ -37,12 +37,12 @@ object AgentPaths {
      */
     fun classify(path: String?, sandbox: WorkspaceSandbox?, appRoot: File?, workspaceHas: (String) -> Boolean = { false }): Target {
         var p = (path ?: "").trim().trim('"', '\'', '`').replace('\\', '/')
-        if (p.startsWith("/")) {
+        if (File(p).isAbsolute || p.startsWith("/")) {
             val canon = runCatching { File(p).canonicalFile }.getOrNull()
             if (canon != null && sandbox != null && sandbox.inside(canon)) return Workspace(p)
             val root = appRoot?.let { runCatching { it.canonicalFile }.getOrNull() }
-            if (canon != null && root != null && (canon.path == root.path || canon.path.startsWith(root.path + "/"))) {
-                p = canon.path.removePrefix(root.path).trimStart('/')
+            if (canon != null && root != null && canon.toPath().startsWith(root.toPath())) {
+                p = canon.relativeTo(root).invariantSeparatorsPath
                 return fromAppRoot(p) ?: Workspace(path ?: "")
             }
             return Workspace(path ?: "")
@@ -533,11 +533,16 @@ object TidyTool : AgentTool {
             if (!f.delete()) return ToolResult(false, "Error: could not delete $rel", "删除失败")
             return ToolResult(true, "OK: deleted $rel (the user can undo it)", "已删除 $rel")
         }
-        val files = f.walkTopDown().onEnter { env.sandbox.inside(it.canonicalFile) }.filter { it.isFile }.take(MAX_FILES + 1).toList()
+        val nodes = env.undo.deletionNodes(env.sandbox, f, MAX_FILES)
+        val files = nodes.filter { it.isFile }
         if (files.size > MAX_FILES || files.sumOf { it.length() } > MAX_BYTES)
             return ToolResult(false, "Error: folder $rel is too big to delete with undo (over $MAX_FILES files or ${MAX_BYTES / 1048576} MB); ask the user to delete it in the file manager", "文件夹过大")
-        if (files.isNotEmpty()) env.undo.snapshotBatch(env.sandbox, files, "删除", env.clock())
-        if (!f.deleteRecursively()) return ToolResult(false, "Error: could not delete all of $rel", "删除未完成")
+        try {
+            env.undo.snapshotBatch(env.sandbox, nodes, "删除", env.clock())
+        } catch (_: Exception) {
+            return ToolResult(false, "Error: cannot save undo data; check storage space. Nothing deleted.", "无法保存撤销记录，未删除")
+        }
+        if (!nodes.asReversed().all { it.delete() }) return ToolResult(false, "Error: could not delete all of $rel", "删除未完成")
         return ToolResult(true, "OK: deleted folder $rel (${files.size} files; the user can undo it)", "已删除 $rel/ · ${files.size} 个文件")
     }
 }

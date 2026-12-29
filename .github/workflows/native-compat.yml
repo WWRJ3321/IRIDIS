@@ -29,7 +29,7 @@ jobs:
           cmake --install "$RUNNER_TEMP/spirv-build"
           cp -r "$RUNNER_TEMP/spirv/include/spirv" "$RUNNER_TEMP/vk/include/"
       - name: llama.cpp
-        run: sh scripts/fetch-deps.sh || test -f third_party/llama.cpp/CMakeLists.txt
+        run: sh scripts/fetch-deps.sh --llama-only
       - name: libiris_llama_compat.so (armv8.2-a+dotprod+fp16, no i8mm, no KleidiAI)
         run: |
           SYSROOT="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/sysroot | head -1)"

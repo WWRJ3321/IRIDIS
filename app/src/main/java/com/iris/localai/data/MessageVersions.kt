@@ -29,6 +29,7 @@ object MessageVersions {
         outputChars = m.outputChars, outputMs = m.outputMs, totalMs = m.totalMs,
         agentSteps = m.agentSteps, attachments = m.attachments, edited = m.edited,
         tail = if (m.role == Role.USER) tail else emptyList(),
+        kbRefs = m.kbRefs, kbSources = m.kbSources, memorySuggestion = m.memorySuggestion,
     )
 
     private fun apply(m: ChatMessage, v: MessageVersion): ChatMessage = m.copy(
@@ -36,6 +37,7 @@ object MessageVersions {
         modelName = v.modelName, interrupted = v.interrupted, error = v.error,
         outputChars = v.outputChars, outputMs = v.outputMs, totalMs = v.totalMs,
         agentSteps = v.agentSteps, attachments = v.attachments, edited = v.edited,
+        kbRefs = v.kbRefs, kbSources = v.kbSources, memorySuggestion = v.memorySuggestion,
     )
 
     /** Every version with the active slot filled in from the live message. */
@@ -93,6 +95,7 @@ object MessageVersions {
             m.copy(
                 content = text, thinkingMs = 0, stats = null, interrupted = false, error = null,
                 outputChars = 0, outputMs = 0, totalMs = 0, edited = true,
+                kbRefs = 0, kbSources = emptyList(), memorySuggestion = null,
             ),
         )
         return messages.toMutableList().also { it[i] = next }

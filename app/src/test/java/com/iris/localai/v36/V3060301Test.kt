@@ -35,7 +35,7 @@ class V3060301Test {
         val w = AudioInput.wav(floatArrayOf(0f, 1f, -1f))
         assertEquals(44 + 6, w.size)
         assertEquals("RIFF", String(w, 0, 4)); assertEquals("WAVE", String(w, 8, 4))
-        assertEquals("/d/a.hear.wav", AudioInput.hearPath("/d/a.m4a"))
+        assertEquals(java.io.File("/d/a.hear.wav").path, AudioInput.hearPath("/d/a.m4a"))
         assertEquals(listOf("i", "s"), AudioInput.media(listOf("i"), listOf("s"), vision = true, audio = true))
         assertEquals(listOf("s"), AudioInput.media(listOf("i"), listOf("s"), vision = false, audio = true))
         // 原生：纯音频 mmproj 也收；info 带 audio

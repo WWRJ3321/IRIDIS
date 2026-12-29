@@ -51,10 +51,10 @@ class V4000049DataTest {
         assertEquals(1, r.failed)
         assertTrue(r.touched)
         assertEquals(Backup.After.WARN_THEN_RESTART, Backup.after(r))
-        // 其余文件照常写进去，对话文件夹整个换掉
-        assertEquals("new", File(data, "files/conversations/new.json").readText())
-        assertFalse(File(data, "files/conversations/old.json").exists())
-        assertEquals("押金", File(IridisLayout.configRoot(app), "knowledge/b.md").readText())
+        // A failed import rolls back the entire batch, including the conversation folder.
+        assertFalse(File(data, "files/conversations/new.json").exists())
+        assertEquals("old", File(data, "files/conversations/old.json").readText())
+        assertFalse(File(IridisLayout.configRoot(app), "knowledge/b.md").exists())
         assertTrue(blocked.isDirectory)
         // 旧接口仍返回文件数、不抛
         assertEquals(1, Backup.restore(Files.createTempDirectory("d49r").toFile(), zip("files/conversations/a.json" to "{}").inputStream()))
@@ -140,11 +140,12 @@ class V4000049DataTest {
 
     @Test fun restoreDialogWiring() {
         val ui = src("ui/agent/AgentExtras.kt")
-        assertTrue(ui.contains("Backup.restoreChecked(Backup.dataDir(context)"))
-        assertTrue(ui.contains("Backup.After.WARN_THEN_RESTART -> { restartAfter = true; message = I18n.s(R.string.b710_restore_partial, res.failed) }"))
-        assertTrue(ui.contains("Backup.After.FAILED -> message = I18n.s(R.string.b710_restore_none, res.failed)"))
-        assertTrue(ui.contains("if (restartAfter) Backup.restart(context)"))
-        assertFalse(ui.contains("r.onSuccess { Backup.restart(context) }"))
+        val restart = src("util/AppRestart.kt")
+        assertTrue(ui.contains("AppRestart.restore(context, archive, agent.appRoot, agent.memoryDocsDir)"))
+        assertTrue(restart.contains("Backup.restoreChecked(Backup.dataDir(this)"))
+        assertTrue(restart.contains("Backup.After.WARN_THEN_RESTART"))
+        assertTrue(restart.contains("Backup.After.RECOVERY_REQUIRED"))
+        assertTrue(ui.contains("info.warnMissingResources"))
     }
 
     // ---- P1-2 知识库满了：0 段 + 截断显示「只收录了前一部分」 ----

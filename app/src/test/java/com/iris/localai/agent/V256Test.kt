@@ -62,6 +62,38 @@ class V256Test {
 
     private fun hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
+    @Test fun resumeChecksTheRealOffsetBeforeChangingThePrefix() = runBlocking<Unit> {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val ranges = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        server.createContext("/model") { e ->
+            ranges.add(e.requestHeaders.getFirst("Range").orEmpty())
+            val shifted = ranges.size == 1
+            e.responseHeaders.add("Content-Range", if (shifted) "bytes 0-3/8" else "bytes 4-7/8")
+            e.sendResponseHeaders(206, 4L)
+            e.responseBody.use { it.write((if (shifted) "abcd" else "efgh").toByteArray()) }
+        }
+        server.start()
+        val dir = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val target = File(dir, "model.gguf")
+            val url = "http://127.0.0.1:${server.address.port}/model"
+            val part = HttpDownload.partFile(target).apply { writeText("abcd") }
+            try {
+                HttpDownload.fetchOnce(url, target, 8L) {}
+                fail("shifted response accepted")
+            } catch (_: java.io.IOException) { /* retry on the next source */ }
+            assertFalse(target.exists())
+            assertEquals("abcd", part.readText())
+            HttpDownload.fetchOnce(url, target, 8L) {}
+            assertEquals(listOf("bytes=4-", "bytes=4-"), ranges.toList())
+            assertEquals("abcdefgh", target.readText())
+            assertFalse(part.exists())
+        } finally {
+            server.stop(0)
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun parallelDownloadWithSha() = runBlocking {
         val data = Random(7).nextBytes(5 * 1024 * 1024 + 123)
         val s = serve(data, hex(data))

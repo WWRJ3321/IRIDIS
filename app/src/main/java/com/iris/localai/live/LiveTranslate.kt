@@ -113,11 +113,12 @@ object LiveTranslate {
 
         @Synchronized fun setTentative(t: String) { tentative = t }
 
-        /** 合并翻译的几句：译文放在第一句上，其余几句标成已并入（空串，不再单独显示）。 */
+        /** 字幕按先进先出滚动，让整段译文随最后一个仍可见的源句一起离开。 */
         @Synchronized fun translate(ids: List<Int>, text: String) {
-            ids.forEachIndexed { k, id ->
-                val i = lines.indexOfFirst { it.id == id }
-                if (i >= 0) lines[i] = lines[i].copy(translation = if (k == 0) text else "")
+            val last = lines.indexOfLast { it.id in ids }
+            if (last < 0) return
+            for (i in 0..last) if (lines[i].id in ids) {
+                lines[i] = lines[i].copy(translation = if (i == last) text else "")
             }
         }
 
@@ -126,7 +127,7 @@ object LiveTranslate {
         /** 原文区：定稿句接上暂定句。 */
         @Synchronized fun sourceText(): String = lines.fold("") { acc, l -> joinSentences(acc, l.source) }.let { joinSentences(it, tentative) }
 
-        /** 译文区：最后 [n] 句译文（每句一行，空串的是并进前一句的）。 */
+        /** 译文区：最后 [n] 句译文（每句一行，合并的几句只显示一次）。 */
         @Synchronized fun translationText(n: Int = 3): String =
             lines.mapNotNull { it.translation }.filter { it.isNotBlank() }.takeLast(n).joinToString("\n")
 

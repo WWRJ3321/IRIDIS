@@ -529,7 +529,8 @@ private fun ModelChip(
                 modifier = Modifier.size(40.dp).clip(IrisRadius.pillShape).clickable(onClick = onCancel).padding(11.dp),
             )
         }
-        if (m.note.isNotEmpty()) Text(m.note, style = IrisType.micro, color = c.textTertiary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        val note = m.noteRes?.let { I18n.s(it) } ?: m.note
+        if (note.isNotEmpty()) Text(note, style = IrisType.micro, color = c.textTertiary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         // 许可摘要 + 原文链接
         if (m.licenseNote.isNotEmpty()) {
             val uri = androidx.compose.ui.platform.LocalUriHandler.current

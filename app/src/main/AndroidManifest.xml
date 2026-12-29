@@ -142,6 +142,7 @@
 
         <activity
             android:name=".util.RestartActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|locale|layoutDirection"
             android:exported="false"
             android:process=":restart"
             android:excludeFromRecents="true"

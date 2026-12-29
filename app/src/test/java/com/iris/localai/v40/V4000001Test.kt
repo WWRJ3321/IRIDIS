@@ -141,7 +141,9 @@ class V4000001Test {
 
     @Test fun mnnUpgraded() {
         assertEquals("3.6.2", com.iris.localai.engine.MnnCompat.BUNDLED)
-        assertTrue(src("scripts/build-mnn-android.sh").contains("b0239771b07b317a258fbc384683bbd540741406"))
+        assertEquals("b0239771b07b317a258fbc384683bbd540741406", src("scripts/mnn-revision").trim())
+        assertTrue(src("scripts/build-mnn-android.sh").contains("cat scripts/mnn-revision"))
+        assertTrue(src("app/src/main/cpp/CMakeLists.txt").contains("scripts/mnn-revision"))
         assertTrue(src("scripts/mnn-port-patch.py").contains("OPTIONAL"))
     }
 

@@ -260,7 +260,7 @@ private fun IslandPill(t: TaskProgress.Task, expanded: Boolean, pillH: Float, ga
                 }
                 if (t.percent >= 0 && !t.finished) Bar(t.percent, accent, Modifier.padding(top = 10.dp))
                 Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    if (!t.finished) IslandButton(I18n.s(R.string.v30_island_stop), c.danger) { TaskProgress.requestStop(t.id) }
+                    if (!t.finished) IslandButton(I18n.s(R.string.v30_island_stop), c.danger) { TaskProgress.requestStop(t.id, t.serial) }
                     IslandButton(I18n.s(R.string.v30_island_open), Color.White.copy(alpha = 0.16f), onOpen)
                 }
             }

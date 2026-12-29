@@ -16,21 +16,23 @@ import android.provider.DocumentsContract
  */
 class SafWorkspaceFiles(private val context: Context, private val tree: Uri, private val base: List<String> = SafPaths.WORKSPACE) : ExternalFiles {
 
-    private data class Doc(val id: String, val name: String, val isDir: Boolean, val size: Long)
+    private data class Doc(val id: String, val name: String, val isDir: Boolean, val size: Long, val modified: Long = 0L)
 
     private fun children(parentId: String): List<Doc> {
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
         val cols = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
         )
         return context.contentResolver.query(uri, cols, null, null, null)?.use { c ->
             val out = ArrayList<Doc>()
             while (c.moveToNext()) {
-                out += Doc(c.getString(0), c.getString(1) ?: "", c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR, if (c.isNull(3)) 0L else c.getLong(3))
+                out += Doc(c.getString(0), c.getString(1) ?: "", c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR, if (c.isNull(3)) 0L else c.getLong(3),
+                    if (c.isNull(4)) 0L else c.getLong(4))
             }
             out
-        } ?: emptyList()
+        } ?: throw java.io.IOException("Unable to list documents")
     }
 
     /** Walks [base] + [rel] ("." = the base folder) by display name from the granted tree. */
@@ -44,7 +46,7 @@ class SafWorkspaceFiles(private val context: Context, private val tree: Uri, pri
 
     override fun list(relDir: String): List<ExternalFiles.Entry>? = runCatching {
         val d = find(relDir)?.takeIf { it.isDir } ?: return null
-        children(d.id).map { ExternalFiles.Entry(it.name, it.isDir, it.size) }
+        children(d.id).map { ExternalFiles.Entry(it.name, it.isDir, it.size, it.modified, it.id) }
     }.getOrNull()
 
     override fun read(relPath: String, maxBytes: Long): ByteArray? = runCatching {
@@ -62,12 +64,16 @@ class SafWorkspaceFiles(private val context: Context, private val tree: Uri, pri
         }
     }.getOrNull()
 
-    override fun write(relPath: String, bytes: ByteArray): Boolean = runCatching {
+    override fun write(relPath: String, bytes: ByteArray): Boolean = put(relPath, bytes, createOnly = false)
+
+    override fun createNew(relPath: String, bytes: ByteArray): Boolean = put(relPath, bytes, createOnly = true)
+
+    private fun put(relPath: String, bytes: ByteArray, createOnly: Boolean): Boolean = runCatching {
         val segs = SafPaths.join(base, relPath) ?: return false
         if (segs.size <= base.size) return false
         val existing = find(relPath)
         val uri = if (existing != null) {
-            if (existing.isDir) return false
+            if (createOnly || existing.isDir) return false
             DocumentsContract.buildDocumentUriUsingTree(tree, existing.id)
         } else {
             // Create the missing folders, then the file.
@@ -79,11 +85,25 @@ class SafWorkspaceFiles(private val context: Context, private val tree: Uri, pri
                     Doc(DocumentsContract.getDocumentId(made), seg, true, 0)
                 }
             }
-            DocumentsContract.createDocument(context.contentResolver,
+            val siblings = children(parent.id)
+            if (siblings.any { it.name.equals(segs.last(), ignoreCase = true) }) return false
+            val created = DocumentsContract.createDocument(context.contentResolver,
                 DocumentsContract.buildDocumentUriUsingTree(tree, parent.id), "application/octet-stream", segs.last()) ?: return false
+            val id = DocumentsContract.getDocumentId(created)
+            if (siblings.any { it.id == id }) return false
+            // A provider may choose a different name. Never write through a guessed path.
+            val actual = runCatching { children(parent.id).singleOrNull { it.name == segs.last() } }.getOrNull()
+            if (actual?.id != id) {
+                runCatching { DocumentsContract.deleteDocument(context.contentResolver, created) }
+                return false
+            }
+            created
         }
-        context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: return false
-        true
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+        }.getOrDefault(false)
+        if (!ok && existing == null) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+        ok
     }.getOrDefault(false)
 
     override fun delete(relPath: String): Boolean = runCatching {
