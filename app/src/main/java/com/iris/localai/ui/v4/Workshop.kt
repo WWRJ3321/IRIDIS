@@ -123,8 +123,6 @@ fun WorkshopScreen(
                     if (i > 0) Divider()
                     SettingsRow(I18n.s(idea.title), subtitle = I18n.s(R.string.b402_ws_try), icon = IrisIcons.Spark, onClick = { put(idea.prompt) })
                 }
-                Divider()
-                SettingsRow(I18n.s(R.string.b402_ws_f4), subtitle = I18n.s(R.string.b402_ws_f4s), icon = IrisIcons.Spark, onClick = { ChristmasSnow.startPreview(); onBack() })
             }
             Spacer(Modifier.height(IrisDimens.space16))
         }

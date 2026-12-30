@@ -24,20 +24,18 @@ class V4000020Test {
     private fun zh(key: String): String? = Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/values/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000020) // 第3包：放宽
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
-        assertTrue(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.any { it.text.startsWith("同声翻译") })
         val keys = listOf("b405_lt", "b405_lt_sub", "b405_lt_pause", "b405_lt_resume", "b405_lt_dir_auto", "b405_lt_dir_zhen", "b405_lt_dir_enzh",
             "b405_lt_src_mic", "b405_lt_src_play", "b405_lt_close", "b405_lt_need_voice", "b405_lt_need_asr", "b405_lt_no_tr", "b405_lt_go",
-            "b405_lt_play_denied", "b405_lt_play_fail", "b405_lt_need_mic", "b405_lt_need_overlay", "b405_n1", "v4i_h8")
+            "b405_lt_play_denied", "b405_lt_play_fail", "b405_lt_need_mic", "b405_lt_need_overlay", "v4i_h8")
         LANGS.forEach { l -> val s = src("app/src/main/res/$l/strings.xml"); keys.forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) } }
         // 提示文字短：中文 ≤ 18 字
         keys.filter { it.startsWith("b405_lt") }.forEach { k -> assertTrue(k, zh(k)!!.length <= 18) }
-        // 开屏要点仍 6 行，含同声翻译，去掉了 v4i_h6
+        // 开屏要点仍 6 行，含同声翻译
         val block = main("ui/v4/V4Intro.kt").substringAfter("val HIGHLIGHTS").substringBefore("\n    )")
         assertEquals(6, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
-        assertTrue(block.contains("R.string.v4i_h8") && !block.contains("R.string.v4i_h6"))
+        assertTrue(block.contains("R.string.v4i_h8"))
     }
 
     // ---------------- 方向 ----------------

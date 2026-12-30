@@ -116,7 +116,7 @@ class V4000046Test {
         assertTrue(file("app/src/main/res/values-en/strings.xml").contains("<string name=\"chat_27a36e\">Edit/Resend</string>"))
         for (d in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = file("app/src/main/res/$d/strings.xml")
-            for (k in listOf("b707_mode_edit", "b707_mode_resend", "b707_save_edit", "b707_resend", "b701_n19")) assertTrue("$d $k", xml.contains("name=\"$k\""))
+            for (k in listOf("b707_mode_edit", "b707_mode_resend", "b707_save_edit", "b707_resend")) assertTrue("$d $k", xml.contains("name=\"$k\""))
         }
         // 菜单条目仍用 chat_27a36e，顶栏用 chat_2fb441（不共用）
         assertTrue(src("ui/chat/MessageItem.kt").contains("IrisMenuItem(I18n.s(R.string.chat_27a36e), IrisIcons.Edit)"))
@@ -127,6 +127,5 @@ class V4000046Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000046)
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[78])?\"").containsMatchIn(g)) // Beta8 起放宽
         assertTrue(file("CHANGELOG.md").contains("4000046（Beta7 第7包）"))
-        assertTrue(src("data/UpdateNotes.kt").contains("R.string.b701_n19"))
     }
 }

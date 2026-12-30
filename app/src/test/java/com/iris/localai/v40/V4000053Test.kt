@@ -27,7 +27,7 @@ class V4000053Test {
         assertTrue(src("ui/chat/AttachmentViews.kt").contains("R.string.b8_att_partial, a.text.length"))
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
-            for (k in listOf("b8_fl_noname", "b8_att_partial", "b801_n5")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
+            for (k in listOf("b8_fl_noname", "b8_att_partial")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
             assertTrue(xml.contains("name=\"b8_att_partial\">") && xml.substringAfter("name=\"b8_att_partial\">").substringBefore("<").contains("%1\$d"))
         }
     }

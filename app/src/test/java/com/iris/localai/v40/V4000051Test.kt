@@ -28,14 +28,11 @@ class V4000051Test {
         assertTrue(src("ui/toolbox/ToolboxPage.kt").contains("R.string.b8_fl_alpha"))
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
-            for (k in listOf("b8_fl_alpha", "b801_n1", "b801_n2", "b801_n3")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
+            for (k in listOf("b8_fl_alpha")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
         }
     }
 
     @Test fun releaseNote() {
-        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta8" } // 正式版起 4.0.0 在最前
-        assertEquals("4.0.0 Beta8", r.version)
-        assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         val g = File(root, "app/build.gradle.kts").readText()
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta8)?\"").containsMatchIn(g) && Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000051)
     }

@@ -30,9 +30,8 @@ class V4000040Test {
         val tb = src("app/src/main/java/com/iris/localai/ui/toolbox/ToolboxPage.kt")
         assertTrue(tb.contains("ToolboxCatalog.ordered(g, emptyList())"))
         val intro = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
-        assertTrue(intro.contains("R.string.v4i_h9") && !intro.contains("R.string.v4i_h7"))
         val zh = src("app/src/main/res/values/strings.xml")
-        listOf("v4i_h2", "v4i_h4", "v4i_h5", "v4i_h8", "v4i_h9").forEach { k ->
+        listOf("v4i_h1", "v4i_h4", "v4i_h5", "v4i_h6", "v4i_h8", "v4i_h9").forEach { k ->
             val v = Regex("<string name=\"$k\">(.*?)</string>").find(zh)!!.groupValues[1]
             assertTrue(k, v.none { it in "：，、。；" })
         }

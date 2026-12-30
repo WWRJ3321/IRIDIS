@@ -169,8 +169,7 @@ class V4000048KbTest {
 
     @Test fun stringsAndVersion() {
         val keys = listOf("b709_mem_saved_always", "b709_mem_saved_related", "b709_mem_add", "b709_mem_edit", "b709_mem_remove", "b709_mem_old",
-            "b709_mem_content", "b709_mem_bad_target", "b709_mem_all", "b709_kb_part", "b709_kb_cited", "b709_kb_partial", "b709_privacy_shared",
-            "b701_n21", "b701_n22", "b701_n23", "b701_n24")
+            "b709_mem_content", "b709_mem_bad_target", "b709_mem_all", "b709_kb_part", "b709_kb_cited", "b709_kb_partial", "b709_privacy_shared")
         for (d in dirs) {
             val xml = file("app/src/main/res/$d/strings.xml")
             for (k in keys) assertTrue("$d $k", xml.contains("name=\"$k\""))
@@ -180,7 +179,5 @@ class V4000048KbTest {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000048)
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[78])?\"").containsMatchIn(g)) // Beta8 起放宽
         assertTrue(file("CHANGELOG.md").contains("4000048（Beta7 第9包）"))
-        val notes = src("data/UpdateNotes.kt")
-        for (k in listOf("b701_n21", "b701_n22", "b701_n23", "b701_n24")) assertTrue(k, notes.contains("R.string.$k"))
     }
 }

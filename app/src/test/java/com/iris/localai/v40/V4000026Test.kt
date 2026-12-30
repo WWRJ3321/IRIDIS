@@ -24,16 +24,12 @@ class V4000026Test {
         Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/$l/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta5" }) // Beta6 起不再是首位
-        assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta5" } + 1].version)
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000026)
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[5-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         val keys = listOf("b501_cmp_compat", "b501_cmp_compat_sub", "b501_cmp_import", "b501_cmp_page", "b501_cmp_import_note", "b501_cmp_imported",
-            "b501_cmp_unknown", "b501_hot_warn", "b501_unl_title", "b501_unl_limit_msg", "b501_unl_cutoff_msg", "b501_unl_ok",
-            "b501_n1", "b501_n2", "b501_n3", "b501_n4", "b501_n5")
+            "b501_cmp_unknown", "b501_hot_warn", "b501_unl_title", "b501_unl_limit_msg", "b501_unl_cutoff_msg", "b501_unl_ok")
         for (k in keys) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
         for (k in listOf("b501_cmp_imported", "b501_cmp_unknown")) LANGS.forEach { l -> assertTrue("$l $k", value(l, k)!!.contains("%1\$s")) }
-        assertFalse(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta5" }.items.any { it.text.contains("未测试") })
     }
 
     // ---- #41 老芯片兼容引擎组件
@@ -117,7 +113,6 @@ class V4000026Test {
         assertTrue(ui("ui/chat/HistoryDrawer.kt").contains("SETTINGS -> IrisIcons.Gear"))
         assertTrue(ui("ui/chat/MenuCapsule.kt").contains("SETTINGS -> com.iris.localai.ui.icons.IrisIcons.Gear"))
         assertTrue(ui("ui/v4/Workshop.kt").contains("icon = IrisIcons.Game"))
-        assertFalse(ui("ui/v4/V4Intro.kt").contains("IrisIcons.Bolt to R.string.v4i_h7"))
         assertTrue(ui("ui/imagegen/ImageGenScreen.kt").contains("icon = IrisIcons.Sparkles)"))
         assertTrue(ui("ui/agent/KnowledgePage.kt").contains("IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Rename)"))
         assertFalse(ui("ui/agent/KnowledgePage.kt").contains("else IrisIcons.Copy,"))

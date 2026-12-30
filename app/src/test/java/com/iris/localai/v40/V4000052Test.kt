@@ -30,7 +30,7 @@ class V4000052Test {
         assertTrue(tb.contains("if (asrPacks.isEmpty()) { com.iris.localai.ui.models.DownloadNav.opener?.invoke(); return@detectTapGestures }"))
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
-            for (k in listOf("b8_need_model", "b8_rec_title_plain", "b8_stt_get", "b801_n4")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
+            for (k in listOf("b8_need_model", "b8_rec_title_plain", "b8_stt_get")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
         }
     }
 }

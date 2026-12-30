@@ -67,15 +67,13 @@ import kotlinx.coroutines.delay
 object V4Intro {
     /** 开屏卡片要点（图标 + 文案）。新功能做完就往这里加一行；超过 6 行卡片会太高，旧的往后挤掉。 */
     val HIGHLIGHTS: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, Int>> get() = listOf(
-        IrisIcons.Spark to R.string.v4i_h1,   // 全新的版本开屏
-        IrisIcons.Voice to R.string.v4i_h8,   // 同声翻译（Beta4 第 2 包）
-        // 4.0.0 Beta7（RJ 12-25）：「工坊」和「工坊小游戏」是一回事，并成一行；空出的一行给老芯片兼容引擎；文案少用标点
-        IrisIcons.Layers to R.string.v4i_h4,  // 工坊 + 小游戏（Beta2 / Beta4）
-        IrisIcons.Chip to R.string.v4i_h9,    // 老芯片也能跑 GGUF（Beta5 #41）
-        IrisIcons.Clock to R.string.v4i_h5,   // 长任务模式（Beta2）
-        IrisIcons.Cube to R.string.v4i_h2,    // 引擎升级 MNN 与 LiteRT-LM
-        // 4.0.0 Beta4：最多 6 行，去掉「文件页更清爽」（v4i_h3，最不重要）给小游戏让位；
-        // 第 2 包再去掉「语音输入改同音错字」（v4i_h6，Beta3 小改进）给同声翻译让位
+        // 4.0.0 正式版（RJ 12-31「卡片还要优化」）：去掉「全新的版本开屏」和小游戏，换成用户用得上的六件事
+        IrisIcons.Spark to R.string.v4i_h1,   // 全新外观
+        IrisIcons.Voice to R.string.v4i_h8,   // 同声翻译
+        IrisIcons.Mic to R.string.v4i_h6,     // 语音输入松手自动整理
+        IrisIcons.Clock to R.string.v4i_h5,   // 长任务模式
+        IrisIcons.Chip to R.string.v4i_h9,    // 老芯片也能跑 GGUF
+        IrisIcons.Layers to R.string.v4i_h4,  // 工坊（侧边栏上滑）
     )
     /** "3.7.8 Beta2-full" → 3；解析不了返回 -1。 */
     const val START_DELAY_MS = 500L

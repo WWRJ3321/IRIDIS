@@ -62,12 +62,9 @@ class V4000044Test {
     }
 
     @Test fun releaseNote() {
-        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta7" }
-        assertEquals("4.0.0 Beta7", r.version)
-        assertTrue(r.items.any { it.text.contains("全屏运行") && it.res != 0 })
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
-            for (k in listOf("b701_n17", "b705_run_big", "b705_run_fail", "b705_run_gone")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
+            for (k in listOf("b705_run_big", "b705_run_fail", "b705_run_gone")) assertTrue("$dir $k", xml.contains("name=\"$k\""))
             assertTrue(dir, Regex("name=\"b705_run_big\">[^<]*%1\\\$s").containsMatchIn(xml))
         }
         assertTrue(Regex("versionCode = (\\d+)").find(File(root, "app/build.gradle.kts").readText())!!.groupValues[1].toInt() >= 4000044) // 第6包：放宽

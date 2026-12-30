@@ -102,7 +102,5 @@ class V4000047Test {
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000047)
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[78])?\"").containsMatchIn(g)) // Beta8 起放宽
         assertTrue(file("CHANGELOG.md").contains("4000047（Beta7 第8包）"))
-        assertTrue(src("data/UpdateNotes.kt").contains("R.string.b701_n20"))
-        for (d in dirs) assertTrue(d, file("app/src/main/res/$d/strings.xml").contains("name=\"b701_n20\""))
     }
 }

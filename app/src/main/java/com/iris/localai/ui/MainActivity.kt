@@ -265,7 +265,7 @@ class MainActivity : ComponentActivity() {
                         // 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋——12-23～12-26 主页飘一阵雪（开屏放完后，不挡点击）
                         // 4.0.0 Beta4 第3包：雪不再盖在整个 App 最上面，这里只决定下不下；画在对话页内容层里
                         // （消息之上，输入框、顶栏、侧边栏和它的遮罩之下），见 ChatScreen「下雪图层」。
-                        val snowOn = !splashShowing && !reduceMotion && !powerSave && (com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now()) || com.iris.localai.ui.v4.SnowPreview.on)
+                        val snowOn = !splashShowing && !reduceMotion && !powerSave && com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now())
                         androidx.compose.runtime.SideEffect { com.iris.localai.ui.v4.SnowGate.on = snowOn }
                         // 4.0.0 Beta1：从 3.x 升上来第一次打开，先放「V4 更新了」卡片开屏，点进入后再弹「此次更新」
                         if (v4Up) {

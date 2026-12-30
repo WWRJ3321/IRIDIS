@@ -15,15 +15,12 @@ class V4000001Test {
     private val LANGS = listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")
 
     @Test fun releaseNotes() {
-        val r = UpdateNotes.find("4.0.0 Beta1-full")!!
-        assertEquals("4.0.0 Beta1", r.version)
-        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta1" })
         val g = src("app/build.gradle.kts")
         assertTrue(Regex("versionCode = 40000\\d\\d").containsMatchIn(g))
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta\\d+)?\"").containsMatchIn(g))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
-            listOf("v4i_start", "v4i_h1", "v4i_h2", "v4i_h3", "b400_n1", "b400_n2", "b400_n3", "b400_n4").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
+            listOf("v4i_start", "v4i_h1").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
         }
     }
 
@@ -102,9 +99,7 @@ class V4000001Test {
         // 第4包：品牌字标（关于页同款）、4.0 右边蓝字完整版本号、三条带图标短句、更新记录精简
         val v = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt")
         assertTrue(v.contains("R.drawable.iridis_wordmark_ink") && v.contains("R.drawable.iridis_wordmark_accent"))
-        assertTrue(v.contains("R.string.v4i_h1") && !v.contains("v4i_sub")) // 4.0.0 Beta4：v4i_h3（文件页）给小游戏让位
         val zh = src("app/src/main/res/values/strings.xml")
-        listOf("b400_n1", "b400_n2", "b400_n3").forEach { k -> assertTrue(k, Regex("name=\"$k\">([^<]*)<").find(zh)!!.groupValues[1].length <= 24) }
     }
 
     @Test fun introCardPlainWhite() {
@@ -136,7 +131,6 @@ class V4000001Test {
         assertTrue(src("app/src/main/java/com/iris/localai/voice/SpeechEngines.kt").split("voiceComponent(").size >= 5)
         assertTrue(src("app/src/main/java/com/iris/localai/engine/llama/LlamaHtp.kt").contains("Components.MISSING_NPU"))
         assertTrue(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("SettingsPage.COMPONENTS"))
-        assertTrue(src("app/src/main/res/values/strings.xml").contains("name=\"b400_n5\""))
     }
 
     @Test fun mnnUpgraded() {

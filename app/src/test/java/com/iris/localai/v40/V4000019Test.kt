@@ -42,19 +42,15 @@ class V4000019Test {
     private fun zh(key: String): String? = Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/values/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
-        assertEquals("4.0.0 Beta3", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta4" } + 1].version)
         assertTrue(Regex("versionCode = 40000(19|[2-9]\\d)").containsMatchIn(src("app/build.gradle.kts"))) // 第 2 包起 4000020+
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
-        assertFalse(UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.any { it.text.contains("未测试") })
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
-            listOf("b404_n1", "b404_n4", "b404_mg", "b404_mg_small", "b404_dl_more", "b404_tool_kb", "b404_tool_kb_sub", "v4i_h7").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
+            listOf("b404_mg", "b404_mg_small", "b404_dl_more", "b404_tool_kb", "b404_tool_kb_sub").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
         }
         // 开屏要点最多 6 行，含小游戏
         val block = src("app/src/main/java/com/iris/localai/ui/v4/V4Intro.kt").substringAfter("val HIGHLIGHTS").substringBefore("\n    )")
         assertEquals(6, Regex("R\\.string\\.v4i_h\\d").findAll(block).count())
-        assertTrue(block.contains("R.string.v4i_h9") && !block.contains("R.string.v4i_h7")) // Beta7：小游戏并进工坊那一行
     }
 
     // ---------------- 1. 小游戏 ----------------

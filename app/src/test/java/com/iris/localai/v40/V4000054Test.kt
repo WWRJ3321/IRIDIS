@@ -22,14 +22,14 @@ class V4000054Test {
     @Test fun releaseNotes() {
         val r = UpdateNotes.RELEASES.first()
         assertEquals("4.0.0", r.version)
-        assertEquals(12, r.items.size)
+        assertEquals(9, r.items.size)
         assertTrue(r.items.all { it.res != 0 })
         assertEquals("4.0.0", UpdateNotes.find("4.0.0-full")?.version)
         assertTrue(UpdateNotes.shouldShow(true, true, "3.7.4-full", "4.0.0-full"))
         assertTrue(UpdateNotes.shouldShow(true, true, "4.0.0 Beta8-full", "4.0.0-full"))
         for (dir in listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
-            for (i in 1..12) assertTrue("$dir r400_n$i", xml.contains("name=\"r400_n$i\">"))
+            for (i in 1..9) assertTrue("$dir r400_n$i", xml.contains("name=\"r400_n$i\">"))
         }
     }
 

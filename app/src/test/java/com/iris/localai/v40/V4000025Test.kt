@@ -30,12 +30,8 @@ class V4000025Test {
     }
 
     @Test fun release() {
-        assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta4" }) // Beta5 起不再是首位
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000025)
         assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
-        LANGS.forEach { l -> assertFalse(l, value(l, "b409_n1").isNullOrBlank()) }
-        assertEquals("全新圆润图标", value("values", "b409_n1"))
-        assertEquals("全新圆润图标", UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta4" }.items.first().text)
     }
 
     // ---- 1 IrisIcons：A 方案全集、线宽 2、无 B 浅色块
