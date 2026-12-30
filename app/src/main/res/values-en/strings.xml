@@ -3226,4 +3226,7 @@
     <string name="b8_rec_title_plain">Recommended</string>
     <string name="b8_stt_get">Download a speech model first</string>
     <string name="b801_n4">Sending with no chat model now keeps your text in the box and points you to a download, instead of asking for permissions and leaving an unanswered message; models short on memory are no longer marked as recommended; fresh installs no longer falsely report previously downloaded models; with no speech model the button now offers the download; the download page no longer asks for notifications on open</string>
+    <string name="b8_att_partial">Only the first %1$d characters are sent; the model cannot see the rest</string>
+    <string name="b8_fl_noname">No file with this name in the places the app can reach</string>
+    <string name="b801_n5">Incognito chats no longer get an automatic title (no extra request); saving a text-only edit no longer asks for background permission; failed replies with no text no longer show copy and read aloud; file search now says no file with that name was found; long text attachments now show on the card when only the first part is sent</string>
 </resources>

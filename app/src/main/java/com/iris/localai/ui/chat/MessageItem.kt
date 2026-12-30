@@ -371,14 +371,16 @@ private fun ActionRow(
     androidx.compose.foundation.layout.FlowRow(modifier = Modifier.fillMaxWidth()) {
         val iconSize = ActionIcons.SIZE_DP.dp // 3.1.1: one size, one stroke (IrisIcons) for every action
         val btn = ActionIcons.BUTTON_DP.dp
-        PressableIcon(
+        // 4.0.0 Beta8：没正文（只报错）时不显示复制和朗读，只留重新生成等能恢复的动作
+        val hasText = answer.isNotBlank()
+        if (hasText) PressableIcon(
             if (copied) IrisIcons.Check else IrisIcons.Copy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
             size = btn, iconSize = iconSize, tint = c.glyph, haptic = true,
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
             PressableIcon(IrisIcons.Reload, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
-        PressableIcon(
+        if (hasText || speaking) PressableIcon(
             if (speaking) IrisIcons.StopCircle else IrisIcons.Speaker,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
             size = btn, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,

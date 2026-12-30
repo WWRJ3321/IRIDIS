@@ -3227,4 +3227,7 @@
     <string name="b8_rec_title_plain">推荐模型</string>
     <string name="b8_stt_get">先下载语音识别模型</string>
     <string name="b801_n4">还没有聊天模型时按发送，字留在输入框并提示先下载，不再先弹权限、留下没有回复的消息；内存不够的模型不再标「为本机推荐」；新装不再误报「检测到之前下载的模型」；没装语音识别时按钮改为先下载；下载页打开时不再要通知权限</string>
+    <string name="b8_att_partial">只发送前 %1$d 字，后面的模型读不到</string>
+    <string name="b8_fl_noname">在能访问的位置没找到这个文件名</string>
+    <string name="b801_n5">无痕对话不再自动起标题（不为它多发一次请求）；只改字保存不再弹后台运行权限；出错且没有正文的回复不再显示复制和朗读；找文件没找到时说「没找到这个文件名」；长文本附件只发送前一部分时，卡片上直接标出</string>
 </resources>

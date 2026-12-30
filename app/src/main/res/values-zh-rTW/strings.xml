@@ -3226,4 +3226,7 @@
     <string name="b8_rec_title_plain">推薦模型</string>
     <string name="b8_stt_get">先下載語音辨識模型</string>
     <string name="b801_n4">還沒有聊天模型時按傳送，字留在輸入框並提示先下載，不再先彈權限、留下沒有回覆的訊息；記憶體不夠的模型不再標「為本機推薦」；新裝不再誤報「偵測到之前下載的模型」；沒裝語音辨識時按鈕改為先下載；下載頁開啟時不再要通知權限</string>
+    <string name="b8_att_partial">只傳送前 %1$d 字，後面的模型讀不到</string>
+    <string name="b8_fl_noname">在能存取的位置沒找到這個檔名</string>
+    <string name="b801_n5">無痕對話不再自動起標題（不為它多發一次請求）；只改字儲存不再彈背景執行權限；出錯且沒有內文的回覆不再顯示複製和朗讀；找檔案沒找到時說「沒找到這個檔名」；長文字附件只傳送前一部分時，卡片上直接標出</string>
 </resources>

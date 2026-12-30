@@ -210,6 +210,8 @@ internal suspend fun ChatViewModel.autoTitle() {
     val users = conv.messages.filter { it.role == Role.USER }
     val answer = conv.messages.lastOrNull { it.role == Role.ASSISTANT && it.error == null && it.content.isNotBlank() }
     if (!TitleGen.due(users.size, answer != null, conv.titled)) return
+    // 4.0.0 Beta8：无痕对话不起标题（不进历史，也不为它多发一次请求，外部模型时尤其如此）
+    if (IncognitoRule.blocksSave(conv.id, incognitoId.value)) return
     if (c.engine.state.value !is EngineState.Ready || viewingOther()) return
     conversation.update { it.copy(titled = true) }
     val out = StringBuilder()

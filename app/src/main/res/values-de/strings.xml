@@ -3226,4 +3226,7 @@
     <string name="b8_rec_title_plain">Empfohlene Modelle</string>
     <string name="b8_stt_get">Zuerst ein Spracherkennungsmodell laden</string>
     <string name="b801_n4">Senden ohne Chatmodell lässt den Text im Eingabefeld und verweist auf den Download, statt nach Berechtigungen zu fragen und eine unbeantwortete Nachricht zu hinterlassen; Modelle mit zu wenig Speicher gelten nicht mehr als empfohlen; Neuinstallationen melden keine früheren Modelle mehr fälschlich; ohne Spracherkennungsmodell bietet die Taste den Download an; die Download-Seite fragt beim Öffnen nicht mehr nach Benachrichtigungen</string>
+    <string name="b8_att_partial">Nur die ersten %1$d Zeichen werden gesendet, den Rest sieht das Modell nicht</string>
+    <string name="b8_fl_noname">Keine Datei mit diesem Namen an den erreichbaren Orten</string>
+    <string name="b801_n5">Inkognito-Chats bekommen keinen automatischen Titel mehr (keine zusätzliche Anfrage); reines Bearbeiten fragt nicht mehr nach Hintergrundrechten; fehlgeschlagene Antworten ohne Text zeigen kein Kopieren und Vorlesen mehr; die Dateisuche meldet nun, dass keine Datei mit dem Namen gefunden wurde; bei langen Textanhängen zeigt die Karte, wenn nur der Anfang gesendet wird</string>
 </resources>

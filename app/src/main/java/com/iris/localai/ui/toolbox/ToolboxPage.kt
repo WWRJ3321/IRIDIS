@@ -401,7 +401,7 @@ private fun FindSection() {
                 compact = true, enabled = q.isNotBlank() && !searching, icon = IrisIcons.Search,
             )
         }
-        if (searched && hits.isEmpty()) SettingsRow(I18n.s(R.string.v30_fl_nothing))
+        if (searched && hits.isEmpty()) SettingsRow(I18n.s(R.string.b8_fl_noname)) // Beta8：按文件名没找到，不再借用识屏「没读到文字」
         hits.take(20).forEach { h ->
             SettingsRow(
                 h.file.name, subtitle = h.file.parent.orEmpty().substringAfter("/0/"), subtitleMaxLines = 1,

@@ -991,8 +991,9 @@ private fun ChatScreenContent(
                         else vm.send(input, pending, refs).also { if (it) { pending = emptyList(); refs = emptyList() } }
                         if (ok) {
                             // Beta8：真的收下了才问通知 / 后台运行（没模型被拒收时不弹无关授权）
-                            maybeAskNotifications()
-                            if (askedBefore) maybeAskBattery()
+                            // Beta8 第3包：只改字保存（改回复 / 编辑用户消息）不生成，不问通知和后台运行
+                            val generates = id == null || (!editingReply && editMode != EditMode.EDIT)
+                            if (generates) { maybeAskNotifications(); if (askedBefore) maybeAskBattery() }
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
                             ComposerTray.dismiss()

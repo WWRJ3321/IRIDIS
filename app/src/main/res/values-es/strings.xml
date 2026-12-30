@@ -3226,4 +3226,7 @@
     <string name="b8_rec_title_plain">Modelos recomendados</string>
     <string name="b8_stt_get">Descarga primero un modelo de voz</string>
     <string name="b801_n4">Enviar sin modelo de chat deja el texto en el cuadro y te lleva a descargar uno, en vez de pedir permisos y dejar un mensaje sin respuesta; los modelos sin memoria suficiente ya no salen como recomendados; las instalaciones nuevas ya no avisan por error de modelos anteriores; sin modelo de voz el botón ofrece la descarga; la página de descargas ya no pide notificaciones al abrirse</string>
+    <string name="b8_att_partial">Solo se envían los primeros %1$d caracteres; el modelo no ve el resto</string>
+    <string name="b8_fl_noname">No hay ningún archivo con ese nombre en las ubicaciones accesibles</string>
+    <string name="b801_n5">Los chats de incógnito ya no generan título automático (sin petición extra); guardar una edición de solo texto ya no pide permiso en segundo plano; las respuestas fallidas sin texto ya no muestran copiar ni leer en voz alta; la búsqueda de archivos indica que no hay ninguno con ese nombre; en adjuntos de texto largos la tarjeta indica cuando solo se envía el principio</string>
 </resources>

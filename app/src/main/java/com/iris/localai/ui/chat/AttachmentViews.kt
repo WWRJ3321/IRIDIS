@@ -241,6 +241,9 @@ private fun FileChip(a: Attachment) {
                 Attachments.ext(a.name).uppercase().ifBlank { I18n.s(R.string.chat_2a0c47) } + " · " + Attachments.sizeLabel(a.sizeBytes),
                 style = IrisType.caption, color = c.textSecondary, maxLines = 1,
             )
+            // 4.0.0 Beta8：长文本只带前一部分给模型，卡片上直接说，不再只写在给模型的文本里
+            if (a.kind == AttachmentKind.TEXT && a.truncated && a.text != null)
+                Text(I18n.s(R.string.b8_att_partial, a.text.length), style = IrisType.caption, color = c.danger, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
