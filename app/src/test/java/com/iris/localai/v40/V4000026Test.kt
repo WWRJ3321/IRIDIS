@@ -27,7 +27,7 @@ class V4000026Test {
         assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta5" }) // Beta6 起不再是首位
         assertEquals("4.0.0 Beta4", UpdateNotes.RELEASES[UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0 Beta5" } + 1].version)
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000026)
-        assertTrue(Regex("versionName = \"4\\.0\\.0 Beta[5-9]\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[5-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         val keys = listOf("b501_cmp_compat", "b501_cmp_compat_sub", "b501_cmp_import", "b501_cmp_page", "b501_cmp_import_note", "b501_cmp_imported",
             "b501_cmp_unknown", "b501_hot_warn", "b501_unl_title", "b501_unl_limit_msg", "b501_unl_cutoff_msg", "b501_unl_ok",
             "b501_n1", "b501_n2", "b501_n3", "b501_n4", "b501_n5")

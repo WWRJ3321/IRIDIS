@@ -20,7 +20,7 @@ class V4000001Test {
         assertTrue(UpdateNotes.RELEASES.any { it.version == "4.0.0 Beta1" })
         val g = src("app/build.gradle.kts")
         assertTrue(Regex("versionCode = 40000\\d\\d").containsMatchIn(g))
-        assertTrue(g.contains("versionName = \"4.0.0 Beta"))
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta\\d+)?\"").containsMatchIn(g))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("v4i_start", "v4i_h1", "v4i_h2", "v4i_h3", "b400_n1", "b400_n2", "b400_n3", "b400_n4").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }

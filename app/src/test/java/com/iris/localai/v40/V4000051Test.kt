@@ -33,10 +33,10 @@ class V4000051Test {
     }
 
     @Test fun releaseNote() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta8" } // 正式版起 4.0.0 在最前
         assertEquals("4.0.0 Beta8", r.version)
         assertTrue(r.items.isNotEmpty() && r.items.all { it.res != 0 })
         val g = File(root, "app/build.gradle.kts").readText()
-        assertTrue(g.contains("versionName = \"4.0.0 Beta8\"") && Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000051)
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta8)?\"").containsMatchIn(g) && Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000051)
     }
 }

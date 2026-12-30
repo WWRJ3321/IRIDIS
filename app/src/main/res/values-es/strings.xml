@@ -3229,4 +3229,16 @@
     <string name="b8_att_partial">Solo se envían los primeros %1$d caracteres; el modelo no ve el resto</string>
     <string name="b8_fl_noname">No hay ningún archivo con ese nombre en las ubicaciones accesibles</string>
     <string name="b801_n5">Los chats de incógnito ya no generan título automático (sin petición extra); guardar una edición de solo texto ya no pide permiso en segundo plano; las respuestas fallidas sin texto ya no muestran copiar ni leer en voz alta; la búsqueda de archivos indica que no hay ninguno con ese nombre; en adjuntos de texto largos la tarjeta indica cuando solo se envía el principio</string>
+    <string name="r400_n1">El nuevo V4: pantalla de actualización, un juego completo de iconos redondeados y colores, formato de respuestas y bloques de código renovados</string>
+    <string name="r400_n2">Taller: guías, consejos de modelos, pruebas de rendimiento e información del equipo en un solo lugar; los modelos pueden escribir minijuegos web, con 2048, Snake y Jump incluidos</string>
+    <string name="r400_n3">Traducción simultánea: una ventana flotante que traduce mientras escucha, del micrófono o del audio del teléfono</string>
+    <string name="r400_n4">Modo de tareas largas: se pausa cuando el teléfono se calienta y sigue al enfriarse; por defecto limita a 44°C y para a 48°C</string>
+    <string name="r400_n5">Los chips antiguos pueden ejecutar GGUF: basta con descargar el componente del motor de compatibilidad, sin APK aparte</string>
+    <string name="r400_n6">Motores actualizados (MNN 3.6.2, LiteRT-LM 0.21.0); APK más pequeño, voz, LiteRT y otros componentes se descargan al necesitarlos</string>
+    <string name="r400_n7">La entrada de voz se ordena al soltar: quita muletillas, añade puntuación y corrige errores de homófonos</string>
+    <string name="r400_n8">Toca tu propio mensaje para editarlo o reenviarlo; el agente puede enviar archivos al chat y los archivos web se abren a pantalla completa</string>
+    <string name="r400_n9">La API local admite llamadas a herramientas en formato OpenAI</string>
+    <string name="r400_n10">Generación de imágenes rediseñada: el botón principal queda abajo y el visor tiene cuatro acciones comunes; los modelos de imagen se pueden descargar de ModelScope</string>
+    <string name="r400_n11">Ventana flotante: Atrás la cierra primero; la opacidad en reposo de la bola flotante es ajustable</string>
+    <string name="r400_n12">Muchas correcciones: memoria y base de conocimiento más precisas, la restauración de copias revierte si falla, sin cierres en respuestas largas de LiteRT (p. ej. Gemma) y más avisos siguen el idioma de la app</string>
 </resources>

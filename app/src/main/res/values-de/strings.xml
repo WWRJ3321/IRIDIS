@@ -3229,4 +3229,16 @@
     <string name="b8_att_partial">Nur die ersten %1$d Zeichen werden gesendet, den Rest sieht das Modell nicht</string>
     <string name="b8_fl_noname">Keine Datei mit diesem Namen an den erreichbaren Orten</string>
     <string name="b801_n5">Inkognito-Chats bekommen keinen automatischen Titel mehr (keine zusätzliche Anfrage); reines Bearbeiten fragt nicht mehr nach Hintergrundrechten; fehlgeschlagene Antworten ohne Text zeigen kein Kopieren und Vorlesen mehr; die Dateisuche meldet nun, dass keine Datei mit dem Namen gefunden wurde; bei langen Textanhängen zeigt die Karte, wenn nur der Anfang gesendet wird</string>
+    <string name="r400_n1">Das neue V4: Update-Bildschirm, ein kompletter Satz runder Symbole sowie überarbeitete Farben, Antwortlayout und Codeblöcke</string>
+    <string name="r400_n2">Werkstatt: Anleitungen, Modelltipps, Benchmarks und Geräteinfos an einem Ort; Modelle können kleine Webspiele schreiben, 2048, Snake und Jump sind dabei</string>
+    <string name="r400_n3">Simultanübersetzung: ein schwebendes Fenster übersetzt beim Zuhören, vom Mikrofon oder vom Gerätesound</string>
+    <string name="r400_n4">Langaufgaben-Modus: pausiert, wenn das Handy heiß wird, und schreibt nach dem Abkühlen weiter; Standard 44°C drosseln, 48°C stoppen</string>
+    <string name="r400_n5">Ältere Chips können GGUF ausführen: einfach die Kompatibilitäts-Engine als Komponente laden, keine separate APK nötig</string>
+    <string name="r400_n6">Engine-Updates (MNN 3.6.2, LiteRT-LM 0.21.0); kleinere APK, Sprache, LiteRT und andere Komponenten werden erst bei Bedarf geladen</string>
+    <string name="r400_n7">Spracheingabe wird beim Loslassen aufgeräumt: Füllwörter weg, Satzzeichen ergänzt, gleich klingende Tippfehler korrigiert</string>
+    <string name="r400_n8">Eigene Nachricht antippen, um sie zu bearbeiten oder neu zu senden; der Agent kann Dateien in den Chat senden, Webdateien laufen im Vollbild</string>
+    <string name="r400_n9">Die lokale API unterstützt Tool-Aufrufe im OpenAI-Format</string>
+    <string name="r400_n10">Bildgenerierung neu gestaltet: Hauptknopf bleibt unten, die Ansicht hat vier häufige Aktionen; Bildmodelle auch über ModelScope ladbar</string>
+    <string name="r400_n11">Schwebendes Fenster: Zurück schließt es zuerst; die Deckkraft der schwebenden Kugel im Leerlauf ist einstellbar</string>
+    <string name="r400_n12">Viele Fehlerbehebungen: genaueres Gedächtnis und Wissensbasis, Wiederherstellung rollt bei Fehlern zurück, keine Abstürze mehr bei langen LiteRT-Antworten (z. B. Gemma), mehr Hinweise folgen der App-Sprache</string>
 </resources>

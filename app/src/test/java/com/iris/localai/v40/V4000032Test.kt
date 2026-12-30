@@ -51,7 +51,7 @@ class V4000032Test {
         assertEquals(vs.indexOf("4.0.0 Beta6") + 1, vs.indexOf("4.0.0 Beta5"))
         val g = src("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
-        assertTrue(g.contains("versionName = \"4.0.0 Beta"))
+        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta\\d+)?\"").containsMatchIn(g))
         val r = UpdateNotes.RELEASES.first { it.version == "4.0.0 Beta6" }
         assertEquals(8, r.of(UpdateNotes.Tag.FEATURE).size)
         assertEquals(4, r.of(UpdateNotes.Tag.FIX).size)

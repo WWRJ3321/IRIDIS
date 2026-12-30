@@ -3230,4 +3230,16 @@
     <string name="b8_att_partial">只发送前 %1$d 字，后面的模型读不到</string>
     <string name="b8_fl_noname">在能访问的位置没找到这个文件名</string>
     <string name="b801_n5">无痕对话不再自动起标题（不为它多发一次请求）；只改字保存不再弹后台运行权限；出错且没有正文的回复不再显示复制和朗读；找文件没找到时说「没找到这个文件名」；长文本附件只发送前一部分时，卡片上直接标出</string>
+    <string name="r400_n1">全新 V4：更新开屏、全套圆润图标，配色、回答排版和代码块都重新打磨</string>
+    <string name="r400_n2">工坊：使用方法、模型教学、跑分和本机信息集中在一处；还能让模型写网页小游戏，内置 2048、贪吃蛇、跳一跳</string>
+    <string name="r400_n3">同声翻译：悬浮窗边听边译，可听麦克风或手机声音</string>
+    <string name="r400_n4">长任务模式：手机发烫先暂停、降温后接着写；默认 44°C 限速、48°C 停止</string>
+    <string name="r400_n5">老芯片也能跑 GGUF：下载「老芯片兼容引擎」组件即可，不用再找单独的安装包</string>
+    <string name="r400_n6">引擎升级（MNN 3.6.2、LiteRT-LM 0.21.0）；安装包变小，语音、LiteRT 等组件用到时再下载</string>
+    <string name="r400_n7">语音输入松手自动整理：去掉「嗯、呃」、补标点、改同音错字</string>
+    <string name="r400_n8">点一下自己的消息就能编辑或重发；智能体能把文件发到聊天里，网页文件可直接全屏运行</string>
+    <string name="r400_n9">本地 API 支持 OpenAI 格式的工具调用</string>
+    <string name="r400_n10">生图页重做：主按钮固定在底部，看图页四个常用按钮；生图模型可从魔搭下载</string>
+    <string name="r400_n11">悬浮窗：返回键先关悬浮窗；悬浮球可调闲置时的不透明度</string>
+    <string name="r400_n12">修复一大批问题：记忆与知识库更准，备份恢复失败会回滚，Gemma 等 LiteRT 长回复不再闪退，提示更多跟随界面语言</string>
 </resources>
