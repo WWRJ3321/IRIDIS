@@ -2839,8 +2839,6 @@
     <string name="b378_n2">コンテキスト使用量のピルを右側に戻し、左はステータス用に</string>
     <string name="b378_n3">一部の新しい MNN モデル（Qwen3.5 など）の読み込み時のクラッシュを修正。非対応時は理由を表示</string>
     <string name="v4i_start">はじめる</string>
-    <string name="v4i_replay">V4 の紹介をもう一度見る</string>
-    <string name="v4i_replay_sub">「V4 にアップデート」画面と更新内容をもう一度表示</string>
     <string name="v4i_h1">アイコンと配色を一新した新デザイン</string>
     <string name="cmp_nav">コンポーネント</string>
     <string name="cmp_nav_sub">エンジンとランタイム。必要なときにダウンロード</string>

@@ -2840,8 +2840,6 @@
     <string name="b378_n2">上下文占用胶囊回到右边，左边留给状态胶囊</string>
     <string name="b378_n3">修复部分新版 MNN 模型（如 Qwen3.5）加载时闪退：不兼容时改为提示原因</string>
     <string name="v4i_start">开始使用</string>
-    <string name="v4i_replay">重看 V4 开屏</string>
-    <string name="v4i_replay_sub">再放一次「V4 更新了」和更新说明</string>
     <string name="v4i_h1">全新外观 图标配色和排版都重新打磨</string>
     <string name="cmp_nav">组件下载</string>
     <string name="cmp_nav_sub">引擎和运行库，用到时再下</string>

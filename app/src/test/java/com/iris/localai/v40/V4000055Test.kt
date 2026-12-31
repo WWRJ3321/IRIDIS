@@ -37,8 +37,6 @@ class V4000055Test {
         assertFalse(src("app/src/main/java/com/iris/localai/ui/v4/ChristmasSnow.kt").contains("SnowPreview"))
         assertFalse(src("app/src/main/java/com/iris/localai/ui/MainActivity.kt").contains("SnowPreview"))
         LANGS.forEach { l -> assertFalse(l, src("app/src/main/res/$l/strings.xml").contains("name=\"snow_preview\"")) }
-        // 「重看 V4 开屏」发布前才关，这一包还在
-        assertTrue(src("app/src/main/java/com/iris/localai/ui/settings/SettingsScreens.kt").contains("R.string.v4i_replay"))
     }
 
     @Test fun introCard() {

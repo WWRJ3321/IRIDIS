@@ -2839,8 +2839,6 @@
     <string name="b378_n2">La píldora de uso de contexto vuelve a la derecha; la de estado queda a la izquierda</string>
     <string name="b378_n3">Corregido el cierre al cargar algunos modelos MNN nuevos (p. ej. Qwen3.5): ahora se muestra el motivo si no son compatibles</string>
     <string name="v4i_start">Empezar</string>
-    <string name="v4i_replay">Ver de nuevo la intro de V4</string>
-    <string name="v4i_replay_sub">Mostrar otra vez «Llega V4» y las novedades</string>
     <string name="v4i_h1">Nuevo aspecto con iconos renovados</string>
     <string name="cmp_nav">Componentes</string>
     <string name="cmp_nav_sub">Motores y entornos, se descargan al usarlos</string>

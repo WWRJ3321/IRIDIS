@@ -2839,8 +2839,6 @@
     <string name="b378_n2">Die Kontext-Anzeige ist wieder rechts; links bleibt der Status</string>
     <string name="b378_n3">Absturz beim Laden einiger neuerer MNN-Modelle (z. B. Qwen3.5) behoben: inkompatible Modelle zeigen jetzt den Grund</string>
     <string name="v4i_start">Los geht\'s</string>
-    <string name="v4i_replay">V4-Intro erneut ansehen</string>
-    <string name="v4i_replay_sub">„V4 ist da“ und die Neuerungen noch einmal zeigen</string>
     <string name="v4i_h1">Neues Design mit neuen Symbolen</string>
     <string name="cmp_nav">Komponenten</string>
     <string name="cmp_nav_sub">Engines und Laufzeiten, bei Bedarf laden</string>

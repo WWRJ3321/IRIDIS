@@ -306,9 +306,6 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                     NavItem(I18n.s(R.string.tour253_replay), I18n.s(R.string.tour253_replay_sub), IrisIcons.Spark) { vm.update { it.copy(tour253Done = false, tourOffered = true) } }
                 }
                 Divider()
-                // 4.0.0：不能放进上面的 Box（会和「新手引导」叠在一起）
-                NavItem(I18n.s(R.string.v4i_replay), I18n.s(R.string.v4i_replay_sub), IrisIcons.Spark) { vm.update { it.copy(notesSeen = "3.7.8") } }
-                Divider()
                 NavItem(I18n.s(R.string.settings_699379), I18n.s(R.string.settings_45020f, BuildConfig.VERSION_NAME), IrisIcons.Info) { onOpen(SettingsPage.ABOUT) }
             }
             // 3.4.5：底部版本号与标语去掉（关于 IRIDIS 一行已显示版本）。

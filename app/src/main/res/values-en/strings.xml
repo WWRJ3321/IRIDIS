@@ -2839,8 +2839,6 @@
     <string name="b378_n2">The context usage pill is back on the right; the status pill keeps the left</string>
     <string name="b378_n3">Fixed a crash when loading some newer MNN models (e.g. Qwen3.5): incompatible models now show the reason instead</string>
     <string name="v4i_start">Get started</string>
-    <string name="v4i_replay">Replay V4 intro</string>
-    <string name="v4i_replay_sub">Show the “V4 is here” screen and release notes again</string>
     <string name="v4i_h1">A fresh look with new icons and layout</string>
     <string name="cmp_nav">Components</string>
     <string name="cmp_nav_sub">Engines and runtimes, downloaded when needed</string>
