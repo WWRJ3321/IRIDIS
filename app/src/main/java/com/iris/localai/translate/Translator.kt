@@ -86,6 +86,15 @@ class Translator(
         }
     }
 
+    /** 4.0.0 Beta4 第 2 包：同声翻译自己选好方向和引擎（[offline] = 离线包，否则当前对话模型），不看翻译设置。 */
+    fun translateWith(text: String, source: TransLang, target: TransLang, offline: Boolean): Flow<String> =
+        if (offline) viaOffline(text, source, target) else viaModel(text, target)
+
+    fun packInstalled(source: TransLang, target: TransLang): Boolean =
+        BergamotNative.available && TranslatePack.of(source, target)?.let { packs.installed(it) } == true
+
+    fun modelBusy(): Boolean = engine.busy.value != null
+
     fun targetFor(text: String): TransLang = LangDetect.target(text, settings.current.translateTarget, I18n.uiLang().substringBefore('-'))
 
     private fun viaModel(text: String, target: TransLang): Flow<String> = flow {
@@ -117,7 +126,7 @@ class Translator(
     // ---- offline (Bergamot) ----
     private val nativeLock = Mutex()
     private var loadedPack: TranslatePack? = null
-    private var handle = 0L
+    @Volatile private var handle = 0L
 
     // 3.3.4：加载逻辑拆成不加锁的 loadLocked，调用方必须已持有 nativeLock，翻译与释放互斥。
     private fun loadLocked(pack: TranslatePack): Long {
@@ -144,6 +153,9 @@ class Translator(
             emit(out.toString().trimEnd())
         }
     }.flowOn(Dispatchers.IO)
+
+    /** 3.7.5：离线翻译模型是否在内存里。 */
+    val isLoaded: Boolean get() = handle != 0L
 
     /** Frees the offline model (memory pressure / pack deleted). */
     fun release() {

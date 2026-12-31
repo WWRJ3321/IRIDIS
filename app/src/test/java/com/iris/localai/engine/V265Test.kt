@@ -151,7 +151,9 @@ class V265Test {
 
     @Test fun prebuiltLibraryPresent() {
         // CI 不带 prebuilt-native（发布包另放），文件缺失时跳过而不是失败。
-        val so = listOf("prebuilt-native/arm64-v8a/libiris_edge0.so", "../prebuilt-native/arm64-v8a/libiris_edge0.so").map { File(it) }.firstOrNull { it.exists() }
+        val roots = System.getProperty("iris.prebuiltNative")?.let { listOf(it) }
+            ?: listOf("prebuilt-native", "../prebuilt-native")
+        val so = roots.map { File(it, "arm64-v8a/libiris_edge0.so") }.firstOrNull { it.isFile }
         org.junit.Assume.assumeTrue(so != null)
         so!!
         assertTrue(so.length() in 1_000_000L..20_000_000L)

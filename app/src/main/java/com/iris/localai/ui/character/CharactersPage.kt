@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -174,7 +172,7 @@ fun CharactersPage(onBack: () -> Unit, onStartChat: (String) -> Unit) {
         ScrollBody {
             Spacer(Modifier.height(IrisDimens.space8))
             IrisButton(
-                I18n.s(R.string.ch232_new), { creating = true }, icon = Icons.Outlined.Add,
+                I18n.s(R.string.ch232_new), { creating = true }, icon = IrisIcons.Plus,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16),
             )
             Spacer(Modifier.height(IrisDimens.space8))
@@ -419,7 +417,7 @@ private fun CharacterEditor(entry: CharacterStore.Entry?, onClose: () -> Unit, o
                         PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_2f4aad), size = 40.dp, iconSize = 18.dp, tint = c.textSecondary) { alternates.removeAt(i) }
                     }
                 }
-                IrisButton(I18n.s(R.string.ch232_add_alt), { alternates.add("") }, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Add,
+                IrisButton(I18n.s(R.string.ch232_add_alt), { alternates.add("") }, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Plus,
                     modifier = Modifier.padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4))
                 Field(I18n.s(R.string.ch232_f_tags), tags, { tags = it }, single = true)
                 Field(I18n.s(R.string.ch232_f_examples), examples, { examples = it })

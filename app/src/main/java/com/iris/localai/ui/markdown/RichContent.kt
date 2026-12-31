@@ -38,6 +38,22 @@ object HtmlBlocks {
     }
 }
 
+/**
+ * 4000043 工坊 › 小游戏白屏（RJ 12-26）：游戏 WebView 原来只在「有尺寸的布局回调」里加载一次，没有兜底；
+ * 现在另有定时兜底加载，加载后迟迟没「页面完成」再加载一次。纯常量 / 纯函数，单测 V4000043Test。
+ */
+object GameLoad {
+    /** 一直没等到有尺寸的布局回调时，多久后照样加载。 */
+    const val FALLBACK_MS = 400L
+    /** 加载后多久还没「页面完成」就重试（只重试一次）。 */
+    const val RETRY_AFTER_MS = 2_500L
+
+    fun shouldRetry(finished: Boolean, retried: Boolean): Boolean = !finished && !retried
+
+    /** 存进来的网页：去掉开头的 BOM / 零宽字符和空白（别的应用写的文件常带），其余原样。 */
+    fun normalize(html: String): String = html.trimStart('\uFEFF', '\u200B', ' ', '\t', '\r', '\n')
+}
+
 /** How a preview document is sandboxed (on top of the WebView settings in RichViews.kt). */
 object HtmlSandbox {
     /**
@@ -201,9 +217,9 @@ object ImageRefs {
         val roots = (listOf(workspace) + extraRoots).mapNotNull { runCatching { it.canonicalFile }.getOrNull() }
         val p = path.trim().replace('\\', '/')
         val candidates = buildList {
-            if (p.startsWith("/")) add(File(p))
+            if (File(p).isAbsolute || p.startsWith("/")) add(File(p))
             workspaceRelative(p)?.let { rel -> if (rel.isNotEmpty()) add(File(workspace, rel)) }
-            if (!p.startsWith("/")) add(File(workspace, p))
+            if (!File(p).isAbsolute && !p.startsWith("/")) add(File(workspace, p))
         }
         for (c in candidates) {
             val f = runCatching { c.canonicalFile }.getOrNull() ?: continue

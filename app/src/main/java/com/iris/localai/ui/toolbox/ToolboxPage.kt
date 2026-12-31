@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -119,9 +120,9 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
         "float" -> SubpageScaffold(I18n.s(R.string.v30_floating), { open = null }) { ScrollBody { FloatSection(chat, floating) } }
         else -> {
             val tools = listOf(
-                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), if (floating) I18n.s(R.string.v340_tb_float_on) else I18n.s(R.string.v30_tb_float_sub2)),
-                Tool("tts", IrisIcons.Sound, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
-                Tool("stt", IrisIcons.Chat, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
+                Tool("float", IrisIcons.Layers, I18n.s(R.string.v30_floating), I18n.s(R.string.v30_tb_float_sub2)),
+                Tool("tts", IrisIcons.Speaker, I18n.s(R.string.v30_tb_tts), I18n.s(R.string.v30_tb_tts_sub)),
+                Tool("stt", IrisIcons.Mic, I18n.s(R.string.v30_tb_stt), I18n.s(R.string.v30_tb_stt_sub)),
                 Tool("find", IrisIcons.Search, I18n.s(R.string.v30_tb_find), I18n.s(R.string.v30_tb_find_sub)),
             ).associateBy { it.id }
             val prefs = remember { ctx.getSharedPreferences(ToolboxCatalog.PREFS, android.content.Context.MODE_PRIVATE) }
@@ -140,9 +141,10 @@ fun ToolboxPage(chat: ChatViewModel, onBack: () -> Unit) {
                     ToolboxCatalog.Group.entries.forEach { g ->
                         SectionTitle(groupTitle.getValue(g))
                         Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter), verticalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                            ToolboxCatalog.ordered(g, recent).mapNotNull { tools[it] }.chunked(2).forEach { row ->
+                            // Beta7：入口位置固定（以前按最近使用重排，点完右边那张回来左右会互换）
+                            ToolboxCatalog.ordered(g, emptyList()).mapNotNull { tools[it] }.chunked(2).forEach { row ->
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space12)) {
-                                    row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight()) { tap(t.id) } }
+                                    row.forEach { t -> ToolTile(t.icon, t.title, t.sub, Modifier.weight(1f).fillMaxHeight(), on = t.id == "float" && floating) { tap(t.id) } }
                                     if (row.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
@@ -179,6 +181,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
         }
         SwitchRow(I18n.s(R.string.v31_fl_set_peek), st.floatPeek) { on -> chat.updateSettings { it.copy(floatPeek = on) } }
         SliderRow(I18n.s(R.string.v31_fl_set_size), st.floatSize.toFloat(), 40f..64f, "${st.floatSize} dp", steps = 5) { v -> chat.updateSettings { it.copy(floatSize = v.toInt()) } }
+        SliderRow(I18n.s(R.string.b8_fl_alpha), st.floatAlpha.toFloat(), 20f..100f, "${st.floatAlpha}%", steps = 7) { v -> chat.updateSettings { it.copy(floatAlpha = v.toInt()) } }
     }
     SectionTitle(I18n.s(R.string.v31_fl_set_menu))
     SettingsGroup {
@@ -204,7 +207,7 @@ private fun FloatSection(chat: ChatViewModel, running: Boolean) {
 }
 
 @Composable
-private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
+private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Modifier, on: Boolean = false, onClick: () -> Unit) {
     val c = Iris.colors
     IrisCard(modifier.clickable(onClick = onClick)) {
         Column(Modifier.fillMaxWidth().padding(IrisDimens.space16)) {
@@ -213,7 +216,16 @@ private fun ToolTile(icon: ImageVector, title: String, sub: String, modifier: Mo
             }
             Spacer(Modifier.height(IrisDimens.space12))
             // 3.0.1 r2: name first (SemiBold), the one-line use steps back to tertiary
-            Text(title, style = IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.text)
+            // Beta7：运行状态另起一枚小标记，不替换用途说明
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = IrisType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = c.text, modifier = Modifier.weight(1f, fill = false))
+                if (on) {
+                    Spacer(Modifier.width(IrisDimens.space6))
+                    Box(Modifier.size(6.dp).background(c.success, androidx.compose.foundation.shape.CircleShape))
+                    Spacer(Modifier.width(IrisDimens.space4))
+                    Text(I18n.s(R.string.b701_tb_on), style = IrisType.caption, color = c.success)
+                }
+            }
             Spacer(Modifier.height(IrisDimens.space2))
             Text(sub, style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -236,7 +248,7 @@ private fun TtsSection(chat: ChatViewModel) {
             Spacer(Modifier.height(IrisDimens.space12))
             Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                 if (speaking == TB_SPEAK_ID) IrisButton(I18n.s(R.string.v30_island_stop), { chat.stopSpeaking() }, compact = true, style = IrisButtonStyle.Tonal)
-                else IrisButton(I18n.s(R.string.v30_tb_speak), { chat.speakText(text, TB_SPEAK_ID) }, compact = true, enabled = text.isNotBlank(), icon = IrisIcons.Sound)
+                else IrisButton(I18n.s(R.string.v30_tb_speak), { chat.speakText(text, TB_SPEAK_ID) }, compact = true, enabled = text.isNotBlank(), icon = IrisIcons.Speaker)
             }
         }
     }
@@ -286,9 +298,11 @@ private fun SttSection(chat: ChatViewModel) {
             Box(
                 Modifier.fillMaxWidth().height(52.dp)
                     .background(com.iris.localai.ui.motion.selectTint(if (holding) c.accent else c.surfaceVariant, "pttBg"), IrisRadius.pillShape)
-                    .pointerInput(lang) {
+                    .pointerInput(lang, asrPacks.isEmpty()) {
                         detectTapGestures(onPress = {
                             if (busy) return@detectTapGestures
+                            // Beta8：还没装语音识别模型 → 先去下载，不录音、不要麦克风权限
+                            if (asrPacks.isEmpty()) { com.iris.localai.ui.models.DownloadNav.opener?.invoke(); return@detectTapGestures }
                             if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                                 return@detectTapGestures
@@ -312,7 +326,7 @@ private fun SttSection(chat: ChatViewModel) {
                 val reduce = LocalReduceMotion.current
                 val fg = com.iris.localai.ui.motion.selectTint(if (holding) c.onAccent else c.text, "pttFg")
                 AnimatedContent(
-                    when { holding -> I18n.s(R.string.v30_ptt_release); busy -> I18n.s(R.string.v30_tb_recognizing); else -> I18n.s(R.string.v30_ptt_hold) },
+                    when { asrPacks.isEmpty() -> I18n.s(R.string.b8_stt_get); holding -> I18n.s(R.string.v30_ptt_release); busy -> I18n.s(R.string.v30_tb_recognizing); else -> I18n.s(R.string.v30_ptt_hold) },
                     transitionSpec = { motion(reduce) { IrisMotion.crossfade() } }, label = "ptt",
                 ) { t -> Text(t, style = IrisType.label, color = fg) }
             }
@@ -387,11 +401,11 @@ private fun FindSection() {
                 compact = true, enabled = q.isNotBlank() && !searching, icon = IrisIcons.Search,
             )
         }
-        if (searched && hits.isEmpty()) SettingsRow(I18n.s(R.string.v30_fl_nothing))
+        if (searched && hits.isEmpty()) SettingsRow(I18n.s(R.string.b8_fl_noname)) // Beta8：按文件名没找到，不再借用识屏「没读到文字」
         hits.take(20).forEach { h ->
             SettingsRow(
                 h.file.name, subtitle = h.file.parent.orEmpty().substringAfter("/0/"), subtitleMaxLines = 1,
-                icon = if (FindScore.kindWords(h.file.extension).startsWith("照片")) IrisIcons.Image else IrisIcons.File,
+                icon = if (FindScore.kindWords(h.file.extension).startsWith("照片")) IrisIcons.Image else IrisIcons.FileText,
                 onClick = { openFile(ctx, h.file) },
             )
         }

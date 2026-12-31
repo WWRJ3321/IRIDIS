@@ -208,7 +208,14 @@ object KbText {
             var cut = sb.length
             if (!all) {
                 val nl = sb.lastIndexOf("\n", sb.length - 1)
-                cut = if (nl >= SEGMENT / 2) nl + 1 else sb.length
+                // Keep the last cluster until the next read, including a pending high surrogate.
+                cut = if (nl >= SEGMENT / 2) nl + 1 else {
+                    val boundaries = java.text.BreakIterator.getCharacterInstance(java.util.Locale.ROOT)
+                    boundaries.setText(sb.toString())
+                    boundaries.preceding(sb.length)
+                }
+            } else if (sb.last().isHighSurrogate()) {
+                cut--
             }
             out += KbChunker.chunk(sb.substring(0, cut))
             sb.delete(0, cut)

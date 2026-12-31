@@ -27,9 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +60,21 @@ import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
+
+/**
+ * 4000043（RJ 12-26：「计划已完成」浮条一直盖着回复）：计划全部完成后浮条停一下就自动收起；
+ * 打开一个早已完成计划的对话时不再出现。计划有新变化（updatedAt 变了）再出来。纯函数，单测 V4000043Test。
+ */
+object PlanBar {
+    const val AUTO_HIDE_MS = 1_600L
+
+    fun shows(plan: Plan?, collapsedAt: Long?): Boolean =
+        plan != null && plan.steps.isNotEmpty() && !(plan.finished && collapsedAt == plan.updatedAt)
+
+    /** 刚在眼前完成的停 [AUTO_HIDE_MS] 再收；一打开就是完成的立刻收。 */
+    fun hideDelay(sawRunning: Boolean): Long = if (sawRunning) AUTO_HIDE_MS else 0L
+}
 
 /**
  * 计划卡片: the conversation's plan above the composer — one line (计划 · 2/5 · 当前步骤)
@@ -71,7 +83,18 @@ import com.iris.localai.ui.theme.IrisType
  */
 @Composable
 fun PlanCard(plan: Plan?, backdrop: GlassBackdrop, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(plan != null && plan.steps.isNotEmpty(), enter = IrisMotion.expand(), exit = IrisMotion.collapse(), modifier = modifier) {
+    var collapsedAt by remember { mutableStateOf(plan?.takeIf { it.finished }?.updatedAt) }
+    val sawRunning = remember { booleanArrayOf(false) }
+    if (plan != null && !plan.finished) sawRunning[0] = true
+    LaunchedEffect(plan?.finished, plan?.updatedAt) {
+        val p = plan
+        if (p != null && p.finished && collapsedAt != p.updatedAt) {
+            kotlinx.coroutines.delay(PlanBar.hideDelay(sawRunning[0]))
+            collapsedAt = p.updatedAt
+            sawRunning[0] = false
+        }
+    }
+    AnimatedVisibility(PlanBar.shows(plan, collapsedAt), enter = IrisMotion.expand(), exit = IrisMotion.collapse(), modifier = modifier) {
         val p = plan ?: return@AnimatedVisibility
         val c = Iris.colors
         val haptic = com.iris.localai.ui.feedback.rememberIrisFeedback()
@@ -107,8 +130,8 @@ fun PlanCard(plan: Plan?, backdrop: GlassBackdrop, onClear: () -> Unit, modifier
                     style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
-                PressableIcon(Icons.Outlined.Close, I18n.s(R.string.agent_ed1da1), size = 40.dp, iconSize = IrisDimens.space16, tint = c.textTertiary, onClick = onClear)
+                Icon(IrisIcons.ChevronDown, null, tint = c.glyph, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = turn })
+                PressableIcon(IrisIcons.Close, I18n.s(R.string.agent_ed1da1), size = 40.dp, iconSize = IrisDimens.space16, tint = c.textTertiary, onClick = onClear)
             }
             AnimatedVisibility(open, enter = IrisMotion.expand(), exit = IrisMotion.collapse()) {
                 Column(
@@ -181,7 +204,7 @@ fun ProgressRing(progress: Float, done: Boolean, modifier: Modifier = Modifier) 
     // Beta4 r2：进度环不再一格一格跳，跟进度条一样用 Smooth 弹簧追新值。
     val p by androidx.compose.animation.core.animateFloatAsState(progress.coerceIn(0f, 1f), com.iris.localai.ui.motion.motionSpec(com.iris.localai.ui.motion.IrisMotion.Smooth, 0.0005f), label = "ring")
     Canvas(modifier) {
-        val w = IrisDimens.space2.toPx()
+        val w = com.iris.localai.ui.theme.IrisStroke.Ring.toPx() // Beta6（U3）：18 dp 的环用 4 dp 太粗 → 2 dp
         drawCircle(track, size.minDimension / 2 - w / 2, style = Stroke(w))
         drawArc(fill, -90f, 360f * p, false, style = Stroke(w, cap = StrokeCap.Round),
             topLeft = Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w))

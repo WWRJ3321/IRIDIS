@@ -41,12 +41,6 @@ import com.iris.localai.util.thinking.ThinkParser
 import com.iris.localai.voice.VoiceKind
 import com.iris.localai.ui.tour.TourId
 import com.iris.localai.ui.tour.tourTarget
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Eject
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.snap
@@ -92,12 +86,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import com.iris.localai.ui.components.chatEdgeFade
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -170,6 +158,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 @Composable
 fun ChatScreen(
@@ -184,13 +173,15 @@ fun ChatScreen(
     onOpenApi: () -> Unit,
     /** 3.5.1 第 2 包：侧边栏「监控」格 → 设置 › 性能与资源（原「我」格入口在设置 › 上下文 · 记忆 · 知识库）。 */
     onOpenPerformance: () -> Unit = {},
+    /** 4.0.0 Beta2：侧边栏堆叠卡「工坊」。 */
+    onOpenWorkshop: () -> Unit = {},
 ) {
     // 对话文字大小：只给对话页提供倍数（消息、思考块、输入框读它），其余页面保持 1f。
     val textScale by vm.settings.collectAsStateWithLifecycle()
     androidx.compose.runtime.CompositionLocalProvider(
         com.iris.localai.ui.theme.LocalChatTextScale provides com.iris.localai.data.ChatTextScale.factor(textScale.chatTextScale),
     ) {
-        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenPerformance)
+        ChatScreenContent(vm, onOpenModels, onOpenSettings, onOpenFiles, onOpenImageGen, onOpenCharacters, onOpenVoiceSettings, onOpenApi, onOpenToolbox, onOpenPerformance, onOpenWorkshop)
     }
 }
 
@@ -206,6 +197,7 @@ private fun ChatScreenContent(
     onOpenApi: () -> Unit,
     onOpenToolbox: () -> Unit = {},
     onOpenPerformance: () -> Unit = {},
+    onOpenWorkshop: () -> Unit = {},
 ) {
     val c = Iris.colors
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -260,21 +252,27 @@ private fun ChatScreenContent(
     var input by rememberSaveable { mutableStateOf("") }
     // 2.7.0 边说边出字：按住说话时输入框原有内容 + 识别中的文字（null = 不在听写）。
     var dictBase by remember { mutableStateOf<String?>(null) }
+    // 4000043：光标后面的原文（听写插在光标处）和按下时的整段原文（取消时还原）
+    var dictTail by remember { mutableStateOf("") }
+    var dictOrig by remember { mutableStateOf<String?>(null) }
     val dictPartial by vm.dictation.partial.collectAsState()
     // 3.0 逐字打出：新识别出的字一个个出现（落后多时加速），识别改写前文时从共同前缀接着打。
     LaunchedEffect(dictPartial) {
         val b = dictBase; val p = dictPartial
         if (b != null && p != null) {
-            val target = com.iris.localai.voice.DictationText.join(b, p)
-            var cur = input.take(input.commonPrefixWith(target).length)
+            val tail = dictTail
+            fun show(t: String) { com.iris.localai.ui.chat.ComposerCursor.place(t + tail, t.length); input = t + tail }
+            val target = com.iris.localai.voice.DictationText.head(b, p, tail)
+            val now = if (tail.isNotEmpty() && input.endsWith(tail)) input.dropLast(tail.length) else input
+            var cur = now.take(now.commonPrefixWith(target).length)
             if (cur.length < b.length.coerceAtMost(target.length)) cur = target.take(b.length.coerceAtMost(target.length))
-            input = cur
+            show(cur)
             while (cur.length < target.length) {
                 val behind = target.length - cur.length
                 val step = if (behind > 24) 3 else if (behind > 10) 2 else 1
                 var n = (cur.length + step).coerceAtMost(target.length)
                 if (n < target.length && Character.isHighSurrogate(target[n - 1])) n++
-                cur = target.take(n); input = cur
+                cur = target.take(n); show(cur)
                 kotlinx.coroutines.delay(if (behind > 10) 16L else 32L)
             }
         }
@@ -293,8 +291,20 @@ private fun ChatScreenContent(
     }
     val translator = rememberTranslator()
     val draft by vm.draft.collectAsStateWithLifecycle()
-    LaunchedEffect(draft) { draft?.let { input = if (vm.draftAppend) ShareDraft.merge(input, it) else it; vm.setDraft(null) } }
+    // 4000047：工坊点子 / 分享 / 工具箱放进来的字，光标一律放末尾（带结尾换行的提示词，光标就在下一行等着贴内容）
+    LaunchedEffect(draft) { draft?.let { val t = ComposerDraft.fill(input, it, vm.draftAppend); com.iris.localai.ui.chat.ComposerCursor.place(t, null); input = t; vm.setDraft(null) } }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    // 4000045（#43）：进编辑前输入框里没发的草稿，退出编辑 / 改完发出后放回
+    var draftBeforeEdit by rememberSaveable { mutableStateOf<String?>(null) }
+    // 4000046：改用户消息时「编辑｜重发」，每次进编辑回到默认（重发）
+    var editMode by rememberSaveable { mutableStateOf(EditMode.DEFAULT) }
+    // 4000049：换了对话、或正在改的那条不在当前对话里了，就退出编辑并放回草稿（否则按发送没反应）
+    LaunchedEffect(ui.conversation.id, ui.conversation.messages) {
+        val id = editingId
+        if (id != null && ui.conversation.messages.none { it.id == id }) {
+            editingId = null; input = EditDraft.restore(draftBeforeEdit); draftBeforeEdit = null
+        }
+    }
     // 2.0.x: 「记住这条」 dialog for this message (null = closed).
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
     var deletingMsg by remember { mutableStateOf<ChatMessage?>(null) }
@@ -489,6 +499,7 @@ private fun ChatScreenContent(
                 onToolbox = { leaveViaDrawer(onOpenToolbox) },
                 onCharacters = { leaveViaDrawer(onOpenCharacters) },
                 onMonitor = { leaveViaDrawer(onOpenPerformance) },
+                onWorkshop = { leaveViaDrawer(onOpenWorkshop) },
                 monitorReady = ui.readyModel?.displayName,
                 monitorLoading = (ui.engine as? com.iris.localai.engine.EngineState.Loading)?.model?.displayName,
                 monitorGenerating = ui.isGenerating || backgroundRunId != null,
@@ -662,7 +673,9 @@ private fun ChatScreenContent(
                             listScrolling.value = com.iris.localai.ui.components.FoldMotion.userScrolling(listScrolling.value, d, p)
                         }
                     }
-                    androidx.compose.runtime.CompositionLocalProvider(LocalListScrolling provides listScrolling) {
+                    // 4000043：一个对话只画最新那张计划卡
+                    val latestPlanStep = remember(messages) { com.iris.localai.ui.agent.PlanCards.latestId(messages.flatMap { it.agentSteps }) }
+                    androidx.compose.runtime.CompositionLocalProvider(LocalListScrolling provides listScrolling, com.iris.localai.ui.agent.LocalLatestPlanStep provides latestPlanStep) {
                     LazyColumn(
                         state = listState,
                         // 3.3.5：上下边缘渐隐（滚到顶栏 / 输入框底下的内容渐渐透明，外侧轻模糊；生成中不模糊）。
@@ -690,8 +703,12 @@ private fun ChatScreenContent(
                                 if (m.role == Role.USER) {
                                     UserMessage(
                                         m,
-                                        onEdit = { editingId = m.id; input = m.content; scope.launch { delay(50); runCatching { inputFocus.requestFocus() } } },
-                                        onRemember = { remembering = m },
+                                        onEdit = { draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; editMode = EditMode.DEFAULT; input = m.content; scope.launch { delay(50); runCatching { inputFocus.requestFocus() } } },
+                                        // 4000045（#43）：单击 = 编辑后重新发送；生成中 / 已在改这条时单击不做事
+                                        onTap = if (EditDraft.tapEdits(ui.isGenerating, editingId, m.id)) ({
+                                            draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit); editingId = m.id; editMode = EditMode.DEFAULT; input = m.content
+                                            scope.launch { delay(50); runCatching { inputFocus.requestFocus() } }
+                                        }) else null,
                                         onSwitchVersion = { v -> vm.switchVersion(m.id, v) },
                                         onDelete = { deletingMsg = m },
                                     )
@@ -718,7 +735,8 @@ private fun ChatScreenContent(
                                         onShowPrompt = { promptView = m.id },
                                         // 2.0.x: edit the reply in place (same composer edit mode as a user message).
                                         onEdit = {
-                                            editingId = m.id
+                                            draftBeforeEdit = EditDraft.stash(input, editingId, draftBeforeEdit)
+                                            editingId = m.id; editMode = EditMode.DEFAULT
                                             input = ThinkParser.parse(m.content).answer
                                             scope.launch { delay(50); runCatching { inputFocus.requestFocus() } }
                                         },
@@ -750,6 +768,13 @@ private fun ChatScreenContent(
                     }
                 }
             }
+
+            // 4.0.0 Beta4 第3包（RJ 12-22）：下雪图层——在消息内容之上，但在顶栏、输入框（下面才画）
+            // 和侧边栏 / 侧边栏遮罩（ModalNavigationDrawer 画在整个内容之上）之下。放在玻璃取样层外面，输入框玻璃不糊雪。
+            com.iris.localai.ui.v4.ChristmasSnowOverlay(
+                enabled = com.iris.localai.ui.v4.SnowGate.on,
+                dark = Iris.colors.isDark,
+            )
 
             // ---- Top bar: solid, no translucent scrim over the messages (user request, 1.5.0) ----
             // with a custom background the bar (status-bar area included) is see-through like
@@ -800,7 +825,7 @@ private fun ChatScreenContent(
                                     .graphicsLayer { alpha = if (charMenu || charMorph.value > 0f) 0f else 1f },
                                 expanded = { charMorph.value },
                             ) { hideKeyboard(); modelMenu = false; charMenu = !charMenu }
-                            HomeItem.NEW_CHAT -> FloatingIconButton(Icons.Outlined.EditNote, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
+                            HomeItem.NEW_CHAT -> FloatingIconButton(IrisIcons.NewChat, I18n.s(R.string.chat_1ac07a), Modifier.tourTarget(TourId.NEW_CHAT), size = IrisDimens.topBarControl, enabled = messages.isNotEmpty(), iconSize = IrisDimens.topBarIcon) { vm.newChat() }
                             else -> {}
                         }
                     }
@@ -826,9 +851,9 @@ private fun ChatScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                // 3.5.2（I-048）：无痕模式时顶栏下方一枚明显的强调色胶囊，点一下关闭无痕
+                // 3.5.2（I-048）：无痕模式时顶栏下方的标识，点一下关闭无痕；4.0.0 Beta4 第 6 包改成安静的半透明小胶囊「无痕」
                 if (incognito) {
-                    IncognitoBadge(Modifier.align(Alignment.CenterHorizontally).padding(top = IrisDimens.space4)) {
+                    IncognitoBadge(Modifier.align(Alignment.CenterHorizontally).padding(top = IncognitoBadgeSpec.TOP_GAP_DP.dp)) {
                         if (ui.conversation.messages.isNotEmpty()) capsuleCloseIncognito = true else vm.stopIncognito()
                     }
                 }
@@ -848,7 +873,8 @@ private fun ChatScreenContent(
 
             // ---- Scroll-to-bottom ----
             AnimatedVisibility(
-                visible = !atBottom && messages.isNotEmpty(),
+                // 4.0.0 Beta6 第6包：跟随出字时（follow）不显示——以前每长一行就「不在底部」一瞬，按钮一闪一闪。
+                visible = !atBottom && !follow && messages.isNotEmpty(),
                 enter = fadeIn(IrisMotion.enter()) + scaleIn(IrisMotion.enter(), initialScale = 0.8f),
                 exit = fadeOut(IrisMotion.standard()) + scaleOut(IrisMotion.standard(), targetScale = 0.8f),
                 modifier = Modifier
@@ -856,7 +882,7 @@ private fun ChatScreenContent(
                     .padding(bottom = with(density) { composerHeight.toDp() } + IrisSpace.S),
             ) {
                 PressableIcon(
-                    Icons.Outlined.KeyboardArrowDown, I18n.s(R.string.chat_5d94f1), size = 40.dp, iconSize = 22.dp,
+                    IrisIcons.ChevronDown, I18n.s(R.string.chat_5d94f1), size = 40.dp, iconSize = 22.dp,
                     modifier = Modifier.glass(backdrop, CircleShape, GlassStyle(tint = c.glassTintOpaque)),
                 ) { follow = true; scope.launch { scrollToEnd(true) } }
             }
@@ -884,26 +910,31 @@ private fun ChatScreenContent(
                 // 加载时先只有状态（「加载中…」），加载完上下文胶囊出来，把状态胶囊顶到上面。
                 val showMeter = messages.isNotEmpty() && ui.context.limit > 0
                 val act = if (ui.isGenerating) activity else warming
+                // 3.7.8（RJ 12-20）：上下文胶囊放回右边，左边留给状态胶囊，像原来一样左右各一颗
                 val trayStart: @Composable () -> Unit = {
-                    // RJ 23:50：两颗不叠——上下文胶囊出现在左边，把状态胶囊挤到它右边
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = showMeter && ui.engine !is EngineState.Loading,
-                            enter = androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn(),
-                            exit = androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut(),
-                        ) {
-                            ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
-                        }
-                        ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                    ActivityIndicator(ui.engine, act, backdrop, onCancelLoad = vm::cancelLoad, compact = true)
+                }
+                val trayEnd: @Composable () -> Unit = {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showMeter && ui.engine !is EngineState.Loading,
+                        enter = androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.fadeOut(),
+                    ) {
+                        ContextMeter(ui.context, onClick = { showContext = true }, modifier = Modifier.clip(IrisRadius.pillShape).background(Iris.colors.surface).border(IrisDimens.hairline + 0.1.dp, Iris.colors.outline.copy(alpha = 0.55f), IrisRadius.pillShape).heightIn(min = TrayCapsule.HEIGHT_DP.dp))
                     }
                 }
                 // 3.5.4（RJ 12-13 00:20「碍眼，去掉」）：输入框上方的剪贴板提示条不再显示。
                 Composer(
                     focusRequester = inputFocus,
-                    modern = !settings.classicComposer, // 3.6.5 方案 E
+                    // 3.6.5 方案 E；3.7.5（RJ 12-19）经典输入框砍掉；4.0.0 Beta6 起 Composer 只有新输入框，不再传 modern
                     state = ComposerState(
                         text = input,
                         editing = editingId != null,
+                        editMode = EditMode.shown(
+                            editing = editingId != null,
+                            editingReply = editingId != null && ui.conversation.messages.firstOrNull { it.id == editingId }?.role == Role.ASSISTANT,
+                            mode = editMode,
+                        ),
                         generating = ui.isGenerating,
                         deepThinking = ui.deepThinking,
                         thinkLevel = settings.thinkLevel,
@@ -914,6 +945,7 @@ private fun ChatScreenContent(
                         resourceTier = settings.resourceTier,
                         resourceNote = vm.resourceStatus(tierApply, ui.engine),
                         agentMode = agentSettings.agentMode,
+                        webSearch = settings.chatWebSearch,
                         attachments = pending,
                         refs = refs,
                     ),
@@ -924,7 +956,7 @@ private fun ChatScreenContent(
                         if (TurnRefs.needsAgent(refs, agentSettings.agentMode)) { vm.setAgentMode(true); vm.showNotice(ComposerText.AGENT_FOR_REF) }
                     },
                     onRemoveRef = { r -> refs = refs - r },
-                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); dictBase?.let { input = it }; dictBase = null } },
+                    onHoldToTalkCancel = { if (listening) { listening = false; vm.dictation.cancel(); (dictOrig ?: dictBase)?.let { com.iris.localai.ui.chat.ComposerCursor.place(it, null); input = it }; dictBase = null; dictOrig = null; dictTail = "" } },
                     // 3.6.2（RJ 12-13「默认用系统，长按才用我们的」）：点 = 系统相机 / 系统相册，长按 = 自带的
                     onTakePhoto = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else launchCamera() },
                     onPickPhotos = { if (pending.size >= Attachments.MAX_PER_MESSAGE) vm.showNotice(I18n.s(R.string.chat_926679, Attachments.MAX_PER_MESSAGE)) else systemPhotos() },
@@ -940,27 +972,34 @@ private fun ChatScreenContent(
                         if (!on) refs = emptyList()
                         vm.toggleAgentMode(on) // 3.4.0：不再弹「已切换到…模式」，胶囊本身已显示
                     },
+                    onToggleWeb = vm::toggleWebSearch,
                     onThinkingUnsupported = { vm.showNotice(ComposerText.THINK_UNSUPPORTED) },
                     backdrop = backdrop,
                     onResourceTier = vm::setResourceTier,
                     onTextChange = { input = it; vm.onUserActivity() },
                     layout = homeLayout,
                     trayStart = trayStart,
+                    trayEnd = trayEnd,
                     onSend = {
                         val askedBefore = settings.askedNotificationPermission || android.os.Build.VERSION.SDK_INT < 33
-                        maybeAskNotifications()
-                        if (askedBefore) maybeAskBattery()
                         val id = editingId
                         // 2.0.x: editing a reply saves an edited version; editing a user message re-sends it.
                         val editingReply = id != null && ui.conversation.messages.firstOrNull { it.id == id }?.role == Role.ASSISTANT
                         // 3.3.4：被拒收（看别的会话、正在生成、消息已不在等）时保留输入框、附件、引用和编辑状态。
-                        val ok = if (id != null) { if (editingReply) vm.editAssistant(id, input) else vm.editAndResend(id, input) }
+                        // 4000046：改用户消息选「编辑」= 只改这条的字并保存（后面不动、不生成）；「重发」照旧
+                        val ok = if (id != null) { if (editingReply) vm.editAssistant(id, input) else if (editMode == EditMode.EDIT) vm.editTextOnly(id, input) else vm.editAndResend(id, input) }
                         else vm.send(input, pending, refs).also { if (it) { pending = emptyList(); refs = emptyList() } }
                         if (ok) {
+                            // Beta8：真的收下了才问通知 / 后台运行（没模型被拒收时不弹无关授权）
+                            // Beta8 第3包：只改字保存（改回复 / 编辑用户消息）不生成，不问通知和后台运行
+                            val generates = id == null || (!editingReply && editMode != EditMode.EDIT)
+                            if (generates) { maybeAskNotifications(); if (askedBefore) maybeAskBattery() }
                             feedback.perform(FeedbackEvent.SEND)
                             hideKeyboard()
                             ComposerTray.dismiss()
-                            input = ""
+                            // 4000045：改完发出后把进编辑前的草稿放回
+                            input = if (id != null) EditDraft.restore(draftBeforeEdit) else ""
+                            if (id != null) draftBeforeEdit = null
                             editingId = null
                         }
                     },
@@ -971,18 +1010,20 @@ private fun ChatScreenContent(
                         if (vm.send(input, pending, refs, interrupt = true)) {
                             pending = emptyList(); refs = emptyList()
                             feedback.perform(FeedbackEvent.SEND)
-                            hideKeyboard(); input = ""; editingId = null
+                            hideKeyboard(); input = if (editingId != null) EditDraft.restore(draftBeforeEdit) else ""; draftBeforeEdit = null; editingId = null
                         }
                     },
-                    onCancelEdit = { editingId = null; input = "" },
+                    onCancelEdit = { editingId = null; input = EditDraft.restore(draftBeforeEdit); draftBeforeEdit = null }, // 4000045：✕ 退出编辑放回原草稿
+                    onEditMode = { editMode = it },
                     onToggleThinking = { vm.toggleThinking(!vm.state.value.deepThinking) },
                     onThinkLevel = { vm.setThinkLevel(it) },
-                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictBase = input; vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
+                    onHoldToTalkStart = { /* keep the keyboard (user: 语音输入会中断键盘) */ withMic { listening = true; dictOrig = input; com.iris.localai.voice.DictationText.splitAt(input, com.iris.localai.ui.chat.ComposerCursor.start, com.iris.localai.ui.chat.ComposerCursor.end).let { (b, t) -> dictBase = b; dictTail = t }; if (settings.dictationPolish) com.iris.localai.voice.WordFix.preload(context); vm.dictation.warmLanguage = settings.asrLanguage; vm.dictation.start() } },
                     onHoldToTalkEnd = {
                         if (listening) {
                             listening = false
                             transcribing = true
                             val base = dictBase ?: input
+                            val tail = if (dictBase != null) dictTail else ""
                             val shown = dictPartial
                             scope.launch {
                                 val text = try {
@@ -996,9 +1037,14 @@ private fun ChatScreenContent(
                                 } finally {
                                     transcribing = false
                                 }
-                                dictBase = null
+                                dictBase = null; dictOrig = null; dictTail = ""
                                 // 定稿：整段识别结果替换实时文字；整段没认出时保留实时文字。
-                                input = com.iris.localai.voice.DictationText.join(base, com.iris.localai.voice.DictationText.pickFinal(text, shown))
+                                val raw = com.iris.localai.voice.DictationText.pickFinal(text, shown)
+                                // 4.0.0 Beta3：先按常用词库改同音错字（几毫秒，不用模型；词库没加载好就跳过），再去语气词、补标点
+                                val fixed = if (settings.dictationPolish) com.iris.localai.voice.WordFix.fixIfReady(raw, com.iris.localai.voice.Hotwords.parse(settings.asrHotwords)) else raw
+                                val head = com.iris.localai.voice.DictationText.head(base, if (settings.dictationPolish) com.iris.localai.voice.DictationPolish.polish(fixed) else raw, tail)
+                                com.iris.localai.ui.chat.ComposerCursor.place(head + tail, head.length)
+                                input = head + tail
                             }
                         }
                     },

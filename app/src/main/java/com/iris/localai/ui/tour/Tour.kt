@@ -158,6 +158,9 @@ data class TourRect(val left: Float, val top: Float, val right: Float, val botto
 
 /** pure tour logic (unit-tested). */
 object TourLogic {
+    /** 4.0.0 Beta2：换页前等提示卡淡出的时间、换页后等滑动结束再找目标的时间。 */
+    const val PAGE_SETTLE_MS = 40L
+    const val PAGE_SLIDE_MS = 260L
     /** Due once after the welcome (disclaimer first) until finished or skipped; replay sets the flag back. */
     fun shouldShow(welcomeAccepted: Boolean, tourDone: Boolean): Boolean = welcomeAccepted && !tourDone
 
@@ -375,9 +378,15 @@ fun TourOverlay(tour: TourController, navigate: (TourScreen) -> Unit) {
         // Let the drawer close before the page underneath slides away.
         if (lastScreen == TourScreen.DRAWER && step.screen != TourScreen.DRAWER) delay(320)
         // Another page: close the hole while it slides in (it reopens on the new target, no glide across pages).
-        if (lastScreen != null && lastScreen != step.screen) hasHole = false
+        val pageChange = lastScreen != null && lastScreen != step.screen
+        if (pageChange) hasHole = false
         lastScreen = step.screen
+        // 4.0.0 Beta2（RJ「新手引导转界面偶尔卡」）：先让提示卡淡出、洞合上（约 2 帧），再开始翻页，
+        // 不让三段动画和新页面的首次组合挤在同一帧。
+        if (pageChange && !reduce) delay(TourLogic.PAGE_SETTLE_MS)
         navigate(step.screen)
+        // 翻页动画期间不轮询位置（新页面还在滑），省掉滑动中的布局读取。
+        if (pageChange && !reduce) delay(TourLogic.PAGE_SLIDE_MS)
         // Wait until the target is measured, on screen and no longer moving (page transition, scroll).
         var last: TourRect? = null
         var stable = 0
@@ -412,7 +421,8 @@ fun TourOverlay(tour: TourController, navigate: (TourScreen) -> Unit) {
     // always sits above any handler a newly shown page added.
     key(tour.index) { BackHandler(enabled = tour.active) { tour.back() } }
 
-    val pulse = if (reduce) null else rememberInfiniteTransition(label = "tourPulse").animateFloat(
+    // 4.0.0 Beta2：脉冲圈只在提示卡显示时跑（翻页时不让全屏遮罩每帧重画）。
+    val pulse = if (reduce || shown == null) null else rememberInfiniteTransition(label = "tourPulse").animateFloat(
         0f, 1f, TourMotion.pulse(), label = "tourPulseT",
     )
     val accent = c.accent
@@ -422,7 +432,8 @@ fun TourOverlay(tour: TourController, navigate: (TourScreen) -> Unit) {
             .onSizeChanged { viewSize = it },
     ) {
         // ---- scrim with the cut-out hole (offscreen layer + BlendMode.Clear), pulse ring on the edge ----
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        // 4.0.0 Beta2：只有挖洞时才要离屏图层（BlendMode.Clear）；翻页时没洞，直接画半透明遮罩。
+        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = if (hasHole) CompositingStrategy.Offscreen else CompositingStrategy.Auto }) {
             drawRect(Color.Black.copy(alpha = SCRIM_ALPHA * appear.value))
             if (hasHole) {
                 val r = holeAnim.value

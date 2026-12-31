@@ -37,12 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.StopCircle
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -183,13 +177,13 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     trailing = {
                         when (preview) {
                             SettingsViewModel.Preview.Loading -> TypingDots()
-                            SettingsViewModel.Preview.Playing -> Icon(Icons.Outlined.StopCircle, I18n.s(R.string.settings_d22e11), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
-                            else -> Icon(Icons.Outlined.PlayArrow, I18n.s(R.string.settings_f4a352), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
+                            SettingsViewModel.Preview.Playing -> Icon(IrisIcons.StopCircle, I18n.s(R.string.settings_d22e11), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
+                            else -> Icon(IrisIcons.Play, I18n.s(R.string.settings_f4a352), tint = c.text, modifier = Modifier.size(IrisDimens.iconLarge))
                         }
                     },
                 )
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.settings_ccdd00)) { on -> vm.update { it.copy(autoSpeak = on) } }
+                SwitchRow(I18n.s(R.string.settings_84b7cb), s.autoSpeak, subtitle = I18n.s(R.string.b375_autospeak_sub)) { on -> vm.update { it.copy(autoSpeak = on) } }
             }
             SectionTitle(I18n.s(R.string.settings_72eff8))
             SettingsGroup {
@@ -199,6 +193,9 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     selectedIndex = ASR_LANGUAGES.indexOfFirst { it.first == s.asrLanguage },
                     onSelect = { i -> vm.update { it.copy(asrLanguage = ASR_LANGUAGES[i].first) } },
                 )
+                Divider()
+                // 4.0.0 Beta2：语音输入自动美化
+                SwitchRow(I18n.s(R.string.b402_dp_title), s.dictationPolish, subtitle = I18n.s(R.string.b402_dp_sub)) { on -> vm.update { it.copy(dictationPolish = on) } }
                 Divider()
                 // 3.6.0：语音热词
                 var hotEdit by remember { mutableStateOf(false) }
@@ -258,6 +255,35 @@ fun VoicePage(vm: SettingsViewModel, onBack: () -> Unit) {
                     I18n.s(R.string.settings_959016), s.bargeInVoiceComm,
                     subtitle = I18n.s(R.string.settings_02fac3),
                 ) { on -> vm.update { it.copy(bargeInVoiceComm = on) } }
+            }
+            // 3.7.5（GitHub #39）：语音模型占内存——可以不预加载，也可以随时卸载（文件不删）。
+            SectionTitle(I18n.s(R.string.b375_mem))
+            SettingsGroup {
+                val asrLoaded by vm.asrLoaded.collectAsStateWithLifecycle()
+                val ttsLoaded by vm.ttsLoaded.collectAsStateWithLifecycle()
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    while (true) { vm.refreshVoiceLoaded(); kotlinx.coroutines.delay(1500) }
+                }
+                SwitchRow(
+                    I18n.s(R.string.b375_preload_asr), s.asrPreload,
+                    subtitle = I18n.s(R.string.b375_preload_sub),
+                ) { on -> vm.update { it.copy(asrPreload = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.b375_preload_tts), s.ttsPreload) { on -> vm.update { it.copy(ttsPreload = on) } }
+                Divider()
+                SettingsRow(
+                    I18n.s(R.string.b375_unload_asr),
+                    subtitle = if (asrLoaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
+                    enabled = asrLoaded,
+                    onClick = if (asrLoaded) vm::unloadAsr else null,
+                )
+                Divider()
+                SettingsRow(
+                    I18n.s(R.string.b375_unload_tts),
+                    subtitle = if (ttsLoaded) I18n.s(R.string.b375_unload_on) else I18n.s(R.string.b375_unload_off),
+                    enabled = ttsLoaded,
+                    onClick = if (ttsLoaded) vm::unloadTts else null,
+                )
             }
             CustomTtsSection(vm)
             CloneVoiceSection(vm)
@@ -496,7 +522,7 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
                         status.addresses.forEachIndexed { i, a ->
                             if (i > 0) Divider()
                             SettingsRow(a, trailing = {
-                                PressableIcon(Icons.Outlined.ContentCopy, I18n.s(R.string.settings_d4bf75), iconSize = 18.dp, tint = c.textSecondary, haptic = true) {
+                                PressableIcon(IrisIcons.Copy, I18n.s(R.string.settings_d4bf75), iconSize = 18.dp, tint = c.textSecondary, haptic = true) {
                                     clipboard.setText(AnnotatedString(a))
                                 }
                             })
@@ -508,7 +534,7 @@ fun ApiPage(vm: SettingsViewModel, onBack: () -> Unit) {
                     val example = I18n.s(R.string.settings_e767f5, base, auth)
                     CodeSurface(example, Modifier.padding(horizontal = IrisDimens.groupGutter))
                     Row(Modifier.padding(start = IrisDimens.space8, top = IrisDimens.space4), verticalAlignment = Alignment.CenterVertically) {
-                        IrisButton(I18n.s(R.string.settings_d8a8a4), { clipboard.setText(AnnotatedString(example)) }, style = IrisButtonStyle.Text, compact = true, icon = Icons.Outlined.ContentCopy)
+                        IrisButton(I18n.s(R.string.settings_d8a8a4), { clipboard.setText(AnnotatedString(example)) }, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.Copy)
                     }
                     // 多模态端点
                     Text(I18n.s(R.string.api264_more), style = IrisType.caption, color = c.textTertiary,
@@ -579,7 +605,7 @@ private fun ZonosPick(title: String, sub: String, selected: Boolean, onClick: ()
             Text(title, style = IrisType.body, color = c.text)
             if (sub.isNotEmpty()) Text(sub, style = IrisType.secondary, color = c.textSecondary)
         }
-        if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
+        if (selected) Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconMedium))
     }
 }
 

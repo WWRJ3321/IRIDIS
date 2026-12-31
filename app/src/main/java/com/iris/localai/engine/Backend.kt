@@ -343,7 +343,9 @@ class BackendCrashMemory(context: Context) {
         if (android.os.Build.VERSION.SDK_INT < 30) return true
         return runCatching {
             val am = context.getSystemService(android.app.ActivityManager::class.java)
-            val last = am.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull() ?: return true
+            // 4.0.0 Beta5：只看主进程的退出原因（:imagegen 等子进程崩了不该把主进程的 GPU 关掉）
+            val last = am.getHistoricalProcessExitReasons(context.packageName, 0, 8)
+                .firstOrNull { it.processName == context.packageName } ?: return true
             last.reason == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE ||
                 last.reason == android.app.ApplicationExitInfo.REASON_CRASH ||
                 last.reason == android.app.ApplicationExitInfo.REASON_SIGNALED ||

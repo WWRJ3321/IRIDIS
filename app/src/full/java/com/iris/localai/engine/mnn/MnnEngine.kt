@@ -124,6 +124,8 @@ class MnnEngine(private val context: Context) : InferenceEngine {
             if (!cfg.isFile || !File(dir, "llm.mnn").isFile) {
                 throw EngineException("MNN 模型文件夹不完整：需要 config.json 与 llm.mnn（请下载仓库里的全部文件）")
             }
+            // 3.7.8：模型要求的 MNN 比内置的新 → 先拦下，不进 nativeLoad（否则 tokenizer 越界闪退）
+            com.iris.localai.engine.MnnCompat.problem(dir)?.let { throw EngineException(it) }
             onProgress(0.05f)
             val threads = config.threads.coerceIn(1, 8)
             val ctx = config.contextLength.coerceIn(com.iris.localai.engine.load.EngineCtx.MNN_MIN, com.iris.localai.engine.load.EngineCtx.MNN_MAX)

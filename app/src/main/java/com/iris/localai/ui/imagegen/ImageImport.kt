@@ -87,7 +87,7 @@ private fun PickRow(title: String, value: String, ok: Boolean, buttonText: Strin
             Text(value, style = IrisType.labelSmall, color = if (ok) c.text else c.warning, maxLines = 2)
         }
         if (onClear != null) IrisButton(clearText, onClick = onClear, style = IrisButtonStyle.Text, compact = true)
-        IrisButton(buttonText, onClick = onPick, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.File)
+        IrisButton(buttonText, onClick = onPick, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.FileText)
     }
 }
 

@@ -50,7 +50,7 @@ data class KbStats(val files: Map<String, KbStat> = emptyMap())
  * the agent workspace, so only kb_search reads it; filesDir/iridis/knowledge in 应用私有目录 mode). The index is a
  * JSON file in app storage ([indexFile]); it is brought up to date on demand (before a search, or
  * from 重建索引) by comparing each file's size and mtime. Files only visible through the SAF grant
- * ([external]) are read that way (no mtime: changes are noticed by size, or by 重建索引).
+ * ([external]) use the provider identity, size and last-modified time where available.
  */
 class KnowledgeBase(
     private val root: () -> File,
@@ -96,9 +96,19 @@ class KnowledgeBase(
         runCatching { refs.purge(now) }
     }
 
-    private fun load(): KbIndexData = data ?: runCatching {
-        json.decodeFromString(KbIndexData.serializer(), indexFile.readText())
-    }.getOrNull().let { it ?: KbIndexData() }.also { data = it }
+    private fun load(): KbIndexData {
+        val path = dir().absolutePath
+        val cached = data ?: runCatching {
+            json.decodeFromString(KbIndexData.serializer(), indexFile.readText())
+        }.getOrNull()
+        if (cached?.root != path) {
+            ranker = null
+            lastScan = 0
+            return KbIndexData(root = path).also { data = it }
+        }
+        data = cached
+        return cached
+    }
 
     /** Files in the folder (direct File access, plus the SAF view for files File cannot see). */
     fun scan(): Pair<List<KbSourceFile>, Int> {
@@ -117,10 +127,11 @@ class KnowledgeBase(
             fun walk(rel: String, depth: Int) {
                 val entries = ext.list(if (rel.isEmpty()) FOLDER else "$FOLDER/$rel") ?: return
                 for (e in entries) {
+                    if (KbPaths.fileName(e.name) != e.name) continue
                     val p = if (rel.isEmpty()) e.name else "$rel/${e.name}"
-                    if (e.isDir) { if (depth < 4 && !e.name.startsWith(".")) walk(p, depth + 1) }
+                    if (e.isDir) { if (depth < KbPaths.MAX_FOLDER_DEPTH && KbPaths.name(e.name) == e.name) walk(p, depth + 1) }
                     else if (p !in out) {
-                        if (KbFormats.supported(e.name) && e.size <= KbFormats.maxBytes(e.name, MAX_BYTES)) out[p] = KbSourceFile(p, e.size, 0L)
+                        if (KbFormats.supported(e.name) && e.size <= KbFormats.maxBytes(e.name, MAX_BYTES)) out[p] = KbSourceFile(p, e.size, e.modified, e.documentId)
                         else if (KbFormats.supported(e.name)) big += p
                         else if (!e.name.startsWith(".")) unsupported++
                     }
@@ -147,16 +158,9 @@ class KnowledgeBase(
         val old = load()
         val plan = KbChanges.plan(old.files, files, force)
         if (plan.changed || force) {
-            val fresh = plan.reindex.map { f -> index(f) }
-            val next = KbIndexData(files = (plan.keep + fresh).sortedBy { it.path.lowercase() })
-            data = next
-            ranker = null
-            runCatching {
-                indexFile.parentFile?.mkdirs()
-                val tmp = File(indexFile.path + ".tmp")
-                tmp.writeText(json.encodeToString(KbIndexData.serializer(), next))
-                if (!tmp.renameTo(indexFile)) { indexFile.delete(); tmp.renameTo(indexFile) }
-            }
+            // 4.0.0 Beta7 第9包（A7）：整个知识库最多 [KbCap.MAX_CHUNKS] 段，超出的新文件只收录前一部分（标「只收录了前一部分」）。
+            val fresh = KbCap.fit(plan.keep, plan.reindex.mapNotNull { f -> runCatching { index(f) }.getOrNull() })
+            saveIndex(old.copy(files = (plan.keep + fresh).sortedBy { it.path.lowercase() }))
         }
         lastScan = System.currentTimeMillis()
         if (plan.changed || force) semantic?.indexChanged() // fill the new chunks' vectors in the background
@@ -169,18 +173,21 @@ class KnowledgeBase(
      * 2.7.2：读一个文件并切片。本地的纯文本走流式（编码识别 + 按段切片，不整本读进一个字符串）；
      * 其它（网页 / EPUB / 只能经 SAF 读的）整块读。
      */
-    private fun index(f: KbSourceFile): KbFileEntry {
+    /** A transient I/O failure has no entry. A readable empty document has zero chunks. */
+    private fun index(f: KbSourceFile): KbFileEntry? {
         val local = File(dir(), f.path)
-        if (KbFormats.streamable(f.path) && local.isFile && local.canRead()) {
-            val c = runCatching { KbText.chunkFile(local) }.getOrNull()
-            return KbFileEntry(f.path, f.size, f.mtime, c?.chunks.orEmpty(), truncated = c?.truncated == true)
-        }
         if (KbFormats.streamable(f.path)) {
-            val c = runCatching { external()?.read("$FOLDER/${f.path}", KbFormats.maxBytes(f.path, MAX_BYTES))?.let { KbText.chunkStream(it.inputStream()) } }.getOrNull()
-            return KbFileEntry(f.path, f.size, f.mtime, c?.chunks.orEmpty(), truncated = c?.truncated == true)
+            val c = if (local.isFile && local.canRead()) KbText.chunkFile(local) else {
+                val bytes = external()?.read("$FOLDER/${f.path}", KbFormats.maxBytes(f.path, MAX_BYTES)) ?: return null
+                KbText.chunkStream(bytes.inputStream())
+            }
+            return KbFileEntry(f.path, f.size, f.mtime, c?.chunks.orEmpty(),
+                truncated = c?.truncated == true, documentId = f.documentId)
         }
-        val text = read(f.path)?.let { KbFormats.text(f.path, it) }.orEmpty()
-        return KbFileEntry(f.path, f.size, f.mtime, KbChunker.chunk(text))
+        val bytes = read(f.path) ?: return null
+        val x = KbFormats.extract(f.path, bytes)
+        return KbFileEntry(f.path, f.size, f.mtime, KbChunker.chunk(x.text.orEmpty()),
+            truncated = x.truncated, documentId = f.documentId)
     }
 
     /** Whether the folder holds at least one indexable file (lists the folder; no reading). */
@@ -204,6 +211,13 @@ class KnowledgeBase(
 
     /** Top [limit] chunks for [query]; refreshes the index first (at most every few seconds). */
     fun search(query: String, limit: Int, boostFiles: Collection<String> = emptyList()): List<KbHit> = ranker().search(query, limit, boostFiles)
+
+    /**
+     * 4.0.0 Beta6（M4-a）：混合检索（BM25 + 向量，RRF），与对话模式「引用知识库」同一管线；
+     * 没有嵌入模型 / 向量没建好时返回 null（调用方退回 [search]）。智能体的 search_knowledge 用它。
+     */
+    fun searchHybrid(query: String, limit: Int): List<KbHit>? =
+        semantic?.let { s -> runCatching { s.hits(query, emptyList(), emptySet(), limit) }.getOrNull() }?.takeIf { it.isNotEmpty() }
 
     /** every indexed chunk (refreshed like [search]); the same list until the index changes. */
     fun allChunks(): List<KbChunk> = ranker().chunks
@@ -257,7 +271,7 @@ class KnowledgeBase(
         val st = loadStats()
         scan().first.map { f ->
             val e = idx[f.path]
-            KbFileInfo(f.path, f.size, e?.chunks?.size ?: 0, e != null && e.size == f.size && (f.mtime == 0L || e.mtime == f.mtime), st[f.path]?.count ?: 0, e?.truncated == true)
+            KbFileInfo(f.path, f.size, e?.chunks?.size ?: 0, e != null && e.size == f.size && e.mtime == f.mtime && e.documentId == f.documentId, st[f.path]?.count ?: 0, e?.truncated == true)
         }
     }
 
@@ -282,41 +296,59 @@ class KnowledgeBase(
         }
         ranker = null
         loadStats().let { m -> if (m.remove(path) != null) saveStats(m) }
+        semantic?.prune() // 4.0.0 Beta7 第9包（A8）：向量也马上清
         true
     }
 
-    /** Copies a picked file into knowledge/ (a free name when it exists). Returns its relative path. */
-    fun add(name: String, bytes: ByteArray, folder: String = ""): String? = synchronized(lock) {
-        val clean = name.replace(Regex("[/\\\\:*?\"<>|\\u0000]"), "_").trim().ifEmpty { "file.txt" }
+    /** Allocate against both views, including hidden documents. Never replace an existing target. */
+    private fun importFile(name: String, folder: String, source: () -> java.io.InputStream): String? = synchronized(lock) {
         val sub = KbPaths.folder(folder) ?: return@synchronized null
-        val d = (if (sub.isEmpty()) dir() else File(dir(), sub)).apply { mkdirs() }
-        var target = File(d, clean)
-        var i = 2
-        while (target.exists()) {
-            val base = clean.substringBeforeLast('.', clean); val ext = clean.substringAfterLast('.', "")
-            target = File(d, if (ext.isEmpty()) "$base ($i)" else "$base ($i).$ext"); i++
+        val d = if (sub.isEmpty()) dir() else File(dir(), sub)
+        val ext = external()
+        val parent = KbPaths.join(FOLDER, sub).trimEnd('/')
+        val taken = ext?.list(parent).orEmpty().mapTo(HashSet()) { it.name.lowercase() }
+        d.list()?.mapTo(taken) { it.lowercase() }
+        var number = 1
+        var candidate: String
+        do {
+            candidate = KbPaths.importName(name, number++) ?: return@synchronized null
+        } while (candidate.lowercase() in taken || File(d, candidate).exists())
+        val target = File(d, candidate)
+        val rel = KbPaths.join(sub, candidate)
+        val created = runCatching { d.mkdirs(); target.createNewFile() }.getOrDefault(false)
+        if (created) {
+            try {
+                source().use { input -> target.outputStream().use { input.copyTo(it) } }
+            } catch (e: java.io.IOException) {
+                target.delete()
+                return@synchronized null
+            }
+        } else {
+            if (ext == null || target.exists()) return@synchronized null
+            val bytes = source().use { it.readBytes() }
+            if (!ext.createNew("$FOLDER/$rel", bytes)) return@synchronized null
         }
-        val ok = runCatching { target.writeBytes(bytes); true }.getOrDefault(false)
-        val relName = KbPaths.join(sub, target.name)
-        val rel = if (ok) relName else if (external()?.write("$FOLDER/$relName", bytes) == true) relName else null
-        rel?.let { refs.unhide(it) }
+        refs.unhide(rel)
+        dropIndex { it == rel }
         lastScan = 0
         rel
     }
+
+    fun add(name: String, bytes: ByteArray, folder: String = ""): String? =
+        importFile(name, folder) { bytes.inputStream() }
 
     /** 2.7.2：导入结果。[path] = 存进来的相对路径；失败时 [tooLarge] 或读写出错。 */
     data class AddResult(val path: String?, val tooLarge: Boolean = false, val limit: Long = 0)
 
     /**
      * 2.7.2：边读边写（大文件不整个读进内存），超过该类文件上限 [KbFormats.maxBytes] 就停下、删掉半截并报告。
-     * File 写不了（只有 SAF 授权）时退回 [add]（整块，上限内）。
+     * File 写不了（只有 SAF 授权）时通过文档提供方新建（整块，上限内）。
      */
     fun addStream(name: String, input: java.io.InputStream, folder: String = ""): AddResult {
         val limit = KbFormats.maxBytes(name, MAX_BYTES)
-        val clean = name.replace(Regex("[/\\\\:*?\"<>|\\u0000]"), "_").trim().ifEmpty { "file.txt" }
-        val tmp = File(indexFile.parentFile ?: File("."), "kb-import.tmp")
+        val cache = (indexFile.parentFile ?: File(".")).apply { mkdirs() }
+        val tmp = File.createTempFile("kb-import-", ".tmp", cache)
         try {
-            tmp.parentFile?.mkdirs()
             var total = 0L
             tmp.outputStream().buffered(1 shl 16).use { out ->
                 val buf = ByteArray(1 shl 16)
@@ -327,20 +359,7 @@ class KnowledgeBase(
                     out.write(buf, 0, k)
                 }
             }
-            val moved = synchronized(lock) {
-                val sub = KbPaths.folder(folder) ?: return AddResult(null)
-                val d = (if (sub.isEmpty()) dir() else File(dir(), sub)).apply { mkdirs() }
-                var target = File(d, clean); var i = 2
-                while (target.exists()) {
-                    val base = clean.substringBeforeLast('.', clean); val ext = clean.substringAfterLast('.', "")
-                    target = File(d, if (ext.isEmpty()) "$base ($i)" else "$base ($i).$ext"); i++
-                }
-                val ok = runCatching { tmp.renameTo(target) || (tmp.copyTo(target, overwrite = false).exists().also { tmp.delete() }) }.getOrDefault(false)
-                if (ok) KbPaths.join(sub, target.name).also { refs.unhide(it); lastScan = 0 } else null
-            }
-            if (moved != null) return AddResult(moved)
-            // only the SAF grant can write there: whole bytes (within the cap)
-            return AddResult(add(name, tmp.readBytes(), folder))
+            return AddResult(importFile(name, folder) { tmp.inputStream() })
         } finally {
             tmp.delete()
         }
@@ -365,9 +384,12 @@ class KnowledgeBase(
         val f = File(dir(), p)
         val ok = runCatching {
             f.parentFile?.mkdirs()
-            val tmp = File(f.path + ".tmp~")
-            tmp.writeBytes(bytes)
-            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) } else true
+            val tmp = File.createTempFile(".kb-edit-", ".tmp", f.parentFile)
+            try {
+                tmp.writeBytes(bytes)
+                java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                true
+            } finally { tmp.delete() }
         }.getOrDefault(false) || external()?.write("$FOLDER/$p", bytes) == true
         if (!ok) return@synchronized false
         dropIndex { it == p }
@@ -418,6 +440,7 @@ class KnowledgeBase(
         dropIndex { KbPaths.under(it, p) }
         loadStats().let { m -> if (m.keys.removeAll { KbPaths.under(it, p) }) saveStats(m) }
         lastScan = 0
+        semantic?.prune() // A8
         true
     }
 
@@ -433,10 +456,10 @@ class KnowledgeBase(
         if (!src.isFile) return@synchronized null
         val d = (if (to.isEmpty()) dir() else File(dir(), to)).apply { mkdirs() }
         val name = src.name
+        val names = external()?.list(KbPaths.join(FOLDER, to).trimEnd('/')).orEmpty().map { it.name.lowercase() }.toSet()
         var target = File(d, name); var i = 2
-        while (target.exists()) {
-            val base = name.substringBeforeLast('.', name); val ext = name.substringAfterLast('.', "")
-            target = File(d, if (ext.isEmpty()) "$base ($i)" else "$base ($i).$ext"); i++
+        while (target.exists() || target.name.lowercase() in names) {
+            target = File(d, KbPaths.importName(name, i++) ?: return@synchronized null)
         }
         if (!src.renameTo(target)) return@synchronized null
         val rel = KbPaths.join(to, target.name)

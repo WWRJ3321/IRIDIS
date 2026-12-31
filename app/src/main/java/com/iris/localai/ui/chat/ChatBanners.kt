@@ -8,12 +8,6 @@ import com.iris.localai.ui.glass.GlassBackdrop
 import com.iris.localai.ui.motion.RollingText
 import com.iris.localai.ui.theme.IrisSpace
 import com.iris.localai.util.diagnostics.Activity
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Eject
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.snap
@@ -61,12 +55,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -136,6 +124,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 // split out of ChatScreen.kt unchanged — banners and the activity indicator over the chat.
 
@@ -156,9 +145,9 @@ internal fun SlowLoadBanner(engine: EngineState, backdrop: GlassBackdrop, onUseC
     AnimatedVisibility(visible = visible, enter = fadeIn(IrisMotion.enter()), exit = fadeOut(IrisMotion.standard())) {
         // 2.0.x: one compact card — text, 「改用 CPU」, and × (was two text buttons under the text).
         BannerCard(backdrop, Modifier.padding(bottom = IrisDimens.space8).fillMaxWidth()) {
-            Text(lastText.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(lastText.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IrisButton(SlowLoadHint.ACTION, { dismissedFor = loading?.since; onUseCpu() }, style = IrisButtonStyle.Text, compact = true)
-            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.ui_b15d91), size = 40.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { dismissedFor = loading?.since }
+            PressableIcon(IrisIcons.Close, I18n.s(R.string.ui_b15d91), size = 40.dp, iconSize = IrisDimens.iconSmall, tint = c.textTertiary) { dismissedFor = loading?.since }
         }
     }
 }
@@ -179,13 +168,13 @@ internal fun BannerCard(
     Row(
         modifier
             .glass(backdrop, shape, GlassStyle(tint = c.glassTintOpaque))
-            .border(IrisDimens.hairline, c.outline.copy(alpha = 0.5f), shape)
+            .then(if (com.iris.localai.ui.components.softStyle()) Modifier else Modifier.border(IrisDimens.hairline, c.outline.copy(alpha = 0.5f), shape)) // Beta6（U2）：柔光不再叠第二道描边
             .then(if (onClick != null) Modifier.clickable(onClick = onClick, onClickLabel = I18n.s(R.string.chat_c335e9)) else Modifier)
             .padding(start = IrisDimens.space12, end = IrisDimens.space12, top = IrisDimens.space8, bottom = IrisDimens.space8)
             .heightIn(min = IrisDimens.space32),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Info, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconSmall + 2.dp))
+        Icon(IrisIcons.Info, null, tint = c.accent, modifier = Modifier.size(IrisDimens.iconSmall + 2.dp))
         Spacer(Modifier.size(IrisDimens.space8))
         content()
     }
@@ -283,7 +272,7 @@ internal fun ModelRestoreBanner(model: LocalModel?, backdrop: GlassBackdrop, onB
         Box(Modifier.fillMaxWidth().padding(bottom = IrisDimens.space8), contentAlignment = Alignment.Center) {
             BannerCard(backdrop, Modifier.widthIn(max = 520.dp), onClick = onDismiss) {
                 Text(I18n.s(R.string.mr234_hint, last?.displayName.orEmpty()), style = IrisType.secondary, color = c.text,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 IrisButton(I18n.s(R.string.mr234_back), onBack, style = IrisButtonStyle.Text, compact = true)
             }
         }
@@ -317,7 +306,7 @@ internal fun NoticeBanner(notice: String?, backdrop: GlassBackdrop, onDismiss: (
                     scaleOut(IrisMotion.FadeOut.float(), targetScale = 0.94f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)),
         ) {
             BannerCard(backdrop, Modifier.widthIn(max = 520.dp), onClick = onDismiss) {
-                Text(last.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(last.orEmpty(), style = IrisType.secondary, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis) // Beta4：横幅最多 2 行
             }
         }
     }

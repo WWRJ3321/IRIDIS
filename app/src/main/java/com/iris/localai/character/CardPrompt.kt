@@ -63,9 +63,9 @@ object CardPrompt {
         val head = m(card.systemPrompt.ifBlank { DEFAULT_SYSTEM })
         val parts = ArrayList<String>()
         if (head.isNotEmpty()) parts += head
-        m(card.description).takeIf { it.isNotEmpty() }?.let { parts += "[$char]\n$it" }
-        m(card.personality).takeIf { it.isNotEmpty() }?.let { parts += "[$char's personality]\n$it" }
-        m(card.scenario).takeIf { it.isNotEmpty() }?.let { parts += "[Scenario]\n$it" }
+        m(card.description).takeIf { it.isNotEmpty() }?.let { parts += "# $char\n$it" }
+        m(card.personality).takeIf { it.isNotEmpty() }?.let { parts += "# $char 的性格\n$it" }
+        m(card.scenario).takeIf { it.isNotEmpty() }?.let { parts += "# 场景\n$it" }
         val examples = ArrayList<String>()
         var used = 0
         for (b in exampleBlocks(card.mesExample)) {
@@ -73,7 +73,7 @@ object CardPrompt {
             if (used + n > maxExampleTokens) break
             examples += t; used += n
         }
-        if (examples.isNotEmpty()) parts += "[Example dialogue — style reference only]\n" + examples.joinToString("\n\n")
+        if (examples.isNotEmpty()) parts += "# 对话示例（只参考风格）\n" + examples.joinToString("\n\n")
         return parts.joinToString("\n\n")
     }
 
@@ -96,8 +96,8 @@ object CardPrompt {
         val lore = Lorebook.of(card)?.let { book -> book.select(recent, loreBudget).map { macros(it.content, char, user, "", seed).trim() }.filter { it.isNotEmpty() } }.orEmpty()
         val post = postHistory(card, user, seed)
         val out = StringBuilder()
-        if (lore.isNotEmpty()) out.append("[World info]\n").append(lore.joinToString("\n"))
-        if (post.isNotEmpty()) { if (out.isNotEmpty()) out.append("\n\n"); out.append("[Instruction]\n").append(post) }
+        if (lore.isNotEmpty()) out.append("【世界设定】\n").append(lore.joinToString("\n"))
+        if (post.isNotEmpty()) { if (out.isNotEmpty()) out.append("\n\n"); out.append("【指令】\n").append(post) }
         return out.toString()
     }
 

@@ -210,6 +210,8 @@ internal suspend fun ChatViewModel.autoTitle() {
     val users = conv.messages.filter { it.role == Role.USER }
     val answer = conv.messages.lastOrNull { it.role == Role.ASSISTANT && it.error == null && it.content.isNotBlank() }
     if (!TitleGen.due(users.size, answer != null, conv.titled)) return
+    // 4.0.0 Beta8：无痕对话不起标题（不进历史，也不为它多发一次请求，外部模型时尤其如此）
+    if (IncognitoRule.blocksSave(conv.id, incognitoId.value)) return
     if (c.engine.state.value !is EngineState.Ready || viewingOther()) return
     conversation.update { it.copy(titled = true) }
     val out = StringBuilder()
@@ -247,14 +249,14 @@ internal fun ChatViewModel.planFor(conv: Conversation, ready: EngineState.Ready?
     // engine sees next turn is the one it already holds (KV-cache reuse).
     val msgs = ContextAssembly.forPlanner(active, compaction, withTools = agent)
         // plus each message's 【相关记忆】 (memory FACTs), both modes.
-        .let { m -> KbChat.attachAll(m, if (agent || !s.knowledgeInChat) memOnly() else turnBlocks(conv, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)) }
+        .let { m -> KbChat.attachAll(m, if (agent || !s.knowledgeInChat) memOnly(conv) else turnBlocks(conv, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)) }
     return ContextPlanner.plan(
         ContextRequest(
             system = system,
             messages = msgs,
             // the compaction summary leads the history (system prompt stays cacheable).
             // 智能体 with recall → the summary says the folded originals can be searched.
-            lead = ContextAssembly.lead(compaction, recall = agent && c.agent.history != null && c.agent.settings.current.isEnabled(RecallTool)),
+            lead = ContextAssembly.lead(compaction), // Beta6 第5包：recall 已退入旧工具表、不再给模型，压缩摘要后不再叫模型用 recall
             strategy = ContextStrategy.of(conv.contextStrategy ?: s.contextStrategy),
             contextTokens = ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength,
             // room for the reasoning budget too (the planner caps the reserve at half the window).
@@ -315,6 +317,8 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
     stopAsked = false
     // 2.0.x: regenerate — the new bubble carries the previous reply's versions.
     val base = nextReplyBase.also { nextReplyBase = null }
+    // 4.0.0 Beta2 长任务：接着写进原来那条消息，不新建气泡。
+    val cont = continueBubble.also { continueBubble = null }
     // a reply that shows no sign of life is ended with a reason (ReplyWatchdog).
     val watchdog = ReplyWatchdog()
     replyWatchdog = watchdog
@@ -329,7 +333,11 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
         // the reply bubble exists as soon as there is something to show: right away when a
         // tier reload makes the request wait (with 「正在重载模型…」), otherwise once the model is ready.
         var bubble: ChatMessage? = null
-        fun bubble(): ChatMessage = bubble ?: ChatMessage(
+        fun bubble(): ChatMessage = bubble ?: cont?.also { r ->
+            bubble = r
+            streamingId.value = r.id
+            bubbleId.set(r.id)
+        } ?: ChatMessage(
             role = Role.ASSISTANT, content = "",
             modelName = c.engine.readyModel?.displayName ?: (c.engine.state.value as? EngineState.Loading)?.model?.displayName,
         ).let { fresh -> if (base != null) MessageVersions.asNewVersionOf(base, fresh) else fresh }.also { r ->
@@ -373,7 +381,9 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
                 // 智能体 mode. 2.1.7: voice uses tools too — 智能体 on, or a spoken task (VoiceRouting).
                 val agentOn = c.agent.settings.current.agentMode
                 // r5：手机指令的临时工具只用这一轮（取走即清空）。
-                val oneShot = if (requester == Requester.CHAT) turnTools else null
+                // 4000043：联网开关在这里按当前状态重算（和 agentOn 一样），重新生成 / 改了再发也带上或去掉联网
+                val oneShot = TurnAgent.replyTools(requester == Requester.CHAT, turnTools, agentOn,
+                    c.settings.current.chatWebSearch, webUsable())
                 turnTools = null
                 val viaAgent = when (requester) {
                     // 「帮我打开设置把亮度调最高」 in 对话 mode runs once through the 智能体 (`screen`).
@@ -382,7 +392,7 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
                         conversation.value.messages.lastOrNull { it.role == Role.USER }?.content.orEmpty(), agentOn)
                     else -> false
                 }
-                if (viaAgent) runAgentReply(bubble(), voiceOut = if (requester == Requester.VOICE) (onAnswerDelta ?: {}) else null, only = oneShot)
+                if (viaAgent && cont == null) runAgentReply(bubble(), voiceOut = if (requester == Requester.VOICE) (onAnswerDelta ?: {}) else null, only = oneShot)
                 else runReply(requester, bubble(), onAnswerDelta)
             }
         } finally {
@@ -432,18 +442,26 @@ internal fun ChatViewModel.startReply(requester: Requester, onAnswerDelta: ((Str
  * are coalesced to ~30 fps: re-laying out Markdown for every single token is the biggest
  * avoidable battery cost of a chat app.
  */
-internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMessage, onAnswerDelta: ((String) -> Unit)?) {
+internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMessage, onAnswerDelta0: ((String) -> Unit)?) {
         ensureTranscripts() // 3.6.4：听不见的模型，生成前把音视频转成文字
         val s = c.settings.current
+        // 3.7.5（GitHub #29）：文字对话自动朗读 = 边生成边读（以前是整条生成完才开始读）。
+        val live = if (requester == Requester.CHAT && s.autoSpeak) startLiveSpeak(reply.id) else null
+        val onAnswerDelta: ((String) -> Unit)? = if (live == null) onAnswerDelta0 else { d -> onAnswerDelta0?.invoke(d); live.push(d) }
         val details = (c.engine.state.value as? EngineState.Ready)?.details
         val disableThinking = requester == Requester.VOICE || !c.engine.effective().thinking
         streamingId.value = reply.id
 
         val raw = StringBuilder()
+        // 4.0.0 Beta2 长任务：接着写——已写的内容留着，后面只追加正文。
+        val continuing = continuingId == reply.id && reply.content.isNotBlank()
+        if (continuingId == reply.id) continuingId = null
         // Real timing of this reply, whatever the engine: first output → end (also when stopped).
         val timer = ReplyTimer().also { liveTimer = it }
         val splitter = StreamingThinkSplitter(startInThinking = details?.thinkingPrefilled == true && !disableThinking)
-        val prefix = if (details?.thinkingPrefilled == true && !disableThinking) "<think>" else ""
+        val prefix = if (details?.thinkingPrefilled == true && !disableThinking && !continuing) "<think>" else ""
+        if (continuing) raw.append(com.iris.localai.engine.resources.LongTask.closeThinking(reply.content))
+        val carriedAnswer = if (continuing) ThinkParser.parse(raw.toString(), expectThinking = false).answer.trim() else ""
         val stopFilter = StopTokenFilter()
         var stopRequested = false
         var lastPublish = 0L
@@ -485,7 +503,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                     else it.copy(
                         // a spoken reply loses its boilerplate opener / closer in the bubble too.
                         content = if (requester == Requester.VOICE && !text.contains("<think")) VoiceStyle.polish(text) else text.trim(),
-                        thinkingMs = if (disableThinking) 0L else thinkMs,
+                        thinkingMs = if (continuing) it.thinkingMs else if (disableThinking) 0L else thinkMs,
                         stats = result?.stats,
                         outputChars = timer.chars,
                         outputMs = if (done) timer.outputMs() else 0L,
@@ -536,7 +554,11 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                     }
                 }
             }
-            val p = plan!!
+            val p0 = plan!!
+            // 接着写：把已写的正文当作助手的话，再加一句「接着写」（只给模型看）。
+            val p = if (continuing && carriedAnswer.isNotEmpty()) p0.copy(messages = p0.messages.dropLastWhile { it.role == PromptMessage.ASSISTANT } +
+                PromptMessage(PromptMessage.ASSISTANT, carriedAnswer) + PromptMessage(PromptMessage.USER, com.iris.localai.engine.resources.LongTask.CONTINUE_PROMPT))
+                else if (continuing) p0.copy(messages = p0.messages.dropLastWhile { it.role == PromptMessage.ASSISTANT }) else p0
             val sampling = c.engine.samplingFor(noThinking, contextShift = p.contextShift, keepTokens = p.keepTokens)
             promptLog.record(reply.id, if (requester == Requester.VOICE) VoiceStyle.withVoiceSystem(p.messages) else p.messages)
             replyWatchdog?.prompt(p.estimatedTokens)
@@ -617,15 +639,23 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
             }
         }
 
+        if (requester == Requester.CHAT) com.iris.localai.engine.resources.LongTask.replyRunning = true
         try {
+            if (continuing) {
+                plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planFor(conversation.value, ready, voice = false) }
+                awaitingEngine = false
+                pass(noThinking = true, answerOnly = true)
+                return
+            }
             plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { prepareKnowledge(requester, reply.id); if (requester != Requester.API) prepareTurnMemory(agentMode = false, ready = ready); planFor(conversation.value, ready, voice = requester == Requester.VOICE, thinkingBudget = budget) }
             // frozen memory + deterministic compaction (typed chat only); planned again when either changed.
-            if (requester == Requester.CHAT) {
+            // 第10包：语音也拍记忆快照（记忆一改 epoch 就变，语音不重拍会整块没有「关于你/偏好」）；压缩仍只在打字对话
+            if (requester != Requester.API) {
                 val hadSnapshot = conversation.value.memorySnapshot
                 freezeMemory(agentMode = false, ready = ready)
-                val n = compactIfNeeded(agentMode = false, ready = ready, maxNew = eff0.maxNewTokens + budget, manual = false)
+                val n = if (requester == Requester.CHAT) compactIfNeeded(agentMode = false, ready = ready, maxNew = eff0.maxNewTokens + budget, manual = false) else 0
                 if (n > 0) notice.value = ContextText.compactNotice(n)
-                if (n > 0 || hadSnapshot != conversation.value.memorySnapshot) plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planFor(conversation.value, ready, voice = false, thinkingBudget = budget) }
+                if (n > 0 || hadSnapshot != conversation.value.memorySnapshot) plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { planFor(conversation.value, ready, voice = requester == Requester.VOICE, thinkingBudget = budget) }
             }
             if (plan.toSummarize.isNotEmpty() && requester == Requester.CHAT) {
                 if (summarize(plan)) plan = planFor(conversation.value, ready, voice = false, thinkingBudget = budget)
@@ -663,6 +693,7 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
                 }
             }
         } finally {
+            if (requester == Requester.CHAT) com.iris.localai.engine.resources.LongTask.replyRunning = false
             if (result == null) result = GenEvent.Done(StopReason.CANCELLED, null)
             timer.finish()
             publish(true)
@@ -674,8 +705,10 @@ internal suspend fun ChatViewModel.runReply(requester: Requester, reply: ChatMes
             persist()
             // 「记住？」 after the reply is complete (never before the first token).
             if (requester == Requester.CHAT && raw.isNotBlank() && result?.reason != StopReason.CANCELLED && result?.reason != StopReason.ERROR) suggestMemory(convId, reply.id)
-            if (requester == Requester.CHAT && c.settings.current.autoSpeak && raw.isNotBlank()) {
-                speak(reply.id)
+            if (live != null) {
+                // 正常写完：把最后半句也读掉；停止 / 出错 / 没写出字：读到哪停到哪。
+                if (raw.isNotBlank() && result?.reason != StopReason.CANCELLED && result?.reason != StopReason.ERROR) live.finish()
+                else { live.cancel(); if (raw.isBlank() || result?.reason == StopReason.CANCELLED) stopSpeaking() }
             }
         }
 }

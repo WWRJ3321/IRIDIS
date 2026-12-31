@@ -99,6 +99,25 @@ object IdleQuips {
     )
     private val HOME_TW = listOf("我住在你手機裡，不聯網也能聊", "今天也要好好吃飯", "偷偷告訴你：長按思考可以調檔位", "想到什麼就問吧", "今天想聊點什麼？")
     private val HOME_EN = listOf("I live on your phone, no internet needed", "Don't forget to eat well today", "Tip: long-press Think to pick a level", "Ask me anything", "What shall we talk about today?")
+    private data class HomeLines(val idle: List<String>, val morning: String, val night: String, val poke: List<String>)
+
+    private val localizedHome = mapOf(
+        "de" to HomeLines(
+            listOf("Ich bin auch offline für dich da", "Denk heute an eine gute Mahlzeit", "Halte die Denktaste gedrückt, um die Stufe zu ändern", "Frag mich, was du möchtest", "Worüber reden wir heute?"),
+            "Guten Morgen!", "Schon so spät? Gönn dir eine Pause.",
+            listOf("Ich bin ja da!", "Mir wird schwindelig …", "Noch mal?", "Das kitzelt!"),
+        ),
+        "es" to HomeLines(
+            listOf("Podemos hablar sin conexión", "Acuérdate de comer bien hoy", "Mantén pulsado el botón de razonamiento para cambiar el nivel", "Pregúntame lo que quieras", "¿De qué hablamos hoy?"),
+            "¡Buenos días!", "Ya es tarde, descansa un poco.",
+            listOf("¡Aquí estoy!", "Me mareo…", "¿Otra vez?", "¡Qué cosquillas!"),
+        ),
+        "ja" to HomeLines(
+            listOf("オフラインでも話せるよ", "今日もごはんをしっかり食べてね", "思考ボタンを長押しするとレベルを変えられるよ", "何でも聞いてね", "今日は何を話そうか？"),
+            "おはよう！", "もう遅いね。そろそろ休もうか。",
+            listOf("ここにいるよ！", "目が回る…", "もう一回？", "くすぐったい！"),
+        ),
+    )
     private val POKE_ZH = listOf("别戳啦，我在呢", "转晕了…", "再点就要收费了（骗你的）", "痒，别戳了")
     private val POKE_TW = listOf("別戳啦，我在呢", "轉暈了…", "再點就要收費了（騙你的）", "癢，別戳了")
     private val POKE_EN = listOf("Stop poking, I'm here", "So dizzy…", "One more tap costs extra (kidding)", "That tickles!")
@@ -106,6 +125,13 @@ object IdleQuips {
     /** 没人碰时主页轮换的话：日常几句 + 清晨 / 深夜问候（按钟点）+「IRIDIS 是鸢尾花的意思」。不含戳它的话。 */
     fun homeIdle(lang: String = I18n.uiLang(), hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)): List<String> {
         val zh = lang.startsWith("zh")
+        localizedHome[lang.substringBefore('-')]?.let { lines ->
+            return lines.idle + when (hour) {
+                in 0..4 -> listOf(lines.night)
+                in 6..8 -> listOf(lines.morning)
+                else -> emptyList()
+            } + I18n.s(com.iris.localai.R.string.b351_iris_flower)
+        }
         val base = when { lang == "zh-TW" -> HOME_TW; zh -> HOME_ZH; else -> HOME_EN }
         val night = if (hour in 0..4) (if (zh) NIGHT_ZH else NIGHT_EN) else emptyList()
         val morning = if (hour in 6..8) (if (zh) MORNING_ZH else MORNING_EN) else emptyList()
@@ -113,7 +139,7 @@ object IdleQuips {
     }
 
     /** 连点 LOGO 5 下时说的话。 */
-    fun pokes(lang: String = I18n.uiLang()): List<String> = when { lang == "zh-TW" -> POKE_TW; lang.startsWith("zh") -> POKE_ZH; else -> POKE_EN }
+    fun pokes(lang: String = I18n.uiLang()): List<String> = localizedHome[lang.substringBefore('-')]?.poke ?: when { lang == "zh-TW" -> POKE_TW; lang.startsWith("zh") -> POKE_ZH; else -> POKE_EN }
 
     /** 第 [tick] 次轮换显示哪一句（同一 [seed] 顺序固定，不连续重复）。 */
     fun at(lines: List<String>, tick: Int, seed: Int): String {

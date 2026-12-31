@@ -79,7 +79,7 @@ class QualcommNpuRuntime private constructor(context: Context) : NpuSupport {
             cache.mkdirs()
             val tmp = File(dir.path + ".tmp").apply { deleteRecursively(); mkdirs() }
             val qnnAar = File(cache, "qnn-runtime-$QNN_VERSION.aar")
-            fetch(QNN_URLS, qnnAar, QNN_AAR_BYTES) { _state.value = NpuState.Downloading(it, QNN_AAR_BYTES) }
+            fetch(QNN_URLS, qnnAar, QNN_AAR_BYTES, QNN_AAR_SHA256) { _state.value = NpuState.Downloading(it, QNN_AAR_BYTES) }
 
             // The dispatch library must match the LiteRT runtime inside litertlm-android exactly;
             // the GitHub v2.2.0 build did not ("Failed to allocate tensors" at prefill warm-up).
@@ -136,13 +136,17 @@ class QualcommNpuRuntime private constructor(context: Context) : NpuSupport {
     }
 
     /** Resumable download, trying each mirror in turn. */
-    private suspend fun fetch(urls: List<String>, target: File, expected: Long, onBytes: (Long) -> Unit) {
-        if (target.exists() && target.length() == expected) { onBytes(expected); return }
+    private suspend fun fetch(urls: List<String>, target: File, expected: Long, sha256: String, onBytes: (Long) -> Unit) {
+        // 4.0.0 Beta5：除了大小，还核对整个文件的 SHA-256（镜像 / 缓存被换掉也装不进去）
+        if (target.exists() && target.length() == expected) {
+            if (runCatching { HttpDownload.sha256Of(target) }.getOrNull() == sha256) { onBytes(expected); return }
+            target.delete()
+        }
         var lastError: IOException? = null
         for (url in urls) {
             repeat(3) { attempt ->
                 try {
-                    HttpDownload.fetchOnce(url, target, expected, onBytes)
+                    HttpDownload.fetchOnce(url, target, expected, sha256, onBytes)
                     return
                 } catch (e: IOException) {
                     lastError = e
@@ -162,6 +166,8 @@ class QualcommNpuRuntime private constructor(context: Context) : NpuSupport {
         private const val DISPATCH_ASSET = "npu/libLiteRtDispatch_Qualcomm.so"
         private const val MARKER = ".installed"
         private const val QNN_AAR_BYTES = 71_270_746L
+        /** Maven Central qnn-runtime-2.50.0.aar（sha1 d97fcc57… 与 Central 公布一致）。 */
+        private const val QNN_AAR_SHA256 = "b507656e4031d8aa6a7ab0fecf725b941096737ad7440ad7ea288f7c9cc9d743"
         private val QNN_URLS = listOf(
             "https://repo1.maven.org/maven2/com/qualcomm/qti/qnn-runtime/$QNN_VERSION/qnn-runtime-$QNN_VERSION.aar",
             "https://maven.aliyun.com/repository/central/com/qualcomm/qti/qnn-runtime/$QNN_VERSION/qnn-runtime-$QNN_VERSION.aar",

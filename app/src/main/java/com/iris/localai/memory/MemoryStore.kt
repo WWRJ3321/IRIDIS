@@ -82,11 +82,22 @@ object MemoryMerge {
         return long.replaceFirst(short, "").none { it in "不没别非" }
     }
 
-    fun isDup(items: List<MemoryItem>, text: String): Boolean = items.any { sameFact(it.text, text) }
+    /**
+     * 4.0.0 Beta7 第9包（A3）：[new] 是 [old] 的更详细说法（包含旧说法、更长、多出的部分不带否定），
+     * 如「我住在北京」→「我住在北京朝阳区」：算更新，不算「已经记过了」。
+     */
+    fun moreDetailed(old: String, new: String): Boolean {
+        val o = core(old); val n = core(new)
+        return n.length > o.length && o.length >= 2 && n.contains(o) && sameFact(old, new)
+    }
+
+    /** 已记过（同一件事，且新说法不比旧的更详细）。 */
+    fun isDup(items: List<MemoryItem>, text: String): Boolean = items.any { sameFact(it.text, text) && !moreDetailed(it.text, text) }
 
     private val NAME = Regex("^(?:我|用户)?(?:叫|的名字是|名字是|名叫)")
     private val DEVICE = Regex("(?:^(?:我|用户)?(?:在用|用|使用)(?:的是)?.{1,30}手机)|(?:手机(?:是|用的是|型号是))")
-    private val LOCATION = Regex("^(?:我|用户)?(?:现在|目前)?(?:住在|住|搬到了?|搬去了?|定居在?|在(?!用|做|想|学|看|写|找|问|考虑|开发|使用))")
+    // 4.0.0 Beta7 第9包（A1）：去掉单独的「在」（「我在减肥」「我在准备考研」不是住址，原来会顶掉「我住在香港」）。
+    private val LOCATION = Regex("^(?:我|用户)?(?:现在|目前)?(?:住在|住(?!院|宿)|搬到了?|搬去了?|定居在?|老家(?:是|在))")
     private val RULE = Regex("^(?:请|你)?(?:以后|之后|今后)(?:都|请|你)?(.+)$")
     private val NEVER = Regex("^(?:请|你)?(?:别|不要)再(.+)$")
 
@@ -98,12 +109,19 @@ object MemoryMerge {
             DEVICE.containsMatchIn(t) -> "device"
             LOCATION.containsMatchIn(t) -> "location"
             else -> (RULE.find(t) ?: NEVER.find(t))?.groupValues?.get(1)
-                ?.replace(Regex("^(?:都|请|你|给我|帮我|也)+"), "")?.let(::key)?.take(4)?.takeIf { it.isNotEmpty() }?.let { "rule:$it" }
+                // A1：「以后…」规则整句（去掉开头的语气词后）相同才算同一条；原来只比前 4 个字，「以后回复我时先给结论」会被「以后回复我时用中文」顶掉。
+                ?.replace(Regex("^(?:都|请|你|给我|帮我|也)+"), "")?.let(::key)?.takeIf { it.isNotEmpty() }?.let { "rule:$it" }
         }
     }
 
     fun merge(items: List<MemoryItem>, item: MemoryItem, now: Long = item.updatedAt): Outcome {
         items.firstOrNull { sameFact(it.text, item.text) }?.let { ex ->
+            if (moreDetailed(ex.text, item.text)) {
+                // A3：更详细的新说法替换旧的（常驻的关于你 / 偏好不会因为这次按「事实」存而降级）。
+                val kind = if (item.kind == MemoryItem.Kind.FACT && ex.kind != MemoryItem.Kind.FACT) ex.kind else item.kind
+                val next = ex.copy(text = item.text, kind = kind, source = item.source, updatedAt = now)
+                return Replaced(items.map { if (it.id == ex.id) next else it }, next, ex)
+            }
             val bumped = ex.copy(updatedAt = now)
             return Duplicate(items.map { if (it.id == ex.id) bumped else it }, bumped)
         }
@@ -129,6 +147,13 @@ class MemoryStore(private val dir: File) {
 
     private val lock = Any()
     private var cache: MemoryFile? = null
+
+    /**
+     * 4.0.0 Beta7 第9包（A6）：有「关于你 / 偏好」条目被删掉或改掉（不含新增）。读一次清零（[consumeFixedChange]），
+     * 调用方据此让已冻结的记忆快照作废、下一条消息重取。
+     */
+    @Volatile private var fixedChanged = false
+    fun consumeFixedChange(): Boolean = synchronized(lock) { fixedChanged.also { fixedChanged = false } }
 
     fun file(): MemoryFile = synchronized(lock) {
         cache ?: load().also { cache = it }
@@ -164,7 +189,11 @@ class MemoryStore(private val dir: File) {
         if (!tmp.renameTo(f)) { f.writeText(tmp.readText(Charsets.UTF_8), Charsets.UTF_8); tmp.delete() }
     }
 
-    private fun save(m: MemoryFile) { write(m); cache = m }
+    private fun save(m: MemoryFile) {
+        val before = cache?.items
+        write(m); cache = m
+        if (before != null && MemoryEpochRule.stale(before, m.items)) fixedChanged = true
+    }
 
     /** Read-modify-write of the item list under one lock (the agent tool, 「记住：…」). */
     fun editItems(op: (List<MemoryItem>) -> ItemsEdit): ItemsEdit = synchronized(lock) {
@@ -216,7 +245,22 @@ class MemoryStore(private val dir: File) {
     fun clear() = synchronized(lock) {
         save(MemoryFile())
         MemoryTarget.entries.forEach { File(dir, it.fileName).delete() }
+        // A6：迁移留下的 USER.md.bak / MEMORY.md.bak、读坏时改名的 memory.json.bad-*、写到一半的 .tmp 一并删掉。
+        dir.listFiles()?.filter { MemoryEpochRule.leftover(it.name) }?.forEach { runCatching { it.delete() } }
     }
+}
+
+/** 4.0.0 Beta7 第9包（A6）：冻结快照何时作废、清空时删哪些残留文件。Pure. */
+object MemoryEpochRule {
+    /** [before] 里某条「关于你 / 偏好」在 [after] 里没了或文字 / 类型变了（只新增不算）。 */
+    fun stale(before: List<MemoryItem>, after: List<MemoryItem>): Boolean {
+        val now = after.associateBy { it.id }
+        return before.any { b -> b.kind != MemoryItem.Kind.FACT && now[b.id].let { a -> a == null || a.text != b.text || a.kind != b.kind } }
+    }
+
+    /** 记忆目录里「清空记忆」要一并删掉的残留文件名。 */
+    fun leftover(name: String): Boolean =
+        name == "USER.md.bak" || name == "MEMORY.md.bak" || name.startsWith(MemoryStore.FILE + ".bad-") || name == MemoryStore.FILE + ".tmp"
 }
 
 /** The adapter: items rendered back into the old two-document text, so injection keeps working. Pure. */

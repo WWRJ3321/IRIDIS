@@ -2,13 +2,18 @@
 # Fetches pinned third-party dependencies that are not on Maven:
 #   - llama.cpp source (built from source by Gradle/CMake into libiris_llama.so)
 #   - sherpa-onnx Android AAR (speech recognition / synthesis / VAD)
-#   - MNN prebuilt static lib for the full flavour (third_party/mnn; ~6 MB tar.gz, SHA-256 pinned).
-#     Pass --build-mnn to compile it from source instead (needs NDK r30, 15-30 min).
+#   - MNN from a pinned source revision (Full, NDK r30). --lite skips MNN.
+#   - --jvm fetches only sherpa-onnx. --llama-only prepares just patched llama.cpp.
 #   - QNN 2.50 C API headers (third_party/qnn-api/include) for libiris_imagegen.so, taken from
 #     Qualcomm's geniex-qairt-plugin repo at a pinned commit (headers only; never committed here).
 # Re-running is safe: existing, verified copies are kept.
 set -eu
 cd "$(dirname "$0")/.."
+
+case "${1:-}" in
+  ""|--jvm|--llama-only|--lite|--build-mnn) ;;
+  *) echo "usage: $0 [--jvm|--llama-only|--lite|--build-mnn]" >&2; exit 2 ;;
+esac
 
 LLAMA_REPO="https://github.com/ggml-org/llama.cpp"
 LLAMA_COMMIT="88405c1afe4557e6e90e078650d94d61a3a568aa"  # b13171 (tag), 2026-12-11 (3.6.2; b12939 = 0df4073 since 3.2.5: MiniCPM5 MoE / minicpm5_moe from b12847; v1.1.0 = 1715275 before)
@@ -16,6 +21,24 @@ LLAMA_COMMIT="88405c1afe4557e6e90e078650d94d61a3a568aa"  # b13171 (tag), 2026-12
 SHERPA_VERSION="1.13.8"
 SHERPA_SHA256="b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471"
 SHERPA_AAR="app/libs/sherpa-onnx-static-link-onnxruntime-${SHERPA_VERSION}.aar"
+
+sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+fetch_sherpa() {
+  if [ -f "$SHERPA_AAR" ] && [ "$(sha "$SHERPA_AAR")" = "$SHERPA_SHA256" ]; then
+    echo "sherpa-onnx: present"
+  else
+    echo "sherpa-onnx: downloading $SHERPA_VERSION"
+    mkdir -p app/libs
+    curl -fL --retry 3 -o "$SHERPA_AAR" \
+      "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-static-link-onnxruntime-${SHERPA_VERSION}.aar"
+    [ "$(sha "$SHERPA_AAR")" = "$SHERPA_SHA256" ] || { echo "sherpa-onnx: checksum mismatch" >&2; exit 1; }
+  fi
+}
+
+if [ "${1:-}" = --jvm ]; then
+  fetch_sherpa
+  exit 0
+fi
 
 if [ -L third_party/llama.cpp ] || [ -f third_party/llama.cpp/CMakeLists.txt ]; then
   echo "llama.cpp: present"
@@ -72,38 +95,20 @@ for p in $PATCHES; do
   fi
 done
 
-sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
-if [ -f "$SHERPA_AAR" ] && [ "$(sha "$SHERPA_AAR")" = "$SHERPA_SHA256" ]; then
-  echo "sherpa-onnx: present"
-else
-  echo "sherpa-onnx: downloading $SHERPA_VERSION"
-  mkdir -p app/libs
-  curl -fL --retry 3 -o "$SHERPA_AAR" \
-    "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${SHERPA_VERSION}/sherpa-onnx-static-link-onnxruntime-${SHERPA_VERSION}.aar"
-  [ "$(sha "$SHERPA_AAR")" = "$SHERPA_SHA256" ] || { echo "sherpa-onnx: checksum mismatch" >&2; exit 1; }
-fi
+if [ "${1:-}" = --llama-only ]; then exit 0; fi
+fetch_sherpa
 
-# ---- MNN prebuilt (full flavour, third_party/mnn) ----
-MNN_COMMIT="9f097c5fdd48e0cac4468d4cc53a828794d96888"
-# v2.0.0-beta release asset is gone (404). mnn.yml publishes the tar to the ci/mnn-out branch; pinned by SHA-256 below.
-# Override with MNN_URL=... (e.g. a release asset) if that branch is ever rebuilt.
-MNN_TAR_SHA256="fede068b24f8ec3059d61a590773eee30686cb381a383c88da65155e8b5acaf9"
-MNN_URL="${MNN_URL:-https://raw.githubusercontent.com/WWRJ3321/IRIDIS/ci/mnn-out/mnn-prebuilt-arm64.tar.gz}"
-if [ "${1:-}" = "--build-mnn" ]; then
-  NDK="${NDK:?set NDK=/path/to/android-ndk-r30}" sh scripts/build-mnn-android.sh
-else
-  if [ -f third_party/mnn/lib/arm64-v8a/libMNN.a ] && grep -q "$MNN_COMMIT" third_party/mnn/VERSION 2>/dev/null; then
-    echo "MNN: present"
+# The old ci/mnn-out binary is not the revision required by the app.
+# Unverified archives never enter the build. Validate even a restored CI cache.
+if [ "${1:-}" != --lite ]; then
+  if [ "${1:-}" != --build-mnn ] && sh scripts/build-mnn-android.sh --check; then
+    echo "MNN: verified local build"
   else
-    echo "MNN: downloading prebuilt ($MNN_COMMIT)"
-    rm -rf third_party/mnn third_party/mnn.tmp
-    curl -fL --retry 3 -o /tmp/mnn-prebuilt.tar.gz "$MNN_URL"
-    [ "$(sha /tmp/mnn-prebuilt.tar.gz)" = "$MNN_TAR_SHA256" ] || { echo "MNN: checksum mismatch" >&2; exit 1; }
-    mkdir -p third_party
-    tar -xzf /tmp/mnn-prebuilt.tar.gz -C third_party
-    grep -q "$MNN_COMMIT" third_party/mnn/VERSION || { echo "MNN: VERSION mismatch" >&2; exit 1; }
+    NDK="${NDK:?set NDK=/path/to/android-ndk-r30, or use --lite for Lite}" sh scripts/build-mnn-android.sh
+    sh scripts/build-mnn-android.sh --check
   fi
 fi
+
 # ---- QNN C API headers (libiris_imagegen.so) ----
 QNN_API_REPO="https://github.com/qualcomm/geniex-qairt-plugin"
 QNN_API_COMMIT="2c3d4fcd2e3c8c917da6308c1459ccf83086b29f"

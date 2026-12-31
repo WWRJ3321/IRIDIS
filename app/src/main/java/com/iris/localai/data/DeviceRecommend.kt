@@ -55,22 +55,15 @@ object DeviceRecommend {
         return listOf(2, 3, 4, 6, 8, 12, 16, 24, 32).firstOrNull { it >= gib } ?: kotlin.math.ceil(gib).toInt()
     }
 
-    /** Catalog id of the recommended chat model; null when RAM is unknown. */
-    fun pickId(totalBytes: Long, chip: Chip): String? {
-        if (totalBytes <= 0) return null
-        val gib = totalBytes.toDouble() / GIB
-        val strong = chip == Chip.FLAGSHIP
-        val weak = chip == Chip.ENTRY
-        val repo = when {
-            gib >= 14.5 && strong -> "Qwen3.5-9B-MNN"
-            gib >= 10.5 && !weak -> "Qwen3.5-4B-MNN"
-            gib >= 7.0 && strong -> "Qwen3.5-4B-MNN"
-            gib >= 7.0 -> "Qwen3.5-2B-MNN"
-            gib >= 5.0 && !weak -> "Qwen3.5-2B-MNN"
-            else -> "Qwen3.5-0.8B-MNN"
-        }
-        return "taobao-mnn/$repo"
-    }
+    /** 4.0.0 Beta2（RJ 12-21）：默认推荐 Spark X2.6 1.7B（Q4_0，约 1 GB，哪台都能跑）+ Gemma 4 E2B（官方 LiteRT）。 */
+    const val SPARK_ID = "bartowski/Spark-X2.6-1.7B-GGUF#Q4_0"
+    const val GEMMA_ID = "litert-community/gemma-4-E2B-it-litert-lm"
+    /** Gemma 4 E2B LiteRT 运行约 3 GB，总内存不到这么多就只推荐 Spark。 */
+    const val GEMMA_MIN_GIB = 5.0
+
+    /** Catalog id of the recommended chat model; null when RAM is unknown. 「开始」按钮下的就是它。 */
+    @Suppress("UNUSED_PARAMETER")
+    fun pickId(totalBytes: Long, chip: Chip): String? = if (totalBytes <= 0) null else SPARK_ID
 
     /** 3.4.2：能流畅跑的运行内存上限（总内存的一部分，按芯片档位：旗舰 40%、中端 / 未知 30%、入门 20%）。 */
     fun budgetBytes(totalBytes: Long, chip: Chip): Long {
@@ -87,12 +80,10 @@ object DeviceRecommend {
 
     fun pick(totalBytes: Long, chip: Chip): RecommendedCatalog.Item? = pickId(totalBytes, chip)?.let(RecommendedCatalog::byId)
 
-    /**
-     * 额外推荐（不替换 [pickId]）：12 GB 机 Gemma 4 19B REAP IQ3_XXS，16 GB 及以上 Q4_0（MoE，建议开专家按需加载）。
-     * 按 [ramGb] 档位判断；入门芯片不推荐。
-     */
+    /** 额外推荐（排在 [pickId] 后）：内存够就加 Gemma 4 E2B（官方 LiteRT）。入门芯片也推荐（E2B 很轻）。 */
     @Suppress("UNUSED_PARAMETER")
-    fun extraIds(totalBytes: Long, chip: Chip): List<String> = emptyList() // r4：REAP 已从推荐移除
+    fun extraIds(totalBytes: Long, chip: Chip): List<String> =
+        if (totalBytes > 0 && totalBytes.toDouble() / GIB >= GEMMA_MIN_GIB) listOf(GEMMA_ID) else emptyList()
 
     fun extras(totalBytes: Long, chip: Chip): List<RecommendedCatalog.Item> = extraIds(totalBytes, chip).mapNotNull(RecommendedCatalog::byId)
 }

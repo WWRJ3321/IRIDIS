@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +55,7 @@ import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import com.iris.localai.ui.theme.softShadow
 import com.iris.localai.ui.theme.clipDraw
+import com.iris.localai.ui.icons.IrisIcons
 
 /*
  * design kit (Kimi-like): floating round buttons and pills with one soft shadow, 20 dp
@@ -184,7 +183,9 @@ fun IrisTopBar(
         // status bar is covered (plus a short fade); content scrolls freely between the pills.
         // 3.0.1 r4 简约曾完全不画遮罩；3.2.3 vc330 改成实心顶栏 + 底边渐隐；
         // 3.2.5：用户觉得那层白色遮罩奇怪，简约恢复为不画任何遮罩，只有返回键和标题胶囊浮在内容上。
-        if (softStyle()) Unit
+        // 4.0.0 Beta6（U2）：柔光加一层极淡的顶部羽化——只盖状态栏 + [SoftTopFadeSpec.EXTRA_DP]，页面底色由实到透明，
+        // 内容滚到返回键和标题胶囊之间不再硬切穿过；不是 3.2.x 那种整条白色遮罩。
+        if (softStyle()) SoftTopFade(c.background)
         else if (LocalSolidBackground.current) Box(Modifier.matchParentSize().background(c.background))
         else Box(
             Modifier.matchParentSize().background(
@@ -201,7 +202,7 @@ fun IrisTopBar(
         ) {
             TitleLoadPill(title, Modifier.padding(top = barPad).padding(horizontal = sideInset).then(titleModifier))
             Row(Modifier.fillMaxWidth().padding(top = barPad), verticalAlignment = Alignment.CenterVertically) {
-                FloatingIconButton(Icons.AutoMirrored.Outlined.ArrowBack, I18n.s(R.string.components_5f4112), onClick = onBack)
+                FloatingIconButton(IrisIcons.ArrowLeft, I18n.s(R.string.components_5f4112), onClick = onBack)
                 Spacer(Modifier.weight(1f))
                 var hasActions by remember { mutableStateOf(false) }
                 CompositionLocalProvider(LocalPressableIconSize provides IrisDimens.floatingButton) {
@@ -223,4 +224,26 @@ fun IrisTopBar(
             }
         }
     }
+}
+
+/** 4.0.0 Beta6（U2）：柔光顶栏下的羽化（纯常量，单测）。 */
+object SoftTopFadeSpec {
+    /** 状态栏以下再延伸这么多（dp）。 */
+    const val EXTRA_DP = 24
+    /** 最上沿的不透明度。 */
+    const val TOP_ALPHA = 0.92f
+}
+
+@Composable
+private fun SoftTopFade(page: androidx.compose.ui.graphics.Color) {
+    Box(
+        Modifier.fillMaxWidth()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to page.copy(alpha = SoftTopFadeSpec.TOP_ALPHA), 0.6f to page.copy(alpha = 0.55f), 1f to page.copy(alpha = 0f),
+                ),
+            )
+            .statusBarsPadding()
+            .height(SoftTopFadeSpec.EXTRA_DP.dp),
+    )
 }

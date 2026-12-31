@@ -64,7 +64,7 @@
 - **记忆与知识库**：记住你的偏好，能引用你的文档，都存在本机
 - **模型下载**：推荐列表、在线搜索，自动挑最快的下载源；也能从文件导入
 - **为手机调校**：发热会自动降速，不用时自动释放内存
-- **更多**：主页可拖动排列、桌面小组件、7 种界面语言、设置导出 / 导入、历史回收站
+- **更多**：主页可拖动排列、桌面小组件、6 种界面语言、设置导出 / 导入、历史回收站
 
 ## 快速开始
 
@@ -110,12 +110,12 @@ curl http://127.0.0.1:8686/v1/chat/completions \
 ## 构建
 
 ```bash
-sh scripts/fetch-deps.sh
+NDK=/path/to/ndk-r30 sh scripts/fetch-deps.sh
 cp local.properties.example local.properties   # 填 sdk.dir / ndk.path
 ./gradlew assembleFullRelease                  # 仅 llama.cpp：assembleLiteRelease
 ```
 
-JDK 17 · Android SDK 36 · NDK r30（full 版需与预编译 MNN 一致；lite 版 r27c 起）· CMake。详见 [docs/BUILD.md](docs/BUILD.md)。
+JDK 17 · Android SDK 36 · NDK r30（full 版需与本地构建 MNN 一致；lite 版 r27c 起）· CMake。详见 [docs/BUILD.md](docs/BUILD.md)。
 
 ## 故事
 
@@ -139,4 +139,4 @@ IRIDIS 官方版只在 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/rele
 
 > AI 输出可能出错，请勿用于医疗、法律、金融等重要决策。智能体可联网、改动工作区文件，GUI 智能体与识屏可读取或操作屏幕，请只对信任的内容开启。
 
-界面语言：简体中文、繁體中文、English、日本語、Deutsch、Español、हिन्दी。
+界面语言：简体中文、繁體中文、English、日本語、Deutsch、Español。

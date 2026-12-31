@@ -20,9 +20,7 @@ import java.util.Locale
  * a stored "ARCHIVE" falls back to [LIST].
  */
 enum class FileViewStyle(val label: String) {
-    LIST(I18n.s(R.string.files_371297)),
-    /** 「卡片」: the pseudo-3D card deck (CardStackFileView, the first 「档案模式」). */
-    CARDS(I18n.s(R.string.files_d87f21));
+    LIST(I18n.s(R.string.files_371297));
 
     companion object {
         fun parse(s: String?): FileViewStyle = entries.firstOrNull { it.name.equals(s?.trim(), ignoreCase = true) } ?: LIST

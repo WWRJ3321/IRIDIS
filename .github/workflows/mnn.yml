@@ -1,6 +1,5 @@
-# 2.4.0: rebuilds the MNN prebuilt (third_party/mnn) that scripts/fetch-deps.sh downloads, because the old
-# release asset (v2.0.0-beta) is gone. Runs on a push to a mnn/** branch; the tar is force-committed to
-# ci/mnn-out (binary only, never merged) and then pinned by a tag + SHA-256 in fetch-deps.sh.
+# Optional reproducible archive for manual distribution. Android CI builds from
+# the same source pin and does not consume a moving branch as a dependency.
 name: mnn
 on:
   push:
@@ -22,7 +21,9 @@ jobs:
           yes | "$SDKM" "$NDKV" > /dev/null
           echo "NDK=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> "$GITHUB_ENV"
       - name: Build MNN
-        run: sh scripts/build-mnn-android.sh
+        run: |
+          sh scripts/build-mnn-android.sh
+          sh scripts/build-mnn-android.sh --check
       - name: Commit tar
         run: |
           tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='2026-01-01' -C third_party -cf - mnn | gzip -n -9 > mnn-prebuilt-arm64.tar.gz

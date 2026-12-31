@@ -1,6 +1,7 @@
 package com.iris.localai.data
 
 import com.iris.localai.engine.llama.MmprojPairing
+import java.io.File
 
 /**
  * a picked folder that holds GGUF files (e.g. LFM3-Omni / WeVisOne-VL = main GGUF + mmproj GGUF).
@@ -32,19 +33,32 @@ object GgufFolder {
     /** True for later shards (-00002-of-…) of a split GGUF. */
     fun isSplitTail(name: String): Boolean = SPLIT.find(name)?.groupValues?.get(1)?.toIntOrNull()?.let { it > 1 } == true
 
-    /**
-     * 3.4.5（C-05）：分卷第一卷 [first]（…-00001-of-0000N.gguf）在 [names] 里的其余分卷（同前缀、同总卷数、第 2..N 卷）。
-     * 不是第一卷 → 空。「直接使用」和模型目录根层的分卷靠它把整模型的大小算全。
-     */
+    /** Validate every index, not just the count. A duplicate or out-of-range shard cannot fill a gap. */
+    fun isCompleteMain(name: String, names: Collection<String>): Boolean {
+        val split = SPLIT.find(name) ?: return name in names
+        val total = split.groupValues[2].toInt()
+        if (split.groupValues[1] != "00001" || total !in 1..names.size || name !in names) return false
+        return splitSiblings(name, names).size == total - 1
+    }
+
+    fun isReadyOnDisk(main: File): Boolean {
+        if (!SPLIT.containsMatchIn(main.name)) return main.isFile && main.canRead() && main.length() > 0L
+        val names = main.parentFile?.listFiles().orEmpty()
+            .filter { it.isFile && it.canRead() && it.length() > 0L }.map { it.name }
+        return isCompleteMain(main.name, names)
+    }
+
+    /** Main shards are never siblings of themselves. Only exact matches of stem and total count. */
     fun splitSiblings(first: String, names: Collection<String>): List<String> {
         val m = SPLIT.find(first) ?: return emptyList()
-        if (m.groupValues[1].toIntOrNull() != 1) return emptyList()
+        if (m.groupValues[1] != "00001") return emptyList()
         val prefix = first.substring(0, m.range.first)
         val total = m.groupValues[2]
         return names.filter { n ->
-            n != first && n.length == first.length && n.startsWith(prefix) &&
-                SPLIT.find(n)?.let { s -> s.range.first == m.range.first && s.groupValues[2] == total && (s.groupValues[1].toIntOrNull() ?: 0) > 1 } == true
-        }.distinct()
+            n.length == first.length && n.startsWith(prefix) &&
+                SPLIT.find(n)?.let { s -> s.range.first == m.range.first && s.groupValues[2] == total &&
+                    s.groupValues[1].toInt() in 2..total.toInt() } == true
+        }.distinctBy { SPLIT.find(it)!!.groupValues[1] }
     }
 
     /** GGUF header (first KBs) of a vision projector: clip.* keys or general.type = "mmproj". */
@@ -67,10 +81,7 @@ object GgufFolder {
             val target = if (proj && !isProjectorFile(n)) "mmproj-$n" else n
             copy[n] = target
             if (proj) projectors += target
-            else {
-                val part = SPLIT.find(n)?.groupValues?.get(1)?.toIntOrNull()
-                if (part == null || part == 1) mains += target
-            }
+            else if (isCompleteMain(n, ggufs)) mains += target
         }
         if (mains.isEmpty()) return null
         val pairs = LinkedHashMap<String, String>()

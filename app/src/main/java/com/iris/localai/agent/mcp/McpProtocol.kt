@@ -296,4 +296,18 @@ object McpCap {
     const val DEFAULT = UNLIMITED
     data class Pick<T>(val injected: List<T>, val dropped: Int)
     fun <T> select(tools: List<T>, cap: Int = DEFAULT): Pick<T> = Pick(tools.take(cap), (tools.size - cap).coerceAtLeast(0))
+
+    /**
+     * 4.0.0 Beta6（A2-a）：恢复 MCP 工具注入上限，按这次回复的上下文长度分档——小窗口的本地模型不再被几十个
+     * MCP 工具说明挤爆提示：≤ 8K 最多 [SMALL] 个、≤ 16K 最多 [MID] 个、更大最多 [LARGE] 个（按服务器、工具顺序取前几个）。
+     */
+    const val SMALL = 6
+    const val MID = 10
+    const val LARGE = 16
+    fun forContext(ctxTokens: Int): Int = when {
+        ctxTokens <= 0 -> SMALL
+        ctxTokens <= 8192 -> SMALL
+        ctxTokens <= 16384 -> MID
+        else -> LARGE
+    }
 }

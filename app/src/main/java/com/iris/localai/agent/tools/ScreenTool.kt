@@ -81,14 +81,25 @@ object ScreenTool : SuspendTool {
 object GuiIntent {
     private const val APPS = "系统设置|设置|微信|支付宝|淘宝|京东|抖音|快手|小红书|美团|饿了么|QQ|微博|B站|哔哩哔哩|高德|百度地图|相册|相机|浏览器|应用商店|网易云|日历|时钟"
     private val PHONE_UI = Regex(
-        "(在|用)手机上|手机上(帮我|给我|替我)|" +
-            "(打开|进入|去)($APPS).{0,24}(把|调|点|发|搜|找|开启|关闭|关掉|设置|设成|切换|改成|播放)|" +
+        // 「能在手机上打开」「在手机上找不到/发热」「用手机上发的」不算
+        "(?<![能会可要])(在|用)手机上(?>帮我|给我|替我|给|把|打开|点开?|发|搜|找|设置|关闭|关掉|开启)(?![不热了的过])|" +
+            "手机上(帮我|给我|替我)|" +
+            "(?<![过回失出])(打开|进入|去)($APPS).{0,24}(把|调|点|发|搜|找|开启|关闭|关掉|设置|设成|切换|改成|播放)|" +
             "(在|用|通过)微信(上|里)?(给|跟|向|和).{1,12}(发|说)|给.{1,12}发(一条|个|条)?(微信|QQ)|" +
             "(在|用|通过)?($APPS)(的|上|里)?.{0,16}(群|聊天|好友)(里|中|上)?.{0,8}(发|说)|" +
             "(在|用|通过)($APPS)(里|上|中)?.{0,20}(发|搜|点|买|下单|播放|关注|评论|点赞|收藏|转账|付款)",
     )
 
-    fun looksLikePhoneTask(text: String): Boolean = text.length <= 200 && PHONE_UI.containsMatchIn(text.trim())
+    /** 问句（以 吗/么/？ 结尾）且不是「帮我/给我/替我/请」开头的，当普通提问 */
+    private val QUESTION_END = Regex("[吗么？?]$")
+    private val ASK_HEAD = Regex("^(帮我|给我|替我|请)")
+
+    fun looksLikePhoneTask(text: String): Boolean {
+        val t = text.trim()
+        if (t.length > 200) return false
+        if (QUESTION_END.containsMatchIn(t) && !ASK_HEAD.containsMatchIn(t)) return false
+        return PHONE_UI.containsMatchIn(t)
+    }
 
     /** prompt-only hint on the newest request when it is a phone-UI task (small models picked `phone` and lost the task). */
     const val HINT = "（这是手机界面操作：调用 screen，task 用用户原话。）"
@@ -100,5 +111,5 @@ object GuiIntent {
         return messages.mapIndexed { idx, m -> if (idx == i) m.copy(content = m.content.trimEnd() + "\n\n" + HINT) else m }
     }
 
-    const val CHAT_NOTICE = "这是操控手机的请求，本条已交给智能体执行（智能体模式未开启）"
+    const val CHAT_NOTICE = "已交给智能体操控手机"
 }

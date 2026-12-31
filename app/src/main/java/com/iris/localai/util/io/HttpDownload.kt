@@ -63,6 +63,7 @@ object HttpDownload {
                 val total = remoteTotal(conn.getHeaderField("Content-Range"), conn.contentLengthLong, resumed, offset)
                 if (total != null && total != expected) throw DownloadSources.SizeMismatch(I18n.s(R.string.util_cb7e72, total, expected))
             }
+            if (resumed) checkRange(conn, base + offset, range?.third ?: (expected - 1), expected.takeIf { range == null })
             RandomAccessFile(part, "rw").use { raf ->
                 var written = if (resumed) offset else 0L // 200 = server ignored Range: start over
                 raf.setLength(written)
@@ -75,6 +76,7 @@ object HttpDownload {
                         currentCoroutineContext().ensureActive()
                         val n = ins.read(buf)
                         if (n < 0) break
+                        if (n > expected - written) throw IOException(I18n.s(R.string.util_8b8d88, written + n, expected, target.name))
                         raf.write(buf, 0, n)
                         written += n
                         if (written - lastReport >= REPORT_EVERY && throttle.ready()) { lastReport = written; onBytes(written) }
@@ -131,6 +133,19 @@ object HttpDownload {
         return contentLength.takeIf { it >= 0 }
     }
 
+    private val byteRange = Regex("""bytes\s+(\d+)-(\d+)/(\d+|\*)""", RegexOption.IGNORE_CASE)
+
+    /** A same-length response from another offset must never be appended to a saved prefix. */
+    internal fun checkRange(conn: HttpURLConnection, first: Long, last: Long, total: Long?) {
+        val fields = byteRange.matchEntire(conn.getHeaderField("Content-Range").orEmpty().trim())?.groupValues
+        val size = fields?.get(3)?.toLongOrNull()
+        if (fields == null || fields[1].toLongOrNull() != first || fields[2].toLongOrNull() != last ||
+            first > last || (fields[3] != "*" && (size == null || size <= last || (total != null && size != total))) ||
+            (conn.contentLengthLong >= 0 && conn.contentLengthLong != last - first + 1)) {
+            throw IOException(I18n.s(R.string.util_7f9f79, conn.url.host))
+        }
+    }
+
     /**
      * GET with manual redirect handling (so a Range header survives cross-host redirects).
      * read timeout = 20 s without bytes (a stall → the caller moves to the next source).
@@ -148,6 +163,7 @@ object HttpDownload {
                 connectTimeout = if (timeoutMs > 0) timeoutMs else 15_000
                 readTimeout = if (timeoutMs > 0) timeoutMs else DownloadSources.STALL_MS
                 setRequestProperty("User-Agent", "IRIS-LocalAI/1.0")
+                setRequestProperty("Accept-Encoding", "identity")
                 if (rangeTo >= 0) setRequestProperty("Range", "bytes=$rangeFrom-$rangeTo")
                 else if (rangeFrom > 0) setRequestProperty("Range", "bytes=$rangeFrom-")
             }

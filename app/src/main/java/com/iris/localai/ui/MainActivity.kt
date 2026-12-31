@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -119,6 +120,12 @@ import kotlinx.coroutines.flow.Flow
 private enum class Route { APPEARANCE, LANGUAGE, CHAT, MODELS, SETTINGS, GENERATION, VOICE, API, ABOUT, DIAGNOSTICS, CONTEXT, PERFORMANCE, TIER_PROFILES, AGENT, MEMORY, BROWSER, FILES, STORAGE, DEVELOPER, IMAGEGEN, APP_FILES, DEV_CONTEXT, DOWNLOAD_MODELS, CHARACTERS,
     /** 上下文、记忆和知识库 › 记忆列表 / 知识库 as real routes (push / pop animation like every subpage). */
     MEMORY_LIST, KNOWLEDGE,
+    /** 4.0.0：设置 › 组件下载 */
+    COMPONENTS,
+    /** 4.0.0 Beta2：工坊 */
+    WORKSHOP,
+    /** 4.0.0 Beta4：工坊 › 小游戏 */
+    MINI_GAMES,
     /** 智能体 › MCP 服务 and 知识库 › 新建/编辑文字 as real routes (the file to edit rides in KbEditorNav). */
     MCP, KB_EDITOR,
     /** 设置 › 下载源 (one setting for every download). */
@@ -185,7 +192,7 @@ class MainActivity : ComponentActivity() {
             val generating by chat.engineBusy.collectAsStateWithLifecycle()
             val streaming = generating != null
             val quality = GlassPolicy.resolve(
-                level = settings.visualEffects.coerceAtLeast(0),
+                level = 2, // 3.7.5（RJ 12-19）：视觉效果选项砍掉，固定最高（省电模式 / 发热时 GlassPolicy 照样降）
                 glassSwitch = !settings.solidBackground,
                 powerSave = powerSave,
                 thermalStatus = thermal,
@@ -193,7 +200,7 @@ class MainActivity : ComponentActivity() {
             )
             IrisTheme(
                 mode = settings.themeMode, glassQuality = quality, reduceMotion = reduceMotion,
-                decorativeMotion = resumed && !streaming && !powerSave && settings.visualEffects != 0,
+                decorativeMotion = resumed && !streaming && !powerSave,
                 palette = IrisPalette.of(settings.themePalette),
                 backdrop = settings.backgroundImage.isNotEmpty() && !settings.solidBackground,
                 solid = settings.solidBackground,
@@ -227,6 +234,11 @@ class MainActivity : ComponentActivity() {
                             kotlinx.coroutines.delay(UpdateNotes.notesDelayMs(splashPlayed = playSplash && !reduceMotion))
                             notesGate = true
                         }
+                        // 4.0.0 Beta1：「V4 更新了」开屏要不要放（放的时候主页在后面模糊）
+                        var v4Done by rememberSaveable(settings.notesSeen) { mutableStateOf(false) } // 设置里「重看 V4 开屏」会把 notesSeen 退回去
+                        val v4Up = notesUp && !splashShowing && !v4Done && com.iris.localai.ui.v4.V4Intro.shouldShow(settings.notesSeen, BuildConfig.VERSION_NAME)
+                        val v4Blur by androidx.compose.animation.core.animateDpAsState(if (v4Up && !reduceMotion) 28.dp else 0.dp, androidx.compose.animation.core.tween(520), label = "v4Blur")
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().then(if (v4Blur > 0.dp) Modifier.blur(v4Blur) else Modifier)) {
                         // 新手引导 (spotlight tour): once after the welcome; replayable from 设置 › 关于与调试 › 新手引导.
                         AppNavigation(
                             chat,
@@ -234,7 +246,10 @@ class MainActivity : ComponentActivity() {
                             tourSteps = TourLogic.steps(tourMode),
                             // 全新安装引导结束时记为已看过本版「此次更新」，不紧接着再弹
                             onTourDone = { container.settings.update { it.copy(tour253Done = true, tour370Done = true).let { n -> n.copy(notesSeen = n.notesSeen.ifEmpty { BuildConfig.VERSION_NAME }) } } },
+                            // 4000049：2027 彩蛋等 V4 开屏、此次更新、导览询问、导览都结束后再弹
+                            eggAllowed = com.iris.localai.ui.v4.V4YearEgg.othersClear(v4Up, notesUp, askTour, tourUp),
                         )
+                        }
                         if (askTour) com.iris.localai.ui.components.IrisDialog(
                             onDismiss = {},
                             title = I18n.s(R.string.b374_tour_ask),
@@ -247,8 +262,17 @@ class MainActivity : ComponentActivity() {
                         }
                         // 3.2.3 vc330：启动时自动检查更新（每 24 小时最多一次，失败不出声）
                         com.iris.localai.ui.settings.AutoUpdatePrompt()
+                        // 4.0.0 Beta1（RJ 12-20）：圣诞彩蛋——12-23～12-26 主页飘一阵雪（开屏放完后，不挡点击）
+                        // 4.0.0 Beta4 第3包：雪不再盖在整个 App 最上面，这里只决定下不下；画在对话页内容层里
+                        // （消息之上，输入框、顶栏、侧边栏和它的遮罩之下），见 ChatScreen「下雪图层」。
+                        val snowOn = !splashShowing && !reduceMotion && !powerSave && com.iris.localai.ui.v4.ChristmasSnow.active(java.time.LocalDate.now())
+                        androidx.compose.runtime.SideEffect { com.iris.localai.ui.v4.SnowGate.on = snowOn }
+                        // 4.0.0 Beta1：从 3.x 升上来第一次打开，先放「V4 更新了」卡片开屏，点进入后再弹「此次更新」
+                        if (v4Up) {
+                            com.iris.localai.ui.v4.V4IntroScreen(settings.notesSeen, UpdateNotes.strip(BuildConfig.VERSION_NAME)) { v4Done = true }
+                        }
                         // 升级后首次打开弹一次「此次更新」
-                        if (notesUp && notesGate) {
+                        if (notesUp && notesGate && !v4Up) {
                             UpdateNotesSheet(BuildConfig.VERSION_NAME, history = false) {
                                 container.settings.update { it.copy(notesSeen = BuildConfig.VERSION_NAME) }
                             }
@@ -273,6 +297,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: android.content.Intent?) {
         // 3.0：桌面快捷方式 / 小组件 / 悬浮窗
         intent?.getStringExtra(QuickNav.EXTRA)?.let { a -> intent.removeExtra(QuickNav.EXTRA); QuickNav.open(a); return }
+        intent?.getStringExtra(QuickNav.EXTRA_PAGE)?.let { p -> intent.removeExtra(QuickNav.EXTRA_PAGE); QuickNav.openPage(p); return }
         if (intent?.getStringExtra(com.iris.localai.service.ImageGenJobService.EXTRA_OPEN) == com.iris.localai.service.ImageGenJobService.OPEN_IMAGEGEN) {
             intent.removeExtra(com.iris.localai.service.ImageGenJobService.EXTRA_OPEN)
             com.iris.localai.service.ImageGenMonitor.requestOpen()
@@ -346,7 +371,7 @@ private fun CrashExportButton() {
 }
 
 @Composable
-private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSteps: List<com.iris.localai.ui.tour.TourStep> = com.iris.localai.ui.tour.TourSteps.ALL, onTourDone: () -> Unit = {}) {
+private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSteps: List<com.iris.localai.ui.tour.TourStep> = com.iris.localai.ui.tour.TourSteps.ALL, onTourDone: () -> Unit = {}, eggAllowed: Boolean = false) {
     var stack by rememberSaveable { mutableStateOf(listOf(Route.CHAT.name)) }
     fun push(r: Route) { if (stack.last() != r.name) stack = stack + r.name }
     fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
@@ -376,6 +401,8 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
             QuickNav.VOICE -> stack = listOf(Route.CHAT.name)
             QuickNav.IMAGEGEN -> push(Route.IMAGEGEN)
             QuickNav.TOOLBOX -> push(Route.TOOLBOX)
+            QuickNav.VOICE_PAGE -> push(Route.VOICE)
+            QuickNav.TRANSLATE_PAGE -> push(Route.TRANSLATE)
         }
     }
     val appSettings by chat.settings.collectAsStateWithLifecycle()
@@ -473,6 +500,12 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
         },
     )
     if (tour.active) TourOverlay(tour, navigate = ::tourNavigate)
+    // 4.0.0 Beta2：装着旧版组件时，回到对话页提示一次更新
+    if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.settings.ComponentUpdatePrompt()
+    // 4.0.0 Beta3：缺组件弹窗在哪个页面都要能弹（语音、LiteRT 模型、NPU 可能在别的页触发）
+    if (!tour.active) com.iris.localai.ui.settings.ComponentMissingPrompt()
+    // 4.0.0 Beta3：2027 年还在用 V4 的新年彩蛋（只弹一次）
+    if (eggAllowed && !tour.active && top == Route.CHAT.name) com.iris.localai.ui.v4.V4YearEggPrompt()
     }
     }
 }
@@ -506,7 +539,17 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
             onOpenCharacters = { push(Route.CHARACTERS) },
             onOpenToolbox = { push(Route.TOOLBOX) },
             onOpenPerformance = { push(Route.PERFORMANCE) },
+            onOpenWorkshop = { push(Route.WORKSHOP) },
         )
+        // 4.0.0 Beta2：工坊（第二主页），入口是侧边栏监控卡后面叠着的那张
+        Route.WORKSHOP -> com.iris.localai.ui.v4.WorkshopScreen(
+                chat, onBack = pop,
+                onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenModels = { push(Route.MODELS) },
+                onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenPerformance = { push(Route.PERFORMANCE) },
+                onOpenMemory = { push(Route.MEMORY_LIST) },
+                onOpenGames = { push(Route.MINI_GAMES) },
+            )
+        Route.MINI_GAMES -> com.iris.localai.ui.v4.MiniGamesScreen(onBack = pop)
         // 角色卡: tap a card = new chat with it, back on the chat screen
         Route.CHARACTERS -> CharactersPage(onBack = pop, onStartChat = { id -> chat.startCharacterChat(id); home() })
         Route.IMAGEGEN -> ImageGenScreen(onBack = pop, onSendToChat = { path -> chat.attachGeneratedImage(path); pop() })
@@ -514,11 +557,14 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
         Route.MODELS -> ModelsScreen(onBack = pop, settingsVm = settingsVm, onOpenDownload = { push(Route.DOWNLOAD_MODELS) }, onOpenGuide = { push(Route.MODEL_GUIDE) }, onOpenSource = { push(Route.DOWNLOAD_SOURCE) })
         Route.MODEL_GUIDE -> ModelGuidePage(onBack = pop)
         // C: full 下载模型 page; 「试一试」 puts the demo prompt into the chat input
-        Route.DOWNLOAD_MODELS -> DownloadModelsScreen(onBack = pop, onTryPrompt = { p -> chat.setDraft(p); home() })
+        Route.DOWNLOAD_MODELS -> DownloadModelsScreen(onBack = pop, onTryPrompt = { p -> chat.setDraft(p); home() },
+            // 4.0.0 Beta4：底部快捷入口 → 各自页面下载
+            onOpenSection = { sec -> push(downloadShortcutRoute(sec)) })
         Route.APPEARANCE -> AppearancePage(settingsVm, onBack = pop)
         Route.LANGUAGE -> LanguagePage(onBack = pop)
         Route.DOWNLOAD_SOURCE -> DownloadSourcePage(settingsVm, onBack = pop)
         Route.REMOTE_MODELS -> com.iris.localai.ui.settings.RemoteModelsPage(onBack = pop)
+        Route.COMPONENTS -> com.iris.localai.ui.settings.ComponentsPage(onBack = pop)
         Route.SETTINGS -> SettingsHome(
             settingsVm, onBack = pop,
             onOpen = { p -> push(routeOf(p)) },
@@ -569,6 +615,15 @@ private fun Screen(r: Route, chat: ChatViewModel, settingsVm: SettingsViewModel,
     }
 }
 
+/** 4.0.0 Beta4：下载页快捷入口 → 该类模型的下载页（语音 / 翻译 / 生图 / 知识库）。 */
+private fun downloadShortcutRoute(s: com.iris.localai.data.RecommendedCatalog.Section): Route = when (s) {
+    com.iris.localai.data.RecommendedCatalog.Section.SPEECH -> Route.VOICE
+    com.iris.localai.data.RecommendedCatalog.Section.TRANSLATE -> Route.TRANSLATE
+    com.iris.localai.data.RecommendedCatalog.Section.IMAGE -> Route.IMAGEGEN
+    com.iris.localai.data.RecommendedCatalog.Section.EMBED -> Route.KNOWLEDGE
+    else -> Route.DOWNLOAD_MODELS
+}
+
 private fun routeOf(p: SettingsPage): Route = when (p) {
     SettingsPage.APPEARANCE -> Route.APPEARANCE
     SettingsPage.LANGUAGE -> Route.LANGUAGE
@@ -593,6 +648,8 @@ private fun routeOf(p: SettingsPage): Route = when (p) {
     SettingsPage.LAYOUT -> Route.LAYOUT
     SettingsPage.TRANSLATE -> Route.TRANSLATE
     SettingsPage.IMAGEGEN -> Route.IMAGEGEN
+    SettingsPage.COMPONENTS -> Route.COMPONENTS
+    SettingsPage.WORKSHOP -> Route.WORKSHOP
 }
 
 /** System "remove animations" switch, re-read whenever the app comes back to the foreground. */

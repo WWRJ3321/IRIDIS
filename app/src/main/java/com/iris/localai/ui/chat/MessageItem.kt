@@ -50,18 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,8 +101,8 @@ import java.util.Locale
 fun UserMessage(
     message: ChatMessage,
     onEdit: () -> Unit,
-    /** 2.0.x: 「记住这条」 (null = hidden). */
-    onRemember: (() -> Unit)? = null,
+    /** 4000045（#43）：单击气泡 = 编辑后重新发送（null = 单击不做事，如生成中）。长按菜单照旧。 */
+    onTap: (() -> Unit)? = null,
     /** 2.0.x: ‹ › between the versions of this message (and the conversation that followed each). */
     onSwitchVersion: (Int) -> Unit = {},
     /** 「删除」 (null = hidden). */
@@ -145,7 +133,7 @@ fun UserMessage(
                 .background(c.surfaceVariant, IrisRadius.bubbleShape)
                 .combinedClickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, // r4：长按不再留大圆水波影子
-                    onClick = {}, onLongClick = {
+                    onClick = { onTap?.invoke() }, onLongClick = {
                     haptics.perform(FeedbackEvent.LONG_PRESS); menu = true
                 })
                 .padding(horizontal = IrisDimens.space16, vertical = IrisSpace.S),
@@ -156,12 +144,12 @@ fun UserMessage(
         VersionSwitcher(message, onSwitchVersion)
       }
         IrisMenu(menu, { menu = false }) {
-            IrisMenuItem(I18n.s(R.string.ui_79d3ab), Icons.Outlined.ContentCopy) { clipboard.setText(AnnotatedString(message.content)); menu = false }
+            IrisMenuItem(I18n.s(R.string.ui_79d3ab), IrisIcons.Copy) { clipboard.setText(AnnotatedString(message.content)); menu = false }
             IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { menu = false; translator.translateMessage(message.id, message.content) }
             LocalSelectionActions.current?.onSelectText?.let { open -> IrisMenuItem(I18n.s(R.string.sel335_title), IrisIcons.Copy) { menu = false; open(message.content) } }
-            IrisMenuItem(I18n.s(R.string.chat_27a36e), Icons.Outlined.Edit) { menu = false; onEdit() }
-            if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { menu = false; onRemember() }
-            if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), Icons.Outlined.DeleteOutline, destructive = true) { menu = false; onDelete() }
+            IrisMenuItem(I18n.s(R.string.chat_27a36e), IrisIcons.Edit) { menu = false; onEdit() }
+            // 4000045（RJ）：用户消息长按菜单去掉「记住这条」
+            if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), IrisIcons.Trash, destructive = true) { menu = false; onDelete() }
         }
     }
 }
@@ -247,7 +235,7 @@ fun AssistantMessage(
         }
         message.error?.let { err ->
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                Icon(Icons.Outlined.ErrorOutline, null, tint = c.danger, modifier = Modifier.padding(top = IrisDimens.space2).size(18.dp))
+                Icon(IrisIcons.Error, null, tint = c.danger, modifier = Modifier.padding(top = IrisDimens.space2).size(18.dp))
                 MessageSelection { Text(err, style = IrisType.secondary, color = c.danger) }
             }
         }
@@ -374,8 +362,8 @@ private fun ActionRow(
             if (message.kbRefs > 0 && message.kbSources.isEmpty() && KbPrompt.citesAny(message.content, message.kbRefs)) add(KbPrompt.chip(message.kbRefs))
             if (message.interrupted) add(I18n.s(R.string.chat_829778))
             // Measured for this reply on the device: output speed (first char → end) and total time.
-            ReplySpeed.format(message.outputChars, message.outputMs, message.totalMs,
-                message.stats?.takeIf { it.generatedTokens >= 8 && it.generateMs >= 300 }?.tokensPerSecond ?: 0f)?.let { add(it) }
+            // 3.7.8（RJ 12-20）：只留 tok/s，去掉字/秒和用时
+            ReplySpeed.tokOnly(message.stats?.takeIf { it.generatedTokens >= 8 && it.generateMs >= 300 }?.tokensPerSecond ?: 0f)?.let { add(it) }
         }.joinToString(" · ")
     }
     // Icons sit flush with the text column: the first button's ripple starts at the text edge.
@@ -383,15 +371,17 @@ private fun ActionRow(
     androidx.compose.foundation.layout.FlowRow(modifier = Modifier.fillMaxWidth()) {
         val iconSize = ActionIcons.SIZE_DP.dp // 3.1.1: one size, one stroke (IrisIcons) for every action
         val btn = ActionIcons.BUTTON_DP.dp
-        PressableIcon(
+        // 4.0.0 Beta8：没正文（只报错）时不显示复制和朗读，只留重新生成等能恢复的动作
+        val hasText = answer.isNotBlank()
+        if (hasText) PressableIcon(
             if (copied) IrisIcons.Check else IrisIcons.Copy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.ui_79d3ab),
             size = btn, iconSize = iconSize, tint = c.glyph, haptic = true,
         ) { clipboard.setText(AnnotatedString(answer)); copied = true }
         if (isLast) {
-            PressableIcon(IrisIcons.Retry, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
+            PressableIcon(IrisIcons.Reload, I18n.s(R.string.chat_a7c232), size = btn, iconSize = iconSize, tint = c.glyph, onClick = onRegenerate)
         }
-        PressableIcon(
-            if (speaking) IrisIcons.StopSpeak else IrisIcons.Speaker,
+        if (hasText || speaking) PressableIcon(
+            if (speaking) IrisIcons.StopCircle else IrisIcons.Speaker,
             if (speaking) I18n.s(R.string.chat_b9082b) else I18n.s(R.string.chat_f9ab1f),
             size = btn, iconSize = iconSize, tint = if (speaking) c.text else c.glyph,
             modifier = Modifier.pulse(speaking, min = 0.55f),
@@ -412,7 +402,7 @@ private fun ActionRow(
                     if (onEdit != null) IrisMenuItem(VersionText.EDIT_REPLY, IrisIcons.Edit) { overflow = false; onEdit() }
                     if (onRemember != null) IrisMenuItem(VersionText.REMEMBER, IrisIcons.Memory) { overflow = false; onRemember() }
                     if (onShowPrompt != null) IrisMenuItem(ActionRowText.SHOW_PROMPT, IrisIcons.Prompt) { overflow = false; onShowPrompt() }
-                    if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), Icons.Outlined.DeleteOutline, destructive = true) { overflow = false; onDelete() }
+                    if (onDelete != null) IrisMenuItem(I18n.s(R.string.del244_delete), IrisIcons.Trash, destructive = true) { overflow = false; onDelete() }
                 }
             }
         }
@@ -496,10 +486,10 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
                 modifier = Modifier
                     .padding(start = IrisDimens.space6, top = IrisDimens.space4)
                     .drawBehind {
-                        val w = IrisDimens.space2.toPx()
+                        val w = com.iris.localai.ui.theme.IrisStroke.Medium.toPx() // Beta6（U3）：竖线 4 dp → 2 dp 圆头
                         drawRoundRect(line, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
                     }
-                    .padding(start = IrisDimens.space2 + IrisDimens.space12),
+                    .padding(start = com.iris.localai.ui.theme.IrisStroke.Medium + IrisDimens.space12),
             )
         }
     }
@@ -632,9 +622,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlanet(
 
 /** 3.1.1 消息里的小图标统一尺寸。 */
 object ActionIcons {
-    const val SIZE_DP = 18
+    const val SIZE_DP = 20 // 3.7.8（RJ 12-20）：稍微放大一点（18 → 20）
     /** 3.3.5：操作按钮触控区（原 40 dp，收紧防小屏超宽）。 */
-    const val BUTTON_DP = 36
+    const val BUTTON_DP = 38 // 3.7.8：36 → 38
     /** 一行放下 [count] 个按钮所需宽度（dp）。 */
     fun rowWidthDp(count: Int): Int = BUTTON_DP * count
 }
@@ -771,7 +761,7 @@ private fun MemorySuggestionChip(text: String, onAccept: () -> Unit, onDismiss: 
             MemoryChipText.label(text), style = IrisType.secondary, color = c.onAccentContainer, maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
         )
-        PressableIcon(Icons.Outlined.Close, MemoryChipText.DISMISS, size = 32.dp, iconSize = 16.dp, tint = c.onAccentContainer, onClick = onDismiss)
+        PressableIcon(IrisIcons.Close, MemoryChipText.DISMISS, size = 32.dp, iconSize = 16.dp, tint = c.onAccentContainer, onClick = onDismiss)
     }
 }
 
@@ -807,7 +797,7 @@ private fun SourceFold(count: Int, content: @Composable () -> Unit) {
         ) {
             Text("${I18n.s(R.string.chat_26ca20)} · $count", style = IrisType.caption, color = c.textSecondary, maxLines = 1)
             Icon(
-                Icons.Outlined.KeyboardArrowDown, null, tint = c.textTertiary,
+                IrisIcons.ChevronDown, null, tint = c.textTertiary,
                 modifier = Modifier.padding(start = 2.dp).size(16.dp).graphicsLayer { rotationZ = turn },
             )
         }
@@ -846,7 +836,7 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
     SourceFold(sources.size) {
         sources.forEach { label ->
             val n = all.indexOf(label) + 1
-            SourceLine(if (n > 0) "$n" else "·", label, null) { open = label }
+            SourceLine(if (n > 0) "$n" else "·", KbSource.display(label), null) { open = label }
         }
     }
     open?.let { label ->
@@ -857,7 +847,7 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
             }
         }
         IrisDialog(
-            onDismiss = { open = null }, title = label, confirmText = I18n.s(R.string.ui_b15d91), onConfirm = { open = null }, dismissText = null,
+            onDismiss = { open = null }, title = KbSource.display(label), confirmText = I18n.s(R.string.ui_b15d91), onConfirm = { open = null }, dismissText = null,
         ) {
             androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 360.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 Text(

@@ -22,7 +22,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,15 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -122,7 +112,7 @@ object AgentText {
         "web_search" to "搜网页和新闻",
         "web_fetch" to "打开网页读文字",
         "browser" to "在内置浏览器里点击、输入",
-        "screen" to "看屏幕、代你点按（需无障碍）",
+        "screen" to "看屏幕、代你点按",
         "skill" to "按需读取技能说明",
         "generate_image" to "本机生图，存到工作区",
         "phone" to "闹钟、日历、打开 App 等手机操作",
@@ -133,11 +123,17 @@ object AgentText {
         // 3.7.1：新工具的说明走六语文案
         com.iris.localai.agent.tools.WebTool.name -> I18n.s(R.string.b371_tool_web_sub)
         com.iris.localai.agent.tools.CalculatorTool.name -> I18n.s(R.string.b371_tool_calc_sub)
+        com.iris.localai.agent.tools.SearchKnowledgeTool.name -> I18n.s(R.string.b404_tool_kb_short)
         else -> SHORT[tool.name]?.takeIf { I18n.uiLang() == "zh-CN" } ?: tool.description
     }
     fun listedTools(): List<AgentTool> = AgentTools.all.filter { t ->
         FILE_TOOLS.none { it.name == t.name } && t.name != MemoryTool.name && t.name != ActivateTool.name
-    }
+    } + AgentTools.onDemand // 4.0.0 Beta4：检索知识库（知识库有文件且「应用知识库」开着时才给模型）
+    /** 4.0.0 Beta4：设置里的工具名；检索知识库走六语文案，其余沿用 [AgentTool.label]。 */
+    fun label(tool: AgentTool): String =
+        if (tool.name == com.iris.localai.agent.tools.SearchKnowledgeTool.name) I18n.s(R.string.b404_tool_kb) else tool.label
+    fun subtitle(tool: AgentTool): String? =
+        if (tool.name == com.iris.localai.agent.tools.SearchKnowledgeTool.name) I18n.s(R.string.b404_tool_kb_sub) else null
     /** 3.7.3：设置里逐个开关的行数（文件五件套算一行）。 */
     fun rows(): List<String> = listOf("files") + listedTools().map { it.name }
     /** 已开几行。 */
@@ -284,7 +280,7 @@ fun AgentSettingsPage(
                     com.iris.localai.ui.components.SheetHeader(I18n.s(R.string.b373_tool_each))
                     SwitchRow(AgentText.FILES_LABEL, AgentText.filesOn(s)) { v -> agent.settings.update { AgentText.withFilesOn(it, v) } }
                     AgentText.listedTools().forEach { tool ->
-                        SwitchRow(tool.label, s.isEnabled(tool)) { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } }
+                        SwitchRow(AgentText.label(tool), s.isEnabled(tool), subtitle = AgentText.subtitle(tool)) { v -> agent.settings.update { it.copy(enabled = it.enabled + (tool.name to v)) } }
                     }
                 }
             }
@@ -405,12 +401,12 @@ fun AgentSettingsPage(
                 }
                 Divider()
                 SettingsRow(
-                    I18n.s(R.string.agent_e9f3fb), icon = Icons.AutoMirrored.Outlined.Undo,
+                    I18n.s(R.string.agent_e9f3fb), icon = IrisIcons.Undo,
                     subtitle = undoInfo.second?.let { I18n.s(R.string.agent_506e19, it, undoInfo.first) } ?: I18n.s(R.string.agent_40caf8),
                     enabled = undoInfo.first > 0,
                     onClick = {
                         scope.launch {
-                            message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
+                            message = withContext(Dispatchers.IO) { runCatching { agent.undo.undoLast(agent.sandbox, agent.externalFiles()) }.getOrElse { I18n.s(R.string.agent_6336b9, it.message) } } ?: I18n.s(R.string.agent_40caf8)
                             agent.changed()
                         }
                     },

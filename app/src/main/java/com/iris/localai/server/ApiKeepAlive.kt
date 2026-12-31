@@ -22,7 +22,7 @@ object ApiKeepAlive {
     const val EVERY_MS = 8_000L
 
     /** Runs [block]; null when it failed after the head was committed (the error JSON was already written). */
-    suspend fun <T> run(res: HttpResponder, block: suspend () -> T): T? = coroutineScope {
+    suspend fun <T> run(res: HttpResponder, path: String = "/v1/chat/completions", block: suspend () -> T): T? = coroutineScope {
         val beat = launch(Dispatchers.IO) {
             delay(FIRST_MS)
             res.startStream("application/json; charset=utf-8")
@@ -35,13 +35,10 @@ object ApiKeepAlive {
         } catch (e: Exception) {
             beat.cancelAndJoin()
             if (!res.committed) throw e
-            runCatching { res.chunk(errorBody(e.message ?: e.javaClass.simpleName)) }
+            runCatching { res.chunk(HttpServer.errorBody(path, (e as? HttpError)?.status ?: 500, e.message ?: e.javaClass.simpleName)) }
             null
         } finally {
             beat.cancelAndJoin()
         }
     }
-
-    fun errorBody(message: String): String =
-        """{"error":{"message":${HttpServer.jsonString(message)},"type":"server_error"}}"""
 }

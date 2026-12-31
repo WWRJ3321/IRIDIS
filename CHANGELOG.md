@@ -2,6 +2,111 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 4.0.0
+
+- 4000056（正式版第3包）：设置页去掉「重看 V4 开屏」（v4i_replay，六语言字符串一并删），V4 开屏仍按版本自动弹一次。V4000056Test。
+- 4000055（正式版第2包）：「更新历史」把 Beta1–Beta8 合并进 4.0.0 一条，精简为 9 项（r400_n1–n9，删 r400_n10–n12 与各测试版说明字符串）；设置与工坊去掉「预览圣诞雪」（SnowPreview 一并删除）；V4 开屏卡片六行改为全新外观、同声翻译、语音输入自动整理、长任务模式、老芯片 GGUF、工坊，不再写「版本开屏」和小游戏。「重看 V4 开屏」暂留，发布前关。V4000055Test。
+- 4000054（正式版）：versionName 改为「4.0.0」；「此次更新」首条为 4.0.0 汇总（r400_n1–n12，六种语言），从 3.x 升级的用户看到 Beta1–Beta8 的主要变化。功能与 Beta8 第3包（4000053）相同。V4000054Test。
+
+## 4.0.0 Beta8
+
+- 4000053（Beta8 第3包）：按外部《Beta7 实用性改进报告·第二版》修 5 处。autoTitle 在无痕对话直接返回；只改字保存（改回复 / 编辑用户消息）不再问通知和后台运行；没正文的回复（只有错误）不显示复制、朗读；工具箱「找文件」空结果改用 b8_fl_noname（v30_fl_nothing 仍给识屏用）；文本附件被截短时卡片上显示 b8_att_partial。V4000053Test。
+- 4000052（Beta8 第2包）：按外部《Beta7 实用性改进报告》修 5 个断点。发送：EngineManager.nothingToLoad（扫描过目录、没在加载、无默认 / 上次 / 刚下载的模型）时 ChatViewModel.send 拒收，提示 b8_need_model，字与附件留在输入框；「记住：」「打开某应用」、对话模式手机快捷指令不受影响；通知 / 后台运行授权改为消息真的收下后才问。推荐：内存提示非「够用」时不标「适合你的手机」，首推标题改「推荐模型」。旧模型提示：IrisApp 首次启动记下 下载/IRIDIS/models 是否已存在（LostModelsHint.recordFirstLaunch），本次安装自己建的目录不再误报。工具箱语音转文本：没装识别模型时按钮为「先下载语音识别模型」，点了去下载页，不录音、不要麦克风。下载页：通知权限改为第一次点下载时问。V4000052Test。
+- 4000051（Beta8，最后一个测试版）：按问卷反馈修。悬浮菜单与悬浮面板改用 BackLayout，拿到焦点时返回键先关自己，不穿透到下层应用（菜单改为 FLAG_NOT_TOUCH_MODAL 可取焦点，点外面照旧收起）。悬浮球新增「闲置时不透明度」（floatAlpha，20–100%，默认 60% 同原来贴边时），不贴边时闲置也按它变淡。更新说明加 4.0.0 Beta8。V4000051Test；旧版本测试的版本名断言放宽到 Beta7/Beta8。
+
+## 4.0.0 Beta7
+
+- 4000050（Beta7 第11包）：并入外部 Beta7 复核修复（fix/beta7-review，基线 4000049）。备份：恢复改事务式（RestoreTransaction），替换前保留旧数据并记录进度，任一步失败或中途退出都回滚，恢复后自动重启；按备份里的偏好选工作区目标，私有与下载目录互相恢复都对；旧备份缺技能或记忆时按实际内容提示。撤销按操作分组，空目录、500 个文件、进程重建后都能撤销。知识库：授权目录导入重名分配并核对文档身份，索引暂时读取失败可重试，分块不切断 emoji 等 Unicode。会话：删末条消息同步历史检索，来源、引用数、记忆建议随回复版本保存。下载：刷新保留已下部分，续传校验偏移，错位响应不覆盖。引擎与 API：切换引擎按请求取消，Edge0 慢消费不丢字，API 优先完整模型 ID、统一异常终止与错误结构，LiteRT 上下文检查抽成 LiteRtCtxGuard（Lite 可编译）。生图按任务区分回调；合并字幕、英文听写词间空格、流式翻译重复前缀修复；生图模型说明与内存提示进多语言资源。构建：Lite 不打包 MNN 桥、lint 用 ASM 9.8、MNN 固定版本，CI 改 Full/Lite 双变体。Beta7ReviewRegressionTest。
+- 4000049（Beta7 第10包）：按 12-28 全面审查修 P0 与小改动 P1。智能体：web / web_search 带 url / link / href / save 时不再用用户整句补 query；generate_image(list_tags=true) 不补 prompt；send_file 位置参数读成 path；GuiIntent 收紧（「能 / 会 / 可 / 要」后的动词、问句结尾、超长句不算操控手机）。备份：恢复逐文件兜底（Backup.restoreChecked / After），部分失败提示后重启，全部失败不重启；旧备份 files/memory 写回当前记忆目录，两份以 config/memory 为准。LiteRT：复用会话按 max(估算, getTokenCount + 末条) 计预算，图片每张按 300 token，快满时按历史重建；主动停返回 CONTEXT_FULL 保留已写内容。小游戏：没写到 </html> 不保存并说明原因；沙箱注入内存版 localStorage / sessionStorage。生图撤销换模型只退模型、步数、CFG、尺寸，开始生成清快照。2027 彩蛋等开屏、更新说明、导览结束且首次安装早于 2027-01-01 才弹。切换对话退出编辑并放回草稿；存进小游戏改 IO 线程、5 MB 上限。知识库满后先提示「只收录了前一部分」；语音也拍记忆快照。排队提示、后台忙提示、缺组件提示、加载保活通知、思考提示、温度提示、语音固定句改资源字符串（API 返回统一英文）。平台无关：脚本与测试去掉写死的本机路径，.gitignore 补构建目录与杂项。V4000049AgentTest / DataTest / UiTest / EngineTest。
+- 4000048（Beta7 第9包）：记忆与知识库修复（只修 bug，不改界面、开关与存储格式）。A1 槽位规则收紧：住址只认「住在 / 住 / 搬到 / 搬去 / 定居 / 老家是」（去掉单独的「在」，「我在减肥」不再顶掉「我住在香港」）；「以后…」规则整句相同才算同一条（原来只比前 4 字）。A2「记住：…」与 memory 工具不写 target 时按内容判类型（MemorySuggest.classify：身份 / 过敏忌口 → 关于你，喜好与「以后…」→ 偏好，其余 → 事实），确认文案分「之后每次对话都会参考 / 聊到相关话题时会参考」。A3 新说法是旧说法的更详细版本（包含且更长、无否定）→ 更新而非「已记过」（MemoryMerge.moreDetailed）。A4「相关记忆」块只留最近 2 条用户消息、跨轮去重、每轮最多 3 条（MemoryTurns）。A5 事实召回加覆盖度门槛（≥2 个词，或问题里的整词原样出现；MemoryRecall.covers）。A6 删 / 改「关于你 / 偏好」后记忆 epoch+1，冻结快照下一条消息重取；清空记忆一并删 USER.md.bak / MEMORY.md.bak / memory.json.bad-* / .tmp。A7 补向量改每 1000 段或 30 秒整文件存一次（KbVecSave），在锁里拷贝、出锁写盘；补向量协程兜底异常（含内存不够）只标失败；知识库总段数上限 2 万段（KbCap，超出的新文件只收录前一部分）。A8 删知识库文件 / 文件夹后立即清理不再用的向量（KbSemantic.prune，知识库空了删向量文件）。A9 混合检索：余弦前 2 名且 ≥ 门槛 + 0.2 的段关键词没命中也放行。A10 出处「第 N 段」、「引用 N 段知识库」、智能体记忆确认框改资源字符串（不再露出 USER.md）。A11 记忆放在公共下载目录时设置页横幅改说「其他应用可能读到」。A12 PDF / EPUB / Office 超页数或字数时也标「只收录了前一部分」（KbFormats.extract）。V4000048Test。
+- 4000047（Beta7 第8包）：工坊点子（如「解释代码」，提示词结尾带换行）放进输入框后，删光看得见的字常留下一个换行：字不算空 → 不显示占位、工具排不收、框按两行算高，发送键却按「没字」显示语音，看着就是空框撑高回不来（RJ 12-27 截图）。输入框只剩换行 / 零宽等看不见的字符时清空（ComposerInput.settle，打字、外部放字、旧版存下的都管；只剩普通空格不动）。外部放字的光标改由 ComposerCursor.place(text, at) 绑定那段字，只有输入框换成那段字才用，其余一律末尾——原来听写定稿时字没变就不清 caret，下次预填会把光标放进提示词中间（如结尾换行前）。预填走 ComposerDraft.fill。V4000047Test。
+- 4000046（Beta7 第7包）：改自己的消息时，输入框顶栏「编辑消息」右边加两段小切换「编辑｜重发」（每次进编辑默认重发，不记上次）。重发 = 原来的编辑后重新发送；编辑 = 只把这条用户消息的文字改掉并存盘（MessageVersions.editTextOnly / ChatViewModel.editTextOnly：附件、引用、版本和后面的回复都不动，不生成，空文字不收），发送键换成对勾（无障碍「保存修改」，重发时「重新发送」），完成后退出编辑并按第6包放回原草稿。改 AI 回复时不显示切换。用户消息长按菜单「编辑后重新发送」改叫「编辑/重发」（RJ 12-27）。V4000046Test。
+- 4000045（Beta7 第6包）：仿 DeepSeek（#43）：单击自己发的消息气泡直接进「编辑后重新发送」（同长按菜单那项，输入框变「编辑消息」带 ✕）；生成中、已在改这条时单击不做事；长按菜单照旧。进编辑前输入框里没发的草稿先收起（EditDraft），点 ✕ 退出或改完发出后放回（原来会清空）。用户消息长按菜单去掉「记住这条」（RJ：太小众），回复 ⋯ 菜单与长期记忆其它功能、已存数据不动。V4000045Test。
+- 4000044（Beta7 第5包）：聊天里 send_file 发来的 html / htm 文件卡，点卡片改为 App 内全屏运行（HtmlFileRunner，复用工坊小游戏的 SandboxGameView：CSP 禁网络、base https://iridis.local/、0.4 秒兜底加载、2.5 秒未完成重载一次；对话框关闭 / 返回键收起，AndroidView onRelease 销毁 WebView），顶栏可「存进小游戏」；文件超过 5 MB、空文件或读取失败给提示，渲染进程中断关闭并提示。卡片手柄仍只存进小游戏，分享与非 html 文件的点击不变。V4000044Test。
+- 4000043（Beta7 第4包）：工坊小游戏 WebView 不再只靠一次布局回调加载——加了定时兜底加载与「没等到页面完成就重载一次」，收起预览时不再清空整个窗口共用 handler 的待办（会吞掉另一个 WebView 的加载）；小游戏页每次进入重读列表、离开收起正在玩的；存进小游戏去掉开头 BOM。计划卡：一个对话只画最新一张（旧计划步骤卡隐藏，前面的说明照常）；计划全部完成后底部计划条停 1.6 秒自动收起，打开早已完成的对话不再出现。对话模式「联网」开关改为回复开始时按当前状态算（和智能体开关一样），重新生成 / 改了再发 / 长任务接着写也带上或去掉联网工具。send_file 文件卡左侧图标按类型（网页地球、图片、音频、视频、代码、压缩包、文本），不再与「存进小游戏」的手柄重复（RJ 12-26）。
+- 4000042（Beta7 第3包）：LiteRT 回复按估算 token 在上下文写满前（留 1/16 余量）主动停下并重建会话，修长代码回复两次同处闪退；对话模式「能在手机上运行」不再误判为操控手机（「在/用手机上」后须跟动作词）；新工具 send_file：智能体把工作区文件发到聊天里成文件卡（预览、分享、html 存进小游戏），本对话的文件也列出；按住说话的字插在光标处、替换选中（RJ 12-26）。
+- 4000041（Beta7 第2包）：生图模型（SD1.5 GGUF、FLUX.2 Klein 4B、Z-Image Turbo 及其 VAE）加入魔搭下载源，文件与 Hugging Face 同大小同 SHA-256；NPU 版 SD1.5 仍从高通服务器下载。
+- 4000040（Beta7 第1包）：按外部「界面审查报告」只做不大改的细节（RJ 12-25）。生图：主按钮固定底栏，按状态显示下载模型/下载中/重试/填写提示词/生成图片/停止，错误跟着按钮；提示词动作改主色文字按钮、分类改页签、新增/管理词库移到分类行末尾；单一尺寸改说明行；换模型尺寸变化给一句说明；重选当前模型不复位，换模型覆盖手调步数/CFG 可撤销。看图页：四等分主操作（复用参数/保存/发到聊天/更多），分享/高清放大/删除进「更多」，图标按钮补读屏名称、48 dp 可点；复用前比对模型和尺寸，有差异先确认（继续/只用提示词）。外部模型弹窗：必填/选填写进标签，地址格式错误即时提示，保存不可用时写原因，「自定义」空表单即选中，换主机不沿用旧密钥、丢弃迟到的模型列表，手填重复提示，选择列表按钮「应用选择（N）」，预设和已选模型改用共享芯片。知识库：重建后显示文件数/段数或失败重试，存放位置单独一行可复制。工具箱：入口位置固定，悬浮窗运行时另加「已开启」。V4 开屏：工坊与小游戏并成一行，新增「老芯片也能跑 GGUF」，文案去掉冒号逗号。
+
+## 4.0.0 Beta6
+
+- 4000038（Beta6 第7包）：生成中粗体、列表等符号不再先露出「**」再跳成粗体，减少出字时的重排闪动。
+- 4000037（Beta6 第6包）：生成中尾字按各自年龄淡入，不再一亮一暗；跟随出字时不再闪「回到底部」按钮；输入框有字时长按发送也能语音输入（接在已有文字后）。
+- 4000036（Beta6 第5包）：压缩摘要后不再追加「早期细节用 recall 查」（recall 已退入旧工具表、模型手里没有）。
+- 4000035（Beta6 第4包）：智能体与手机操作提示词精简（按外部「提示词优化对照」逐条核对后只改字符串）：规则四行压短，去掉「\"system\" 不是工具」（ToolCallParser.ROLE_NAMES 已拦）；调用格式要点挪到示例前；联网段两行并一行；记忆组去掉「更早的对话用 recall 查」（recall 3.7.1 起只在旧工具表）；文件组说明改成「记忆用 memory 改，知识库等只读」；工具签名行压短，generate_image 签名写出 list_tags?；运行时纠错提示（格式错、伪造日志、未知工具、步数上限、@ 工具、空回复、省略、写入截断）与计划块改中文；GUI：AUTOGLM / MOBILE_USE 规则提到动作表前并编号，AUTOGLM 补「没要求不支付、发送、删除」，Tap / Scroll 两种写法合一行；LoopGuard 去掉英文重复，其余 GUI 提示与用户补充、格式错误提示改短中文。骨架标题顺序、工具顺序、「# 今天」不含钟点不变。V4000032Test.promptsTrimmed。
+- 4000034（Beta6 第3包）：模型列表（RJ「加载时长和缓存去掉、变矮、规整」）：去掉「上次加载 N 秒 · 已用缓存」行；模型名一行省略；标签行只在「·」后换行（数字与单位不拆开）。
+- 4000033（Beta6 第2包）：输入框工具钮间距（RJ「有点宽了」）：44 dp 可点区不变，排间距与 ＋/语音侧留白扣掉 3 dp 透明外圈，看得见的圆钮之间回到 8 dp。
+- 4000032（Beta6 第1包）：按「IRIDIS 改进建议」U1 U2（部分）U3 U4 U8 M4-a M8-a A2-a 逐条核实后做。外观：柔光的 6 套配色不再压成纯中性灰，改 Tinted Neutral（页面混主色 2.5%、卡片 0.8%、气泡 6%），夜间四级灰阶 #0D0E11 / #17191E / #22252C / #2C3039（无 OLED 开关，不用纯黑），Material 容器分层；主按钮、选中胶囊、量化切换白字走 AccentFill（≥4.5:1）。新增 IrisStroke（0.5/1.5/2/2 dp），进度环、单选圈、思考竖线、配色选中圈、语音胶囊外圈不再借用 space2 当描边；新增 ui/components/Tags.kt（IrisBadge 只读、IrisChip 可点 44 dp 热区），迁移下载页 Badge、模型页识图标、生图 Pill/TagChip、关于页版本阶段；空函数 Divider() 改为 0.5 dp、描边色 50%、缩进 16 dp 的发丝线。Markdown：H1/H2/H3 22/19/17 sp，块间 10 dp、标题上方 14/8 dp、代码/表格/引用上下多 4 dp；纯 Kotlin LiteSyntax（关键字/字符串/注释/数字，11 类语言，>2 万字不着色），代码块独立顶栏 + 折叠渐隐；行内代码圆角胶囊（drawBehind）；引用块浅底 + 2.5 dp 主色竖条；表格斑马纹 + 可横滑边缘渐隐。U2：灵动岛、关于页光团与阴影、看图面板、选字浮条改为主题派生色（主页星空灰阶、V4 介绍页品牌色与纯白卡片按 RJ 早先决定不动）；IrisTopBar 柔光加状态栏 + 24 dp 淡羽化；柔光下玻璃面板不再叠第二道 .border（经典保留，玻璃管线未删）。U8：经典输入框死分支删除（唯一调用处恒为 modern = true），工具开着时展开「图标 + 名字」，输入框按钮 44 dp 可点区域。M4-a：search_knowledge 走 KnowledgeBase.searchHybrid（BM25 + 向量 RRF），命中后 KbMerge.expand 拼相邻段（700 字）；对话模式的「引用知识库」保持收紧不合并。M8-a：整包备份带上 config/knowledge、config/characters、v3 的 config/skills 与共享记忆（config/memory，恢复写回当前记忆目录），跳过隐藏项与 .trash。A2-a：对话里手机快捷指令（手电筒/亮度/音量/响铃）直接执行，一次性 phone 回合从旧工具表补工具（AgentTools.forTurn）；McpCap.forContext（≤8K 6 个、≤16K 10 个、更大 16 个）；内置 daily-news / note-taking 改用 web / read / write / edit / list。V4000032Test；旧测试按新令牌与 Beta6 更新。；工具按钮仍不展开文字（RJ 3.6.5）
+
+## 4.0.0 Beta5
+
+- 4000031（Beta5 第6包）：发包必修（外部审查报告逐条核实后修）：检查更新预发布标记参与比较（4.0.0 > 4.0.0 Beta5 > Beta4，-full/-compat 不算）；同声翻译入口等服务进前台再关（最多 2 秒）；朗读采样率加载时缓存，释放先置空；升级迁移记忆时共享目录已有 memory.json 则按条目合并（读不了才退回改名）；聊天文件列表按真实路径去重；加载保活通知 ID 2101→2103、跳转 requestCode 20→22（与生图通知撞号）；高通 NPU 运行库 qnn-runtime-2.50.0.aar 加 SHA-256 校验；崩溃后关 GPU 只看主进程的退出原因。V4000031Test。
+- 4000030（Beta5 第5包）：撤下实验性引擎 ARKE Spark（RJ 手机实测：开思考会循环、速度不如 llama.cpp），代码、开关、字符串全部移除；模型设置不再折叠、识图单独一组保留。V4000030Test。
+- 4000029（Beta5 第4包）：实验性引擎 ARKE Spark（RJ 自研 CPU 引擎）接入。源码 app/src/main/cpp/arke/（spark.cpp 来自 ARKE v0.4.0-rc1，加 spark_continue 多轮复用；arke_jni.cpp 新写：上下文 512–8192、温度/Top-K/Top-P/Min-P/重复惩罚采样；只导出 JNI）。libiris_arke.so 由 CI native-arke.yml 编（分支 native-arke/b5 → ci/arke-out，sha256 a30431a9…550f）。Kotlin：engine/arke（ArkeTokenizer 按 GGUF 读词表、ArkePrompt 按模型模板、ArkeEngine、ArkeSupport）。设置 › 模型与加载 › 实验性引擎（默认关）；只对 spark2_5 / 28 层 / 2048 宽的 GGUF，CPU 上先试它，失败提示后回到 llama.cpp；首次加载/预填时崩溃会自动停用。模型设置「采样、性能与缓存」不再折叠，识图单独一组。V4000029Test。
+
+- 老芯片（无 i8mm，如天玑 8100、骁龙 855–888）跑 GGUF 不用再找 legacy 安装包，兼容引擎也升到和主引擎同一版，能跑 MiniCPM5：兼容引擎做成「老芯片兼容引擎」组件，第一次加载 GGUF 时弹窗一键下载（GitHub #41）。
+- 组件改从 GitHub 发布页（Release 附件）下载，比分支稳；下载总失败时可在浏览器下好 .gz 再「从文件导入」，导入同样校验（#42）。
+- 新装默认 44°C 限速、48°C 停止；限速 45°C 以上、停止 50°C 以上标出提醒，拉到「无限制」要确认；老用户已有设置不变（#42）。
+- 设置页右上角语言小地球删掉，语言只在「界面 › 语言」（#42）。
+- 图标再打磨：技能改标准拼图块（上凸头 + 左凹口）；新增齿轮 Gear（App 设置入口）、手柄 Game（小游戏）；屏幕常亮、灵动岛、处理器、重命名、归档、向左旋转、下载模型重画；知识库回收站文件、重命名、工具箱语音转文字、生图「运行」、调参等处的图标改对。
+
+### 4.0.0 Beta5 技术说明（4000026）
+
+- Components：新增 Id.COMPAT（llama-compat，b13171 = 主引擎同一份 llama.cpp 88405c1 与补丁，CI native-compat.yml 重编，libiris_llama_compat.so 38,146,809 B）；Spec.urls() = Release（components-r1）→ GH 镜像 → 原 components-4.0.1 分支（COMPAT 只在 Release）；known()/match()/importFile() 按 SHA-256 + 大小认 .gz 或 .so；needsCompat 按 CpuFeatures 判断，组件页只在需要时列出。
+- LlamaNative.unavailableReason 改为成功才缓存（组件下好不重启可用），CPU 不支持 / 主库失败记 permanentFailure；兼容库先 loadLibrary（旧 legacy 包）再 System.load 组件；缺组件弹窗只在 LlamaEngine.ensureHandle 里触发；IrisApp 设 LlamaNative.appContext。
+- AppSettings.thermalLimitC 默认 44、thermalCutoffC 默认 48；ThermalSlider.warn / needsConfirm / CUTOFF_WARN_C；CompactTempRow 加 warn。
+- IrisIcons 116 → 118（Gear、Game），定义在设计资源 icons-v3/defs.py。
+- 测试 v40/V4000026Test；旧测试改为按版本号找 Beta4 条目、温度默认值、小地球已删。
+
+## 3.7.7
+
+- 仓库清理（RJ 12-19 18:38 同意体检结果）：删掉 34 个从没进测试脚本、编不过或断言早已过时的旧测试文件（1.x～2.x 时代；含 V171Test、CoreLogicTest 这类整文件）；其余 80 个能过的旧测试加进 runtests.sh。
+- 删掉 55 个代码和测试都不再引用的文案键（6 种语言各一份，共 330 条），包括 3.7.6 删掉的「用 IRIDIS 相机 / 相册」。
+- README / README.en：界面语言改为实际的 6 种（去掉印地语，3.5.1 起已移除）。
+- Composer.kt 去掉不再使用的 IrisMenu / IrisMenuItem 引用。
+- 更新说明 b377_n1 / b377_n2；测试 v37/V3070701Test（更新说明、README 语言数、死文案已删、各语言键与简中一致）。
+
+## 3.7.6
+
+- 系统提示词统一成一套中文骨架（身份、规则、工具、今天、用户设定、记忆），对话、智能体、角色卡都一样。
+- 对话模式只开「联网」时，提示词只多几行联网说明，不再带整套智能体规则，回得更快。
+- 收键盘时输入框和工具排一起收，不再跳两下；＋ 菜单再点一下能关，加了描边。
+
+### 3.7.6 技术说明（3070601）
+
+- PromptSkeleton（agent/core/AgentLoop.kt）：系统提示统一标题 `# 规则` `# 调用工具` `# 工具` `# 联网` `# 技能` `# 今天` `# 计划模式` `# 用户设定` `# 记忆（冲突时以用户当前说法为准）`；附在用户消息上的块（相关记忆、知识库、世界设定、指令、压缩摘要）继续用【】。
+- AgentPrompt.build 全中文（身份一句、调用说明、工具组用中文组名 ToolGroup.label、组提示改中文、todayLine 改「2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）」）；AGENT_RULES / AGENT_ASK_FIRST 默认改中文（用户改过的照旧）。
+- AgentPrompt.buildWebOnly + TurnAgent.webOnly：对话模式这一轮只有 web 工具时，系统提示＝用户系统提示 +「# 联网」3 行 +「# 今天」+ 记忆。
+- 记忆：存着的快照标签不变（【关于用户】…），进系统提示时 MemoryPrompt.headings 换成 `## 关于用户`，整块以 `# 记忆…` 开头（原来是末尾一行括号说明）。
+- 角色卡：`[char]` `[char's personality]` `[Scenario]` `[Example dialogue…]` → `# char` `# char 的性格` `# 场景` `# 对话示例（只参考风格）`；接在用户消息上的 `[World info]` `[Instruction]` → `【世界设定】` `【指令】`。
+- 输入框：键盘开合改看 WindowInsets.imeAnimationTarget（键盘一开始收，工具排就跟着收）；＋ 点外面关菜单后 300 ms 内不重开（ComposerFold.mayReopen），＋ 变成开关；IrisMenu 新参数 outlined（附件菜单用，和输入框同样的描边）；删「用 IRIDIS 相机 / 相册」两项（RJ 16:06）。
+- 测试 v37/V3070601Test；旧测试里英文标题断言跟着改。
+- 第 2 包（3070602）RJ 16:48 闪退「Padding must be non-negative」：输入框左右让位的 animateDpAsState 用 Snappy（欠阻尼）会冲到 0 以下；改 Smooth（不过冲）并 coerceAtLeast(0.dp)。
+- 第 3 包（3070603）RJ 17:05 录屏：收起时卡片下面空一截、展开时工具排被裁——外框整块 animateContentSize 在追内容。新输入框外框不再 animateContentSize；工具排用 expandVertically / shrinkVertically（Smooth），文字区那排自己 animateContentSize，改消息横幅也改成展开 / 收起，＋ 和语音贴底边跟着走。
+- 第 4 包（3070604）RJ 17:30：① ＋ 菜单改 AttachDropMenu——从 ＋ 那颗圆用 Bouncy 弹簧长成 ＋ 上方的圆角面板（宽、高、圆角一起变，菜单项后半程淡入，收起 Smooth 原路缩回，带描边），几何 DropMenuGeometry.frame 纯函数、过冲不出负尺寸；② 新输入框键盘收起时还聚焦就 clearFocus（ComposerFold.dropFocus），收起状态不再闪光标。
+- 第 5 包（3070605）RJ 17:59 录屏：打字时点 ＋ 键盘被弹层抢焦点收掉、工具排冻住、关菜单再塌一下；收起末段留一块白方块。改：弹层 focusable=false + dismissOnClickOutside + BackHandler，键盘和工具排都留着；本体 p≤0.12 全透明（bodyAlpha），菜单项后半程才显（itemsAlpha）。
+- 第 6 包（3070606）RJ 18:02「还不如普通的」、18:04「菜单要在输入框上面，别重叠」：去掉变形，改普通淡入 + 0.94→1 轻放大（160 ms 进 / 110 ms 出，左下角为原点，不弹）；菜单底边 = 输入框卡片顶边 − 8dp（DropMenuGeometry.menuTop），左边对齐 ＋。保留不抢焦点、返回键关、描边。
+
+## 3.7.5
+
+- 语音模型可以随时卸载释放内存（文件不删），也可以设置打开 App 时不预先加载（设置 › 语音 › 内存）。
+- 「文字对话也自动朗读」改成边生成边读，不用等整条回复写完。
+- 输入框新增「联网」开关：不开智能体也能搜网页、读网页，上下文短得多。
+- 外观里去掉了「经典输入框」和「视觉效果」：统一用新输入框，视觉效果固定最高（省电模式和发热时仍会自动降低）。
+- 新输入框平时收成扁的一条「＋ · 输入 · 语音」，点进去打字时下面才展开工具；＋ 改成弹出小菜单（拍照、相册、文件）。
+- 回复生成时最新的几个字由浅到深晕开，不再一个字一个字硬蹦出来。
+
+### 3.7.5 技术说明（3070501–03）
+
+- RJ 12-19 14:18「一、二做」：GitHub #39（hidektkt，ZONOS3 启动即占约 1.2 GB、只能删不能卸载）+ PR #29 思路（边生成边读；不加顶栏按钮，直接改现有开关）。
+- #39：AppSettings.voicePreload（默认 true）；ChatViewModel 启动后 1.5 s 的语音预热在关闭时跳过（Dictation / 语音对话 / 朗读用到时照常 prepare）。SpeechRecognizer / SpeechSynthesizer / Translator 新增 isLoaded；设置 › 语音 新「内存」组：预加载开关 + 「卸载语音模型」（释放识别、合成、离线翻译，文件不删；每 1.5 s 刷新是否已加载）。
+- #29：新 ui/chat/LiveSpeak（分句 + 排队）；ChatViewModel.startLiveSpeak 起朗读协程；runReply 在 CHAT 且 autoSpeak 时把回答增量（onAnswerDelta，不含思考）喂进去，正常结束 finish() 读完尾句，停止 / 无输出则 stopSpeaking()，出错读到哪停到哪。原来生成完再 speak(reply.id) 的调用去掉。智能体回复不变。
+- 第 2 包（3070502）RJ 15:21「分」：预加载拆 asrPreload / ttsPreload，卸载拆 unloadAsr / unloadTts（离线翻译不再从语音页卸载）。
+- RJ 15:21 待办截图：① 对话模式「联网」开关 AppSettings.chatWebSearch，新输入框工具行末尾 Globe 小圆钮（智能体模式不显示）；开着时 TurnAgent.withWeb 把 "web" 加进这一轮临时工具（与手机指令同一条 oneShot 路），只带联网工具走 runAgentReply；联网工具被关 / 拒绝时提示去 设置 › 智能体；NetworkHint 视为能联网。② 外观「经典输入框」去掉，Composer modern 恒 true（classicComposer 字段保留不读）。③ 外观「视觉效果」去掉，GlassPolicy level 恒 2，decorativeMotion 不再看 visualEffects（省电 / 发热照旧降级）。
+- 第 3 包（3070503）RJ 15:29 Claude 录屏「平时扁的，一点进去蹦出工具；附件弹出来」：新输入框 ＋（左）和语音（右）固定在文字区同一排，工具排（智能体 / 思考 / 技能 / 联网）用 ComposerFold.showTools（聚焦且键盘开、有字、有附件或引用、改消息、新手引导中）决定显示；录音中、＋ 菜单开着时不切换（ComposerFold.mayChange），避免按钮在手指下挪位。工具排只淡入淡出，高度只由外层 animateContentSize 动一处。＋ 改为 IrisMenu 弹出：拍照 / 相册 / 文件 + 用 IRIDIS 相机 / 相册（原长按功能）；附件抽屉在新输入框里不再打开（耳朵本来就不显示）。新手引导 ATTACH 目标挪到 ＋。
+- 第 3 包 RJ 15:33 Claude 录屏「字显现动画」：StreamFade——生成中最后一个 Markdown 块的最新 10 个非空白字按 0.12→1 透明度渐变，每批新字重置、320 ms 内变实；下一块开始时上一块不重置只走完；系统「减少动画」时关闭。
+- 新文案 b375_*（6 语言）。测试新增 v37/V3070501Test；V3060501Test、V3070401Test 跟着改。
+
 ## 3.7.4
 
 - 设置首页按 模型 / 使用 / 扩展 / 界面 / 系统 重新分组，每项设置的值不变。

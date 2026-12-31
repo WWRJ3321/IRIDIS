@@ -44,6 +44,9 @@ class KbVecStore(val modelId: String, val dim: Int, val fingerprint: String = ""
     /** Drops vectors of chunks no longer in the index. */
     fun retain(keys: Set<Long>): Boolean = map.keys.retainAll(keys)
 
+    /** 4.0.0 Beta7 第9包（A7）：浅拷贝（向量数组放进来后不再改），在锁里拷、出锁写盘，写的时候不挡检索。 */
+    fun copy(): KbVecStore = KbVecStore(modelId, dim, fingerprint).also { it.map.putAll(map) }
+
     fun write(file: File) {
         file.parentFile?.mkdirs()
         val tmp = File(file.path + ".tmp")
@@ -151,10 +154,15 @@ object KbVectors {
         }
         val top = gated.values.maxOrNull() ?: return emptyList()
         // 2.7.2：关键词强命中（BM25 第一且原样含问题整词，或覆盖度高）不被向量分数压掉：不受相对门槛限制，必进候选。
-        val strong = bmList.take(STRONG_TOP).filter { i -> bmHits[i]?.let { strongKeyword(it) } == true }.toSet()
+        val strongBm = bmList.take(STRONG_TOP).filter { i -> bmHits[i]?.let { strongKeyword(it) } == true }
+        // 4.0.0 Beta7 第9包（A9）：余弦很高（≥ 门槛 + [HIGH_COS_MARGIN]，余弦前 [STRONG_TOP] 名内）的段关键词没命中也放行，
+        // 原来只在向量一路排第一的段 RRF 分数够不到相对门槛，同义改写的问法几乎都被砍掉。
+        val strongCos = cosList.take(STRONG_TOP).filter { i -> cos[i] >= minCos + HIGH_COS_MARGIN }
+        val strong = (strongBm + strongCos).toSet()
         val ranked = gated.entries.filter { it.value >= top * KbChat.REL_SCORE || it.key in strong }
             .sortedByDescending { it.value }
-            .map { (i, s) -> val c = chunks[i]; KbHit(c.file, c.text, if (i in strong) maxOf(s, top) else s, c.index, cover = bmHits[i]?.cover) }
+            // 向量强命中只免掉相对门槛、保留自己的融合分（排在关键词命中之后补空位，保守）
+            .map { (i, s) -> val c = chunks[i]; KbHit(c.file, c.text, if (i in strongBm) maxOf(s, top) else s, c.index, cover = bmHits[i]?.cover) }
             .sortedByDescending { it.score }
         // 按片段排序；多个文件都命中时先各取各自最好的一段
         return KbRank.diversify(ranked, limit)
@@ -162,6 +170,8 @@ object KbVectors {
 
     /** BM25 前几名里只看这么多个是否「关键词强命中」。 */
     const val STRONG_TOP = 2
+    /** A9：余弦比该模型的门槛再高这么多，算「意思很接近」的强命中（保守）。Qwen3 0.45→0.65，Gemma 0.40→0.60。 */
+    const val HIGH_COS_MARGIN = 0.2
     /** 覆盖度（BM25 / 上限）达到这个也算强命中。 */
     const val STRONG_NORM = 0.6
 
@@ -170,4 +180,13 @@ object KbVectors {
         val c = h.cover ?: return false
         return KbChat.relevant(h) && (c.phraseHit || c.norm >= STRONG_NORM)
     }
+}
+
+/** 4.0.0 Beta7 第9包（A7）：补向量时多久整文件存一次（原来每 32 段一次，大书累计写盘很大）。Pure. */
+object KbVecSave {
+    const val EVERY = 1000
+    const val EVERY_MS = 30_000L
+
+    /** 距上次保存新补了 [sinceCount] 段、过了 [sinceMs] 毫秒：是否该存了。 */
+    fun due(sinceCount: Int, sinceMs: Long): Boolean = sinceCount >= EVERY || (sinceCount > 0 && sinceMs >= EVERY_MS)
 }

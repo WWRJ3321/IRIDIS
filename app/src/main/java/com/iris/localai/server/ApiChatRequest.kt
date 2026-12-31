@@ -1,6 +1,9 @@
 package com.iris.localai.server
 
+import com.iris.localai.data.LocalModel
+import com.iris.localai.engine.GenEvent
 import com.iris.localai.engine.PromptMessage
+import com.iris.localai.engine.StopReason
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -31,6 +34,11 @@ internal data class ChatRequest(
     val seed: Int? = null,
     /** OpenAI `stop` / Ollama `options.stop` (string or array). Empty = none. */
     val stop: List<String> = emptyList(),
+    /**
+     * 4.0.0 Beta4 第4包（#23）：OpenAI `tools` / `tool_choice`. null = no tool mode — no tools, tool_choice
+     * "none", or an Ollama request — and then every step is the pre-#23 code path.
+     */
+    val tools: ApiTools.Spec? = null,
 )
 
 internal object ChatRequestParser {
@@ -49,7 +57,10 @@ internal object ChatRequestParser {
         val root = runCatching { json.parseToJsonElement(body) as JsonObject }
             .getOrElse { throw HttpError(400, "body must be a JSON object") }
         val msgs = root["messages"] as? JsonArray ?: throw HttpError(400, "'messages' is required")
-        val messages = msgs.mapNotNull { el ->
+        // #23: tool mode only for OpenAI requests with at least one valid function and tool_choice ≠ "none".
+        val toolSpec = if (ollama) null else ApiTools.parseSpec(root)
+        val messages = if (toolSpec != null) ApiTools.renderMessages(msgs, { o -> contentImages(o["content"]) + ollamaImages(o["images"]) }, ::contentText)
+        else msgs.mapNotNull { el ->
             val o = el as? JsonObject ?: throw HttpError(400, "each message must be an object")
             val role = when (o.str("role")) {
                 "system", "developer" -> PromptMessage.SYSTEM
@@ -85,6 +96,7 @@ internal object ChatRequestParser {
             frequencyPenalty = f("frequency_penalty"),
             seed = i("seed"),
             stop = stopList(opts?.get("stop")),
+            tools = toolSpec,
         )
     }
 
@@ -206,6 +218,19 @@ class StopSequenceFilter(stops: List<String>) {
 
 /** Pure decisions of the API routes, kept apart from the engine so they can be unit-tested. */
 object ApiPolicy {
+    /** Full ids have priority over every display name, regardless of the user's sort order. */
+    fun matchModel(models: List<LocalModel>, name: String) =
+        models.firstOrNull { it.fileName == name }
+            ?: models.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
+            ?: models.firstOrNull { it.fileName.substringBeforeLast('.') == name }
+
+    /** A cancelled engine may already have emitted tokens. Never label them as a complete reply. */
+    fun generationError(done: GenEvent.Done): HttpError? = when (done.reason) {
+        StopReason.CANCELLED -> HttpError(409, "generation cancelled")
+        StopReason.ERROR -> HttpError(500, done.error ?: "generation failed")
+        else -> null
+    }
+
     /**
      * the address the local API binds. Loopback must be the IPv4 127.0.0.1: on Android
      * InetAddress.getLoopbackAddress() returns ::1, so http://127.0.0.1:<port> was refused

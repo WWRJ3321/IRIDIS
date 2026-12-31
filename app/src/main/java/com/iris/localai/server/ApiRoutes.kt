@@ -16,6 +16,7 @@ import com.iris.localai.engine.PromptMessage
 import com.iris.localai.engine.Requester
 import com.iris.localai.engine.StopReason
 import com.iris.localai.util.thinking.StreamingThinkSplitter
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.serialization.json.JsonArray
@@ -141,10 +142,8 @@ class ApiRoutes(
 
     private suspend fun prepare(cr: ChatRequest) {
         val requested = cr.model?.takeIf { it.isNotBlank() && it != "default" }
-        models.refresh()
-        val match = requested?.let { name ->
-            models.models.value.firstOrNull { it.fileName == name || it.displayName.equals(name, true) || it.fileName.substringBeforeLast('.') == name }
-        }
+        val installed = models.refresh()
+        val match = requested?.let { ApiPolicy.matchModel(installed, it) }
         if (requested != null && match == null && engine.readyModel == null) {
             throw HttpError(404, "model '$requested' not found; GET /v1/models lists installed models")
         }
@@ -215,10 +214,9 @@ class ApiRoutes(
             }
             !stop.hit
         }.collect()
-        if (stop.hit) return Collected(answer.toString().trim(), reasoning.toString().trim(), stoppedDone(done, pieces), stopped = true)
-        val d = done ?: throw HttpError(500, "generation ended unexpectedly")
-        if (d.reason == StopReason.ERROR) throw HttpError(500, d.error ?: "generation failed")
-        return Collected(answer.toString().trim(), reasoning.toString().trim(), d)
+        val d = if (stop.hit) stoppedDone(done, pieces) else done ?: throw HttpError(500, "generation ended unexpectedly")
+        ApiPolicy.generationError(d)?.let { throw it }
+        return Collected(answer.toString().trim(), reasoning.toString().trim(), d, stopped = stop.hit)
     }
 
     /** Both passes' token counts in one Done (usage / eval_count). */
@@ -236,7 +234,7 @@ class ApiRoutes(
      */
     private suspend fun collectWithContinuation(cr: ChatRequest): Collected {
         val params = sampling(cr)
-        val first = collectAll(engine.generate(history(cr), params, Requester.API), newSplitter(cr), StopSequenceFilter(cr.stop))
+        val first = collectAll(engine.generate(history(cr), params, Requester.API), newSplitter(cr), StopSequenceFilter(stops(cr)))
         if (first.stopped) return first
         val d1 = ApiThinkOnly.afterFirst(cr.thinking == false, first.reasoning, first.answer, first.done.reason, first.done.error, params.maxNewTokens)
         when (d1.step) {
@@ -245,7 +243,7 @@ class ApiRoutes(
             ApiThinkOnly.Step.CONTINUE -> Unit
         }
         android.util.Log.i(GEN_TAG, "API think-only reply (${first.done.reason}) → continuing once with thinking off")
-        val second = collectAll(engine.generate(history(cr), sampling(cr, forceNoThinking = true), Requester.API), StreamingThinkSplitter(false), StopSequenceFilter(cr.stop))
+        val second = collectAll(engine.generate(history(cr), sampling(cr, forceNoThinking = true), Requester.API), StreamingThinkSplitter(false), StopSequenceFilter(stops(cr)))
         val d2 = ApiThinkOnly.afterContinuation(first.reasoning, second.answer, second.done.reason, second.done.error, params.maxNewTokens)
         if (d2.step == ApiThinkOnly.Step.FAIL) throw HttpError(502, d2.message ?: ThinkOnlyPolicy.THINK_ONLY)
         return Collected(second.answer, first.reasoning, merged(first.done, second.done))
@@ -286,7 +284,10 @@ class ApiRoutes(
                 } else answerText(stop.push(pc.text))
             }
             // transformWhile: a matched stop sequence ends the collection, which stops the native generation.
-            engine.generate(history(cr), p, Requester.API).transformWhile<GenEvent, Unit> { ev ->
+            engine.generate(history(cr), p, Requester.API).catch { failure ->
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
+                emit(GenEvent.Done(StopReason.ERROR, null, failure.message))
+            }.transformWhile<GenEvent, Unit> { ev ->
                 when (ev) {
                     is GenEvent.Piece -> { n++; out(splitter.push(ev.text)) }
                     is GenEvent.Done -> { out(splitter.flush()); answerText(stop.flush()); done = ev }
@@ -296,9 +297,9 @@ class ApiRoutes(
             if (stop.hit) return stoppedDone(done, n)
             return done ?: GenEvent.Done(StopReason.ERROR, null, "generation ended unexpectedly")
         }
-        val firstStop = StopSequenceFilter(cr.stop)
+        val firstStop = StopSequenceFilter(stops(cr))
         val first = pass(params, newSplitter(cr), answerOnly = false, stop = firstStop)
-        if (first.reason == StopReason.ERROR) return first to null
+        if (ApiPolicy.generationError(first) != null) return first to null
         if (firstStop.hit) return first to null // the client's stop sequence ended the reply: no think-only continuation
         val d1 = ApiThinkOnly.afterFirst(cr.thinking == false, reasoning.toString(), answer.toString(), first.reason, first.error, params.maxNewTokens)
         return when (d1.step) {
@@ -306,8 +307,8 @@ class ApiRoutes(
             ApiThinkOnly.Step.FAIL -> first to d1.message
             ApiThinkOnly.Step.CONTINUE -> {
                 android.util.Log.i(GEN_TAG, "API think-only reply (${first.reason}) → continuing once with thinking off")
-                val second = pass(sampling(cr, forceNoThinking = true), StreamingThinkSplitter(false), answerOnly = true, stop = StopSequenceFilter(cr.stop))
-                if (second.reason == StopReason.ERROR) return merged(first, second) to null
+                val second = pass(sampling(cr, forceNoThinking = true), StreamingThinkSplitter(false), answerOnly = true, stop = StopSequenceFilter(stops(cr)))
+                if (ApiPolicy.generationError(second) != null) return merged(first, second) to null
                 val d2 = ApiThinkOnly.afterContinuation(reasoning.toString(), answer.toString(), second.reason, second.error, params.maxNewTokens)
                 merged(first, second) to d2.message.takeIf { d2.step == ApiThinkOnly.Step.FAIL }
             }
@@ -316,14 +317,20 @@ class ApiRoutes(
 
     private fun history(cr: ChatRequest): List<PromptMessage> {
         val sys = engine.effective().systemPrompt
-        return if (sys.isNotBlank() && cr.messages.none { it.role == PromptMessage.SYSTEM }) {
+        val base = if (sys.isNotBlank() && cr.messages.none { it.role == PromptMessage.SYSTEM }) {
             listOf(PromptMessage(PromptMessage.SYSTEM, sys)) + cr.messages
         } else cr.messages
+        // #23: tool mode only — the function list goes into the system message (generic block, every engine).
+        return cr.tools?.let { ApiTools.withToolBlock(base, it) } ?: base
     }
+
+    /** the client's stop sequences; in tool mode (#23) also a hallucinated `<tool_response>`. Without tools: [ChatRequest.stop] itself. */
+    private fun stops(cr: ChatRequest): List<String> = cr.tools?.let { cr.stop + ApiTools.HALLUCINATED_RESULT } ?: cr.stop
 
     private fun finishReason(r: StopReason) = when (r) {
         StopReason.MAX_TOKENS, StopReason.CONTEXT_FULL -> "length"
-        else -> "stop"
+        StopReason.END -> "stop"
+        StopReason.CANCELLED, StopReason.ERROR -> error("Interrupted generation has no finish reason")
     }
 
     private suspend fun chatCompletions(req: HttpRequest, res: HttpResponder) = withImages(parseChat(req, ollama = false)) { cr -> chatCompletions(cr, res) }
@@ -335,29 +342,21 @@ class ApiRoutes(
 
         if (cr.stream) {
             res.startStream("text/event-stream; charset=utf-8")
-            fun chunk(delta: JsonObject, finish: String? = null) = buildJsonObject {
-                put("id", id); put("object", "chat.completion.chunk"); put("created", created); put("model", modelId)
-                putJsonArray("choices") {
-                    add(buildJsonObject {
-                        put("index", 0); put("delta", delta)
-                        if (finish != null) put("finish_reason", finish) else put("finish_reason", JsonNull)
-                    })
-                }
-            }
+            fun chunk(delta: JsonObject, finish: String? = null) = ApiChatResponse.chunk(id, created, modelId, delta, finish)
             // Hot path (one event per token): the constant envelope is built once; output is
             // byte-identical to chunk(delta).
-            val deltaPrefix = "data: {\"id\":${HttpServer.jsonString(id)},\"object\":\"chat.completion.chunk\"," +
-                "\"created\":$created,\"model\":${HttpServer.jsonString(modelId)},\"choices\":[{\"index\":0,\"delta\":{"
-            fun deltas(pieces: List<StreamingThinkSplitter.Piece>) = pieces.forEach { p ->
-                val key = if (p.thinking) "reasoning_content" else "content"
-                res.chunk(deltaPrefix + "\"" + key + "\":" + HttpServer.jsonString(p.text) + "},\"finish_reason\":null}]}\n\n")
-            }
+            val deltaPrefix = ApiChatResponse.deltaPrefix(id, created, modelId)
+            fun deltas(pieces: List<StreamingThinkSplitter.Piece>) = pieces.forEach { p -> res.chunk(ApiChatResponse.deltaEvent(deltaPrefix, p)) }
             res.chunk("data: ${chunk(buildJsonObject { put("role", "assistant"); put("content", "") })}\n\n")
-            val (ev, fail) = streamWithContinuation(cr) { p -> deltas(listOf(p)) }
-            if (ev.reason == StopReason.ERROR || fail != null) {
-                res.chunk("data: ${HttpServer.errorJson(fail ?: ev.error ?: "generation failed", 500)}\n\n")
+            // #23: tool mode holds back the answer from where a call may start; null = the old path (piece passed as is).
+            val gate = cr.tools?.let { ApiTools.StreamGate() }
+            val (ev, fail) = streamWithContinuation(cr) { p -> ApiChatResponse.routePiece(gate, p)?.let { deltas(listOf(it)) } }
+            val failure = ApiPolicy.generationError(ev) ?: fail?.let { HttpError(502, it) }
+            if (failure != null) {
+                ApiChatResponse.heldOnError(gate)?.let { deltas(listOf(StreamingThinkSplitter.Piece(false, it))) }
+                res.chunk("data: ${HttpServer.errorJson(failure.message.orEmpty(), failure.status)}\n\n")
             } else {
-                res.chunk("data: ${chunk(buildJsonObject {}, finishReason(ev.reason))}\n\n")
+                ApiChatResponse.streamEnd(id, created, modelId, finishReason(ev.reason), gate, cr.tools).forEach { res.chunk(it) }
                 if (cr.includeUsage) {
                     res.chunk("data: " + buildJsonObject {
                         put("id", id); put("object", "chat.completion.chunk"); put("created", created); put("model", modelId)
@@ -369,29 +368,13 @@ class ApiRoutes(
         } else {
             val c = ApiKeepAlive.run(res) { collectWithContinuation(cr) } ?: return
             val d = c.done
-            val body = buildJsonObject {
-                put("id", id); put("object", "chat.completion"); put("created", created); put("model", modelId)
-                putJsonArray("choices") {
-                    add(buildJsonObject {
-                        put("index", 0)
-                        putJsonObject("message") {
-                            put("role", "assistant"); put("content", c.answer)
-                            if (c.reasoning.isNotEmpty()) put("reasoning_content", c.reasoning)
-                        }
-                        put("finish_reason", finishReason(d.reason))
-                    })
-                }
-                put("usage", usage(d))
-            }
-            res.finishJson(200, body.toString())
+            // #23: only in tool mode, and only when ≥1 call to a requested function was read; otherwise the old body.
+            val tc = cr.tools?.let { ApiTools.parseOutput(c.answer, it) }?.takeIf { it.calls.isNotEmpty() }
+            res.finishJson(200, ApiChatResponse.completionBody(id, created, modelId, c.answer, c.reasoning, finishReason(d.reason), usage(d), tc))
         }
     }
 
-    private fun usage(d: GenEvent.Done) = buildJsonObject {
-        val p = d.stats?.promptTokens ?: 0
-        val c = d.stats?.generatedTokens ?: 0
-        put("prompt_tokens", p); put("completion_tokens", c); put("total_tokens", p + c)
-    }
+    private fun usage(d: GenEvent.Done) = ApiChatResponse.usage(d.stats?.promptTokens ?: 0, d.stats?.generatedTokens ?: 0)
 
     private suspend fun ollamaChat(req: HttpRequest, res: HttpResponder) = withImages(parseChat(req, ollama = true)) { cr -> ollamaChat(cr, res) }
 
@@ -419,10 +402,11 @@ class ApiRoutes(
         if (cr.stream) {
             res.startStream("application/x-ndjson")
             val (ev, fail) = streamWithContinuation(cr) { p -> res.chunk(pieceLine(p)) }
-            if (ev.reason == StopReason.ERROR || fail != null) res.chunk("""{"error":${HttpServer.jsonString(fail ?: ev.error ?: "generation failed")}}""" + "\n")
+            val failure = ApiPolicy.generationError(ev) ?: fail?.let { HttpError(502, it) }
+            if (failure != null) res.chunk(HttpServer.errorBody("/api/chat", failure.status, failure.message.orEmpty()) + "\n")
             else res.chunk(line("", "", true, ev) + "\n")
         } else {
-            val c = ApiKeepAlive.run(res) { collectWithContinuation(cr) } ?: return
+            val c = ApiKeepAlive.run(res, "/api/chat") { collectWithContinuation(cr) } ?: return
             res.finishJson(200, line(c.answer, c.reasoning, true, c.done))
         }
     }

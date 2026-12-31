@@ -33,8 +33,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -114,8 +112,11 @@ object KnowledgeText {
     fun folder(appRoot: String): String = I18n.s(R.string.agent_36bea8, appRoot, KnowledgeBase.FOLDER)
 
     /** 「42 段 · 引用 6 次」 / 「正在读取…」. */
-    fun fileLine(f: KbFileInfo): String = if (!f.indexed) I18n.s(R.string.chat_62a33a) else if (f.chunks == 0) I18n.s(R.string.agent_d554e5)
-        else if (f.truncated) I18n.s(R.string.v272_kb_truncated, com.iris.localai.knowledge.KbText.MAX_CHARS / 10_000, f.chunks)
+    fun fileLine(f: KbFileInfo): String = if (!f.indexed) I18n.s(R.string.chat_62a33a)
+        // 4.0.0 Beta7 第9包（A7 / A12）：txt 超 800 万字、PDF / EPUB / Office 超页数字数、知识库总段数满了都可能截断，统一说「只收录了前一部分」
+        // 第10包：先判截断（知识库满了时新文件是 0 段 + 截断，不能说成「没有可读的文字」）
+        else if (f.truncated) I18n.s(R.string.b709_kb_partial, f.chunks)
+        else if (f.chunks == 0) I18n.s(R.string.agent_d554e5)
         else I18n.s(R.string.agent_882d2c, f.chunks, f.cites)
 
     /** 2.7.2：超过上限没收录的文件（不再静默）。 */
@@ -251,7 +252,7 @@ fun KnowledgePage(
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.oasis.opendocument.text",
                     "application/vnd.oasis.opendocument.spreadsheet", "application/vnd.oasis.opendocument.presentation", "application/octet-stream")) },
-                icon = Icons.Outlined.Add, enabled = !busy,
+                icon = IrisIcons.Plus, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter),
             )
             Spacer(Modifier.height(IrisDimens.space8))
@@ -314,19 +315,47 @@ fun KnowledgePage(
             }
             SectionTitle(I18n.s(R.string.agent_b271e4))
             SettingsGroup {
+                // Beta7：重建有结论——正在重建 / 已重建 N 个文件 M 段 / 失败可重试；存放位置单独一行，能完整看、能复制
+                var rebuilt by remember { mutableStateOf<String?>(null) }
+                var rebuildFailed by remember { mutableStateOf(false) }
                 SettingsRow(
                     KnowledgeText.REBUILD, icon = IrisIcons.Reload, enabled = !busy,
-                    subtitle = I18n.s(R.string.agent_eb0217) + KnowledgeText.folder(com.iris.localai.agent.workspace.IridisLayout.configRoot(ws.appRoot).path),
-                    subtitleMaxLines = 4,
+                    subtitle = when {
+                        busy -> I18n.s(R.string.b701_kb_rebuilding)
+                        rebuildFailed -> I18n.s(R.string.b701_kb_failed)
+                        rebuilt != null -> rebuilt
+                        else -> I18n.s(R.string.b701_kb_hint)
+                    },
+                    subtitleMaxLines = 2,
                     onClick = {
-                        busy = true
+                        busy = true; rebuildFailed = false; rebuilt = null
                         scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { agent.knowledge.refresh(force = true) } }
+                            val r = withContext(Dispatchers.IO) { runCatching { agent.knowledge.refresh(force = true) } }
                             busy = false
+                            r.onSuccess { st ->
+                                val skip = st.unsupported + st.tooLarge.size
+                                rebuilt = if (skip > 0) I18n.s(R.string.b701_kb_rebuilt_skip, st.files, st.chunks, skip) else I18n.s(R.string.b701_kb_rebuilt, st.files, st.chunks)
+                            }.onFailure { rebuildFailed = true }
                             tick++
                         }
                     },
                 )
+                if (busy) com.iris.localai.ui.components.IrisProgressBar(null, Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding))
+                HairlineDivider()
+                run {
+                    val where = KnowledgeText.folder(com.iris.localai.agent.workspace.IridisLayout.configRoot(ws.appRoot).path)
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    Row(Modifier.fillMaxWidth().padding(start = IrisDimens.rowPadding, top = IrisDimens.space8, bottom = IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(I18n.s(R.string.b701_kb_where), style = IrisType.row, color = c.text)
+                            SelectionContainer { Text(where.trim(), style = IrisType.caption, color = c.textSecondary) }
+                        }
+                        Box(Modifier.size(48.dp).clip(IrisRadius.pillShape).clickable(onClickLabel = I18n.s(R.string.b4r3_copy)) {
+                            ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("path", where.trim()))
+                            com.iris.localai.ui.feedback.CopyFeedback.toast(ctx, I18n.s(R.string.b4r3_copy))
+                        }, contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(IrisIcons.Copy, I18n.s(R.string.b4r3_copy), tint = c.textSecondary, modifier = Modifier.size(18.dp)) }
+                    }
+                }
                 HairlineDivider()
                 KbEmbedRow(agent.knowledge, inGroup = true) // 语义检索：嵌入模型；2.6.1 并入同一张卡片
             }
@@ -358,7 +387,7 @@ fun KnowledgePage(
                 trashItems.forEach { t ->
                     val days = ((KbTrash.KEEP_MS - (System.currentTimeMillis() - t.deletedAt)) / 86_400_000L).coerceAtLeast(0)
                     SettingsRow(
-                        t.path, icon = if (t.folder) IrisIcons.Folder else IrisIcons.Copy,
+                        t.path, icon = if (t.folder) IrisIcons.Folder else IrisIcons.FileText,
                         subtitle = I18n.s(R.string.kb233_days_left, days),
                         trailing = {
                             Row {
@@ -515,7 +544,7 @@ private fun KbFolderRow(path: String, onOpen: () -> Unit, onRename: () -> Unit, 
         Box {
             PressableIcon(IrisIcons.More, I18n.s(R.string.agent_0ec9ea), size = 40.dp, iconSize = 18.dp, tint = c.textSecondary) { menu = true }
             IrisMenu(menu, { menu = false }) {
-                IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Edit) { menu = false; onRename() }
+                IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Rename) { menu = false; onRename() }
                 IrisMenuItem(KnowledgeText.DELETE, null, destructive = true) { menu = false; onDelete() }
             }
         }

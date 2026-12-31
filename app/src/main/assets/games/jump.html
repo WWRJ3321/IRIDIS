@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>跳一跳</title>
+<style>
+html,body{margin:0;height:100%;background:linear-gradient(#e0f2fe,#fef9c3);font-family:system-ui,sans-serif;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:14px;left:0;right:0;text-align:center;font-size:28px;font-weight:700;color:#334155}
+#tip{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:14px;color:#475569}
+</style>
+</head>
+<body>
+<div id="hud">0</div>
+<div id="tip">按住蓄力，松手起跳，落在平台上得分</div>
+<canvas id="c"></canvas>
+<script>
+var cv=document.getElementById('c'),ctx=cv.getContext('2d'),W,H,ground,plats,me,cam,score,state,power,pressT,jump;
+function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;ground=H*0.68}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function newPlat(x){return{x:x,w:rnd(W*0.12,W*0.24),c:['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa'][Math.floor(Math.random()*5)]}}
+function start(){score=0;cam=0;plats=[{x:W*0.15,w:W*0.22,c:'#94a3b8'}];plats.push(newPlat(plats[0].x+plats[0].w+rnd(W*0.15,W*0.4)));
+me={x:plats[0].x+plats[0].w/2,y:0};state='idle';power=0;document.getElementById('hud').textContent=0}
+function press(){if(state=='over'){start();return}if(state!='idle')return;state='charge';pressT=performance.now()}
+function release(){if(state!='charge')return;var t=Math.min((performance.now()-pressT)/1000,1.6);var dist=t*W*0.55;
+jump={from:me.x,to:me.x+dist,t:0,dur:0.5};state='jump'}
+function land(){var p=plats[plats.length-1],cur=plats[plats.length-2];
+if(me.x>=p.x&&me.x<=p.x+p.w){var center=Math.abs(me.x-(p.x+p.w/2))<p.w*0.15;score+=center?2:1;document.getElementById('hud').textContent=score;
+plats.push(newPlat(p.x+p.w+rnd(W*0.12,W*0.42)));if(plats.length>4)plats.shift();state='idle'}
+else if(me.x>=cur.x&&me.x<=cur.x+cur.w){state='idle'}
+else{state='over'}}
+function loop(ts){requestAnimationFrame(loop);ctx.clearRect(0,0,W,H);
+if(state=='charge')power=Math.min((performance.now()-pressT)/1600,1);else power=0;
+if(state=='jump'){jump.t+=1/60;var k=Math.min(jump.t/jump.dur,1);me.x=jump.from+(jump.to-jump.from)*k;me.y=-Math.sin(k*Math.PI)*H*0.22;if(k>=1){me.y=0;land()}}
+var target=me.x-W*0.3;cam+=(target-cam)*0.08;
+ctx.fillStyle='#cbd5e1';ctx.fillRect(0,ground+40,W,H-ground);
+plats.forEach(function(p){ctx.fillStyle=p.c;ctx.fillRect(p.x-cam,ground,p.w,40);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(p.x-cam,ground+30,p.w,10)});
+var squash=1-power*0.35,bw=W*0.05,bh=W*0.09*squash,bx=me.x-cam,by=ground+me.y-bh;
+ctx.fillStyle='#1e293b';ctx.fillRect(bx-bw/2,by,bw,bh);ctx.beginPath();ctx.arc(bx,by-bw*0.45,bw*0.45,0,7);ctx.fill();
+if(state=='charge'){ctx.fillStyle='#f97316';ctx.fillRect(bx-bw,by-bw*1.6,bw*2*power,6)}
+if(state=='over'){ctx.fillStyle='rgba(15,23,42,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 34px sans-serif';ctx.fillText('掉下去了',W/2,H*0.4);ctx.font='20px sans-serif';ctx.fillText('得分 '+score+' · 点一下再来',W/2,H*0.4+40)}}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();press()});
+window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
+window.addEventListener('resize',function(){size()});size();start();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

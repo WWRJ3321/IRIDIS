@@ -10,15 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Face
-import androidx.compose.material.icons.outlined.ManageSearch
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -137,18 +128,18 @@ fun MemorySettingsPage(
             SectionTitle(I18n.s(R.string.agent_44e4d7))
             SettingsGroup {
                 SettingsRow(
-                    MemoryText.LIST, icon = Icons.Outlined.Face,
+                    MemoryText.LIST, icon = IrisIcons.Memory,
                     subtitle = MemoryText.listSubtitle(counts.first, counts.second),
                     onClick = { onOpenList?.invoke() ?: run { showList = true } },
                     trailing = { Chevron() },
                 )
                 Divider()
-                SwitchRow(MemoryText.SUGGEST, ms.suggest, subtitle = MemoryText.SUGGEST_SUB, icon = Icons.Outlined.AutoAwesome, enabled = ms.enabled) { on ->
+                SwitchRow(MemoryText.SUGGEST, ms.suggest, subtitle = MemoryText.SUGGEST_SUB, icon = IrisIcons.Sparkles, enabled = ms.enabled) { on ->
                     agent.memorySettings.update { it.copy(suggest = on) }
                 }
                 Divider()
                 SettingsRow(
-                    MemoryText.CLEAR, icon = Icons.Outlined.DeleteSweep,
+                    MemoryText.CLEAR, icon = IrisIcons.Eraser,
                     titleColor = Iris.colors.danger,
                     subtitle = I18n.s(R.string.agent_ab89b3),
                     enabled = counts.first > 0 || counts.second > 0,
@@ -162,7 +153,7 @@ fun MemorySettingsPage(
             SectionTitle(I18n.s(R.string.agent_593d49))
             SettingsGroup {
                 // E: 智能体自动压缩 + 对话自动压缩 → one switch (= 主页面「快满时自动整理」).
-                SwitchRow(I18n.s(R.string.agent_dc0f2e), ms.autoCompact, subtitle = MemoryText.COMPACT_ONE, icon = Icons.Outlined.Compress) { on ->
+                SwitchRow(I18n.s(R.string.agent_dc0f2e), ms.autoCompact, subtitle = MemoryText.COMPACT_ONE, icon = IrisIcons.Compress) { on ->
                     agent.memorySettings.update { it.withAutoCompact(on) }
                 }
                 Divider()

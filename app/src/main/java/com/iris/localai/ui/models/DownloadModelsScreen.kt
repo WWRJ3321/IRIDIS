@@ -1,5 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.iris.localai.ui.models
+import com.iris.localai.ui.theme.accentFill
 import androidx.compose.foundation.text.selection.SelectionContainer
 
 import com.iris.localai.I18n
@@ -9,6 +10,7 @@ import com.iris.localai.data.ModelFormat
 import com.iris.localai.data.ModelSort
 import com.iris.localai.engine.GgufQuant
 import com.iris.localai.engine.MtpTag
+import com.iris.localai.engine.load.MemoryPreflight
 import com.iris.localai.imagegen.ImageCatalog
 import com.iris.localai.knowledge.KbEmbedModels
 import com.iris.localai.translate.TranslatePack
@@ -44,15 +46,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +56,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,7 +154,7 @@ object DownloadText {
 }
 
 @Composable
-fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: ModelsViewModel = viewModel()) {
+fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, onOpenSection: (Section) -> Unit = {}, vm: ModelsViewModel = viewModel()) {
     val c = Iris.colors
     val hub by vm.hub.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
@@ -183,10 +175,11 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
     // 额外推荐（12 GB / 16 GB 机的 Gemma 4 19B REAP），排在原推荐之后
     val forDeviceExtra = remember { DeviceRecommend.extras(total, chip) }
     // downloads show their progress in the notification shade; ask once (Android 13+).
-    run {
+    // Beta8：不在打开页面时问，等用户第一次点下载再问（askNotif）。
+    val askNotif: () -> Unit = run {
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-        androidx.compose.runtime.LaunchedEffect(Unit) {
+        val f: () -> Unit = {
             val prefs = ctx.getSharedPreferences("iris_dl244", android.content.Context.MODE_PRIVATE)
             if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false) &&
                 ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -194,6 +187,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                 runCatching { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
             }
         }
+        f
     }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showAll by rememberSaveable { mutableStateOf(false) } // 3.3.1：在线列表默认藏需申请 / 语音 / 生图
@@ -259,14 +253,16 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
         }
     }
     fun size(item: RecommendedCatalog.Item): Long = (item.kind as? RecommendedCatalog.Kind.Voice)?.let { k -> VoicePack.byId(k.packId)?.let { voiceSizes[it] }?.takeIf { it > 0 } } ?: item.sizeBytes
-    fun suits(item: RecommendedCatalog.Item): Boolean =
-        (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip)
-    fun ramHint(item: RecommendedCatalog.Item): String? =
+    fun ramHint(item: RecommendedCatalog.Item): MemoryPreflight.Level? =
         if (ram > 0 && item.section != Section.SPEECH && item.section != Section.TRANSLATE && item.sizeBytes > 0) GgufSearch.fitHint(RecommendedCatalog.runBytes(item), ram) else null // Edge0 按运行内存
+    /** Beta8：内存提示不是「够用」时不再同时标「适合你的手机」（两个说法互相矛盾）。 */
+    fun suits(item: RecommendedCatalog.Item): Boolean =
+        (item.section == Section.CHAT || item.section == Section.FEATURED) && DeviceRecommend.suits(RecommendedCatalog.runBytes(item), total, chip) &&
+            ramHint(item).let { it == null || it == MemoryPreflight.Level.OK }
     val actions = object : RecActions {
         override fun primary(item: RecommendedCatalog.Item, s: RecStatus, withVision: Boolean) {
             when (s) {
-                RecStatus.Idle -> vm.downloadCatalog(item, withVision)
+                RecStatus.Idle -> { askNotif(); vm.downloadCatalog(item, withVision) }
                 is RecStatus.Paused -> vm.resumeDownload()
                 is RecStatus.Installed -> when (val k = item.kind) {
                     is RecommendedCatalog.Kind.Voice -> VoicePack.byId(k.packId)?.let(vm::useVoice)
@@ -324,9 +320,9 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         query, { query = it }, singleLine = true,
                         textStyle = IrisType.body.copy(color = c.text),
                         placeholder = { Text(SearchText.HINT, style = IrisType.body, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium)) },
+                        leadingIcon = { Icon(IrisIcons.Search, null, tint = c.textTertiary, modifier = Modifier.size(IrisDimens.iconMedium)) },
                         trailingIcon = if (query.isNotEmpty()) ({
-                            PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_288f0c)) { query = ""; DownloadText.modeOf(tab)?.let { vm.browse(it, "") } }
+                            PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_288f0c)) { query = ""; DownloadText.modeOf(tab)?.let { vm.browse(it, "") } }
                         }) else null,
                         shape = IrisRadius.pillShape,
                         colors = com.iris.localai.ui.components.irisTextFieldColors(),
@@ -361,7 +357,9 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
             }
             if (tab == 0) {
                 forDevice?.let { rec ->
-                    item(key = "for-device-title", contentType = "title") { SectionTitle(I18n.s(R.string.v250_rec_title)) }
+                    // Beta8：首推的内存提示不是「够用」时标题不写「为本机推荐」
+                    val fits = ramHint(rec).let { it == null || it == MemoryPreflight.Level.OK }
+                    item(key = "for-device-title", contentType = "title") { SectionTitle(I18n.s(if (fits) R.string.v250_rec_title else R.string.b8_rec_title_plain)) }
                     item(key = "for-device", contentType = "rec") {
                         RecCard(rec, status(rec), size(rec), ramHint(rec), actions, onOpen = { detailId = rec.id }, mtpPath = ggufPath(rec), suits = suits(rec))
                     }
@@ -409,9 +407,26 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                                 if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.models_2c77b8, all.size),
                                 { expanded = if (open) expanded - sec else expanded + sec },
                                 style = IrisButtonStyle.Text, compact = true,
-                                icon = Icons.Outlined.ExpandMore,
+                                icon = IrisIcons.ChevronDown,
                                 modifier = Modifier.padding(horizontal = IrisDimens.space8),
                             )
+                        }
+                    }
+                }
+                // 4.0.0 Beta4：语音 / 翻译 / 生图 / 知识库嵌入模型不在这里列，做快捷入口去各自页面下载
+                item(key = "shortcuts-title", contentType = "title") { SectionTitle(I18n.s(R.string.b404_dl_more)) }
+                item(key = "shortcuts", contentType = "shortcuts") {
+                    com.iris.localai.ui.components.SettingsGroup {
+                        RecommendedCatalog.SHORTCUTS.forEachIndexed { i, sec ->
+                            if (i > 0) com.iris.localai.ui.components.Divider()
+                            val (title, sub, icon) = when (sec) {
+                                Section.SPEECH -> Triple(R.string.b404_dl_voice, R.string.b404_dl_voice_s, IrisIcons.Voice)
+                                Section.TRANSLATE -> Triple(R.string.b404_dl_tr, R.string.b404_dl_tr_s, IrisIcons.Translate)
+                                Section.IMAGE -> Triple(R.string.b404_dl_img, R.string.b404_dl_img_s, IrisIcons.Image)
+                                else -> Triple(R.string.b404_dl_kb, R.string.b404_dl_kb_s, IrisIcons.Search)
+                            }
+                            com.iris.localai.ui.components.SettingsRow(I18n.s(title), subtitle = I18n.s(sub), icon = icon,
+                                onClick = { onOpenSection(sec) }, trailing = { com.iris.localai.ui.components.Chevron() })
                         }
                     }
                 }
@@ -419,7 +434,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                     Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space16), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                         Text(SourceText.IMPORT_HINT, style = IrisType.secondary, color = c.textSecondary)
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                            IrisButton(SourceText.IMPORT, importFile, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Add)
+                            IrisButton(SourceText.IMPORT, importFile, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Plus)
                             IrisButton(I18n.s(R.string.models_238420), { folderPicker.launch(null) }, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Folder)
                         }
                         Text(SourceText.AUTO_SWITCH, style = IrisType.caption, color = c.textTertiary)
@@ -439,7 +454,7 @@ fun DownloadModelsScreen(onBack: () -> Unit, onTryPrompt: (String) -> Unit, vm: 
                         val hidden = search.hits.count { !GgufSearch.listed(it, false) }
                         if (hidden > 0 || showAll) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = IrisDimens.space4)) {
                             Text(if (showAll) I18n.s(R.string.v331_dl_all_on) else I18n.s(R.string.v331_dl_hidden, hidden), style = IrisType.caption, color = c.textTertiary, modifier = Modifier.weight(1f))
-                            com.iris.localai.ui.components.ToggleChip(I18n.s(R.string.v331_dl_show_all), Icons.Outlined.FilterList, showAll) { showAll = !showAll }
+                            com.iris.localai.ui.components.ToggleChip(I18n.s(R.string.v331_dl_show_all), IrisIcons.Filter, showAll) { showAll = !showAll }
                         }
                     }
                 }
@@ -507,22 +522,23 @@ private fun CardShell(onClick: (() -> Unit)?, content: @Composable androidx.comp
     }
 }
 
+/** 4.0.0 Beta6（U3）：只读标签统一用 [com.iris.localai.ui.components.IrisBadge]。 */
 @Composable
-private fun Badge(text: String, tone: Color? = null) {
-    val c = Iris.colors
-    Text(
-        text, style = IrisType.micro, color = tone ?: c.textSecondary, maxLines = 1, softWrap = false,
-        modifier = Modifier.clip(IrisRadius.pillShape).background(tone?.copy(alpha = 0.12f) ?: c.surfaceVariant)
-            .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
-    )
-}
+private fun Badge(text: String, tone: Color? = null) = com.iris.localai.ui.components.IrisBadge(text, tone = tone)
+
+internal fun MemoryPreflight.Level.ramLabel(): String = I18n.s(when (this) {
+    MemoryPreflight.Level.OK -> R.string.models_60a35c
+    MemoryPreflight.Level.TIGHT -> R.string.engine_6c66e0
+    MemoryPreflight.Level.SHORT -> R.string.catalog_ram_short
+})
 
 @Composable
-private fun ramTone(hint: String): Color = if (hint == I18n.s(R.string.models_60a35c)) Iris.colors.success else Iris.colors.warning
+private fun RamBadge(level: MemoryPreflight.Level) =
+    Badge(level.ramLabel(), if (level == MemoryPreflight.Level.OK) Iris.colors.success else Iris.colors.warning)
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
+private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: MemoryPreflight.Level?, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     // 「MTP」 only when the downloaded GGUF's header has MTP layers (read on IO).
     val mtp by androidx.compose.runtime.produceState(false, mtpPath) {
         value = mtpPath != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -542,14 +558,14 @@ private fun Badges(item: RecommendedCatalog.Item, size: Long, ramHint: String?, 
                 val on = a.id == item.id
                 Text(
                     (a.variant ?: a.engine.label), style = IrisType.micro, color = com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.onAccent else Iris.colors.textSecondary), maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accent else Iris.colors.accent.copy(alpha = 0f)))
+                    modifier = Modifier.clip(IrisRadius.pillShape).background(com.iris.localai.ui.motion.selectTint(if (on) Iris.colors.accentFill else Iris.colors.accent.copy(alpha = 0f))) // Beta6（U1）：白字对比度 ≥ 4.5
                         .clickable(enabled = !on) { onSwitch(a) }
                         .padding(horizontal = IrisDimens.space6, vertical = IrisDimens.space2),
                 )
             }
         } else Badge(item.engine.label)
         if (mtp) Badge(MtpTag.LABEL)
-        ramHint?.let { Badge(it, ramTone(it)) }
+        ramHint?.let { RamBadge(it) }
     }
 }
 
@@ -566,7 +582,7 @@ private fun PrimaryButton(item: RecommendedCatalog.Item, s: RecStatus, actions: 
 }
 
 @Composable
-private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
+private fun RecCard(item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: MemoryPreflight.Level?, actions: RecActions, onOpen: () -> Unit, mtpPath: String? = null, alts: List<RecommendedCatalog.Item> = emptyList(), onSwitch: (RecommendedCatalog.Item) -> Unit = {}, suits: Boolean = false) {
     val c = Iris.colors
     CardShell(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -624,8 +640,8 @@ private fun DownloadBlock(s: RecStatus, onPause: () -> Unit, onRetry: () -> Unit
         is RecStatus.Failed -> Column(verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
             SelectionContainer { Text(s.reason, style = IrisType.caption, color = c.danger) }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                IrisButton(SourceText.RETRY_OTHER, onRetry, style = IrisButtonStyle.Tonal, compact = true, icon = Icons.Outlined.Refresh)
-                IrisButton(SourceText.IMPORT, onImport, style = IrisButtonStyle.Text, compact = true, icon = Icons.Outlined.Add)
+                IrisButton(SourceText.RETRY_OTHER, onRetry, style = IrisButtonStyle.Tonal, compact = true, icon = IrisIcons.Reload)
+                IrisButton(SourceText.IMPORT, onImport, style = IrisButtonStyle.Text, compact = true, icon = IrisIcons.Plus)
             }
         }
         else -> Unit
@@ -649,7 +665,7 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
             Badge(h.site.tag)
             if (h.mnn) Badge("MNN")
             h.sizeRange?.let { r -> Badge(I18n.s(R.string.chat_768d35) + Format.bytes(r.first) + I18n.s(R.string.models_d59693)) }
-            if (ram > 0) h.sizeRange?.let { r -> GgufSearch.fitHint(r.first, ram).let { Badge(it, ramTone(it)) } }
+            if (ram > 0) h.sizeRange?.let { r -> GgufSearch.fitHint(r.first, ram).let { RamBadge(it) } }
             if (h.gated) Badge(I18n.s(R.string.models_dc6722), Iris.colors.warning)
         }
     }
@@ -658,7 +674,7 @@ private fun OnlineCard(h: GgufSearch.RepoHit, ram: Long, onOpen: () -> Unit) {
 /** The details behind a card: files, quant, licence, source; 特色模型 adds 看图 and a demo prompt. */
 @Composable
 private fun RecDetailSheet(
-    item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: String?, actions: RecActions,
+    item: RecommendedCatalog.Item, s: RecStatus, size: Long, ramHint: MemoryPreflight.Level?, actions: RecActions,
     onTry: (() -> Unit)?, onDismiss: () -> Unit, mtpPath: String? = null,
     /** null = 没有仓库（生图 / 语音 / 翻译包），不显示星标。 */
     starred: Boolean? = null, onStar: () -> Unit = {},
@@ -723,7 +739,7 @@ private fun RecDetailSheet(
 @Composable
 internal fun StarButton(on: Boolean, onClick: () -> Unit) {
     PressableIcon(
-        if (on) Icons.Filled.Star else Icons.Outlined.StarBorder,
+        if (on) IrisIcons.StarFill else IrisIcons.Star,
         if (on) I18n.s(R.string.v340_fav_remove) else I18n.s(R.string.v340_fav_add),
         tint = if (on) Iris.colors.accent else Iris.colors.textSecondary,
         onClick = onClick,

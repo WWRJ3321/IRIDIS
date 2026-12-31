@@ -51,9 +51,11 @@ object KbChunker {
      * end, then a space; consecutive pieces share about [overlap] characters. Pure.
      */
     fun chunk(text: String, size: Int = SIZE, overlap: Int = OVERLAP): List<String> {
+        require(size > 0 && overlap >= 0)
         val t = text.replace("\r\n", "\n").replace(Regex("[ \\t]+"), " ").replace(Regex("\n{3,}"), "\n\n").trim()
         if (t.isEmpty()) return emptyList()
         if (t.length <= size) return listOf(t)
+        val boundaries = java.text.BreakIterator.getCharacterInstance(java.util.Locale.ROOT).apply { setText(t) }
         val out = ArrayList<String>()
         var start = 0
         while (start < t.length) {
@@ -65,16 +67,45 @@ object KbChunker {
                     .firstOrNull { it >= min }
                 if (cut != null) end = start + cut + 1
             }
+            // Never split a surrogate pair or a combining sequence, even in the overlap.
+            if (!boundaries.isBoundary(end)) end = boundaries.preceding(end)
+            if (end <= start) end = boundaries.following(start)
             out += t.substring(start, end).trim()
             if (end >= t.length) break
-            start = (end - overlap).coerceAtLeast(start + 1)
+            val next = (end - overlap).coerceAtLeast(start + 1)
+            start = if (boundaries.isBoundary(next)) next else boundaries.following(next)
         }
         return out.filter { it.isNotEmpty() }
+    }
+
+    /** Truncation budgets use UTF-16 units, but never leave half a character. */
+    fun prefix(text: String, limit: Int): String {
+        if (limit >= text.length) return text
+        if (limit <= 0) return ""
+        val boundaries = java.text.BreakIterator.getCharacterInstance(java.util.Locale.ROOT).apply { setText(text) }
+        return text.substring(0, if (boundaries.isBoundary(limit)) limit else boundaries.preceding(limit))
     }
 }
 
 @Serializable
 data class KbChunk(val file: String, val text: String, val index: Int = 0)
+
+/**
+ * 4.0.0 Beta7 第9包（A7）：整个知识库的段数上限。大概能放下一本 800 万字的书；再多向量与索引常驻内存
+ * 容易不够（App 没开 largeHeap）。超了的新文件只收录前面能放下的部分并标「只收录了前一部分」。Pure.
+ */
+object KbCap {
+    const val MAX_CHUNKS = 20_000
+
+    /** 已收录的 [keep] 先占位，[fresh]（按顺序）依次放进剩下的名额；放不下的部分截掉并标 truncated。 */
+    fun fit(keep: List<KbFileEntry>, fresh: List<KbFileEntry>, max: Int = MAX_CHUNKS): List<KbFileEntry> {
+        var left = (max - keep.sumOf { it.chunks.size }).coerceAtLeast(0)
+        return fresh.map { e ->
+            if (e.chunks.size <= left) { left -= e.chunks.size; e }
+            else e.copy(chunks = e.chunks.take(left), truncated = true).also { left = 0 }
+        }
+    }
+}
 
 /** One indexed file: its path in knowledge/, and size + mtime to notice changes. */
 @Serializable
@@ -82,13 +113,14 @@ data class KbFileEntry(
     val path: String, val size: Long, val mtime: Long, val chunks: List<String> = emptyList(),
     /** 2.7.2：文字超过 [KbText.MAX_CHARS]，只收录了前面一部分。 */
     val truncated: Boolean = false,
+    val documentId: String? = null,
 )
 
 @Serializable
-data class KbIndexData(val version: Int = 1, val files: List<KbFileEntry> = emptyList())
+data class KbIndexData(val version: Int = 1, val files: List<KbFileEntry> = emptyList(), val root: String? = null)
 
 /** A file as seen in the folder (mtime 0 when unknown, e.g. through the SAF grant). */
-data class KbSourceFile(val path: String, val size: Long, val mtime: Long)
+data class KbSourceFile(val path: String, val size: Long, val mtime: Long, val documentId: String? = null)
 
 /**
  * how well a hit covers its query. [matched] = distinct query terms found in the chunk (or its file name),
@@ -123,7 +155,7 @@ object KbChanges {
         val re = ArrayList<KbSourceFile>()
         for (f in now) {
             val o = byPath[f.path]
-            if (!force && o != null && o.size == f.size && o.mtime == f.mtime) keep += o else re += f
+            if (!force && o != null && o.size == f.size && o.mtime == f.mtime && o.documentId == f.documentId) keep += o else re += f
         }
         val present = now.map { it.path }.toSet()
         return Plan(keep, re, old.map { it.path }.filter { it !in present })
@@ -396,6 +428,12 @@ object KbSource {
     fun parse(label: String): Pair<String, Int> = RE.find(label)?.let { it.groupValues[1] to it.groupValues[2].toInt() - 1 } ?: (label to -1)
     fun chip(label: String): String = "出处：$label"
 
+    /** 4.0.0 Beta7 第9包（A10）：界面上显示的出处（「文件 · 第 N 段」按界面语言；存着的标签格式不变）。 */
+    fun display(label: String): String {
+        val (file, idx) = parse(label)
+        return if (idx >= 0) com.iris.localai.I18n.s(com.iris.localai.R.string.b709_kb_part, file, idx + 1) else label
+    }
+
     /** 2.7.2：注入给模型的出处：「《书名》（文件 哈利波特1.txt · 第 3 段）」，多本书同时出现时模型分得清。Pure. */
     fun title(h: KbHit): String {
         val name = h.file.substringAfterLast('/')
@@ -411,6 +449,8 @@ object KbPrompt {
     const val INJECT_SNIPPETS = 2
     const val INJECT_CHARS = 1200
     const val TOOL_SNIPPETS = 4
+    /** 4.0.0 Beta6（M4-a）：search_knowledge 一段（含拼上的相邻段）最多这么多字。 */
+    const val TOOL_MERGE_CHARS = 700
     /** a snippet gets at least this many characters; with less room fewer snippets go in. */
     const val MIN_SNIPPET_CHARS = 120
 
@@ -436,7 +476,7 @@ object KbPrompt {
         else hits.mapIndexed { i, h -> "${i + 1}. [${KbSource.title(h)}] ${clip(h.text, perChars)}" }.joinToString("\n")
 
     /** Label under a reply that was given knowledge snippets (2.4.1: only shown when the reply cites them, [cited]). */
-    fun chip(n: Int): String = "引用 $n 段知识库"
+    fun chip(n: Int): String = com.iris.localai.I18n.s(com.iris.localai.R.string.b709_kb_cited, n) // A10：按界面语言
 
     /**
      * the [sources] labels (「租房合同.md · 第 3 段」, in injection order) that [reply] actually cites: by
@@ -522,12 +562,21 @@ object KbFormats {
     fun streamable(name: String): Boolean = ext(name) in TEXT
 
     /** 2.7.2：编码自动识别（BOM / UTF-8 / GB18030 / Big5，[KbText.decode]）。 */
-    fun text(name: String, bytes: ByteArray): String? {
-        if (ext(name) in EPUB) return EpubText.toText(bytes)
-        if (ext(name) in OFFICE) return DocText.toText(name, bytes)
-        if (ext(name) in PDF) return pdf?.invoke(bytes)
-        val s = KbText.decode(bytes) ?: return null
-        return if (ext(name) in HTML) HtmlText.toText(s) else s
+    fun text(name: String, bytes: ByteArray): String? = extract(name, bytes).text
+
+    /** 4.0.0 Beta7 第9包（A12）：PDF 文字层，带「是否超页数 / 字数、只读了前一部分」（App 启动时接上 PdfBox）。 */
+    @Volatile var pdfCut: ((ByteArray) -> Extracted)? = null
+
+    /** 读出的文字与是否只读了前一部分。 */
+    data class Extracted(val text: String?, val truncated: Boolean = false)
+
+    /** [text] 加上截断标记：EPUB / Office 超字数、PDF 超页数或字数时 [Extracted.truncated] = true。 */
+    fun extract(name: String, bytes: ByteArray): Extracted {
+        if (ext(name) in EPUB) return EpubText.extract(bytes)
+        if (ext(name) in OFFICE) return DocText.extract(name, bytes)
+        if (ext(name) in PDF) return pdfCut?.invoke(bytes) ?: Extracted(pdf?.invoke(bytes))
+        val s = KbText.decode(bytes) ?: return Extracted(null)
+        return Extracted(if (ext(name) in HTML) HtmlText.toText(s) else s)
     }
 }
 
@@ -601,9 +650,12 @@ object EpubText {
             .map { resolve(base, it) }.distinct().toList()
     }
 
-    fun toText(bytes: ByteArray): String? {
+    fun toText(bytes: ByteArray): String? = extract(bytes).text
+
+    /** A12：[KbFormats.Extracted.truncated] = 超过 [maxChars] 字，后面的章节没读。 */
+    fun extract(bytes: ByteArray, maxChars: Int = MAX_CHARS): KbFormats.Extracted {
         val files = unzip(bytes)
-        if (files.isEmpty()) return null
+        if (files.isEmpty()) return KbFormats.Extracted(null)
         fun str(b: ByteArray) = b.toString(Charsets.UTF_8).removePrefix("\uFEFF")
         val opfPath = files["META-INF/container.xml"]?.let { ROOTFILE.find(str(it))?.value?.let { t -> attr(t, "full-path") } }
             ?.trimStart('/')?.takeIf { it in files }
@@ -611,14 +663,15 @@ object EpubText {
         val order = opfPath?.let { p -> spine(p, str(files.getValue(p))).filter { it in files } }.orEmpty()
             .ifEmpty { files.keys.filter { it.substringAfterLast('.').lowercase() in setOf("xhtml", "html", "htm") }.sorted() }
         val sb = StringBuilder()
-        for (p in order) {
+        var cut = false
+        for ((k, p) in order.withIndex()) {
             val t = HtmlText.toText(str(files.getValue(p))).trim()
             if (t.isEmpty()) continue
             if (sb.isNotEmpty()) sb.append("\n\n")
             sb.append(t)
-            if (sb.length >= MAX_CHARS) break
+            if (sb.length >= maxChars) { cut = sb.length > maxChars || order.drop(k + 1).any { q -> HtmlText.toText(str(files.getValue(q))).isNotBlank() }; break }
         }
-        return sb.toString().take(MAX_CHARS).ifBlank { null }
+        return KbFormats.Extracted(KbChunker.prefix(sb.toString(), maxChars).ifBlank { null }, cut)
     }
 }
 
@@ -765,11 +818,23 @@ object KbPaths {
     private val BAD = Regex("[/\\\\:*?\"<>|\\u0000-\\u001f]")
     val EDITABLE = setOf("txt", "md", "markdown")
 
-    /** A single safe file / folder name, or null. */
-    fun name(raw: String): String? {
-        val t = raw.trim()
-        if (t.isEmpty() || t == "." || t == ".." || t.startsWith(".") || t.length > MAX_NAME || BAD.containsMatchIn(t)) return null
-        return t
+    /** Folder names keep the UI limit. Existing files can be longer, including their extension. */
+    fun name(raw: String): String? = fileName(raw)?.takeIf { it.length <= MAX_NAME }
+
+    fun fileName(raw: String): String? = raw.trim().takeIf {
+        it.isNotEmpty() && !it.startsWith(".") && !BAD.containsMatchIn(it)
+    }
+
+    /** Leave enough UTF-8 bytes for both the extension and a collision suffix. */
+    fun importName(raw: String, number: Int = 1): String? {
+        val clean = fileName(raw.replace(BAD, "_").trim().ifEmpty { "file.txt" }) ?: return null
+        val ext = clean.lastIndexOf('.').let { if (it < 0) "" else clean.substring(it) }
+        val tail = (if (number == 1) "" else " ($number)") + ext
+        val budget = 255 - tail.toByteArray().size
+        if (budget <= 0) return null
+        var base = KbChunker.prefix(clean.removeSuffix(ext), budget)
+        while (base.toByteArray().size > budget) base = KbChunker.prefix(base, base.length - 1)
+        return base.takeIf { it.isNotBlank() }?.plus(tail)
     }
 
     private fun parts(path: String): List<String>? {
@@ -782,7 +847,12 @@ object KbPaths {
     fun folder(path: String): String? = parts(path.trim().trimEnd('/'))?.takeIf { it.size <= MAX_FOLDER_DEPTH }?.joinToString("/")
 
     /** A file path (at least the name), or null when unsafe or too deep. */
-    fun file(path: String): String? = parts(path.trim())?.takeIf { it.isNotEmpty() && it.size <= MAX_FOLDER_DEPTH + 1 }?.joinToString("/")
+    fun file(path: String): String? {
+        val leaf = path.substringAfterLast('/')
+        if (path.startsWith('/') || fileName(leaf) != leaf) return null
+        val parent = folder(parent(path)) ?: return null
+        return path.takeIf { join(parent, leaf) == it }
+    }
 
     fun join(folder: String, name: String): String = if (folder.isEmpty()) name else "$folder/$name"
     fun depth(folder: String): Int = if (folder.isEmpty()) 0 else folder.count { it == '/' } + 1

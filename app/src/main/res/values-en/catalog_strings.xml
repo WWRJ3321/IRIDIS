@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_ram_short">May need more memory</string>
+    <string name="catalog_sd15">Works on older devices · 20 steps · GPU (Vulkan) · About 1.8 GB</string>
+    <string name="catalog_flux">Realistic images · 4 steps · GPU (Vulkan) · About 5.3 GB</string>
+    <string name="catalog_z_image">Chinese and English text · 8 steps · GPU (Vulkan) · About 6 GB</string>
+    <string name="catalog_z_image_npu">Experimental · Chinese and English text · 8 steps · NPU (Snapdragon 8 Elite or newer) · About 8.9 GB</string>
+    <string name="catalog_flux_npu">Experimental · Realistic images · 4 steps · NPU (Snapdragon 8 Elite or newer) · About 6.8 GB</string>
+</resources>

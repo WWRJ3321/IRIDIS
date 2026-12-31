@@ -20,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +59,7 @@ import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -104,7 +103,9 @@ internal fun ChatFilesSheet(conv: Conversation, onDismiss: () -> Unit) {
     val data by produceState<Pair<List<Pair<ChatFiles.Group, List<Found>>>, Int>?>(null, conv.id, conv.messages.size, reload) {
         value = withContext(Dispatchers.IO) {
             val refs = ChatFiles.collect(conv)
+            // 4.0.0 Beta5：相对路径和绝对路径可能指同一个文件——按真实路径去重（否则列表 key 重复会闪退）
             val found = refs.mapNotNull { r -> resolve(ctx, r)?.let { Found(r, it) } }
+                .distinctBy { runCatching { it.file.canonicalPath }.getOrDefault(it.file.path) }
             val byRef = found.associateBy { it.ref }
             ChatFiles.grouped(found.map { it.ref }).map { (g, list) -> g to list.mapNotNull { byRef[it] } } to (refs.size - found.size)
         }
@@ -200,7 +201,7 @@ private fun FileRow(f: Found, onOpen: () -> Unit, onShare: () -> Unit, onDelete:
                 when (f.ref.group) {
                     ChatFiles.Group.IMAGE -> IrisIcons.Image
                     ChatFiles.Group.MEDIA -> IrisIcons.Voice
-                    ChatFiles.Group.DOC -> IrisIcons.File
+                    ChatFiles.Group.DOC -> IrisIcons.FileText
                     ChatFiles.Group.WORKSPACE -> IrisIcons.Folder
                 }, null, tint = c.textSecondary, modifier = Modifier.size(20.dp),
             )
@@ -213,8 +214,8 @@ private fun FileRow(f: Found, onOpen: () -> Unit, onShare: () -> Unit, onDelete:
                 style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1,
             )
         }
-        PressableIcon(Icons.Outlined.IosShare, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { onShare() }
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.b370_files_delete), size = 40.dp, iconSize = 20.dp) { onDelete() }
+        PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { onShare() }
+        PressableIcon(IrisIcons.Trash, I18n.s(R.string.b370_files_delete), size = 40.dp, iconSize = 20.dp) { onDelete() }
     }
 }
 
@@ -245,4 +246,110 @@ private fun PreviewDialog(f: Found, onDismiss: () -> Unit, onExternal: () -> Uni
             }
         }
     }
+}
+
+/**
+ * 4000043：智能体 send_file 发来的文件，画在步骤卡里。点一下预览（文本 / 图片，可用其他应用打开），
+ * 右边分享；网页（html）多一个「存进小游戏」，到 工坊 › 小游戏 里直接玩。RJ 12-26。
+ * 4000044：网页（html / htm）点卡片直接在 App 内全屏运行（[HtmlFileRunner]，同小游戏沙箱）；
+ * 手柄按钮仍只负责存进小游戏；太大 / 读不出 / 空文件给提示，不白屏。
+ */
+@Composable
+internal fun StepFileCard(path: String) {
+    val ctx = LocalContext.current
+    val c = Iris.colors
+    val name = ChatFiles.nameOf(path)
+    val ref = remember(path) { ChatFiles.Ref(name, path, ChatFiles.Group.WORKSPACE, ChatFiles.Origin.GENERATED, "", 0L) }
+    val found by produceState<Found?>(null, path) { value = withContext(Dispatchers.IO) { resolve(ctx, ref)?.takeIf { it.isFile }?.let { Found(ref, it) } } }
+    var preview by remember { mutableStateOf<Found?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var running by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val html = ChatFiles.runsInApp(name)
+    Row(
+        Modifier.padding(start = IrisDimens.space24, top = IrisDimens.space6).fillMaxWidth()
+            .clip(IrisRadius.smallShape).background(c.surface)
+            .clickable(enabled = found != null) {
+                val f = found ?: return@clickable
+                when (ChatFiles.tapAction(name)) {
+                    ChatFiles.Tap.RUN -> scope.launch {
+                        when (val r = readRunnable(f.file)) {
+                            is RunLoad.Ok -> { running = r.html }
+                            is RunLoad.TooBig -> { message = I18n.s(R.string.b705_run_big, Format.bytes(r.size)) }
+                            RunLoad.Failed -> { message = I18n.s(R.string.b705_run_fail) }
+                        }
+                    }
+                    ChatFiles.Tap.PREVIEW -> { preview = f }
+                    ChatFiles.Tap.EXTERNAL -> { if (!openExternal(ctx, f)) message = I18n.s(R.string.b370_files_open_fail) }
+                }
+            }
+            .padding(start = IrisDimens.space12, top = IrisDimens.space4, bottom = IrisDimens.space4, end = IrisDimens.space4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(kindIcon(ChatFiles.kindOf(name)), null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(IrisDimens.space8))
+        Column(Modifier.weight(1f)) {
+            Text(name, style = IrisType.row, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(found?.let { Format.bytes(it.file.length()) } ?: I18n.s(R.string.b704_gone), style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1)
+        }
+        val f = found
+        if (f != null && html) PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game), size = 40.dp, iconSize = 20.dp) {
+            // 4000049：和「点卡片运行」一样在 IO 线程读、超过 5 MB 不读，不再卡主线程
+            scope.launch {
+                when (val r = readRunnable(f.file)) {
+                    is RunLoad.TooBig -> message = I18n.s(R.string.b705_run_big, Format.bytes(r.size))
+                    RunLoad.Failed -> message = I18n.s(R.string.b370_files_open_fail)
+                    is RunLoad.Ok -> {
+                        val ok = withContext(Dispatchers.IO) {
+                            runCatching { com.iris.localai.ui.v4.MiniGameSave.store(ctx, r.html, name.substringBeforeLast('.')) }.isSuccess
+                        }
+                        message = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+                    }
+                }
+            }
+        }
+        if (f != null) PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share), size = 40.dp, iconSize = 20.dp) { share(ctx, f) }
+    }
+    running?.let { doc ->
+        com.iris.localai.ui.markdown.HtmlFileRunner(
+            title = name, source = doc,
+            onDismiss = { running = null },
+            onGone = { running = null; message = I18n.s(R.string.b705_run_gone) },
+            onSaveGame = { withContext(Dispatchers.IO) { runCatching { com.iris.localai.ui.v4.MiniGameSave.store(ctx, doc, name.substringBeforeLast('.')) }.isSuccess } },
+        )
+    }
+    preview?.let { pf -> PreviewDialog(pf, onDismiss = { preview = null }, onExternal = { if (!openExternal(ctx, pf)) message = I18n.s(R.string.b370_files_open_fail) }) }
+    message?.let { m ->
+        IrisDialog(onDismiss = { message = null }, title = m, confirmText = I18n.s(R.string.b370_notice_ok), onConfirm = { message = null }, dismissText = null)
+    }
+}
+
+/** 4000044：读要运行的网页（IO 线程）：先看大小，太大不读；空 / 读不出算失败。 */
+private sealed interface RunLoad {
+    data class Ok(val html: String) : RunLoad
+    data class TooBig(val size: Long) : RunLoad
+    data object Failed : RunLoad
+}
+
+private suspend fun readRunnable(file: File): RunLoad = withContext(Dispatchers.IO) {
+    runCatching {
+        val size = file.length()
+        when (ChatFiles.runCheck(size)) {
+            ChatFiles.RunCheck.TOO_BIG -> RunLoad.TooBig(size)
+            ChatFiles.RunCheck.EMPTY -> RunLoad.Failed
+            ChatFiles.RunCheck.OK -> file.readText().takeIf { it.isNotBlank() }?.let { RunLoad.Ok(it) } ?: RunLoad.Failed
+        }
+    }.getOrDefault(RunLoad.Failed)
+}
+
+/** 4000043：文件卡左侧图标（网页 = 地球；「存进小游戏」按钮才用手柄）。 */
+private fun kindIcon(k: ChatFiles.Kind) = when (k) {
+    ChatFiles.Kind.WEB -> IrisIcons.Globe
+    ChatFiles.Kind.IMAGE -> IrisIcons.Image
+    ChatFiles.Kind.AUDIO -> IrisIcons.FileAudio
+    ChatFiles.Kind.VIDEO -> IrisIcons.Video
+    ChatFiles.Kind.CODE -> IrisIcons.Code
+    ChatFiles.Kind.ARCHIVE -> IrisIcons.Archive
+    ChatFiles.Kind.TEXT -> IrisIcons.FileText
+    ChatFiles.Kind.OTHER -> IrisIcons.File
 }

@@ -63,7 +63,7 @@ class V253Test {
 
 
     @Test fun stringsSevenLanguages() {
-        val keys = listOf("skip", "prev", "next", "done", "counter", "replay", "replay_sub") + stepKeys.flatMap { listOf("${it}_t", "${it}_b") }
+        val keys = listOf("skip", "prev", "next", "done", "counter", "replay", "replay_sub") + stepKeys.filter { it != "speed" }.flatMap { listOf("${it}_t", "${it}_b") } // 3.7.7：speed 这步的文案早已不用，删了
         for (d in langs) {
             val x = src("app/src/main/res/$d/strings.xml")
             for (k in keys) assertTrue("$d/tour253_$k", x.contains("name=\"tour253_$k\""))

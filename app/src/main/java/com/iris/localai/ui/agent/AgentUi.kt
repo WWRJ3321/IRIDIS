@@ -30,13 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +59,7 @@ import com.iris.localai.ui.theme.Iris
 import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /** Chinese status words of a step card (unit-tested). */
 object StepText {
@@ -94,9 +88,27 @@ object StepText {
     val PLAN_HINT: String get() = I18n.s(R.string.agent_9af3f4)
 }
 
+/**
+ * 4000043（RJ 12-26：计划卡 0/3、0/1、1/1 叠了好几张）：一个对话里只画最新那张计划卡。
+ * [latestId] 取整段对话最后一个带清单的计划步骤；[visible] 把其余计划步骤从某条回复的步骤里拿掉。纯函数，单测 V4000043Test。
+ */
+object PlanCards {
+    fun latestId(allSteps: List<AgentStep>): String? = allSteps.lastOrNull { StepText.isPlan(it) }?.id
+
+    fun visible(steps: List<AgentStep>, latestId: String?): List<AgentStep> =
+        if (latestId == null) steps else steps.filter { !hidden(it, latestId) }
+
+    /** 旧的计划卡不画（它前面模型写的话照常显示）。 */
+    fun hidden(step: AgentStep, latestId: String?): Boolean = latestId != null && StepText.isPlan(step) && step.id != latestId
+}
+
+/** 对话页提供：本对话最新一张计划卡的步骤 id（null = 不过滤，比如别处复用步骤卡时）。 */
+val LocalLatestPlanStep = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
 /** The tool steps of one agent reply, above its answer. */
 @Composable
 fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (AgentStep) -> Unit = {}) {
+    val latestPlan = LocalLatestPlanStep.current
     if (steps.isEmpty()) return
     // long runs (search → fetch → write …) no longer push the answer off screen: finished
     // earlier steps fold into one 「已执行 N 步」 row; the newest steps always stay visible.
@@ -114,7 +126,7 @@ fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (Ag
                     hidden.forEach { st ->
                         androidx.compose.runtime.key(st.id) {
                             if (st.lead.isNotBlank()) lead(st)
-                            AgentStepCard(st, streaming)
+                            if (!PlanCards.hidden(st, latestPlan)) AgentStepCard(st, streaming)
                         }
                     }
                 }
@@ -124,7 +136,7 @@ fun AgentSteps(steps: List<AgentStep>, streaming: Boolean, lead: @Composable (Ag
         steps.drop(hiddenCount.coerceAtLeast(0)).forEach { st ->
             androidx.compose.runtime.key(st.id) {
                 if (st.lead.isNotBlank()) lead(st)
-                AgentStepCard(st, streaming)
+                if (!PlanCards.hidden(st, latestPlan)) AgentStepCard(st, streaming)
             }
         }
     }
@@ -151,10 +163,10 @@ private fun StepFoldRow(text: String, expanded: Boolean, onClick: () -> Unit) {
             .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Build, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
+        Icon(IrisIcons.Tool, null, tint = c.textTertiary, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(IrisDimens.space8))
         Text(text, style = IrisType.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Icon(Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
+        Icon(IrisIcons.ChevronDown, null, tint = c.glyph, modifier = Modifier.size(IrisDimens.space16).graphicsLayer { rotationZ = turn })
     }
 }
 
@@ -170,11 +182,11 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
     // A plan step never shows the model-facing text ("# Current plan …"); only its checklist.
     val expandable = if (planStep) plan != null else step.detail.isNotBlank()
     val (icon, tint) = when (step.status) {
-        StepStatus.OK -> Icons.Outlined.CheckCircle to c.accent
-        StepStatus.ERROR -> Icons.Outlined.ErrorOutline to c.danger
-        StepStatus.DENIED -> Icons.Outlined.Block to c.textTertiary
-        StepStatus.ASKING -> Icons.AutoMirrored.Outlined.HelpOutline to c.accent
-        StepStatus.RUNNING -> Icons.Outlined.Build to c.textSecondary
+        StepStatus.OK -> IrisIcons.CheckCircle to c.accent
+        StepStatus.ERROR -> IrisIcons.Error to c.danger
+        StepStatus.DENIED -> IrisIcons.Block to c.textTertiary
+        StepStatus.ASKING -> IrisIcons.Help to c.accent
+        StepStatus.RUNNING -> IrisIcons.Tool to c.textSecondary
     }
     // the moment a step finishes it says so — the icon pops with a light tick, a failure
     // shakes with a heavier one (iOS-style "it worked / it didn't").
@@ -216,7 +228,7 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
             else Text(StepText.status(step.status), style = IrisType.caption, color = tint, maxLines = 1, softWrap = false)
             if (expandable) {
                 Icon(
-                    Icons.Outlined.KeyboardArrowDown, null, tint = c.glyph,
+                    IrisIcons.ChevronDown, null, tint = c.glyph,
                     modifier = Modifier.padding(start = IrisDimens.space2).size(IrisDimens.space16).graphicsLayer { rotationZ = turn },
                 )
             }
@@ -238,6 +250,8 @@ fun AgentStepCard(step: AgentStep, streaming: Boolean) {
                 step.images.take(4).forEach { if (big) ImageThumbnail(it, 168.dp) else ImageThumbnail(it) }
             }
         }
+        // 4000043：send_file 发来的文件 → 文件卡（打开 / 分享 / 网页存进小游戏）
+        step.files.take(4).forEach { com.iris.localai.ui.chat.StepFileCard(it) }
         if (plan != null) ScrollSafeFold(open) {
             Column(Modifier.padding(top = IrisDimens.space6).fillMaxWidth()) {
                 if (plan.title.isNotBlank()) Text(plan.title, style = IrisType.labelSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -324,7 +338,7 @@ fun AgentPermissionPill(toolLabel: String, bottom: androidx.compose.ui.unit.Dp, 
                 .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, tint = c.onAccent, modifier = Modifier.size(IrisDimens.space16).pulse(true, min = 0.5f))
+            Icon(IrisIcons.Help, null, tint = c.onAccent, modifier = Modifier.size(IrisDimens.space16).pulse(true, min = 0.5f))
             Spacer(Modifier.width(IrisDimens.space6))
             Text(
                 I18n.s(R.string.ask245_pill, toolLabel), style = IrisType.labelSmall, color = c.onAccent,

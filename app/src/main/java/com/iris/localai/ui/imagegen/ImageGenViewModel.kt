@@ -54,6 +54,7 @@ import com.iris.localai.service.ImageGenJobService
 import com.iris.localai.service.ImageGenMonitor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -122,6 +123,10 @@ data class ImageGenUi(
     val progress: SdProgress.State = SdProgress.State(),
     val startedAt: Long = 0L,
     val error: String? = null,
+    /** Beta7：换模型后尺寸被改掉时，尺寸行下的一句说明（再改尺寸就清掉）。 */
+    val sizeNote: String? = null,
+    /** Beta7：换模型覆盖了手调的步数 / CFG 时，可「撤销」回到换模型前。 */
+    val undoSnap: ImageGenUi? = null,
     val result: String? = null,
     val history: List<String> = emptyList(),
     /** disk used by [history]. */
@@ -169,6 +174,10 @@ data class ImageGenUi(
     /** r5：Anima NPU 包里编好的尺寸（引擎加载后写在模型目录）。 */
     val packSizes: List<Pair<Int, Int>> = emptyList(),
 ) {
+    /** 4000049：撤销换模型，只把模型相关的几项退回 [snap] 的值，其余保持当前。 */
+    fun undoModel(snap: ImageGenUi): ImageGenUi = copy(modelId = snap.modelId, steps = snap.steps, cfg = snap.cfg,
+        width = snap.width, height = snap.height, packSizes = snap.packSizes, undoSnap = null, sizeNote = null)
+
     /** r5：按模型类型给的尺寸选项（固定尺寸包只有那一档）。 */
     val sizeOptions: List<ImageSizes.Option> get() = ImageSizes.options(model, loraBase, packSizes)
     /** 当前尺寸不在选项里（换模型、导入模型识别出结构后）→ 用默认值。 */
@@ -218,7 +227,7 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     private val loraStore = LoraStore(app.filesDir)
     private val baseArchCache = HashMap<String, LoraArch>()
     /** 本 ViewModel 发起的那张图的序号（其余的是别的页面实例发起的，接上显示）。 */
-    private var ownSerial = -1L
+    @Volatile private var ownSerial = -1L
 
     init {
         refresh()
@@ -298,7 +307,14 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         refresh()
     }
 
-    fun edit(f: (ImageGenUi) -> ImageGenUi) = _ui.update(f)
+    fun edit(f: (ImageGenUi) -> ImageGenUi) = _ui.update { cur ->
+        val n = f(cur)
+        // Beta7：自己再调步数 / CFG 后撤销就不再有意义；自己改尺寸后那句尺寸说明也去掉
+        n.copy(
+            undoSnap = if (n.steps != cur.steps || n.cfg != cur.cfg) null else n.undoSnap,
+            sizeNote = if (n.width != cur.width || n.height != cur.height) null else n.sizeNote,
+        )
+    }
 
     /** 许可确认（同意后开始下载，之后不再问）。 */
     fun acceptLicense(accept: Boolean) {
@@ -371,6 +387,8 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectModel(m: ImageModel) {
+        // Beta7：再点一下已选的卡不改任何值（以前会把调过的步数 / CFG 复位）
+        if (m.id == _ui.value.modelId) return
         _ui.update {
             val old = it.model
             // a model's suggested prompt / negative fill fields that are empty or still the previous model's default
@@ -381,9 +399,20 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
             val pack = if (m.animaQnn) packFor(m) else emptyList()
             val (w, h) = ImageSizes.pick(it.width, it.height, ImageSizes.options(m, arch, pack),
                 sameBase = !old.animaQnn && !m.animaQnn && old.fixedSize == null && m.fixedSize == null && ImageSizes.base(old, it.loraBase) == ImageSizes.base(m, arch))
+            val tuned = it.steps != old.defaultSteps || it.cfg != old.defaultCfg
+            val tunedLost = tuned && (it.steps != m.defaultSteps || it.cfg != m.defaultCfg)
+            val sizeNote = if (w != it.width || h != it.height) I18n.s(R.string.b701_size_changed, "${w}×${h}") else null
             it.copy(modelId = m.id, steps = m.defaultSteps, cfg = m.defaultCfg, width = w, height = h, packSizes = pack,
-                prompt = pick(it.prompt, old.defaultPrompt, m.defaultPrompt), negative = pick(it.negative, old.defaultNegative, m.defaultNegative))
+                prompt = pick(it.prompt, old.defaultPrompt, m.defaultPrompt), negative = pick(it.negative, old.defaultNegative, m.defaultNegative),
+                sizeNote = sizeNote, undoSnap = if (tunedLost) it.copy(undoSnap = null, sizeNote = null) else null)
         }
+        updateLoraBase()
+    }
+
+    /** Beta7：撤销上一次换模型。4000049：只退回模型 / 步数 / CFG / 尺寸，换完后写的提示词、出的图等都留着。 */
+    fun undoSelect() {
+        if (_ui.value.undoSnap == null) return
+        _ui.update { cur -> cur.undoSnap?.let { cur.undoModel(it) } ?: cur }
         updateLoraBase()
     }
 
@@ -750,53 +779,59 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
         val req0 = s.request().let { r -> r.copy(loras = loras, steps = turboSteps ?: r.steps) }.normalize(model)
         // 关了风险提示弹窗 = 跳过内存预检，直接生成
         if (!container.settings.current.warnPopups) engines.sdEngine().forceOnce = true
+        // 4000049：开始生成就不再提供「撤销换模型」
         _ui.update { it.copy(running = true, step = 0, total = req0.steps, error = null, lowMem = false, lastSeed = null, usedPrompt = null,
-            progress = SdProgress.State(), startedAt = System.currentTimeMillis(), preview = null) }
-        ownSerial = ImageGenMonitor.begin(model.name, req0.steps) { cancel() }
+            progress = SdProgress.State(), startedAt = System.currentTimeMillis(), preview = null, undoSnap = null) }
+        var serial = -1L
+        ownSerial = ImageGenMonitor.begin(model.name, req0.steps) { cancelOwned(serial) }
+        serial = ownSerial
+        fun updateJob(block: (ImageGenUi) -> ImageGenUi) = _ui.update { ui ->
+            if (ImageGenMonitor.current?.serial == serial) block(ui) else ui
+        }
         // 前台服务：离开生图页、切到后台都继续生成，通知栏显示进度
         ImageGenJobService.start(getApplication())
         // 跑在应用级作用域：页面 / Activity 销毁也不打断
         job = container.scope.launch {
-            // 扩写在卸载文本模型之前（要用它）。
-            val req = if (s.expand && req0.initImagePath == null) {
-                _ui.update { it.copy(expanding = true, expandNoModel = false) }
-                // r5：标签模型扩写出来的提示词按标签约定整理顺序、去重（用户自己写的不动）。
-                val p = expandPrompt(req0.prompt, model).let { e -> if (model.tagStyle && e != req0.prompt) com.iris.localai.imagegen.PromptOrder.arrange(e) else e }
-                _ui.update { it.copy(expanding = false, usedPrompt = p.takeIf { x -> x != req0.prompt }) }
-                req0.copy(prompt = p, negative = PromptExpand.negative(req0.negative, model.tagStyle))
-            } else req0
-            // The NPU pipeline holds ≈1.1 GB: free the chat model first (it reloads on the next chat message).
-            if (com.iris.localai.imagegen.ImageGenGuard.unloadsChat(model.backend)) {
-                // 扩写期间有新回复开始了：同样不卸载，这次生图作罢
-                if (container.engine.busy.value != null) {
-                    ImageGenMonitor.finish(null, com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY, stopped = false)
-                    _ui.update { it.copy(running = false, preview = null, error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }
-                    return@launch
+            try {
+                // 扩写在卸载文本模型之前（要用它）。
+                val req = if (s.expand && req0.initImagePath == null) {
+                    updateJob { it.copy(expanding = true, expandNoModel = false) }
+                    // r5：标签模型扩写出来的提示词按标签约定整理顺序、去重（用户自己写的不动）。
+                    val p = expandPrompt(req0.prompt, model).let { e -> if (model.tagStyle && e != req0.prompt) com.iris.localai.imagegen.PromptOrder.arrange(e) else e }
+                    coroutineContext.ensureActive()
+                    updateJob { it.copy(expanding = false, usedPrompt = p.takeIf { x -> x != req0.prompt }) }
+                    req0.copy(prompt = p, negative = PromptExpand.negative(req0.negative, model.tagStyle))
+                } else req0
+                // The NPU pipeline holds ≈1.1 GB: free the chat model first (it reloads on the next chat message).
+                if (com.iris.localai.imagegen.ImageGenGuard.unloadsChat(model.backend)) {
+                    // 扩写期间有新回复开始了：同样不卸载，这次生图作罢
+                    if (container.engine.busy.value != null) {
+                        if (!ImageGenMonitor.finish(serial, null, com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY, stopped = false)) return@launch
+                        updateJob { it.copy(running = false, preview = null, error = com.iris.localai.imagegen.ImageGenGuard.CHAT_BUSY) }
+                        return@launch
+                    }
+                    runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
                 }
-                runCatching { container.engine.unload(I18n.s(R.string.chat_19a9bc)) }
-            }
-            val r = try {
-                withContext(Dispatchers.Default) {
+                coroutineContext.ensureActive()
+                val r = withContext(Dispatchers.Default) {
                     engines.generate(req, model, { step, total ->
-                        ImageGenMonitor.progress(step, total)
-                        _ui.update { it.copy(step = step, total = total, progress = SdProgress.next(it.progress, step, total, req.steps)) }
+                        if (ImageGenMonitor.progress(serial, step, total)) updateJob { it.copy(step = step, total = total, progress = SdProgress.next(it.progress, step, total, req.steps)) }
                     }, { f ->
-                        ImageGenMonitor.preview(f)
-                        _ui.update { it.copy(preview = f) }
+                        if (ImageGenMonitor.preview(serial, f)) updateJob { it.copy(preview = f) }
                     })
                 }
-            } catch (c: kotlinx.coroutines.CancellationException) {
-                ImageGenMonitor.finish(null, ImageGenText.CANCELLED, stopped = true)
-                throw c
-            }
-            val saved = r.mapCatching { png -> withContext(Dispatchers.IO) { repo.save(png, req, model) } }
-            saved.onSuccess { f ->
-                ImageGenMonitor.finish(f.path, null, stopped = false, seed = req.seed, usedPrompt = _ui.value.usedPrompt)
-                _ui.update { it.copy(running = false, preview = null, result = f.path, lastSeed = req.seed, history = listOf(f.path) + it.history.filter { p -> p != f.path }, historyBytes = it.historyBytes + f.length()) }
-            }.onFailure { e ->
+                val png = r.getOrThrow()
+                val f = withContext(Dispatchers.IO) { repo.save(png, req, model) }
+                if (!ImageGenMonitor.finish(serial, f.path, null, stopped = false, seed = req.seed, usedPrompt = _ui.value.usedPrompt)) return@launch
+                updateJob { it.copy(running = false, preview = null, result = f.path, lastSeed = req.seed, history = listOf(f.path) + it.history.filter { p -> p != f.path }, historyBytes = it.historyBytes + f.length()) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                if (ImageGenMonitor.finish(serial, null, ImageGenText.CANCELLED, stopped = true))
+                    updateJob { it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED) }
+                throw e
+            } catch (e: Exception) {
                 val msg = e.message ?: e.javaClass.simpleName
-                ImageGenMonitor.finish(null, msg, stopped = false, lowMem = e is SdRules.LowMemory)
-                _ui.update { it.copy(running = false, preview = null, error = msg, lowMem = e is SdRules.LowMemory) }
+                if (!ImageGenMonitor.finish(serial, null, msg, stopped = false, lowMem = e is SdRules.LowMemory)) return@launch
+                updateJob { it.copy(running = false, expanding = false, preview = null, error = msg, lowMem = e is SdRules.LowMemory) }
             }
             if (model.backend == Backend.SDCPP) refresh()
             // r5：Anima NPU 包第一次加载后才知道它有哪几档尺寸。
@@ -811,17 +846,19 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancel() {
+        ImageGenMonitor.current?.takeUnless { it.finished }?.let { ImageGenMonitor.requestStop(it.serial) }
+    }
+
+    private fun cancelOwned(serial: Long) {
+        if (ownSerial != serial || ImageGenMonitor.current?.serial != serial || !ImageGenMonitor.running) return
         engine.cancel()
-        val own = job
-        if (own == null && ImageGenMonitor.running) {
-            // 别的页面实例发起的那张：交给它停
-            ImageGenMonitor.requestStop()
-        } else {
-            own?.cancel()
-            job = null
-            if (ImageGenMonitor.running) ImageGenMonitor.finish(null, ImageGenText.CANCELLED, stopped = true)
+        job?.cancel()
+        job = null
+        ImageGenMonitor.finish(serial, null, ImageGenText.CANCELLED, stopped = true)
+        _ui.update {
+            if (ImageGenMonitor.current?.serial == serial) it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED)
+            else it
         }
-        _ui.update { it.copy(running = false, expanding = false, preview = null, error = ImageGenText.CANCELLED) }
     }
 
     /** recent sd.cpp log lines for a bug report (copied by the page). */
@@ -890,12 +927,32 @@ class ImageGenViewModel(app: Application) : AndroidViewModel(app) {
      * 「用这组参数」: fills prompt / negative / steps / CFG / seed / size from a history image.
      * Switches to its model when that model is still in the catalog; the size is kept for fixed-size models.
      */
+    /**
+     * Beta7：复用前先说清楚会变什么——原模型不在了（改用当前模型）、尺寸会被模型改掉。
+     * 返回 null = 和原图一致，直接复用。
+     */
+    fun reuseCheck(p: ImageGenFiles.Params): String? {
+        val target = p.modelId?.let { id -> ImageCatalog.byId(id) }?.takeIf { m -> catalog.any { it.id == m.id } }
+        val m = target ?: _ui.value.model
+        val parts = mutableListOf<String>()
+        if (p.modelId != null && target == null)
+            parts += I18n.s(R.string.b701_reuse_model, ImageCatalog.byId(p.modelId)?.name ?: p.modelId, m.name)
+        val fs = m.fixedSize
+        if (fs != null && p.width != null && p.height != null && (p.width != fs || p.height != fs))
+            parts += I18n.s(R.string.b701_reuse_size, "${p.width}×${p.height}", "${fs}×${fs}")
+        return parts.takeIf { it.isNotEmpty() }?.joinToString("\n")
+    }
+
+    /** 只把提示词 / 负面词带回来，模型和其余参数不动。 */
+    fun reusePrompt(p: ImageGenFiles.Params) = _ui.update { it.copy(prompt = p.prompt, negative = p.negative, error = null) }
+
     fun reuse(p: ImageGenFiles.Params) {
         val target = p.modelId?.let { id -> ImageCatalog.byId(id) }?.takeIf { m -> catalog.any { it.id == m.id } }
         if (target != null && target.id != _ui.value.modelId) selectModel(target)
         _ui.update { u ->
             val m = u.model
             u.copy(
+                undoSnap = null, sizeNote = null,
                 prompt = p.prompt, negative = p.negative,
                 steps = p.steps ?: u.steps, cfg = p.cfg ?: u.cfg,
                 seed = p.seed?.toString() ?: u.seed,

@@ -38,9 +38,9 @@ data class Plan(
 
     /** The block the system prompt carries (English frame, the user's own step words). */
     fun promptBlock(): String = buildString {
-        append("# Current plan").append(if (title.isNotBlank()) " — $title" else "").append(" (kept until done; update it with plan)\n")
+        append("# 当前计划").append(if (title.isNotBlank()) " — $title" else "").append('\n')
         steps.forEachIndexed { i, s -> append(i + 1).append(". [").append(s.status.mark).append("] ").append(s.text).append('\n') }
-        if (!finished) append("Continue with step ").append(current + 1).append(". Mark it done with plan(action: done, step: ").append(current + 1).append(").\n")
+        if (!finished) append("继续第").append(current + 1).append("步；完成后调 plan(action:\"done\", step:").append(current + 1).append(")。\n")
     }.trimEnd()
 }
 
@@ -153,11 +153,11 @@ object ActivateTool : AgentTool {
         val ts = enabled.filter { it.group == group }
         if (ts.isEmpty()) return ToolResult(false, "Error: the ${key(group)} tools are switched off in settings", "已关闭")
         val out = buildString {
-            append("## ").append(group.title)
+            append("## ").append(group.label)
             if (group.hint.isNotEmpty()) append(" — ").append(group.hint)
             append('\n')
             ts.forEach { append("- ").append(it.promptLine).append('\n') }
-            if (ts.any { it.promptLine.contains("time?") }) append("time = ").append(AgentPrompt.TIME_FORMAT).append(", local\n")
+            if (ts.any { it.promptLine.contains("time?") }) append("time = ").append(AgentPrompt.TIME_FORMAT).append("，本地时间\n")
             append("You can call these tools now.")
         }
         return ToolResult(true, out, "已载入 ${group.label} · ${ts.size} 个")

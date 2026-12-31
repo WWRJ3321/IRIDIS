@@ -107,7 +107,7 @@ class V311Test {
     @Test fun motionAndLayout() {
         assertTrue(ThinkMotion.ICON_SCALE_MIN in 0.8f..0.95f)
         assertTrue(ThinkMotion.SHIMMER_MS >= 1800)
-        assertEquals(18, ActionIcons.SIZE_DP)
+        assertEquals(20, ActionIcons.SIZE_DP)
         assertTrue(VoiceLayout.LABEL_DP >= VoiceLayout.BUTTON_DP)
     }
 

@@ -65,44 +65,55 @@ object TaskProgress {
 
     /** 开始（或重新开始）任务 [id]；[stop] = 显示面上的「停止」。返回这次的序号。 */
     fun begin(id: String, kind: Kind, title: String, subtitle: String = "", total: Int = 0, payload: Any? = null, stop: (() -> Unit)? = null): Long {
-        val s = synchronized(slots) { ++serial }
-        synchronized(stops) { if (stop != null) stops[id] = stop else stops.remove(id) }
-        publish(id) { Task(id, kind, title, subtitle, total = total, serial = s, payload = payload) }
-        return s
-    }
-
-    fun progress(id: String, step: Int, total: Int) = publish(id) { t -> if (t == null || t.finished) t else t.copy(step = step, total = total) }
-
-    /** 改种类专属数据（预览帧等）；任务已结束则不动。 */
-    fun payload(id: String, block: (Any?) -> Any?) = publish(id) { t -> if (t == null || t.finished) t else t.copy(payload = block(t.payload)) }
-
-    fun finish(id: String, phase: Phase, result: String? = null, error: String? = null, payload: ((Any?) -> Any?)? = null) {
-        synchronized(stops) { stops.remove(id) }
-        publish(id) { t ->
-            if (t == null) null
-            else t.copy(phase = if (phase == Phase.RUNNING) Phase.DONE else phase, result = result, error = error, payload = payload?.invoke(t.payload) ?: t.payload)
+        return synchronized(slots) {
+            val s = ++serial
+            if (stop != null) stops[id] = stop else stops.remove(id)
+            publish(id, Task(id, kind, title, subtitle, total = total, serial = s, payload = payload))
+            s
         }
     }
 
-    /** 显示面上的「停止」。 */
-    fun requestStop(id: String) { synchronized(stops) { stops[id] }?.invoke() }
+    private fun change(id: String, serial: Long?, block: (Task) -> Task): Boolean = synchronized(slots) {
+        val task = current(id) ?: return false
+        if (task.finished || (serial != null && task.serial != serial)) return false
+        val next = block(task)
+        if (next.finished) stops.remove(id)
+        if (next != task) publish(id, next)
+        true
+    }
+
+    fun progress(id: String, step: Int, total: Int, serial: Long? = null) =
+        change(id, serial) { it.copy(step = step, total = total) }
+
+    fun payload(id: String, serial: Long? = null, block: (Any?) -> Any?) =
+        change(id, serial) { it.copy(payload = block(it.payload)) }
+
+    fun finish(id: String, phase: Phase, result: String? = null, error: String? = null, serial: Long? = null,
+               payload: ((Any?) -> Any?)? = null) = change(id, serial) {
+        it.copy(phase = if (phase == Phase.RUNNING) Phase.DONE else phase, result = result, error = error,
+            payload = payload?.invoke(it.payload) ?: it.payload)
+    }
+
+    fun requestStop(id: String, serial: Long? = null) {
+        val stop = synchronized(slots) {
+            if (serial == null || current(id)?.serial == serial) stops[id] else null
+        }
+        stop?.invoke()
+    }
 
     fun addSurface(s: TaskSurface) { surfaces += s }
     fun removeSurface(s: TaskSurface) { surfaces -= s }
 
-    private fun publish(id: String, block: (Task?) -> Task?) {
-        val flow = mutable(id)
-        var changed: Task? = null
-        flow.update { old -> block(old).also { if (it != old) changed = it } }
-        val t = changed ?: return
+    // Update the slot, active list and stop callback under the same lock.
+    private fun publish(id: String, t: Task) {
+        mutable(id).value = t
         _active.update { list -> (list.filter { it.id != id } + listOfNotNull(t.takeIf { !it.finished })).sortedBy { it.startedAt } }
         for (s in surfaces) runCatching { s.render(t) }
     }
 
     /** 只给单测：清空。 */
     internal fun resetForTest() {
-        synchronized(slots) { slots.clear() }
-        synchronized(stops) { stops.clear() }
+        synchronized(slots) { slots.clear(); stops.clear() }
         surfaces.clear(); _active.value = emptyList()
     }
 }

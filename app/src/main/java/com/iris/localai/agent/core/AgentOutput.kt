@@ -60,15 +60,13 @@ object AgentOutput {
 
     /** Model-facing note after a cut-off write that saved [cut]. */
     fun continueNote(path: String, cut: Cut, appended: Boolean): String =
-        "Note: your reply hit the output length limit, so the content was cut off. " +
-            (if (appended) "Appended" else "Saved") + " the first ${cut.lines} complete line(s) to $path; the last saved line is:\n" +
+        "输出超长截断：已" + (if (appended) "追加" else "保存") + "前 ${cut.lines} 完整行至 $path，末行：\n" +
             cut.lastLine.take(200) + "\n" +
-            "Continue with write(path=\"$path\", content=<the remaining lines, starting right after that line>, append=true). " +
-            "Write long files in parts of about 40 lines, each part its own call with append=true."
+            "请调 write(path=\"$path\", content=<末行之后的内容>, append=true) 续写，长文件每次约40行。"
 
     /** Model-facing note when nothing usable arrived. */
     fun nothingNote(path: String?): String =
-        "Error: your reply hit the output length limit before the content was complete, so nothing was written" +
-            (path?.let { " to $it" } ?: "") + ". Write the file in parts of about 40 lines: the first with write(path, content), " +
-            "each next part with append=true."
+        "错误：输出超长截断，未写入" +
+            (path?.let { " $it" } ?: "") + "。请分批写（每次约40行）：首批 write(path, content)，" +
+            "后续加 append=true。"
 }

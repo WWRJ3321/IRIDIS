@@ -25,9 +25,16 @@ enum class SearchProvider(val label: String, val short: String) {
 
     companion object {
         val DEFAULT = GOOGLE_BROWSER
-        /** the picker lists these three; AUTO/BING/DUCKDUCKGO stay readable and show as 必应. */
-        val LISTED = listOf(GOOGLE_BROWSER, BING_BROWSER, SEARXNG)
-        fun shownAs(p: SearchProvider): SearchProvider = if (p in LISTED) p else BING_BROWSER
+        /**
+         * the picker lists these; AUTO/BING/DUCKDUCKGO stay readable and show as 必应.
+         * 4.0.0 Beta4 第3包：「自建 SearXNG」从设置里去掉（RJ 12-22）；存过它的设置照样读得出来，生效时按默认（谷歌）。
+         */
+        val LISTED = listOf(GOOGLE_BROWSER, BING_BROWSER)
+        /** 去掉的选项：读得出、不再生效。 */
+        val RETIRED = setOf(SEARXNG)
+        /** 实际生效的服务：去掉的选项回落到 [DEFAULT]。 */
+        fun effective(p: SearchProvider): SearchProvider = if (p in RETIRED) DEFAULT else p
+        fun shownAs(p: SearchProvider): SearchProvider = effective(p).let { if (it in LISTED) it else BING_BROWSER }
         fun parse(s: String?): SearchProvider = entries.firstOrNull { it.name.equals(s?.trim(), true) } ?: DEFAULT
     }
 }
@@ -368,8 +375,8 @@ object SearchText {
 
 /** the notice shown when the user asks for something online that the current mode cannot reach. Pure. */
 object NetworkHint {
-    const val CHAT_MODE = "对话模式不能联网：点输入框左上角的「智能体」即可搜索新闻、天气等最新信息"
-    const val TOOLS_OFF = "联网工具都已关闭，模型无法上网：可在 设置 › 智能体 › 工具与权限 里开启「联网搜索」"
+    const val CHAT_MODE = "对话模式不能联网，可切到智能体"
+    const val TOOLS_OFF = "联网工具都关了，模型上不了网"
 
     fun forRequest(text: String, agentMode: Boolean, online: Boolean): String? = when {
         !SearchText.needsWeb(text) -> null

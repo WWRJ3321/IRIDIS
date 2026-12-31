@@ -110,7 +110,7 @@ class V1103Test {
         assertTrue(GpuCacheDiag.lowSpace((2.9 * gb).toLong(), (2.5 * gb).toLong()))
         assertFalse(GpuCacheDiag.lowSpace(4 * gb, (2.5 * gb).toLong()))
         assertFalse("unknown free space", GpuCacheDiag.lowSpace(-1, gb))
-        assertTrue(GpuCacheDiag.lowSpaceNotice("A1", 2 * gb, (2.5 * gb).toLong()).contains("剩余空间约 2.0 GB"))
+        assertTrue(GpuCacheDiag.lowSpaceNotice("A1", 2 * gb, (2.5 * gb).toLong()).contains("剩 2.0 GB")) // 4.0.0 Beta4：提示精简
     }
 
     @Test fun keepAliveOnlyWhileLiteRtCompilesForGpuOrNpu() {
@@ -170,7 +170,7 @@ class V1103Test {
         assertEquals(180L, SlowLoadHint.LONG_SECS)
         assertNull(SlowLoadHint.notice(Backend.GPU, 44))
         assertNull(SlowLoadHint.notice(Backend.CPU, 500))
-        assertEquals("GPU 首次加载要编译着色器并写入缓存，可能需要几分钟，之后再加载会快很多。这一步无法中途取消。", SlowLoadHint.notice(Backend.GPU, 45))
+        assertEquals("GPU 首次加载要编译，可能要几分钟", SlowLoadHint.notice(Backend.GPU, 45)) // 4.0.0 Beta4：提示精简
         assertNotNull(SlowLoadHint.notice(Backend.GPU, 200))
         assertEquals("改用 CPU", SlowLoadHint.ACTION)
     }

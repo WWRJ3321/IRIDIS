@@ -63,7 +63,7 @@ class AnimaQnnTest {
 
     /** 与 HF tokenizers 0.x 的结果对照（文件只在开发机上有，没有就跳过）。 */
     @Test fun tokenizersMatchHf() {
-        val q = File("/workspace/work/anima-qnn/qwen.json"); val t = File("/workspace/work/anima-qnn/t5.json")
+        val dir = System.getenv("ANIMA_QNN_DIR") ?: "anima-qnn"; val q = File(dir, "qwen.json"); val t = File(dir, "t5.json")
         assumeTrue(q.isFile && t.isFile)
         val qb = QwenBpe.fromJson(q.readText()); val tu = T5Unigram.fromJson(t.readText())
         assertEquals(listOf(13629, 22362, 11, 1850, 4271, 11, 220, 16, 28552, 11, 13529, 11, 1293, 6303, 6869), qb.encode("masterpiece, best quality, 1girl, solo, long blue hair"))

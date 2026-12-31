@@ -30,7 +30,7 @@ class V3070401Test {
 
     @Test fun globeOnlyTwice() {
         val s = src("ui/settings/SettingsScreens.kt")
-        assertTrue(s.contains("s.settingsOpens < 2"))
+        assertFalse("4.0.0 Beta5 起删掉小地球（#42，RJ 12-23）", s.contains("showGlobe"))
         assertEquals(0, AppSettings().settingsOpens)
     }
 
@@ -43,7 +43,7 @@ class V3070401Test {
         assertFalse(s.contains("AdvancedFold(\"perf\""))
         val app = s.substring(s.indexOf("fun AppearancePage("), s.indexOf("fun DeveloperPage("))
         val more = app.indexOf("R.string.b374_more")
-        assertTrue(more > 0 && app.indexOf("R.string.v30_island") > more && app.indexOf("R.string.b367_solar)") > more && app.indexOf("R.string.b365_classic)") > more)
+        assertTrue(more > 0 && app.indexOf("R.string.v30_island") > more && app.indexOf("R.string.b367_solar)") > more) // 3.7.5：经典输入框已砍
     }
 
     @Test fun tourAsksFirstOnFreshInstall() {
@@ -60,8 +60,7 @@ class V3070401Test {
             for (k in listOf("b374_grp_model", "b374_grp_use", "b374_grp_ext", "b374_grp_ui", "b374_grp_sys", "b374_voice", "b374_more", "b374_tour_ask", "b374_n1", "b374_n4"))
                 assertTrue("$l $k", r.contains("name=\"$k\""))
         }
-        assertEquals("3.7.4", UpdateNotes.RELEASES.first().version)
-        assertEquals(5, UpdateNotes.RELEASES.first().items.size)
+        assertEquals(5, UpdateNotes.RELEASES.first { it.version == "3.7.4" }.items.size)
     }
 
     // 第 2 包（3070402）：离开栈的页丢掉滚动位置，下次进来从顶部开始；还在栈里的保留。

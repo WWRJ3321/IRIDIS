@@ -163,11 +163,13 @@ val LocalIrisStyle = staticCompositionLocalOf { IrisStyle.CLASSIC }
  */
 object SoftNeutral {
     // light: iOS-settings grey page, white cards
-    const val LIGHT_PAGE = 0xFFF5F5F7
+    // 4.0.0 Beta6（U1）：页面 #F4F5F7、次级 #ECEEF2；卡片 / 浮层白底（浮层靠阴影分层）。
+    const val LIGHT_PAGE = 0xFFF4F5F7
     const val LIGHT_CHAT = 0xFFFFFFFF
     const val LIGHT_CARD = 0xFFFFFFFF
-    const val LIGHT_VARIANT = 0xFFEDEDF0
-    const val LIGHT_CODE = 0xFFF2F2F4
+    const val LIGHT_ELEVATED = 0xFFFFFFFF
+    const val LIGHT_VARIANT = 0xFFECEEF2
+    const val LIGHT_CODE = 0xFFF2F3F5
     const val LIGHT_THUMB = 0xFFFFFFFF
     const val LIGHT_TEXT = 0xFF111214
     const val LIGHT_TEXT2 = 0xFF6E6E73
@@ -176,11 +178,13 @@ object SoftNeutral {
     const val LIGHT_SWITCH_OFF = 0xFFE5E5EA
     // dark: neutral deep grey page, one step lighter cards
     // 3.4.0：卡片、次级底色各提一档，层级更分明；二、三级文字提亮，暗色下更易读。
-    const val DARK_PAGE = 0xFF111214
-    const val DARK_CARD = 0xFF1E1F23
-    const val DARK_VARIANT = 0xFF2A2B30
-    const val DARK_CODE = 0xFF18191C
-    const val DARK_THUMB = 0xFF3A3B40
+    // 4.0.0 Beta6（U1）：真正的四级灰阶——页面 #0D0E11 < 表面 #17191E < 浮层 / 卡片 #22252C < 次级 #2C3039（不用纯黑）。
+    const val DARK_PAGE = 0xFF0D0E11
+    const val DARK_SURFACE = 0xFF17191E
+    const val DARK_CARD = 0xFF22252C
+    const val DARK_VARIANT = 0xFF2C3039
+    const val DARK_CODE = 0xFF14161A
+    const val DARK_THUMB = 0xFF3A3D45
     const val DARK_TEXT = 0xFFF2F2F3
     const val DARK_TEXT2 = 0xFFABABB0
     const val DARK_TEXT3 = 0xFF88888E
@@ -216,52 +220,87 @@ object SoftLook {
         blue = a.blue + (b.blue - a.blue) * t, alpha = a.alpha + (b.alpha - a.alpha) * t,
     )
 
-    fun apply(c: IrisColors): IrisColors = if (c.isDark) {
-        val card = Color(SoftNeutral.DARK_CARD)
-        c.copy(
-            background = Color(SoftNeutral.DARK_PAGE),
-            chatBackground = Color(SoftNeutral.DARK_PAGE),
-            surface = card,
-            surfaceElevated = card,
-            surfaceVariant = Color(SoftNeutral.DARK_VARIANT),
-            codeBackground = Color(SoftNeutral.DARK_CODE),
-            segmentThumb = Color(SoftNeutral.DARK_THUMB),
-            text = Color(SoftNeutral.DARK_TEXT),
-            textSecondary = Color(SoftNeutral.DARK_TEXT2),
-            textTertiary = Color(SoftNeutral.DARK_TEXT3),
-            outline = Color(SoftNeutral.DARK_OUTLINE),
-            switchOffTrack = Color(SoftNeutral.DARK_SWITCH_OFF),
-            switchOffThumb = Color(SoftNeutral.DARK_SWITCH_OFF_THUMB),
-            glassTint = card,
-            glassTintOpaque = card,
-            glassRim = Color.Transparent,
-            backgroundTop = Color.Unspecified,
-            iconTile = Color.Unspecified,
-        )
-    } else {
-        val card = Color(SoftNeutral.LIGHT_CARD)
-        c.copy(
-            background = Color(SoftNeutral.LIGHT_PAGE),
-            chatBackground = Color(SoftNeutral.LIGHT_CHAT),
-            surface = card,
-            surfaceElevated = card,
-            surfaceVariant = Color(SoftNeutral.LIGHT_VARIANT),
-            codeBackground = Color(SoftNeutral.LIGHT_CODE),
-            segmentThumb = Color(SoftNeutral.LIGHT_THUMB),
-            text = Color(SoftNeutral.LIGHT_TEXT),
-            textSecondary = Color(SoftNeutral.LIGHT_TEXT2),
-            textTertiary = Color(SoftNeutral.LIGHT_TEXT3),
-            outline = Color(SoftNeutral.LIGHT_OUTLINE),
-            switchOffTrack = Color(SoftNeutral.LIGHT_SWITCH_OFF),
-            switchOffThumb = card,
-            glassTint = card,
-            glassTintOpaque = card,
-            glassRim = Color.Transparent,
-            backgroundTop = Color.Unspecified,
-            iconTile = Color.Unspecified,
-        )
+    /**
+     * 4.0.0 Beta6（U1）：柔光不再把 6 套配色全部压成纯中性灰——中性灰阶按 [TintedNeutral] 的比例混入当前配色的主色
+     * （页面 2.5 %、卡片 / 浮层 0.8 %、气泡 / 芯片 6 %），樱花、薄荷、烟雨在默认风格下也有自己的气氛；
+     * 夜间是 页面 < 表面 < 浮层 / 卡片 < 次级 四级灰阶。文字色仍是中性灰（对比度不变）。
+     */
+    fun apply(c: IrisColors): IrisColors {
+        val a = c.accent.toArgbLong()
+        fun t(base: Long, ratio: Float) = Color(TintedNeutral.mix(base, a, ratio))
+        return if (c.isDark) {
+            val card = t(SoftNeutral.DARK_CARD, TintedNeutral.CARD)
+            val surface = t(SoftNeutral.DARK_SURFACE, TintedNeutral.CARD)
+            c.copy(
+                background = t(SoftNeutral.DARK_PAGE, TintedNeutral.PAGE),
+                chatBackground = t(SoftNeutral.DARK_PAGE, TintedNeutral.PAGE),
+                surface = surface,
+                surfaceElevated = card,
+                surfaceVariant = t(SoftNeutral.DARK_VARIANT, TintedNeutral.BUBBLE),
+                codeBackground = t(SoftNeutral.DARK_CODE, TintedNeutral.PAGE),
+                segmentThumb = t(SoftNeutral.DARK_THUMB, TintedNeutral.CARD),
+                text = Color(SoftNeutral.DARK_TEXT),
+                textSecondary = Color(SoftNeutral.DARK_TEXT2),
+                textTertiary = Color(SoftNeutral.DARK_TEXT3),
+                outline = Color(SoftNeutral.DARK_OUTLINE),
+                switchOffTrack = t(SoftNeutral.DARK_SWITCH_OFF, TintedNeutral.PAGE),
+                switchOffThumb = Color(SoftNeutral.DARK_SWITCH_OFF_THUMB),
+                glassTint = surface,
+                glassTintOpaque = surface,
+                glassRim = Color.Transparent,
+                backgroundTop = Color.Unspecified,
+                iconTile = Color.Unspecified,
+            )
+        } else {
+            val card = t(SoftNeutral.LIGHT_CARD, TintedNeutral.CARD)
+            c.copy(
+                background = t(SoftNeutral.LIGHT_PAGE, TintedNeutral.PAGE),
+                chatBackground = t(SoftNeutral.LIGHT_CHAT, TintedNeutral.CARD),
+                surface = card,
+                surfaceElevated = t(SoftNeutral.LIGHT_ELEVATED, TintedNeutral.CARD),
+                surfaceVariant = t(SoftNeutral.LIGHT_VARIANT, TintedNeutral.BUBBLE),
+                codeBackground = t(SoftNeutral.LIGHT_CODE, TintedNeutral.PAGE),
+                segmentThumb = Color(SoftNeutral.LIGHT_THUMB),
+                text = Color(SoftNeutral.LIGHT_TEXT),
+                textSecondary = Color(SoftNeutral.LIGHT_TEXT2),
+                textTertiary = Color(SoftNeutral.LIGHT_TEXT3),
+                outline = Color(SoftNeutral.LIGHT_OUTLINE),
+                switchOffTrack = t(SoftNeutral.LIGHT_SWITCH_OFF, TintedNeutral.PAGE),
+                switchOffThumb = Color(SoftNeutral.LIGHT_THUMB),
+                glassTint = card,
+                glassTintOpaque = card,
+                glassRim = Color.Transparent,
+                backgroundTop = Color.Unspecified,
+                iconTile = Color.Unspecified,
+            )
+        }
     }
 }
+
+/** Compose [Color] → 0xAARRGGBB as a Long (for the pure helpers). */
+internal fun Color.toArgbLong(): Long = toArgb().toLong() and 0xFFFFFFFFL
+
+/**
+ * 4.0.0 Beta6（U1）Tinted Neutral：中性灰按比例混入主色（纯函数，单测 V4000032Test）。
+ * 比例：页面 [PAGE]、卡片 / 浮层 [CARD]、气泡 / 芯片 [BUBBLE]。
+ */
+object TintedNeutral {
+    const val PAGE = 0.025f
+    const val CARD = 0.008f
+    const val BUBBLE = 0.06f
+
+    /** [base] 往 [accent] 走 [t]（0..1）；结果不透明。 */
+    fun mix(base: Long, accent: Long, t: Float): Long {
+        fun ch(v: Long, s: Int) = ((v shr s) and 0xFF).toFloat()
+        fun m(s: Int) = Math.round(ch(base, s) + (ch(accent, s) - ch(base, s)) * t).toLong().coerceIn(0, 255)
+        return 0xFF000000L or (m(16) shl 16) or (m(8) shl 8) or m(0)
+    }
+}
+
+/**
+ * 4.0.0 Beta6（U1）：放白字的主色纯色底（主按钮、选中的胶囊）：主色太亮时同色相压深到白字对比度 ≥ 4.5（[AccentFill]）。
+ */
+val IrisColors.accentFill: Color get() = Color(AccentFill.onWhite(accent.toArgbLong()))
 
 /** 纯色背景 is on: decorative gradients / glows / top fades draw nothing. */
 val LocalSolidBackground = staticCompositionLocalOf { false }
@@ -337,8 +376,9 @@ fun IrisTheme(
             primaryContainer = c.accentContainer, onPrimaryContainer = c.onAccentContainer, inversePrimary = c.accent,
             secondary = c.accent, onSecondary = c.onAccent,
             tertiary = c.accent, onTertiary = c.onAccent, tertiaryContainer = c.accentContainer, onTertiaryContainer = c.onAccentContainer,
-            surfaceTint = c.accent, surfaceContainerHighest = c.surfaceElevated, surfaceContainerLowest = c.surface,
-            surfaceBright = c.surface, surfaceDim = c.surface, onError = c.onAccent,
+            // 4.0.0 Beta6（U1）：容器分层不再折叠成同一色——最高一档取次级底色，Dim 取页面底色。
+            surfaceTint = c.accent, surfaceContainerHighest = c.surfaceVariant, surfaceContainerLowest = c.surface,
+            surfaceBright = c.surfaceElevated, surfaceDim = c.background, onError = c.onAccent,
         )
     } else {
         lightColorScheme(
@@ -351,8 +391,9 @@ fun IrisTheme(
             primaryContainer = c.accentContainer, onPrimaryContainer = c.onAccentContainer, inversePrimary = c.accent,
             secondary = c.accent, onSecondary = c.onAccent,
             tertiary = c.accent, onTertiary = c.onAccent, tertiaryContainer = c.accentContainer, onTertiaryContainer = c.onAccentContainer,
-            surfaceTint = c.accent, surfaceContainerHighest = c.surfaceElevated, surfaceContainerLowest = c.surface,
-            surfaceBright = c.surface, surfaceDim = c.surface, onError = c.onAccent,
+            // 4.0.0 Beta6（U1）：容器分层不再折叠成同一色——最高一档取次级底色，Dim 取页面底色。
+            surfaceTint = c.accent, surfaceContainerHighest = c.surfaceVariant, surfaceContainerLowest = c.surface,
+            surfaceBright = c.surfaceElevated, surfaceDim = c.background, onError = c.onAccent,
         )
     }
     MaterialTheme(colorScheme = scheme, typography = IrisTypography) {

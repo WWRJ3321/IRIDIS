@@ -128,15 +128,15 @@ class V3050201Test {
         assertTrue(chat.contains("hasCurrent = ui.conversation.messages.isNotEmpty()"))
         assertTrue(chat.contains("IncognitoBadge(") && chat.contains("R.string.cap352_delete_msg") && chat.contains("onConfirm = { vm.delete(conv.id) }"))
         // 手势：长按超时 / 下拖 → 震动 + 打开；滑过高亮轻震；松手按 onRelease
-        assertTrue(ui.contains("viewConfiguration.longPressTimeoutMillis") && ui.contains("MenuCapsule.opensByDrag("))
+        assertTrue(ui.contains("val lpt = MenuCapsule.LONG_PRESS_MS") && ui.contains("MenuCapsule.opensByDrag(")) // 4.0.0 Beta4 第6包：长按改 250ms 常量
         assertTrue(ui.contains("FeedbackEvent.LONG_PRESS") && ui.contains("FeedbackEvent.TICK"))
         assertTrue(ui.contains("MenuCapsule.onRelease("))
         // 浮层：压暗、点外面收起、返回键收起、关动画直接出现、弹性展开、跟主题色
         assertTrue(ui.contains("MenuCapsule.DIM_DARK") && ui.contains("state.close()"))
         assertTrue(ui.contains("BackHandler(enabled = state.open)"))
-        assertTrue(ui.contains("if (reduce) p.snapTo(target)") && ui.contains("IrisMotion.Bouncy.float()"))
+        assertTrue(ui.contains("if (reduce) p.snapTo(target)") && !ui.contains("IrisMotion.Bouncy.float()")) // 4.0.0 Beta4 第6包：不再弹性展开
         assertTrue(ui.contains("bentoColors()") && ui.contains("AccentFill.onWhite("))
-        assertFalse(ui.contains("tween(") || ui.contains("durationMillis"))
+        assertTrue(ui.contains("tween(MenuCapsule.OPEN_MS") && ui.contains("tween(MenuCapsule.CLOSE_MS")) // 4.0.0 Beta4 第6包：180ms 减速展开 / 120ms 加速收起
         // 无痕：两道保存口都挡；切走 / 新对话 / 删除先丢弃；有内容时提示
         assertEquals(2, Regex("IncognitoRule\\.blocksSave\\(").findAll(vm).count())
         assertTrue(vm.contains("if (leaveIncognito { newChat() }) return"))

@@ -102,8 +102,7 @@ class LoopGuard(private val warnAt: Int = 3, private val stopAt: Int = 6, privat
     private fun near(p: NPoint, q: NPoint) = abs(p.x - q.x) <= tolerance && abs(p.y - q.y) <= tolerance
 
     companion object {
-        fun hint(n: Int) = "注意：同一操作已连续 $n 次没有让画面变化。换个办法：滑动找找、返回、点别的元素，或用提问让用户帮忙。" +
-            " (The same action had no effect $n times in a row: try scrolling, going back, a different element, or ask the user.)"
+        fun hint(n: Int) = "注意：同操作已连续 $n 次无变化，请换方法（滑动/返回/换元素/提问）。"
     }
 }
 

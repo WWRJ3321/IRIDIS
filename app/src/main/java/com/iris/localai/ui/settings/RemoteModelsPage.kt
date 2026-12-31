@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,6 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -63,6 +62,7 @@ import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 /** 3.3.6：设置 › 外部模型——OpenAI 兼容的在线模型（地址 + 密钥 + 模型名）。 */
 @Composable
@@ -78,7 +78,7 @@ fun RemoteModelsPage(onBack: () -> Unit) {
     SubpageScaffold(I18n.s(R.string.rm336_title), onBack) {
         ScrollBody {
             Spacer(Modifier.height(IrisDimens.space8))
-            IrisButton(I18n.s(R.string.rm336_add), { adding = true }, icon = Icons.Outlined.Add, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
+            IrisButton(I18n.s(R.string.rm336_add), { adding = true }, icon = IrisIcons.Plus, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
             if (providers.isEmpty()) {
                 Text(I18n.s(R.string.rm336_empty), style = IrisType.secondary, color = c.textTertiary, modifier = Modifier.padding(horizontal = IrisDimens.groupGutter + IrisDimens.rowPadding, vertical = IrisDimens.space16))
             }
@@ -127,11 +127,16 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
     var fetched by remember { mutableStateOf<List<String>?>(null) }
     val preset = RemotePresets.ALL.firstOrNull { RemoteUrls.normalizeBase(it.baseUrl).equals(RemoteUrls.normalizeBase(base), true) }
     val baseOk = RemoteUrls.valid(base)
+    // Beta7：编辑时换了服务主机 → 不沿用原来的密钥，提示重新确认模型和密钥
+    fun hostOf(u: String) = runCatching { java.net.URI(RemoteUrls.normalizeBase(u)).host?.lowercase() }.getOrNull()
+    val hostChanged = orig != null && baseOk && hostOf(base) != hostOf(orig.baseUrl)
+    var dupHint by remember { mutableStateOf(false) }
     val fieldMod = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space6)
 
     fun addTyped() {
         val t = typed.trim()
-        if (t.isNotEmpty() && t !in models) models = models + t
+        if (t.isNotEmpty() && t in models) { dupHint = true; return }
+        if (t.isNotEmpty()) models = models + t
         typed = ""
     }
 
@@ -147,44 +152,56 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
                         val oldPresetName = preset?.name
                         base = pr.baseUrl
                         if (name.isBlank() || name == oldPresetName || RemotePresets.ALL.any { it.name == name }) name = pr.name
+                        fetched = null; fetchError = null
                     }
                 }
-                RemotePill(I18n.s(R.string.rm336_custom), preset == null && base.isNotBlank()) {
+                // Beta7：空表单时「自定义」就是选中的
+                RemotePill(I18n.s(R.string.rm336_custom), preset == null) {
                     if (preset != null) { base = ""; if (name == preset.name) name = "" }
                 }
             }
-            OutlinedTextField(name, { name = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.rm336_name)) }, shape = IrisRadius.mediumShape, colors = irisTextFieldColors())
-            OutlinedTextField(base, { base = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.rm336_base)) },
+            OutlinedTextField(name, { name = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.b701_rm_name)) }, shape = IrisRadius.mediumShape, colors = irisTextFieldColors())
+            OutlinedTextField(base, { base = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.b701_rm_base)) },
+                isError = base.isNotBlank() && !baseOk,
+                supportingText = if (base.isNotBlank() && !baseOk) { { Text(I18n.s(R.string.b701_rm_base_bad)) } } else null,
                 placeholder = { Text("https://api.deepseek.com/v1") }, shape = IrisRadius.mediumShape, colors = irisTextFieldColors())
             if (RemoteUrls.insecure(base)) Text(I18n.s(R.string.rm336_http_warn), style = IrisType.secondary, color = c.danger, modifier = Modifier.padding(horizontal = IrisDimens.space16))
-            OutlinedTextField(key, { key = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.rm336_key)) },
-                placeholder = if (orig != null) { { Text(I18n.s(R.string.rm336_key_keep)) } } else null,
+            OutlinedTextField(key, { key = it }, modifier = fieldMod, singleLine = true, label = { Text(I18n.s(R.string.b701_rm_key)) },
+                supportingText = if (orig != null && !hostChanged) { { Text(I18n.s(R.string.rm336_key_keep)) } } else null,
                 visualTransformation = PasswordVisualTransformation(), shape = IrisRadius.mediumShape, colors = irisTextFieldColors())
-            // 模型：已选的点一下去掉；手填「添加」或「获取列表」挑
+            if (hostChanged) Text(I18n.s(R.string.b701_rm_host_changed), style = IrisType.secondary, color = c.warning,
+                modifier = Modifier.padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space4))
+            // 模型：已选的点一下去掉；手填「加入」或「获取列表」挑
+            Text(I18n.s(R.string.b701_rm_models), style = IrisType.caption, color = c.textSecondary,
+                modifier = Modifier.padding(start = IrisDimens.space16, end = IrisDimens.space16, top = IrisDimens.space12))
             if (models.isNotEmpty()) {
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space6),
                     horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8), verticalArrangement = Arrangement.spacedBy(IrisDimens.space8),
                 ) {
-                    models.forEach { m -> RemotePill("$m  ×", true) { models = models - m } }
+                    models.forEach { m -> RemotePill("$m  ×", true, desc = I18n.s(R.string.b701_rm_remove, m)) { models = models - m } }
                 }
             }
             Row(fieldMod, verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(typed, { typed = it }, modifier = Modifier.weight(1f), singleLine = true, label = { Text(I18n.s(R.string.rm336_model)) },
+                OutlinedTextField(typed, { typed = it; dupHint = false }, modifier = Modifier.weight(1f), singleLine = true, label = { Text(I18n.s(R.string.rm336_model)) },
+                    supportingText = if (dupHint) { { Text(I18n.s(R.string.b701_rm_dup)) } } else null,
                     shape = IrisRadius.mediumShape, colors = irisTextFieldColors())
                 Spacer(Modifier.size(IrisDimens.space8))
-                IrisButton(I18n.s(R.string.rm336_add), { addTyped() }, style = IrisButtonStyle.Tonal, compact = true, enabled = typed.isNotBlank())
+                IrisButton(I18n.s(R.string.b701_rm_add), { addTyped() }, style = IrisButtonStyle.Tonal, compact = true, enabled = typed.isNotBlank())
             }
             IrisButton(
                 if (fetching) I18n.s(R.string.rm336_fetching) else I18n.s(R.string.rm336_fetch),
                 {
                     fetching = true; fetchError = null
-                    val k = key.trim().ifEmpty { orig?.let { store.key(it.id) }.orEmpty() }
+                    val k = key.trim().ifEmpty { if (hostChanged) "" else orig?.let { store.key(it.id) }.orEmpty() }
+                    val asked = base
                     scope.launch {
-                        runCatching { RemoteHttp.fetchModels(base, k) }
-                            .onSuccess { if (it.isEmpty()) fetchError = I18n.s(R.string.rm336_fetch_none) else fetched = it }
-                            .onFailure { fetchError = it.message ?: I18n.s(R.string.rm336_err_other) }
+                        val r = runCatching { RemoteHttp.fetchModels(asked, k) }
                         fetching = false
+                        // Beta7：请求期间改了地址 → 丢掉这次（迟到的）结果
+                        if (asked != base) return@launch
+                        r.onSuccess { if (it.isEmpty()) fetchError = I18n.s(R.string.rm336_fetch_none) else fetched = it }
+                            .onFailure { fetchError = it.message ?: I18n.s(R.string.rm336_err_other) }
                     }
                 },
                 style = IrisButtonStyle.Tonal, enabled = baseOk && !fetching,
@@ -196,9 +213,13 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
                 addTyped()
                 val id = orig?.id ?: RemoteProviders.newId()
                 val n = name.trim().ifEmpty { runCatching { java.net.URI(RemoteUrls.normalizeBase(base)).host }.getOrNull() ?: "API" }
-                store.upsert(RemoteProvider(id, n, RemoteUrls.normalizeBase(base), models), key.trim().takeIf { it.isNotEmpty() || orig == null })
+                store.upsert(RemoteProvider(id, n, RemoteUrls.normalizeBase(base), models), key.trim().takeIf { it.isNotEmpty() || orig == null || hostChanged })
                 onDone()
             }, enabled = baseOk && (models.isNotEmpty() || typed.isNotBlank()), modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16))
+            // Beta7：保存为什么点不了，直接写在按钮下面
+            val why = when { !baseOk -> I18n.s(R.string.b701_rm_need_base); models.isEmpty() && typed.isBlank() -> I18n.s(R.string.b701_rm_need_model); else -> null }
+            why?.let { Text(it, style = IrisType.caption, color = c.textTertiary, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space16, vertical = IrisDimens.space6),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             Spacer(Modifier.height(IrisDimens.space8))
         }
     }
@@ -207,7 +228,7 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
         var picked by remember(list) { mutableStateOf(models.toSet()) }
         IrisDialog(
             onDismiss = { fetched = null }, title = I18n.s(R.string.rm336_pick),
-            confirmText = I18n.s(R.string.rm336_save),
+            confirmText = I18n.s(R.string.b701_rm_apply, picked.size),
             onConfirm = {
                 // 保留列表里没有的手填模型，按列表顺序加上勾选的
                 models = models.filter { it !in list || it in picked } + list.filter { it in picked && it !in models }
@@ -223,7 +244,7 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(m, style = IrisType.body, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Box(Modifier.size(18.dp)) { if (on) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.size(18.dp)) }
+                        Box(Modifier.size(18.dp)) { if (on) Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.size(18.dp)) }
                     }
                 }
             }
@@ -232,12 +253,8 @@ private fun RemoteEditSheet(orig: RemoteProvider?, store: RemoteProviders, onDon
 }
 
 @Composable
-private fun RemotePill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val c = Iris.colors
-    Box(
-        Modifier.clip(IrisRadius.pillShape)
-            .background(com.iris.localai.ui.motion.selectTint(if (selected) c.accentContainer else c.surfaceVariant))
-            .clickable(onClick = onClick)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
-    ) { Text(text, style = IrisType.labelSmall, color = com.iris.localai.ui.motion.selectTint(if (selected) c.onAccentContainer else c.textSecondary)) }
+private fun RemotePill(text: String, selected: Boolean, desc: String? = null, onClick: () -> Unit) {
+    // Beta7：和全 App 一样用共享芯片（44 dp 可点、带选中语义）
+    com.iris.localai.ui.components.IrisChip(text, selected = selected, onClick = onClick,
+        modifier = if (desc != null) Modifier.semantics { contentDescription = desc } else Modifier)
 }

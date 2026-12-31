@@ -142,7 +142,7 @@ class GuiAgentLoop(
                 val stepNo = steps.size + 1
                 userNotes()?.takeIf { it.isNotBlank() }?.let { add ->
                     task = task.trimEnd() + "\n用户补充：" + add.trim()
-                    note = listOfNotNull(note, "The user just added: ${add.trim()} — follow it from this step on.").joinToString("\n")
+                    note = listOfNotNull(note, "用户补充：${add.trim()}（从本步起遵循）。").joinToString("\n")
                 }
                 callbacks.onPhase(stepNo, GuiPhase.LOOK)
                 val obs = device.observe()
@@ -181,7 +181,7 @@ class GuiAgentLoop(
                     formatErrors++
                     record(parsed.thought, null, GuiStepStatus.FORMAT_ERROR, parsed.error.orEmpty())
                     if (formatErrors > GuiLimits.MAX_FORMAT_RETRIES) return end(GuiStop.ERROR, "模型输出无法解析：${parsed.error}")
-                    note = "Your last reply could not be read (${parsed.error}). Answer with exactly one action in the required format."
+                    note = "格式错误(${parsed.error})，请严格按要求仅输出1个操作。"
                     continue
                 }
                 formatErrors = 0
@@ -223,7 +223,7 @@ class GuiAgentLoop(
                         // tell the model and let it decide (another way, ask, or finish).
                         record(parsed.thought, action, GuiStepStatus.DENIED, v.reason)
                         history += line(action, CANCELLED)
-                        note = "$CANCELLED（${v.reason}）。不要重复这个操作；换别的做法、提问，或结束任务。"
+                        note = "$CANCELLED（${v.reason}），勿重复；请换做法、提问或结束。"
                         continue
                     }
                     GuiVerdict.Allow -> Unit
@@ -262,7 +262,7 @@ class GuiAgentLoop(
                 val extra = listOfNotNull(
                     stuck.record(action, after?.pkg ?: obs.foregroundPkg, verdict == LoopGuard.Verdict.WARN, changed),
                     AppJump.note(action, obs.foregroundPkg, after?.pkg),
-                    if (action is GuiAction.Scroll && changed == false) "滚动没有让画面变化：可能已经到头了。" else null,
+                    if (action is GuiAction.Scroll && changed == false) "滚动无变化，可能已到底。" else null,
                 )
                 if (extra.isNotEmpty()) note = (listOfNotNull(note) + extra).joinToString("\n")
             }
@@ -325,23 +325,23 @@ object GuiPrompt {
 严格按格式输出：
 <think>{简短推理}</think>
 <answer>{操作}</answer>
+规则：
+1) 先确认当前应用对不对，不对就直接 Launch；进了无关页面先 Back。
+2) 操作前看上一步是否生效；页面没加载最多 Wait 三次；卡住时 Back 或重新 Launch。
+3) 任务没要求就不要支付、发送、删除；登录、验证码用 Take_over 交给用户。
+4) 结束前看截图确认任务完整完成，再 finish。
 操作（坐标从左上角 (0,0) 到右下角 (999,999)）：
 - do(action="Launch", app="xxx")  按应用名直接打开应用（不用去桌面找图标）
-- do(action="Tap", element=[x,y])
-- do(action="Tap", element=[x,y], message="重要操作")  涉及支付、隐私等敏感按钮时使用
+- do(action="Tap", element=[x,y])  支付、隐私等敏感按钮加 message="重要操作"
 - do(action="Type", text="xxx")  先点击输入框
 - do(action="Swipe", start=[x1,y1], end=[x2,y2])
-- do(action="Scroll", direction="down")  滚动列表看下面的内容（up/down/left/right，可加 element=[x,y] 指定列表）
-- do(action="Scroll", direction="down", until="xxx")  一直滚到出现文字 xxx 或到底，返回它的位置
+- do(action="Scroll", direction="down")  up/down/left/right，可加 element=[x,y] 指定列表；加 until="xxx" 一直滚到出现文字 xxx 或到底，返回它的位置（找列表里的东西用它）
 - do(action="Long Press", element=[x,y])  可加 duration="2 seconds"
 - do(action="Double Tap", element=[x,y])
-- do(action="Back")
-- do(action="Home")
-- do(action="Wait", duration="x seconds")
+- do(action="Back") / do(action="Home") / do(action="Wait", duration="x seconds")
 - do(action="Take_over", message="xxx")  登录、验证码等需要用户操作时
 - do(action="Interact")  有多个符合条件的选项、需要用户选择时
-- finish(message="xxx")  任务完成
-规则：先确认当前应用是否正确，不是就直接 Launch；进入无关页面先 Back；页面没加载最多 Wait 三次；操作前检查上一步是否生效；找列表里的东西用 Scroll until；卡住时 Back 或重新 Launch；结束前看截图确认任务完整完成。"""
+- finish(message="xxx")  任务完成"""
             )
         }
         GuiFormat.MOBILE_USE -> {
@@ -352,21 +352,23 @@ Output:
 <tool_call>
 {"name": "mobile_use", "arguments": {...}}
 </tool_call>
+Rules:
+1. Decide from the screenshot; the UI element list (when given) is only a hint for where things are, tap the exact point you see.
+2. Open the right app first; check the last action worked before the next; when stuck go back or reopen the app.
+3. Never pay, send or delete unless the task says so.
+4. When the task is complete (check the screenshot shows it) or impossible, finish with terminate.
 Coordinates are relative on a ${max}x$max grid (0,0 top-left).
 Actions:
 {"action": "click", "coordinate": [x, y]}
 {"action": "long_press", "coordinate": [x, y], "time": seconds}  (time optional)
-{"action": "swipe", "coordinate": [x1, y1], "coordinate2": [x2, y2]}
-{"action": "swipe", "direction": "up|down|left|right"}
-{"action": "scroll", "direction": "up|down|left|right"}  (content you want to see: down = further down; optional "coordinate" = which list)
-{"action": "scroll", "direction": "down", "until": "text"}  (keeps scrolling until the text shows up or the end; tells you where it is)
+{"action": "swipe", "coordinate": [x1, y1], "coordinate2": [x2, y2]}  or  {"action": "swipe", "direction": "up|down|left|right"}
+{"action": "scroll", "direction": "up|down|left|right"}  (down = see content further down; optional "coordinate" = which list; optional "until": "text" keeps scrolling until the text shows up or the end and tells you where it is — use it to find things in a list)
 {"action": "type", "text": "..."}  (click the input first)
 {"action": "system_button", "button": "back|home|enter"}
 {"action": "open", "text": "app name"}  (launches the app directly; no need to find its icon)
 {"action": "wait", "time": seconds}
 {"action": "ask_user", "text": "question"}
-{"action": "terminate", "status": "success|failure", "text": "result for the user"}
-Rules: decide from the screenshot; the UI element list (when given) is only a reference for where things are, tap the exact point you see. Open the right app first; check the last action worked before the next; to find something in a list use scroll with until; when stuck go back or reopen the app; never pay, send or delete unless the task says so; when the task is complete (check the screenshot shows it) or impossible, finish with terminate."""
+{"action": "terminate", "status": "success|failure", "text": "result for the user"}"""
         }
     }
 

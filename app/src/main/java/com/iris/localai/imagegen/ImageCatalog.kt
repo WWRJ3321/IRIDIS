@@ -1,5 +1,7 @@
 package com.iris.localai.imagegen
 
+import com.iris.localai.R
+
 enum class Tier { LOW, MID, HIGH }
 /** SDCPP = upstream stable-diffusion.cpp on the GPU (ggml Vulkan) with CPU fallback. */
 enum class Backend { QNN, SDCPP }
@@ -72,6 +74,8 @@ data class ImageModel(
     val animaShift: Float = AnimaMath.DEFAULT_SHIFT,
     /** 3.0.1：模型文件夹名（导入的模型跟显示名走）；null = [id]。 */
     val dirName: String? = null,
+    /** Resolve the built-in description when displayed, including after a locale change. */
+    @androidx.annotation.StringRes val noteRes: Int? = null,
 ) {
     /** Files under [ImageCatalog.SHARED_DIR] other models may use too (kept when this one is deleted). */
     val sharedPaths: List<String> get() = files.map { it.path }.filter { it.startsWith(ImageCatalog.SHARED_DIR + "/") }
@@ -174,7 +178,7 @@ object ImageCatalog {
         ),
         fixedSize = null, defaultSteps = 20, defaultCfg = 7f,
         hfRepo = "second-state/stable-diffusion-v1-5-GGUF",
-        note = "老机型也能用 · 20 步 · GPU（Vulkan），约 1.8 GB",
+        noteRes = R.string.catalog_sd15,
         sdFiles = SdFiles("", "", "", model = "sd15-gguf/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf"),
     )
 
@@ -191,7 +195,7 @@ object ImageCatalog {
         ),
         fixedSize = null, defaultSteps = 4, defaultCfg = 1f,
         hfRepo = "leejet/FLUX.2-klein-4B-GGUF",
-        note = "通用写实 · 4 步 · GPU（Vulkan），约 5.3 GB",
+        noteRes = R.string.catalog_flux,
         sdFiles = SdFiles("flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf", QWEN3_4B.path, "flux2-klein-4b/flux2-vae.safetensors"),
     )
 
@@ -208,7 +212,7 @@ object ImageCatalog {
         ),
         fixedSize = null, defaultSteps = 8, defaultCfg = 1f,
         hfRepo = "leejet/Z-Image-Turbo-GGUF",
-        note = "擅长中英文字 · 8 步 · GPU（Vulkan），约 6 GB",
+        noteRes = R.string.catalog_z_image,
         sdFiles = SdFiles("z-image-turbo/z_image_turbo-Q3_K.gguf", QWEN3_4B.path, "z-image-turbo/ae.safetensors"),
     )
 
@@ -246,7 +250,7 @@ object ImageCatalog {
         fixedSize = null, defaultSteps = 8, defaultCfg = 1f,
         hfRepo = "Kijai/Z-Image_comfy_fp8_scaled",
         minHtpArch = 79,
-        note = "实验 · 擅长中英文字 · 8 步 · NPU（骁龙 8 Elite 及以上），约 8.9 GB",
+        noteRes = R.string.catalog_z_image_npu,
         sdFiles = SdFiles("z-image-turbo-npu/z-image-turbo_fp8_scaled_e4m3fn_KJ.safetensors", QWEN3_4B_Q40.path, "z-image-turbo-npu/ae.safetensors"),
         sdq = true,
     )
@@ -264,7 +268,7 @@ object ImageCatalog {
         fixedSize = null, defaultSteps = 4, defaultCfg = 1f,
         hfRepo = "black-forest-labs/FLUX.2-klein-4b-fp8",
         minHtpArch = 79,
-        note = "实验 · 通用写实 · 4 步 · NPU（骁龙 8 Elite 及以上），约 6.8 GB",
+        noteRes = R.string.catalog_flux_npu,
         sdFiles = SdFiles("flux2-klein-4b-npu/flux-2-klein-4b-fp8.safetensors", QWEN3_4B_Q40.path, "flux2-klein-4b-npu/flux2-vae.safetensors"),
         sdq = true,
     )

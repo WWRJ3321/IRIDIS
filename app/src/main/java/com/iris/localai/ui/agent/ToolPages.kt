@@ -25,12 +25,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +62,7 @@ import com.iris.localai.ui.theme.IrisType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.iris.localai.ui.icons.IrisIcons
 
 /** texts of the 浏览器 pages (unit-tested). */
 object ToolPageText {
@@ -92,8 +87,8 @@ fun BrowserPage(onBack: () -> Unit) {
         }
     }
     SubpageScaffold(I18n.s(R.string.agent_912302), onBack, scrollUnder = false, actions = {
-        PressableIcon(Icons.AutoMirrored.Outlined.ArrowBack, I18n.s(R.string.agent_5094c1), enabled = web.canGoBack()) { web.goBack() }
-        PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.models_694fc5)) { web.reload() }
+        PressableIcon(IrisIcons.ArrowLeft, I18n.s(R.string.agent_5094c1), enabled = web.canGoBack()) { web.goBack() }
+        PressableIcon(IrisIcons.Reload, I18n.s(R.string.models_694fc5)) { web.reload() }
     }) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6), verticalAlignment = Alignment.CenterVertically) {

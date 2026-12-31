@@ -37,12 +37,12 @@ object AgentPaths {
      */
     fun classify(path: String?, sandbox: WorkspaceSandbox?, appRoot: File?, workspaceHas: (String) -> Boolean = { false }): Target {
         var p = (path ?: "").trim().trim('"', '\'', '`').replace('\\', '/')
-        if (p.startsWith("/")) {
+        if (File(p).isAbsolute || p.startsWith("/")) {
             val canon = runCatching { File(p).canonicalFile }.getOrNull()
             if (canon != null && sandbox != null && sandbox.inside(canon)) return Workspace(p)
             val root = appRoot?.let { runCatching { it.canonicalFile }.getOrNull() }
-            if (canon != null && root != null && (canon.path == root.path || canon.path.startsWith(root.path + "/"))) {
-                p = canon.path.removePrefix(root.path).trimStart('/')
+            if (canon != null && root != null && canon.toPath().startsWith(root.toPath())) {
+                p = canon.relativeTo(root).invariantSeparatorsPath
                 return fromAppRoot(p) ?: Workspace(path ?: "")
             }
             return Workspace(path ?: "")
@@ -148,7 +148,7 @@ object ListTool : AgentTool {
     override val name = "list"
     override val label = "列出文件"
     override val description = "列出工作区和 config/（只读）的文件，按名字（* 通配）或内容查找"
-    override val promptLine = "list(path?, name?, contains?): list a folder; name = pattern like *.md (searches subfolders); contains = text in files"
+    override val promptLine = "list(path?, name?, contains?): list dir; name=glob(*.md,recursive); contains=text search"
     override val risk = ToolRisk.READ
 
     private data class Item(val rel: String, val isDir: Boolean, val size: Long, val file: File?, val text: String? = null)
@@ -274,18 +274,19 @@ object ListTool : AgentTool {
                 }
             }
         }
+        // 知识库：用知识库自己的检索（关键词 / 向量，含 PDF 等文字层）补相关段落。
+        // 4.0.0 Beta4：逐字有命中时也附上（最多 [KbExtra.MAX] 段），之前只在零命中时才查，按意思问基本查不到。
+        val kbScope = name == null && env.knowledge != null && (t is AgentPaths.Config && (t.sub == null || t.sub == "knowledge") ||
+            t is AgentPaths.Workspace && env.sandbox.resolve(t.path) == env.sandbox.root)
+        val kb = if (kbScope) runCatching { KbSearchTool.run(JsonObject(mapOf("query" to JsonPrimitive(contains))), env) }.getOrNull()
+            ?.takeIf { it.ok && it.summary != "无结果" } else null
         if (hits.isEmpty()) {
-            // 知识库：逐字没找到时用知识库自己的检索（关键词 / 向量，含 PDF 等文字层）补一次
-            val kbScope = name == null && env.knowledge != null && (t is AgentPaths.Config && (t.sub == null || t.sub == "knowledge") ||
-                t is AgentPaths.Workspace && env.sandbox.resolve(t.path) == env.sandbox.root)
-            if (kbScope) runCatching { KbSearchTool.run(JsonObject(mapOf("query" to JsonPrimitive(contains))), env) }.getOrNull()
-                ?.takeIf { it.ok && it.summary != "无结果" }?.let { r ->
-                    return ToolResult(true, "No exact matches; related passages from config/knowledge:\n" + r.output, "知识库 · " + r.summary)
-                }
+            if (kb != null) return ToolResult(true, "No exact matches; related passages from config/knowledge:\n" + kb.output, "知识库 · " + kb.summary)
             return ToolResult(true, "No matches for \"$contains\"" + (name?.let { " in files named $it" } ?: "") + scanNote(capped), "无结果")
         }
         val more = if (total > hits.size) "\n…${total - hits.size} more matches" else ""
-        return ToolResult(true, capTokens(hits.joinToString("\n") + more + scanNote(capped), env.outputTokens), "${files.size} 个文件 · $total 处")
+        val extra = kb?.let { KbExtra.passages(it.output, KbExtra.MAX) }?.takeIf { it.isNotBlank() }?.let { "\n\nRelated passages from config/knowledge:\n$it" }.orEmpty()
+        return ToolResult(true, capTokens(hits.joinToString("\n") + more + scanNote(capped) + extra, env.outputTokens), "${files.size} 个文件 · $total 处" + if (extra.isNotEmpty()) " · 知识库" else "")
     }
 
     private fun scanNote(capped: Boolean) = if (capped) "\n(stopped after ${ListLimits.SCAN} files; give path to narrow it)" else ""
@@ -307,7 +308,7 @@ object ReadTool : AgentTool {
     override val name = "read"
     override val label = "读取文件"
     override val description = "读取工作区或 config/ 里的文件（文字分段读；图片交给能看图的模型）"
-    override val promptLine = "read(path, offset?, limit?): read from line offset; shows pictures if you can see images"
+    override val promptLine = "read(path, offset?, limit?): read lines; supports images if vision model"
     override val risk = ToolRisk.READ
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -408,13 +409,34 @@ internal fun progressNote(rel: String, readTo: Int, total: Int, times: Int): Str
     append("这行提示不是文件内容。]")
 }
 
+/** 4000043 send_file：把工作区文件发到聊天里（文件卡），模型不用再把整个文件贴一遍。RJ 12-26。 */
+object SendFileTool : AgentTool {
+    override val group = ToolGroup.FILES
+    override val name = "send_file"
+    override val label = "发给用户"
+    override val description = "把工作区文件发到聊天里"
+    override val promptLine = "send_file(path): give a workspace file to the user as a card (open/share); use it when the user wants the file, never paste a long file"
+    override val risk = ToolRisk.READ
+
+    override fun run(args: JsonObject, env: ToolEnv): ToolResult {
+        val path = Args.str(args, "path", "file", "file_path", "filename", "name") ?: throw IllegalArgumentException("缺少参数 path")
+        val t = env.target(path)
+        if (t !is AgentPaths.Workspace) return ToolResult(false, "Error: only files in the workspace can be sent", "只能发工作区里的文件")
+        val f = env.sandbox.resolve(t.path)
+        if (f.isDirectory) return ToolResult(false, "Error: $path is a folder; send one file", "是文件夹")
+        if (!f.isFile) return notFound(path, env)
+        val rel = env.sandbox.relative(f)
+        return ToolResult(true, "Sent to the user as a file card: $rel. Do not paste its content; tell the user in one short line.", "已发给你：${f.name}", files = listOf(rel))
+    }
+}
+
 /** write：新建 / 覆盖 / 追加（append=true）工作区文件；覆盖前备份，可撤销。config/ 只读。 */
 object WriteTool : AgentTool {
     override val group = ToolGroup.FILES
     override val name = "write"
     override val label = "写入文件"
     override val description = "新建或覆盖工作区文件，append 追加到末尾（覆盖前自动备份，可撤销）"
-    override val promptLine = "write(path, content, append?): create/overwrite a file; append=true adds to the end"
+    override val promptLine = "write(path, content, append?): write/overwrite; append=true to append"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -430,7 +452,7 @@ object EditTool : AgentTool {
     override val name = "edit"
     override val label = "修改文件"
     override val description = "只改文件的一段或在某行前插入（修改前自动备份，可撤销）"
-    override val promptLine = "edit(path, old, new, all?): replace exact text; or new + line=N inserts before line N"
+    override val promptLine = "edit(path, old, new, all?): replace exact text, or new+line=N to insert"
     override val risk = ToolRisk.WRITE
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
@@ -449,7 +471,7 @@ object TidyTool : AgentTool {
     override val name = "tidy"
     override val label = "整理文件"
     override val description = "移动、改名或删除工作区里的文件（每次先问你，可撤销）"
-    override val promptLine = "tidy(action: move|delete, path, to?): move/rename (to = new path) or delete; user confirms; undoable"
+    override val promptLine = "tidy(action:move|delete, path, to?): move/rename(to) or delete (user confirms)"
     override val risk = ToolRisk.DELETE
     /** 删除文件夹时最多备份这么多文件 / 字节，超过就拒绝（撤销要能整份恢复）。 */
     const val MAX_FILES = 500
@@ -511,11 +533,16 @@ object TidyTool : AgentTool {
             if (!f.delete()) return ToolResult(false, "Error: could not delete $rel", "删除失败")
             return ToolResult(true, "OK: deleted $rel (the user can undo it)", "已删除 $rel")
         }
-        val files = f.walkTopDown().onEnter { env.sandbox.inside(it.canonicalFile) }.filter { it.isFile }.take(MAX_FILES + 1).toList()
+        val nodes = env.undo.deletionNodes(env.sandbox, f, MAX_FILES)
+        val files = nodes.filter { it.isFile }
         if (files.size > MAX_FILES || files.sumOf { it.length() } > MAX_BYTES)
             return ToolResult(false, "Error: folder $rel is too big to delete with undo (over $MAX_FILES files or ${MAX_BYTES / 1048576} MB); ask the user to delete it in the file manager", "文件夹过大")
-        if (files.isNotEmpty()) env.undo.snapshotBatch(env.sandbox, files, "删除", env.clock())
-        if (!f.deleteRecursively()) return ToolResult(false, "Error: could not delete all of $rel", "删除未完成")
+        try {
+            env.undo.snapshotBatch(env.sandbox, nodes, "删除", env.clock())
+        } catch (_: Exception) {
+            return ToolResult(false, "Error: cannot save undo data; check storage space. Nothing deleted.", "无法保存撤销记录，未删除")
+        }
+        if (!nodes.asReversed().all { it.delete() }) return ToolResult(false, "Error: could not delete all of $rel", "删除未完成")
         return ToolResult(true, "OK: deleted folder $rel (${files.size} files; the user can undo it)", "已删除 $rel/ · ${files.size} 个文件")
     }
 }
@@ -535,7 +562,7 @@ object WebTool : SuspendTool {
     override val name = "web"
     override val label = "联网"
     override val description = "搜索网页或新闻；给链接就读那一页；加 save 把文件下载到工作区"
-    override val promptLine = "web(query?, url?, save?): query = search web/news; url = read the page; url + save = download into the workspace (save = folder or path)"
+    override val promptLine = "web(query?, url?, save?): query=search; url=read page; url+save=download to path/dir"
     override val risk = ToolRisk.NETWORK
     override val defaultPermission: Permission = Permission.ALLOW
     const val MAX_DOWNLOAD = 200L * 1024 * 1024
@@ -631,10 +658,14 @@ class SafeWebDownloader(private val resolve: (String) -> Array<java.net.InetAddr
  * kb_search → list(path=config/knowledge, contains)、delete_file → tidy(delete)…）。纯函数。
  */
 object LegacyCalls {
-    val NAMES = setOf("list_dir", "read_file", "write_file", "edit_file", "search_local", "search_files", "kb_search",
+    val NAMES = setOf("list_dir", "read_file", "write_file", "edit_file", "search_local", "search_files", "kb_search", "search_kb", "knowledge_search",
         "web_search", "web_fetch", "delete_file", "move_file", "download", "find_files", "grep")
 
-    fun translate(name: String, args: JsonObject): Pair<String, JsonObject>? {
+    /**
+     * [avail] = 这一轮提供给模型的工具名（null = 不限）。kb_search：有 search_knowledge 就换成它，
+     * 没有（知识库空 / 开关关）就退回 list(path=config/knowledge, contains)。
+     */
+    fun translate(name: String, args: JsonObject, avail: Set<String>? = null): Pair<String, JsonObject>? {
         fun with(vararg kv: Pair<String, String?>): JsonObject = JsonObject(args + kv.filter { it.second != null }.associate { it.first to JsonPrimitive(it.second!!) })
         val q = Args.str(args, "query", "q", "text", "keywords", "pattern")
         return when (name) {
@@ -649,7 +680,9 @@ object LegacyCalls {
                 val key = if (mode == "name" || (q != null && AgentPaths.isGlob(q))) "name" else "contains"
                 ListTool.name to JsonObject(args.filterKeys { it !in setOf("query", "q", "pattern", "mode", "in") } + listOfNotNull(q?.let { key to JsonPrimitive(it) }))
             }
-            "kb_search" -> ListTool.name to JsonObject(mapOf("path" to JsonPrimitive("config/knowledge")) + listOfNotNull(q?.let { "contains" to JsonPrimitive(it) }))
+            "kb_search", "search_kb", "knowledge_search" ->
+                if (avail == null || SearchKnowledgeTool.name in avail) SearchKnowledgeTool.name to JsonObject(listOfNotNull(q?.let { "query" to JsonPrimitive(it) }).toMap())
+                else ListTool.name to JsonObject(mapOf("path" to JsonPrimitive("config/knowledge")) + listOfNotNull(q?.let { "contains" to JsonPrimitive(it) }))
             "web_search", "web_fetch" -> WebTool.name to args
             "download" -> WebTool.name to with("save" to (Args.str(args, "save", "path", "to", "dest", "destination") ?: "downloads/"))
             "delete_file" -> TidyTool.name to with("action" to "delete")
@@ -666,5 +699,17 @@ object AgentText371 {
         bytes < 1024 * 1024 -> String.format(java.util.Locale.ROOT, "%.1f KB", bytes / 1024.0)
         bytes < 1024L * 1024 * 1024 -> String.format(java.util.Locale.ROOT, "%.1f MB", bytes / 1048576.0)
         else -> String.format(java.util.Locale.ROOT, "%.2f GB", bytes / 1073741824.0)
+    }
+}
+
+/** 4.0.0 Beta4：list(contains) 在知识库范围有逐字命中时附带的知识库段落（取 [KbSearchTool] 输出的前 [MAX] 条）。纯函数。 */
+object KbExtra {
+    const val MAX = 3
+    private val ITEM = Regex("(?m)^(\\d+)\\. ")
+    fun passages(output: String, max: Int = MAX): String {
+        val starts = ITEM.findAll(output).toList()
+        if (starts.isEmpty()) return output.trim()
+        val cut = starts.getOrNull(max)?.range?.first ?: output.length
+        return output.substring(starts.first().range.first, cut).trim()
     }
 }

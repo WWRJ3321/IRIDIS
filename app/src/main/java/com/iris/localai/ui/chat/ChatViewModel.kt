@@ -223,6 +223,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     val ttsSetup = MutableStateFlow(false)
     fun showNotice(text: String) { notice.value = text }
 
+
     /** Last measured usage per conversation id (engine numbers after a reply). */
     internal val measured = MutableStateFlow<Map<String, Int>>(emptyMap())
     internal val summarizing = MutableStateFlow(false)
@@ -360,6 +361,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
     }
 
+    // 4.0.0 Beta2 长任务：42.5°C 暂停并卸载，39.5°C 接着写（LongTaskReply.kt）。
+    internal var longTaskResumeId: String? = null
+    internal var continueBubble: ChatMessage? = null
+    internal var continuingId: String? = null
+    init { viewModelScope.launch { com.iris.localai.engine.resources.LongTask.events.collect { onLongTask(it) } } }
+
     // ---- voice ----
     val voice = VoiceController(viewModelScope, c.recognizer, c.synthesizer, c.settings, this)
     val dictation = Dictation(viewModelScope, c.recognizer)
@@ -451,8 +458,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
             if (CrashReporter.diedInNativeWorkLastRun) return@launch
             val s = c.settings.current
             dictation.warmLanguage = s.asrLanguage
-            if (c.recognizer.isAvailable) launch { runCatching { c.recognizer.prepare(s.asrLanguage) } }
-            if (c.synthesizer.isAvailable) launch { runCatching { c.synthesizer.prepare() } }
+            // 3.7.5 #39：关了预加载的那一个，第一次用时再加载
+            if (s.asrPreload && c.recognizer.isAvailable) launch { runCatching { c.recognizer.prepare(s.asrLanguage) } }
+            if (s.ttsPreload && c.synthesizer.isAvailable) launch { runCatching { c.synthesizer.prepare() } }
         }
         // after a model (re)load, prefill the open conversation in the background so the
         // next question only prefills its own words (MNN / llama.cpp keep the shared prefix in KV).
@@ -678,7 +686,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun dismissMemWarn() { memWarn.value = null }
     /** a tap on another model while a reply / background run goes used to do nothing at all. */
     fun noteSwitchBlocked() {
-        notice.value = if (viewing.value != null) "另一个对话正在后台生成，结束或停止后才能切换模型"
+        notice.value = if (viewing.value != null) I18n.s(R.string.b710_switch_bg_busy)
             else I18n.s(R.string.chat_7a0481)
     }
     fun unloadModel() = viewModelScope.launch {
@@ -800,13 +808,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** kbBlocks + memBlocks, memory first, for [KbChat.attachAll]. */
     internal fun turnBlocks(conv: Conversation, nCtx: Int): Map<String, String> {
         val kb = keptKb(conv, nCtx).mapValues { it.value.text }
-        val mem = memOnly()
+        val mem = memOnly(conv)
         if (mem.isEmpty()) return kb
         return (mem.keys + kb.keys).associateWith { listOfNotNull(mem[it], kb[it]).joinToString("\n\n") }
     }
 
-    /** Non-empty memory blocks ("" = looked, nothing relevant: kept so the message stays as answered). */
-    internal fun memOnly(): Map<String, String> = synchronized(memBlocks) { memBlocks.filterValues { it.isNotEmpty() } }
+    /**
+     * Non-empty memory blocks ("" = looked, nothing relevant: kept so the message stays as answered).
+     * 4.0.0 Beta7 第9包（A4）：只留最近 2 条用户消息的块（和知识库一样），不再每一轮都留着。
+     */
+    internal fun memOnly(conv: Conversation): Map<String, String> = synchronized(memBlocks) {
+        com.iris.localai.memory.MemoryTurns.kept(conv.messages.filter { it.role == Role.USER && it.content.isNotBlank() }.map { it.id }, HashMap(memBlocks))
+    }
 
     /** 「压缩上下文」 in the context sheet. */
     fun compactNow() {
@@ -859,9 +872,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         val trimmed = text.trim()
         if (trimmed.isEmpty() && attachments.isEmpty()) return false
         if (viewingOther()) return false
+        dropLongTaskResume()
         // sending while a reply runs used to be dropped silently — now 「停/等等/不对…」 (or
         // 「打断并发送」) stops it and starts a new turn; anything else is a queued 补充.
         if (busy()) { sendWhileBusy(trimmed, attachments, refs, interrupt); return true }
+        // 4.0.0 Beta8：一个能用的聊天模型都没有 → 不写进历史、不弹权限，字和附件留在输入框（「记住：」「打开微信」等不需要模型的照常）。
+        if (!(attachments.isEmpty() && refs.isEmpty() && (MemoryCommand.parse(trimmed) != null || LaunchIntent.appName(trimmed) != null ||
+                (!c.agent.settings.current.agentMode && com.iris.localai.agent.tools.PhoneQuick.parse(trimmed) != null))) &&
+            c.engine.nothingToLoad(com.iris.localai.data.DefaultModels.fileFor(c.agent.settings.current.agentMode, c.settings.current))) {
+            notice.value = I18n.s(R.string.b8_need_model)
+            return false
+        }
         // 2.2 「技能」: a picked skill / tool needs the agent — turn 智能体 on for it.
         if (TurnRefs.needsAgent(refs, c.agent.settings.current.agentMode)) { setAgentMode(true); notice.value = ComposerText.AGENT_FOR_REF }
         // 2.0.x: 「记住：…」 / "remember: …" is saved to MEMORY.md directly (both modes, no model call).
@@ -873,12 +894,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (attachments.isEmpty() && refs.isEmpty()) LaunchIntent.appName(trimmed)?.let { app ->
             if (launchCommand(trimmed, app)) return true
         }
+        // 4.0.0 Beta6（A2-a）：「打开手电筒 / 亮度调到最高 / 静音」在对话模式直接调系统接口（不叫模型）；
+        // 以前交给只带 phone 工具的一次性智能体回合，而 phone 早已不在工具表里，过滤出来是空的，指令失灵。
+        if (attachments.isEmpty() && refs.isEmpty() && !c.agent.settings.current.agentMode)
+            com.iris.localai.agent.tools.PhoneQuick.parse(trimmed)?.let { act -> if (phoneQuickCommand(trimmed, act)) return true }
         // Beta3「打开手电筒 / 亮度调到最高 / 静音」→ 系统接口直接做（不叫模型、不走无障碍）。
         // r4：手电筒/亮度/音量交给模型调用 phone 工具。r5：只在这一轮带 phone 工具走一次智能体，不再永久打开智能体模式。
         run {
             val ag = c.agent.settings.current
             turnTools = TurnAgent.oneShotTools(ag.agentMode, com.iris.localai.agent.tools.PhoneQuick.parse(trimmed) != null,
                 ag.isEnabled(PhoneTool) && ag.permission(PhoneTool) != Permission.DENY, attachments.isNotEmpty() || refs.isNotEmpty())
+            // 3.7.5：输入框「联网」开着 → 这一轮只带联网工具，不开整个智能体（上下文短得多）。
+            turnTools = TurnAgent.withWeb(turnTools, ag.agentMode, c.settings.current.chatWebSearch, webUsable())
         }
         val ready = c.engine.state.value as? EngineState.Ready
         if (attachments.any { it.kind == AttachmentKind.IMAGE } && ready != null && ready.details.supportsVision != true)
@@ -889,7 +916,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         // a request that needs the internet while no tool can reach it.
         if (notice.value == null) {
             val ag = c.agent.settings.current
-            val online = ag.agentMode && AgentTools.all.any { ag.isEnabled(it) && it.name in SearchText.NETWORK_TOOLS }
+            val online = (ag.agentMode && AgentTools.all.any { ag.isEnabled(it) && it.name in SearchText.NETWORK_TOOLS }) ||
+                (c.settings.current.chatWebSearch && webUsable())
             NetworkHint.forRequest(trimmed, ag.agentMode, online)?.let { notice.value = it }
         }
         append(ChatMessage(role = Role.USER, content = trimmed, attachments = attachments, refs = refs.distinct()))
@@ -1022,6 +1050,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun regenerate() {
         if (viewingOther()) return
         if (busy()) return
+        dropLongTaskResume()
         val msgs = conversation.value.messages
         val lastUser = msgs.indexOfLast { it.role == Role.USER }
         if (lastUser < 0) return
@@ -1049,6 +1078,22 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         return true
     }
 
+    /**
+     * 4000046「编辑」（只改字）：只改这条用户消息的文字并存盘，后面的回复和消息全留着，不生成。
+     * 返回是否收下（拒收时调用方不退出编辑，同 [editAndResend]）。
+     */
+    fun editTextOnly(messageId: String, newText: String): Boolean {
+        if (viewingOther()) return false
+        if (busy() || newText.isBlank()) return false
+        val old = conversation.value.messages
+        val next = MessageVersions.editTextOnly(old, messageId, newText) ?: return false
+        if (next === old) return true // 文字没变：直接退出编辑
+        conversation.update { it.copy(messages = next, updatedAt = System.currentTimeMillis()) }
+        measured.update { it - conversation.value.id }
+        persist()
+        return true
+    }
+
     /** 2.0.x: edits an assistant reply in place (no regeneration); the old text stays as a version. */
     fun editAssistant(messageId: String, newText: String): Boolean { // 3.3.4：返回是否收下，拒收时调用方不清空编辑状态
         if (viewingOther()) return false
@@ -1070,12 +1115,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         val upTo = old.compaction?.let { MessageVersions.markerAfterDelete(old.messages, it.upToId, messageId) }
         conversation.update {
             it.copy(
-                messages = next, updatedAt = System.currentTimeMillis(), contextStartAfterId = start,
-                compaction = it.compaction?.let { c -> if (upTo == null) null else c.copy(upToId = upTo) },
+                messages = next, updatedAt = maxOf(System.currentTimeMillis(), it.updatedAt + 1),
+                title = if (next.isEmpty() && !it.titled) "" else it.title,
+                contextStartAfterId = start.takeIf { next.isNotEmpty() },
+                summary = if (next.isEmpty()) "" else it.summary,
+                summaryUpToId = it.summaryUpToId.takeIf { next.isNotEmpty() },
+                compaction = it.compaction?.let { c -> if (upTo == null || next.isEmpty()) null else c.copy(upToId = upTo) },
             )
         }
         measured.update { it - conversation.value.id }
-        persist()
+        // Queue a clear behind prior saves, including a first send still pending on disk.
+        save(conversation.value, allowEmpty = true)
     }
 
     /** 2.0.x: ‹ › under a message with several versions; a user message brings its own branch back. */
@@ -1083,7 +1133,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (viewingOther()) return
         if (busy()) { notice.value = I18n.s(R.string.chat_308cc5); return }
         val next = MessageVersions.switchTo(conversation.value.messages, messageId, target) ?: return
-        conversation.update { it.copy(messages = next) }
+        conversation.update { it.copy(messages = next, updatedAt = maxOf(System.currentTimeMillis(), it.updatedAt + 1)) }
         measured.update { it - conversation.value.id }
         persist()
     }
@@ -1150,10 +1200,31 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         return true
     }
 
+    /** 4.0.0 Beta6（A2-a）：手机快捷指令直接执行；phone 工具被关或设为「禁止」时返回 false（照旧交给模型）。 */
+    internal fun phoneQuickCommand(userText: String, act: com.iris.localai.agent.tools.PhoneQuick.Act): Boolean {
+        val ag = c.agent.settings.current
+        if (!ag.isEnabled(PhoneTool) || ag.permission(PhoneTool) == Permission.DENY) return false
+        val raw = runCatching { com.iris.localai.agent.tools.PhoneQuick.run(act, c.agent.phone) }.getOrElse { "Could not: " + (it.message ?: it.javaClass.simpleName) }
+        val reply = if (com.iris.localai.agent.tools.PhoneQuick.ok(raw)) I18n.s(R.string.b601_quick_ok) else I18n.s(R.string.b601_quick_fail, raw.removePrefix("Could not").trimStart(':', ' '))
+        append(ChatMessage(role = Role.USER, content = userText))
+        append(ChatMessage(role = Role.ASSISTANT, content = reply))
+        return true
+    }
+
+    /** 4.0.0 Beta6（A2-a）：这次智能体回复最多带几个 MCP 工具（按当前上下文长度）。 */
+    internal fun agentMcpCap(): Int {
+        val ready = c.engine.state.value as? EngineState.Ready
+        val ctx = ready?.details?.contextLength?.takeIf { it > 0 } ?: c.engine.effective().contextLength
+        return com.iris.localai.agent.mcp.McpCap.forContext(ctx)
+    }
+
     /** 「记住：…」: the user's line and a short confirmation are added to the chat; the model is not called. */
     internal fun rememberCommand(userText: String, fact: String) {
         append(ChatMessage(role = Role.USER, content = userText))
-        val reply = saveMemory(fact, MemoryTarget.MEMORY)
+        // 4.0.0 Beta7 第9包（A2）：按内容判类型（原来一律存成「事实」，偏好 / 身份说了也不会每次带上）。
+        val entry = MemoryCommand.entryFrom(fact)
+        val kind = MemoryCommand.kindOf(entry)
+        val reply = saveMemoryItem(entry, kind, if (kind == com.iris.localai.memory.MemoryItem.Kind.FACT) MemoryTarget.MEMORY else MemoryTarget.USER)
         append(ChatMessage(role = Role.ASSISTANT, content = reply))
     }
 
@@ -1215,7 +1286,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     internal val saveQueue = Channel<Conversation>(Channel.UNLIMITED).also { q ->
         viewModelScope.launch { for (conv in q) if (conv.id !in deletedIds && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) runCatching { c.conversations.save(conv) } }
     }
-    internal fun save(conv: Conversation) { if (conv.messages.isNotEmpty() && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) saveQueue.trySend(conv) }
+    internal fun save(conv: Conversation, allowEmpty: Boolean = false) {
+        if (!allowEmpty && conv.messages.isEmpty()) return
+        if (conv.id !in deletedIds && !IncognitoRule.blocksSave(conv.id, incognitoId.value)) saveQueue.trySend(conv)
+    }
 
     // ------------------------------------------------------------------ 3.5.2（I-048）无痕模式
     /**
@@ -1279,6 +1353,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     fun setAgentMode(on: Boolean) = c.agent.settings.update { it.copy(agentMode = on) }
     /** 输入框「智能体」按钮：切换模式并选用该模式的默认模型（3.1.2）。 */
     fun toggleAgentMode(on: Boolean) { setAgentMode(on); applyModeDefault(on) }
+
+    /** 3.7.5：联网工具能用（没在 设置 › 智能体 里关掉、没设成拒绝）。 */
+    internal fun webUsable(): Boolean {
+        val ag = c.agent.settings.current
+        val web = com.iris.localai.agent.tools.WebTool
+        return ag.isEnabled(web) && ag.permission(web) != Permission.DENY
+    }
+
+    /** 3.7.5（RJ 12-19 15:21）：对话模式输入框的「联网」开关。 */
+    fun toggleWebSearch() {
+        val on = !c.settings.current.chatWebSearch
+        if (on && !webUsable()) { notice.value = I18n.s(R.string.b375_web_off); return }
+        c.settings.update { it.copy(chatWebSearch = on) }
+    }
 
     /** r5：这一轮临时给模型的工具（手机指令 = phone）；startReply 取走即清空。 */
     @Volatile internal var turnTools: Set<String>? = null
@@ -1424,7 +1512,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     /** the 智能体 system prompt for [conv]: the user's instructions and the frozen memory as their own sections. */
     internal fun agentSystemFor(conv: Conversation, ready: EngineState.Ready?, tools: List<AgentTool>): String {
         val memory = ContextAssembly.memoryBlock(conv, memoryInjectFor(true), contextTokensFor(ready), c.agent.memorySettings.current.epoch)
-        return agentSystem(tools, cardSystem(conv, c.engine.effective(ready?.model).systemPrompt, ready), ready?.model?.fileName, memory)
+        val own = cardSystem(conv, c.engine.effective(ready?.model).systemPrompt, ready)
+        // 3.7.6：对话模式只开了「联网」→ 精简提示（不带智能体整套规则）。
+        if (TurnAgent.webOnly(c.agent.settings.current.agentMode, tools.map { it.name }))
+            return AgentPrompt.buildWebOnly(withLang(own), AgentPrompt.styleFor(ready?.model?.fileName), memory)
+        return agentSystem(tools, own, ready?.model?.fileName, memory)
     }
 
     /** the open conversation's plan (计划卡片). */
@@ -1530,7 +1622,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         if (t != null && t.convId == conv.id && conv.messages.lastOrNull()?.id == t.anchorId) return t.messages
         val ag = c.agent.settings.current
         val memoryOn = c.agent.memorySettings.current.enabled
-        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached(), c.agent.imageGenOnCached())
+        val tools = AgentTools.enabled(ag, c.agent.history != null, memoryOn, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached(), agentMcpCap())
         val eff = c.engine.effective()
         val maxNew = AgentOutput.maxNew(eff.maxNewTokens, ready?.details?.contextLength?.takeIf { it > 0 } ?: eff.contextLength)
         freezeMemory(agentMode = true, ready = ready)
@@ -1642,6 +1734,46 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
         }
     }
 
+    /**
+     * 3.7.5（GitHub #29）：「文字对话也自动朗读」改成边生成边读。返回喂文字用的 [LiveSpeak]；
+     * 没装语音合成时返回 null（不弹下载窗，和以前生成完再读时一样安静）。
+     */
+    internal fun startLiveSpeak(messageId: String): LiveSpeak? {
+        if (!c.synthesizer.isAvailable) return null
+        stopSpeaking()
+        val live = LiveSpeak()
+        _speakingMessageId.value = messageId
+        val token = Any().also { speakToken = it }
+        c.synthesizer.claim(token) { live.cancel(); stopSpeaking() }
+        speakJob = viewModelScope.launch {
+            var player: PcmPlayer? = null
+            try {
+                c.synthesizer.prepare()
+                val out = PcmPlayer(c.synthesizer.sampleRate).also { speakPlayer = it }
+                player = out
+                val s = c.settings.current
+                for (sentence in live.sentences) {
+                    val speakable = SpeechText.speakable(sentence)
+                    if (speakable.none { it.isLetterOrDigit() }) continue
+                    c.synthesizer.speak(speakable, c.synthesizer.speaker(s.ttsSpeakerId), s.ttsSpeed) { out.write(it) }
+                }
+                out.drain()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                android.util.Log.w("ChatViewModel", "live read aloud failed", t)
+                notice.value = I18n.s(R.string.chat_21ec6b, t.message ?: t.javaClass.simpleName)
+            } finally {
+                live.cancel()
+                player?.release()
+                if (speakPlayer === player) speakPlayer = null
+                if (speakToken === token) { _speakingMessageId.value = null; speakToken = null }
+                c.synthesizer.unclaim(token)
+            }
+        }
+        return live
+    }
+
     fun stopSpeaking() {
         speakPlayer?.stop()
         speakJob?.cancel()
@@ -1686,4 +1818,13 @@ internal object ShareDraft {
         shared.isBlank() -> existing
         else -> existing.trimEnd('\n') + "\n" + shared
     }
+}
+
+/**
+ * 4000047：外面放进输入框的字（工坊点子、下载页试一试、工具箱「发到聊天」、系统分享）。
+ * 预填 = 整段换掉（原来只剩换行 / 看不见的字也一起换掉），分享 = 接在后面；光标由调用处放到末尾。纯 JVM（单测）。
+ */
+internal object ComposerDraft {
+    fun fill(existing: String, incoming: String, append: Boolean): String =
+        ComposerInput.settle(if (append) ShareDraft.merge(ComposerInput.settle(existing), incoming) else incoming)
 }

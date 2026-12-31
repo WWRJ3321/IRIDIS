@@ -114,6 +114,20 @@ class IrisApp : Application() {
     override fun onCreate() {
         super.onCreate()
         I18n.init(this) // 2.3.1
+        // the tiny restart process (AppRestart) needs none of the app.
+        if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
+        // 4.0.0 Beta8：记下本次安装第一次启动时 下载/IRIDIS/models 是否已经存在（旧安装留下的）。
+        // 本次安装自己建的目录（只有 .nomedia）不再被当成「检测到之前下载的模型」。
+        com.iris.localai.data.LostModelsHint.recordFirstLaunch(this)
+        // Finish or undo an interrupted restore before opening preferences, SQLite or the search index.
+        val backup = com.iris.localai.util.io.Backup
+        if (!ImageGenIpc.isImageGenProcess() && !backup.recover(backup.dataDir(this))) {
+            android.widget.Toast.makeText(this, I18n.s(R.string.restore_recovery), android.widget.Toast.LENGTH_LONG).show()
+            // Leave the journal intact. Never open repositories against a mixed snapshot.
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
+        }
+        com.iris.localai.engine.llama.LlamaNative.appContext = this // 4.0.0 Beta5：老芯片兼容引擎组件
         // 3.0.0：悬浮窗识屏 / 问 AI 的默认提示词跟随界面语言
         com.iris.localai.prompts.Prompts.localized = { k ->
             when (k) {
@@ -126,13 +140,12 @@ class IrisApp : Application() {
         ImportedImages.init(filesDir) // 导入的生图模型（:imagegen 进程也要）
         com.iris.localai.engine.resources.AutoThreads.init(filesDir) // 3.1 自动线程数
         com.iris.localai.knowledge.KbFormats.pdf = { b -> com.iris.localai.util.io.PdfText.toText(this, b) } // 3.1 PDF 文字层
+        com.iris.localai.knowledge.KbFormats.pdfCut = { b -> com.iris.localai.util.io.PdfText.read(this, b) } // Beta7 第9包：带截断标记
         // 2.7.1：生图低内存模式的默认值按本机内存（低于约 9.5 GB 默认开）
         runCatching {
             val am = getSystemService(android.app.ActivityManager::class.java)
             com.iris.localai.imagegen.ImageLowMem.autoOn = com.iris.localai.imagegen.ImageLowMem.defaultOn(android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem)
         }
-        // the tiny restart process (AppRestart) needs none of the app.
-        if (android.os.Build.VERSION.SDK_INT >= 28 && android.app.Application.getProcessName().endsWith(":restart")) return
         CrashReporter.install(this)
         // 3.4.6：天玑 NPU 已移除，删掉它留在应用目录里的运行库副本（npu/mtk-*）。
         java.io.File(filesDir, "npu").listFiles()?.filter { it.name.startsWith("mtk-") }?.takeIf { it.isNotEmpty() }?.let { dirs ->
@@ -201,6 +214,8 @@ class IrisApp : Application() {
             container.settings.settings.collect {
                 ThermalGovernor.setLimit(it.thermalLimitC)
                 ThermalCutoff.setCutoff(it.thermalCutoffC)
+                com.iris.localai.engine.resources.LongTask.enabled = it.longTaskMode
+                if (!it.longTaskMode) com.iris.localai.engine.resources.LongTask.cancel()
             }
         }
         // 终止温度: battery broadcasts can be sparse, so also poll (cheap: sticky intent +
@@ -208,12 +223,18 @@ class IrisApp : Application() {
         container.scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(8_000)
-                if (ThermalCutoff.cutoffC > 0 && thermalActive()) {
+                val lt = com.iris.localai.engine.resources.LongTask
+                val cutoffOn = ThermalCutoff.cutoffC > 0 && thermalActive()
+                // 4.0.0 Beta2 长任务：写回复时盯温度；降温等待中（模型已卸载）也要继续读。
+                val longOn = lt.enabled && (lt.replyRunning || lt.cooling)
+                if (cutoffOn || longOn) {
                     val t = runCatching {
                         registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
                             ?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
                     }.getOrNull()
-                    checkThermalCutoff(if (t == null || t == Int.MIN_VALUE) Float.NaN else t / 10f)
+                    val tc = if (t == null || t == Int.MIN_VALUE) Float.NaN else t / 10f
+                    if (longOn) lt.check(tc)
+                    if (cutoffOn) checkThermalCutoff(tc)
                 }
             }
         }
@@ -239,16 +260,16 @@ class IrisApp : Application() {
         container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { container.agent.migrateIfNeeded() }.onFailure { android.util.Log.w("IrisWorkspace", "migration failed", it) }.getOrNull()?.let { r ->
                 container.agent.workspaceNote.value =
-                    if (r.ok) "已把 ${r.copied + r.skipped} 个工作区文件迁移到 ${container.agent.workspace.value.root.path}" + (if (r.renamed > 0) "（${r.renamed} 个重名文件加了「（私有目录）」后缀）" else "")
-                    else "工作区迁移未完成：${r.failed} 个文件复制失败，原文件仍保留在应用私有目录，下次启动会再试"
+                    if (r.ok) "已迁移 ${r.copied + r.skipped} 个工作区文件"
+                    else "工作区迁移未完成：${r.failed} 个失败"
             }
             // (same coroutine, in order: the moves below touch the folder the copy above writes into)
             // package com.iridis — move Download/IRISLocalAI to Download/IRIDIS once, drop a stale SAF grant.
             runCatching { container.agent.clearStaleTreeGrant() }.onFailure { android.util.Log.w("IrisWorkspace", "tree grant cleanup failed", it) }
             runCatching { container.agent.migrateLegacyFolder() }.onFailure { android.util.Log.w("IrisWorkspace", "legacy folder migration failed", it) }.getOrNull()?.let { r ->
                 if (r.copied + r.skipped > 0) container.agent.workspaceNote.value =
-                    if (r.ok) "已把旧文件夹 ${com.iris.localai.agent.workspace.WorkspaceResolver.LEGACY_FOLDER} 的 ${r.copied + r.skipped} 个文件迁移到 ${container.agent.workspace.value.root.path}"
-                    else "旧文件夹迁移未完成：${r.failed} 个文件复制失败，原文件仍保留"
+                    if (r.ok) "已迁移旧文件夹 ${r.copied + r.skipped} 个文件"
+                    else "旧文件夹迁移未完成：${r.failed} 个失败"
             }
             // Download/IRIDIS is the resource root now; its old user files move into workspace/ once.
             runCatching { container.agent.migrateLayout() }.onFailure { android.util.Log.w("IrisWorkspace", "layout migration failed", it) }.getOrNull()
@@ -289,7 +310,7 @@ class IrisApp : Application() {
         if (!ThermalCutoff.check(tempC, status, headroom, thermalActive())) return
         // an MNN prefill cannot be interrupted, so the unload waits for it — say so.
         val waiting = runCatching { container.engine.busyNow }.getOrDefault(false)
-        val msg = ThermalCutoff.notice(tempC) + (if (waiting) "，当前计算结束后完成卸载" else "")
+        val msg = if (waiting) ThermalCutoff.noticeWaiting(tempC) else ThermalCutoff.notice(tempC)
         android.util.Log.w("IrisThermal", msg)
         container.scope.launch {
             // Stop everything first (GUI agent, every engine generation, image gen), then unload.

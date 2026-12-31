@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -122,6 +119,7 @@ internal fun AttachTray(
     onPickFiles: () -> Unit,
     backdrop: com.iris.localai.ui.glass.GlassBackdrop,
     start: (@Composable () -> Unit)? = null,
+    end: (@Composable () -> Unit)? = null, // 3.7.8：右边胶囊（上下文占用），没有耳朵时才放
     modifier: Modifier = Modifier,
     /** 长按「拍照」/「相册」（3.6.2 起：点按 = 系统，长按 = IRIDIS 自带）。 */
     onTakePhotoLong: (() -> Unit)? = null,
@@ -182,7 +180,8 @@ internal fun AttachTray(
         Box(Modifier.fillMaxWidth().heightIn(min = AttachTrayStyle.ROW_MIN_DP.dp)) {
             Row(Modifier.fillMaxWidth().align(Alignment.BottomStart), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f).padding(bottom = (AttachTrayStyle.TUCK_DP + 8).dp), contentAlignment = Alignment.BottomStart) { start?.invoke() }
-                Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
+                if (end != null && !showEar) Box(Modifier.padding(bottom = (AttachTrayStyle.TUCK_DP + 8).dp), contentAlignment = Alignment.BottomEnd) { end() }
+                else Spacer(Modifier.width((AttachTrayStyle.TAB_W_DP + AttachTrayStyle.TAB_END_DP + 8).dp))
             }
             // 关着时只露耳朵；打开后耳朵退下去，由卡片顶上的小横条接手（不再是两块拼起来）
             // 关着时只露耳朵；拉开时耳朵跟着往下沉、变淡，由卡片顶上的横条接手（一直挂着，拖到一半也不断手）
@@ -212,7 +211,7 @@ internal fun AttachTray(
                         .clickable(enabled = f < 0.5f) { onOpenChange(true) },
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Icon(Icons.Rounded.KeyboardArrowUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
+                    Icon(IrisIcons.ChevronUp, null, tint = c.textSecondary, modifier = Modifier.padding(top = 1.dp).size(20.dp))
                 }
             }
         }
@@ -253,7 +252,7 @@ internal fun AttachTray(
                 ) {
                     // 3.6.3（RJ 12-14「附件展开栏上有两个指示标，只留一个箭头」）：去掉中间小横条，只留「⌄」
                     Icon(
-                        Icons.Rounded.KeyboardArrowDown, null, tint = c.textSecondary,
+                        IrisIcons.ChevronDown, null, tint = c.textSecondary,
                         modifier = Modifier.align(Alignment.CenterEnd)
                             .padding(end = (AttachTrayStyle.TAB_END_DP - AttachTrayStyle.INSET_DP - IrisSpace.S.value.toInt() + (AttachTrayStyle.TAB_W_DP - 22) / 2).coerceAtLeast(0).dp)
                             .size(22.dp),

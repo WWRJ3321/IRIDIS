@@ -155,8 +155,8 @@ object ToolCallParser {
     /** first positional argument of other tools in Python-style calls. */
     private val POSITIONAL = MAIN_ARG + mapOf(
         "read_file" to "path", "write_file" to "path", "edit_file" to "path", "list_dir" to "path", "skill" to "name",
-        "web_fetch" to "url", "kb_search" to "query", "memory" to "action", "plan" to "title", "activate" to "tool",
-        "calculator" to "expression",
+        "web_fetch" to "url", "kb_search" to "query", "search_knowledge" to "query", "memory" to "action", "plan" to "title", "activate" to "tool",
+        "calculator" to "expression", "send_file" to "path",
         "list" to "path", "read" to "path", "write" to "path", "edit" to "path", "tidy" to "path",
     )
     /**
@@ -335,11 +335,16 @@ object ToolCallParser {
     fun fillMainArg(parsed: ParsedReply, userText: String): ParsedReply {
         if (parsed !is ParsedReply.Call || userText.isBlank()) return parsed
         val key = MAIN_ARG[parsed.call.name] ?: return parsed
+        // web(url=…) 是读网页，不能再补 query 变成搜索
+        if (parsed.call.name in WEB_TOOLS && Args.str(parsed.call.args, "url", "link", "href", "save") != null) return parsed
+        // generate_image(list_tags=true) 是查标签库，不补 prompt
+        if (parsed.call.name == "generate_image" && Args.bool(parsed.call.args, "list_tags") == true) return parsed
         val cur = (parsed.call.args[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
         if (cur != null && !placeholder(key, cur)) return parsed
         val kept = parsed.call.args.filter { (k, v) -> !(v is JsonPrimitive && v.isString && placeholder(k, v.content.trim())) }
         return parsed.copy(call = parsed.call.copy(args = JsonObject(kept + (key to JsonPrimitive(userText.trim())))))
     }
+    private val WEB_TOOLS = setOf("web", "web_search")
     /** Blank, the key's own name, or a signature list (`prompt, image?`) — not a real value. */
     private fun placeholder(key: String, v: String): Boolean =
         v.isEmpty() || v.trimEnd('?').equals(key, true) || (SIGNATURE.matches(v) && (',' in v || v.endsWith('?')))

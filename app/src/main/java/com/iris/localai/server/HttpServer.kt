@@ -99,7 +99,7 @@ class HttpServer(
         scope.cancel()
         // Blocking socket reads/writes ignore coroutine cancellation; closing the sockets is what
         // actually ends in-flight requests (and with them their generations).
-        clients.toList().forEach { runCatching { it.close() } }
+        ArrayList(clients).forEach { runCatching { it.close() } } // 4.0.0 Beta3：toList() 遇到并发移除会抛 NoSuchElementException
         clients.clear()
     }
 
@@ -115,7 +115,7 @@ class HttpServer(
                 s.soTimeout = HEAD_TIMEOUT_MS
                 parseHead(input, s.inetAddress, System.nanoTime() + HEAD_TIMEOUT_MS * 1_000_000L)
             } catch (e: HttpError) {
-                runCatching { responder.json(e.status, errorJson(e.message ?: "bad request", e.status)) }
+                runCatching { responder.json(e.status, errorBody(e.path, e.status, e.message ?: "bad request")) }
                 return
             } catch (e: IOException) {
                 return
@@ -137,7 +137,7 @@ class HttpServer(
                 val request = try {
                     readBody(head.first, head.second, input, out)
                 } catch (e: HttpError) {
-                    runCatching { responder.json(e.status, errorJson(e.message ?: "bad request", e.status)) }
+                    runCatching { responder.json(e.status, errorBody(req0.path, e.status, e.message ?: "bad request")) }
                     return
                 } catch (e: IOException) {
                     return
@@ -176,20 +176,21 @@ class HttpServer(
         if (parts.size < 3) throw HttpError(400, "malformed request line")
         val method = parts[0].uppercase()
         val target = parts[1]
+        val path = target.substringBefore('?')
         val headers = HashMap<String, String>()
         for (line in lines.drop(1)) {
             val i = line.indexOf(':')
             if (i > 0) headers[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
         }
         if (headers["transfer-encoding"]?.contains("chunked", true) == true) {
-            throw HttpError(411, "chunked request bodies are not supported; send Content-Length")
+            throw HttpError(411, "chunked request bodies are not supported; send Content-Length", path)
         }
         val rawLength = headers["content-length"]
         val length = if (rawLength == null) 0L else rawLength.toLongOrNull()?.takeIf { it >= 0 }
-            ?: throw HttpError(400, "invalid Content-Length")
-        if (length > MAX_BODY) throw HttpError(413, "request body too large")
-        val path = target.substringBefore('?')
-        val query = parseQuery(target.substringAfter('?', ""))
+            ?: throw HttpError(400, "invalid Content-Length", path)
+        if (length > MAX_BODY) throw HttpError(413, "request body too large", path)
+        val query = try { parseQuery(target.substringAfter('?', "")) }
+        catch (_: IllegalArgumentException) { throw HttpError(400, "malformed request", path) }
         return HttpRequest(method, path, query, headers, ByteArray(0), remote) to length.toInt()
     }
 
@@ -300,7 +301,7 @@ class HttpServer(
     }
 }
 
-class HttpError(val status: Int, message: String) : Exception(message)
+class HttpError(val status: Int, message: String, val path: String = "") : Exception(message)
 
 data class HttpRequest(
     val method: String,

@@ -29,6 +29,7 @@ object MessageVersions {
         outputChars = m.outputChars, outputMs = m.outputMs, totalMs = m.totalMs,
         agentSteps = m.agentSteps, attachments = m.attachments, edited = m.edited,
         tail = if (m.role == Role.USER) tail else emptyList(),
+        kbRefs = m.kbRefs, kbSources = m.kbSources, memorySuggestion = m.memorySuggestion,
     )
 
     private fun apply(m: ChatMessage, v: MessageVersion): ChatMessage = m.copy(
@@ -36,6 +37,7 @@ object MessageVersions {
         modelName = v.modelName, interrupted = v.interrupted, error = v.error,
         outputChars = v.outputChars, outputMs = v.outputMs, totalMs = v.totalMs,
         agentSteps = v.agentSteps, attachments = v.attachments, edited = v.edited,
+        kbRefs = v.kbRefs, kbSources = v.kbSources, memorySuggestion = v.memorySuggestion,
     )
 
     /** Every version with the active slot filled in from the live message. */
@@ -65,6 +67,19 @@ object MessageVersions {
     }
 
     /**
+     * 4000046「编辑」（只改字）：只改用户消息 [id] 的文字（去首尾空白），附件、引用、版本和后面的整段对话都不动，
+     * 不生成新回复。null = 找不到 / 不是用户消息 / 新文字为空；文字没变时原样返回 [messages]。
+     */
+    fun editTextOnly(messages: List<ChatMessage>, id: String, newText: String): List<ChatMessage>? {
+        val i = messages.indexOfFirst { it.id == id }
+        if (i < 0 || messages[i].role != Role.USER) return null
+        val text = newText.trim()
+        if (text.isEmpty()) return null
+        if (text == messages[i].content) return messages
+        return messages.toMutableList().also { it[i] = messages[i].copy(content = text) }
+    }
+
+    /**
      * Editing assistant reply [id] in place: the reply's old text becomes a stored version, the new
      * text the active one (reasoning and speed readouts belong to the old text and stay with it).
      * The rest of the conversation is untouched. null = not found / not a reply / unchanged.
@@ -80,6 +95,7 @@ object MessageVersions {
             m.copy(
                 content = text, thinkingMs = 0, stats = null, interrupted = false, error = null,
                 outputChars = 0, outputMs = 0, totalMs = 0, edited = true,
+                kbRefs = 0, kbSources = emptyList(), memorySuggestion = null,
             ),
         )
         return messages.toMutableList().also { it[i] = next }

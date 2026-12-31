@@ -14,9 +14,6 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.outlined.FlashAuto
-import androidx.compose.material.icons.outlined.FlashOff
-import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -38,12 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.FlipCameraAndroid
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,6 +65,7 @@ import com.iris.localai.ui.feedback.FeedbackEvent
 import com.iris.localai.ui.feedback.rememberIrisFeedback
 import com.iris.localai.ui.theme.IrisType
 import java.io.File
+import com.iris.localai.ui.icons.IrisIcons
 
 /**
  * 3.6.0（RJ 12-13 计划「自带相机」）：附件抽屉「拍照」先开 App 自己的相机（取景 → 快门 → 预览「重拍 / 用这张」），
@@ -162,7 +154,7 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
             if (!p.hasCamera(sel)) { if (front) { front = false; return@LaunchedEffect } else error("no camera") }
             val pb = Preview.Builder().setResolutionSelector(ratio)
             watchPhysicalLens(pb) { id, ok -> lensId = id; settled = ok }
-            stabilize(pb, p.getCameraInfo(sel))
+            stabilize(pb, p, sel)
             val preview = pb.build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             camera?.cameraInfo?.zoomState?.removeObservers(owner)
             p.unbindAll()
@@ -321,12 +313,12 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                 Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FlatGlyph(Icons.Outlined.Close, I18n.s(R.string.chat_625fb2)) { onCancel() }
+                FlatGlyph(IrisIcons.Close, I18n.s(R.string.chat_625fb2)) { onCancel() }
                 if (s == null && !front) {
                     val (icon, label) = when (flash) {
-                        ImageCapture.FLASH_MODE_AUTO -> Icons.Outlined.FlashAuto to I18n.s(R.string.b362_flash_auto)
-                        ImageCapture.FLASH_MODE_ON -> Icons.Outlined.FlashOn to I18n.s(R.string.b362_flash_on)
-                        else -> Icons.Outlined.FlashOff to I18n.s(R.string.b362_flash_off)
+                        ImageCapture.FLASH_MODE_AUTO -> IrisIcons.FlashAuto to I18n.s(R.string.b362_flash_auto)
+                        ImageCapture.FLASH_MODE_ON -> IrisIcons.FlashOn to I18n.s(R.string.b362_flash_on)
+                        else -> IrisIcons.FlashOff to I18n.s(R.string.b362_flash_off)
                     }
                     FlatGlyph(icon, label, tint = if (flash == ImageCapture.FLASH_MODE_OFF) Color.White else accent) {
                         flash = when (flash) { ImageCapture.FLASH_MODE_OFF -> ImageCapture.FLASH_MODE_AUTO; ImageCapture.FLASH_MODE_AUTO -> ImageCapture.FLASH_MODE_ON; else -> ImageCapture.FLASH_MODE_OFF }
@@ -415,11 +407,11 @@ internal fun InAppCamera(file: File, onDone: (File) -> Unit, onCancel: () -> Uni
                     var turns by remember { mutableStateOf(0f) }
                     val rot by androidx.compose.animation.core.animateFloatAsState(turns, androidx.compose.animation.core.tween(380), label = "flip")
                     Box(Modifier.graphicsLayer { rotationZ = rot }) {
-                        RoundGlyph(Icons.Outlined.FlipCameraAndroid, I18n.s(R.string.b360_flip)) { front = !front; turns += 180f }
+                        RoundGlyph(IrisIcons.CameraFlip, I18n.s(R.string.b360_flip)) { front = !front; turns += 180f }
                     }
                 } else {
-                    PillButton(Icons.Outlined.Refresh, I18n.s(R.string.b360_retake)) { s.delete(); shot = null }
-                    PillButton(Icons.Outlined.Check, I18n.s(R.string.b360_use), primary = true) { onDone(s) }
+                    PillButton(IrisIcons.Reload, I18n.s(R.string.b360_retake)) { s.delete(); shot = null }
+                    PillButton(IrisIcons.Check, I18n.s(R.string.b360_use), primary = true) { onDone(s) }
                 }
             }
             }
@@ -532,7 +524,7 @@ private fun LatestThumb(context: android.content.Context, shot: File?, onClick: 
         bmp = InAppPhotos.thumb(context, id, 144)
     }
     val b = bmp
-    if (b == null) { RoundGlyph(Icons.Outlined.PhotoLibrary, label, onClick); return }
+    if (b == null) { RoundGlyph(IrisIcons.Gallery, label, onClick); return }
     androidx.compose.foundation.Image(
         b.asImageBitmap(), label,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -594,9 +586,13 @@ private fun watchPhysicalLens(b: Preview.Builder, onLens: (String, Boolean) -> U
  * 3.6.2 第四包（RJ「没有防抖吗」「我们自己做一个防抖」）：镜头有光学防抖就打开；电子防抖用我们自己的 [CameraStab]
  * （不再开 CameraX 的预览防抖，免得两层一起抵消）。
  */
-@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
-private fun stabilize(b: Preview.Builder, info: androidx.camera.core.CameraInfo) {
+@androidx.annotation.OptIn(
+    androidx.camera.camera2.interop.ExperimentalCamera2Interop::class,
+    androidx.camera.core.ExperimentalCameraInfo::class,
+)
+private fun stabilize(b: Preview.Builder, provider: ProcessCameraProvider, selector: CameraSelector) {
     runCatching {
+        val info = provider.getCameraInfo(selector)
         val modes = androidx.camera.camera2.interop.Camera2CameraInfo.from(info)
             .getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
         if (modes?.contains(android.hardware.camera2.CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true)

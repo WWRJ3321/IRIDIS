@@ -128,7 +128,7 @@ target_link_options(iris_llama PRIVATE
         -Wl,-z,max-page-size=16384)
 
 # ---- MNN-LLM engine (full flavour: -DIRIS_MNN=ON) ----
-# libMNN.a is MNN 3.6.1 cross-compiled by scripts/build-mnn-android.sh (CPU + ARMv8.2 FP16 +
+# libMNN.a is MNN 3.6.2 (b0239771, 4.0.0 Beta1) cross-compiled by scripts/build-mnn-android.sh (CPU + ARMv8.2 FP16 +
 # KleidiAI + OpenCL, LLM module, transformer fuse, low-memory weight dequant). It is linked
 # whole-archive into one libiris_mnn.so: MNN registers its backends/ops from static initialisers,
 # which a plain static link would drop.
@@ -137,6 +137,11 @@ if (IRIS_MNN)
     set(IRIS_MNN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../third_party/mnn" CACHE PATH "prebuilt MNN")
     if (NOT EXISTS "${IRIS_MNN_DIR}/lib/${ANDROID_ABI}/libMNN.a")
         message(FATAL_ERROR "MNN not found at ${IRIS_MNN_DIR}. Run: sh scripts/build-mnn-android.sh")
+    endif ()
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../../../../scripts/mnn-revision" expected_mnn LIMIT_COUNT 1)
+    file(STRINGS "${IRIS_MNN_DIR}/VERSION" actual_mnn LIMIT_COUNT 1)
+    if (NOT actual_mnn STREQUAL expected_mnn)
+        message(FATAL_ERROR "MNN revision mismatch. Rebuild with scripts/build-mnn-android.sh")
     endif ()
     add_library(iris_mnn SHARED mnn/mnn_engine.cpp mnn/mnn_jni.cpp)
     target_compile_features(iris_mnn PRIVATE cxx_std_17)

@@ -121,7 +121,7 @@ class V271Test {
         )
         val u = LoraRules.active(l, LoraArch.SDXL, java.io.File("/x"))
         assertEquals(1, u.size)
-        assertEquals("/x/a.safetensors", u[0].path)
+        assertEquals(java.io.File("/x/a.safetensors").path, u[0].path)
         assertEquals(0.8f, u[0].scale, 0.001f)
     }
 

@@ -71,7 +71,7 @@ object ContextAssembly {
         state?.let { Compactor.render(it) + if (recall) "\n" + RECALL_HINT else "" }.orEmpty()
 
     /** pi-vcc: after a compaction the original messages stay searchable — say how. */
-    const val RECALL_HINT = "需要早期原文细节时用 recall 查，别重做已完成的事。"
+    const val RECALL_HINT = "早期细节用 recall 查，勿重做已完成项。"
 
     /**
      * Whether automatic compaction runs for this reply. 2.2.9 E: one switch 「快满时自动整理」; 对话 only
@@ -93,8 +93,8 @@ object ContextAssembly {
      * C: the relevant FACT items for the user message [query], put in front of that message
      * (not the system prompt). Half the memory budget; "" when nothing matches.
      */
-    fun turnMemory(items: List<MemoryItem>, query: String, contextTokens: Int): String =
-        MemoryRecall.turnBlock(items, query, MemoryPrompt.budget(contextTokens) / 2)
+    fun turnMemory(items: List<MemoryItem>, query: String, contextTokens: Int, exclude: Set<String> = emptySet()): String =
+        MemoryRecall.turnBlock(items, query, MemoryPrompt.budget(contextTokens) / 2, exclude)
 
     /** Prompt messages of the base system + planner output, for tests and the agent prompt. */
     fun prompt(system: String, history: List<CtxMessage>, lead: String = ""): List<PromptMessage> =

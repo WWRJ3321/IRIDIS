@@ -201,7 +201,10 @@ internal fun Modifier.drawerTap(
 /** 按压水波纹（与 [drawerTap] 共享 interaction）。 */
 @Composable
 internal fun Modifier.drawerPress(interaction: MutableInteractionSource): Modifier =
-    indication(interaction, LocalIndication.current)
+    if (LocalDrawerNoRipple.current) this else indication(interaction, LocalIndication.current)
+
+/** 4.0.0 Beta3：堆叠卡里不画水波纹（按住准备滑时会出灰色大圆）。 */
+internal val LocalDrawerNoRipple = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** 记住最新回调的 interaction + 点按（供 Composable 内用）。 */
 @Composable

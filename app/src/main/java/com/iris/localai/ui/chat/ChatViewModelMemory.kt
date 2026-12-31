@@ -72,10 +72,13 @@ internal fun ChatViewModel.keptKb(conv: Conversation, nCtx: Int): Map<String, Kb
 
 /** C: picks the FACT items relevant to the newest user message (once per message). */
 internal fun ChatViewModel.prepareTurnMemory(agentMode: Boolean, ready: EngineState.Ready?) {
-    val user = conversation.value.messages.lastOrNull { it.role == Role.USER && it.content.isNotBlank() } ?: return
+    val users = conversation.value.messages.filter { it.role == Role.USER && it.content.isNotBlank() }
+    val user = users.lastOrNull() ?: return
     if (synchronized(memBlocks) { memBlocks.containsKey(user.id) }) return
+    // 4.0.0 Beta7 第9包（A4）：上一轮保留着的块里已有的条目这轮不再重复。
+    val exclude = synchronized(memBlocks) { com.iris.localai.memory.MemoryTurns.exclude(users.map { it.id }, HashMap(memBlocks), user.id) }
     val block = if (!memoryInjectFor(agentMode)) "" else runCatching {
-        ContextAssembly.turnMemory(c.agent.memoryDocs.store.items(), user.content, contextTokensFor(ready))
+        ContextAssembly.turnMemory(c.agent.memoryDocs.store.items(), user.content, contextTokensFor(ready), exclude)
     }.getOrDefault("")
     synchronized(memBlocks) { KbChat.remember(memBlocks, user.id, block) }
 }
@@ -141,7 +144,7 @@ internal fun ChatViewModel.compactIfNeeded(agentMode: Boolean, ready: EngineStat
     val ms = c.agent.memorySettings.current
     if (!manual && !ContextAssembly.autoAllowed(agentMode, strategy, ms.autoCompact)) return 0
     // D: count each message's memory/knowledge block, as planFor sends it.
-    val blocks = if (agentMode || !s.knowledgeInChat) memOnly() else turnBlocks(conv, contextTokensFor(ready))
+    val blocks = if (agentMode || !s.knowledgeInChat) memOnly(conv) else turnBlocks(conv, contextTokensFor(ready))
     val active = ContextAssembly.withExtras(
         ContextAssembly.active(conv.messages, conv.contextStartAfterId, agentMode, ready?.details?.supportsVision == true), blocks)
     val ctx = contextTokensFor(ready)
@@ -150,7 +153,7 @@ internal fun ChatViewModel.compactIfNeeded(agentMode: Boolean, ready: EngineStat
         val ag = c.agent.settings.current
         // the tools the reply will really list (memory off / no image model drop theirs), so the
         // fixed part is not over-counted and compaction does not start early.
-        AgentTools.enabled(ag, c.agent.history != null, ms.enabled, c.agent.knowledge.nonEmptyCached(), c.agent.imageGenOnCached()).let { t ->
+        AgentTools.enabled(ag, c.agent.history != null, ms.enabled, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached(), agentMcpCap()).let { t ->
             agentSystem(t, cardSystem(conv, eff.systemPrompt, ready), ready?.model?.fileName)
         }
     } else withLang(cardSystem(conv, eff.systemPrompt, ready).trim())
@@ -179,7 +182,7 @@ internal fun ChatViewModel.saveMemoryItem(entry: String, kind: MemoryItem.Kind, 
             conversation.update { it.copy(memorySnapshot = null) }
         }
     }
-    return MemoryCommand.userMessage(r, entry, target)
+    return MemoryCommand.userMessage(r, entry, kind)
 }
 
 /** After a reply completes: one rule-based suggestion from the user's message, shown under [replyId]. */

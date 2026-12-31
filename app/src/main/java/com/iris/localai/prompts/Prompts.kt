@@ -44,12 +44,14 @@ object Prompts {
     fun builtin(k: PromptKey): String = when (k) {
         // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读文件）：寒暄 / 一般问题直接答；只有提到文件等或要查资料才用工具。精简去重（8k 小模型）。
         PromptKey.AGENT_RULES ->
-            "- Reply in Chinese, directly and completely; no disclaimers or hedging. Never claim actions you didn't take.\n" +
-                "- Greetings, small talk, general questions: plain text with NO tool block (\"system\" is not a tool).\n" +
-                "- Use a tool only when the user mentions files, the workspace, memory or the knowledge base, or something must be looked up. " +
-                "For files: list / read first; never invent contents or call a folder empty without listing it.\n" +
-                "- Report what the tools found; fix a failed call once or say so."
-        PromptKey.AGENT_ASK_FIRST -> "- Task or image request missing key details (what, style, size, which file…)? Ask 1–2 short questions first and wait; don't guess. Clear requests: just do it."
+            // 3.7.6：改中文（统一骨架）。用户改过的规则照旧用用户的。
+            // 4.0.0 Beta6 第4包：精简（「"system" 不是工具」删掉——ToolCallParser.ROLE_NAMES 已在解析层拦下角色名）。
+            "- 中文直答、完整，无免责声明；未做勿称已做。\n" +
+                "- 打招呼、闲聊、一般问题直接文字答，不要写工具调用。\n" +
+                "- 只有用户提到文件、工作区、记忆、知识库或需查资料才调工具；" +
+                "文件先 list / read，不要编造内容，未 list 勿称空。\n" +
+                "- 汇报工具结果；失败仅改一次，仍败直说。"
+        PromptKey.AGENT_ASK_FIRST -> "- 缺关键信息（目标/风格/尺寸/文件）时先问1-2个短问题，勿猜；明确后直接做。"
         PromptKey.VOICE_NOTE -> "（语音聊天：像人当面说话那样回我，一两句短句，口语，不列清单，不客套，不复述，不总结。）"
         PromptKey.KB_INJECT -> "参考资料（用户的知识库）：用得上就引用并标 [n]，用不上就不提。"
         PromptKey.TRANSLATE_SYSTEM ->

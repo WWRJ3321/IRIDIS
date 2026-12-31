@@ -72,6 +72,7 @@ object ParallelDownload {
             if (ranged) {
                 val total = HttpDownload.remoteTotal(probe.getHeaderField("Content-Range"), -1L, true, 0)
                 if (total != null && total != expected) throw DownloadSources.SizeMismatch(I18n.s(R.string.util_cb7e72, total, expected))
+                HttpDownload.checkRange(probe, 0, 0, expected)
             }
         } finally {
             probe.disconnect()
@@ -130,6 +131,7 @@ object ParallelDownload {
                     val conn = HttpDownload.open(url0, r.first + have, r.last)
                     try {
                         if (conn.responseCode != HttpURLConnection.HTTP_PARTIAL) throw IOException(I18n.s(R.string.util_7f9f79, url0))
+                        HttpDownload.checkRange(conn, r.first + have, r.last, expected)
                         RandomAccessFile(seg, "rw").use { raf ->
                             raf.seek(have)
                             var written = have

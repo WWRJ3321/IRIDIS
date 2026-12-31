@@ -122,8 +122,8 @@ object StorageLayout {
     /** One-line notice after a run that moved something; null = nothing to say. */
     fun notice(r: Result): String? = when {
         r.moved == 0 && r.ok -> null
-        r.ok -> "已把 ${r.moved} 项原有文件移到 ${label(WORKSPACE)}" + if (r.renamed > 0) "（${r.renamed} 项重名，加了「$CONFLICT_SUFFIX」后缀）" else ""
-        else -> "移到 ${label(WORKSPACE)} 未完成：${r.failed.size} 项没有移动（${r.failed.take(3).joinToString("、")}），原文件仍在 $ROOT_LABEL"
+        r.ok -> "已把 ${r.moved} 项移到 ${label(WORKSPACE)}"
+        else -> "移到 ${label(WORKSPACE)} 未完成：${r.failed.size} 项没移动"
     }
 
     fun markerExists(root: File) = File(root, MARKER).exists()

@@ -196,7 +196,9 @@ class V3070101Test {
         assertEquals("read", LegacyCalls.translate("read_file", args("path" to "a.md"))!!.first)
         val sl = LegacyCalls.translate("search_local", args("query" to "发票"))!!
         assertEquals("list", sl.first); assertEquals("发票", (sl.second["contains"] as JsonPrimitive).content)
-        val kb = LegacyCalls.translate("kb_search", args("query" to "退货"))!!
+        // 4.0.0 Beta4：kb_search 优先换成 search_knowledge；这一轮没有它时才退回 list(config/knowledge)
+        assertEquals("search_knowledge", LegacyCalls.translate("kb_search", args("query" to "退货"))!!.first)
+        val kb = LegacyCalls.translate("kb_search", args("query" to "退货"), setOf("list"))!!
         assertEquals("config/knowledge", (kb.second["path"] as JsonPrimitive).content)
         assertEquals("web", LegacyCalls.translate("web_search", args("query" to "天气"))!!.first)
         val del = LegacyCalls.translate("delete_file", args("path" to "old.log"))!!
@@ -328,8 +330,8 @@ class V3070101Test {
             for (bad in listOf("工具名", "参数", "\"值\"", "tool_name", "parameter_name", "不要照抄", "Use tools only if needed", "only if needed", "list_dir(", "read_file(", "activate(", "search_local(", "web_search("))
                 assertFalse("$style: $bad", p.contains(bad))
             assertTrue(p, p.contains(AgentPrompt.callBlock("list", "{\"path\": \".\"}", style)))
-            assertTrue(p.contains("config/ is read-only (memory") && p.contains("knowledge"))  // 3070102：并进 Files 组说明
-            assertTrue(p.contains("list / read first") && p.contains("never invent contents"))
+            assertTrue(p.contains("config/ 只读（记忆") && p.contains("知识库"))  // 3070102：并进 Files 组说明
+            assertTrue(p.contains("文件先 list / read") && p.contains("不要编造内容"))
             for (t in listOf("list(", "read(", "write(", "edit(", "tidy(", "web(")) assertTrue(t, p.contains(t))
         }
         // 文件工具关掉时示例换成别的真实工具
@@ -339,7 +341,7 @@ class V3070101Test {
     }
 
     @Test fun toolSetIsTheSplitEleven() {
-        assertEquals(listOf("list", "read", "write", "edit", "tidy", "memory", "plan", "web", "screen", "skill", "generate_image", "calculator"), AgentTools.all.map { it.name })
+        assertEquals(listOf("list", "read", "write", "edit", "tidy", "memory", "plan", "web", "screen", "skill", "generate_image", "calculator", "send_file"), AgentTools.all.map { it.name })
         assertFalse(CalculatorTool.defaultEnabled)
         assertFalse(AgentSettings().isEnabled(CalculatorTool))
         assertTrue(AgentTools.all.none { it.name == "activate" })

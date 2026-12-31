@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +49,7 @@ import com.iris.localai.ui.theme.IrisType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.iris.localai.ui.icons.IrisIcons
 
 object McpText {
     val TITLE: String get() = I18n.s(R.string.agent_ae4ece)
@@ -92,7 +91,7 @@ fun McpPage(onBack: () -> Unit) {
         // free elements inset to the card edge (groupGutter) / row text (groupGutter + rowPadding) like the other subpages.
         ScrollBody {
             Spacer(Modifier.height(IrisDimens.space8))
-            IrisButton(I18n.s(R.string.agent_bd700b), { adding = true }, icon = Icons.Outlined.Add, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
+            IrisButton(I18n.s(R.string.agent_bd700b), { adding = true }, icon = IrisIcons.Plus, modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter))
             // no MCP tool limit any more (every enabled tool is injected), so no over-limit warning.
             if (servers.isEmpty()) {
                 Text(McpText.EMPTY, style = IrisType.secondary, color = c.textTertiary, modifier = Modifier.padding(horizontal = IrisDimens.groupGutter + IrisDimens.rowPadding, vertical = IrisDimens.space16))

@@ -286,7 +286,7 @@ class GuiAgentTest {
         val model = Script(*Array(20) { "<answer>do(action=\"Back\")</answer>" })
         val out = loop(model, FakeDevice(tree), Cb()).run("t")
         assertEquals(GuiStop.ERROR, out.stop)
-        assertTrue(model.seen.any { it[1].content.contains("had no effect") })
+        assertTrue(model.seen.any { it[1].content.contains("次无变化") })
     }
 
     @Test fun loopAskAndTakeOverContinue() = runBlocking {

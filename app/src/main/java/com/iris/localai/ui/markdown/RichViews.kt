@@ -233,19 +233,38 @@ private fun WebPreview(doc: String, allowImages: Boolean, fills: Boolean = false
  * style beats the page's CSS). Load only once the view has a real size; on later size changes (card height,
  * rotation) also fire `resize` so pages that listen re-fit.
  */
-private fun WebView.loadWhenSized(doc: String) {
+private fun WebView.loadWhenSized(doc: String, guard: GameLoadGuard? = null) {
     var loaded = false
+    fun load(web: WebView) {
+        if (loaded) return
+        loaded = true
+        web.post { if (web.alive()) web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+        // 4000043：小游戏页加了看门狗——加载后迟迟没「页面完成」就再加载一次（只一次）
+        if (guard != null) web.postDelayed({
+            if (web.alive() && GameLoad.shouldRetry(guard.finished, guard.retried)) {
+                guard.retried = true
+                runCatching { web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+            }
+        }, GameLoad.RETRY_AFTER_MS)
+    }
     addOnLayoutChangeListener { v, l, t, r, b, ol, ot, or0, ob ->
         val w = r - l; val h = b - t
         if (w <= 0 || h <= 0) return@addOnLayoutChangeListener
         val web = v as WebView
         if (!loaded) {
-            loaded = true
-            web.post { web.loadDataWithBaseURL(ThreeAssets.BASE, doc, "text/html", "utf-8", null) }
+            load(web)
         } else if (w != or0 - ol || h != ob - ot) {
-            web.postDelayed({ web.evaluateJavascript(HtmlSandbox.RESIZE_JS, null) }, 120)
+            web.postDelayed({ if (web.alive()) web.evaluateJavascript(HtmlSandbox.RESIZE_JS, null) }, 120)
         }
     }
+    // 4000043：小游戏页兜底——一直没等到有尺寸的布局回调也照样加载（之后尺寸变了照常发 resize）
+    if (guard != null) postDelayed({ if (alive()) runCatching { load(this) } }, GameLoad.FALLBACK_MS)
+}
+
+/** 4000043：小游戏 WebView 的加载状态（看门狗用）。 */
+private class GameLoadGuard {
+    @Volatile var finished = false
+    @Volatile var retried = false
 }
 
 @Composable
@@ -280,6 +299,94 @@ private fun HtmlFullscreen(doc: String, source: String, kind: HtmlBlocks.Kind, a
     }
 }
 
+/**
+ * 4.0.0 Beta4 工坊 › 小游戏：全屏玩一个 HTML 游戏，复用对话里网页预览的沙箱（CSP 禁网络、无文件访问、无 JS 桥）。
+ */
+@Composable
+fun SandboxGameView(source: String, modifier: Modifier = Modifier, onGone: () -> Unit = {}) {
+    val doc = remember(source) { GameStorageShim.inject(HtmlSandbox.document(GameLoad.normalize(source), HtmlBlocks.Kind.HTML, allowImages = false)) }
+    key(doc) {
+        AndroidView(
+            factory = { ctx ->
+                val guard = GameLoadGuard()
+                sandboxWebView(ctx, allowImages = false, onHeight = null, onGone = onGone, onFinished = { guard.finished = true }).also {
+                    it.layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+                    it.loadWhenSized(doc, guard)
+                }
+            },
+            onRelease = { destroyWebView(it) },
+            modifier = modifier,
+        )
+    }
+}
+
+/**
+ * 4000049：沙箱关了 DOM Storage，游戏顶层读 localStorage 会抛错白屏。
+ * 在错误条脚本后面补一段：localStorage / sessionStorage 不能用时换成只在内存里的替身，
+ * 关掉页面就没了，不持久化、不联网，沙箱设置不变。小游戏和聊天里全屏运行网页文件都走这里。
+ */
+object GameStorageShim {
+    const val SCRIPT: String = "<script>(function(){function mk(){var d=Object.create(null);var s={" +
+        "getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null}," +
+        "setItem:function(k,v){d[String(k)]=String(v)}," +
+        "removeItem:function(k){delete d[String(k)]}," +
+        "clear:function(){d=Object.create(null)}," +
+        "key:function(i){var a=Object.keys(d);return i>=0&&i<a.length?a[i]:null}};" +
+        "try{Object.defineProperty(s,'length',{get:function(){return Object.keys(d).length}})}catch(e){}return s}" +
+        "function fix(n){var ok=false;try{var x=window[n];if(x){x.setItem('__iris_t','1');x.removeItem('__iris_t');ok=true}}catch(e){}" +
+        "if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true,writable:true})}catch(e){}}}" +
+        "fix('localStorage');fix('sessionStorage');})();</script>"
+
+    /** 插在错误条脚本之后（CSP 之后、页面自己的脚本之前）；找不到错误条就原样返回。 */
+    fun inject(doc: String): String {
+        val at = doc.indexOf(HtmlSandbox.ERROR_OVERLAY)
+        if (at < 0) return doc
+        val end = at + HtmlSandbox.ERROR_OVERLAY.length
+        return doc.substring(0, end) + SCRIPT + doc.substring(end)
+    }
+}
+
+/**
+ * 4000044：聊天里智能体发来的网页文件（html / htm），点文件卡在 App 内全屏直接运行。
+ * 用的就是工坊小游戏那一套 [SandboxGameView]（CSP 禁网络、base https://iridis.local/、0.4 秒兜底加载、
+ * 2.5 秒没「页面完成」重载一次）。关闭按钮 / 系统返回键收起，WebView 随对话框离场销毁。
+ * [onSaveGame] 不为空时顶栏多一个「存进小游戏」。RJ 12-26。
+ */
+@Composable
+fun HtmlFileRunner(title: String, source: String, onDismiss: () -> Unit, onGone: () -> Unit, onSaveGame: (suspend () -> Boolean)? = null) {
+    val c = Iris.colors
+    val scope = rememberCoroutineScope()
+    var note by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // 同 HtmlFullscreen：转屏后把对话框窗口重新撑满屏幕
+        val cfg = LocalConfiguration.current
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        LaunchedEffect(cfg.screenWidthDp, cfg.screenHeightDp, cfg.orientation) {
+            dialogWindow?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.space4), verticalAlignment = Alignment.CenterVertically) {
+                PressableIcon(IrisIcons.Close, I18n.s(R.string.ui_b15d91), tint = c.text, onClick = onDismiss)
+                Text(
+                    note ?: title, color = if (note != null) c.textSecondary else c.text, fontSize = IrisFontSize.M,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                if (onSaveGame != null) CardAction(IrisIcons.Game, I18n.s(R.string.b704_game)) {
+                    if (saving) return@CardAction
+                    saving = true
+                    scope.launch {
+                        val ok = runCatching { onSaveGame() }.getOrDefault(false)
+                        note = I18n.s(if (ok) R.string.b704_game_ok else R.string.b370_files_open_fail)
+                        saving = false
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) { SandboxGameView(source, Modifier.fillMaxSize(), onGone = onGone) }
+        }
+    }
+}
+
 private fun blocked() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
 /**
@@ -289,7 +396,7 @@ private fun blocked() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked
  * navigation never happens inside: a tapped http(s) link opens in the external browser.
  */
 @SuppressLint("SetJavaScriptEnabled")
-private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) -> Unit)?, onGone: () -> Unit): WebView = WebView(ctx).apply {
+private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) -> Unit)?, onGone: () -> Unit, onFinished: (() -> Unit)? = null): WebView = WebView(ctx).apply {
     settings.apply {
         javaScriptEnabled = true
         allowFileAccess = false
@@ -333,8 +440,10 @@ private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) 
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
+            onFinished?.invoke()
             val report = onHeight ?: return
             val measure = Runnable {
+                if (!view.alive()) return@Runnable
                 view.evaluateJavascript("Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0)") { v ->
                     v?.trim('"')?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 }?.let(report)
                 }
@@ -350,10 +459,19 @@ private fun sandboxWebView(ctx: Context, allowImages: Boolean, onHeight: ((Int) 
     }
 }
 
+/**
+ * 4000043：以前这里调 `web.handler.removeCallbacksAndMessages(null)`——那个 handler 是整个窗口共用的，
+ * 一个预览收起时会把同一窗口里所有待执行的 post（包括另一个 WebView 刚排上的「加载页面」）一起清掉，
+ * 新开的网页就可能永远不加载、一片白。现在只给自己打「已销毁」标记，自己排的任务见到标记就跳过。
+ */
+private val DESTROYED = Any()
+
+private fun WebView.alive(): Boolean = tag !== DESTROYED
+
 private fun destroyWebView(web: WebView) {
     runCatching {
+        web.tag = DESTROYED
         web.stopLoading()
-        web.handler?.removeCallbacksAndMessages(null)
         web.destroy()
     }
 }

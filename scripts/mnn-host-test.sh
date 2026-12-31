@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 MODEL="${1:-}"
-SRC="${2:-${MNN_SRC:-/workspace/toolchain/mnn-src}}"
+SRC="${2:-${MNN_SRC:?set MNN_SRC}}"
 B=build/host-mnn
 if [ ! -f "$B/libMNN.a" ]; then
   cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release -DMNN_BUILD_SHARED_LIBS=OFF -DMNN_SEP_BUILD=OFF \

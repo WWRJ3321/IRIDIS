@@ -24,9 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,22 +80,14 @@ fun AgentExtraSections() {
     SectionTitle(I18n.s(R.string.agent_7ad823))
     SettingsGroup {
         Column(Modifier.fillMaxWidth().padding(bottom = IrisDimens.space6)) {
-            // three choices, no header row (谷歌 / 必应 search in the in-app browser).
+            // two choices (Beta4 第3包起), no header row (谷歌 / 必应 search in the in-app browser).
             SearchProvider.LISTED.forEachIndexed { i, p ->
                 if (i > 0) Divider()
                 CheckRow(p.short, selected = SearchProvider.shownAs(s.search) == p) {
                     agent.settings.update { it.copy(searchProvider = p.name, searchProviderChosen = true) }
                 }
             }
-            if (s.search == SearchProvider.SEARXNG) {
-                var url by remember(s.searxUrl) { mutableStateOf(s.searxUrl) }
-                OutlinedTextField(
-                    url, { url = it; agent.settings.update { st -> st.copy(searxUrl = it.trim()) } },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space8),
-                    singleLine = true, label = { Text(I18n.s(R.string.agent_a31d9b)) },
-                    shape = IrisRadius.mediumShape, colors = irisTextFieldColors(),
-                )
-            }
+            // 4.0.0 Beta4 第3包：去掉「自建 SearXNG」和它的地址输入框（RJ 12-22）。
         }
     }
     GroupFootnote(I18n.s(R.string.agent_add6ac))
@@ -151,6 +140,7 @@ fun BackupSection() {
     var message by remember { mutableStateOf<String?>(null) }
     // restore shows what the backup holds first; export asks whether to include the API key.
     var confirmRestore by remember { mutableStateOf<Pair<android.net.Uri, Backup.Info>?>(null) }
+    var restoring by remember { mutableStateOf(false) }
     var askExport by remember { mutableStateOf(false) }
     var includeApiKey by remember { mutableStateOf(false) }
     // 2.7.2：设置导出 / 导入（JSON）
@@ -169,7 +159,7 @@ fun BackupSection() {
                 runCatching {
                     (context.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use {
                         Backup.export(Backup.dataDir(context), it, BuildConfig.VERSION_NAME,
-                            workspace = agent.appRoot, includeApiKey = withKey)
+                            workspace = agent.appRoot, includeApiKey = withKey, memoryDir = agent.memoryDocsDir)
                     }
                 }.fold({ I18n.s(R.string.agent_dfdfa5, it) + if (withKey) I18n.s(R.string.agent_732b53) else "" }, { I18n.s(R.string.agent_dc5948, it.message) })
             }
@@ -273,17 +263,32 @@ fun BackupSection() {
             confirmText = I18n.s(R.string.agent_449fd7), destructive = true,
             onConfirm = {
                 confirmRestore = null
-                scope.launch {
-                    val r = withContext(Dispatchers.IO) {
-                        runCatching { (context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("无法打开所选文件")).use { Backup.restore(Backup.dataDir(context), it, workspace = agent.appRoot) } }
+                if (!restoring) scope.launch {
+                    restoring = true
+                    try {
+                        // Read the URI while our grant is live. The restart process installs
+                        // the private copy after the old preferences and SQLite handles close.
+                        val archive = withContext(Dispatchers.IO) {
+                            val tmp = java.io.File.createTempFile("restore-", ".zip", context.cacheDir)
+                            try {
+                                requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+                                    tmp.outputStream().use { input.copyTo(it); it.fd.sync() }
+                                }
+                                require(Backup.inspect(tmp.inputStream()) == info)
+                                tmp
+                            } catch (e: Exception) { tmp.delete(); throw e }
+                        }
+                        com.iris.localai.util.AppRestart.restore(context, archive, agent.appRoot, agent.memoryDocsDir)
+                    } catch (e: Exception) {
+                        restoring = false
+                        message = I18n.s(R.string.agent_5afd82, e.message)
                     }
-                    r.onSuccess { Backup.restart(context) }.onFailure { message = I18n.s(R.string.agent_5afd82, it.message) }
                 }
             },
         ) {
             Text(
                 I18n.s(R.string.agent_c2a42c, version, date, info.dataFiles) + (if (m.includesApiKey && !info.legacy) I18n.s(R.string.agent_05df6c) else "") +
-                    I18n.s(R.string.agent_f7cd9b),
+                    I18n.s(R.string.agent_f7cd9b) + if (info.warnMissingResources) "\n\n" + I18n.s(R.string.restore_legacy_warning) else "",
                 style = IrisType.secondary, color = c.textSecondary,
             )
         }
@@ -291,7 +296,8 @@ fun BackupSection() {
     message?.let { m ->
         // 首行当标题，全文放正文（可滚动、可复制）
         val head = m.lineSequence().first().take(40)
-        IrisDialog(onDismiss = { message = null }, title = head, confirmText = I18n.s(R.string.settings_ac2c8f), onConfirm = { message = null }, dismissText = null) {
+        val close: () -> Unit = { message = null }
+        IrisDialog(onDismiss = close, title = head, confirmText = I18n.s(R.string.settings_ac2c8f), onConfirm = close, dismissText = null) {
             if (m != head) Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                 SelectionContainer { Text(m, style = IrisType.secondary, color = Iris.colors.textSecondary) }
             }

@@ -62,28 +62,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Api
-import androidx.compose.material.icons.outlined.BatterySaver
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.ScreenLockPortrait
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -152,7 +130,7 @@ import kotlin.math.roundToInt
  * with rarely used items folded under 「高级」. No storage key or default value changed.
  */
 /** DEVELOPER = 开发者选项 (reached from 关于 IRIDIS); CONTEXT and MEMORY open the same 「记忆与上下文」 page. */
-enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN }
+enum class SettingsPage { APPEARANCE, LANGUAGE, HOME, MODEL_BACKEND, GENERATION, CONTEXT, PERFORMANCE, TIER_PROFILES, VOICE, API, ABOUT, DIAGNOSTICS, AGENT, MEMORY, STORAGE, DEVELOPER, DEV_CONTEXT, DOWNLOAD_SOURCE, PROMPTS, LAYOUT, REMOTE, TRANSLATE, IMAGEGEN, COMPONENTS, WORKSHOP }
 
 private val THEME_OPTIONS get() = listOf(ThemeMode.SYSTEM to I18n.s(R.string.settings_71bbc7), ThemeMode.LIGHT to I18n.s(R.string.settings_48d0a0), ThemeMode.DARK to I18n.s(R.string.settings_41e8e8))
 
@@ -258,14 +236,8 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
     val s by vm.settings.collectAsStateWithLifecycle()
     val api by vm.apiStatus.collectAsStateWithLifecycle()
 
-    // 3.7.4：右上角小地球直达语言，只在前两次打开设置时显示（RJ 12-19）。
-    val showGlobe = remember { s.settingsOpens < 2 }
-    LaunchedEffect(Unit) { vm.update { it.copy(settingsOpens = (it.settingsOpens + 1).coerceAtMost(99)) } }
-    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack, actions = {
-        if (showGlobe) androidx.compose.material3.IconButton(onClick = { onOpen(SettingsPage.LANGUAGE) }) {
-            androidx.compose.material3.Icon(IrisIcons.Globe, I18n.s(R.string.b374_lang_btn), tint = Iris.colors.glyph)
-        }
-    }) {
+    // 4.0.0 Beta5（#42，RJ 12-23「删」）：右上角小地球去掉，语言只在「界面 › 语言」一个入口。
+    SubpageScaffold(I18n.s(R.string.chat_e366cc), onBack) {
         ScrollBody {
             // 3.7.4（RJ 12-19 草稿 + 优化）：模型 → 使用 → 扩展 → 界面 → 系统。保存值不变，只换位置。
             SectionTitle(I18n.s(R.string.b374_grp_model))
@@ -274,6 +246,9 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 NavItem(I18n.s(R.string.chat_035516), SettingsText.MODEL_BACKEND, IrisIcons.Chip) { onOpen(SettingsPage.MODEL_BACKEND) }
                 Divider()
                 NavItem(I18n.s(R.string.rm336_title), I18n.s(R.string.rm336_nav_sub), IrisIcons.Globe) { onOpen(SettingsPage.REMOTE) }
+                Divider()
+                // 4.0.0（RJ 12-20）：安装包瘦身，大引擎改为组件下载
+                NavItem(I18n.s(R.string.cmp_nav), I18n.s(R.string.cmp_nav_sub), IrisIcons.Download) { onOpen(SettingsPage.COMPONENTS) }
             }
 
             SectionTitle(I18n.s(R.string.b374_grp_use))
@@ -318,9 +293,11 @@ fun SettingsHome(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (SettingsPag
                 }
             }
 
-            // 工坊：V4 才加，之前不显示。
+            // 4.0.0 Beta2：工坊 = 第二主页，这里也能进
             SectionTitle(I18n.s(R.string.b374_grp_sys))
             SettingsGroup {
+                NavItem(I18n.s(R.string.b402_ws), I18n.s(R.string.b402_ws_sub), IrisIcons.Spark) { onOpen(SettingsPage.WORKSHOP) }
+                Divider()
                 NavItem(I18n.s(R.string.settings_5b7998), SettingsText.STORAGE, IrisIcons.Storage) { onOpen(SettingsPage.STORAGE) }
                 Divider()
                 NavItem(I18n.s(R.string.v339_diag), I18n.s(R.string.v339_diag_sub), IrisIcons.Pulse) { onOpen(SettingsPage.DIAGNOSTICS) }
@@ -429,10 +406,7 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle(I18n.s(R.string.settings_4579b7))
             SettingsGroup {
                 // 3.7.3：「自定义指令」移到 设置 › 提示词 最上面（RJ 12-18）。
-                SwitchRow(
-                    I18n.s(R.string.models_1d878d), s.deepThinking, icon = IrisIcons.Think,
-                ) { on -> vm.update { it.copy(deepThinking = on) } }
-                Divider()
+                // 4.0.0 Beta4 第3包：「深度思考」开关从这页去掉，只留对话页输入框的快捷开关（RJ 12-22）。
                 // 3.1.2 思考默认折叠
                 SwitchRow(I18n.s(R.string.v312_fold_default), s.foldThinkingByDefault, icon = IrisIcons.Think) { on -> vm.update { it.copy(foldThinkingByDefault = on) } }
                 // 3.7.3：「思考预算」去掉，固定与正文共用（RJ 12-18）。
@@ -465,13 +439,13 @@ fun GenerationPage(vm: SettingsViewModel, onBack: () -> Unit) {
             }
             GroupFootnote(I18n.s(R.string.settings_3b9f4b))
 
-            // every load option sits behind 「高级」 (defaults unchanged).
+            // 4.0.0 Beta4 第3包：加载选项去掉「高级」折叠，直接显示（RJ 12-22）。
             Row(Modifier.fillMaxWidth().padding(end = IrisDimens.groupGutter), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { SectionTitle(I18n.s(R.string.settings_04e3d1)) }
                 IrisButton(I18n.s(R.string.settings_7468f3), vm::resetLoadTuning, style = IrisButtonStyle.Text, compact = true)
             }
             SettingsGroup {
-                AdvancedFold("load", SettingsText.ADVANCED) {
+                run {
                     SwitchRow("Flash Attention", s.flashAttention, subtitle = I18n.s(R.string.settings_c67060)) { on -> vm.update { it.copy(flashAttention = on) } }
                     Divider()
                     SegmentedRow(
@@ -577,18 +551,19 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 ) { v -> vm.update { it.copy(idleUnloadMinutes = (v / 5).toInt() * 5) } }
                 Divider()
                 SwitchRow(
-                    I18n.s(R.string.settings_ab603e), s.backgroundGeneration, icon = Icons.Outlined.Notifications,
+                    I18n.s(R.string.settings_ab603e), s.backgroundGeneration, icon = IrisIcons.Bell,
                     subtitle = I18n.s(R.string.settings_539f31),
                 ) { on -> vm.update { it.copy(backgroundGeneration = on) } }
                 // HyperOS freezes IRIS in the background unless it may run there.
                 // the row folds in / out instead of popping.
-                Fold(s.backgroundGeneration) { androidx.compose.foundation.layout.Column {
+                // 4.0.0 Beta4 第3包：已允许后台运行（忽略电池优化）时自动隐藏这一行；回到页面时重新检查（RJ 12-22）。
+                var exempt by remember { mutableStateOf(BackgroundGuard.isExempt(context)) }
+                androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                    exempt = BackgroundGuard.isExempt(context)
+                    onPauseOrDispose { }
+                }
+                Fold(BackgroundGuard.showExemptRow(s.backgroundGeneration, exempt)) { androidx.compose.foundation.layout.Column {
                     Divider()
-                    var exempt by remember { mutableStateOf(BackgroundGuard.isExempt(context)) }
-                    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-                        exempt = BackgroundGuard.isExempt(context)
-                        onPauseOrDispose { }
-                    }
                     SettingsRow(
                         I18n.s(R.string.settings_956fee),
                         subtitle = if (exempt) I18n.s(R.string.settings_db477e)
@@ -606,6 +581,7 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                 val TG = com.iris.localai.engine.resources.ThermalGovernor
                 val TC = ThermalCutoff
                 val TS = com.iris.localai.data.ThermalSlider
+                var unlimitAsk by remember { mutableStateOf(0) } // 0 = 不问，1 = 限速，2 = 终止
                 // ① 限速温度：到点降速（原温度限速）
                 CompactTempRow(
                     I18n.s(R.string.settings_d31153),
@@ -615,7 +591,11 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     else I18n.s(R.string.b370_limit_on, nowText, s.thermalLimitC),
                     position = TS.position(s.thermalLimitC, TG.MIN_C, TG.MAX_C),
                     range = TS.range(TG.MIN_C, TG.MAX_C), steps = TS.steps(TG.MIN_C, TG.MAX_C),
-                ) { v -> vm.update { it.copy(thermalLimitC = TS.value(v, TG.MIN_C, TG.MAX_C)) } }
+                    warn = TS.warn(s.thermalLimitC),
+                ) { v ->
+                    val nv = TS.value(v, TG.MIN_C, TG.MAX_C)
+                    if (TS.needsConfirm(s.thermalLimitC, nv)) unlimitAsk = 1 else vm.update { it.copy(thermalLimitC = nv) }
+                }
                 Divider()
                 // ② 终止温度：到点立刻停止并卸载所有模型，要手动重新加载（原终止温度）
                 CompactTempRow(
@@ -625,9 +605,27 @@ fun PerformancePage(vm: SettingsViewModel, onBack: () -> Unit, onOpen: (Settings
                     else I18n.s(R.string.b370_cutoff_on, nowText, s.thermalCutoffC),
                     position = TS.position(s.thermalCutoffC, TC.MIN_C, TC.MAX_C),
                     range = TS.range(TC.MIN_C, TC.MAX_C), steps = TS.steps(TC.MIN_C, TC.MAX_C),
-                ) { v -> vm.update { it.copy(thermalCutoffC = TS.value(v, TC.MIN_C, TC.MAX_C)) } }
+                    warn = TS.warn(s.thermalCutoffC, TS.CUTOFF_WARN_C),
+                ) { v ->
+                    val nv = TS.value(v, TC.MIN_C, TC.MAX_C)
+                    if (TS.needsConfirm(s.thermalCutoffC, nv)) unlimitAsk = 2 else vm.update { it.copy(thermalCutoffC = nv) }
+                }
+                // 4.0.0 Beta5（#42）：拉到「无限制」要确认
+                if (unlimitAsk != 0) {
+                    val which = unlimitAsk
+                    com.iris.localai.ui.components.ConfirmDialog(
+                        I18n.s(R.string.b501_unl_title),
+                        I18n.s(if (which == 1) R.string.b501_unl_limit_msg else R.string.b501_unl_cutoff_msg),
+                        I18n.s(R.string.b501_unl_ok),
+                        onConfirm = { vm.update { if (which == 1) it.copy(thermalLimitC = 0) else it.copy(thermalCutoffC = 0) } },
+                        onDismiss = { unlimitAsk = 0 },
+                    )
+                }
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = Icons.Outlined.ScreenLockPortrait) { on -> vm.update { it.copy(keepScreenOn = on) } }
+                // 4.0.0 Beta2 ③ 长任务模式：42.5°C 暂停并卸载（Beta4 第3包起，原 43°C），降温后自动接着写
+                SwitchRow(I18n.s(R.string.b402_lt_title), s.longTaskMode, subtitle = I18n.s(R.string.b402_lt_sub)) { on -> vm.update { it.copy(longTaskMode = on) } }
+                Divider()
+                SwitchRow(I18n.s(R.string.settings_3ffddc), s.keepScreenOn, icon = IrisIcons.ScreenOn) { on -> vm.update { it.copy(keepScreenOn = on) } }
                 Divider()
                 // 3.7.4：去掉「高级」折叠，线程数和跑分直接显示（#36）。
                 SliderRow(
@@ -779,10 +777,11 @@ private fun AboutHeroCard() {
             .fillMaxWidth()
             .aspectRatio(1.475f)
             // Beta2：卡片边界跟页面底色分开——轻阴影 + 发丝描边，混色也铺满到边
-            .shadow(6.dp, shape, ambientColor = Color(0xFF3A4BD8).copy(alpha = 0.18f), spotColor = Color(0xFF3A4BD8).copy(alpha = 0.22f))
+            // Beta6（U2）：阴影、描边、光团都从当前主题主色派生（以前写死蓝紫 #3A4BD8 与四团固定色）
+            .shadow(6.dp, shape, ambientColor = c.accent.copy(alpha = 0.18f), spotColor = c.accent.copy(alpha = 0.22f))
             .clip(shape)
             .background(c.surface)
-            .border(0.6.dp, if (c.isDark) Color.White.copy(alpha = 0.10f) else Color(0xFF3A4BD8).copy(alpha = 0.10f), shape)
+            .border(com.iris.localai.ui.theme.IrisStroke.Hairline, if (c.isDark) Color.White.copy(alpha = 0.10f) else c.accent.copy(alpha = 0.10f), shape)
             .then(Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                 val now = System.currentTimeMillis()
                 taps = if (now - lastTap < 600) taps + 1 else 1
@@ -799,7 +798,7 @@ private fun AboutHeroCard() {
         contentAlignment = Alignment.Center,
     ) {
         // Beta2：HyperOS / ColorOS 式动态流动混色——几团柔光沿各自的李萨如轨迹慢慢游走、互相混合
-        AboutFlowBackground(hueShift = hue.value, spin = spin.value, dark = c.isDark, base = c.surface)
+        AboutFlowBackground(hueShift = hue.value, spin = spin.value, dark = c.isDark, base = c.surface, accent = c.accent)
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
             0f to c.surface.copy(alpha = if (c.isDark) 0.04f else 0.10f), 0.6f to Color.Transparent, 1f to c.surface.copy(alpha = if (c.isDark) 0.18f else 0.16f),
         )))
@@ -832,21 +831,7 @@ private fun AboutVersion(versionName: String) {
         )
         if (stage != null) {
             Spacer(Modifier.width(IrisDimens.space8))
-            Box(
-                Modifier.clip(IrisRadius.pillShape)
-                    .background(c.text.copy(alpha = if (c.isDark) 0.12f else 0.08f))
-                    .then(Modifier.border(0.5.dp, c.text.copy(alpha = 0.14f), IrisRadius.pillShape))
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    stage.uppercase(),
-                    style = IrisType.micro.copy(
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                        letterSpacing = androidx.compose.ui.unit.TextUnit(1.6f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    ),
-                    color = c.text.copy(alpha = 0.72f),
-                )
-            }
+            com.iris.localai.ui.components.IrisBadge(stage.uppercase(), tone = c.accent) // Beta6（U3）：统一只读徽章
         }
     }
 }
@@ -868,7 +853,7 @@ object AboutVersionText {
  * 叠在卡片底色上自然混色；减弱动态时静止。[hueShift] 给彩蛋变色，[spin] 让彩蛋时整片转动。
  */
 @Composable
-private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, base: Color) {
+private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, base: Color, accent: Color) {
     val reduce = com.iris.localai.ui.theme.LocalReduceMotion.current
     val t = if (reduce) 0f else {
         val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "aboutFlow")
@@ -879,12 +864,13 @@ private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, bas
         ).value
     }
     val blobs = AboutFlow.BLOBS
+    val tones = remember(accent, dark) { blobs.map { AboutFlow.tone(accent, it.hue, dark) } }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = spin / 3f; scaleX = 1.25f; scaleY = 1.25f }) {
         drawRect(base)
         val w = size.width; val h = size.height
-        for (b in blobs) {
+        for ((i, b) in blobs.withIndex()) {
             val (fx, fy) = AboutFlow.position(b, t)
-            val col = AboutFlow.shift(if (dark) b.dark else b.light, hueShift)
+            val col = AboutFlow.shift(tones[i], hueShift)
             val r = b.radius * maxOf(w, h)
             val center = androidx.compose.ui.geometry.Offset(fx * w, fy * h)
             drawCircle(
@@ -902,14 +888,25 @@ private fun AboutFlowBackground(hueShift: Float, spin: Float, dark: Boolean, bas
 
 /** 流动混色的柔光参数与轨迹（纯函数，单测）。 */
 object AboutFlow {
-    class Blob(val light: Color, val dark: Color, val cx: Float, val cy: Float, val ax: Float, val ay: Float, val kx: Int, val ky: Int, val phase: Float, val radius: Float)
+    /** [hue] = 与主题主色的色相差（度）：四团是主色的 HSL 邻近色。 */
+    class Blob(val hue: Float, val cx: Float, val cy: Float, val ax: Float, val ay: Float, val kx: Int, val ky: Int, val phase: Float, val radius: Float)
 
     val BLOBS = listOf(
-        Blob(Color(0xFF7C83FF), Color(0xFF5660F0), 0.30f, 0.32f, 0.22f, 0.18f, 3, 2, 0.0f, 0.62f),
-        Blob(Color(0xFF5FD6EA), Color(0xFF18B4D2), 0.72f, 0.40f, 0.20f, 0.24f, 2, 3, 1.7f, 0.58f),
-        Blob(Color(0xFFD69CFF), Color(0xFF9B5CF0), 0.55f, 0.78f, 0.26f, 0.16f, 4, 3, 3.1f, 0.55f),
-        Blob(Color(0xFFFFB3A6), Color(0xFFE0708A), 0.22f, 0.80f, 0.18f, 0.20f, 3, 5, 4.4f, 0.48f),
+        Blob(0f, 0.30f, 0.32f, 0.22f, 0.18f, 3, 2, 0.0f, 0.62f),
+        Blob(-40f, 0.72f, 0.40f, 0.20f, 0.24f, 2, 3, 1.7f, 0.58f),
+        Blob(35f, 0.55f, 0.78f, 0.26f, 0.16f, 4, 3, 3.1f, 0.55f),
+        Blob(70f, 0.22f, 0.80f, 0.18f, 0.20f, 3, 5, 4.4f, 0.48f),
     )
+
+    /** 4.0.0 Beta6（U2）：一团光的颜色 = 主色转 [hue] 度；浅色提亮、夜间略压，饱和度保底。 */
+    fun tone(accent: Color, hue: Float, dark: Boolean): Color {
+        val hsl = FloatArray(3)
+        androidx.core.graphics.ColorUtils.colorToHSL(accent.toArgb(), hsl)
+        hsl[0] = ((hsl[0] + hue) % 360f + 360f) % 360f
+        hsl[1] = hsl[1].coerceAtLeast(0.55f)
+        hsl[2] = if (dark) 0.55f else 0.72f
+        return Color(androidx.core.graphics.ColorUtils.HSLToColor(hsl))
+    }
 
     /** [t] ∈ [0,1) 一整圈；每团的整数倍频保证 t=1 与 t=0 首尾相接、不跳。 */
     fun position(b: Blob, t: Float): Pair<Float, Float> {
@@ -945,7 +942,6 @@ internal val OPEN_SOURCE = listOf(
     "Kokoro" to I18n.s(R.string.settings_d45d0c),
     "Zipformer CTC" to I18n.s(R.string.settings_a358bf),
     "three.js" to I18n.s(R.string.settings_152596),
-    "RhineLabUI" to I18n.s(R.string.settings_f0f2f2),
 )
 
 
@@ -1258,17 +1254,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                 )
                 Divider()
                 PaletteSwatches(s.themePalette) { p -> vm.update { it.copy(themePalette = p.id) } }
-                Divider()
-                SegmentedRow(
-                    I18n.s(R.string.settings_917205), GlassPolicy.LEVEL_LABELS, s.visualEffects.coerceIn(0, 2),
-                    { i -> vm.update { it.copy(visualEffects = i, glassEffects = i > 0) } },
-                    icon = IrisIcons.Eye,
-                    subtitle = when (s.visualEffects) {
-                        0 -> I18n.s(R.string.settings_f24ad9)
-                        2 -> I18n.s(R.string.settings_94b767)
-                        else -> I18n.s(R.string.settings_41d7e0)
-                    },
-                )
+                // 3.7.5（RJ 12-19）：「视觉效果」砍掉，固定最高（省电模式 / 发热时自动降）。
             }
             GroupGap()
             SettingsGroup {
@@ -1356,7 +1342,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
             SettingsGroup {
                 SwitchRow(I18n.s(R.string.settings_487676), s.haptics, icon = IrisIcons.Haptic) { on -> vm.update { it.copy(haptics = on) } }
                 Divider()
-                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Sound) { on -> vm.update { it.copy(sound = on) } }
+                SwitchRow(I18n.s(R.string.settings_95ffd3), s.sound, icon = IrisIcons.Speaker) { on -> vm.update { it.copy(sound = on) } }
             }
             RenderSettingsSection(s, vm::update) // 2.2 渲染网页代码 / 加载网络图片
             // 3.7.4：「更多」——不常用的界面小玩意（灵动岛、闲言碎语、太阳系、经典输入框），放在外观页底部（#36 改编）。
@@ -1382,12 +1368,7 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
                         onClick = { vm.update { it.copy(solarOffsetY = -1f) } },
                     )
                 } }
-                Divider()
-                SwitchRow(
-                    I18n.s(R.string.b365_classic), s.classicComposer,
-                    subtitle = I18n.s(R.string.b365_classic_sub),
-                    icon = IrisIcons.Blend,
-                ) { on -> vm.update { it.copy(classicComposer = on) } }
+                // 3.7.5（RJ 12-19）：「经典输入框」砍掉。
             }
         }
     }
@@ -1476,6 +1457,7 @@ private fun DefaultModelRow(vm: SettingsViewModel, current: String) {
 private fun CompactTempRow(
     title: String, value: String, subtitle: String,
     position: Float, range: ClosedFloatingPointRange<Float>, steps: Int,
+    warn: Boolean = false,
     onChange: (Float) -> Unit,
 ) {
     val c = Iris.colors
@@ -1483,9 +1465,10 @@ private fun CompactTempRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = IrisType.row, color = c.text, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(IrisDimens.space12))
-            Text(value, style = IrisType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.textSecondary)
+            Text(value, style = IrisType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = if (warn) c.warning else c.textSecondary)
         }
         Text(subtitle, style = IrisType.rowSummary, color = c.textTertiary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (warn) Text(I18n.s(R.string.b501_hot_warn), style = IrisType.rowSummary, color = c.warning, maxLines = 1)
         val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         androidx.compose.material3.Slider(
             value = position.coerceIn(range), onValueChange = onChange, valueRange = range, steps = steps,

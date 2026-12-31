@@ -97,6 +97,7 @@ object ChatFiles {
             val steps = m.agentSteps + m.versions.flatMap { it.agentSteps }
             for (s in steps) {
                 for (img in s.images) put(Ref(nameOf(img), img, Group.IMAGE, Origin.GENERATED, m.id, m.createdAt))
+                for (fp in s.files) put(Ref(nameOf(fp), fp, generatedGroup(fp), Origin.GENERATED, m.id, m.createdAt))
                 writtenPath(s.tool, s.args)?.let { p -> put(Ref(nameOf(p), p, generatedGroup(p), Origin.GENERATED, m.id, m.createdAt)) }
             }
             if (m.role == Role.ASSISTANT) for (mt in MD_IMAGE.findAll(m.content)) {
@@ -117,4 +118,50 @@ object ChatFiles {
     fun textPreviewable(name: String): Boolean = ext(name) in setOf("txt", "md", "markdown", "csv", "json", "log", "xml", "yaml", "yml", "html", "htm", "py", "kt", "js", "ts", "java", "c", "cpp", "h", "sh", "srt")
 
     fun isImage(name: String) = ext(name) in IMAGE_EXT
+
+    /**
+     * 4000044：文件卡点一下做什么。网页（html / htm）在 App 内全屏运行（同工坊小游戏的沙箱）；
+     * 图片和文本照旧预览；其余交给别的应用打开。纯函数，单测 V4000044Test。
+     */
+    enum class Tap { RUN, PREVIEW, EXTERNAL }
+
+    private val RUN_EXT = setOf("html", "htm")
+
+    fun runsInApp(name: String): Boolean = ext(name) in RUN_EXT
+
+    fun tapAction(name: String): Tap = when {
+        runsInApp(name) -> Tap.RUN
+        isImage(name) || textPreviewable(name) -> Tap.PREVIEW
+        else -> Tap.EXTERNAL
+    }
+
+    /** 能直接运行的网页最大字节数（再大就提示，不硬塞进 WebView 白屏）。 */
+    const val RUN_MAX_BYTES: Long = 5L * 1024 * 1024
+
+    enum class RunCheck { OK, EMPTY, TOO_BIG }
+
+    fun runCheck(size: Long): RunCheck = when {
+        size <= 0L -> RunCheck.EMPTY
+        size > RUN_MAX_BYTES -> RunCheck.TOO_BIG
+        else -> RunCheck.OK
+    }
+
+    /** 4000043：文件卡左侧图标按类型（网页用地球，不再和「存进小游戏」的手柄重复）。纯函数，单测 V4000043Test。 */
+    enum class Kind { WEB, IMAGE, AUDIO, VIDEO, CODE, ARCHIVE, TEXT, OTHER }
+
+    private val AUDIO_EXT = setOf("mp3", "wav", "m4a", "aac", "ogg", "opus", "flac", "amr")
+    private val VIDEO_EXT = setOf("mp4", "mkv", "webm", "mov", "avi", "3gp")
+    private val CODE_EXT = setOf("py", "kt", "kts", "js", "mjs", "ts", "java", "c", "cpp", "cc", "h", "hpp", "sh", "css", "json", "xml", "yaml", "yml", "go", "rs", "swift", "sql")
+    private val ARCHIVE_EXT = setOf("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz")
+
+    fun kindOf(name: String): Kind = when (ext(name)) {
+        "html", "htm", "xhtml", "svg" -> Kind.WEB
+        in IMAGE_EXT -> Kind.IMAGE
+        in AUDIO_EXT -> Kind.AUDIO
+        in VIDEO_EXT -> Kind.VIDEO
+        in CODE_EXT -> Kind.CODE
+        in ARCHIVE_EXT -> Kind.ARCHIVE
+        in DOC_EXT, "log", "srt" -> Kind.TEXT
+        else -> Kind.OTHER
+    }
 }

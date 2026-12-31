@@ -11,12 +11,6 @@ import com.iris.localai.ui.components.MorphGeometry
 import com.iris.localai.ui.theme.IrisElevation
 import com.iris.localai.ui.theme.IrisFontSize
 import com.iris.localai.ui.theme.IrisSpace
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Eject
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.snap
@@ -64,14 +58,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -141,6 +129,7 @@ import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.iris.localai.ui.icons.IrisIcons
 
 // split out of ChatScreen.kt unchanged — model / character pills and their MorphPanel menus.
 
@@ -360,18 +349,18 @@ internal fun ModelMorphPanel(
                                     engineTag(m), style = IrisType.micro.copy(fontSize = IrisFontSize.XS, lineHeight = 16.sp), color = c.textSecondary,
                                     maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.padding(start = IrisSpace.S),
                                 )
-                                SelectCheck(selected) { Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.padding(start = IrisSpace.S).size(16.dp)) }
+                                SelectCheck(selected) { Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.padding(start = IrisSpace.S).size(16.dp)) }
                             }
                         }
                         }
                         if (models.isNotEmpty()) MorphHairline()
                         ModelMenuSpeed(speedTier, enabled = expanded, onSpeedTier)
                         // one entry for the merged 模型与加载 page (models + 档位 + load settings)
-                        CompactMenuRow(ModelMenuText.MODELS_AND_LOADING, Icons.Outlined.Tune) { if (expanded) onManage() }
+                        CompactMenuRow(ModelMenuText.MODELS_AND_LOADING, IrisIcons.Settings) { if (expanded) onManage() }
                         // 3.3.6b：即时参数（改了下一条消息就生效，不重载）
                         CompactMenuRow(I18n.s(R.string.v336_live_params), com.iris.localai.ui.icons.IrisIcons.Settings) { if (expanded) onLiveParams() }
                         if (engine is EngineState.Ready) {
-                            CompactMenuRow(I18n.s(R.string.chat_41cb75), Icons.Outlined.Eject, enabled = unloadEnabled) { if (expanded) onUnload() }
+                            CompactMenuRow(I18n.s(R.string.chat_41cb75), IrisIcons.Eject, enabled = unloadEnabled) { if (expanded) onUnload() }
                         }
     }
 }
@@ -453,7 +442,7 @@ internal fun CharacterMorphPanel(
             CharRow(false, false, I18n.s(R.string.ch233_none), {}, fill = false) { Box(Modifier.size(28.dp)) }
             cards.forEach { e -> CharRow(true, false, e.card.name.ifBlank { e.id }, {}, fill = false) { Box(Modifier.size(28.dp)) } }
             if (current != null) CompactMenuRow(I18n.s(R.string.b4r2_char_edit), com.iris.localai.ui.icons.IrisIcons.Edit, fill = false) {}
-            CompactMenuRow(I18n.s(R.string.ch233_manage), Icons.Outlined.ManageAccounts, fill = false) {}
+            CompactMenuRow(I18n.s(R.string.ch233_manage), IrisIcons.People, fill = false) {}
         }
         MorphPanel(progress, expanded, pillInRoot, onDismiss, I18n.s(R.string.chat_def9e9),
             header = { p, hPad -> CharacterPillContent(current, compact = false, chevronTurn = p, hPad = hPad) },
@@ -463,7 +452,7 @@ internal fun CharacterMorphPanel(
             MorphHairline()
             CharRow(null == current?.id, expanded, I18n.s(R.string.ch233_none), { onPick(null) }) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.PersonOff, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                    Icon(IrisIcons.PersonOff, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
                 }
             }
             cards.forEach { e ->
@@ -471,7 +460,7 @@ internal fun CharacterMorphPanel(
             }
             MorphHairline()
             if (current != null) CompactMenuRow(I18n.s(R.string.b4r2_char_edit), com.iris.localai.ui.icons.IrisIcons.Edit) { if (expanded) onEdit(current.id) }
-            CompactMenuRow(I18n.s(R.string.ch233_manage), Icons.Outlined.ManageAccounts) { if (expanded) onManage() }
+            CompactMenuRow(I18n.s(R.string.ch233_manage), IrisIcons.People) { if (expanded) onManage() }
         }
     }
 }
@@ -489,7 +478,7 @@ internal fun CharRow(selected: Boolean, enabled: Boolean, name: String, onClick:
             style = (if (selected) IrisType.menuItemSelected else IrisType.menuItem).copy(fontSize = IrisFontSize.S, lineHeight = 20.sp),
             color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = IrisSpace.S).then(if (fill) Modifier.weight(1f) else Modifier),
         )
-        SelectCheck(selected) { Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.padding(start = IrisSpace.S).size(16.dp)) }
+        SelectCheck(selected) { Icon(IrisIcons.Check, null, tint = c.accent, modifier = Modifier.padding(start = IrisSpace.S).size(16.dp)) }
     }
 }
 
@@ -522,7 +511,7 @@ internal fun ModelMenuSpeed(tier: Int, enabled: Boolean, onChange: (Int) -> Unit
             .semantics { contentDescription = I18n.s(R.string.chat_b9fef6, ComposerText.SPEED, SpeedLevel.ofTier(t).label) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Bolt, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+        Icon(IrisIcons.Bolt, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(IrisSpace.S))
         com.iris.localai.ui.components.SegmentedControl(
             SpeedLevel.labels, t, { if (enabled && it != t) onChange(it) }, Modifier.weight(1f),

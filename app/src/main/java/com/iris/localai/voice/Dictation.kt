@@ -55,13 +55,11 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         if (recognizer.supportsPartial()) liveJob = scope.launch(Dispatchers.Default) { runLive() }
     }
 
-    /** 录音期间的实时识别循环（取消即停；出错只停实时，不影响松手后的定稿）。 */
+    /** 录音期间的实时识别循环（取消即停；出错只停实时，不影响松手后的定稿）。分句识别在 [LiveSegmenter]（同声翻译共用）。 */
     private suspend fun runLive() {
-        val vad = runCatching { recognizer.newVad(minSilenceSec = 0.4f) }.getOrNull() ?: return
+        val seg = runCatching { LiveSegmenter(recognizer, tentative = true) }.getOrNull() ?: return
         val live = LivePartial()
-        val pending = ArrayList<Float>()
         var nextFrame = 0
-        var fed = 0
         try {
             runCatching { recognizer.prepare(warmLanguage) }
             while (true) {
@@ -69,25 +67,9 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
                 val fresh = synchronized(frames) { frames.subList(nextFrame, frames.size).toList() }
                 nextFrame += fresh.size
                 if (fresh.isEmpty()) continue
-                for (f in fresh) for (x in f) pending.add(x)
-                val window = FloatArray(VAD_WINDOW)
-                var i = 0
-                while (i + VAD_WINDOW <= pending.size) {
-                    for (k in 0 until VAD_WINDOW) window[k] = pending[i + k]
-                    vad.acceptWaveform(window)
-                    i += VAD_WINDOW
-                }
-                fed += i
-                if (i > 0) pending.subList(0, i).clear()
-                while (!vad.empty()) {
-                    val seg = vad.front(); vad.pop()
-                    live.finalize(recognizer.transcribe(seg.samples), seg.start + seg.samples.size)
-                }
-                if (vad.isSpeechDetected()) {
-                    val from = maxOf(live.doneUpTo, fed - MAX_TENTATIVE)
-                    val clip = synchronized(frames) { slice(frames, from, fed) }
-                    if (clip.size >= ASR_SAMPLE_RATE / 4) live.tentative(recognizer.transcribe(clip))
-                } else live.tentative("")
+                val r = seg.step(fresh)
+                for (f in r.finals) live.finalize(f.text, f.end)
+                r.tentative?.let { live.tentative(it) }
                 _partial.value = live.text().ifBlank { null }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -95,7 +77,7 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         } catch (t: Throwable) {
             android.util.Log.w("Dictation", "live partial stopped", t)
         } finally {
-            vad.release()
+            seg.release()
         }
     }
 
@@ -158,7 +140,9 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
             found
         }
         if (segments.isEmpty()) return ""
-        return segments.map { recognizer.transcribe(it) }.filter { it.isNotBlank() }.joinToString("")
+        return buildString {
+            for (segment in segments) DictationText.appendSegment(this, recognizer.transcribe(segment))
+        }
     }
 
     private companion object {
@@ -167,20 +151,7 @@ class Dictation(private val scope: CoroutineScope, private val recognizer: Speec
         /** 实时识别的刷新间隔。 */
         const val PARTIAL_MS = 700L
         /** 暂定句最多重解码最后 15 s。 */
-        const val MAX_TENTATIVE = 15 * ASR_SAMPLE_RATE
-
-        /** samples [from, to) of the recorded frames, as one array. */
-        fun slice(frames: List<FloatArray>, from: Int, to: Int): FloatArray {
-            val out = FloatArray((to - from).coerceAtLeast(0))
-            var pos = 0
-            for (f in frames) {
-                val a = maxOf(from, pos); val b = minOf(to, pos + f.size)
-                if (a < b) f.copyInto(out, a - from, a - pos, b - pos)
-                pos += f.size
-                if (pos >= to) break
-            }
-            return out
-        }
+        const val MAX_TENTATIVE = LiveSegmenter.MAX_TENTATIVE
     }
 }
 
@@ -193,18 +164,56 @@ class LivePartial {
         private set
 
     fun finalize(text: String, endSample: Int) {
-        done.append(text.trim())
+        DictationText.appendSegment(done, text)
         pending = ""
         doneUpTo = maxOf(doneUpTo, endSample)
     }
 
     fun tentative(text: String) { pending = text.trim() }
 
-    fun text(): String = done.toString() + pending
+    fun text(): String = buildString {
+        append(done)
+        DictationText.appendSegment(this, pending)
+    }
 }
 
-/** 把听写文字接到输入框原有内容后面。 */
+/** 把听写文字接到输入框原有内容后面；4000043 起插在光标处（选中一段就替换那段）。 */
 object DictationText {
+    /** Live preview and final VAD segments use identical word boundaries. */
+    fun appendSegment(out: StringBuilder, text: String) {
+        val part = text.trim()
+        if (part.isEmpty()) return
+        val a = out.lastOrNull()
+        val b = part.first()
+        if (a != null && !isCjk(a) && !isCjk(b) && b.isLetterOrDigit() &&
+            (a.isLetterOrDigit() || a in ".,!?;:")) out.append(' ')
+        out.append(part)
+    }
+
+    /**
+     * 4000043：按住说话时输入框的光标 / 选区 → (光标前, 光标后)。选中的一段被替换；光标无效（-1 / 越界）= 接在末尾。RJ 12-26。
+     */
+    fun splitAt(text: String, start: Int, end: Int): Pair<String, String> {
+        if (start < 0 || end < start || end > text.length) return text to ""
+        var s = start; var e = end
+        if (s in 1 until text.length && Character.isLowSurrogate(text[s])) s--
+        if (e in 1 until text.length && Character.isLowSurrogate(text[e])) e++
+        return text.substring(0, s) to text.substring(e)
+    }
+
+    /** 插到中间时用：中文前后不加空格，英文词之间才补一个。 */
+    fun insert(before: String, add: String): String = when {
+        add.isBlank() -> before
+        before.isEmpty() || before.last().isWhitespace() -> before + add
+        isCjk(before.last()) || isCjk(add.first()) -> before + add
+        else -> "$before $add"
+    }
+
+    private fun isCjk(ch: Char): Boolean = ch.code in 0x2E80..0x9FFF || ch.code in 0xFF00..0xFFEF || ch.code in 0xAC00..0xD7AF
+
+    /** 听写出的整段（光标前 + 新字）。没有光标后内容时保持原来的接法。 */
+    fun head(before: String, add: String, tail: String): String = if (tail.isEmpty()) join(before, add) else insert(before, add)
+
     /**
      * 3.6.2：松手时还在说话（VAD 仍判为说话）而最后吐出的一段离结尾还差 0.5 s 以上 → 从那里起的尾巴要补识别，返回起点；否则 -1。
      * 什么都没吐出（[lastEnd] = 0）时整段从 0 开始。

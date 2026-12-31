@@ -49,7 +49,7 @@ class V220ComposerTest {
         assertEquals(CapsuleTap.STOP, VoiceCapsule.tap(ComposerAction.STOP))
         // dictation only from the empty-input face
         assertTrue(VoiceCapsule.canDictate(ComposerAction.VOICE))
-        assertFalse(VoiceCapsule.canDictate(ComposerAction.SEND))
+        assertTrue(VoiceCapsule.canDictate(ComposerAction.SEND)) // 4.0.0 Beta6 第6包：有字时长按也能语音输入
         assertFalse(VoiceCapsule.canDictate(ComposerAction.STOP))
     }
 

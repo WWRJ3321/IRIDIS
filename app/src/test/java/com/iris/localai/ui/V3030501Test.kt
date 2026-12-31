@@ -39,7 +39,7 @@ class V3030501Test {
 
     // 3 操作行：36 dp、可换行
     @Test fun actionRowFits() {
-        assertEquals(36, ActionIcons.BUTTON_DP)
+        assertEquals(38, ActionIcons.BUTTON_DP)
         assertTrue(ActionIcons.rowWidthDp(4) <= 160) // 4 个按钮在 320 dp 小屏上留出一半给用时
         val m = src("ui/chat/MessageItem.kt")
         assertTrue(m.contains("androidx.compose.foundation.layout.FlowRow(modifier = Modifier.fillMaxWidth())"))

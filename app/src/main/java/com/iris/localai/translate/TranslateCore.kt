@@ -133,11 +133,13 @@ object TranslateStop {
     }
 
     /** 整句复读：同一句第二次出现处截断。 */
-    fun cutSentenceRepeat(out: String, source: String): Result {
+    fun cutSentenceRepeat(out: String, source: String, streaming: Boolean = false): Result {
         if (sourceRepeats(source)) return Result(out, false)
         val seen = HashSet<String>()
         var pos = 0
         for (part in out.split(SENT)) {
+            // A growing prefix can still become a different sentence after the next token.
+            if (streaming && pos + part.length == out.length && (part.isEmpty() || part.last() !in "。！？!?；;.\n")) break
             val n = norm(part)
             if (meaningful(n) && !seen.add(n)) return Result(out.substring(0, pos).trimEnd(), true)
             pos += part.length
@@ -169,7 +171,7 @@ object TranslateStop {
         val cleaned = TranslateOutput.clean(m.text, source)
         // 边生成边查时只看最后一段（更早的死循环在它出现时就截过了）。
         val l = cutLoop(cleaned, if (tailOnly) cleaned.length - 400 else 0)
-        val r = cutSentenceRepeat(l.text, source)
+        val r = cutSentenceRepeat(l.text, source, streaming = tailOnly)
         return Result(r.text.trim(), m.stop || l.stop || r.stop)
     }
 }

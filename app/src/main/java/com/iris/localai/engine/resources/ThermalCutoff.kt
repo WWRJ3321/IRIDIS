@@ -2,6 +2,8 @@ package com.iris.localai.engine.resources
 
 import com.iris.localai.engine.*
 import com.iris.localai.engine.load.*
+import com.iris.localai.I18n
+import com.iris.localai.R
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -103,15 +105,19 @@ object ThermalCutoff {
 
     /** Non-null (the reason to show) when a new load / generation must not start: still over the cutoff. */
     fun refusal(tempC: Float = lastTempC, cutoff: Int = cutoffC): String? =
-        if (cutoff > 0 && !tempC.isNaN() && tempC >= cutoff) "当前电池 %.1f°C，不低于终止温度 %d°C，请先让手机降温".format(tempC, cutoff) else null
+        if (cutoff > 0 && !tempC.isNaN() && tempC >= cutoff) "电池 %.1f°C（上限 %d°C），先降降温".format(tempC, cutoff) else null
 
     /** Refuses (returns the reason) or re-arms (returns null). */
     fun startOrRefuse(): String? = refusal() ?: run { rearm(); null }
 
+    // 4000049：过热卸载提示按界面语言取
     fun notice(tempC: Float, reason: Reason = lastReason): String =
-        "温度过高，已停止并卸载模型（" + when {
-            reason == Reason.SYSTEM -> "系统报告严重过热" + (if (tempC.isNaN()) "" else "，电池 %.1f°C".format(tempC))
-            tempC.isNaN() -> "系统过热"
-            else -> "电池 %.1f°C".format(tempC)
-        } + "）"
+        I18n.s(R.string.b710_heat_unloaded, when {
+            reason == Reason.SYSTEM -> if (tempC.isNaN()) I18n.s(R.string.b710_heat_sys) else I18n.s(R.string.b710_heat_sys_batt, tempC)
+            tempC.isNaN() -> I18n.s(R.string.b710_heat_hot)
+            else -> I18n.s(R.string.b710_heat_batt, tempC)
+        })
+
+    /** MNN 预填打断不了，卸载要等当前计算结束。 */
+    fun noticeWaiting(tempC: Float): String = I18n.s(R.string.b710_heat_wait, notice(tempC))
 }

@@ -89,7 +89,7 @@ object DownloadNotifier {
     }
 
     fun start(app: Context, c: AppContainer) {
-        appCtx = app
+        appCtx = app.applicationContext
         app.getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, I18n.s(R.string.dl244_channel), NotificationManager.IMPORTANCE_LOW),
         )

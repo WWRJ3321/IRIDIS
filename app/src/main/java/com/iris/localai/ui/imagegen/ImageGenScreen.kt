@@ -12,6 +12,10 @@ import com.iris.localai.imagegen.ImageCatalog
 import com.iris.localai.imagegen.ImageSeed
 import com.iris.localai.imagegen.PromptTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
 import com.iris.localai.ui.components.PressableIcon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items as lazyItems
@@ -66,6 +70,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -202,11 +207,14 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
     val pickRef = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::pickReference) }
 
     Box(Modifier.fillMaxSize()) {
+    val promptFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     SubpageScaffold(ImageGenText.TITLE, onBack, scrollUnder = false) {
+      // Beta7：主按钮固定在底栏，不用滚到最下面才看得到；参数展开也不会把它推走
+      Column(Modifier.fillMaxSize().imePadding()) {
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(104.dp),
-            modifier = Modifier.fillMaxSize().imePadding().navigationBarsPadding(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = IrisDimens.space32),
             horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6),
             verticalArrangement = Arrangement.spacedBy(IrisDimens.space6),
@@ -228,18 +236,26 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
                     ImportChip(s.importing, s.importFile, onClick = { importing = true })
                 }
             }
+            // Beta7：换模型覆盖了手调的步数 / CFG → 一行说明 + 撤销
+            if (s.undoSnap != null) full {
+                Row(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter), verticalAlignment = Alignment.CenterVertically) {
+                    Text(I18n.s(R.string.b701_defaults_used), style = IrisType.caption, color = Iris.colors.textSecondary, modifier = Modifier.weight(1f))
+                    IrisButton(I18n.s(R.string.b701_undo), onClick = vm::undoSelect, style = IrisButtonStyle.Text, compact = true)
+                }
+            }
 
             // 一屏讲清楚——模型 → 提示词 → 尺寸 → 生成；其余参数收进「高级」
             full { SectionTitle(I18n.s(R.string.imagegen_47b7af)) }
             full {
                 SettingsGroup {
-                    Field(s.prompt, ImageGenText.PROMPT, minLines = 3) { v -> vm.edit { it.copy(prompt = v) } }
+                    Field(s.prompt, ImageGenText.PROMPT, minLines = 3, focus = promptFocus) { v -> vm.edit { it.copy(prompt = v) } }
                     // r5：提示词辅助——整理顺序（标签模型）、补画质词、填负面词
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = IrisDimens.rowPadding),
-                        horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                        if (s.model.tagStyle) Pill(I18n.s(R.string.r5_ig_arrange), selected = false, onClick = vm::arrangePrompt)
-                        Pill(I18n.s(R.string.r5_ig_quality), selected = false, onClick = vm::addQuality)
-                        Pill(I18n.s(R.string.r5_ig_negative), selected = s.negative.isNotBlank(), onClick = vm::addNegative)
+                    // Beta7：这几个是「做一下」的动作，用主色文字按钮，和下面「切分类 / 点词语」的胶囊分开
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = IrisDimens.space4)) {
+                        QuickAction(I18n.s(R.string.b701_q_quality), IrisIcons.Spark, onClick = vm::addQuality)
+                        if (s.negative.isBlank()) QuickAction(I18n.s(R.string.b701_q_negative), IrisIcons.Plus, onClick = vm::addNegative)
+                        else QuickAction(I18n.s(R.string.b701_q_negative_set), IrisIcons.Check, done = true, onClick = vm::addNegative)
+                        if (s.model.tagStyle) QuickAction(I18n.s(R.string.r5_ig_arrange), IrisIcons.Reload, onClick = vm::arrangePrompt)
                     }
                     // 标签库：分类 → 点标签追加，长按删除，「+」添加
                     TagRow(s, onCat = { c -> vm.edit { it.copy(tagCat = c) } }, onTag = vm::useTag, onLong = { removingTag = it },
@@ -247,11 +263,21 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
                     val fixed = s.model.fixedSize
                     // r5：尺寸按模型类型给（SD1.5 512 基、1024 基、NPU 包只列它支持的），比例 + 像素一枚胶囊，不再有说明小字
                     Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space12)) {
-                        Text(I18n.s(R.string.imagegen_c8339f), style = IrisType.row, color = Iris.colors.text)
-                        Spacer(Modifier.height(IrisDimens.space6))
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-                            for (o in s.sizeOptions) Pill(o.label, selected = s.width == o.width && s.height == o.height) { vm.edit { it.copy(width = o.width, height = o.height) } }
+                        // Beta7：只有一档尺寸时是一行说明，不画成能点的胶囊
+                        val opts = s.sizeOptions
+                        if (opts.size <= 1) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(I18n.s(R.string.imagegen_c8339f), style = IrisType.row, color = Iris.colors.text, modifier = Modifier.weight(1f))
+                                Text(I18n.s(R.string.b701_size_fixed, opts.firstOrNull()?.label ?: "${s.width}×${s.height}"), style = IrisType.secondary, color = Iris.colors.textSecondary)
+                            }
+                        } else {
+                            Text(I18n.s(R.string.imagegen_c8339f), style = IrisType.row, color = Iris.colors.text)
+                            Spacer(Modifier.height(IrisDimens.space6))
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
+                                for (o in opts) Pill(o.label, selected = s.width == o.width && s.height == o.height) { vm.edit { it.copy(width = o.width, height = o.height) } }
+                            }
                         }
+                        s.sizeNote?.let { Text(it, style = IrisType.caption, color = Iris.colors.textSecondary, modifier = Modifier.padding(top = IrisDimens.space6)) }
                     }
                     AdvancedFold("imagegen-adv") {
                         Field(s.negative, ImageGenText.NEGATIVE, minLines = 2) { v -> vm.edit { it.copy(negative = v) } }
@@ -302,16 +328,7 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
 
             full {
                 Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter, vertical = IrisDimens.space12)) {
-                    // which model this generates with (and on what), always visible.
-                    Text(
-                        (if (s.running) I18n.s(R.string.imagegen_b8656e) else I18n.s(R.string.imagegen_62227c)) + s.model.name + " · " + when (s.model.backend) {
-                            Backend.QNN -> "NPU"
-                            Backend.SDCPP -> if (s.model.sdq) "NPU" else if (s.sdOnCpu) "CPU" else "GPU"
-                        } +
-                            (if (s.modelId in s.downloaded) "" else I18n.s(R.string.imagegen_28f942)),
-                        style = IrisType.caption, color = Iris.colors.accent,
-                        modifier = Modifier.padding(bottom = IrisDimens.space6),
-                    )
+                    // Beta7：「用哪个模型 · 在哪跑 · 尺寸」改在底栏主按钮上方一直显示
                     Fold(s.expanding) {
                         Text(I18n.s(R.string.ig268_expanding), style = IrisType.caption, color = Iris.colors.textSecondary,
                             modifier = Modifier.padding(bottom = IrisDimens.space6))
@@ -360,12 +377,8 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
                         }
                         // 3.0 闲言碎语
                         com.iris.localai.ui.quips.IdleQuip(com.iris.localai.ui.quips.IdleQuips.Scene.IMAGE, active = true, modifier = Modifier.fillMaxWidth().padding(top = IrisDimens.space6))
-                        Spacer(Modifier.height(IrisDimens.space8))
-                        IrisButton(ImageGenText.CANCEL, onClick = vm::cancel, modifier = Modifier.fillMaxWidth(), style = IrisButtonStyle.Tonal, icon = IrisIcons.Stop)
-                    } else {
-                        IrisButton(ImageGenText.GENERATE, onClick = vm::generate, modifier = Modifier.fillMaxWidth(), icon = IrisIcons.Spark, enabled = s.canGenerate)
                     }
-                    InlineError(s.error, Modifier.padding(top = IrisDimens.space8), style = IrisType.secondary)
+                    // Beta7：错误一行在底栏主按钮上方（按钮在哪，原因就在哪）
                     Fold(s.error != null && s.model.backend == Backend.SDCPP && s.error != ImageGenText.CANCELLED) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (s.lowMem) IrisButton(I18n.s(R.string.sd243_force), onClick = vm::generateAnyway, style = IrisButtonStyle.Text, compact = true)
@@ -438,6 +451,9 @@ fun ImageGenScreen(onBack: () -> Unit, onSendToChat: (String) -> Unit, vm: Image
 
             full { SectionFold("imagegen-check", ImageGenText.SELF_CHECK) { SelfCheckCard(s.report, onRun = vm::runSelfCheck) } }
         }
+        ActionBar(s, onDownload = { vm.download(s.model) }, onGenerate = vm::generate, onCancel = vm::cancel,
+            onFocusPrompt = { runCatching { promptFocus.requestFocus() }; scope.launch { gridState.animateScrollToItem(0) } })
+      }
     }
     // Beta4 r3b：看图页改成本窗口内的全屏覆盖层（独立对话框窗口在 HyperOS 上顶部留白、底部被截）
     androidx.compose.animation.AnimatedVisibility(
@@ -464,11 +480,13 @@ private fun LazyGridScope.full(key: Any? = null, content: @Composable androidx.c
 @Composable
 internal fun Field(
     value: String, label: String, minLines: Int = 1, number: Boolean = false,
-    placeholder: String? = null, trailingText: String = "", onTrailing: (() -> Unit)? = null, onChange: (String) -> Unit,
+    placeholder: String? = null, trailingText: String = "", onTrailing: (() -> Unit)? = null,
+    focus: androidx.compose.ui.focus.FocusRequester? = null, onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
         value, onChange,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space6),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space6)
+            .then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
         label = { Text(label) }, minLines = minLines, singleLine = minLines == 1,
         placeholder = if (placeholder != null) { { Text(placeholder, maxLines = 1) } } else null,
         trailingIcon = if (onTrailing != null) { { IrisButton(trailingText, onClick = onTrailing, style = IrisButtonStyle.Text, compact = true) } } else null,
@@ -477,16 +495,10 @@ internal fun Field(
     )
 }
 
+/** 4.0.0 Beta6（U3）：可点的芯片统一用 [com.iris.localai.ui.components.IrisChip]（44 dp 可点区域）。 */
 @Composable
-private fun Pill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val c = Iris.colors
-    Box(
-        Modifier.clip(IrisRadius.pillShape)
-            .background(com.iris.localai.ui.motion.selectTint(if (selected) c.accentContainer else c.surfaceVariant))
-            .clickable(onClick = onClick)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
-    ) { Text(text, style = IrisType.labelSmall, color = com.iris.localai.ui.motion.selectTint(if (selected) c.onAccentContainer else c.textSecondary)) }
-}
+private fun Pill(text: String, selected: Boolean, onClick: () -> Unit) =
+    com.iris.localai.ui.components.IrisChip(text, selected = selected, onClick = onClick)
 
 /** Tier/model chip: name, size, 已下载/未下载 + 下载. */
 @Composable
@@ -511,12 +523,14 @@ private fun ModelChip(
                 if (!m.imported) Text(tierLabel(m), style = IrisType.micro, color = c.textTertiary)
                 Text(m.name, style = IrisType.labelSmall, color = fg, maxLines = 2)
             }
+            if (selected && !busy) Icon(IrisIcons.Check, I18n.s(R.string.b701_selected_cd), tint = fg, modifier = Modifier.padding(start = IrisDimens.space4).size(16.dp))
             if (busy) androidx.compose.material3.Icon(
                 IrisIcons.Close, ImageGenText.CANCEL, tint = c.textSecondary,
                 modifier = Modifier.size(40.dp).clip(IrisRadius.pillShape).clickable(onClick = onCancel).padding(11.dp),
             )
         }
-        if (m.note.isNotEmpty()) Text(m.note, style = IrisType.micro, color = c.textTertiary, maxLines = 2)
+        val note = m.noteRes?.let { I18n.s(it) } ?: m.note
+        if (note.isNotEmpty()) Text(note, style = IrisType.micro, color = c.textTertiary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         // 许可摘要 + 原文链接
         if (m.licenseNote.isNotEmpty()) {
             val uri = androidx.compose.ui.platform.LocalUriHandler.current
@@ -595,7 +609,7 @@ private fun SelfCheckCard(report: String?, onRun: () -> Unit) {
             Text(I18n.s(R.string.imagegen_82fc22), style = IrisType.secondary, color = Iris.colors.textSecondary)
             Spacer(Modifier.height(IrisDimens.space8))
             Row(horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
-                IrisButton(ImageGenText.RUN, onClick = onRun, compact = true, style = IrisButtonStyle.Tonal, icon = IrisIcons.Gauge)
+                IrisButton(ImageGenText.RUN, onClick = onRun, compact = true, style = IrisButtonStyle.Tonal, icon = IrisIcons.Sparkles)
                 if (report != null) IrisButton(ImageGenText.COPY, compact = true, style = IrisButtonStyle.Text, icon = IrisIcons.Copy, onClick = {
                     clipboard.setText(AnnotatedString(report))
                     com.iris.localai.ui.feedback.CopyFeedback.toast(context, I18n.s(R.string.chat_52e6ab))
@@ -624,28 +638,26 @@ private fun TagRow(
 ) {
     val c = Iris.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.rowPadding, vertical = IrisDimens.space6)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-            for (cat in TagCat.entries) Pill(catLabel(cat), selected = cat == s.tagCat) { onCat(cat) }
+        // Beta7：分类是「切换」——文字页签 + 下划线；「新增 / 管理词库」放在分类行末尾，词语行只放词语
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                for (cat in TagCat.entries) CatTab(catLabel(cat), selected = cat == s.tagCat) { onCat(cat) }
+            }
+            SmallIcon(IrisIcons.Plus, I18n.s(R.string.ig27c_add_tag_cd), onAdd)
+            SmallIcon(IrisIcons.More, I18n.s(R.string.ig27c_manage), onManage)
         }
         Spacer(Modifier.height(IrisDimens.space6))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
-            Pill("+", selected = false, onClick = onAdd)
-            Pill(I18n.s(R.string.ig27c_manage), selected = false, onClick = onManage)
+        val catScroll = rememberScrollState()
+        LaunchedEffect(s.tagCat) { catScroll.scrollTo(0) }
+        Row(Modifier.horizontalScroll(catScroll), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space6)) {
             for (t in s.tags.filter { it.cat == s.tagCat }) TagChip(t, onClick = { onTag(t) }, onLong = { onLong(t) })
         }
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun TagChip(t: PromptTag, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
-    val c = Iris.colors
-    Box(
-        Modifier.clip(IrisRadius.pillShape).border(1.dp, c.outline, IrisRadius.pillShape)
-            .combinedClickable(onClick = onClick, onLongClick = onLong)
-            .padding(horizontal = IrisDimens.space12, vertical = IrisDimens.space6),
-    ) { Text(tagLabel(t), style = IrisType.labelSmall, color = if (t.custom) c.accent else c.textSecondary, maxLines = 1) }
-}
+private fun TagChip(t: PromptTag, onClick: () -> Unit, onLong: (() -> Unit)? = null) =
+    com.iris.localai.ui.components.IrisChip(tagLabel(t), selected = false, onClick = onClick, onLongClick = onLong, accentText = t.custom)
 
 /** 词库管理：搜索 + 分类筛选，逐条编辑 / 删除，添加，恢复内置。 */
 @Composable
@@ -721,6 +733,95 @@ private fun TagEditDialog(tag: PromptTag?, cat0: TagCat, onSave: (TagCat, String
                 shape = IrisRadius.mediumShape, colors = irisTextFieldColors(), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(zh, { zh = it.take(20) }, label = { Text(I18n.s(R.string.ig268_tag_zh)) }, singleLine = true,
                 shape = IrisRadius.mediumShape, colors = irisTextFieldColors(), modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+
+/** Beta7：提示词下方的「做一下」动作（补画质词 / 填负面词 / 整理）——主色文字 + 小图标，48 dp 高。 */
+@Composable
+private fun QuickAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, done: Boolean = false, onClick: () -> Unit) {
+    val c = Iris.colors
+    val tint = if (done) c.textSecondary else c.accent
+    Row(
+        Modifier.heightIn(min = IrisDimens.touchTarget).clip(IrisRadius.pillShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = IrisDimens.space8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(IrisDimens.space4))
+        Text(text, style = IrisType.labelSmall, color = tint)
+    }
+}
+
+/** Beta7：词库分类页签——选中加粗 + 2 dp 主色下划线，不是胶囊。 */
+@Composable
+private fun CatTab(text: String, selected: Boolean, onClick: () -> Unit) {
+    val c = Iris.colors
+    Column(
+        Modifier.heightIn(min = 44.dp).clip(IrisRadius.smallShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = IrisDimens.space8),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text(text, style = IrisType.labelSmall.copy(fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal),
+            color = if (selected) c.text else c.textSecondary)
+        Spacer(Modifier.height(IrisDimens.space4))
+        Box(Modifier.width(16.dp).height(2.dp).clip(IrisRadius.pillShape).background(if (selected) c.accent else androidx.compose.ui.graphics.Color.Transparent))
+    }
+}
+
+@Composable
+private fun SmallIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, onClick: () -> Unit) =
+    Box(Modifier.size(44.dp).clip(IrisRadius.pillShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = Iris.colors.textSecondary, modifier = Modifier.size(20.dp))
+    }
+
+/** Beta7：底栏主操作——按当前模型的状态只给一个明确的按钮（下载 / 下载中 / 重试 / 填写提示词 / 生成 / 停止）。 */
+internal object ImageAction {
+    enum class Kind { STOP, DOWNLOADING, EXTRACTING, RETRY, DOWNLOAD, PROMPT, GENERATE }
+    fun of(running: Boolean, downloaded: Boolean, dl: ImageDl?, promptBlank: Boolean): Kind = when {
+        running -> Kind.STOP
+        dl is ImageDl.Downloading -> Kind.DOWNLOADING
+        dl is ImageDl.Extracting -> Kind.EXTRACTING
+        downloaded && !promptBlank -> Kind.GENERATE
+        downloaded -> Kind.PROMPT
+        dl is ImageDl.Failed -> Kind.RETRY
+        else -> Kind.DOWNLOAD
+    }
+}
+
+@Composable
+private fun ActionBar(s: ImageGenUi, onDownload: () -> Unit, onGenerate: () -> Unit, onCancel: () -> Unit, onFocusPrompt: () -> Unit) {
+    val c = Iris.colors
+    val dl = s.downloads[s.modelId]
+    val kind = ImageAction.of(s.running, s.modelId in s.downloaded, dl, s.prompt.isBlank())
+    Column(Modifier.fillMaxWidth().background(c.background).navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.outline.copy(alpha = 0.6f)))
+        Column(Modifier.fillMaxWidth().padding(horizontal = IrisDimens.groupGutter, vertical = IrisDimens.space8)) {
+            val where = when (s.model.backend) {
+                Backend.QNN -> "NPU"
+                Backend.SDCPP -> if (s.model.sdq) "NPU" else if (s.sdOnCpu) "CPU" else "GPU"
+            }
+            Text("${s.model.name} · $where · ${s.width}×${s.height}", style = IrisType.caption, color = c.textSecondary, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = IrisDimens.space6))
+            InlineError(s.error, Modifier.padding(bottom = IrisDimens.space6), style = IrisType.caption)
+            val mod = Modifier.fillMaxWidth()
+            when (kind) {
+                ImageAction.Kind.STOP -> IrisButton(ImageGenText.CANCEL, onClick = onCancel, modifier = mod, style = IrisButtonStyle.Tonal, icon = IrisIcons.Stop)
+                ImageAction.Kind.DOWNLOADING -> IrisButton(I18n.s(R.string.b701_act_downloading, ((dl as ImageDl.Downloading).fraction * 100).toInt()),
+                    onClick = {}, modifier = mod, style = IrisButtonStyle.Tonal, enabled = false)
+                ImageAction.Kind.EXTRACTING -> IrisButton(I18n.s(R.string.b701_act_extracting), onClick = {}, modifier = mod, style = IrisButtonStyle.Tonal, enabled = false)
+                ImageAction.Kind.RETRY -> IrisButton(I18n.s(R.string.b701_act_retry), onClick = onDownload, modifier = mod, icon = IrisIcons.Download)
+                ImageAction.Kind.DOWNLOAD -> {
+                    val size = ImageGenFiles.sizeBytes(s.model)?.let { Format.bytes(it) }
+                    IrisButton(if (size != null) I18n.s(R.string.b701_act_download, size) else I18n.s(R.string.b701_act_download0), onClick = onDownload, modifier = mod, icon = IrisIcons.Download)
+                }
+                ImageAction.Kind.PROMPT -> IrisButton(I18n.s(R.string.b701_act_prompt), onClick = onFocusPrompt, modifier = mod, style = IrisButtonStyle.Tonal, icon = IrisIcons.Edit)
+                ImageAction.Kind.GENERATE -> IrisButton(I18n.s(R.string.b701_act_generate), onClick = onGenerate, modifier = mod, icon = IrisIcons.Spark)
+            }
         }
     }
 }

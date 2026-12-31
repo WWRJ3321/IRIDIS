@@ -18,7 +18,8 @@ class V301Test {
         val t = src("ui/theme/Tokens.kt")
         assertTrue(t.contains("val rowStrong = TextStyle(fontSize = IrisFontSize.M, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)"))
         assertTrue(t.contains("val sectionHeader = TextStyle(fontSize = IrisFontSize.S, lineHeight = 18.sp, fontWeight = FontWeight.Medium)"))
-        assertTrue(t.contains("val mdH1 = TextStyle(fontSize = IrisFontSize.L, lineHeight = 29.sp, fontWeight = FontWeight.Bold"))
+        // 4.0.0 Beta6（U4）：标题字阶拉开到 22 / 19 / 17 sp（见 V4000032Test）
+        assertTrue(t.contains("val mdH1 = TextStyle(fontSize = MdScale.H1_SP.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold"))
     }
 
     @Test fun tertiaryLegible() {
@@ -47,13 +48,15 @@ class V301Test {
     }
 
     @Test fun headingAir() {
-        assertTrue(src("ui/markdown/MarkdownView.kt").contains("if (block.level <= 2) IrisDimens.space12 else IrisDimens.space4"))
+        // 4.0.0 Beta6（U4）：标题上方留白 14 / 8 dp（仍是上多下少）
+        assertTrue(src("ui/markdown/MarkdownView.kt").contains("if (block.level <= 2) com.iris.localai.ui.theme.MdScale.HEAD_TOP_DP else com.iris.localai.ui.theme.MdScale.HEAD_TOP_SMALL_DP"))
     }
 
     @Test fun softBarNoBand() {
         // 3.2.5 简约: no mask at all behind the bar again (vc330's solid bar + fade removed, user request)
         val k = src("ui/components/Kit.kt")
-        assertTrue(k.contains("if (softStyle()) Unit"))
+        // 4.0.0 Beta6（U2，RJ 批准）：柔光只加状态栏 + 24 dp 的淡羽化（SoftTopFade），仍不是整条实心遮罩
+        assertTrue(k.contains("if (softStyle()) SoftTopFade(c.background)"))
         assertTrue(!k.contains("if (softStyle()) Box("))
         assertTrue(!k.contains("LocalSolidBackground.current || softStyle()"))
     }

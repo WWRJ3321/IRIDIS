@@ -45,13 +45,15 @@ object I18n {
     fun s(id: Int, vararg args: Any?): String =
         if (::app.isInitialized) res.getString(id, *args) else String.format(jvm(id), *args)
 
-    /** Plain-JVM unit tests only (no Application): 简中 text straight from res/values/strings.xml. */
+    /** Plain-JVM unit tests only (no Application): 简中 text from res/values. */
     private val jvmTable: Map<Int, String> by lazy {
         val f = listOf("app/src/main/res/values/strings.xml", "src/main/res/values/strings.xml").map { java.io.File(it) }.firstOrNull { it.isFile }
             ?: return@lazy emptyMap()
-        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f)
-        val nodes = doc.getElementsByTagName("string")
-        val byName = (0 until nodes.length).map { nodes.item(it) }.associate {
+        val builder = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val byName = f.parentFile?.listFiles { file -> file.name.endsWith("strings.xml") }.orEmpty().flatMap { file ->
+            val nodes = builder.parse(file).getElementsByTagName("string")
+            (0 until nodes.length).map { nodes.item(it) }
+        }.associate {
             it.attributes.getNamedItem("name").nodeValue to it.textContent.replace("\\n", "\n").replace("\\u0020", " ")
                 .replace("\\'", "'").replace("\\\"", "\"")
         }

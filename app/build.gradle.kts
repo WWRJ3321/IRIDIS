@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -21,6 +24,26 @@ val keystoreProps = Properties().apply {
 // iris.prebuiltNative=<dir>: skip CMake, package libiris_*.so from <dir>/arm64-v8a (no NDK needed)
 val prebuiltNative = (project.findProperty("iris.prebuiltNative") as String?)?.let { rootProject.file(it) }
 
+// 4.0.0：sherpa-onnx AAR 去掉 jni/ 目录后再用（真库走组件下载；APK 里只有 src/main/jniLibs 的几 KB 占位库）。
+val sherpaNoJni: File = run {
+    val src = file("libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar")
+    val out = layout.buildDirectory.file("sherpa/sherpa-onnx-1.13.8-nojni.aar").get().asFile
+    if (src.isFile && (!out.isFile || out.lastModified() < src.lastModified())) {
+        out.parentFile.mkdirs()
+        ZipFile(src).use { zin ->
+            ZipOutputStream(out.outputStream()).use { zout ->
+                for (e in zin.entries().toList()) {
+                    if (e.name.startsWith("jni/")) continue
+                    zout.putNextEntry(ZipEntry(e.name))
+                    if (!e.isDirectory) zin.getInputStream(e).use { it.copyTo(zout) }
+                    zout.closeEntry()
+                }
+            }
+        }
+    }
+    out
+}
+
 android {
     namespace = "com.iris.localai"
     compileSdk = 36
@@ -39,8 +62,8 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3070402
-        versionName = "3.7.4"
+        versionCode = 4000056
+        versionName = "4.0.0"
 
         ndk { abiFilters += "arm64-v8a" }
         if (prebuiltNative == null) externalNativeBuild {
@@ -80,6 +103,11 @@ android {
             // Third engine: MNN-LLM (taobao-mnn model folders) in libiris_mnn.so.
             if (prebuiltNative == null) externalNativeBuild { cmake { arguments += "-DIRIS_MNN=ON" } }
         }
+    }
+
+    // A shared prebuilt directory may also contain the Full-only MNN bridge.
+    androidComponents.onVariants(androidComponents.selector().withFlavor("engines" to "lite")) {
+        it.packaging.jniLibs.excludes.add("**/libiris_mnn.so")
     }
 
     // 2.2.15: built-in llama.cpp Hexagon (NPU) runtime, full flavour only, as assets (scripts/build-llama-htp.sh).
@@ -122,6 +150,8 @@ android {
     }
 
     packaging {
+        // 4.0.0：dex 在 APK 里压缩存放（下载体积少约 6 MB，装到手机上大小不变）
+        dex { useLegacyPackaging = true }
         jniLibs {
             // Compressed in the APK (≈55% smaller download); extracted once at install time.
             useLegacyPackaging = true
@@ -135,6 +165,10 @@ android {
                 "**/libPlatformValidatorShared.so", "**/libcalculator.so", "**/libCalculator_skel.so",
                 // 2.4.0: stable-diffusion.cpp (≈64 MB) is downloaded with the FLUX.2 / Z-Image models (ImageCatalog.SD_LIB).
                 "**/libiris_sd.so",
+                // 4.0.0：LiteRT-LM 引擎改为组件下载（Components.LITERT）
+                "**/liblitertlm_jni.so",
+                // 4.0.0 Beta2：LiteRT-LM 0.21 带的 LiteRT 运行库 / GPU 加速器也走组件
+                "**/libLiteRt.so", "**/libLiteRtClGlAccelerator.so",
             )
         }
         resources {
@@ -147,12 +181,21 @@ android {
     androidResources {
         // Model/voice files are never compressed in assets.
         noCompress += listOf("onnx", "bin")
+        // 4.0.0：骁龙 NPU 运行库（prebuilt-assets/htp）改为组件下载（Components.NPU），不进 APK
+        ignoreAssetsPatterns += "<dir>htp"
     }
 
     testOptions {
         unitTests.isReturnDefaultValues = true
         // Tests read sources/assets by repo-relative paths (app/src/main/...), the same way runtests.sh runs them.
-        unitTests.all { it.workingDir = rootDir }
+        unitTests.all { test ->
+            test.workingDir = rootDir
+            prebuiltNative?.let { dir ->
+                val edge = dir.resolve("arm64-v8a/libiris_edge0.so")
+                test.systemProperty("iris.prebuiltNative", dir.absolutePath)
+                if (edge.isFile) test.inputs.file(edge)
+            }
+        }
     }
 
     lint {
@@ -164,6 +207,11 @@ android {
 }
 
 dependencies {
+    // AGP 8.7 uses a detached lint classpath. Only its bytecode reader needs
+    // Java 25 support for the LiteRT-LM AAR. Keep ASM out of the app runtime.
+    components.withModule("com.android.tools.lint:lint") {
+        allVariants { withDependencies { add("org.ow2.asm:asm:9.8") } }
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -178,7 +226,6 @@ dependencies {
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
@@ -186,13 +233,19 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     // Google LiteRT-LM runtime (.litertlm models: Gemma 4, Qwen3.5, …) — full flavour only
-    "fullImplementation"(libs.litertlm.android)
+    "fullImplementation"(libs.litertlm.android) {
+        // litert-api 2.5 brings Lifecycle 2.10 and Compose 1.9 lint checks built for a
+        // newer UAST. Use the same Lifecycle runtime as Lite, supplied by runtime-ktx
+        // above. LiteRT only references LifecycleOwner and the existing coroutine scope.
+        exclude(group = "androidx.lifecycle", module = "lifecycle-runtime")
+    }
     // Qualcomm GenieX 0.8.0 (GGUF on Hexagon / AI Hub QAIRT bundles) — full flavour only; classes only (see packaging).
     "fullImplementation"(libs.geniex.android)
     // sherpa-onnx: on-device ASR (SenseVoice), VAD (Silero) and TTS (Kokoro). Fetched by
     // scripts/fetch-deps.sh with a pinned SHA-256. The static-link build folds onnxruntime
     // into one library (≈3 MB smaller than the shared build, one less .so to load).
-    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-1.13.8.aar"))
+    // 4.0.0：真库不进 APK（组件下载，Components.VOICE）；这里只用去掉 jni 的类（见 sherpaNoJni），APK 里放占位库。
+    implementation(files(sherpaNoJni))
 
     // .tar.bz2 unpacking (imported sherpa-onnx voice model archives, archive-style voice pack manifests).
     implementation(libs.commons.compress)
@@ -203,8 +256,9 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
-    // 2.2.3: GUI agent OCR fallback — ML Kit text recognition, Chinese, bundled model (full only).
-    "fullImplementation"("com.google.mlkit:text-recognition-chinese:16.0.1")
+    // 4.0.0：ML Kit 文字识别（GUI 智能体的 OCR 兜底，约 6 MB）已砍。
+    // 原来经 ML Kit 间接带进来的 ExifInterface（InAppGallery 读照片方向），改成直接依赖。
+    implementation("androidx.exifinterface:exifinterface:1.3.2")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

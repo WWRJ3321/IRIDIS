@@ -88,17 +88,31 @@ class V1143StorageTest {
         fun scan() = StorageUsage.scan(paths, models, listOf(voice))
     }
 
+    @Test fun usageCountsNestedAndMissingFiles() {
+        val d = tmp.newFolder("tree")
+        File(d, "a/b/c.bin").write(10); File(d, "x.bin").write(5)
+        assertEquals(StorageUsage.Usage(15, 2), StorageUsage.usage(d))
+        assertEquals(StorageUsage.Usage.ZERO, StorageUsage.usage(File(d, "missing")))
+        assertEquals(StorageUsage.Usage(5, 1), StorageUsage.usage(File(d, "x.bin")))
+        assertEquals(15L, StorageUsage.deleteTree(d))
+        assertFalse(d.exists())
+    }
+
     @Test fun usageCountsNestedFilesAndNeverFollowsLinks() {
         val d = tmp.newFolder("tree")
         File(d, "a/b/c.bin").write(10); File(d, "x.bin").write(5)
         val big = tmp.newFolder("elsewhere"); File(big, "huge.bin").write(10_000)
-        Files.createSymbolicLink(File(d, "link").toPath(), big.toPath())               // like Alpine's absolute links
+        try {
+            Files.createSymbolicLink(File(d, "link").toPath(), big.toPath())
+        } catch (e: java.nio.file.FileSystemException) {
+            if (File.separatorChar != '\\') throw e
+            // Non-admin Windows runners lack symlink privileges. Linux CI exercises the link.
+            org.junit.Assume.assumeNoException("Cannot create a directory symlink on this Windows runner", e)
+        }
         val u = StorageUsage.usage(d)
         assertTrue("link target not counted", u.bytes < 10_000)
         assertEquals(15L, u.bytes - Files.readAttributes(File(d, "link").toPath(), java.nio.file.attribute.BasicFileAttributes::class.java, java.nio.file.LinkOption.NOFOLLOW_LINKS).size())
         assertEquals(3, u.files)
-        assertEquals(StorageUsage.Usage.ZERO, StorageUsage.usage(File(d, "missing")))
-        assertEquals(StorageUsage.Usage(5, 1), StorageUsage.usage(File(d, "x.bin")))
         // deleteTree removes the link, not what it points at
         StorageUsage.deleteTree(d)
         assertFalse(d.exists())

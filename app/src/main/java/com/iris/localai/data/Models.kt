@@ -106,6 +106,10 @@ data class MessageVersion(
     val attachments: List<Attachment> = emptyList(),
     val edited: Boolean = false,
     val tail: List<ChatMessage> = emptyList(),
+    // Versions saved before per-answer attribution have no verifiable sources.
+    val kbRefs: Int = 0,
+    val kbSources: List<String> = emptyList(),
+    val memorySuggestion: String? = null,
 )
 
 @Serializable
@@ -276,6 +280,9 @@ data class AppSettings(
     val ttsSpeed: Float = 1.0f,
     /** Read assistant replies aloud in normal chat (voice mode always speaks). */
     val autoSpeak: Boolean = false,
+    /** 3.7.5（GitHub #39）：打开 App 时是否预先加载语音识别 / 朗读模型（关 = 第一次用时再加载）。分开两个开关（RJ 12-19 15:21）。 */
+    val asrPreload: Boolean = true,
+    val ttsPreload: Boolean = true,
     // ---- 2.3.0 ③ 本地翻译 ----
     /** "auto" = 中↔英 by detection, else a TransLang code ("zh" / "en"). */
     val translateTarget: String = "auto",
@@ -359,7 +366,7 @@ data class AppSettings(
     @kotlinx.serialization.SerialName("notes_seen")
     val notesSeen: String = "",
     /** 温度限速 — pace generation from this temperature (°C, 35–50); 0 = off. */
-    val thermalLimitC: Int = 0,
+    val thermalLimitC: Int = 44, // 4.0.0 Beta5（#42，RJ 12-23）：新装默认 44°C 限速（老用户存的值不动）
     /** 引用知识库: 对话 replies quote up to 3 snippets from workspace/knowledge (only when it has files). */
     val knowledgeInChat: Boolean = true,
     /** 2.2 渲染网页代码: a closed ```html / ```svg block (or a whole-reply HTML document) shows as a sandboxed preview card. */
@@ -425,12 +432,20 @@ data class AppSettings(
     val solarOffsetY: Float = -1f,
     /** 3.6.5：外观 ›「经典输入框」：换回上下两层的旧输入框（默认关 = 新输入框，工具一排在下）。 */
     val classicComposer: Boolean = false,
+    /** 3.7.5（RJ 12-19 15:21）：对话模式输入框的「联网」开关——开着时这一轮只带联网工具走一次，不开整个智能体。 */
+    val chatWebSearch: Boolean = false,
     /** 外观 ›「纯色背景」: one plain colour; no gradients, glow, blend, glass or picture. */
     val solidBackground: Boolean = false,
     /** 语音 › 朗读引擎: "local" (本机模型 / 克隆音色) or "system" (Android 系统 TTS). */
     val ttsEngine: String = "local",
     /** 性能 ›「终止温度」°C (0 = off, 40–60): stop everything and unload all models. */
-    val thermalCutoffC: Int = 0,
+    val thermalCutoffC: Int = 48, // 4.0.0 Beta5：新装默认 48°C 终止
+    /** 4.0.0 Beta5 第 2 包（RJ 12-23「做你认为对的」）：升级时两根都是「无限制」的，一次性改成 44 / 48；做过就不再动。 */
+    val thermalDefaults5: Boolean = false,
+    /** 4.0.0 Beta2 性能 ›「长任务模式」：42.5°C 暂停并卸载，39.5°C 自动重新加载接着写（LongTask）。 */
+    val longTaskMode: Boolean = false,
+    /** 4.0.0 Beta2 语音 ›「语音输入自动美化」（Beta3 起再按常用词库改同音错字，WordFix，不用模型）：去语气词、口吃重复，补标点（DictationPolish）。 */
+    val dictationPolish: Boolean = true,
 
     // ---- 2.1.7 ----
     /** 「默认模型」: file name loaded by tapping the chat logo (and by auto-load); "" = 上次使用的模型. */
@@ -451,6 +466,8 @@ data class AppSettings(
     val floatPeek: Boolean = true,
     /** Beta3 悬浮窗：小球直径（dp）。 */
     val floatSize: Int = 48,
+    /** 4.0.0 Beta8 悬浮窗：小球闲置时的不透明度（%），调低防烧屏。 */
+    val floatAlpha: Int = 60,
     /** Beta3 悬浮窗：菜单里显示哪些功能（[com.iris.localai.floating.FloatingLogic.Mode] 名）。 */
     val floatItems: Set<String> = setOf("TRANSLATE", "SCREEN", "ASK"),
     /** 自定义提示词：键 = [com.iris.localai.prompts.PromptKey.id]，值 = 用户改写的文本（空 = 用默认）。 */

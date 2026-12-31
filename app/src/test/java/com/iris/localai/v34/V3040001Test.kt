@@ -86,7 +86,7 @@ class V3040001Test {
     // ---- 3 主题
     @Test fun themeTokens() {
         val t = src("ui/theme/Theme.kt")
-        assertTrue(t.contains("DARK_CARD = 0xFF1E1F23"))
+        assertTrue(t.contains("DARK_CARD = 0xFF22252C")) // 4.0.0 Beta6（U1）：夜间四级灰阶，卡片 / 浮层 #22252C
         assertTrue(t.contains("DARK_T = 0.35f"))
         assertFalse(src("ui/settings/SettingsScreens.kt").contains("smoothShape(28.dp)"))
         assertFalse(src("ui/whatsnew/UpdateNotesSheet.kt").contains("smoothShape(20.dp)"))

@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,10 +90,10 @@ internal fun TranslationBlock(id: String, modifier: Modifier = Modifier) {
                     { translator.toggleOriginal(id) }, style = IrisButtonStyle.Text, compact = true,
                 )
                 if (!t.folded && t.text.isNotEmpty()) PressableIcon(
-                    if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.chat_cee9c3),
+                    if (copied) IrisIcons.Check else IrisIcons.Copy, if (copied) I18n.s(R.string.chat_52e6ab) else I18n.s(R.string.chat_cee9c3),
                     size = 32.dp, iconSize = 16.dp, tint = c.textSecondary,
                 ) { clipboard.setText(AnnotatedString(t.text)); copied = true }
-                PressableIcon(Icons.Outlined.Close, TranslateText.CLOSE, size = 32.dp, iconSize = 16.dp, tint = c.textSecondary) { translator.close(id) }
+                PressableIcon(IrisIcons.Close, TranslateText.CLOSE, size = 32.dp, iconSize = 16.dp, tint = c.textSecondary) { translator.close(id) }
             }
             if (!t.folded) when {
                 t.error != null -> Text(t.error, style = IrisType.secondary, color = c.danger, modifier = Modifier.padding(end = IrisDimens.space8))

@@ -47,18 +47,22 @@ class ModelRepository(private val context: Context) {
     private val _models = MutableStateFlow<List<LocalModel>>(emptyList())
     val models: StateFlow<List<LocalModel>> = _models.asStateFlow()
 
+    /** 4.0.0 Beta8：至少扫描过一次目录（之前列表为空不代表没有模型）。 */
+    @Volatile var scanned = false
+        private set
+
     suspend fun refresh(): List<LocalModel> = withContext(Dispatchers.IO) {
         val loc = location()
         loc.dir.mkdirs()
         val mnn = ModelFormat.MNN in EngineFactory.supportedFormats
         val listings = loc.listDirs.map { dir ->
             val files = dir.listFiles().orEmpty()
-            // Remove leftovers from interrupted imports (but never one that is being written right now).
-            files.filter { it.name.endsWith(PART_SUFFIX) && it.name !in activeParts && it.name !in heldParts }.forEach { if (it.isDirectory) it.deleteRecursively() else it.delete() }
-            // 分块下载的块文件（<name>.part.s<起点>）跟着它的 .part 走
-            files.filter { f -> SEG_RE.matches(f.name) && f.name.substringBeforeLast(".s") !in activeParts && f.name.substringBeforeLast(".s") !in heldParts }.forEach { it.delete() }
+            // The prefix, segments and MNN directory are the persisted resume state. A list
+            // refresh cannot tell a failed transfer from an orphan. Only explicit cleanup may
+            // discard these, even when no process-local claim survived a restart.
             // 3.4.1：自己下载 / 改名放进来的 GGUF（没有 .gguf 后缀）按文件头认出来，补上后缀
-            val named = files.map { f -> if (ModelFormat.GGUF in EngineFactory.supportedFormats) GgufSniff.fixName(f) else f }
+            val named = files.filterNot { it.name.endsWith(PART_SUFFIX) || SEG_RE.matches(it.name) }
+                .map { f -> if (ModelFormat.GGUF in EngineFactory.supportedFormats) GgufSniff.fixName(f) else f }
             named.flatMap { f -> entriesOf(f, mnn) }
                 // projector files (mmproj) belong to their parent model; never listed as models
                 // anywhere (home menu, 档位与加载, 模型管理, GUI pickers). They stay on disk (and move
@@ -72,6 +76,7 @@ class ModelRepository(private val context: Context) {
         val linkedList = linkedPaths().mapNotNull { p -> File(p).takeIf { it.isFile && it.length() > 0 }?.let { f -> entryOf(f, mnn)?.copy(linked = true) } }
         val list = ModelOrder.apply(ModelDirs.merge(listings + listOf(linkedList)) { it.fileName }.map { it.copy(alias = ModelAliases.of(it.fileName)) }.sortedBy { it.displayName.lowercase() }, savedOrder())
         _models.value = list
+        scanned = true
         list
     }
 
@@ -106,12 +111,7 @@ class ModelRepository(private val context: Context) {
             val names = f.list().orEmpty().toList()
             if (!(mnn && MnnModels.isModelDir(f))) {
                 val mains = GgufFolder.mainsIn(names)
-                if (mains.isNotEmpty()) return mains.mapNotNull { n ->
-                    val main = File(f, n)
-                    val stem = n.replace(RX_1, "")
-                    val size = main.length() + names.filter { it != n && GgufFolder.isSplitTail(it) && it.startsWith(stem) }.sumOf { File(f, it).length() }
-                    if (main.isFile && main.length() > 0) LocalModel(main.name, main.absolutePath, size, ModelFormat.GGUF) else null
-                }
+                if (mains.isNotEmpty()) return mains.mapNotNull { n -> entryOf(File(f, n), mnn) }
             }
         }
         return listOfNotNull(entryOf(f, mnn))
@@ -133,8 +133,13 @@ class ModelRepository(private val context: Context) {
         val size = f.length() // 0 for directories / missing files
         if (size <= 0 || !f.isFile) return null
         // 3.4.5（C-05）：分卷 GGUF 的第一卷（直接使用 / 根层）把同目录其余分卷的大小也算上
-        val parts = if (format == ModelFormat.GGUF && RX_1.containsMatchIn(f.name)) GgufFolder.splitSiblings(f.name, f.parentFile?.list().orEmpty().toList())
-            .sumOf { File(f.parentFile, it).length() } else 0L
+        if (format == ModelFormat.GGUF && !f.canRead()) return null
+        val parts = if (format == ModelFormat.GGUF && GgufSearch.SPLIT.containsMatchIn(f.name)) {
+            val names = f.parentFile?.listFiles().orEmpty()
+                .filter { it.isFile && it.canRead() && it.length() > 0L }.map { it.name }
+            if (!GgufFolder.isCompleteMain(f.name, names)) return null
+            GgufFolder.splitSiblings(f.name, names).sumOf { File(f.parentFile, it).length() }
+        } else 0L
         return LocalModel(f.name, f.absolutePath, size + parts, format)
     }
 
@@ -167,7 +172,7 @@ class ModelRepository(private val context: Context) {
         _move.value = MoveState(0, total, "")
         try {
             for (src in plan.move) {
-                val part = src.name + PART_SUFFIX
+                val part = src.name + ".move" + PART_SUFFIX
                 if (!activeParts.add(part)) continue
                 try {
                     val size = ModelDirs.totalBytes(src)
@@ -176,7 +181,7 @@ class ModelRepository(private val context: Context) {
                         _move.value = MoveState(base + got, total, src.name)
                     }
                     base += size
-                    moved++
+                    moved += 1
                 } finally {
                     activeParts.remove(part)
                 }
@@ -208,7 +213,7 @@ class ModelRepository(private val context: Context) {
         val parent = f.parentFile
         val roots = location().listDirs.map { it.absolutePath }.toSet() + modelsDir.absolutePath
         if (f.isFile && parent != null && parent.absolutePath !in roots && GgufFolder.isGguf(f.name) &&
-            GgufFolder.mainsIn(parent.list().orEmpty().toList()).size <= 1
+            parent.list()?.all { it == f.name || companionOf(f.name, it) || isProjectorFile(it) } == true
         ) { parent.deleteRecursively(); refresh(); return@withContext }
         if (f.isDirectory) f.deleteRecursively() else f.delete()
         // the other parts of a split GGUF and the projector downloaded with it go too
@@ -242,6 +247,9 @@ class ModelRepository(private val context: Context) {
         val format = picked
             ?: throw IOException("不支持的文件类型：$fileName（支持 ${EngineFactory.supportedFormats.flatMap { it.extensions }.joinToString(" / ") { ".$it" }}）")
 
+        if (format == ModelFormat.GGUF && !GgufFolder.isCompleteMain(fileName, listOf(fileName))) {
+            throw IOException(fileName + I18n.s(R.string.models_1366d0))
+        }
         val modelsDir = this@ModelRepository.modelsDir
         // a GGUF goes into models/<name>/ (so a projector can sit next to it); other formats stay loose.
         val ggufDir = if (format == ModelFormat.GGUF) File(modelsDir, GgufFolder.folderFor(fileName)) else null
@@ -254,7 +262,7 @@ class ModelRepository(private val context: Context) {
             }
         }
 
-        val part = File(modelsDir, fileName + PART_SUFFIX)
+        val part = File(modelsDir, fileName + ".import" + PART_SUFFIX)
         if (!activeParts.add(part.name)) throw IOException(I18n.s(R.string.data_0ba8e0, fileName))
         try {
             val input = resolver.openInputStream(uri) ?: throw IOException(I18n.s(R.string.data_c15415))
@@ -267,7 +275,7 @@ class ModelRepository(private val context: Context) {
                     while (true) {
                         coroutineContext.ensureActive()
                         val n = ins.read(buf)
-                        if (n < 0) break
+                        if (n < 0) { break }
                         if (first && format == ModelFormat.GGUF) {
                             first = false
                             if (n < 4 || buf[0] != 'G'.code.toByte() || buf[1] != 'G'.code.toByte() ||
@@ -352,12 +360,13 @@ class ModelRepository(private val context: Context) {
     /** 记下 [file] 的路径并列出（不复制）。重名、不是 GGUF 时抛出带说明的 IOException。 */
     suspend fun link(file: File): LocalModel = withContext(Dispatchers.IO) {
         if (find(file.name) != null) throw IOException(I18n.s(R.string.data_f95dbe, file.name))
+        if (!GgufFolder.isReadyOnDisk(file)) throw IOException(file.name + I18n.s(R.string.models_1366d0))
         val head = ByteArray(4)
         val n = runCatching { file.inputStream().use { it.read(head) } }.getOrDefault(-1)
         if (!ModelLinks.isGgufHeader(head, n)) throw IOException(I18n.s(R.string.data_0f2c7d))
         saveLinks(linkedPaths() + file.absolutePath)
         refresh()
-        find(file.name) ?: LocalModel(file.name, file.absolutePath, file.length(), ModelFormat.GGUF, linked = true)
+        find(file.name) ?: throw IOException(I18n.s(R.string.mm245_incomplete, file.name))
     }
 
     /**
@@ -376,7 +385,7 @@ class ModelRepository(private val context: Context) {
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
                     raw = c.getString(0)
-                    if (!c.isNull(1)) srcSize = c.getLong(1)
+                    if (!c.isNull(1)) { srcSize = c.getLong(1) }
                 }
             }
         }
@@ -387,7 +396,7 @@ class ModelRepository(private val context: Context) {
         val name = mmprojTargetName(File(model.path).name, picked, flat)
         val target = File(dir, name)
         if (target.isFile && (srcSize < 0 || target.length() == srcSize)) return@withContext name
-        val part = File(dir, name + PART_SUFFIX)
+        val part = File(dir, name + ".import" + PART_SUFFIX)
         if (!activeParts.add(part.name)) throw IOException(I18n.s(R.string.data_0ba8e0, name))
         try {
             (resolver.openInputStream(uri) ?: throw IOException(I18n.s(R.string.data_31f711, name))).use { ins ->
@@ -454,6 +463,10 @@ class ModelRepository(private val context: Context) {
                     } ?: false
                 }.getOrDefault(false)
             }.map { it.rel }.toSet()
+            val incomplete = ggufEntries.firstOrNull { e ->
+                e.size == 0L || (!GgufFolder.isSplitTail(e.rel) && !GgufFolder.isCompleteMain(e.rel, topNames))
+            }
+            if (incomplete != null) throw IOException(incomplete.rel + I18n.s(R.string.models_1366d0))
             val plan = GgufFolder.classify(topNames, sniffed) ?: throw IOException("文件夹里只有视觉投影 (mmproj)，没有主模型 GGUF")
             if (ModelFormat.GGUF !in EngineFactory.supportedFormats) throw IOException("不支持 GGUF")
             val root = this@ModelRepository.modelsDir
@@ -507,8 +520,7 @@ class ModelRepository(private val context: Context) {
             onProgress(1f)
             plan.pairs.forEach { (m, p) -> onPair(m, p) }
             refresh()
-            val main = File(modelsDir, plan.mains.first())
-            return@withContext LocalModel(main.name, main.absolutePath, main.length(), ModelFormat.GGUF)
+            return@withContext find(plan.mains.first()) ?: throw IOException(I18n.s(R.string.mm245_incomplete, plan.mains.first()))
         }
         if (!edge0 && ModelFormat.MNN !in EngineFactory.supportedFormats) throw IOException(I18n.s(R.string.data_c1bcc7))
         val folderFormat = when {
@@ -543,7 +555,7 @@ class ModelRepository(private val context: Context) {
             val free = StatFs(modelsDir.absolutePath).availableBytes
             if (free < total + 256L * 1024 * 1024) throw IOException(I18n.s(R.string.data_9c1de2, Format.bytes(total), Format.bytes(free)))
         }
-        val part = File(modelsDir, folderName + PART_SUFFIX)
+        val part = File(modelsDir, folderName + ".import" + PART_SUFFIX)
         if (!activeParts.add(part.name)) throw IOException(I18n.s(R.string.data_8a5901, folderName))
         try {
             part.deleteRecursively()
@@ -585,7 +597,19 @@ class ModelRepository(private val context: Context) {
         LocalModel(target.name, target.absolutePath, MnnModels.folderSize(target), folderFormat)
     }
 
-    /** Lets [MnnHub] write `<name>.part` folders without [refresh] deleting them underneath it. */
+    /** Exclusive writers. A failed multi-file claim must not release another transfer's files. */
+    internal fun claimParts(names: Collection<String>): Boolean {
+        val acquired = mutableListOf<String>()
+        for (name in names) {
+            if (!claimPart(name)) {
+                acquired.forEach(::releasePart)
+                return false
+            }
+            acquired += name
+        }
+        return true
+    }
+
     internal fun claimPart(name: String): Boolean = activeParts.add(name)
     internal fun releasePart(name: String) { activeParts.remove(name) }
 
@@ -729,6 +753,5 @@ fun isProjectorFile(name: String): Boolean {
 }
 
 // 预编译的正则（原先在函数体内每次调用都编译）。
-private val RX_1 = Regex("-00001-of-\\d{5}\\.gguf$", RegexOption.IGNORE_CASE)
 private val RX_2 = Regex("^https?://(www\\.)?(huggingface\\.co|hf-mirror\\.com)/", RegexOption.IGNORE_CASE)
 private val RX_3 = Regex("[A-Za-z0-9._-]+")

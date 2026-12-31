@@ -36,12 +36,28 @@ data class AgentStep(
     val plan: Plan? = null,
     /** workspace-relative pictures the step made (generate_image), drawn as thumbnails. */
     val images: List<String> = emptyList(),
+    /** 4000043：send_file 发给用户的工作区文件（相对路径），画成文件卡（打开 / 分享 / 存进小游戏）。 */
+    val files: List<String> = emptyList(),
 )
 
 /**
  * The system prompt for 智能体 mode: compact (2.3: ≤ 600 estimated tokens with every tool on),
  * and only the enabled tools are listed. English for token economy; the model answers in Chinese.
  */
+/** 3.7.6：系统提示的统一骨架（对话 / 智能体 / 联网 / 角色卡共用的中文标题）。纯常量，单测 V3070601Test。 */
+object PromptSkeleton {
+    const val AGENT_IDENTITY = "你是 IRIS，运行在用户安卓手机上的 AI 智能体。"
+    const val RULES = "# 规则"
+    const val CALL = "# 调用工具"
+    const val TOOLS = "# 工具"
+    const val WEB = "# 联网"
+    const val SKILLS = "# 技能"
+    const val TODAY = "# 今天"
+    const val PLAN = "# 计划模式"
+    const val USER = "# 用户设定"
+    const val MEMORY = "# 记忆（冲突时以用户当前说法为准）"
+}
+
 object AgentPrompt {
     /**
      * how the model is told to call tools. Qwen-family models (Qwen2.5/3, Agents-A1,
@@ -87,9 +103,11 @@ object AgentPrompt {
     ): String = buildString {
         // fixed tool order whatever the caller passes (byte-identical prefix for the KV cache).
         val tools = tools.distinct().sortedBy { t -> TOOL_ORDER.indexOf(t.name).let { if (it < 0) Int.MAX_VALUE else it } }
-        append("You are IRIS, an AI agent on the user's Android phone.\n\n")
+        // 3.7.6（RJ 12-19「提示词结构化到底整齐吗」）：三套提示词同一副骨架、中文标题——
+        // 身份 → # 规则 → # 调用工具 / # 工具 → # 今天 → # 用户设定 → # 记忆；附在用户消息上的才用【】。见 PromptSkeleton。
+        append(PromptSkeleton.AGENT_IDENTITY).append("\n\n")
 
-        append("# Rules\n")
+        append(PromptSkeleton.RULES).append('\n')
         // 3.0：规则三行可在 设置 › 提示词 改写（默认逐字不变）
         append(com.iris.localai.prompts.Prompts.get(com.iris.localai.prompts.PromptKey.AGENT_RULES).trimEnd()).append('\n')
         // "then report their findings" was lost in the 2.1.6 trim ("When done, answer briefly
@@ -97,23 +115,22 @@ object AgentPrompt {
         if (askFirst) append(com.iris.localai.prompts.Prompts.get(com.iris.localai.prompts.PromptKey.AGENT_ASK_FIRST)).append('\n')
         append('\n')
 
-        append("# Tool calls\n")
-        append("Call a tool with ONLY this, then stop and wait:\n")
+        append(PromptSkeleton.CALL).append('\n')
+        append("调工具时仅输出1个合法JSON块，停下等 <tool_response>（勿伪造）：\n")
         // 3.7.1：示例用真实工具名和真实参数（实测 2B 会照抄「工具名 / 参数」占位，照抄真实调用至少能跑）
         val ex = example(tools)
         append(callBlock(ex.first, ex.second, style)).append('\n')
-        append("- One call per reply, valid JSON. Results come in <tool_response>; never write one.\n")
-        append("- Only the names below; asked about tools, reply in words.\n")
+        append("- 限下方工具；被问有哪些工具时文字答。\n")
         // 3.7.1 第二包（RJ 12-17 22:24：只说「你好」也去读工作区文件）：示例旁边放一条不调用的反例
-        append("- No tool needed: just answer, e.g. 你好 → 你好！有什么可以帮你？\n\n")
+        append("- 无需工具直答（例：你好 → 你好！有什么可以帮你？）\n\n")
 
         if (tools.isNotEmpty()) {
             // grouped, one shared hint per group. Group order and tool order are fixed
             // (enum order, then [AgentTools.all] order), so the text is identical turn after turn.
             // the time format once in the header (phone + schedule; also for activate'd groups).
-            append("# Tools (? = optional")
-            if (tools.any { it.promptLine.contains("time?") }) append("; time = ").append(TIME_FORMAT).append(", local")
-            append(")\n")
+            append(PromptSkeleton.TOOLS).append("（? = 可选")
+            if (tools.any { it.promptLine.contains("time?") }) append("；time = ").append(TIME_FORMAT).append("，本地时间")
+            append("）\n")
             val activatable = lazy && tools.any { it.name == ActivateTool.name }
             val folded = if (activatable) tools.filter { it.group in ActivateTool.LAZY } else emptyList()
             val shown = tools.filter { it !in folded && (it.name != ActivateTool.name || folded.isNotEmpty()) }
@@ -121,33 +138,33 @@ object AgentPrompt {
             // one tool per line without bullets (fewer tokens, same information).
             val (hinted, plain) = shown.partition { it.group.hint.isNotEmpty() }
             hinted.groupBy { it.group }.toSortedMap(compareBy { it.ordinal }).forEach { (g, ts) ->
-                append("## ").append(g.title).append(" — ").append(g.hint).append('\n')
+                append("## ").append(g.label).append(" — ").append(g.hint).append('\n')
                 ts.forEach { append(it.promptLine).append('\n') }
             }
             if (plain.isNotEmpty()) {
-                append("## ").append(ToolGroup.OTHER.title).append('\n')
+                append("## ").append(ToolGroup.OTHER.label).append('\n')
                 plain.sortedBy { it.group.ordinal }.forEach { append(it.promptLine).append('\n') }
             }
             if (folded.isNotEmpty()) {
-                append("## More (call activate(group) first)\n")
+                append("## 更多（先调用 activate(group)）\n")
                 folded.groupBy { it.group }.toSortedMap(compareBy { it.ordinal }).forEach { (g, ts) ->
                     append("- ").append(ActivateTool.key(g)).append(": ").append(ts.joinToString(", ") { it.name }).append('\n')
                 }
             }
             if (skills.isNotEmpty() && tools.any { it.name == SkillTool.name }) {
-                append("\n# Skills (load with skill(name) when the task matches)\n")
+                append('\n').append(PromptSkeleton.SKILLS).append("（匹配时用 skill(name) 载入）\n")
                 skills.take(MAX_SKILLS_LISTED).forEach { append("- ").append(it.name).append(": ").append(it.description.take(SKILL_DESC_MAX)).append('\n') }
             }
         } else {
-            append("# Tools\nNo tools are enabled; answer in plain text.\n")
+            append(PromptSkeleton.TOOLS).append("\n没有开启的工具，直接用文字答。\n")
         }
         // 3.7.1 第二包（RJ 12-17：「今日新闻」把几个月前的旧闻当今天的）：一行当前日期
-        today?.let { append('\n').append(todayLine(it)).append('\n') }
+        today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
         // 3.7.1 第二包：原 # Workspace 段与 Files 组说明重复，并进 ToolGroup.FILES.hint；文件名清单由 WorkspaceNotes 接在系统提示末尾
         if (planFirst && tools.any { it.name == PlanTool.name }) {
-            append("\n# Plan mode\n- For a task with several steps: first call plan(action: set, steps: [...]), then show the plan in one short reply and ask the user to confirm. Start only after the user agrees.\n")
+            append('\n').append(PromptSkeleton.PLAN).append("\n- 多步任务先调 plan(action:\"set\", steps:[...])，简述计划待用户确认后执行。\n")
         }
-        if (userSystem.isNotBlank()) append("\n# User instructions\n").append(userSystem.trim()).append('\n')
+        if (userSystem.isNotBlank()) append('\n').append(PromptSkeleton.USER).append('\n').append(userSystem.trim()).append('\n')
         if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
     }.trimEnd()
 
@@ -194,12 +211,29 @@ object AgentPrompt {
         if (style == CallStyle.QWEN) "<tool_call>\n{\"name\": \"$name\", \"arguments\": $args}\n</tool_call>"
         else "```tool\n{\"tool\": \"$name\", \"args\": $args}\n```"
 
-    /** 「Today: 2026-12-17 Thursday, Asia/Hong_Kong (UTC+08:00)」。 */
+    /** 「2026-12-17 星期四，Asia/Hong_Kong（UTC+08:00）」（3.7.6 起放在「# 今天」下面）。 */
     fun todayLine(now: java.time.ZonedDateTime): String {
         val off = now.offset.id.let { if (it == "Z") "+00:00" else it }
-        val day = now.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
-        return "Today: ${now.toLocalDate()} $day, ${now.zone.id} (UTC$off)"
+        val day = "星期" + "一二三四五六日"[now.dayOfWeek.value - 1]
+        return "${now.toLocalDate()} $day，${now.zone.id}（UTC$off）"
     }
+
+    /**
+     * 3.7.6（RJ 12-19「就一个网络搜索怎么加这么一堆东西」）：对话模式只开「联网」时的系统提示——
+     * 用户自己的系统提示 + 「# 联网」三行 + 「# 今天」+ 记忆；不带智能体的规则、文件、工作区那些。
+     */
+    fun buildWebOnly(
+        userSystem: String, style: CallStyle = CallStyle.FENCE, memory: String = "",
+        today: java.time.ZonedDateTime? = java.time.ZonedDateTime.now(),
+    ): String = buildString {
+        if (userSystem.isNotBlank()) append(userSystem.trim()).append("\n\n")
+        append(PromptSkeleton.WEB).append('\n')
+        append("需实时信息或不确定事实时，仅输出此块并等 <tool_response>（勿伪造）：\n")
+        append(callBlock("web", "{\"query\": \"今天的新闻\"}", style)).append('\n')
+        append("- 有网址则把 query 换 url 读页；引用结果注明来源；无需联网直答。\n")
+        today?.let { append('\n').append(PromptSkeleton.TODAY).append('\n').append(todayLine(it)).append('\n') }
+        if (memory.isNotBlank()) append('\n').append(memory.trim()).append('\n')
+    }.trimEnd()
 
     const val MAX_SKILLS_LISTED = 12
     const val SKILL_DESC_MAX = 100
@@ -212,30 +246,27 @@ object AgentPrompt {
         "<tool_response>\n{\"tool\": \"$name\", \"ok\": ${r.ok}}\n${r.output}\n</tool_response>"
 
 fun retryHint(error: String): String =
-        "<tool_response>\nError: your tool call could not be read ($error). Reply again with exactly one tool call " +
-            "in the format from the system prompt (valid JSON, double quotes), or answer without any tool.\n</tool_response>"
+        "<tool_response>\n格式错误($error)。按系统格式输出1个合法双引号JSON调用，或直接文字答。\n</tool_response>"
     /** the model wrote a 〔本轮已执行的工具〕 log itself — nothing ran. */
     const val FAKE_LOG_HINT =
-        "<tool_response>\nError: no tool ran. You wrote a tool log yourself and its results are invented. " +
-            "That block in history is written by the app, never by you. If you need a tool, reply with exactly one real tool call " +
-            "in the format from the system prompt; otherwise answer the user without that block.\n</tool_response>"
+        "<tool_response>\n错误：未运行工具，禁止伪造工具日志。请按格式发起1次真实调用，或直接文字答。\n</tool_response>"
 
     /** silent retry hint after a call to a tool that does not exist. */
     fun unknownToolHint(name: String, available: Set<String>): String =
-        "<tool_response>\nError: there is no tool \"$name\". Do not guess tool names. Use one of: ${available.joinToString()} — or answer the user in plain text without any tool.\n</tool_response>"
+        "<tool_response>\n错误：无工具\"$name\"，勿猜。仅可用：${available.joinToString()}；否则直接答。\n</tool_response>"
 
-    const val STEP_LIMIT = "Step limit reached. Do not call any more tools. Answer the user in Chinese now with what the tool results above show, and what is left."
+    const val STEP_LIMIT = "已达步数上限，停止调工具。立即用中文据结果作答并说明未完成项。"
     /**
      * added to the newest user turn when a reply came back empty (only thinking, a call
      * buried in unfinished thinking, or nothing): one more turn to give the actual answer.
      */
     /** the user picked [tool] with @ but the reply did not call it. */
     fun mustCall(tool: String): String = if (tool == "screen")
-        "(The user picked the screen tool: you CAN operate this phone through it. Call screen now with the task in the user's words. Do not refuse or explain.)"
-    else "(The user picked the $tool tool for this request. Call $tool now.)"
+        "（用户指定 screen 操控手机：你可操作，立即用原话调 screen，勿拒勿解释。）"
+    else "（用户指定 $tool，立即调用。）"
 
-    const val ANSWER_NOW = "(Your last reply was empty. Answer the user now in Chinese with what the tool results above show: key facts, dates, sources. No tool call; keep thinking short.)"
-    const val ELIDED = "<tool_response>\n(earlier tool output removed to save context)\n</tool_response>"
+    const val ANSWER_NOW = "（上条回复空。禁调工具、短思考，立即用中文据结果答要点、日期与来源。）"
+    const val ELIDED = "<tool_response>\n(已省略早期结果)\n</tool_response>"
 }
 
 /** [truncated] (2.4.5): the engine stopped at the output-length / context limit, not at the end of the reply. */
@@ -434,7 +465,7 @@ class AgentLoop(
                     // a misnamed call (ls/cat/…) is fixed to a real tool silently.
                     val avail = tools.map { it.name }.toSet()
                     // 3.7.1：旧工具名（list_dir / read_file / search_local / web_search …）换成新工具和参数
-                    if (call.name !in avail) LegacyCalls.translate(call.name.trim().lowercase(), call.args)?.takeIf { it.first in avail }?.let { (n, a) ->
+                    if (call.name !in avail) LegacyCalls.translate(call.name.trim().lowercase(), call.args, avail)?.takeIf { it.first in avail }?.let { (n, a) ->
                         android.util.Log.i(AGENT_TAG, "legacy: ${call.name} -> $n")
                         call = call.copy(name = n, args = a)
                     }
@@ -530,7 +561,7 @@ class AgentLoop(
                             )
                         }
                     }
-                    update(step.copy(result = result.summary, status = status, detail = result.output, plan = result.plan, images = result.images))
+                    update(step.copy(result = result.summary, status = status, detail = result.output, plan = result.plan, images = result.images, files = result.files))
                     // the model's own text (cut at the end of its call), not a rewritten
                     // canonical block: it matches what the engine decoded, so the KV cache is kept.
                     msgs += PromptMessage(PromptMessage.ASSISTANT, rawCall(answer, call))

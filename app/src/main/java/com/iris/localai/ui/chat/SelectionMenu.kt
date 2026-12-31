@@ -1,5 +1,6 @@
 package com.iris.localai.ui.chat
 
+import androidx.compose.ui.graphics.toArgb
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -265,7 +266,7 @@ internal fun SelectionBar(items: List<BarItem>) {
         Modifier
             .padding(horizontal = IrisSpace.S)
             .clip(IrisRadius.pillShape)
-            .background(BAR_COLOR)
+            .background(SelectionBarTone.bar(com.iris.localai.ui.theme.Iris.colors.accent))
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = IrisSpace.XS),
         verticalAlignment = Alignment.CenterVertically,
@@ -283,7 +284,11 @@ internal fun SelectionBar(items: List<BarItem>) {
 
 internal class BarItem(val label: String, val onClick: () -> Unit)
 
-private val BAR_COLOR = Color(0xF2232326)
+/** 4.0.0 Beta6（U2）：选字浮条的深色底，近黑里混一点主题主色（以前写死 #232326）。 */
+internal object SelectionBarTone {
+    const val ALPHA = 0.95f
+    fun bar(accent: Color): Color = Color(com.iris.localai.ui.theme.TintedNeutral.mix(0xFF232326, accent.toArgb().toLong() and 0xFFFFFFFFL, 0.05f)).copy(alpha = ALPHA)
+}
 
 /** 选中文字的翻译结果（流式），可把译文引用进输入框。 */
 @Composable

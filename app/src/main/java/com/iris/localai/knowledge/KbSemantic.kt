@@ -114,7 +114,38 @@ class KbSemantic(
     fun indexChanged() {
         if (fill?.isActive == true) return
         if (model() == null) return
-        fill = scope.launch(Dispatchers.Default) { delay(FILL_DELAY_MS); runFill() }
+        fill = scope.launch(Dispatchers.Default) {
+            delay(FILL_DELAY_MS)
+            // 4.0.0 Beta7 第9包（A7）：补向量出任何错（含内存不够）只标「向量失败」、退回关键词，不再打到进程闪退。
+            try { runFill() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (t: Throwable) {
+                android.util.Log.w("IrisKb", "vector fill failed", t)
+                if (t is OutOfMemoryError) synchronized(vLock) { store = null; keysFor = null; keys = LongArray(0) }
+                _progress.value = _progress.value.copy(running = false, failed = true)
+            }
+        }
+    }
+
+    /**
+     * 4.0.0 Beta7 第9包（A8）：知识库删了文件 / 文件夹后马上清掉不再用的向量（原来要等下次补向量）。
+     * 知识库空了就删掉整个向量文件。
+     */
+    fun prune() {
+        scope.launch(Dispatchers.Default) {
+            try {
+                val chunks = kb.allChunks()
+                if (chunks.isEmpty()) {
+                    this@KbSemantic.cancel()
+                    synchronized(vLock) { store = null; synchronized(fileLock) { runCatching { vectorFile.delete() } } }
+                    return@launch
+                }
+                val m = model() ?: return@launch
+                val ks = keysOf(chunks)
+                val s = storeFor(m) ?: return@launch
+                if (synchronized(vLock) { s.retain(ks.toHashSet()) }) save(m)
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (t: Throwable) {
+                android.util.Log.w("IrisKb", "vector prune failed", t)
+            }
+        }
     }
 
     fun cancel() { fill?.cancel(); fill = null; _progress.value = _progress.value.copy(running = false) }
@@ -122,11 +153,18 @@ class KbSemantic(
     /** 重建向量: drops the stored vectors of the current model and fills them again. */
     fun rebuild() {
         cancel()
-        synchronized(vLock) { store = null; runCatching { vectorFile.delete() } }
+        synchronized(vLock) { store = null; synchronized(fileLock) { runCatching { vectorFile.delete() } } }
         indexChanged()
     }
 
-    private fun save(m: KbEmbedModels.Model) = runCatching { synchronized(vLock) { store?.takeIf { it.modelId == m.id }?.write(vectorFile) } }
+    /** 写向量文件的锁（与检索用的 [vLock] 分开）。 */
+    private val fileLock = Any()
+
+    /** A7：在 [vLock] 里拷一份，出锁写盘（写盘不挡检索）。 */
+    private fun save(m: KbEmbedModels.Model) = runCatching {
+        val snap = synchronized(vLock) { store?.takeIf { it.modelId == m.id }?.copy() } ?: return@runCatching
+        synchronized(fileLock) { snap.write(vectorFile) }
+    }
 
     private suspend fun runFill() {
         val m = model() ?: return
@@ -140,6 +178,8 @@ class KbSemantic(
         _progress.value = Progress(true, 0, missing.size, m.id, stale = why)
         val fp = fingerprintOf(m)
         var done = 0
+        var since = 0
+        var lastSave = System.currentTimeMillis()
         try {
             for (i in missing) {
                 kotlinx.coroutines.yield() // cancellation point (取消 / model changed)
@@ -149,9 +189,9 @@ class KbSemantic(
                     val cur = store?.takeIf { it.modelId == m.id && it.dim == v.size } ?: KbVecStore(m.id, v.size, fp).also { store = it }
                     cur.put(ks[i], v)
                 }
-                done++
+                done++; since++
                 _progress.value = Progress(true, done, missing.size, m.id, stale = why)
-                if (done % SAVE_EVERY == 0) save(m)
+                if (KbVecSave.due(since, System.currentTimeMillis() - lastSave)) { save(m); since = 0; lastSave = System.currentTimeMillis() }
             }
         } finally {
             save(m)
@@ -164,7 +204,7 @@ class KbSemantic(
      * Hybrid hits for [query] (BM25 + cosine, RRF, cosine gate, ≤ [KbChat.MAX_SNIPPETS]), skipping [exclude];
      * null when there is no usable model / vectors / embedding (the caller falls back to BM25).
      */
-    fun hits(query: String, boostFiles: Collection<String>, exclude: Set<Pair<String, Int>>): List<KbHit>? {
+    fun hits(query: String, boostFiles: Collection<String>, exclude: Set<Pair<String, Int>>, limit: Int = KbChat.MAX_SNIPPETS): List<KbHit>? {
         val m = model() ?: return null
         val all = kb.allChunks()
         if (all.isEmpty()) return null
@@ -181,7 +221,7 @@ class KbSemantic(
         val bm = kb.search(query, KbVectors.TOP_EACH + exclude.size, boostFiles).filter { (it.file to it.chunkIndex) !in exclude }
             .sortedByDescending { it.score } // RRF 用纯分数名次（search 的结果是按文件分散过的顺序）
         if (cos.any { it.isNaN() }) indexChanged()
-        return KbVectors.select(chunks, bm, cos, m.minCos)
+        return KbVectors.select(chunks, bm, cos, m.minCos, limit)
     }
 
     companion object {
@@ -190,7 +230,6 @@ class KbSemantic(
         const val IDLE_MS = 60_000L
         private const val REAP_TICK_MS = 10_000L
         private const val FILL_DELAY_MS = 1_500L
-        private const val SAVE_EVERY = 32
         val THREADS: Int = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     }
 }

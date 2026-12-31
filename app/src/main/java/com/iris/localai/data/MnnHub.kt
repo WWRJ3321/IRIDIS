@@ -91,7 +91,6 @@ class MnnHub(private val repo: ModelRepository) {
             // one named file (a chip-specific NPU build) instead of the repo's generic one.
             if (file != null) {
                 val hit = all.firstOrNull { it.type == "file" && it.path == file } ?: throw IOException(I18n.s(R.string.mtk244_file_missing, file, repoId))
-                repo.releasePart(partName)
                 return@withContext downloadSingle(order, repoId, hit.path, hit.size)
             }
             // an Edge0 asset repo — the whole folder (each file chunked + sha256), only on i8mm phones.
@@ -99,13 +98,11 @@ class MnnHub(private val repo: ModelRepository) {
             if (edge0 && !Edge0Support.deviceOk()) throw IOException(I18n.s(R.string.e265_unsupported))
             // a LiteRT-LM repo (litert-community/…) — download its one generic .litertlm file.
             if (!edge0) pickLiteRtFile(all.filter { it.type == "file" }.map { it.path to it.size })?.let { (path, size) ->
-                repo.releasePart(partName)
                 return@withContext downloadSingle(order, repoId, path, size)
             }
             // a GGUF repo (no MNN set) — download its one Q4 .gguf file.
             if (!edge0 && !MnnModels.isModelFileSet(all.filter { it.type == "file" && '/' !in it.path }.map { it.path }.toSet())) {
                 pickGgufFile(all.filter { it.type == "file" }.map { it.path to it.size })?.let { (path, size) ->
-                    repo.releasePart(partName)
                     return@withContext downloadSingle(order, repoId, path, size)
                 }
             }
@@ -115,7 +112,10 @@ class MnnHub(private val repo: ModelRepository) {
             }
             val total = files.sumOf { it.size }
             val part = File(modelsDir, partName).apply { mkdirs() }
-            val have = files.sumOf { f -> File(part, f.path).takeIf { it.exists() }?.length()?.coerceAtMost(f.size) ?: 0L }
+            val have = files.sumOf { f ->
+                val out = File(part, f.path)
+                if (out.isFile && out.length() == f.size) f.size else HttpDownload.partFile(out).length().coerceAtMost(f.size)
+            }
             val free = StatFs(modelsDir.absolutePath).availableBytes
             if (free < total - have + 256L * 1024 * 1024) {
                 throw IOException(I18n.s(R.string.data_9c1de2, Format.bytes(total - have), Format.bytes(free)))
@@ -150,6 +150,7 @@ class MnnHub(private val repo: ModelRepository) {
         val modelsDir = repo.modelsDir
         val target = File(modelsDir, fileName)
         if (target.exists() || repo.find(fileName) != null) throw IOException(I18n.s(R.string.data_f95dbe, fileName))
+        if (!GgufFolder.isCompleteMain(fileName, listOf(fileName))) throw IOException(fileName + I18n.s(R.string.models_1366d0))
         val partName = fileName + ModelRepository.PART_SUFFIX
         if (!repo.claimPart(partName)) throw IOException(I18n.s(R.string.data_b3ea5f, repoId))
         curParts = listOf(partName); curDir = modelsDir
@@ -287,7 +288,12 @@ class MnnHub(private val repo: ModelRepository) {
         val modelsDir = File(repo.modelsDir, GgufFolder.folderFor(mainName)).apply { mkdirs() }
         if (File(modelsDir, mainName).exists() || repo.find(mainName) != null) throw IOException(I18n.s(R.string.data_f95dbe, mainName))
         val claimed = files.map { it.third + ModelRepository.PART_SUFFIX }
-        if (!claimed.all { repo.claimPart(it) }) { claimed.forEach { repo.releasePart(it) }; throw IOException(I18n.s(R.string.data_b3ea5f, hit.id)) }
+        if (!GgufFolder.isCompleteMain(mainName, files.map { it.third })) {
+            val failure = IOException(mainName + I18n.s(R.string.models_1366d0))
+            _state.value = stopped(hit.id, failure)
+            throw failure
+        }
+        if (!repo.claimParts(claimed)) throw IOException(I18n.s(R.string.data_b3ea5f, hit.id))
         repo.unholdParts(); curParts = claimed; curDir = modelsDir
         val total = files.sumOf { it.second }
         _state.value = State(repoId = hit.id, active = true, totalBytes = total, file = mainName)
@@ -317,6 +323,7 @@ class MnnHub(private val repo: ModelRepository) {
                 }
                 done = before + size
             }
+            if (!GgufFolder.isReadyOnDisk(File(modelsDir, mainName))) throw IOException(mainName + I18n.s(R.string.models_1366d0))
             lastDone = hit.id; _state.value = State()
         } catch (t: Throwable) {
             _state.value = stopped(hit.id, t)
@@ -424,7 +431,8 @@ class MnnHub(private val repo: ModelRepository) {
 
         /** the Q4 .gguf of a GGUF repo (Q4_K_M, else Q4_0, else any Q4); no mmproj. Pure. */
         fun pickGgufFile(files: List<Pair<String, Long>>): Pair<String, Long>? {
-            val g = files.filter { it.first.endsWith(".gguf", ignoreCase = true) && '/' !in it.first && !it.first.contains("mmproj", ignoreCase = true) }
+            val g = files.filter { it.first.endsWith(".gguf", ignoreCase = true) && '/' !in it.first &&
+                !it.first.contains("mmproj", ignoreCase = true) && !GgufSearch.SPLIT.containsMatchIn(it.first) }
             return g.firstOrNull { it.first.contains("Q4_K_M", true) } ?: g.firstOrNull { it.first.contains("Q4_0", true) }
                 ?: g.firstOrNull { it.first.contains("Q4", true) }
         }

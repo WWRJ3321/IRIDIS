@@ -339,7 +339,7 @@ class FloatingService : Service() {
                         if (FloatingLogic.pushedOut(bubbleLp.x, size, w)) {
                             peekJob?.cancel()
                             slideTo(FloatingLogic.edgeX(dockedLeft, size, w, dp(8f), peek = true), 260L)
-                            v.animate().alpha(0.6f).setDuration(260).start()
+                            v.animate().alpha(idleAlpha()).setDuration(260).start()
                         } else slideTo(FloatingLogic.edgeX(dockedLeft, size, w, dp(8f), peek = false), 320L) { schedulePeek() }
                     }
                     true
@@ -387,15 +387,20 @@ class FloatingService : Service() {
         }
     }
 
+    private fun idleAlpha(): Float = container.settings.current.floatAlpha.coerceIn(20, 100) / 100f
+
     /** 闲置 [FloatingLogic.PEEK_AFTER_MS] 后贴边半隐成半圆条；面板开着不隐。 */
     private fun schedulePeek() {
         peekJob?.cancel()
         peekJob = scope.launch {
             delay(FloatingLogic.PEEK_AFTER_MS)
-            if (panel != null || menu != null || !container.settings.current.floatPeek) return@launch
-            val size = bubbleLp.width
-            slideTo(FloatingLogic.edgeX(dockedLeft, size, resources.displayMetrics.widthPixels, dp(8f), peek = true), 380L)
-            bubble?.animate()?.alpha(0.6f)?.setDuration(380)?.start()
+            if (panel != null || menu != null) return@launch
+            // Beta8：不贴边时也按设置的闲置不透明度变淡（防烧屏）
+            if (container.settings.current.floatPeek) {
+                val size = bubbleLp.width
+                slideTo(FloatingLogic.edgeX(dockedLeft, size, resources.displayMetrics.widthPixels, dp(8f), peek = true), 380L)
+            }
+            bubble?.animate()?.alpha(idleAlpha())?.setDuration(380)?.start()
         }
     }
 
@@ -510,9 +515,11 @@ class FloatingService : Service() {
             // Beta3：搜索并进问 AI（面板里有「搜索」按钮）
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_spark, I18n.s(R.string.v30_fl_ask), { openMode(FloatingLogic.Mode.ASK) }),
         ).filterIndexed { i, _ -> FloatingLogic.MENU[i].name in on } + listOf(
+            // 4.0.0 Beta4 第 2 包：同声翻译（单独的悬浮字幕窗；缺权限时先打开透明页申请）
+            Triple<Int, String, () -> Unit>(R.drawable.w30_ic_mic, I18n.s(R.string.b405_lt), { hideMenu(); runCatching { com.iris.localai.live.LiveTranslateActivity.open(this) } }),
             Triple<Int, String, () -> Unit>(R.drawable.w31_ic_open, I18n.s(R.string.v31_fl_app), { hideMenu(); runCatching { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }),
         )
-        val root = LinearLayout(this).apply {
+        val root = BackLayout(this) { hideMenu() }.apply {
             orientation = LinearLayout.VERTICAL
             val p = dp(6f); setPadding(p, p, p, p)
             background = glassBg(l, 22f)
@@ -543,7 +550,8 @@ class FloatingService : Service() {
         val (x, y) = FloatingLogic.menuPos(bubbleLp.x, bubbleLp.y, size, mw, mh, dm.widthPixels, dm.heightPixels, dp(10f), dockedLeft)
         val lp = WindowManager.LayoutParams(
             mw, ViewGroup.LayoutParams.WRAP_CONTENT, overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            // Beta8：菜单可取焦点（不拦外部触摸），返回键关菜单而不是退下层应用
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply { gravity = Gravity.TOP or Gravity.START; this.x = x; this.y = y }
         alignBall(y)
@@ -586,7 +594,7 @@ class FloatingService : Service() {
 
     private fun showPanel() {
         val l = look()
-        val root = LinearLayout(this).apply {
+        val root = BackLayout(this) { hidePanel() }.apply {
             orientation = LinearLayout.VERTICAL
             val pad = dp(14f); setPadding(pad, pad, pad, pad)
             background = glassBg(l, 24f)

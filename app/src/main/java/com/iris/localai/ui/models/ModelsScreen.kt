@@ -43,7 +43,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
-import androidx.compose.material.icons.outlined.DragHandle
 import android.app.Application
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,15 +77,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -196,7 +186,8 @@ class ModelsViewModel(app: Application) : AndroidViewModel(app) {
                 com.iris.localai.data.LostModelsHint.show(
                     sdk = android.os.Build.VERSION.SDK_INT,
                     allFilesAccess = runCatching { android.os.Environment.isExternalStorageManager() }.getOrDefault(false),
-                    sharedDirExists = shared?.isDirectory == true,
+                    // Beta8：本次安装自己建的目录不算（新装只有 .nomedia 时误报）
+                    sharedDirExists = shared?.isDirectory == true && com.iris.localai.data.LostModelsHint.preexisted(getApplication()),
                     modelsFromShared = com.iris.localai.data.LostModelsHint.countUnder(shared, c.models.models.value.map { it.path }),
                 )
             }.getOrDefault(false)
@@ -595,7 +586,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
     SubpageScaffold(
         title = ModelsText.TITLE,
         onBack = onBack,
-        actions = { PressableIcon(Icons.Outlined.Refresh, I18n.s(R.string.models_694fc5)) { vm.refresh() } },
+        actions = { PressableIcon(IrisIcons.Reload, I18n.s(R.string.models_694fc5)) { vm.refresh() } },
     ) {
         val listState = rememberLazyListState()
         TrackTopBarScroll(listState)
@@ -613,12 +604,12 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                     if (vm.mnnSupported) {
                         IrisButton(
                             DownloadText.TITLE, onClick = onOpenDownload,
-                            icon = Icons.Outlined.CloudDownload, modifier = Modifier.fillMaxWidth().tourTarget(TourId.DOWNLOAD),
+                            icon = IrisIcons.CloudDownload, modifier = Modifier.fillMaxWidth().tourTarget(TourId.DOWNLOAD),
                         )
                         Row(Modifier.padding(top = IrisDimens.space8).tourTarget(TourId.IMPORT), horizontalArrangement = Arrangement.spacedBy(IrisDimens.space8)) {
                             IrisButton(
                                 I18n.s(R.string.models_c60fdb), onClick = { picker.launch(arrayOf("*/*")) },
-                                enabled = !import.active, style = IrisButtonStyle.Tonal, icon = Icons.Outlined.Add,
+                                enabled = !import.active, style = IrisButtonStyle.Tonal, icon = IrisIcons.Plus,
                                 modifier = Modifier.weight(1f),
                             )
                             IrisButton(
@@ -630,7 +621,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                     } else {
                         IrisButton(
                             I18n.s(R.string.models_c60fdb), onClick = { picker.launch(arrayOf("*/*")) },
-                            enabled = !import.active, icon = Icons.Outlined.Add,
+                            enabled = !import.active, icon = IrisIcons.Plus,
                             modifier = Modifier.fillMaxWidth().tourTarget(TourId.IMPORT),
                         )
                     }
@@ -792,11 +783,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                             onSettings = { configure = m },
                             dragHandle = handle,
                         )
-                        // 1.10.2 / 1.10.3 (from the old 档位与加载 sheet): last load time + 「改用 CPU」 hint
-                        LoadTelemetry.latest(loadRecords.values, m.id)?.let(LoadTelemetry::summary)?.let { t ->
-                            Text(t, style = IrisType.caption, color = c.textTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = 48.dp, end = IrisDimens.space16, bottom = IrisDimens.space6))
-                        }
+                        // Beta6 第3包（RJ 12-24）：去掉「上次加载 N 秒 · 已用缓存」一行，列表更矮；「改用 CPU」提示保留
                         if (CpuFasterHint.shouldShow(loadRecords.values, m.id, vm.preferredBackendLabel(m))) {
                             Row(Modifier.fillMaxWidth().padding(start = 48.dp, end = IrisDimens.space8), verticalAlignment = Alignment.CenterVertically) {
                                 Text(CpuFasterHint.TEXT, style = IrisType.caption, color = c.accent, maxLines = 2,
@@ -894,11 +881,11 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.material3.Icon(
-            Icons.Outlined.DragHandle, I18n.s(R.string.models_138a26), tint = c.glyph,
+            IrisIcons.DragHandle, I18n.s(R.string.models_138a26), tint = c.glyph,
             modifier = dragHandle.size(40.dp).padding(IrisDimens.space8),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(IrisDimens.space2)) {
-            Text(m.displayName, style = IrisType.rowStrong, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(m.displayName, style = IrisType.rowStrong, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis) // Beta6 第3包：一行，行高一致
             Row(verticalAlignment = Alignment.Top) {
                 run {
                     // 视觉 badge for every format, using the same test its engine uses when loading:
@@ -918,12 +905,11 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
                             }
                         }.getOrDefault(false)
                     }
-                    if (vision) Text(
-                        I18n.s(R.string.mm235_badge), style = IrisType.caption, color = c.accent, maxLines = 1,
-                        modifier = Modifier.padding(end = IrisDimens.space4).border(IrisDimens.hairline, c.accent.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = IrisSpace.XS),
+                    if (vision) com.iris.localai.ui.components.IrisBadge( // Beta6（U3）：统一只读徽章
+                        I18n.s(R.string.mm235_badge), tone = c.accent, modifier = Modifier.padding(end = IrisDimens.space4),
                     )
                 }
-                Text(m.metaLine(tag), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)
+                Text(ModelsText.tidyMeta(m.metaLine(tag)), style = IrisType.caption, color = c.textTertiary) // never cut (size was hidden behind …)；Beta6 第3包：只在「·」后换行，「990 MB」不拆开
             }
             // 3.4.6：天玑 NPU 已移除，老用户下过的天玑 NPU 版模型标明不可用，可直接删除。
             if (mtkGone) Text(I18n.s(R.string.b346_mtk_gone), style = IrisType.caption, color = c.danger)
@@ -935,8 +921,8 @@ private fun ModelRow(m: LocalModel, tag: String? = null, state: EngineState, bus
             loading -> Text(I18n.s(R.string.models_fb4ca1), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.padding(end = IrisDimens.space8).pulse())
             else -> IrisButton(I18n.s(R.string.models_4793ea), onLoad, style = IrisButtonStyle.Outline, compact = true, enabled = !mtkGone && !busy && state !is EngineState.Loading)
         }
-        PressableIcon(Icons.Outlined.Tune, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
-        PressableIcon(Icons.Outlined.DeleteOutline, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
+        PressableIcon(IrisIcons.Gear, I18n.s(R.string.models_fa1b10), iconSize = IrisDimens.iconMedium, tint = c.textSecondary, onClick = onSettings)
+        PressableIcon(IrisIcons.Trash, I18n.s(R.string.chat_2f4aad), iconSize = IrisDimens.iconMedium, tint = c.glyph, enabled = !loading, onClick = onDelete)
     }
 }
 
@@ -973,5 +959,8 @@ object SourceText {
 
 /** merged page texts (unit-tested). */
 object ModelsText {
+    /** Beta6 第3包：标签行只在「·」后换行——数字和单位、「·」和前一项之间用不换行空格。 */
+    fun tidyMeta(s: String): String = s.replace(Regex("(\\d) (MB|GB|KB|B)\\b"), "$1\u00A0$2").replace(" · ", "\u00A0· ")
+
     val TITLE: String get() = I18n.s(R.string.chat_035516)
 }

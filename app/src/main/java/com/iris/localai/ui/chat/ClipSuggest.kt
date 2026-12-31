@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -156,7 +154,7 @@ internal fun ClipSuggestPill(
             onClickLabel = label,
         ) {
             Spacer(Modifier.width(IrisSpace.M))
-            Icon(if (o is ClipOffer.Image) IrisIcons.Image else Icons.Outlined.ContentPaste, null, tint = c.textSecondary, modifier = Modifier.size(16.dp))
+            Icon(if (o is ClipOffer.Image) IrisIcons.Image else IrisIcons.Paste, null, tint = c.textSecondary, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(IrisSpace.S))
             Text(label, style = IrisType.labelSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             PressableIcon(IrisIcons.Close, I18n.s(R.string.v340_clip_close), size = 32.dp, iconSize = 14.dp, tint = c.textSecondary) { offer = null }

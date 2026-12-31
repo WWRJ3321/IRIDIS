@@ -1,5 +1,6 @@
 package com.iris.localai.ui.chat
 
+import kotlinx.coroutines.flow.first
 import com.iris.localai.data.HomeItem
 import com.iris.localai.data.HomeLayout
 import androidx.compose.runtime.key
@@ -9,8 +10,6 @@ import com.iris.localai.R
 import com.iris.localai.data.Attachment
 import com.iris.localai.data.TurnRef
 import com.iris.localai.engine.resources.ResourceTier
-import com.iris.localai.ui.components.IrisMenu
-import com.iris.localai.ui.components.IrisMenuItem
 import com.iris.localai.ui.components.TierSlider
 import com.iris.localai.ui.components.TypingDots
 import com.iris.localai.ui.icons.IrisIcons
@@ -22,11 +21,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -37,6 +39,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,20 +48,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import com.iris.localai.ui.components.floatingSurface
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.mutableFloatStateOf
@@ -114,6 +105,25 @@ import com.iris.localai.ui.theme.chatScaled
 import com.iris.localai.ui.theme.LocalReduceMotion
 import com.iris.localai.ui.motion.motion
 
+/** 4000043：输入框当前的光标 / 选区，按住说话时把字插到这里。外部改字后由 [caret] 指定新光标。 */
+internal object ComposerCursor {
+    @Volatile var start = -1
+    @Volatile var end = -1
+    /** 下一次外部改字（听写）后光标放在哪（null = 末尾）。 */
+    @Volatile var caret: Int? = null
+    /**
+     * 4000047：[caret] 是给哪段字定的。只有输入框换成这段字时才用它，别的外部改字（工坊点子、分享、草稿）一律放末尾；
+     * 原来听写定稿时字没变就不会清掉 [caret]，下次预填提示词光标会落在中间（如结尾换行前面）。
+     */
+    @Volatile var caretText: String? = null
+    /** 外部改字前调用：[text] 是要放进输入框的字，[at] = 光标位置（null = 末尾）。 */
+    fun place(text: String, at: Int?) { caretText = text; caret = at }
+    fun caretFor(text: String): Int {
+        val at = if (caretText == text) caret else null
+        return (at ?: text.length).coerceIn(0, text.length)
+    }
+}
+
 data class ComposerState(
     val text: String,
     val editing: Boolean,
@@ -131,10 +141,14 @@ data class ComposerState(
     val resourceNote: String? = null,
     /** 智能体 mode (tools on); false = 对话. */
     val agentMode: Boolean = false,
+    /** 3.7.5：对话模式的「联网」开着。 */
+    val webSearch: Boolean = false,
     /** files / pictures waiting to be sent with the next message. */
     val attachments: List<Attachment> = emptyList(),
     /** 2.2 「技能」: skills / tools picked for the next message (chips above the text). */
     val refs: List<TurnRef> = emptyList(),
+    /** 4000046：改用户消息时「编辑｜重发」选的哪个（null = 不显示切换：没在编辑或在改回复）。 */
+    val editMode: EditMode? = null,
 )
 
 /** the round action (empty input = 语音对话). 2.2: the face of the one voice capsule ([VoiceCapsule]). */
@@ -180,6 +194,20 @@ object ComposerInput {
         val share = if (imeOpen) 0.20f else 0.30f
         return ((screenHeightDp * share) / LINE_DP).toInt().coerceIn(MIN_LINES, MAX_LINES)
     }
+
+    /** 看不见的字符：零宽空格 / 连接符、字序标记等。 */
+    private fun invisible(ch: Char): Boolean =
+        ch == '\u200B' || ch == '\u200C' || ch == '\u200D' || ch == '\u2060' || ch == '\uFEFF' || ch == '\u00AD'
+
+    /**
+     * 4000047（RJ 12-27 截图）：输入框里只剩换行 / 看不见的字符时当成空。
+     * 工坊「解释代码」等提示词结尾带换行，删光看得见的字后常留下一个换行：字不空 → 不显示占位、工具排不收、
+     * 框按两行算高，发送键又按「没字」显示成语音，看起来就是空框撑高回不来。只剩普通空格（一行）不动。
+     */
+    fun settle(text: String): String {
+        if (text.isEmpty() || !text.all { it.isWhitespace() || invisible(it) }) return text
+        return if (text.all { it == ' ' }) text else ""
+    }
 }
 
 /** composer texts (unit-tested). */
@@ -216,6 +244,7 @@ object ComposerText {
     val SKILLS_EMPTY: String get() = I18n.s(R.string.chat_d9abfd)
     val AGENT_FOR_REF: String get() = I18n.s(R.string.chat_338074)
     fun removeRef(name: String) = I18n.s(R.string.chat_8506eb, name)
+    val WEB: String get() = I18n.s(R.string.b375_web)
     fun agentNotice(on: Boolean): String =
         if (on) I18n.s(R.string.chat_fbf95c) else I18n.s(R.string.chat_e9e4d8)
 }
@@ -229,6 +258,8 @@ fun Composer(
     onSend: () -> Unit,
     onStop: () -> Unit,
     onCancelEdit: () -> Unit,
+    /** 4000046：「编辑｜重发」切换。 */
+    onEditMode: (EditMode) -> Unit = {},
     onToggleThinking: () -> Unit,
     /** long-press 思考 → 0 关, 1 低, 2 中, 3 高. */
     onThinkLevel: (Int) -> Unit = {},
@@ -246,6 +277,7 @@ fun Composer(
     onThinkingUnsupported: () -> Unit = {},
     /** 对话 ⇄ 智能体. */
     onToggleAgent: () -> Unit = {},
+    onToggleWeb: () -> Unit = {},
     /** 「附件」 menu — 照片 (system photo picker) / 文件 (document picker). */
     onPickPhotos: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
@@ -267,8 +299,8 @@ fun Composer(
     layout: HomeLayout = HomeLayout.DEFAULT,
     /** 3.5.4 第 2 包：抽屉耳朵那一排左边的小胶囊（状态在上、上下文额度在下）。 */
     trayStart: (@Composable () -> Unit)? = null,
-    /** 3.6.5（RJ 选方案 E）：新输入框——文字在上，＋ / 智能体 / 思考 / 技能 一排在下；false = 经典两层。 */
-    modern: Boolean = false,
+    trayEnd: (@Composable () -> Unit)? = null,
+    // 4.0.0 Beta6（U8）：经典两层输入框（3.7.5 已砍，唯一调用处恒传 modern = true）的死分支删掉，只留新输入框（方案 E）。
     modifier: Modifier = Modifier,
 ) {
     val c = Iris.colors
@@ -277,6 +309,30 @@ fun Composer(
     var composerTop by remember { mutableStateOf(Int.MAX_VALUE) }
     // 3.5.4 第 2 包：输入框背后右上角露一个「^」小耳朵，点或上拉抽出 拍照 / 相册 / 文件（附件抽屉，[AttachTray]）。
     var trayOpen by remember { mutableStateOf(false) }
+    // 3.7.5（RJ 12-19 录屏）：新输入框平时是扁的一条「＋ · 输入 · 语音」，点进去键盘弹出才多出下面一排工具；＋ 改成弹出小菜单。
+    var fieldFocused by remember { mutableStateOf(false) }
+    var attachMenu by remember { mutableStateOf(false) }
+    // 3.7.6（RJ 16:04 录屏：收键盘时先等键盘落完、工具排再缩，输入框跳两下）：看键盘动画的「目标」，键盘一开始收就跟着收起，一起动。
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val imeNow = androidx.compose.foundation.layout.WindowInsets.imeAnimationTarget.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    val touring = com.iris.localai.ui.tour.LocalTour.current?.active == true
+    // 4.0.0（RJ 12-20「概率性键盘先上来、输入框慢半拍」，难复现）：诊断日志。键盘目标已打开，
+    // 400 ms 后输入框跟随的实际键盘高度还是 0，就记一条 IrisIme（设置 › 诊断 › 导出日志能看到）。
+    val imeCurNow = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+    val imeCurRef = androidx.compose.runtime.rememberUpdatedState(imeCurNow)
+    androidx.compose.runtime.LaunchedEffect(imeNow) {
+        if (!imeNow) return@LaunchedEffect
+        val t0 = android.os.SystemClock.uptimeMillis()
+        kotlinx.coroutines.delay(400)
+        if (imeCurRef.value == 0) {
+            android.util.Log.w("IrisIme", "键盘已打开但输入框未跟上：400ms 后 ime inset=0（focused=$fieldFocused）")
+            val got = kotlinx.coroutines.withTimeoutOrNull(3000) { androidx.compose.runtime.snapshotFlow { imeCurRef.value }.first { it > 0 } }
+            android.util.Log.w("IrisIme", "输入框跟上用时 ${android.os.SystemClock.uptimeMillis() - t0}ms（inset=${got ?: 0}）")
+        }
+    }
+    // 3.7.6 第 4 包（RJ 17:30「不在输入框里、折叠状态就别显示一闪一闪的光标」）：键盘收起时让输入框失焦，光标就不再闪。
+    val composerFocus = androidx.compose.ui.platform.LocalFocusManager.current
+    androidx.compose.runtime.LaunchedEffect(imeNow) { if (ComposerFold.dropFocus(true, imeNow, fieldFocused)) composerFocus.clearFocus() }
     androidx.compose.runtime.DisposableEffect(Unit) {
         val closer = { trayOpen = false }
         ComposerTray.close = closer
@@ -297,8 +353,9 @@ fun Composer(
         onPickPhotosLong = onPickPhotosLong?.let { f -> { trayOpen = false; f() } },
         backdrop = backdrop,
         start = trayStart,
-        modifier = Modifier.tourTarget(TourId.ATTACH),
-        showEar = !modern,
+        end = trayEnd,
+        modifier = Modifier, // 3.7.5：新输入框的「附件」是 ＋ 菜单
+        showEar = false,
     )
     Column(
         Modifier
@@ -306,64 +363,77 @@ fun Composer(
             // clip = false — the frosted glass clips itself to the outline path; a clipping
             // shadow layer could cut the blurred slice and leave a light fringe at the edge.
             .onGloballyPositioned { composerTop = it.boundsInWindow().top.toInt() }
+            // Beta6（U2）：柔光下 glass 自己带发丝描边，不再另叠一道；经典风格的玻璃边是白色高光，仍补一道描边
             .glass(backdrop, shape)
-            .border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape)
-            .then(if (reduce) Modifier else Modifier.animateContentSize(IrisMotion.Snappy.size()))
+            .then(if (com.iris.localai.ui.components.softStyle()) Modifier else Modifier.border(IrisDimens.hairline + 0.1.dp, c.outline.copy(alpha = 0.55f), shape))
+            // 3.7.6 第 3 包（RJ 17:05 录屏：收起时卡片下面空一截、展开时工具排被裁）：新输入框不再整块 animateContentSize
+            // （它让外框慢慢追、里面的内容先到位）；改成里面各自带高度动画（工具排 expand/shrink、文字区换行），外框贴着内容走。
             .padding(horizontal = IrisSpace.M, vertical = IrisSpace.S), // 3.2.0 栅格：四周 12 / 8，上下两排与文字左对齐
     ) {
         AnimatedVisibility(
             visible = state.editing,
-            enter = fadeIn(IrisMotion.enter()),
-            exit = fadeOut(IrisMotion.standard()),
+            enter = if (!reduce) androidx.compose.animation.expandVertically(IrisMotion.Smooth.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.enter()) else fadeIn(IrisMotion.enter()),
+            exit = if (!reduce) androidx.compose.animation.shrinkVertically(IrisMotion.Smooth.size(), shrinkTowards = Alignment.Top) + fadeOut(IrisMotion.standard()) else fadeOut(IrisMotion.standard()),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = IrisSpace.S),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.Edit, null, tint = c.textSecondary, modifier = Modifier.size(14.dp))
+                Icon(IrisIcons.Edit, null, tint = c.textSecondary, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(IrisSpace.XS))
-                Text(I18n.s(R.string.chat_2fb441), style = IrisType.labelSmall, color = c.textSecondary, modifier = Modifier.weight(1f))
-                PressableIcon(Icons.Outlined.Close, I18n.s(R.string.chat_cbb465), size = 32.dp, iconSize = 16.dp, tint = c.textSecondary, onClick = onCancelEdit)
+                Text(I18n.s(R.string.chat_2fb441), style = IrisType.labelSmall, color = c.textSecondary)
+                // 4000046（RJ 12-27）：「编辑消息」右边的小切换：编辑（只改字）｜重发（原来的改了再发）
+                state.editMode?.let { mode ->
+                    Spacer(Modifier.width(IrisSpace.S))
+                    EditModeToggle(mode, onEditMode)
+                }
+                Spacer(Modifier.weight(1f))
+                PressableIcon(IrisIcons.Close, I18n.s(R.string.chat_cbb465), size = 32.dp, iconSize = 16.dp, tint = c.textSecondary, onClick = onCancelEdit)
             }
         }
 
         // 3.0.0 Beta6 自定布局：上排 / 下排的按钮按 [layout] 摆在格子里（默认＝Beta5 的样子）。
         val recording = state.listening || state.transcribing
+        // 3.7.5：工具排什么时候出来——正在打字（键盘开着）、有字 / 附件 / 引用、在改消息、新手引导中。
+        // 录音中、＋ 菜单开着时不变（免得按钮在手指下面挪位）。
+        val wantTools = ComposerFold.showTools(
+            focused = fieldFocused, imeOpen = imeNow, hasText = state.text.isNotEmpty(),
+            hasAttachOrRefs = state.attachments.isNotEmpty() || state.refs.isNotEmpty(), editing = state.editing, touring = touring,
+        )
+        var toolsShown by remember { mutableStateOf(wantTools) }
+        androidx.compose.runtime.LaunchedEffect(wantTools, recording, attachMenu) {
+            if (ComposerFold.mayChange(recording, attachMenu)) toolsShown = wantTools
+        }
+        val attachButton: @Composable () -> Unit = {
+            Box(Modifier.tourTarget(TourId.ATTACH)) {
+                // 3.7.6（RJ 16:05「＋ 号点不掉」）：菜单开着时点 ＋，弹层先收到「点外面」关掉，同一下又落到 ＋ 上把它重新打开；
+                // 刚关掉的 [ComposerFold.REOPEN_GUARD_MS] 内不再打开，＋ 就成了开 / 关开关。
+                var closedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+                val closeMenu = { attachMenu = false; closedAt = android.os.SystemClock.uptimeMillis() }
+                var plusTop by remember { mutableStateOf(0) }
+                ComposerPill(
+                    ComposerText.ATTACH, selected = attachMenu, toggle = false, icon = IrisIcons.Plus, compact = true, showText = false,
+                    modifier = Modifier.onGloballyPositioned { plusTop = it.boundsInWindow().top.toInt() },
+                    onClick = {
+                        if (attachMenu) closeMenu()
+                        else if (ComposerFold.mayReopen(closedAt, android.os.SystemClock.uptimeMillis())) attachMenu = true
+                    },
+                )
+                // 3.7.6（RJ 16:06）：先删掉「用 IRIDIS 相机 / 相册」两项，只留系统的拍照、相册、文件。
+                // 第 6 包（RJ 18:02 / 18:04）：普通淡入，菜单整个在输入框卡片上面，不和输入框重叠（AttachDropMenu），带描边。
+                AttachDropMenu(attachMenu, onDismiss = closeMenu, liftPx = plusTop - composerTop) {
+                    CompactMenuRow(ComposerText.TAKE_PHOTO, IrisIcons.Camera) { closeMenu(); onTakePhoto() }
+                    CompactMenuRow(ComposerText.ATTACH_PHOTOS, IrisIcons.Image) { closeMenu(); onPickPhotos() }
+                    CompactMenuRow(ComposerText.ATTACH_FILES, IrisIcons.Folder) { closeMenu(); onPickFiles() }
+                }
+            }
+        }
         var cancelArmed by remember { mutableStateOf(false) }
         var skillSheet by remember { mutableStateOf(false) }
         var catalog by remember { mutableStateOf(RefCatalog.EMPTY) }
         if (skillSheet) SkillPickerSheet(catalog, onPick = { onAddRef(it); skillSheet = false }, onDismiss = { skillSheet = false })
         val renderItem: @Composable (HomeItem) -> Unit = { item ->
             when (item) {
-                HomeItem.AGENT -> ComposerPill(
-                    ComposerText.AGENT,
-                    selected = state.agentMode,
-                    onClick = onToggleAgent,
-                    icon = IrisIcons.Agent,
-                    compact = true,
-                    modifier = Modifier.tourTarget(TourId.AGENT),
-                )
-                // 2.2 「技能」: pick an installed skill / agent tool for this message.
-                HomeItem.SKILLS -> ComposerPill(
-                    ComposerText.SKILLS,
-                    selected = state.refs.isNotEmpty(),
-                    toggle = false,
-                    onClick = { catalog = refCatalog(); skillSheet = true },
-                    icon = IrisIcons.Skill,
-                    compact = true,
-                    modifier = Modifier.tourTarget(TourId.SKILLS),
-                )
-                HomeItem.THINK -> ThinkPill(
-                    ComposerText.THINK,
-                    thinking = state.deepThinking,
-                    level = state.thinkLevel,
-                    enabled = state.thinkingSupported,
-                    onClick = onToggleThinking,
-                    onDisabledClick = onThinkingUnsupported,
-                    onPick = onThinkLevel,
-                    icon = IrisIcons.think(state.deepThinking && state.thinkingSupported, state.thinkLevel),
-                    modifier = Modifier.tourTarget(TourId.THINK),
-                )
                 // one long accent capsule. Tap = 语音通话, long-press = 语音输入 (slide up to cancel);
                 // with text / attachments 发送, while generating 停止.
                 HomeItem.VOICE -> {
@@ -379,6 +449,13 @@ fun Composer(
                         onCall = onVoiceMode,
                         generating = state.generating,
                         onInterruptSend = onInterruptSend,
+                        // 4000046：改用户消息时，发送键 = 编辑（对勾，保存修改）/ 重发（上箭头，重新发送）
+                        sendCheck = EditMode.checkIcon(state.editMode),
+                        sendLabel = when (state.editMode) {
+                            EditMode.EDIT -> I18n.s(R.string.b707_save_edit)
+                            EditMode.RESEND -> I18n.s(R.string.b707_resend)
+                            null -> null
+                        },
                         onHoldStart = onHoldToTalkStart,
                         onHoldEnd = onHoldToTalkEnd,
                         onHoldCancel = onHoldToTalkCancel,
@@ -387,9 +464,6 @@ fun Composer(
                 }
                 else -> {}
             }
-        }
-        if (!modern && !layout.isEmpty(HomeLayout.Row.UPPER)) {
-            LayoutRow(layout, HomeLayout.Row.UPPER, Modifier, renderItem)
         }
         AnimatedVisibility(
             visible = state.attachments.isNotEmpty(),
@@ -413,31 +487,38 @@ fun Composer(
         // indicator just fades out in place (an overlay, no height of its own), so the field never jumps.
         val dictMode = DictationOverlay.of(recording, state.text)
         val fieldAlpha by animateFloatAsState(if (dictMode == DictationOverlay.Mode.FULL) 0f else 1f, androidx.compose.animation.core.tween(90), label = "fieldAlpha")
-        // 3.5.4（I-050）：下排只有右边按钮（默认＝语音）时，文字区和它们同一排——输入框就是上下两层。
-        // 3.5.4 第 2 包：下排一律和文字区同排（左边按钮 · 文字区 · 右边按钮），布局页预览同一结构。
-        val lowerStart = if (modern) emptyList() else layout.start(HomeLayout.Row.LOWER)
-        val lowerEnd = if (modern) emptyList() else layout.end(HomeLayout.Row.LOWER)
-        // 3.5.6（审查 7）：下排按钮多时文字区至少留 [ComposerInline.TEXT_MIN_DP]；左组超出部分横向滑动
-        var lowerRowPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        var lowerEndPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val lowerDensity = androidx.compose.ui.platform.LocalDensity.current
-        val startCap = if (lowerRowPx <= 0) Modifier else with(lowerDensity) {
-            Modifier.widthIn(max = ComposerInline.startMaxDp(lowerRowPx.toDp().value, lowerEndPx.toDp().value).dp)
-        }
-        Row(Modifier.fillMaxWidth().onSizeChanged { lowerRowPx = it.width }, verticalAlignment = Alignment.Bottom) {
-        if (lowerStart.isNotEmpty()) {
-            Row(
-                startCap.horizontalScroll(rememberScrollState()).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp, end = IrisSpace.S),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-            ) { lowerStart.forEach { key(it) { renderItem(it) } } }
-        }
+        // 3.7.6（RJ 16:07「展开之后要和之前一样」）：＋ 和语音钉在输入框左下 / 右下角，不跟着换位置。
+        // 收起：一排「＋ · 输入 · 语音」，文字区左右让出它们的宽度；展开：文字区铺满整宽在上，下面多出工具排，
+        // ＋ 和语音跟着底边一起落到工具排两头（高度只由外层 animateContentSize 动，左右让位用同一条弹簧动）。
+        val sideDensity = androidx.compose.ui.platform.LocalDensity.current
+        var plusW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        var voiceW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        // Beta6 第2包（RJ「有点宽了」）：＋ 和工具钮外面各多 3 dp 透明可点区，看得见的间距扣掉它，保持原来的 8 dp
+        val plusSide = with(sideDensity) { plusW.toDp() } + IrisSpace.S - (ComposerInline.TOUCH_OVERHANG_DP * 2).dp
+        val voiceSide = with(sideDensity) { voiceW.toDp() } + IrisSpace.S - ComposerInline.TOUCH_OVERHANG_DP.dp
+        // 和外层 animateContentSize 同一个弹簧（Snappy），左右让位和高度一起到位
+        val sideSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
+            // 3.7.6 第 2 包（RJ 16:48 闪退「Padding must be non-negative」）：Snappy 会冲过 0 变负数；改不冲过头的 Smooth，取值再锁 ≥ 0
+            if (reduce) androidx.compose.animation.core.snap() else if (toolsShown) IrisMotion.Unfold.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold) else IrisMotion.Smooth.spec(androidx.compose.ui.unit.Dp.VisibilityThreshold)
+        val fieldStart by androidx.compose.animation.core.animateDpAsState(
+            if (toolsShown) 0.dp else plusSide, sideSpec, label = "fieldStart")
+        val fieldEnd by androidx.compose.animation.core.animateDpAsState(
+            if (toolsShown) 0.dp else voiceSide, sideSpec, label = "fieldEnd")
+        Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth()
+                .then(if (!reduce) Modifier.animateContentSize(IrisMotion.Smooth.size()) else Modifier) // 文字换行长高 / 变矮
+                .padding(start = fieldStart.coerceAtLeast(0.dp), end = fieldEnd.coerceAtLeast(0.dp)),
+            verticalAlignment = Alignment.Bottom,
+        ) {
         Box(Modifier.weight(1f).widthIn(min = ComposerInline.TEXT_MIN_DP.dp).tourTarget(TourId.INPUT)) {
                 // Beta2: hold a TextFieldValue so text set from outside (dictation, translate, draft)
                 // puts the cursor after the last character instead of leaving it at the start.
                 var tfv by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))) }
                 val fieldValue = if (tfv.text == state.text) tfv
-                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(state.text.length))
+                    else androidx.compose.ui.text.input.TextFieldValue(state.text, androidx.compose.ui.text.TextRange(ComposerCursor.caretFor(state.text)))
+                androidx.compose.runtime.SideEffect { if (tfv !== fieldValue) { tfv = fieldValue; ComposerCursor.caret = null; ComposerCursor.caretText = null }; ComposerCursor.start = fieldValue.selection.min; ComposerCursor.end = fieldValue.selection.max }
                 // 3.0.1 r3：系统「粘贴」浮条跟着输入框走，键盘收起 / 打字 / 失焦时收掉（见 FieldToolbar）。
                 val sysToolbar = androidx.compose.ui.platform.LocalTextToolbar.current
                 val fieldToolbar = remember(sysToolbar) { FieldToolbar(sysToolbar) }
@@ -450,6 +531,10 @@ fun Composer(
                 var imeWasOpen by remember { mutableStateOf(imeOpen) }
                 androidx.compose.runtime.LaunchedEffect(imeOpen) { if (imeWasOpen && !imeOpen) fieldToolbar.hide(); imeWasOpen = imeOpen }
                 androidx.compose.runtime.LaunchedEffect(state.text) { fieldToolbar.hide() }
+                // 4000047：外面放进来 / 旧版存下的只剩换行的字也清掉（听写中不动）
+                androidx.compose.runtime.LaunchedEffect(state.text, recording) {
+                    if (!recording) ComposerInput.settle(state.text).let { if (it != state.text) onTextChange(it) }
+                }
                 androidx.compose.runtime.LaunchedEffect(fieldY) { kotlinx.coroutines.delay(160); fieldToolbar.settle() }
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalTextToolbar provides fieldToolbar) {
                 // 3.5.5（I-057）：语音出字的「故障输入」效果（测试，先只给语音用）
@@ -457,8 +542,12 @@ fun Composer(
                 val glitch = rememberGlitch(state.text, typedText, voice = recording, enabled = !reduce)
                 BasicTextField(
                     value = fieldValue,
-                    onValueChange = { v ->
+                    onValueChange = { raw ->
+                        // 4000047：删到只剩换行 / 看不见的字符就清空，框回到一行、占位和收起都正常
+                        val kept = ComposerInput.settle(raw.text)
+                        val v = if (kept == raw.text) raw else androidx.compose.ui.text.input.TextFieldValue(kept, androidx.compose.ui.text.TextRange(kept.length))
                         tfv = v; typedText = v.text
+                        ComposerCursor.start = v.selection.min; ComposerCursor.end = v.selection.max; ComposerCursor.caret = null; ComposerCursor.caretText = null
                         if (v.text != state.text) {
                             // 3.5.7：自己动手改字（键盘 / 手写 / 删字）时，语音特效立刻收掉，不留方块
                             if (glitch.active()) glitch.reset()
@@ -474,14 +563,14 @@ fun Composer(
                     readOnly = recording,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = (if (modern) ComposerInline.FIELD_MIN_MODERN_DP else ComposerInline.FIELD_MIN_DP).dp) // 3.6.5 第三包：新输入框文字区矮一点； 3.5.4 第 2 包：输入框加高（RJ：做大一点）
+                        .heightIn(min = ComposerInline.FIELD_MIN_MODERN_DP.dp) // 3.6.5 第三包：新输入框文字区矮一点
                         .graphicsLayer { alpha = fieldAlpha }
                         .onGloballyPositioned { lc ->
                             val y = lc.positionInWindow().y
                             if (!fieldY.isNaN() && y != fieldY) fieldToolbar.moved(y - fieldY)
                             fieldY = y
                         }
-                        .onFocusChanged { if (!it.isFocused) fieldToolbar.hide() }
+                        .onFocusChanged { fieldFocused = it.isFocused; if (!it.isFocused) fieldToolbar.hide() }
                         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                     decorationBox = { inner ->
                         Box(Modifier.padding(vertical = IrisSpace.M)) {
@@ -520,75 +609,61 @@ fun Composer(
             }
         }
 
-        if (lowerEnd.isNotEmpty()) {
+        }
+        // 3.6.5 方案 E：工具一排在下。3.7.5：平时收起，点进输入框（键盘弹出）才从下面展开。
+        AnimatedVisibility(
+            visible = toolsShown,
+            // 3.7.6 第 3 包：高度由工具排自己展开 / 收起（外框不再另外追），＋ 和语音贴着底边一起走；和左右让位同一条 Smooth 弹簧。
+            enter = if (reduce) fadeIn(IrisMotion.enter())
+                // 4.0.0 Beta2（RJ 12-21）：展开改用更快的 Unfold 弹簧（收起仍是 Smooth）
+                else androidx.compose.animation.expandVertically(IrisMotion.Unfold.size(), expandFrom = Alignment.Top) + fadeIn(IrisMotion.Unfold.float()),
+            exit = if (reduce) fadeOut(IrisMotion.exit())
+                else androidx.compose.animation.shrinkVertically(IrisMotion.Smooth.size(), shrinkTowards = Alignment.Top) + fadeOut(IrisMotion.exit()),
+        ) {
             Row(
-                Modifier.onSizeChanged { lowerEndPx = it.width }.padding(start = IrisSpace.S, bottom = ComposerInline.BOTTOM_PAD_DP.dp),
+                Modifier.fillMaxWidth().padding(start = plusSide, end = voiceSide).tourTarget(TourId.COMPOSER_TOOLS).horizontalScroll(rememberScrollState()), // Beta6（U8）：按钮自带 44 dp 可点区域，不再另加上下留白
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-            ) { lowerEnd.forEach { key(it) { renderItem(it) } } }
-        }
-        }
-        // 3.6.5 方案 E：工具一排在下——＋ · 细分隔 · 模式按钮（开着才展开成点阵胶囊）· 右边语音 / 发送
-        if (modern) {
-            Row(Modifier.fillMaxWidth().tourTarget(TourId.COMPOSER_TOOLS).padding(top = IrisSpace.XS, bottom = IrisSpace.XS), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-                ) {
+                horizontalArrangement = Arrangement.spacedBy(IrisSpace.S - (ComposerInline.TOUCH_OVERHANG_DP * 2).dp), // 看得见的圆钮之间仍是 8 dp
+            ) {
                     // 3.6.5 第二包（RJ「做成一坨了，不符合软件风格」）：全用原来的胶囊按钮——关着是同色小圆钮只有图标，开着才是蓝色胶囊带字
-                    val grow = Modifier // 3.6.5 第三包：点了不再展开（RJ），开着只变蓝
-                    ComposerPill(ComposerText.ATTACH, selected = false, toggle = false, onClick = { trayOpen = !trayOpen }, icon = IrisIcons.Plus, compact = true, showText = false)
+                    // 4.0.0 Beta6（U8）：开着的工具展开成「图标 + 名字」的主色胶囊（联网 / 思考 / 智能体 / 技能一眼看出开没开），关着仍是小圆钮
+                    val grow = Modifier
                     ComposerModernStyle.tools(layout).forEach { item -> key(item) {
                         when (item) {
                             HomeItem.AGENT -> ComposerPill(
                                 ComposerText.AGENT, selected = state.agentMode, onClick = onToggleAgent, icon = IrisIcons.Agent,
-                                compact = true, showText = false, modifier = grow.tourTarget(TourId.AGENT),
+                                compact = true, showText = false /* RJ 3.6.5：工具按钮不展开文字 */, label = ComposerText.AGENT, modifier = grow.tourTarget(TourId.AGENT),
                             )
                             HomeItem.THINK -> ThinkPill(
                                 ComposerText.THINK, thinking = state.deepThinking, level = state.thinkLevel,
                                 enabled = state.thinkingSupported, onClick = onToggleThinking,
                                 onDisabledClick = onThinkingUnsupported, onPick = onThinkLevel,
                                 icon = IrisIcons.think(state.deepThinking && state.thinkingSupported, state.thinkLevel), modifier = grow.tourTarget(TourId.THINK),
-                                showText = false,
+                                showText = false /* RJ 3.6.5：工具按钮不展开文字 */,
                             )
                             HomeItem.SKILLS -> ComposerPill(
                                 ComposerText.SKILLS, selected = state.refs.isNotEmpty(), toggle = false,
                                 onClick = { catalog = refCatalog(); skillSheet = true }, icon = IrisIcons.Skill,
-                                compact = true, showText = false, modifier = grow.tourTarget(TourId.SKILLS),
+                                compact = true, showText = false /* RJ 3.6.5：工具按钮不展开文字 */, label = ComposerText.SKILLS, modifier = grow.tourTarget(TourId.SKILLS),
                             )
                             else -> {}
                         }
                     } }
+                    // 3.7.5（RJ 12-19 15:21）：联网开关——对话模式也能搜网页，不用开智能体；智能体模式里本来就能联网，不显示。
+                    if (!state.agentMode) ComposerPill(
+                        ComposerText.WEB, selected = state.webSearch, onClick = onToggleWeb, icon = IrisIcons.Globe,
+                        compact = true, showText = false /* RJ 3.6.5：工具按钮不展开文字 */, label = ComposerText.WEB,
+                    )
                 }
-                Spacer(Modifier.width(IrisSpace.S))
-                renderItem(HomeItem.VOICE)
             }
+        } // Column（文字区 + 工具排）
+        run {
+            // Beta6（U8）：＋ 现在带 44 dp 可点区域（比看得见的圆钮多 3 dp 一圈），底边少留 3 dp，圆钮位置不变
+            Box(Modifier.align(Alignment.BottomStart).padding(bottom = (ComposerInline.BOTTOM_PAD_DP - ComposerInline.TOUCH_OVERHANG_DP).coerceAtLeast(0).dp).onSizeChanged { plusW = it.width }) { attachButton() }
+            Box(Modifier.align(Alignment.BottomEnd).padding(bottom = ComposerInline.BOTTOM_PAD_DP.dp).onSizeChanged { voiceW = it.width }) { renderItem(HomeItem.VOICE) }
         }
+        } // Box
     }
-    }
-}
-
-/**
- * 3.0.0 Beta6：一排格子。左边几格从左排起（窄屏时横向滚动），右边几格贴右。
- */
-@Composable
-private fun LayoutRow(layout: HomeLayout, row: HomeLayout.Row, modifier: Modifier, render: @Composable (HomeItem) -> Unit) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IrisSpace.S),
-        ) {
-            layout.start(row).forEach { key(it) { render(it) } }
-        }
-        val end = layout.end(row)
-        if (end.isNotEmpty()) {
-            Spacer(Modifier.width(IrisSpace.S))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IrisSpace.S)) {
-                end.forEach { key(it) { render(it) } }
-            }
-        }
     }
 }
 
@@ -678,8 +753,54 @@ internal object ComposerInline {
     const val FIELD_MIN_MODERN_DP = 48
     /** 语音按钮离底边：与最后一行文字的中线对齐（文字区上下各 12 dp 内边距）。 */
     const val BOTTOM_PAD_DP = 4
+    /** 4.0.0 Beta6（U8）：44 dp 可点区域比 38 dp 圆钮每边多出的宽度。 */
+    const val TOUCH_OVERHANG_DP = 3
     /** 3.5.6（审查 7）：文字区保底宽度。 */
     const val TEXT_MIN_DP = 120
     /** 左组按钮最多能占多宽（dp）：整排减去右组和文字区保底；不够就是 0（左组整组横滑）。 */
     fun startMaxDp(rowDp: Float, endDp: Float, textMinDp: Int = TEXT_MIN_DP): Float = (rowDp - endDp - textMinDp).coerceAtLeast(0f)
+}
+
+/** 3.7.5（RJ 12-19）：新输入框工具排的收起 / 展开规则。纯逻辑，单测 V3070501Test。 */
+internal object ComposerFold {
+    fun showTools(focused: Boolean, imeOpen: Boolean, hasText: Boolean, hasAttachOrRefs: Boolean, editing: Boolean, touring: Boolean): Boolean =
+        (focused && imeOpen) || hasText || hasAttachOrRefs || editing || touring
+
+    /** 录音中（手指按在语音上）、＋ 菜单开着时不换状态。 */
+    fun mayChange(recording: Boolean, menuOpen: Boolean): Boolean = !recording && !menuOpen
+
+    /** 3.7.6：菜单刚被「点外面」关掉的这一下不再打开（点 ＋ 关菜单时不会又弹出来）。 */
+    const val REOPEN_GUARD_MS = 300L
+
+    /** 3.7.6 第 4 包：新输入框键盘收起时还聚焦着 → 失焦（收起状态不留光标）。 */
+    fun dropFocus(modern: Boolean, imeOpen: Boolean, focused: Boolean): Boolean = modern && !imeOpen && focused
+    fun mayReopen(closedAt: Long, now: Long): Boolean = now - closedAt > REOPEN_GUARD_MS
+}
+
+/** 4000046：「编辑消息」右边的两段小切换（编辑｜重发），和输入框里的小胶囊同一套颜色，高 24dp 不撑高顶栏。 */
+@Composable
+private fun EditModeToggle(mode: EditMode, onSelect: (EditMode) -> Unit) {
+    val c = Iris.colors
+    val shape = IrisRadius.pillShape
+    Row(
+        Modifier.height(24.dp).clip(shape).border(1.dp, c.outline, shape).padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for ((m, label) in listOf(EditMode.EDIT to I18n.s(R.string.b707_mode_edit), EditMode.RESEND to I18n.s(R.string.b707_mode_resend))) {
+            val selected = m == mode
+            val bg by androidx.compose.animation.animateColorAsState(if (selected) c.accentContainer else androidx.compose.ui.graphics.Color.Transparent, label = "editModeBg")
+            val fg by androidx.compose.animation.animateColorAsState(if (selected) c.onAccentContainer else c.textSecondary, label = "editModeFg")
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(bg, shape)
+                    .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton) { if (!selected) onSelect(m) }
+                    .padding(horizontal = IrisSpace.S),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = IrisType.labelSmall, color = fg, maxLines = 1)
+            }
+        }
+    }
 }

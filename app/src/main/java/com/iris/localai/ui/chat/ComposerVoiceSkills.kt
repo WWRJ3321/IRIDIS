@@ -97,8 +97,12 @@ object VoiceCapsule {
         ComposerAction.VOICE -> CapsuleTap.CALL
     }
 
-    /** Long-press dictation only while the input is empty and nothing is generating. */
-    fun canDictate(action: ComposerAction): Boolean = action == ComposerAction.VOICE
+    /**
+     * Long-press dictation: empty input (语音) or, since 4.0.0 Beta6 第6包, with text (发送 — tap still
+     * sends, hold dictates and appends after the text; RJ 12-24). While generating, 发送 keeps its
+     * 「打断并发送」 hold menu (handled before this check).
+     */
+    fun canDictate(action: ComposerAction): Boolean = action == ComposerAction.VOICE || action == ComposerAction.SEND
 
     fun label(action: ComposerAction): String = when (action) {
         ComposerAction.STOP -> ComposerText.STOP
@@ -144,6 +148,9 @@ object VoiceCapsule {
         cancelArmed(slideUpPx(startFingerY, startOriginY, fingerY, originY), density)
 }
 
+/** 4000046：发送键的「对勾」脸（不和 [ComposerAction] 的序号撞）。 */
+private const val CHECK_FACE = 100
+
 /**
  * 2.2 voice capsule. One gesture detector for all three states, so a long-press can never also fire
  * a tap: VOICE waits for the long-press timeout (tap = call, hold = dictate), SEND / STOP are taps.
@@ -171,6 +178,10 @@ internal fun VoiceCapsuleButton(
     /** a reply is running — a long press on 发送 offers 「打断并发送」. */
     generating: Boolean = false,
     onInterruptSend: () -> Unit = {},
+    /** 4000046：改用户消息选了「编辑」→ 发送键画对勾。 */
+    sendCheck: Boolean = false,
+    /** 4000046：改用户消息时发送键的无障碍说明（保存修改 / 重新发送；null = 照旧「发送」）。 */
+    sendLabel: String? = null,
 ) {
     val c = Iris.colors
     var interruptMenu by remember { mutableStateOf(false) }
@@ -227,7 +238,7 @@ internal fun VoiceCapsuleButton(
                         topLeft = Offset(-grow, -grow),
                         size = Size(size.width + 2 * grow, size.height + 2 * grow),
                         cornerRadius = CornerRadius(size.height / 2 + grow),
-                        style = Stroke(IrisDimens.space2.toPx()),
+                        style = Stroke(com.iris.localai.ui.theme.IrisStroke.Medium.toPx()), // Beta6（U3）
                     )
                 }
             }
@@ -236,8 +247,9 @@ internal fun VoiceCapsuleButton(
             .drawBehind { drawRect(bg) }
             .semantics {
                 role = Role.Button
-                contentDescription = VoiceCapsule.label(action)
-                onClick(VoiceCapsule.label(action)) { tapNow(); true }
+                val l = if (action == ComposerAction.SEND && sendLabel != null) sendLabel else VoiceCapsule.label(action)
+                contentDescription = l
+                onClick(l) { tapNow(); true }
             }
             .pointerInput(Unit) {
                 // D: keyed on Unit — a partial transcript turning the capsule into 发送 mid-hold
@@ -315,12 +327,13 @@ internal fun VoiceCapsuleButton(
         IrisMenu(expanded = interruptMenu && canInterrupt, onDismiss = { interruptMenu = false }) {
             IrisMenuItem(SendIntent.INTERRUPT_AND_SEND, IrisIcons.Stop) { interruptMenu = false; interruptNow() }
         }
-        val face = if (action == ComposerAction.VOICE && holding) -1 else action.ordinal
+        val face = if (action == ComposerAction.VOICE && holding) -1 else if (action == ComposerAction.SEND && sendCheck) CHECK_FACE else action.ordinal
         AnimatedContent(targetState = face, transitionSpec = { motion(reduce) { IrisMotion.pop() } }, label = "capsuleFace") { f ->
             when (f) {
                 -1 -> LevelBars(micLevel, bars = 7, color = c.onAccent)
                 ComposerAction.STOP.ordinal -> Icon(IrisIcons.Stop, null, tint = ComposerStopStyle.content(c.background), modifier = Modifier.size(20.dp))
                 ComposerAction.SEND.ordinal -> Icon(IrisIcons.Send, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
+                CHECK_FACE -> Icon(IrisIcons.Check, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
                 else -> Icon(IrisIcons.Voice, null, tint = c.onAccent, modifier = Modifier.size(22.dp))
             }
         }

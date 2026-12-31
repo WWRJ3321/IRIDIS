@@ -30,6 +30,14 @@ const val ASR_SAMPLE_RATE = 16_000
 const val VAD_WINDOW = 512
 
 /** sherpa-onnx aborts the whole process on a missing file, so check every path first. */
+/** 4.0.0：语音引擎（sherpa-onnx 真库）改为组件下载；没装就抛出带「去下载」提示的错误。host 测试里 context 为空时跳过。 */
+internal fun voiceComponent(context: Context?) {
+    if (context == null) return
+    com.iris.localai.components.Components.ensureVoice(context)?.let {
+        throw com.iris.localai.components.Components.Missing(com.iris.localai.components.Components.Id.VOICE, it)
+    }
+}
+
 internal fun requireFiles(vararg paths: String) {
     val missing = paths.filter { it.isNotEmpty() && !File(it).exists() }
     check(missing.isEmpty()) {
@@ -70,6 +78,8 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
     private var loadedPack: VoicePack? = null
 
     val isAvailable: Boolean get() = activePack() != null
+    /** 3.7.5：模型现在是否在内存里。 */
+    val isLoaded: Boolean get() = recognizer != null
     fun activePack(): VoicePack? = store.active(VoiceKind.ASR, settings.current.asrPack)
 
     /**
@@ -85,7 +95,9 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         return createVad(minSilenceSec).also { CrashReporter.breadcrumb(null) }
     }
 
-    private fun createVad(minSilenceSec: Float): Vad = Vad(
+    private fun createVad(minSilenceSec: Float): Vad { voiceComponent(context); return createVad0(minSilenceSec) }
+
+    private fun createVad0(minSilenceSec: Float): Vad = Vad(
         assetManager = context.assets,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
@@ -153,6 +165,7 @@ class SpeechRecognizer(private val context: Context, private val store: VoiceMod
         // must clear it, or the next launch would wrongly skip the speech warm-up.
         try {
             CrashReporter.breadcrumb("加载语音识别 ${pack.id}")
+            voiceComponent(context)
             val r = OfflineRecognizer(
                 config = OfflineRecognizerConfig(
                     featConfig = FeatureConfig(sampleRate = ASR_SAMPLE_RATE, featureDim = 80),
@@ -251,6 +264,7 @@ class SpeechSynthesizer(
     /** imported models (null in host tests). */
     private val customs: CustomTtsStore? = null,
 ) {
+    private val appCtx: Context? = context?.applicationContext
     /** 朗读引擎「系统 TTS」 (null in host tests). */
     val system: SystemTts? = context?.let { SystemTts(it.applicationContext) }
     /** True while prepare() chose the system engine (cleared when a cloned voice is previewed). */
@@ -274,7 +288,11 @@ class SpeechSynthesizer(
             r.run()
         }, "iris-tts")
     }.asCoroutineDispatcher()
-    private var tts: OfflineTts? = null
+    /** 只在 [worker] 线程读写；别的线程要采样率读 [ttsRate]。 */
+    @Volatile private var tts: OfflineTts? = null
+        set(v) { field = v; ttsRate = v?.let { runCatching { it.sampleRate() }.getOrNull() } ?: 24_000 }
+    /** 4.0.0 Beta5：加载时缓存的采样率——别的线程不能直接调原生 sampleRate()（同时释放会崩）。 */
+    @Volatile private var ttsRate = 24_000
     private var loadedPack: VoicePack? = null
     /** 3.2.0: ZONOS3 (llama.cpp, [ZonosNative]) handle while [VoicePack.TTS_ZONOS3] is loaded, else 0. */
     @Volatile private var zonos = 0L
@@ -282,6 +300,9 @@ class SpeechSynthesizer(
     /** 试听时临时模仿的克隆音色（只在这次 prepare 有效）。 */
     @Volatile private var zonosRef: ClonedVoice? = null
     private var zonosVoices: List<String> = emptyList()
+
+    /** 3.7.5：模型现在是否在内存里（本机模型 / ZONOS3 / 导入模型）。 */
+    val isLoaded: Boolean get() = tts != null || zonos != 0L
 
     /** Frees ZONOS3 (TTS worker). */
     private fun releaseZonos() {
@@ -304,7 +325,7 @@ class SpeechSynthesizer(
     fun cardClone(): ClonedVoice? = activeOverride?.clone?.takeIf { it.isNotEmpty() }
         ?.takeIf { store.states.value[VoicePack.TTS_ZONOS3] == PackState.Installed }
         ?.let { clones.get(it) }
-    val sampleRate: Int get() = if (zonos != 0L) zonosRate else tts?.sampleRate() ?: 24_000
+    val sampleRate: Int get() = if (zonos != 0L) zonosRate else ttsRate
 
     /**
      * Only one feature speaks at a time. The voice session, read-aloud and the settings 试听 used
@@ -340,7 +361,7 @@ class SpeechSynthesizer(
         if (override == null && systemSelected()) {
             if (system?.prepare() != true) throw IllegalStateException("没有可用的系统 TTS 引擎，请在系统设置中安装或启用")
             // Free the built-in voice model while the system engine speaks.
-            tts?.release(); tts = null; loadedPack = null; loadedCustom = null
+            tts.also { tts = null }?.release(); loadedPack = null; loadedCustom = null
             releaseZonos()
             usingSystem = true
             return@withContext
@@ -358,8 +379,7 @@ class SpeechSynthesizer(
         if (pack == VoicePack.TTS_ZONOS3) { prepareZonos(); return@withContext }
         releaseZonos()
         if (tts != null && loadedPack == pack && loadedCustom == null) return@withContext
-        tts?.release()
-        tts = null
+        tts.also { tts = null }?.release()
         loadedPack = null
         loadedCustom = null
         val d = store.dir(pack)
@@ -373,6 +393,7 @@ class SpeechSynthesizer(
         }
         try {
         CrashReporter.breadcrumb("加载语音合成 ${pack.id}")
+        voiceComponent(appCtx)
         tts = when (pack) {
             VoicePack.TTS_MELO -> OfflineTts(
             config = OfflineTtsConfig(
@@ -419,7 +440,7 @@ class SpeechSynthesizer(
     /** 3.2.0: loads ZONOS3 (backbone + mmproj) through llama.cpp. Runs on the TTS worker. */
     private fun prepareZonos() {
         if (zonos != 0L && loadedPack == VoicePack.TTS_ZONOS3) return
-        tts?.release(); tts = null; loadedCustom = null
+        tts.also { tts = null }?.release(); loadedCustom = null
         releaseZonos()
         ZonosNative.unavailableReason?.let { throw IllegalStateException(it) }
         val d = store.dir(VoicePack.TTS_ZONOS3)
@@ -442,8 +463,7 @@ class SpeechSynthesizer(
     /** loads an imported sherpa-onnx model (Kokoro / Matcha / VITS) from its detected files. Runs on the TTS worker. */
     private fun prepareCustom(m: InstalledTts) {
         if (tts != null && loadedCustom == m.id) return
-        tts?.release()
-        tts = null
+        tts.also { tts = null }?.release()
         loadedPack = null
         loadedCustom = null
         val sp = m.model.spec
@@ -467,6 +487,7 @@ class SpeechSynthesizer(
                     numThreads = 4, provider = "cpu",
                 )
             }
+            voiceComponent(appCtx)
             val engine = OfflineTts(config = OfflineTtsConfig(model = modelConfig, ruleFsts = fsts, maxNumSentences = 1))
             tts = engine
             loadedCustom = m.id
@@ -521,8 +542,7 @@ class SpeechSynthesizer(
         releaseZonos()
         system?.release()
         usingSystem = false
-        tts?.release()
-        tts = null
+        tts.also { tts = null }?.release()
         loadedPack = null
         loadedCustom = null
     }

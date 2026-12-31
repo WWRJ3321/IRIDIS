@@ -52,10 +52,10 @@ object ScreenDiagnosis {
     /** The line the model reads (null = nothing to say). Advice only: the model decides. */
     fun hint(c: ScreenCheck): String? = when (c.kind) {
         ScreenKind.NORMAL -> null
-        ScreenKind.BLANK -> "提示：界面元素读不到（加载中、游戏/画布或安全页面）。看截图操作；还在加载就 Wait。"
-        ScreenKind.NEEDS_HUMAN -> "提示：此屏需要用户本人处理（${c.cause}）。如果任务要过这一步，用 Take_over / ask_user 交给用户，不要自己填写密码或验证码。"
-        ScreenKind.APP_NOT_RESPONDING -> "提示：系统提示应用无响应（${c.cause}）。点「等待」，或 Back 后重新打开应用。"
-        ScreenKind.APP_CRASHED -> "提示：应用已崩溃（${c.cause}）。关闭对话框后用 Launch 重新打开应用。"
+        ScreenKind.BLANK -> "提示：无可读元素（加载中/画布/安全页），按截图操作；加载中请 Wait。"
+        ScreenKind.NEEDS_HUMAN -> "提示：此屏要用户本人处理（${c.cause}），用 Take_over / ask_user 交给用户，不要自己填密码或验证码。"
+        ScreenKind.APP_NOT_RESPONDING -> "提示：应用无响应（${c.cause}）。点「等待」，或 Back 后重新打开。"
+        ScreenKind.APP_CRASHED -> "提示：应用已崩溃（${c.cause}）。关掉对话框后用 Launch 重新打开。"
     }
 }
 
@@ -77,14 +77,14 @@ class StuckTracker {
             val key = "${pkg.orEmpty()}\u0000${action.text.trim()}"
             val n = (typed[key] ?: 0) + 1
             typed[key] = n
-            if (n >= 3) return "注意：已在这个应用里输入「${action.text.trim().take(30)}」$n 次。如果搜不到，换关键词或换入口；确实没有就结束并如实说明。"
+            if (n >= 3) return "注意：已重复输入「${action.text.trim().take(30)}」$n 次；搜不到请换词/换入口，确无则结束说明。"
         }
         if (guardWarned && warnings >= 2) return GIVE_UP
         return null
     }
 
     companion object {
-        const val GIVE_UP = "注意：已多次卡住。先恢复：Back 返回上一页，或 Home 后 Launch 重新打开应用再试；如果都试过仍做不到，就结束任务（失败）并如实说明原因。"
+        const val GIVE_UP = "注意：多次卡住。请 Back 或 Home+Launch 重试；仍不行则以失败结束并说明原因。"
     }
 }
 
@@ -135,7 +135,7 @@ object FinishCheck {
         checksSoFar < MAX_CHECKS && (lastOk == false || lastChanged == false)
 
     fun note(lastLabel: String): String =
-        "你说任务已完成，但上一步「$lastLabel」失败或画面没有变化。请看当前截图确认：确实完成就再次结束任务（finish / terminate），否则继续操作。"
+        "你说已完成，但上步「$lastLabel」失败或无变化。请看截图确认：确已完成再调 finish/terminate，否则继续。"
 }
 
 /** the foreground app changed although the action was not meant to switch apps (a mis-tap opened something). Pure. */
@@ -146,6 +146,6 @@ object AppJump {
         // Leaving the launcher / notification shade for an app is the normal way in.
         val b = before.lowercase()
         if ("launcher" in b || b.endsWith(".home") || "systemui" in b || b == "android") return null
-        return "注意：前台应用从 $before 变成了 $after。如果这不是任务需要的，用 Back 返回（或 Launch 回到原应用）。"
+        return "注意：前台切至 $after（原 $before）；非预期请 Back 或 Launch 返回。"
     }
 }

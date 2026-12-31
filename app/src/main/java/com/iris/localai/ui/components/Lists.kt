@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -53,7 +50,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
@@ -65,6 +61,7 @@ import com.iris.localai.ui.theme.IrisDimens
 import com.iris.localai.ui.motion.IrisMotion
 import com.iris.localai.ui.theme.IrisRadius
 import com.iris.localai.ui.theme.IrisType
+import com.iris.localai.ui.icons.IrisIcons
 
 /** Inset of section headers above a group (HyperOS: a little inside the card edge). */
 internal val SectionInset = IrisDimens.groupGutter + 14.dp
@@ -251,7 +248,7 @@ fun CheckRow(title: String, selected: Boolean, subtitle: String? = null, onClick
                 enter = if (LocalReduceMotion.current) EnterTransition.None else IrisMotion.popIn(0.4f),
                 exit = if (LocalReduceMotion.current) ExitTransition.None else IrisMotion.popOut(0.4f),
             ) {
-                Icon(Icons.Outlined.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium))
+                Icon(IrisIcons.Check, I18n.s(R.string.chat_f08afd), tint = Iris.colors.accent, modifier = Modifier.size(IrisDimens.iconMedium))
             }
         }
     }
@@ -293,13 +290,22 @@ fun SliderRow(
 }
 
 /**
- * Separator between rows of a group. 1.8.0 (HyperOS): grouped cards have no hairlines, rows are
- * separated by their own padding, so this draws nothing. Kept so call sites stay unchanged; use
- * [HairlineDivider] where a visible line is really wanted.
+ * Separator between rows of a group. 1.8.0 (HyperOS) drew nothing here; 4.0.0 Beta6（U3）：分组卡里的行之间
+ * 画一条极浅的 0.5 dp 发丝线（描边色 [DividerSpec.ALPHA] 透明度），左侧缩进 [start]（默认与行内文字对齐），
+ * 长表单好对齐、又不抢眼。[HairlineDivider] 仍是满色的那条。
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
-fun Divider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPadding) = Unit
+fun Divider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPadding) {
+    val line = Iris.colors.outline
+    Box(modifier.padding(start = start).fillMaxWidth().height(com.iris.localai.ui.theme.IrisStroke.Hairline).background(line.copy(alpha = line.alpha * DividerSpec.ALPHA)))
+}
+
+/** 4.0.0 Beta6（U3）：分组卡内分割线（纯常量，单测）。 */
+object DividerSpec {
+    const val ALPHA = 0.5f
+    /** 行首有图标时的缩进（16 行距 + 20 图标 + 16 间距）。 */
+    const val ICON_INDENT_DP = 52
+}
 
 /**
  * Animated show / hide for a part of a page or group (expand from the top + fade, IrisMotion
@@ -327,7 +333,7 @@ fun AdvancedFold(key: String, title: String = I18n.s(R.string.components_dfac15)
         title, onClick = { open = !open }, role = Role.Button,
         trailing = {
             Icon(
-                androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
+                IrisIcons.ChevronDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
                 tint = Iris.colors.glyph,
                 modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
             )
@@ -350,7 +356,7 @@ fun SectionFold(key: String, title: String, content: @Composable ColumnScope.() 
             title, onClick = { open = !open }, role = Role.Button,
             trailing = {
                 Icon(
-                    androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
+                    IrisIcons.ChevronDown, if (open) I18n.s(R.string.chat_def9e9) else I18n.s(R.string.components_e2edde),
                     tint = Iris.colors.glyph,
                     modifier = Modifier.size(IrisDimens.iconMedium).graphicsLayer { rotationZ = turn },
                 )
@@ -368,7 +374,7 @@ fun HairlineDivider(modifier: Modifier = Modifier, start: Dp = IrisDimens.rowPad
 
 @Composable
 fun Chevron() = Icon(
-    Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+    IrisIcons.ChevronRight, null,
     tint = Iris.colors.glyph, modifier = Modifier.size(IrisDimens.iconMedium),
 )
 

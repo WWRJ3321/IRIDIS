@@ -1,29 +1,107 @@
 name: android
 on: [push, pull_request]
+permissions:
+  contents: read
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        variant: [Full, Lite]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - name: Install SDK components
-        # third_party/mnn/libMNN.a (ci/mnn-out) is built by mnn.yml with NDK r30; linking it with r27c fails
-        # (undefined std::__ndk1::__hash_memory). Build the app with the same r30 via local.properties ndk.path.
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - name: Prepare JVM dependencies
+        id: prepare
+        shell: bash
         run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          NDKV=$("$SDKM" --list 2>/dev/null | grep -o 'ndk;30\.[0-9.]*' | sort -V | tail -1)
-          echo "using $NDKV"; test -n "$NDKV"
-          yes | "$SDKM" "platforms;android-36" "build-tools;35.0.0" "$NDKV" > /dev/null
-          echo "ndk.path=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> local.properties
-      - run: sh scripts/fetch-deps.sh
-      - name: Native engine tests (host, real model)
-        # Hugging Face hiccups must not turn the whole build red; the Gradle unit tests below still gate.
-        continue-on-error: true
+          sh scripts/fetch-deps.sh --jvm
+          mkdir -p build/noNative
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-36" "build-tools;35.0.0"
+          else
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          fi
+      - name: Compile ${{ matrix.variant }}
+        shell: bash
+        run: ./gradlew -Piris.prebuiltNative=build/noNative :app:compile${{ matrix.variant }}DebugKotlin
+      - name: JVM tests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        shell: bash
+        run: ./gradlew -Piris.prebuiltNative=build/noNative :app:test${{ matrix.variant }}DebugUnitTest
+      - name: Android lint
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Linux' }}
+        run: ./gradlew --no-daemon -Piris.prebuiltNative=build/noNative :app:lint${{ matrix.variant }}Debug
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: checks-${{ matrix.os }}-${{ matrix.variant }}
+          path: |
+            app/build/reports/
+            app/build/test-results/
+
+  native-host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare patched llama.cpp
         run: |
           sudo apt-get install -y ninja-build
-          curl -fL --retry 3 --retry-delay 10 -o /tmp/smol.gguf https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
-          sh scripts/host-test.sh /tmp/smol.gguf
-      - run: ./gradlew --no-daemon testFullDebugUnitTest lintFullDebug assembleFullDebug
+          sh scripts/fetch-deps.sh --llama-only
+      - name: Download host test fixture
+        run: curl -fL --retry 3 --retry-delay 10 -o /tmp/smol.gguf https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf
+      - name: Native engine tests
+        run: sh scripts/host-test.sh /tmp/smol.gguf
+
+  apk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: Full
+            flavor: full
+          - variant: Lite
+            flavor: lite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - name: Prepare Android SDK and NDK
+        id: sdk
+        run: |
+          sudo apt-get install -y ninja-build
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDKV="ndk;27.2.12479018"
+          if [ '${{ matrix.variant }}' = Full ]; then
+            NDKV=$("$SDKM" --list | grep -oE 'ndk;30\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+            test -n "$NDKV"
+          fi
+          "$SDKM" "platforms;android-36" "build-tools;35.0.0" "cmake;3.22.1" "$NDKV"
+          echo "ndk.path=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> local.properties
+          echo "NDK=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> "$GITHUB_ENV"
+          echo "revision=${NDKV#ndk;}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: matrix.variant == 'Full'
+        with:
+          path: third_party/mnn
+          key: mnn-arm64-${{ steps.sdk.outputs.revision }}-${{ hashFiles('scripts/mnn-revision', 'scripts/build-mnn-android.sh', 'scripts/mnn-port-patch.py') }}
+      - name: Prepare native dependencies
+        run: |
+          if [ '${{ matrix.variant }}' = Lite ]; then
+            sh scripts/fetch-deps.sh --lite
+          else
+            sh scripts/fetch-deps.sh
+          fi
+      - name: Assemble Android APK
+        run: ./gradlew --no-daemon :app:assemble${{ matrix.variant }}Debug
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: app/build/outputs/apk/full/debug/*.apk }
+        with:
+          name: apk-${{ matrix.flavor }}
+          path: app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
+          if-no-files-found: error

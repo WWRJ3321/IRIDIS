@@ -39,11 +39,11 @@ class InFlightLoad {
      * Runs [block] as a registered load of [key]. A throw (including cancellation) counts as
      * "not loaded" for the waiters and is rethrown to the caller.
      */
-    suspend fun run(key: String, block: suspend () -> Boolean): Boolean {
+    suspend fun run(key: String, block: suspend (Entry) -> Boolean): Boolean {
         val e = begin(key)
         var ok = false
         try {
-            ok = block()
+            ok = block(e)
             return ok
         } finally {
             end(e, ok)

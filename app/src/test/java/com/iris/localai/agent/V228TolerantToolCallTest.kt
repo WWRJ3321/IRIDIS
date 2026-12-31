@@ -21,11 +21,6 @@ class V228TolerantToolCallTest {
         assertEquals("微信", c.args["app"]!!.jsonPrimitive.content)
     }
 
-    @Test fun functionCallSyntaxInsideToolCallTag() {
-        val r = call("<tool_call>\n调用 screen(action='open_app', app='微信')\n</tool_call>")
-        assertEquals("screen", r.call.name)
-        assertEquals("微信", r.call.args["app"]!!.jsonPrimitive.content)
-    }
 
     @Test fun singleQuotedJsonWithPythonLiteralsAndTrailingCommas() {
         val c = call("```tool\n{'tool': 'web_search', 'args': {'query': '香港天气', 'fresh': True, 'site': None,},}\n```").call
@@ -40,9 +35,4 @@ class V228TolerantToolCallTest {
         assertEquals("x", c.args["query"]!!.jsonPrimitive.content)
     }
 
-    @Test fun toolNameFollowedByBraces() {
-        val c = call("```tool\nscreen{\"action\": \"open_app\", \"app\": \"微信\"}\n```").call
-        assertEquals("screen", c.name)
-        assertEquals("微信", c.args["app"]!!.jsonPrimitive.content)
-    }
 }

@@ -12,9 +12,12 @@ object DocText {
 
     fun supported(name: String) = name.substringAfterLast('.', "").lowercase() in EXT
 
-    fun toText(name: String, bytes: ByteArray): String? = runCatching {
+    fun toText(name: String, bytes: ByteArray): String? = extract(name, bytes).text
+
+    /** 4.0.0 Beta7 第9包（A12）：同 [toText]，并标出是否超过 [maxChars] 字只留了前一部分。 */
+    fun extract(name: String, bytes: ByteArray, maxChars: Int = MAX_CHARS): KbFormats.Extracted = runCatching {
         val files = unzip(bytes)
-        if (files.isEmpty()) return null
+        if (files.isEmpty()) return KbFormats.Extracted(null)
         val out = when (name.substringAfterLast('.', "").lowercase()) {
             "docx" -> files["word/document.xml"]?.let { docx(str(it)) }
             "pptx" -> pptx(files)
@@ -22,8 +25,9 @@ object DocText {
             "odt", "ods", "odp" -> files["content.xml"]?.let { odf(str(it)) }
             else -> null
         }
-        tidy(out.orEmpty()).take(MAX_CHARS).ifBlank { null }
-    }.getOrNull()
+        val all = tidy(out.orEmpty())
+        KbFormats.Extracted(KbChunker.prefix(all, maxChars).ifBlank { null }, all.length > maxChars)
+    }.getOrElse { KbFormats.Extracted(null) }
 
     private fun str(b: ByteArray) = b.toString(Charsets.UTF_8).removePrefix("\uFEFF")
 

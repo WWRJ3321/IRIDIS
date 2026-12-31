@@ -34,7 +34,7 @@ class V3050104Test {
 
     @Test fun version() {
         val g = root("app/build.gradle.kts")
-        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"3\\.[567]\\.[0-9]\"").containsMatchIn(g)) // 3.5.2 起版本往上走
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 3050104); assertTrue(Regex("versionName = \"(3\\.[567]\\.[0-9]|4\\.0\\.[0-9])").containsMatchIn(g)) // 3.5.2 起版本往上走
         // 3.5.2 拆分：第 4 包的白话条目挪到 3.5.2（侧栏减负并进 b352_n2）
         val r = UpdateNotes.RELEASES.first { it.version == "3.5.2" }
         assertEquals(5, r.items.size)
@@ -90,7 +90,7 @@ class V3050104Test {
         val header = d.substringAfter("private fun HistoryHeader(").substringBefore("\n}\n")
         // 位置：标题 → 日期 → 回收站按钮
         assertTrue(header.indexOf("R.string.b351_history") < header.indexOf("date()"))
-        assertTrue(header.indexOf("date()") < header.indexOf("Icons.Outlined.DeleteOutline"))
+        assertTrue(header.indexOf("date()") < header.indexOf("IrisIcons.Trash"))
         val ticker = d.substringAfter("private fun DrawerDateTicker(").substringBefore("\n}\n")
         assertTrue(ticker.contains("derivedStateOf") && ticker.contains("DrawerDates.topKey(days, state.firstVisibleItemIndex)"))
         assertTrue(ticker.contains("val k = key ?: return"))           // 没记录不显示
@@ -207,10 +207,10 @@ class V3050104Test {
         assertFalse(fl.contains("IridisBrand.MARK"))
         // 档位滑条、文件卡片本来就取主题色
         assertTrue(src("ui/components/TierSlider.kt").contains("TierSliderStyle.fill(dark, c.accent)"))
-        assertTrue(src("ui/files/CardStackFileView.kt").contains("ArchiveMath.Kind.SYSTEM -> c.accent"))
+        // 4.0.0 Beta1：卡片视图已删
         // 品牌色只留在开屏 / 标志里
         val main = File(file("app/src/main/java").path)
-        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.path.contains("/ui/splash/") }
+        val leaks = main.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && !it.invariantSeparatorsPath.contains("/ui/splash/") && !it.invariantSeparatorsPath.contains("/ui/v4/") /* 4.0.0：V4 开屏也是品牌场景 */ }
             .filter { f -> f.readText().let { it.contains("IridisBrand.MARK") || it.contains("0xFF5B6FF5") } }.map { it.name }.toList()
         assertEquals(emptyList<String>(), leaks)
     }

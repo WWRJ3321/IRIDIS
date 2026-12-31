@@ -15,8 +15,8 @@ object CalculatorTool : AgentTool {
     override val name = "calculator"
     override val label = "计算器"
     override val description = "精确计算数学表达式，算数都交给它"
-    override val promptLine = "calculator(expression): exact math: + - * / % ^ ( ), sqrt sin cos tan log ln abs pow exp, pi e (radians). " +
-        "ALWAYS call it for ANY arithmetic or numeric result instead of computing yourself"
+    override val promptLine = "calculator(expression): exact math (+ - * / % ^ ( ), sqrt sin cos tan log ln abs pow exp, pi e, radians). " +
+        "ALWAYS call it for ANY arithmetic, never compute yourself"
     override val risk = ToolRisk.SAFE
     /** 3.7.1（RJ 12-17 定稿）：保留，默认关。 */
     override val defaultEnabled = false
