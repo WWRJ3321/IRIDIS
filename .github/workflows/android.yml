@@ -86,7 +86,7 @@ jobs:
           echo "ndk.path=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> local.properties
           echo "NDK=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> "$GITHUB_ENV"
           echo "revision=${NDKV#ndk;}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: matrix.variant == 'Full'
         with:
           path: third_party/mnn
