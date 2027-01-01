@@ -62,7 +62,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000202
+        versionCode = 4000203
         versionName = "4.0.2"
 
         ndk { abiFilters += "arm64-v8a" }

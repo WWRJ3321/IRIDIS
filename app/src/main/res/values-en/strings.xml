@@ -3133,4 +3133,5 @@
     <string name="r402_n3">The agent is harder to trick: it ignores instructions hidden in web pages, asks before odd links and downloads, and hands payment pages to you</string>
     <string name="r402_regen_here">Regenerate from here</string>
     <string name="r402_n4">Regenerate any reply, not just the last: tap ⋯ under it and pick \"Regenerate from here\"; the old thread stays as the previous version</string>
+    <string name="r402_n5">Questions sent with pictures or files no longer pull in knowledge-base snippets, so answers stay on the attachment; say \"from my knowledge base\" to use it</string>
 </resources>

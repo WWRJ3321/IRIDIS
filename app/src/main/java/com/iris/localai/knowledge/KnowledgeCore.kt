@@ -676,6 +676,15 @@ object EpubText {
 }
 
 /** 引用知识库 in 对话 mode. */
+/**
+ * 4.0.2（RJ 01-02 反馈）：用户带了图片 / 文件来问（「给这篇文章写读后感」），说的就是附件，
+ * 知识库里碰巧有相近的文档也不该插进来——小模型会跟着知识库写偏。只有明说「知识库 / 我的资料」时才照常检索。纯函数。
+ */
+object KbGate {
+    private val ASK_KB = Regex("知识库|资料库|我的资料|我的笔记|我的文档|我存的|参考资料|knowledge base|my notes|my docs|my files", RegexOption.IGNORE_CASE)
+    fun skip(text: String, hasAttachments: Boolean): Boolean = hasAttachments && !ASK_KB.containsMatchIn(text)
+}
+
 object KbChat {
     /**
      * Snippets for [current] (2.3.2: no search when it has no effective term, e.g. 好的 / 继续).

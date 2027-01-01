@@ -3133,4 +3133,5 @@
     <string name="r402_n3">El agente es más difícil de engañar: ignora instrucciones ocultas en páginas, pregunta antes de enlaces y descargas raros y te deja las páginas de pago</string>
     <string name="r402_regen_here">Regenerar desde aquí</string>
     <string name="r402_n4">También puedes regenerar respuestas intermedias: toca ⋯ debajo y elige «Regenerar desde aquí»; la conversación anterior queda como versión previa</string>
+    <string name="r402_n5">Las preguntas con imágenes o archivos ya no añaden fragmentos de la base de conocimiento; di «según mi base de conocimiento» para usarla</string>
 </resources>

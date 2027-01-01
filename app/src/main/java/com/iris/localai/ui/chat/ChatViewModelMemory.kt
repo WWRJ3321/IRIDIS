@@ -94,6 +94,8 @@ internal suspend fun ChatViewModel.prepareKnowledge(requester: Requester, replyI
     val ui = msgs.indexOfLast { it.role == Role.USER && it.content.isNotBlank() }
     if (ui < 0) return
     val user = msgs[ui]
+    // 4.0.2：带附件来问的，问的就是附件，不插知识库（除非明说要知识库）
+    if (com.iris.localai.knowledge.KbGate.skip(user.content, user.attachments.isNotEmpty())) { synchronized(kbBlocks) { kbBlocks.remove(user.id) }; return }
     val pi = msgs.subList(0, ui).indexOfLast { it.role == Role.USER && it.content.isNotBlank() }
     val prevUser = if (pi >= 0) msgs[pi].content else null
     val prevFiles = if (pi >= 0) msgs.subList(pi + 1, ui).flatMap { KbSource.files(it.kbSources) }.distinct() else emptyList()
