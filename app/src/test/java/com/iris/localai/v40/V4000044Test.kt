@@ -47,7 +47,7 @@ class V4000044Test {
         // 太大 / 读不出 / 渲染进程没了都有提示
         assertTrue(sheet.contains("R.string.b705_run_big") && sheet.contains("R.string.b705_run_fail") && sheet.contains("R.string.b705_run_gone"))
         // 手柄按钮仍只存进小游戏，分享不变
-        assertTrue(sheet.contains("PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game)"))
+        assertTrue(sheet.contains("PressableIcon(IrisIcons.Apps, I18n.s(R.string.b704_game)"))
         assertTrue(sheet.contains("PressableIcon(IrisIcons.Share, I18n.s(R.string.b370_files_share)"))
         val views = src("ui/markdown/RichViews.kt")
         val runner = views.substringAfter("fun HtmlFileRunner(").substringBefore("\n}\n")

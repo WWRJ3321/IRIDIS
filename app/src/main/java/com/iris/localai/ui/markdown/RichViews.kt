@@ -372,7 +372,7 @@ fun HtmlFileRunner(title: String, source: String, onDismiss: () -> Unit, onGone:
                     note ?: title, color = if (note != null) c.textSecondary else c.text, fontSize = IrisFontSize.M,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
-                if (onSaveGame != null) CardAction(IrisIcons.Game, I18n.s(R.string.b704_game)) {
+                if (onSaveGame != null) CardAction(IrisIcons.Apps, I18n.s(R.string.b704_game)) {
                     if (saving) return@CardAction
                     saving = true
                     scope.launch {

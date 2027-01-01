@@ -293,7 +293,7 @@ internal fun StepFileCard(path: String) {
             Text(found?.let { Format.bytes(it.file.length()) } ?: I18n.s(R.string.b704_gone), style = IrisType.rowSummary, color = c.textTertiary, maxLines = 1)
         }
         val f = found
-        if (f != null && html) PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game), size = 40.dp, iconSize = 20.dp) {
+        if (f != null && html) PressableIcon(IrisIcons.Apps, I18n.s(R.string.b704_game), size = 40.dp, iconSize = 20.dp) {
             // 4000049：和「点卡片运行」一样在 IO 线程读、超过 5 MB 不读，不再卡主线程
             scope.launch {
                 when (val r = readRunnable(f.file)) {

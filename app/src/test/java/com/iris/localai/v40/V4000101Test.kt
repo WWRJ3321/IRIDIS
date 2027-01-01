@@ -107,7 +107,7 @@ class V4000101Test {
         assertEquals("4.0.1", UpdateNotes.RELEASES.first().version)
         // 4000103：第 2 条换成智能体网页试运行（新功能）
         assertEquals(1, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FIX).size)
-        assertEquals(1, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FEATURE).size)
+        assertEquals(2, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FEATURE).size)
         assertTrue(UpdateNotes.shouldShow(true, true, "4.0.0-full", "4.0.1-full"))
     }
 }

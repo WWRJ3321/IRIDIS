@@ -108,11 +108,11 @@ class V4000026Test {
     @Test fun icons() {
         val icons = ui("ui/icons/IrisIcons.kt")
         assertTrue(icons.contains("val Gear: ImageVector") && icons.contains("val Game: ImageVector"))
-        assertEquals(118, Regex("by lazy \\{ icon\\(").findAll(icons).count())
+        assertEquals(119, Regex("by lazy \\{ icon\\(").findAll(icons).count())
         assertTrue(icons.contains("M7 7.5h2.9a2.6 2.6 0 1 1 4.2 0H17")) // 新拼图：上凸头 + 左凹口
         assertTrue(ui("ui/chat/HistoryDrawer.kt").contains("SETTINGS -> IrisIcons.Gear"))
         assertTrue(ui("ui/chat/MenuCapsule.kt").contains("SETTINGS -> com.iris.localai.ui.icons.IrisIcons.Gear"))
-        assertTrue(ui("ui/v4/Workshop.kt").contains("icon = IrisIcons.Game"))
+        assertTrue(ui("ui/v4/Workshop.kt").contains("icon = IrisIcons.Apps"))
         assertTrue(ui("ui/imagegen/ImageGenScreen.kt").contains("icon = IrisIcons.Sparkles)"))
         assertTrue(ui("ui/agent/KnowledgePage.kt").contains("IrisMenuItem(I18n.s(R.string.kb232_rename), IrisIcons.Rename)"))
         assertFalse(ui("ui/agent/KnowledgePage.kt").contains("else IrisIcons.Copy,"))

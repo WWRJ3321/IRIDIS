@@ -143,7 +143,7 @@ class V4000049UiTest {
 
     @Test fun saveGameButtonOffMainThread() {
         val s = src("ui/chat/ChatFilesSheet.kt")
-        val btn = s.substringAfter("PressableIcon(IrisIcons.Game, I18n.s(R.string.b704_game)").substringBefore("PressableIcon(IrisIcons.Share")
+        val btn = s.substringAfter("PressableIcon(IrisIcons.Apps, I18n.s(R.string.b704_game)").substringBefore("PressableIcon(IrisIcons.Share")
         assertTrue(btn.contains("scope.launch"))
         assertTrue(btn.contains("readRunnable(f.file)"))
         assertTrue(btn.contains("RunLoad.TooBig ->") && btn.contains("withContext(Dispatchers.IO)"))

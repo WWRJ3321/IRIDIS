@@ -28,20 +28,20 @@ object MiniGames {
     /** 提示词里带回去的旧代码上限（字符），太长就截掉尾部，免得撑爆上下文。 */
     const val MAX_FEEDBACK_CHARS = 24_000
 
-    const val SYSTEM = "你是 IRIS 的网页小游戏作者，为安卓手机写能直接玩的 HTML5 小游戏。\n" +
+    const val SYSTEM = "你是 IRIS 的网页小应用作者，为安卓手机写能直接用的 HTML5 小应用（工具或小游戏，按用户要求）。\n" +
         "# 规则\n" +
         "- 只写一个完整的 HTML 文件：<!DOCTYPE html> 开头、</html> 结尾，CSS 写在 <style>，JS 写在 <script>。\n" +
         "- 不用任何外部资源：不引用 CDN、图片、字体、音频文件，不联网（fetch / XHR / WebSocket 都会被拦截）；图形用 Canvas 或 CSS 画。\n" +
         "- 手机竖屏：<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">，布局随屏幕宽高自适应，不出现横向滚动。\n" +
         "- 触屏操作：用 touchstart / pointerdown 或滑动手势，按钮够大（≥44px）；不依赖键盘和鼠标悬停。\n" +
-        "- 有开始、得分、结束和「再来一局」；不要用 localStorage、alert、prompt。\n" +
-        "- 代码精简，能玩就好，控制在 300 行以内。\n" +
+        "- 游戏要有开始、得分、结束和「再来一局」；工具要能直接输入、结果清楚；不要用 localStorage、alert、prompt。\n" +
+        "- 代码精简，能用就好，控制在 300 行以内。\n" +
         "- 只输出 HTML 代码本身，不要解释，不要分段说明。"
 
-    fun userPrompt(desc: String): String = "做一个小游戏：${desc.trim()}"
+    fun userPrompt(desc: String): String = "做一个小应用：${desc.trim()}"
 
     fun revisePrompt(oldHtml: String, change: String): String =
-        "下面是现在的游戏代码：\n```html\n${clip(oldHtml)}\n```\n按这个要求修改：${change.trim()}\n输出修改后的完整 HTML 文件。"
+        "下面是现在的代码：\n```html\n${clip(oldHtml)}\n```\n按这个要求修改：${change.trim()}\n输出修改后的完整 HTML 文件。"
 
     /** 没写到 </html> 时把已写的部分作为助手回复，再让它接着写（只续一次）。 */
     const val CONTINUE = "上面的代码没写完。从断开的地方直接接着写，不要重复已经写过的内容，不要加解释，一直写到 </html>。"
