@@ -12,6 +12,8 @@ jobs:
         variant: [Full, Lite]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Disable autocrlf
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17, cache: gradle }
@@ -47,6 +49,8 @@ jobs:
   native-host:
     runs-on: ubuntu-24.04
     steps:
+      - name: Disable autocrlf
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - name: Prepare patched llama.cpp
         run: |
@@ -69,6 +73,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
+      - name: Disable autocrlf
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17, cache: gradle }
