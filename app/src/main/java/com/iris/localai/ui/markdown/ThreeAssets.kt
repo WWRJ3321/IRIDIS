@@ -108,17 +108,20 @@ object ThreeAssets {
      * Byte-identical to the three.min.js shipped up to 2.4.0. Null when [module] does not look like the module build.
      */
     fun classicFromModule(module: String): String? {
-        val at = module.lastIndexOf("export{")
-        val end = module.lastIndexOf('}')
-        val hdrEnd = module.indexOf("*/")
+        // Normalize line endings so the generated classic bundle is byte-identical on Windows
+        // (git checkout may turn LF into CRLF) and Linux/macOS.
+        val src = module.replace("\r\n", "\n").replace('\r', '\n')
+        val at = src.lastIndexOf("export{")
+        val end = src.lastIndexOf('}')
+        val hdrEnd = src.indexOf("*/")
         if (at < 0 || end < at || hdrEnd < 0 || hdrEnd > at) return null
-        val header = module.substring(0, minOf(hdrEnd + 3, module.length))
-        val pairs = module.substring(at + "export{".length, end).split(',').filter { it.isNotBlank() }.joinToString(",") { p ->
+        val header = src.substring(0, minOf(hdrEnd + 3, src.length))
+        val pairs = src.substring(at + "export{".length, end).split(',').filter { it.isNotBlank() }.joinToString(",") { p ->
             val parts = p.split(" as ")
             if (parts.size == 2) parts[1].trim() + ":" + parts[0].trim() else p.trim() + ":" + p.trim()
         }
         val g = "(typeof self!=='undefined'?self:globalThis)"
-        return header + "(function(){'use strict';\n" + module.substring(0, at) + "\n;" + g + ".THREE=Object.assign(" + g + ".THREE||{},{" + pairs + "});})();\n"
+        return header + "(function(){'use strict';\n" + src.substring(0, at) + "\n;" + g + ".THREE=Object.assign(" + g + ".THREE||{},{" + pairs + "});})();\n"
     }
 
     @Volatile private var classicCache: java.lang.ref.SoftReference<ByteArray>? = null
