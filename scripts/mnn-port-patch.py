@@ -205,17 +205,17 @@ s = rep(s,
 HOOKS_DECL + '\nnamespace MNN {',
 'llm.cpp hooks decl2')
 s = rep(s,
-'''    mMaskCache.clear();
+'''    mNgramEmbedding.reset();
     initRuntime();''',
-'''    mMaskCache.clear();
+'''    mNgramEmbedding.reset();
     IRIS_STAGE("load:create-runtime");
     initRuntime();
     IRIS_STAGE("load:create-runtime ok");''',
 'llm.cpp stage create-runtime')
 s = rep(s,
-'''    mTokenizer.reset(Tokenizer::createTokenizer(tokenizer_path));''',
+'''    mTokenizer.reset(Tokenizer::createTokenizer(mConfig->resource(tokenizer_path)));''',
 '''    IRIS_STAGE("load:tokenizer");
-    mTokenizer.reset(Tokenizer::createTokenizer(tokenizer_path));
+    mTokenizer.reset(Tokenizer::createTokenizer(mConfig->resource(tokenizer_path)));
     IRIS_STAGE("load:tokenizer done");''',
 'llm.cpp stage tokenizer')
 s = rep(s,
@@ -227,7 +227,7 @@ s = rep(s,
 s = rep(s,
 '''    std::shared_ptr<LlmConfig> config(new LlmConfig(config_path));
     Llm* llm = nullptr;
-    if (config->is_visual() || config->is_audio() || config->has_talker()) {''',
+#ifdef MNN_LLM_DELEGATES''',
 '''    std::shared_ptr<LlmConfig> config(new LlmConfig(config_path));
     IRIS_STAGE("load:read config.json");
     if (irisNoVisual() != 0) {
@@ -237,19 +237,21 @@ s = rep(s,
         IRIS_STAGE("load:visual disabled by app setting");
     }
     Llm* llm = nullptr;
-    if (config->is_visual() || config->is_audio() || config->has_talker()) {''',
+#ifdef MNN_LLM_DELEGATES''',
  'llm.cpp stage createLLM config')
 s = rep(s,
-'''    mRuntimeManager->setExternalFile(weight_path);''',
+'''    WeightStreamingPolicy* experts = nullptr;
+    if (offload) {''',
 '''    IRIS_STAGE("load:load llm.mnn graph");
-    mRuntimeManager->setExternalFile(weight_path);''',
+    WeightStreamingPolicy* experts = nullptr;
+    if (offload) {''',
 'llm.cpp stage graph begin')
 s = rep(s,
-'''    mModule.reset(Module::load(inputNames, outputNames, model_path.c_str(), mRuntimeManager, &module_config));
-    mRuntimeManager->setExternalFile("");''',
+'''    mModule.reset(mConfig->loadModule(inputNames, outputNames, model_path, mRuntimeManager, &module_config,
+                                      weight_path, context));''',
 '''    IRIS_STAGE("load:load llm.mnn weights(map/dq)");
-    mModule.reset(Module::load(inputNames, outputNames, model_path.c_str(), mRuntimeManager, &module_config));
-    mRuntimeManager->setExternalFile("");
+    mModule.reset(mConfig->loadModule(inputNames, outputNames, model_path, mRuntimeManager, &module_config,
+                                      weight_path, context));
     IRIS_STAGE("load:llm.mnn done");''',
 'llm.cpp stage weights')
 wr(p, s)
@@ -355,32 +357,30 @@ wr(p, s)
 p = 'express/module/PipelineModule.cpp'
 s = rd(p)
 s = rep(s,
-'''        std::vector<VARP> tempOutputs = std::get<0>(m)->onForward(tempInputs);
-        if(tempOutputs.size() != std::get<2>(m).size()) {
+'''        std::vector<VARP> tempOutputs = sub.module->onForward(tempInputs);
+        if(tempOutputs.size() != sub.outputSlots.size()) {
             // Execute has error
             return {};
-        }
-        for (int i = 0; i < tempOutputs.size(); ++i) {
-            mStack[std::get<2>(m)[i]] = tempOutputs[i];
-            MNN_ASSERT(nullptr != tempOutputs[i]);
         }''',
-'''        std::vector<VARP> tempOutputs = std::get<0>(m)->onForward(tempInputs);
-        if(tempOutputs.size() != std::get<2>(m).size()) {
+'''        std::vector<VARP> tempOutputs = sub.module->onForward(tempInputs);
+        if(tempOutputs.size() != sub.outputSlots.size()) {
             // Execute has error
             // IRIS 1.8.0: identify the failing sub-module + its input shapes before bailing out.
-            irisLogEmptySubModule(index, tempInputs, (int)tempOutputs.size(), (int)std::get<2>(m).size(), "PipelineModule");
+            irisLogEmptySubModule(index, tempInputs, (int)tempOutputs.size(), (int)sub.outputSlots.size(), "PipelineModule");
             return {};
-        }
-        for (int i = 0; i < tempOutputs.size(); ++i) {
-            // IRIS 1.8.0: a present-but-null output used to pass through and crash later.
+        }''',
+'pipeline guard')  # 4.0.3: MNN 3.6.3 PipelineModule uses sub.module / sub.outputSlots
+s = rep(s,
+'''            mStack[stackOutput] = tempOutputs[i];
+            MNN_ASSERT(nullptr != tempOutputs[i]);''',
+'''            // IRIS 1.8.0: a present-but-null output used to pass through and crash later.
             if (nullptr == tempOutputs[i]) {
-                irisLogEmptySubModule(index, tempInputs, -1, (int)std::get<2>(m).size(), "PipelineModule");
+                irisLogEmptySubModule(index, tempInputs, -1, (int)sub.outputSlots.size(), "PipelineModule");
                 return {};
             }
-            mStack[std::get<2>(m)[i]] = tempOutputs[i];
-            MNN_ASSERT(nullptr != tempOutputs[i]);
-        }''',
-'pipeline guard')
+            mStack[stackOutput] = tempOutputs[i];
+            MNN_ASSERT(nullptr != tempOutputs[i]);''',
+'pipeline null output')
 s = rep(s,
 'std::vector<VARP> PipelineModule::onForward(const std::vector<VARP>& inputs) {',
 '''// IRIS 1.8.0: report the sub-module whose onForward produced empty/null outputs (MoE crash hunt).
