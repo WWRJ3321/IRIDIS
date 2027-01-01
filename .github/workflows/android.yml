@@ -55,7 +55,7 @@ jobs:
       - name: Android lint
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Linux' }}
         run: ./gradlew --no-daemon -Piris.prebuiltNative=build/noNative :app:lint${{ matrix.variant }}Debug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
           name: checks-${{ matrix.os }}-${{ matrix.variant }}
@@ -126,7 +126,7 @@ jobs:
           fi
       - name: Assemble Android APK
         run: ./gradlew --no-daemon :app:assemble${{ matrix.variant }}Debug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: apk-${{ matrix.flavor }}
           path: app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
