@@ -3145,4 +3145,9 @@
     <string name="r400_n7">工坊：教程、跑分和本机信息集中一处，侧边栏监控卡上滑打开</string>
     <string name="r400_n8">点一下自己的消息就能编辑或重发</string>
     <string name="r400_n9">修复一大批问题：记忆和知识库更准，备份恢复更稳，LiteRT 长回复不再闪退</string>
+    <string name="r401_unload_title">卸载模型？</string>
+    <string name="r401_unload_msg">释放内存，模型文件不删。下次发消息要重新加载。</string>
+    <string name="r401_unload_ok">卸载</string>
+    <string name="r401_n1">修复 MNN 模型闪退后回复一直乱码：模型缓存不完整时自动重建</string>
+    <string name="r401_n2">卸载模型前先确认，防止误触</string>
 </resources>

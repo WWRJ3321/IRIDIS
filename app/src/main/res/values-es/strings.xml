@@ -3144,4 +3144,9 @@
     <string name="r400_n7">Taller: guías, pruebas de rendimiento e información del equipo en un solo lugar; desliza hacia arriba la tarjeta de monitor de la barra lateral</string>
     <string name="r400_n8">Toca tu propio mensaje para editarlo o reenviarlo</string>
     <string name="r400_n9">Muchas correcciones: memoria y base de conocimiento más precisas, restauración de copias más estable y sin cierres en respuestas largas de LiteRT</string>
+    <string name="r401_unload_title">¿Descargar el modelo de la memoria?</string>
+    <string name="r401_unload_msg">Libera la memoria; el archivo del modelo se conserva. Se volverá a cargar con tu próximo mensaje.</string>
+    <string name="r401_unload_ok">Descargar</string>
+    <string name="r401_n1">Corregido: los modelos MNN respondían con texto ilegible tras un cierre; ahora la caché incompleta del modelo se reconstruye sola</string>
+    <string name="r401_n2">Ahora se pide confirmación antes de descargar un modelo de la memoria, para evitar toques accidentales</string>
 </resources>

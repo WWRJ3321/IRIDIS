@@ -30,7 +30,7 @@ class V310Test {
     }
 
     @Test fun notes() {
-        assertEquals("4.0.0", UpdateNotes.RELEASES.first().version) // 4.0.0 正式版
+        assertTrue(UpdateNotes.RELEASES.first().version.startsWith("4.0.")) // 4.0.x 正式版
         assertEquals("3.0.1", UpdateNotes.find("3.0.1-full")?.version)
     }
 

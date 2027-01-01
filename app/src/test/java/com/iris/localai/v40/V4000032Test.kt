@@ -48,7 +48,7 @@ class V4000032Test {
     @Test fun release() {
         val g = src("app/build.gradle.kts")
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000032)
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta\\d+)?\"").containsMatchIn(g))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta\\d+)?\"").containsMatchIn(g))
         val keys = listOf("b601_quick_ok", "b601_quick_fail")
         for (k in keys) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
         LANGS.forEach { l -> assertTrue(l, value(l, "b601_quick_fail")!!.contains("%1\$s")) }

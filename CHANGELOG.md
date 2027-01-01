@@ -2,6 +2,10 @@
 
 发布版本记录见 [GitHub Releases](https://github.com/WWRJ3321/IRIDIS/releases)。本文件从开源首个版本开始记录。
 
+## 4.0.1
+
+- 4000101（4.0.1 第1包，issue #45）：MNN 权重 mmap 缓存（cacheDir/mnn/<hash>）加完整性校验 MnnCacheGuard：加载前删自有标记 iris-cache-ok，成功后重写并记下各缓存文件大小；下次加载前目录有文件却无标记（上次加载闪退 / 被杀）或记下的文件缺失、大小不符（系统清缓存 / 截断）→ 整份清掉重建。根因：MNN 见 sync.static 就跳过写权重直接信缓存，缓存不完整时读到空权重，回复一直「HHHH」；旧版 MNN 文件变短时 mmap 返回空指针不检查而闪退（3.7.4 日志 fault 0x0 于 load llm.mnn weights）。聊天顶栏模型菜单与模型页「卸载模型」加确认（r401_unload_*）。更新历史加 4.0.1（r401_n1–n2）。旧测试版本名断言放宽到 4.0.x。V4000101Test。
+
 ## 4.0.0
 
 - 4000056（正式版第3包）：设置页去掉「重看 V4 开屏」（v4i_replay，六语言字符串一并删），V4 开屏仍按版本自动弹一次。V4000056Test。

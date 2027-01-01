@@ -22,7 +22,7 @@ class V4000021Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000021) // 第4包：放宽
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
     }
 
     // 1. 后台运行那一行：已允许就隐藏，回到页面重查

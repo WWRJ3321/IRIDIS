@@ -31,7 +31,7 @@ class V4000025Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000025)
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
     }
 
     // ---- 1 IrisIcons：A 方案全集、线宽 2、无 B 浅色块

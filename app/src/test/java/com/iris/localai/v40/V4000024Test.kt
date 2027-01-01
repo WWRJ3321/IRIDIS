@@ -25,7 +25,7 @@ class V4000024Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000024)
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         for (k in listOf("b408_incog_short")) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }
         assertEquals("无痕", value("values", "b408_incog_short"))
     }

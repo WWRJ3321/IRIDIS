@@ -15,9 +15,10 @@ class V4000055Test {
 
     @Test fun historyMerged() {
         assertFalse(UpdateNotes.RELEASES.any { it.version.startsWith("4.0.0 ") })
-        assertEquals("4.0.0", UpdateNotes.RELEASES[0].version)
-        assertEquals("3.7.8", UpdateNotes.RELEASES[1].version)
-        val r = UpdateNotes.RELEASES[0]
+        val i400 = UpdateNotes.RELEASES.indexOfFirst { it.version == "4.0.0" }
+        assertTrue(i400 >= 0)
+        assertEquals("3.7.8", UpdateNotes.RELEASES[i400 + 1].version)
+        val r = UpdateNotes.RELEASES[i400]
         assertEquals(8, r.of(UpdateNotes.Tag.FEATURE).size)
         assertEquals(1, r.of(UpdateNotes.Tag.FIX).size)
         // 测试版用户升级到正式版照样看到 4.0.0

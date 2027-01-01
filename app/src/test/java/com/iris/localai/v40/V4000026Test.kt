@@ -25,7 +25,7 @@ class V4000026Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000026)
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[5-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[5-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         val keys = listOf("b501_cmp_compat", "b501_cmp_compat_sub", "b501_cmp_import", "b501_cmp_page", "b501_cmp_import_note", "b501_cmp_imported",
             "b501_cmp_unknown", "b501_hot_warn", "b501_unl_title", "b501_unl_limit_msg", "b501_unl_cutoff_msg", "b501_unl_ok")
         for (k in keys) LANGS.forEach { l -> assertFalse("$l $k", value(l, k).isNullOrBlank()) }

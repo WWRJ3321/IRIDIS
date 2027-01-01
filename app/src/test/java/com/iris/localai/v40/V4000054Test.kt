@@ -13,14 +13,14 @@ class V4000054Test {
 
     @Test fun version() {
         val g = File(root, "app/build.gradle.kts").readText()
-        assertTrue(g.contains("versionName = \"4.0.0\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+\"").containsMatchIn(g))
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000054)
         assertEquals("", V4Intro.suffix("4.0.0-full"))
         assertEquals("4.0.0", V4Intro.fullNumber("4.0.0-full"))
     }
 
     @Test fun releaseNotes() {
-        val r = UpdateNotes.RELEASES.first()
+        val r = UpdateNotes.RELEASES.first { it.version == "4.0.0" }
         assertEquals("4.0.0", r.version)
         assertEquals(9, r.items.size)
         assertTrue(r.items.all { it.res != 0 })

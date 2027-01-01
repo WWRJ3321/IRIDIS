@@ -3144,4 +3144,9 @@
     <string name="r400_n7">工房：使い方、ベンチマーク、端末情報を一か所に。サイドバーのモニターカードを上にスワイプ</string>
     <string name="r400_n8">自分のメッセージをタップして編集・再送信</string>
     <string name="r400_n9">多数の修正：記憶とナレッジベースの精度向上、バックアップ復元が安定、LiteRT の長い回答で落ちなくなりました</string>
+    <string name="r401_unload_title">モデルをアンロードしますか？</string>
+    <string name="r401_unload_msg">メモリを解放します。モデルファイルは残ります。次のメッセージで再読み込みします。</string>
+    <string name="r401_unload_ok">アンロード</string>
+    <string name="r401_n1">MNN モデルがクラッシュ後に文字化けし続ける問題を修正：不完全なモデルキャッシュを自動で作り直します</string>
+    <string name="r401_n2">モデルのアンロード前に確認するようにし、誤タップを防止</string>
 </resources>

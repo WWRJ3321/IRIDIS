@@ -42,7 +42,7 @@ class V4000022Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000022) // 第5包：放宽
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         val doc = src("docs/API.md")
         assertTrue(doc.contains("### 工具调用") && doc.contains("tool_calls") && doc.contains("\"tool_calls\""))
         assertFalse(doc.contains("`tools` / `tool_choice`（`tool` 角色消息会被丢弃）"))

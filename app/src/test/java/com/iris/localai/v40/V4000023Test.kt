@@ -19,7 +19,7 @@ class V4000023Test {
 
     @Test fun release() {
         assertTrue(Regex("versionCode = (\\d+)").find(src("app/build.gradle.kts"))!!.groupValues[1].toInt() >= 4000023)
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
     }
 
     @Test fun factorIsOneConstantWithinBounds() {

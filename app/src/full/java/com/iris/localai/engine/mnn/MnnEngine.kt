@@ -130,6 +130,8 @@ class MnnEngine(private val context: Context) : InferenceEngine {
             val threads = config.threads.coerceIn(1, 8)
             val ctx = config.contextLength.coerceIn(com.iris.localai.engine.load.EngineCtx.MNN_MIN, com.iris.localai.engine.load.EngineCtx.MNN_MAX)
             val cacheDir = File(context.cacheDir, "mnn/${model.fileName.hashCode().toUInt().toString(16)}").apply { mkdirs() }
+            // 4.0.1（#45）：上次加载没走完或缓存被删过 → 整份清掉，免得 MNN 信坏缓存一直乱码。
+            if (com.iris.localai.engine.load.MnnCacheGuard.beforeLoad(cacheDir)) Log.w(TAG, "MNN cache was incomplete, cleared: ${cacheDir.name}")
 
             val useGpu = when (config.backend) {
                 Backend.NPU -> throw EngineException("此版本的 MNN 未编入 NPU（QNN）后端")
@@ -190,6 +192,7 @@ class MnnEngine(private val context: Context) : InferenceEngine {
                     throw EngineException(err)
                 }
                 loaded = true
+                runCatching { com.iris.localai.engine.load.MnnCacheGuard.afterLoad(cacheDir) }
                 onCpu = !useGpu
                 loadedThreads = threads
                 live = if (plan != null && !useGpu) LiveChange(

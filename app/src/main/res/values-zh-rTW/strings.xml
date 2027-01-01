@@ -3144,4 +3144,9 @@
     <string name="r400_n7">工坊：教學、跑分和本機資訊集中一處，側邊欄監控卡上滑打開</string>
     <string name="r400_n8">點一下自己的訊息就能編輯或重發</string>
     <string name="r400_n9">修復一大批問題：記憶和知識庫更準，備份還原更穩，LiteRT 長回覆不再閃退</string>
+    <string name="r401_unload_title">卸載模型？</string>
+    <string name="r401_unload_msg">釋放記憶體，模型檔案不刪。下次傳訊息要重新載入。</string>
+    <string name="r401_unload_ok">卸載</string>
+    <string name="r401_n1">修復 MNN 模型閃退後回覆一直亂碼：模型快取不完整時自動重建</string>
+    <string name="r401_n2">卸載模型前先確認，防止誤觸</string>
 </resources>

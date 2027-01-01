@@ -34,6 +34,6 @@ class V4000051Test {
 
     @Test fun releaseNote() {
         val g = File(root, "app/build.gradle.kts").readText()
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta8)?\"").containsMatchIn(g) && Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000051)
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta8)?\"").containsMatchIn(g) && Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000051)
     }
 }

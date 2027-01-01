@@ -308,6 +308,8 @@ private fun ChatScreenContent(
     // 2.0.x: 「记住这条」 dialog for this message (null = closed).
     var remembering by remember { mutableStateOf<ChatMessage?>(null) }
     var deletingMsg by remember { mutableStateOf<ChatMessage?>(null) }
+    // 4.0.1（#45）：卸载模型容易误触 → 先确认。
+    var confirmUnload by remember { mutableStateOf(false) }
     // attachments waiting for the next send (already copied into app storage).
     var pending by vm.pendingState // 3.3.4：状态移到 ViewModel，界面重建不丢待发附件
     /** 2.2 「技能」: references picked for the next message. */
@@ -1114,7 +1116,7 @@ private fun ChatScreenContent(
                     onManage = { modelMenu = false; onOpenModels() },
                     // free the model's memory; disabled while a reply / background run is going.
                     unloadEnabled = !(ui.isGenerating || backgroundRunId != null),
-                    onUnload = { modelMenu = false; vm.unloadModel() },
+                    onUnload = { modelMenu = false; confirmUnload = true },
                     onLiveParams = { modelMenu = false; liveParams = true },
                     speedTier = settings.resourceTier,
                     onSpeedTier = vm::setResourceTier,
@@ -1222,6 +1224,15 @@ private fun ChatScreenContent(
     val memWarn by vm.memWarn.collectAsStateWithLifecycle()
     memWarn?.let { (m, msg) -> MemoryLoadDialog(m, msg, onConfirm = { vm.confirmMemLoad() }, onDismiss = vm::dismissMemWarn) }
 
+    if (confirmUnload) {
+        ConfirmDialog(
+            title = I18n.s(R.string.r401_unload_title),
+            message = I18n.s(R.string.r401_unload_msg),
+            confirmText = I18n.s(R.string.r401_unload_ok),
+            onConfirm = { vm.unloadModel() },
+            onDismiss = { confirmUnload = false },
+        )
+    }
     deletingMsg?.let { m ->
         ConfirmDialog(
             title = I18n.s(R.string.del244_title),

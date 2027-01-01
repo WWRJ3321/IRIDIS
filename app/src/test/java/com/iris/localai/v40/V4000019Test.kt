@@ -42,8 +42,8 @@ class V4000019Test {
     private fun zh(key: String): String? = Regex("<string name=\"$key\">(.*?)</string>").find(src("app/src/main/res/values/strings.xml"))?.groupValues?.get(1)
 
     @Test fun release() {
-        assertTrue(Regex("versionCode = 40000(19|[2-9]\\d)").containsMatchIn(src("app/build.gradle.kts"))) // 第 2 包起 4000020+
-        assertTrue(Regex("versionName = \"4\\.0\\.0( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
+        assertTrue(Regex("versionCode = 400(00(19|[2-9]\\d)|0[1-9]\\d\\d)").containsMatchIn(src("app/build.gradle.kts"))) // 第 2 包起 4000020+
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+( Beta[4-9])?\"").containsMatchIn(src("app/build.gradle.kts")))
         LANGS.forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
             listOf("b404_mg", "b404_mg_small", "b404_dl_more", "b404_tool_kb", "b404_tool_kb_sub").forEach { k -> assertTrue("$l $k", s.contains("name=\"$k\"")) }
