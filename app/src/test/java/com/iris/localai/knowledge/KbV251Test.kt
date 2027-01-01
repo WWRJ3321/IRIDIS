@@ -20,17 +20,17 @@ import java.nio.file.Files
 /** 2.5.1 B: 知识库 tightened (≤ 2 snippets, 0.6 × best, no merge, no carried keywords), cite only injected, hybrid vectors. */
 class KbV251Test {
     @Test fun tightenedConstants() {
-        assertEquals(2, KbPrompt.INJECT_SNIPPETS)
-        assertEquals(2, KbChat.MAX_SNIPPETS)
+        assertEquals(5, KbPrompt.INJECT_SNIPPETS) // 4.0.3 第2包：2 → 5
+        assertEquals(5, KbChat.MAX_SNIPPETS)
         assertEquals(0.6, KbChat.REL_SCORE, 1e-9)
         assertTrue(KbChat.MIN_NORM >= 0.25)
     }
 
     @Test fun injectedIsWhatTheBlockHolds() {
-        val hits = (1..3).map { KbHit("f$it.md", "资料$it", 5.0, 0) }
-        assertEquals(listOf("f1.md", "f2.md"), KbPrompt.injected(hits).map { it.file })
+        val hits = (1..6).map { KbHit("f$it.md", "资料$it", 5.0, 0) }
+        assertEquals((1..5).map { "f$it.md" }, KbPrompt.injected(hits).map { it.file }) // 4.0.3：上限 5
         val block = KbPrompt.inject(hits)
-        assertTrue(block.contains("f2.md")); assertFalse(block.contains("f3.md"))
+        assertTrue(block.contains("f5.md")); assertFalse(block.contains("f6.md"))
         // little room: one snippet only
         assertEquals(1, KbPrompt.injected(hits, KbPrompt.MIN_SNIPPET_CHARS).size)
         assertTrue(KbPrompt.injected(hits, 0).isEmpty())
@@ -59,7 +59,7 @@ class KbV251Test {
         val bm = listOf(KbHit("d1.md", "t1", 3.0, 0, cover = cover), KbHit("d0.md", "t0", 2.0, 0, cover = cover))
         val cos = doubleArrayOf(0.30, 0.80, 0.70, Double.NaN)
         val out = KbVectors.select(chunks, bm, cos, KbEmbedModels.QWEN3_MIN_COS)
-        assertTrue(out.size <= 2)
+        assertTrue(out.size <= KbChat.MAX_SNIPPETS)
         assertEquals("d1.md", out.first().file)        // in both lists
         assertTrue(out.any { it.file == "d0.md" })      // 2.6.1: cosine below the gate but a relevant keyword hit → kept (union)
         assertTrue(KbVectors.select(chunks, emptyList(), doubleArrayOf(0.1, 0.2, 0.3, 0.1), 0.45).isEmpty())

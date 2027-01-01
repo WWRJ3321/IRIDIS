@@ -3135,4 +3135,6 @@
     <string name="r402_regen_here">Ab hier neu erzeugen</string>
     <string name="r402_n4">Auch frühere Antworten lassen sich neu erzeugen: ⋯ darunter → „Ab hier neu erzeugen“; der alte Verlauf bleibt als vorherige Version</string>
     <string name="r402_n5">Fragen mit Bildern oder Dateien ziehen keine Wissensbasis-Ausschnitte mehr heran; sag „aus meiner Wissensbasis“, um sie zu nutzen</string>
+    <string name="r403_n2">Die Wissensbasis zitiert jetzt bis zu 5 Ausschnitte (bisher immer 2), je nach Relevanz</string>
+    <string name="r403_n3">Bei aktiviertem Denken werden Tool-Aufrufe im Denkteil jetzt ausgeführt, statt auf halbem Weg abzubrechen</string>
 </resources>

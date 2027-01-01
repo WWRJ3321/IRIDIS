@@ -445,9 +445,12 @@ object KbSource {
 
 /** What the model reads. Pure. */
 object KbPrompt {
-    /** at most 2 snippets per turn (was 3). */
-    const val INJECT_SNIPPETS = 2
-    const val INJECT_CHARS = 1200
+    /**
+     * 4.0.3 第2包（测试反馈「不管问什么都只引用 2 条、容易漏」）：上限 2 → 5、1200 → 2400 字。
+     * 实际条数仍按相关度自适应（REL_SCORE / relevant），小上下文还受 KbBudget 的 15% 限制。
+     */
+    const val INJECT_SNIPPETS = 5
+    const val INJECT_CHARS = 2400
     const val TOOL_SNIPPETS = 4
     /** 4.0.0 Beta6（M4-a）：search_knowledge 一段（含拼上的相邻段）最多这么多字。 */
     const val TOOL_MERGE_CHARS = 700

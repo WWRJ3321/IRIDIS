@@ -3135,4 +3135,6 @@
     <string name="r402_regen_here">Regenerate from here</string>
     <string name="r402_n4">Regenerate any reply, not just the last: tap ⋯ under it and pick \"Regenerate from here\"; the old thread stays as the previous version</string>
     <string name="r402_n5">Questions sent with pictures or files no longer pull in knowledge-base snippets, so answers stay on the attachment; say \"from my knowledge base\" to use it</string>
+    <string name="r403_n2">The knowledge base now cites up to 5 snippets (was always 2), chosen by relevance</string>
+    <string name="r403_n3">With thinking on, agent tool calls written inside the thinking now run instead of stopping halfway</string>
 </resources>

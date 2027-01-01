@@ -161,7 +161,7 @@ class RecallKbV229Test {
         val m = old.copy(kbSources = listOf(l), createdAt = 1_700_000_000_000L)
         assertEquals(m, json.decodeFromString(ChatMessage.serializer(), json.encodeToString(ChatMessage.serializer(), m)))
         // Voice: half the characters.
-        val hits = listOf(KbHit(contract, "很长".repeat(500), 2.0, 0))
+        val hits = listOf(KbHit(contract, "很长".repeat(1500), 2.0, 0))
         assertTrue(KbPrompt.inject(hits, KbPrompt.INJECT_CHARS / 2).length < KbPrompt.inject(hits).length)
     }
 }

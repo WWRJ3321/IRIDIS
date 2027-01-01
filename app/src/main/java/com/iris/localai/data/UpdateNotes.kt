@@ -23,6 +23,8 @@ object UpdateNotes {
     val RELEASES: List<Release> = listOf(
         // 4.0.3：引擎升级（llama.cpp b13852、MNN 3.6.3）
         Release("4.0.3", listOf(
+            f(R.string.r403_n2, "知识库每次最多引用 5 条（原来固定 2 条），按相关度多少自动决定"),
+            f(R.string.r403_n3, "智能体开着思考时，模型在思考里发起的工具调用会照常执行，不再想到一半就停"),
             f(R.string.r403_n1, "引擎升级：llama.cpp b13852、MNN 3.6.3"),
         )),
         // 4.0.2：安全三条（M7 记忆隔离与高敏信息、A6 外部内容与外发、A7 手机操作支付与发送）

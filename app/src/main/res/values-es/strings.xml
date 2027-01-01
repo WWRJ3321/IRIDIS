@@ -3135,4 +3135,6 @@
     <string name="r402_regen_here">Regenerar desde aquí</string>
     <string name="r402_n4">También puedes regenerar respuestas intermedias: toca ⋯ debajo y elige «Regenerar desde aquí»; la conversación anterior queda como versión previa</string>
     <string name="r402_n5">Las preguntas con imágenes o archivos ya no añaden fragmentos de la base de conocimiento; di «según mi base de conocimiento» para usarla</string>
+    <string name="r403_n2">La base de conocimiento cita hasta 5 fragmentos (antes siempre 2), según la relevancia</string>
+    <string name="r403_n3">Con el razonamiento activo, las llamadas a herramientas dentro del razonamiento se ejecutan en vez de cortarse a medias</string>
 </resources>

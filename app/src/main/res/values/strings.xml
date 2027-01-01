@@ -3136,4 +3136,6 @@
     <string name="r402_regen_here">从这里重新生成</string>
     <string name="r402_n4">中间的回复也能重新生成：点回复下面的 ⋯ 选「从这里重新生成」，原来的对话还在上一个版本里</string>
     <string name="r402_n5">带图片或文件来问时不再插入知识库内容，免得回答跑偏；要用知识库就说「根据我的知识库」</string>
+    <string name="r403_n2">知识库每次最多引用 5 条（原来固定 2 条），按相关度多少自动决定</string>
+    <string name="r403_n3">智能体开着思考时，模型在思考里发起的工具调用会照常执行，不再想到一半就停</string>
 </resources>

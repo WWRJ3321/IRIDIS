@@ -296,6 +296,20 @@ interface AgentCallbacks {
     suspend fun beforeTool(tool: AgentTool, call: ToolCall) {}
 }
 
+/**
+ * 4.0.3：思考没闭合、且思考正文以一次完整的工具调用结尾（流在调用结束处被截停）时取出这次调用。纯函数。
+ * 只认末尾：思考中间草拟过、后面又接着想的，不算。
+ */
+object OpenThinkCall {
+    fun from(raw: String): ParsedReply.Call? {
+        val open = raw.lastIndexOf("<think>", ignoreCase = true)
+        if (open < 0 || raw.lastIndexOf("</think>", ignoreCase = true) > open) return null
+        val inner = raw.substring(open + "<think>".length).trimEnd()
+        if (!(inner.endsWith("</tool_call>") || inner.endsWith("```") || inner.endsWith("}"))) return null
+        return ToolCallParser.parse(inner) as? ParsedReply.Call
+    }
+}
+
 enum class AgentStop { DONE, MAX_STEPS, ERROR, /** 3.6.4：同一工具同样参数反复调用而停下。 */ REPEATED }
 
 data class AgentOutcome(
@@ -381,6 +395,12 @@ class AgentLoop(
             // a call that only appears inside thinking is not run (was callInOpenThink).
             val answer = answerOf(turn.text)
             var parsed = ToolCallParser.fillMainArg(ToolCallParser.parse(answer), userTask)
+            // 4.0.3 第2包（测试反馈「开智能体+思考，想到一半就收了、不吐字」）：思考模型常在 <think> 里直接写调用，
+            // 输出在调用结尾被截停、思考没闭合，以前判成空回答再催一句，任务就断了。调用在思考末尾就照常执行。
+            if (parsed is ParsedReply.Final && answer.isBlank()) OpenThinkCall.from(turn.text)?.let {
+                android.util.Log.w(AGENT_TAG, "call at the end of unfinished thinking: run it")
+                parsed = ToolCallParser.fillMainArg(it, userTask)
+            }
             retryStep?.let { if (parsed !is ParsedReply.Malformed) { update(it.copy(result = "已重试")); retryStep = null } }
             // the user picked a tool (@screen) but the reply skips it — small local models
             // often refuse. Push once; if it still refuses, run `screen` with the user's own words.
