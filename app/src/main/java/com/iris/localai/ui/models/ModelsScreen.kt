@@ -537,8 +537,6 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
     val import by vm.import.collectAsStateWithLifecycle()
     val loadRecords by vm.loadStats.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf<LocalModel?>(null) }
-    // 4.0.1（#45）：卸载模型先确认。
-    var confirmUnload by remember { mutableStateOf(false) }
     var configure by remember { mutableStateOf<LocalModel?>(null) }
     configure?.let { m -> ModelConfigSheet(m, onDismiss = { configure = null }) }
     val reduce = LocalReduceMotion.current
@@ -703,7 +701,7 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
                             SettingsRow(I18n.s(R.string.models_0021bd), subtitle = note, icon = IrisIcons.Info)
                         }
                         Divider()
-                        SettingsRow(I18n.s(R.string.models_a1c951), titleColor = c.danger, enabled = busy == null, onClick = { confirmUnload = true })
+                        SettingsRow(I18n.s(R.string.models_a1c951), titleColor = c.danger, enabled = busy == null, onClick = { vm.unload() })
                     }
                 }
             }
@@ -827,15 +825,6 @@ fun ModelsScreen(onBack: () -> Unit, settingsVm: SettingsViewModel? = null, onOp
         }
     }
 
-    if (confirmUnload) {
-        ConfirmDialog(
-            title = I18n.s(R.string.r401_unload_title),
-            message = I18n.s(R.string.r401_unload_msg),
-            confirmText = I18n.s(R.string.r401_unload_ok),
-            onConfirm = { vm.unload() },
-            onDismiss = { confirmUnload = false },
-        )
-    }
     confirmDelete?.let { m ->
         ModelDeleteDialog(m, onConfirm = { vm.delete(m) }, onDismiss = { confirmDelete = null })
     }

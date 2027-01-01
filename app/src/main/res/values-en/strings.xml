@@ -3144,9 +3144,6 @@
     <string name="r400_n7">Workshop: guides, benchmarks and device info in one place; swipe up on the sidebar monitor card</string>
     <string name="r400_n8">Tap your own message to edit or resend it</string>
     <string name="r400_n9">Lots of fixes: more accurate memory and knowledge base, steadier backup restore, no more crashes on long LiteRT replies</string>
-    <string name="r401_unload_title">Unload the model?</string>
-    <string name="r401_unload_msg">Frees the memory; the model file stays. It will load again on your next message.</string>
-    <string name="r401_unload_ok">Unload</string>
     <string name="r401_n1">Fixed MNN models replying in garbled text after a crash: an incomplete model cache is now rebuilt automatically</string>
-    <string name="r401_n2">Unloading a model now asks first, so a stray tap won\'t do it</string>
+    <string name="r401_n2">The agent now test-runs the web pages it writes and fixes any errors before handing them over</string>
 </resources>

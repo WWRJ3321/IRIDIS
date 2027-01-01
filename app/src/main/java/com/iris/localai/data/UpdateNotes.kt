@@ -21,10 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
-        // 4.0.1（#45）：MNN 闪退后一直乱码 → 缓存不完整自动重建；卸载模型加确认
+        // 4.0.1（#45）：MNN 闪退后一直乱码 → 缓存不完整自动重建；智能体写完网页先试运行（卸载确认已按 RJ 01-01 去掉）
         Release("4.0.1", listOf(
             b(R.string.r401_n1, "修复 MNN 模型闪退后回复一直乱码：模型缓存不完整时自动重建"),
-            b(R.string.r401_n2, "卸载模型前先确认，防止误触"),
+            f(R.string.r401_n2, "智能体写完网页会先试运行，有报错自己修好再交给你"),
         )),
         // 4.0.0 正式版（2027-01-01）：Beta1–Beta8 合并成这一条（RJ 12-31「更新记录整合 4.0.0 并精简」），测试版不再单列
         Release("4.0.0", listOf(

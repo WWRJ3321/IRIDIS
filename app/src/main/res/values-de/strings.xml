@@ -3144,9 +3144,6 @@
     <string name="r400_n7">Werkstatt: Anleitungen, Benchmarks und Geräteinfos an einem Ort; auf der Monitorkarte in der Seitenleiste nach oben wischen</string>
     <string name="r400_n8">Eigene Nachricht antippen, um sie zu bearbeiten oder neu zu senden</string>
     <string name="r400_n9">Viele Fehlerbehebungen: genaueres Gedächtnis und Wissensbasis, stabilere Wiederherstellung, keine Abstürze mehr bei langen LiteRT-Antworten</string>
-    <string name="r401_unload_title">Modell entladen?</string>
-    <string name="r401_unload_msg">Gibt den Speicher frei, die Modelldatei bleibt. Bei der nächsten Nachricht wird es neu geladen.</string>
-    <string name="r401_unload_ok">Entladen</string>
     <string name="r401_n1">Behoben: MNN-Modelle antworteten nach einem Absturz nur noch mit Zeichensalat – ein unvollständiger Modell-Cache wird jetzt automatisch neu erstellt</string>
-    <string name="r401_n2">Vor dem Entladen eines Modells wird jetzt nachgefragt, damit es nicht versehentlich passiert</string>
+    <string name="r401_n2">Der Agent testet geschriebene Webseiten jetzt zuerst und behebt Fehler selbst, bevor er sie übergibt</string>
 </resources>

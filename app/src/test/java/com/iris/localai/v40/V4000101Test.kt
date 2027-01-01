@@ -83,16 +83,18 @@ class V4000101Test {
         assertTrue(after > load)
     }
 
-    @Test fun unloadAsksFirst() {
+    /** 4000102：从内存卸载模型不再确认（RJ 01-01：不删文件，没必要）。 */
+    @Test fun unloadIsDirect() {
         val chat = src("app/src/main/java/com/iris/localai/ui/chat/ChatScreen.kt")
-        assertTrue(chat.contains("onUnload = { modelMenu = false; confirmUnload = true }"))
-        assertTrue(chat.contains("onConfirm = { vm.unloadModel() }"))
+        assertTrue(chat.contains("onUnload = { modelMenu = false; vm.unloadModel() }"))
+        assertFalse(chat.contains("confirmUnload"))
         val models = src("app/src/main/java/com/iris/localai/ui/models/ModelsScreen.kt")
-        assertTrue(models.contains("onClick = { confirmUnload = true })"))
-        assertTrue(models.contains("onConfirm = { vm.unload() }"))
+        assertTrue(models.contains("onClick = { vm.unload() })"))
+        assertFalse(models.contains("confirmUnload"))
         listOf("values", "values-zh-rTW", "values-en", "values-ja", "values-de", "values-es").forEach { l ->
             val s = src("app/src/main/res/$l/strings.xml")
-            listOf("r401_unload_title", "r401_unload_msg", "r401_unload_ok", "r401_n1", "r401_n2").forEach { k ->
+            assertFalse(l, s.contains("r401_unload_"))
+            listOf("r401_n1", "r401_n2").forEach { k ->
                 assertTrue("$l $k", Regex("name=\"$k\">[^<]+<").containsMatchIn(s))
             }
         }
@@ -103,7 +105,9 @@ class V4000101Test {
         assertTrue(g.contains("versionName = \"4.0.1\""))
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000101)
         assertEquals("4.0.1", UpdateNotes.RELEASES.first().version)
-        assertEquals(2, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FIX).size)
+        // 4000103：第 2 条换成智能体网页试运行（新功能）
+        assertEquals(1, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FIX).size)
+        assertEquals(1, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FEATURE).size)
         assertTrue(UpdateNotes.shouldShow(true, true, "4.0.0-full", "4.0.1-full"))
     }
 }
