@@ -20,15 +20,15 @@ class V332Test {
 
     @Test fun llamaPinAndHexagonSameRelease() {
         val deps = root("scripts/fetch-deps.sh")
-        assertTrue(deps.contains("LLAMA_COMMIT=\"88405c1afe4557e6e90e078650d94d61a3a568aa\""))
+        assertTrue(deps.contains("LLAMA_COMMIT=\"9bee005774b5366bc7c2c1202785b70b9169ec28\""))
         val htp = root("scripts/build-llama-htp.sh")
-        assertTrue(htp.contains("REL=b13171")) // 3.6.2: b12939 → b13171
+        assertTrue(htp.contains("REL=b13852"))
         // since b12939 the host builds the skel name from the "libggml-htp-v" prefix; the rename must cover it
         assertTrue(htp.contains("libiris-htp-v\\x00"))
         assertTrue(htp.contains("llvm-nm"))
         // prebuilt-assets/ is not in git; checked only where the CI output was unpacked
         File("prebuilt-assets/htp/VERSION").let { if (it.exists()) it else File("../prebuilt-assets/htp/VERSION") }
-            .takeIf { it.exists() }?.let { assertEquals("b13171", it.readText().trim()) }
+            .takeIf { it.exists() }?.let { assertEquals("b13852", it.readText().trim()) }
     }
 
     @Test fun minicpm5NativeCall() {

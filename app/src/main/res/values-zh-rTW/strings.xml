@@ -3128,6 +3128,7 @@
     <string name="r402_mem_incognito">無痕對話不寫入長期記憶，退出無痕後再說「記住：…」</string>
     <string name="r402_mcp_redirect">MCP 伺服器要求跳轉到 %1$s，為防權杖被帶走已攔截；請在設定裡直接填新位址</string>
     <string name="r402_mcp_origin">MCP 伺服器給的訊息位址不在同一站點，為防權杖外洩已拒絕連線</string>
+    <string name="r403_n1">引擎升級：llama.cpp b13852、MNN 3.6.3</string>
     <string name="r402_n1">無痕對話不再讀寫長期記憶，角色扮演裡的話也不會被記成現實</string>
     <string name="r402_n2">身分證、銀行卡、驗證碼、密碼和金鑰不會被記進記憶，手機操作要輸入這些時先問你</string>
     <string name="r402_n3">智慧體更防騙：網頁裡藏的指令不照做，可疑連結和下載先問你；手機操作遇到支付頁交給你</string>

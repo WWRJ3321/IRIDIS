@@ -3128,6 +3128,7 @@
     <string name="r402_mem_incognito">Inkognito-Chats schreiben nichts ins Langzeitgedächtnis. Sag „merk dir: …“, wenn du Inkognito verlassen hast.</string>
     <string name="r402_mcp_redirect">Der MCP-Server leitet auf %1$s um; blockiert, damit dein Token nicht woanders landet. Trag die neue Adresse in den Einstellungen ein.</string>
     <string name="r402_mcp_origin">Der Nachrichten-Endpunkt des MCP-Servers liegt auf einer anderen Seite; abgelehnt, damit dein Token nicht abfließt.</string>
+    <string name="r403_n1">Engine-Upgrade: llama.cpp b13852, MNN 3.6.3</string>
     <string name="r402_n1">Inkognito-Chats lesen und schreiben kein Langzeitgedächtnis mehr, Rollenspielsätze werden nicht als Fakten gespeichert</string>
     <string name="r402_n2">Ausweis- und Kartennummern, Codes, Passwörter und Schlüssel landen nie im Gedächtnis; die Handysteuerung fragt vor dem Eintippen</string>
     <string name="r402_n3">Der Agent ist schwerer zu täuschen: versteckte Anweisungen in Webseiten werden ignoriert, seltsame Links und Downloads erst erfragt, Zahlungsseiten übernimmst du</string>

@@ -21,6 +21,10 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.3：引擎升级（llama.cpp b13852、MNN 3.6.3）
+        Release("4.0.3", listOf(
+            f(R.string.r403_n1, "引擎升级：llama.cpp b13852、MNN 3.6.3"),
+        )),
         // 4.0.2：安全三条（M7 记忆隔离与高敏信息、A6 外部内容与外发、A7 手机操作支付与发送）
         Release("4.0.2", listOf(
             b(R.string.r402_n1, "无痕对话不再读写长期记忆，角色扮演里的话也不会被记成现实"),

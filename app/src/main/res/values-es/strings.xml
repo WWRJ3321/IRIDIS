@@ -3128,6 +3128,7 @@
     <string name="r402_mem_incognito">Los chats de incógnito no escriben en la memoria a largo plazo. Di «recuerda: …» al salir del modo incógnito.</string>
     <string name="r402_mcp_redirect">El servidor MCP redirige a %1$s; bloqueado para que tu token no se envíe a otro sitio. Pon la nueva dirección en Ajustes.</string>
     <string name="r402_mcp_origin">El punto de mensajes del servidor MCP está en otro sitio; rechazado para que tu token no se filtre.</string>
+    <string name="r403_n1">Motores actualizados: llama.cpp b13852, MNN 3.6.3</string>
     <string name="r402_n1">Los chats de incógnito ya no leen ni escriben la memoria a largo plazo, y lo dicho en un rol no se guarda como hecho</string>
     <string name="r402_n2">Números de DNI y de tarjeta, códigos, contraseñas y claves nunca se guardan en la memoria; el control del móvil pregunta antes de escribirlos</string>
     <string name="r402_n3">El agente es más difícil de engañar: ignora instrucciones ocultas en páginas, pregunta antes de enlaces y descargas raros y te deja las páginas de pago</string>
