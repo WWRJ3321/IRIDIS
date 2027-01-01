@@ -1,4 +1,6 @@
 * text=auto
+*.js   text eol=lf
+*.mjs  text eol=lf
 *.kt text eol=lf
 *.kts text eol=lf
 *.java text eol=lf

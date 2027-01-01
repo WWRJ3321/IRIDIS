@@ -6,12 +6,16 @@ on:
     branches: ['mnn/**']
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   mnn:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tools (NDK r30)
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
