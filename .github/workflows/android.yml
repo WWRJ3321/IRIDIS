@@ -28,10 +28,10 @@ jobs:
     steps:
       - name: Disable autocrlf
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Prepare JVM dependencies
@@ -55,7 +55,7 @@ jobs:
       - name: Android lint
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Linux' }}
         run: ./gradlew --no-daemon -Piris.prebuiltNative=build/noNative :app:lint${{ matrix.variant }}Debug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
           name: checks-${{ matrix.os }}-${{ matrix.variant }}
@@ -68,7 +68,7 @@ jobs:
     steps:
       - name: Disable autocrlf
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Prepare patched llama.cpp
         run: |
           sudo apt-get install -y ninja-build
@@ -92,10 +92,10 @@ jobs:
     steps:
       - name: Disable autocrlf
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Prepare Android SDK and NDK
@@ -112,7 +112,7 @@ jobs:
           echo "ndk.path=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> local.properties
           echo "NDK=$ANDROID_HOME/ndk/${NDKV#ndk;}" >> "$GITHUB_ENV"
           echo "revision=${NDKV#ndk;}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         if: matrix.variant == 'Full'
         with:
           path: third_party/mnn
@@ -126,7 +126,7 @@ jobs:
           fi
       - name: Assemble Android APK
         run: ./gradlew --no-daemon :app:assemble${{ matrix.variant }}Debug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: apk-${{ matrix.flavor }}
           path: app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
