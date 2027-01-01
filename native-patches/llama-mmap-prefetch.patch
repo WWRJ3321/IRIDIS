@@ -1,5 +1,5 @@
 diff --git a/ggml/include/ggml-cpu.h b/ggml/include/ggml-cpu.h
-index dc6453c6eaa16667f720f987659ad42d03a403a2..5c4c40ad092c03650b6e425d08c586d2a5188e0b 100644
+index dc6453c..5c4c40a 100644
 --- a/ggml/include/ggml-cpu.h
 +++ b/ggml/include/ggml-cpu.h
 @@ -140,6 +140,12 @@ extern "C" {
@@ -16,7 +16,7 @@ index dc6453c6eaa16667f720f987659ad42d03a403a2..5c4c40ad092c03650b6e425d08c586d2
      GGML_BACKEND_API void ggml_cpu_fp32_to_i32 (const float *,     int32_t *, int64_t);
      GGML_BACKEND_API void ggml_cpu_fp32_to_fp16(const float *, ggml_fp16_t *, int64_t);
 diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
-index 2dcb345ae7ac9bb1ba68a41dd44c5b6b9d7afdb0..c6c4f0d16b7d5e44def568ffeeb0bc7ce6be02b8 100644
+index b9f67ba..1375f19 100644
 --- a/ggml/src/ggml-cpu/ggml-cpu.c
 +++ b/ggml/src/ggml-cpu/ggml-cpu.c
 @@ -204,6 +204,10 @@ typedef void * thread_ret_t;
@@ -30,7 +30,7 @@ index 2dcb345ae7ac9bb1ba68a41dd44c5b6b9d7afdb0..c6c4f0d16b7d5e44def568ffeeb0bc7c
  typedef pthread_t ggml_thread_t;
  
  #define GGML_THREADPOOL_N_THREADS_MASK (0xffffU)
-@@ -1690,6 +1694,40 @@ static void ggml_compute_forward_mul_mat_id_scale(
+@@ -1730,6 +1734,40 @@ static void ggml_compute_forward_mul_mat_id_scale(
      }
  }
  
@@ -71,7 +71,7 @@ index 2dcb345ae7ac9bb1ba68a41dd44c5b6b9d7afdb0..c6c4f0d16b7d5e44def568ffeeb0bc7c
  static void ggml_compute_forward_mul_mat_id(
          const struct ggml_compute_params * params,
                struct ggml_tensor * dst) {
-@@ -1809,6 +1847,8 @@ static void ggml_compute_forward_mul_mat_id(
+@@ -1853,6 +1891,8 @@ static void ggml_compute_forward_mul_mat_id(
                  matrix_row_counts[i02] += 1;
              }
          }
@@ -81,10 +81,10 @@ index 2dcb345ae7ac9bb1ba68a41dd44c5b6b9d7afdb0..c6c4f0d16b7d5e44def568ffeeb0bc7c
  
      // reset current_chunk
 diff --git a/include/llama.h b/include/llama.h
-index fd6a9cab2ea0f73d32b2b1be4e498e902eda657b..0ebbf5b1ee02b9a7bbc3dbc96b075fcd5dcf21b5 100644
+index df02cad..f19f189 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -579,6 +579,30 @@ extern "C" {
+@@ -593,6 +593,30 @@ extern "C" {
      LLAMA_API size_t llama_max_parallel_sequences(void);
      LLAMA_API size_t llama_max_tensor_buft_overrides(void);
  
@@ -116,7 +116,7 @@ index fd6a9cab2ea0f73d32b2b1be4e498e902eda657b..0ebbf5b1ee02b9a7bbc3dbc96b075fcd
      LLAMA_API bool llama_supports_mlock      (void);
      LLAMA_API bool llama_supports_gpu_offload(void);
 diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
-index 5db4ae7bdf854f23db95c334a0a1be09007fc859..e333f07fed6f853df6bac191cceff9c4f79d97fa 100644
+index 9ce7ffb..fdf3210 100644
 --- a/src/llama-graph.cpp
 +++ b/src/llama-graph.cpp
 @@ -5,6 +5,7 @@
@@ -127,7 +127,7 @@ index 5db4ae7bdf854f23db95c334a0a1be09007fc859..e333f07fed6f853df6bac191cceff9c4
  #include "llama-moe-slot.h"
  #include "llama-sampler.h"
  
-@@ -2610,6 +2611,62 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+@@ -2724,6 +2725,62 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
      const llama_moe_cache_lookup cache = (moe_cache == nullptr || selected_experts_mm != nullptr) ? llama_moe_cache_lookup{} :
          moe_cache->build_lookup(*this, { il, up_exps, gate_exps, down_exps, gate_up_exps, weight_before_ffn, up_exps_b || gate_exps_b || gate_up_exps_b }, selected_experts);
  
@@ -191,7 +191,7 @@ index 5db4ae7bdf854f23db95c334a0a1be09007fc859..e333f07fed6f853df6bac191cceff9c4
  
      // ── A2：把 MoE 拆成两段，让「已驻留专家」的计算盖住「缺失专家」的读取 ──
 diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
-index 5f158b6af8c026509c4334411bfce415b8745336..081333d2ae57fbc7b1e44f28100938cbe3943238 100644
+index 5f158b6..081333d 100644
 --- a/src/llama-mmap.cpp
 +++ b/src/llama-mmap.cpp
 @@ -1,6 +1,7 @@
@@ -450,7 +450,7 @@ index 5f158b6af8c026509c4334411bfce415b8745336..081333d2ae57fbc7b1e44f28100938cb
  #if defined(__linux__) || defined(__APPLE__) || (defined(_WIN32) && _WIN32_WINNT >= 0x602)
      if (mr.empty()) {
 diff --git a/src/llama-mmap.h b/src/llama-mmap.h
-index 6f2645ead2f28fb1baf172fa85556f3dec369cf2..580df5295f96bb4046738faf574c736ff153bd5e 100644
+index 6f2645e..580df52 100644
 --- a/src/llama-mmap.h
 +++ b/src/llama-mmap.h
 @@ -89,3 +89,18 @@ using llama_memory_ranges = std::vector<llama_memory_range>;
@@ -473,10 +473,10 @@ index 6f2645ead2f28fb1baf172fa85556f3dec369cf2..580df5295f96bb4046738faf574c736f
 +void llama_moe_prefetch_get_stats(uint64_t * out, int n, bool reset);
 +void llama_moe_prefetch_op(struct ggml_tensor * dst, int ith, int nth, void * userdata);
 diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
-index c00f92fb8cc63684e9a2da0f71a001db09074dc9..36620376f31e753e21209735a1ab357b2ba52042 100644
+index 6eb8210..dbdbb5b 100644
 --- a/src/llama-model-loader.cpp
 +++ b/src/llama-model-loader.cpp
-@@ -1398,7 +1398,10 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+@@ -1405,7 +1405,10 @@ struct ggml_tensor * llama_model_loader::create_tensor(
              for (const auto * overrides = tensor_buft_overrides; overrides->pattern != nullptr; ++overrides) {
                  std::regex pattern(overrides->pattern);
                  if (std::regex_search(tensor_name, pattern)) {
@@ -489,20 +489,20 @@ index c00f92fb8cc63684e9a2da0f71a001db09074dc9..36620376f31e753e21209735a1ab357b
                          buft = select_weight_buft(hparams, t_meta, scale_meta, op, buft_list_cpu);
                          if (use_mmap) {
 diff --git a/src/llama-model.cpp b/src/llama-model.cpp
-index 8f33bc97904176a8354c40072dc18697cc868e8b..d718c56010843fa5d8681198c793360dcbcea6c9 100644
+index ca53b13..1577cab 100644
 --- a/src/llama-model.cpp
 +++ b/src/llama-model.cpp
-@@ -2110,7 +2110,7 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
- 
-     load_prec_policy(ml);
- 
--    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
-+    ml.init_mappings(llama_mmap_get_prefetch(), use_mlock ? &pimpl->mlock_mmaps : nullptr); // IRIDIS patch
+@@ -2157,6 +2157,8 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+         ggml_backend_dev_memory(cpu_dev, &free, &total);
+         prefetch = !has_host_exps && (total == 0 || ml.n_bytes - ml.lazy.n_bytes() <= total);
+     }
++    // IRIDIS patch: the app switch can turn prefetch off; upstream heuristic still applies when on
++    prefetch = prefetch && llama_mmap_get_prefetch();
+     ml.init_mappings(prefetch, use_mlock ? &pimpl->mlock_mmaps : nullptr);
      pimpl->mappings.reserve(ml.mappings.size());
  
-     // create the backend buffers
 diff --git a/src/llama.cpp b/src/llama.cpp
-index cee6a7dc4428efc1146b075d1cb118de22ef1b58..7608f64c727bcd1029c173ecdafc8a3682bc4c97 100644
+index cee6a7d..7608f64 100644
 --- a/src/llama.cpp
 +++ b/src/llama.cpp
 @@ -87,6 +87,22 @@ size_t llama_max_devices(void) {

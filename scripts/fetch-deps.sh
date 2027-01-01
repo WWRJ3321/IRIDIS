@@ -16,7 +16,7 @@ case "${1:-}" in
 esac
 
 LLAMA_REPO="https://github.com/ggml-org/llama.cpp"
-LLAMA_COMMIT="88405c1afe4557e6e90e078650d94d61a3a568aa"  # b13171 (tag), 2026-12-11 (3.6.2; b12939 = 0df4073 since 3.2.5: MiniCPM5 MoE / minicpm5_moe from b12847; v1.1.0 = 1715275 before)
+LLAMA_COMMIT="9bee005774b5366bc7c2c1202785b70b9169ec28"  # b13852 (tag) (4.0.3; b13171 = 88405c1 from 3.6.2; b12939 = 0df4073 since 3.2.5: MiniCPM5 MoE / minicpm5_moe from b12847; v1.1.0 = 1715275 before)
 
 SHERPA_VERSION="1.13.8"
 SHERPA_SHA256="b22c3fc1b6a45666d28892bb2f7694beeb77a8362d7ebd77c1a5431ec9435471"
