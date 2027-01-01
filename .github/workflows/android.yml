@@ -2,12 +2,10 @@ name: android
 on:
   push:
     paths-ignore:
-      - '**.md'
-      - 'docs/**'
+      - 'docs/**/*.md'
   pull_request:
     paths-ignore:
-      - '**.md'
-      - 'docs/**'
+      - 'docs/**/*.md'
   workflow_dispatch:
 permissions:
   contents: read
