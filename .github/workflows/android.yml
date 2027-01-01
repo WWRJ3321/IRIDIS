@@ -34,7 +34,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties', 'gradle/libs.versions.toml') }}
       - name: Prepare JVM dependencies
         id: prepare
         shell: bash
@@ -99,7 +98,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties', 'gradle/libs.versions.toml') }}
       - name: Prepare Android SDK and NDK
         id: sdk
         run: |
