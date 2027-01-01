@@ -56,7 +56,7 @@ jobs:
           grep -c iris-sched-host-overlap-pr33496 prebuilt-native/arm64-v8a/libiris_llama.so || echo "note: marker not kept in libiris_llama.so (hidden + gc-sections); patch is still compiled in"
       - name: Verify MiniCPM5 LCO support (vc340) is in the binaries
         run: |
-NM=$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)/llvm-nm
+          NM=$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)/llvm-nm
           # iris_engine.cpp exports iris_les_lco_support only when native-patches/llama-les-lco.patch is applied
           for f in prebuilt-native/arm64-v8a/libiris_llama.so prebuilt-assets/htp/libiris_lhtp.so; do
             "$NM" -D --defined-only "$f" | grep -w iris_les_lco_support || { echo "::error::$f lacks iris_les_lco_support"; exit 1; }
