@@ -6,6 +6,10 @@ on:
     branches: ['mnn/**']
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   mnn:
     runs-on: ubuntu-24.04

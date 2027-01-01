@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   compat:
     runs-on: ubuntu-24.04
@@ -52,7 +56,7 @@ jobs:
         run: |
           BIN="$(ls -d "$NDK"/toolchains/llvm/prebuilt/*/bin | head -1)"
           f=compat-out/libiris_llama_compat.so
-          "$BIN/llvm-readelf" -d "$f" | grep SONAME
+          "$BIN/llvm-readelf" -d "$f" | grep SONAME || { echo "::error::$f lacks SONAME"; exit 1; }
           "$BIN/llvm-nm" -D --defined-only "$f" | grep -w iris_les_lco_support || { echo "::error::lacks iris_les_lco_support"; exit 1; }
           n=$("$BIN/llvm-objdump" -d --mattr=+i8mm "$f" | grep -cE '\s(smmla|ummla|usmmla|usdot|sudot)\s' || true)
           echo "i8mm instructions: $n"; test "$n" = 0

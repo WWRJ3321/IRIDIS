@@ -1,7 +1,20 @@
 name: android
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -11,6 +24,7 @@ jobs:
         os: [ubuntu-24.04, windows-latest]
         variant: [Full, Lite]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - name: Disable autocrlf
         run: git config --global core.autocrlf false
@@ -20,7 +34,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties') }}
+          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties', 'gradle/libs.versions.toml') }}
       - name: Prepare JVM dependencies
         id: prepare
         shell: bash
@@ -85,7 +99,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties') }}
+          cache-key: gradle-${{ runner.os }}-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle*', '**/settings.gradle*', '**/gradle.properties', 'gradle/libs.versions.toml') }}
       - name: Prepare Android SDK and NDK
         id: sdk
         run: |
