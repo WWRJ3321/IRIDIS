@@ -59,6 +59,7 @@ import com.iris.localai.knowledge.KbBlock
 import com.iris.localai.memory.MemoryCommand
 import com.iris.localai.memory.MemoryItem
 import com.iris.localai.memory.MemoryMerge
+import com.iris.localai.memory.MemoryScope
 import com.iris.localai.memory.MemorySuggest
 import com.iris.localai.memory.MemoryTarget
 import com.iris.localai.service.GenerationMonitor
@@ -786,7 +787,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     // ------------------------------------------------------------------ 1.10.0 compaction + memory
 
     internal fun memoryInjectFor(agentMode: Boolean): Boolean =
-        c.agent.memorySettings.current.inject(agentMode) && !c.agent.memoryDocs.isEmpty()
+        c.agent.memorySettings.current.inject(agentMode) && !c.agent.memoryDocs.isEmpty() && !incognitoNow()
+
+    /** 4.0.2（安全 M7）：屏幕上的对话正在无痕——不读、不写长期记忆，知识库也不记引用次数。 */
+    internal fun incognitoNow(): Boolean = IncognitoRule.blocksSave(conversation.value.id, incognitoId.value)
+
+    /** 4.0.2（M7）：这次回复能不能改长期记忆（无痕、角色卡对话不写，免得把台词记成现实）。 */
+    internal fun memoryWritable(): Boolean = MemoryScope.writable(incognitoNow(), conversation.value.characterId)
 
     internal fun contextTokensFor(ready: EngineState.Ready?): Int =
         ready?.details?.contextLength?.takeIf { it > 0 } ?: c.engine.effective(ready?.model).contextLength

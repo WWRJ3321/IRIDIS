@@ -62,8 +62,8 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000104
-        versionName = "4.0.1"
+        versionCode = 4000201
+        versionName = "4.0.2"
 
         ndk { abiFilters += "arm64-v8a" }
         if (prebuiltNative == null) externalNativeBuild {

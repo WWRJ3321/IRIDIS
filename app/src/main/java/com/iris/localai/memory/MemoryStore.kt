@@ -211,8 +211,10 @@ class MemoryStore(private val dir: File) {
 
     fun update(id: String, text: String, kind: MemoryItem.Kind, now: Long = System.currentTimeMillis()): ItemsEdit = editItems { items ->
         val t = MemoryCommand.entryFrom(text)
+        val pii = PiiGuard.find(t)
         when {
             t.isEmpty() -> ItemsEdit.Err("content is empty")
+            pii != null -> ItemsEdit.Err(PiiGuard.refusal(pii))
             items.none { it.id == id } -> ItemsEdit.Err("no such entry")
             else -> ItemsEdit.Ok(items.map { if (it.id == id) it.copy(text = t, kind = kind, updatedAt = now) else it }, "updated")
         }

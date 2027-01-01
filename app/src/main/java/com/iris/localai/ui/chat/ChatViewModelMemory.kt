@@ -107,7 +107,7 @@ internal suspend fun ChatViewModel.prepareKnowledge(requester: Requester, replyI
     // cite / label only the snippets that actually go into the block (KbPrompt.injected), not every hit.
     val hits = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         KbPrompt.injected(KbChat.hits(kb, user.content, prevUser, prevFiles, maxChars, exclude), maxChars)
-            .also { h -> if (h.isNotEmpty()) runCatching { kb.cite(h.map { it.file }) } }
+            .also { h -> if (h.isNotEmpty() && !incognitoNow()) runCatching { kb.cite(h.map { it.file }) } }
     }
     synchronized(kbBlocks) {
         if (hits.isEmpty()) kbBlocks.remove(user.id)
@@ -173,6 +173,7 @@ internal fun ChatViewModel.compactIfNeeded(agentMode: Boolean, ready: EngineStat
 
 internal fun ChatViewModel.saveMemoryItem(entry: String, kind: MemoryItem.Kind, target: MemoryTarget): String {
     if (!c.agent.memorySettings.current.enabled) return MemoryCommand.DISABLED
+    if (incognitoNow()) return MemoryCommand.INCOGNITO // 4.0.2（M7）
     val r = runCatching { c.agent.memoryDocs.store.add(entry, kind, MemoryItem.Source.USER) }
         .getOrElse { ItemsEdit.Err(it.message ?: "write failed") }
     if (r is ItemsEdit.Ok) {
@@ -190,6 +191,7 @@ internal fun ChatViewModel.suggestMemory(convId: String, replyId: String) {
     val ms = c.agent.memorySettings.current
     if (!ms.enabled || !ms.suggest) return
     if (IncognitoRule.blocksSave(convId, incognitoId.value)) return // 3.6.4：无痕不落盘记忆建议
+    if (!memoryWritable()) return // 4.0.2（M7）：角色卡对话不提议记住（台词不是现实）
     val conv = conversation.value
     if (conv.id != convId) return
     val idx = conv.messages.indexOfFirst { it.id == replyId }

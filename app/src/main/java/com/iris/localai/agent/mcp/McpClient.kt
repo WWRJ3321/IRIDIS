@@ -150,6 +150,7 @@ class McpClient(
     private class HttpStatus(val code: Int, val body: String) : IOException("HTTP $code") {
         fun describe() = when (code) {
             401, 403 -> I18n.s(R.string.agent_240203, code)
+            in 300..399 -> I18n.s(R.string.r402_mcp_redirect, body.ifBlank { "?" }.take(120))
             404 -> I18n.s(R.string.agent_38047b)
             else -> "HTTP $code" + body.take(120).takeIf { it.isNotBlank() }?.let { I18n.s(R.string.agent_ae5443, it) }.orEmpty()
         }
@@ -160,7 +161,8 @@ class McpClient(
         c.requestMethod = method
         c.connectTimeout = connectTimeoutMs
         c.readTimeout = readTimeoutMs
-        c.instanceFollowRedirects = true
+        // 4.0.2（安全 A6）：不自动跳转——跳到别的站会把请求头里的令牌一起带过去；要跳转时报错让用户改地址
+        c.instanceFollowRedirects = false
         c.setRequestProperty("User-Agent", "IRIDIS-MCP/$clientVersion")
         headers.forEach { (k, v) -> if (McpHeaders.valid(k, v)) c.setRequestProperty(k, v) }
         protocol?.let { c.setRequestProperty("MCP-Protocol-Version", it) }
@@ -178,6 +180,7 @@ class McpClient(
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
             c.getHeaderField("Mcp-Session-Id")?.takeIf { it.isNotBlank() }?.let { sessionId = it }
+            if (code in 300..399) throw HttpStatus(code, c.getHeaderField("Location").orEmpty())
             if (code !in 200..299) throw HttpStatus(code, runCatching { c.errorStream?.use { readCapped(it.reader()) } }.getOrNull().orEmpty())
             if (id == null) return JsonRpc.Message(null, null, null, null)
             val type = c.contentType.orEmpty().lowercase()
@@ -213,7 +216,7 @@ class McpClient(
         c.setRequestProperty("Accept", "text/event-stream")
         c.readTimeout = 0 // long-lived stream; per-request timeouts are on the futures
         val code = c.responseCode
-        if (code !in 200..299) { c.disconnect(); throw McpException(HttpStatus(code, "").describe()) }
+        if (code !in 200..299) { val loc = if (code in 300..399) c.getHeaderField("Location").orEmpty() else ""; c.disconnect(); throw McpException(HttpStatus(code, loc).describe()) }
         if (!c.contentType.orEmpty().lowercase().contains("text/event-stream")) { c.disconnect(); throw McpException(I18n.s(R.string.agent_64a237)) }
         sseConn = c
         val endpoint = CompletableFuture<String>()
@@ -226,7 +229,10 @@ class McpClient(
                         val n = r.read(buf)
                         if (n < 0) break
                         for (ev in parser.feed(String(buf, 0, n))) when (ev.event) {
-                            "endpoint" -> endpoint.complete(resolve(url, ev.data.trim()))
+                            "endpoint" -> resolve(url, ev.data.trim()).let { e ->
+                                // 4.0.2（A6）：endpoint 必须和服务器同源，否则令牌会被发到别处
+                                if (sameOrigin(url, e)) endpoint.complete(e) else endpoint.completeExceptionally(IOException(I18n.s(R.string.r402_mcp_origin)))
+                            }
                             "message" -> JsonRpc.parse(ev.data).filter { it.isResponse }.forEach { m -> pending.remove(m.id)?.complete(m) }
                         }
                     }
@@ -269,7 +275,7 @@ class McpClient(
         try {
             c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val code = c.responseCode
-            if (code !in 200..299) throw HttpStatus(code, "")
+            if (code !in 200..299) throw HttpStatus(code, if (code in 300..399) c.getHeaderField("Location").orEmpty() else "")
         } finally { c.disconnect() }
     }
 
@@ -283,6 +289,13 @@ class McpClient(
         }
 
         fun resolve(base: String, ref: String): String = runCatching { URI(base).resolve(ref).toString() }.getOrDefault(ref)
+
+        /** 4.0.2（A6）：协议、主机、端口都相同。纯函数。 */
+        fun sameOrigin(a: String, b: String): Boolean = runCatching {
+            val x = URI(a); val y = URI(b)
+            fun port(u: URI) = if (u.port >= 0) u.port else when (u.scheme?.lowercase()) { "https" -> 443; "http" -> 80; else -> -1 }
+            x.scheme.equals(y.scheme, true) && x.host.equals(y.host, true) && port(x) == port(y)
+        }.getOrDefault(false)
 
         fun describe(t: Throwable?): String = when (t) {
             null -> I18n.s(R.string.agent_0745fc)

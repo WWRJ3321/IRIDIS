@@ -133,6 +133,8 @@ class ToolEnv(
 ) {
     /** 3.7.1 第二包：这次任务里每个文件被 read 了几次（同一个 ToolEnv = 同一次回复），用来提示读到哪了。 */
     internal val reads: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()
+    /** 4.0.2（安全 A6）：这次回复已经读进过外部内容（网页、MCP、屏幕）。 */
+    @Volatile var untrusted: Boolean = false
 }
 
 /** one stand-alone model call (no chat history), used by process_file. */

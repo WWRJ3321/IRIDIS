@@ -138,7 +138,7 @@ class V3050201Test {
         assertTrue(ui.contains("bentoColors()") && ui.contains("AccentFill.onWhite("))
         assertTrue(ui.contains("tween(MenuCapsule.OPEN_MS") && ui.contains("tween(MenuCapsule.CLOSE_MS")) // 4.0.0 Beta4 第6包：180ms 减速展开 / 120ms 加速收起
         // 无痕：两道保存口都挡；切走 / 新对话 / 删除先丢弃；有内容时提示
-        assertEquals(2, Regex("IncognitoRule\\.blocksSave\\(").findAll(vm).count())
+        assertEquals(3, Regex("IncognitoRule\\.blocksSave\\(").findAll(vm).count())
         assertTrue(vm.contains("if (leaveIncognito { newChat() }) return"))
         assertTrue(vm.contains("if (id != incognitoId.value && leaveIncognito { open(id) }) return"))
         assertTrue(vm.contains("if (id == incognitoId.value) { leaveIncognito(quiet = true) {}; return@launch }"))

@@ -540,11 +540,13 @@ class AgentContainer(context: Context) {
     private val downloader = SafeWebDownloader()
 
     /** Tool environment of one agent reply in [conversationId]. */
-    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList(), outputTokens: Int = 900, vision: Boolean = false): ToolEnv = ToolEnv(
+    fun env(conversationId: String, exclude: Set<String>, llm: ChunkLlm? = null, chunkTokens: Int = 1200, enabledTools: List<AgentTool> = emptyList(), outputTokens: Int = 900, vision: Boolean = false,
+        /** 4.0.2（M7）：无痕 / 角色卡对话——memory 工具不可用。 */
+        memoryOff: Boolean = false): ToolEnv = ToolEnv(
         sandbox, undo, fetcher = fetcher, outputTokens = outputTokens,
         history = history?.let { HistorySearchAdapter(it) },
-        memory = memoryDocs.takeIf { memorySettings.current.enabled },
-        memoryOn = { memorySettings.current.enabled },
+        memory = memoryDocs.takeIf { memorySettings.current.enabled && !memoryOff },
+        memoryOn = { memorySettings.current.enabled && !memoryOff },
         conversationId = conversationId, recallExclude = exclude,
         external = externalFiles(),
         accessHint = accessHint(),

@@ -131,7 +131,8 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
     val voiceStream = voiceOut?.let { AgentVoiceStream(it) }
     val prefix = if (details?.thinkingPrefilled == true && !disableThinking) "<think>" else ""
     val history = c.agent.history
-    val memoryOn = c.agent.memorySettings.current.enabled
+    // 4.0.2（M7）：无痕 / 角色卡对话里智能体没有 memory 工具
+    val memoryOn = c.agent.memorySettings.current.enabled && memoryWritable()
     // r5：对话模式里的手机指令只带 [only] 里的工具（phone），其余工具说明不进提示。
     // 4.0.0 Beta6（A2-a）：临时工具（phone）从旧工具表补上，不再被过滤成空；MCP 工具按上下文长度限量。
     val tools = TurnAgent.tools(AgentTools.forTurn(AgentTools.enabled(ag, history != null, memoryOn, c.agent.knowledge.nonEmptyCached() && c.settings.current.knowledgeInChat, c.agent.imageGenOnCached(), agentMcpCap()), only), { it.name }, ag.agentMode, only)
@@ -325,7 +326,7 @@ internal suspend fun ChatViewModel.runAgentReply(reply: ChatMessage, voiceOut: (
             permissionOf = { t -> c.agent.settings.current.permission(t) },
             env = c.agent.env(convId, setOfNotNull(conversation.value.messages.lastOrNull { it.role == Role.USER }?.id, reply.id),
                 llm = chunkLlm, chunkTokens = chunkIn, enabledTools = tools, outputTokens = AgentOutput.toolTokens(ctxTokens),
-                vision = details?.supportsVision == true),
+                vision = details?.supportsVision == true, memoryOff = !memoryOn),
             callbacks = callbacks, maxSteps = ag.stepLimit,
             contextBudget = budget,
             answerOf = { ThinkParser.parse(it, expectThinking = prefix.isNotEmpty()).answer },

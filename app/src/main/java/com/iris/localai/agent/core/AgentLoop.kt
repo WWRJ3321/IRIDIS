@@ -243,7 +243,7 @@ object AgentPrompt {
 
 
     fun toolResponse(name: String, r: ToolResult): String =
-        "<tool_response>\n{\"tool\": \"$name\", \"ok\": ${r.ok}}\n${r.output}\n</tool_response>"
+        "<tool_response>\n{\"tool\": \"$name\", \"ok\": ${r.ok}}\n${UntrustedText.wrap(name, r.output)}\n</tool_response>"
 
 fun retryHint(error: String): String =
         "<tool_response>\n格式错误($error)。按系统格式输出1个合法双引号JSON调用，或直接文字答。\n</tool_response>"
@@ -569,6 +569,8 @@ class AgentLoop(
                             android.util.Log.i(AGENT_TAG, "step $calls: tool=${call.name} ok=${result.ok} ${System.currentTimeMillis() - stepStart}ms")
                             if (result.ok && tool.risk in CHANGES) callbacks.onWorkspaceChanged()
                             if (result.ok && call.name in WebVerify.WRITE_NAMES) noteWebWrite(call.args, webWritten)
+                            // 4.0.2（A6）：读过外部内容后，web 的外发类调用要先问
+                            if (result.ok && UntrustedText.isExternal(call.name)) env.untrusted = true
                             if (result.ok && tool.risk == ToolRisk.MEMORY) callbacks.onMemoryChanged()
                         }
                     }

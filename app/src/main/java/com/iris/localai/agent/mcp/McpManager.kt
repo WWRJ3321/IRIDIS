@@ -183,7 +183,7 @@ class McpTool(
         if (manager.isAllowed(server.id)) Permission.ALLOW else Permission.ASK
 
     override fun run(args: JsonObject, env: ToolEnv): ToolResult {
-        manager.allowForSession(server.id)
+        // 4.0.2（安全 A6）：「允许一次」只放行这一次（以前会顺手放行整个服务器到本次会话结束）；「总是允许」仍走 onAlwaysAllowCall
         val r = try {
             manager.call(server, info.name, McpSchema.unflatten(args, info.schemaJson()))
         } catch (e: Exception) {

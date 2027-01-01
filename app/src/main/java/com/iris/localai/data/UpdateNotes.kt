@@ -21,6 +21,12 @@ object UpdateNotes {
     private fun b(res: Int, t: String) = Item(Tag.FIX, t, res)
 
     val RELEASES: List<Release> = listOf(
+        // 4.0.2：安全三条（M7 记忆隔离与高敏信息、A6 外部内容与外发、A7 手机操作支付与发送）
+        Release("4.0.2", listOf(
+            b(R.string.r402_n1, "无痕对话不再读写长期记忆，角色扮演里的话也不会被记成现实"),
+            b(R.string.r402_n2, "身份证、银行卡、验证码、密码和密钥不会被记进记忆，手机操作要输入这些时先问你"),
+            b(R.string.r402_n3, "智能体更防骗：网页里藏的指令不照做，可疑链接和下载先问你；手机操作遇到支付页交给你"),
+        )),
         // 4.0.1（#45）：MNN 闪退后一直乱码 → 缓存不完整自动重建；智能体写完网页先试运行（卸载确认已按 RJ 01-01 去掉）
         Release("4.0.1", listOf(
             b(R.string.r401_n1, "修复 MNN 模型闪退后回复一直乱码：模型缓存不完整时自动重建"),

@@ -3148,4 +3148,10 @@
     <string name="r401_n1">修复 MNN 模型闪退后回复一直乱码：模型缓存不完整时自动重建</string>
     <string name="r401_n2">智能体写完网页会先试运行，有报错自己修好再交给你</string>
     <string name="r401_n3">工坊「小游戏」改名「小应用」，工具和游戏都能存</string>
+    <string name="r402_mem_incognito">无痕对话不写入长期记忆，退出无痕后再说「记住：…」</string>
+    <string name="r402_mcp_redirect">MCP 服务器要求跳转到 %1$s，为防令牌被带走已拦截；请在设置里直接填新地址</string>
+    <string name="r402_mcp_origin">MCP 服务器给的消息地址不在同一站点，为防令牌外泄已拒绝连接</string>
+    <string name="r402_n1">无痕对话不再读写长期记忆，角色扮演里的话也不会被记成现实</string>
+    <string name="r402_n2">身份证、银行卡、验证码、密码和密钥不会被记进记忆，手机操作要输入这些时先问你</string>
+    <string name="r402_n3">智能体更防骗：网页里藏的指令不照做，可疑链接和下载先问你；手机操作遇到支付页交给你</string>
 </resources>

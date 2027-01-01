@@ -41,6 +41,7 @@ object MemorySuggest {
             val s = check(m.value) ?: continue
             if (MemoryMerge.isDup(items, s.text)) continue
             if (MemoryMerge.key(s.text) in ignored) continue
+            if (PiiGuard.find(s.text) != null) continue // 4.0.2（M7）：高敏信息不提议记住
             return listOf(s)
         }
         return emptyList()

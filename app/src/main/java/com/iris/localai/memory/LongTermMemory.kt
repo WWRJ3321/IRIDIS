@@ -100,6 +100,8 @@ object MemoryOps {
         val e = clean(entry)
         if (e.isEmpty()) return ItemsEdit.Err("content is empty")
         if (e.length > ENTRY_MAX) return ItemsEdit.Err("entry too long (${e.length} chars, max $ENTRY_MAX); keep it to one short fact")
+        // 4.0.2（M7）：身份证、银行卡、验证码、密码、密钥一律不进记忆
+        PiiGuard.find(e)?.let { return ItemsEdit.Err(PiiGuard.refusal(it)) }
         return when (val m = MemoryMerge.merge(items, MemoryItem(text = e, kind = kind, source = source, createdAt = now), now)) {
             is MemoryMerge.Duplicate -> ItemsEdit.Err("already saved: nothing changed")
             is MemoryMerge.Replaced -> ItemsEdit.Ok(m.items, "replaced outdated entry \"${m.old.text.take(60)}\" (${countMsg(m.items.size, max)})", replaced = m.old.text)
@@ -288,6 +290,8 @@ object MemoryCommand {
     }
 
     val DISABLED: String get() = I18n.s(R.string.mem27e_off)
+    /** 4.0.2（M7）：无痕对话里不写长期记忆。 */
+    val INCOGNITO: String get() = I18n.s(R.string.r402_mem_incognito)
 
     /** 「关于你」/「记住的事」 in the UI language. */
     fun targetLabel(target: MemoryTarget): String = when (target) {

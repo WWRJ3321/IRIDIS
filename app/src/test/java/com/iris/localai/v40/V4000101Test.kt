@@ -102,12 +102,12 @@ class V4000101Test {
 
     @Test fun versionAndNotes() {
         val g = src("app/build.gradle.kts")
-        assertTrue(g.contains("versionName = \"4.0.1\""))
+        assertTrue(Regex("versionName = \"4\\.0\\.\\d+\"").containsMatchIn(g))
         assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 4000101)
-        assertEquals("4.0.1", UpdateNotes.RELEASES.first().version)
+        val r401 = UpdateNotes.RELEASES.first { it.version == "4.0.1" }
         // 4000103：第 2 条换成智能体网页试运行（新功能）
-        assertEquals(1, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FIX).size)
-        assertEquals(2, UpdateNotes.RELEASES.first().of(UpdateNotes.Tag.FEATURE).size)
+        assertEquals(1, r401.of(UpdateNotes.Tag.FIX).size)
+        assertEquals(2, r401.of(UpdateNotes.Tag.FEATURE).size)
         assertTrue(UpdateNotes.shouldShow(true, true, "4.0.0-full", "4.0.1-full"))
     }
 }

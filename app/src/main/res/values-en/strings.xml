@@ -3147,4 +3147,10 @@
     <string name="r401_n1">Fixed MNN models replying in garbled text after a crash: an incomplete model cache is now rebuilt automatically</string>
     <string name="r401_n2">The agent now test-runs the web pages it writes and fixes any errors before handing them over</string>
     <string name="r401_n3">Workshop \"Mini games\" is now \"Mini apps\", for tools as well as games</string>
+    <string name="r402_mem_incognito">Incognito chats don\'t write to long-term memory. Say \"remember: …\" after leaving incognito.</string>
+    <string name="r402_mcp_redirect">The MCP server redirected to %1$s; blocked so your token isn\'t sent elsewhere. Enter the new address in settings.</string>
+    <string name="r402_mcp_origin">The MCP server\'s message endpoint is on a different site; refused so your token isn\'t leaked.</string>
+    <string name="r402_n1">Incognito chats no longer read or write long-term memory, and role-play lines aren\'t remembered as facts</string>
+    <string name="r402_n2">ID and bank card numbers, codes, passwords and keys are never saved to memory; phone control asks before typing them</string>
+    <string name="r402_n3">The agent is harder to trick: it ignores instructions hidden in web pages, asks before odd links and downloads, and hands payment pages to you</string>
 </resources>

@@ -567,6 +567,17 @@ object WebTool : SuspendTool {
     override val defaultPermission: Permission = Permission.ALLOW
     const val MAX_DOWNLOAD = 200L * 1024 * 1024
 
+    /**
+     * 4.0.2（安全 A6）：读过外部内容以后，下载文件、或打开带大段参数的链接要先问用户——
+     * 网页里藏的指令可能让模型把记忆 / 文件内容拼进网址发出去。普通搜索和短链接照旧直接跑。
+     */
+    override fun permissionFor(args: JsonObject, base: Permission, env: ToolEnv): Permission {
+        if (base != Permission.ALLOW || !env.untrusted) return base
+        if (saveArg(args) != null) return Permission.ASK
+        val url = Args.str(args, "url", "link", "href")?.trim()?.takeIf { it.isNotEmpty() } ?: return base
+        return if (UntrustedText.looksLikeExfil(url)) Permission.ASK else base
+    }
+
     fun saveArg(args: JsonObject): String? {
         val s = Args.str(args, "save", "save_as", "saveas", "download", "save_to", "dest", "destination")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return when (s.lowercase()) { "false", "0", "no" -> null; "true", "1", "yes" -> "downloads/"; else -> s }
