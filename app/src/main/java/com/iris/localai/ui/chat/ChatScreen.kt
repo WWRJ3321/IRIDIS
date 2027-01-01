@@ -727,7 +727,7 @@ private fun ChatScreenContent(
                                         isLast = m.id == lastAssistantId,
                                         expectThinking = ui.supportsThinking && ui.deepThinking,
                                         speaking = speakingId == m.id,
-                                        onRegenerate = vm::regenerate,
+                                        onRegenerate = { vm.regenerateAt(m.id) }, // 4.0.2（#43）：中间的回复也能重新生成
                                         onSpeak = { vm.speak(m.id) },
                                         onStopSpeaking = vm::stopSpeaking,
                                         streamText = { streamState.value?.takeIf { it.id == m.id }?.text },

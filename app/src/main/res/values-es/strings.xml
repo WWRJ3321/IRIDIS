@@ -730,7 +730,6 @@
     <string name="agent_882d2c">%1$s fragmentos · citado %2$s veces</string>
     <string name="agent_321562">%1$s / %2$s archivos añadidos (se omitieron los demasiado grandes o ilegibles)</string>
     <string name="agent_b271e4">Índice</string>
-    <string name="agent_eb0217">Releer todos los archivos (normalmente no hace falta: los cambios se actualizan solos)\n</string>
     <string name="agent_883acf">¿Eliminar «%1$s»?</string>
     <string name="agent_0ec9ea">Más</string>
     <string name="agent_ae4ece">Servicios MCP</string>
@@ -878,15 +877,10 @@
     <string name="chat_bcf4c8">Memoria\u0020</string>
     <string name="chat_4cb9bb">GPU %1$s%% (dispositivo)</string>
     <string name="files_b4991b">No se puede leer esta carpeta</string>
-    <string name="files_c4c4af">\u0020elementos</string>
     <string name="files_1d93c3">Abrir con otra app</string>
     <string name="files_c31f48">Compartir</string>
-    <string name="files_226b09">Tipo</string>
     <string name="files_58f966">Tamaño</string>
-    <string name="files_1303e6">Modificado</string>
-    <string name="files_4f35e8">Ruta</string>
     <string name="files_645dbc">Vista previa</string>
-    <string name="files_d7098f">Abrir</string>
     <string name="files_9f2ce6">Abrir en otra app</string>
     <string name="files_096449">Vista</string>
     <string name="files_8a8b89">Sistema</string>
@@ -913,8 +907,6 @@
     <string name="imagegen_153fa6">Seleccionar</string>
     <string name="imagegen_86048b">Quitar</string>
     <string name="imagegen_c8339f">Tamaño</string>
-    <string name="imagegen_b8656e">En uso:\u0020</string>
-    <string name="imagegen_62227c">Se usará:\u0020</string>
     <string name="imagegen_28f942">(No descargado)</string>
     <string name="imagegen_1563a6">Paso %1$s/%2$s</string>
     <string name="imagegen_e8561b">Guardado en Galería/Pictures/IRIDIS</string>
@@ -992,7 +984,6 @@
     <string name="models_dfd0cd">Longitud</string>
     <string name="models_2c1185">El modelo NPU está fijado en %1$s tokens al compilarse</string>
     <string name="models_422a72">Longitud máxima de salida</string>
-    <string name="models_528fa3">Muestreo, rendimiento y caché</string>
     <string name="models_42ac9b">Muestreo</string>
     <string name="models_c3318e">Rendimiento</string>
     <string name="models_aadb83">Hilos</string>
@@ -1535,8 +1526,6 @@
     <string name="data_7d4f8f">El Qwen3.5 más potente, necesita mucha RAM</string>
     <string name="data_e0fccf">El Gemma más potente, necesita 16 GB de RAM</string>
     <string name="data_7c8f8e">Modelo chino ligero</string>
-    <string name="data_eec245">Generación anterior, el más rápido, para gama baja</string>
-    <string name="data_9b89f0">Generación anterior, ligero para el día a día</string>
     <string name="data_9026cb">Estilo realista general, 512×512</string>
     <string name="data_7c306e">Reconocimiento de voz</string>
     <string name="data_8df05e">Traducción sin conexión %1$s</string>
@@ -2026,7 +2015,6 @@
     <string name="mem27e_off">La memoria a largo plazo está desactivada; no se guardó nada</string>
     <string name="mem27e_user">Sobre ti</string>
     <string name="mem27e_memory">Recordado</string>
-    <string name="mem27e_saved">Recordado: %1$s (%2$s; se usará en los chats nuevos)</string>
     <string name="mem27e_updated">Actualizado: %1$s (antes: %2$s)</string>
     <string name="mem27e_dup">Ya estaba recordado: %1$s</string>
     <string name="mem27e_full">La memoria está llena (máx. %1$d). Borra algunas en la lista primero</string>
@@ -2083,7 +2071,6 @@
     <string name="v272_cfg_failed">Error al importar: %1$s</string>
     <string name="v272_cfg_bad">No es un archivo de ajustes de IRIDIS</string>
     <string name="v272_cfg_confirm">De IRIDIS %1$s (%2$s), %3$d tarjetas. Importar sobrescribe los ajustes actuales y reemplaza las tarjetas con el mismo nombre.</string>
-    <string name="v272_kb_truncated">Solo los primeros %1$d0k caracteres · %2$d fragmentos</string>
     <string name="v272_kb_toolarge">%1$d archivos superan el límite de tamaño y no se indexaron: %2$s</string>
     <string name="v272_kb_skip_title">Algunos archivos no se importaron</string>
     <string name="v272_kb_skip_big">%1$s: supera el límite de %2$d MB</string>
@@ -2181,8 +2168,6 @@
     <string name="v31_fl_ov_copy">Copiar</string>
     <string name="v31_fl_ov_copied">Copiado</string>
     <string name="r5_ig_arrange">Ordenar</string>
-    <string name="r5_ig_quality">Calidad</string>
-    <string name="r5_ig_negative">Negativo</string>
     <string name="b4_gs_download">Descargar %1$s · %2$s</string>
     <string name="b4_gs_downloading">Descargando %1$s</string>
     <string name="b4_gs_retry">Reintentar</string>
@@ -2402,7 +2387,6 @@
     <string name="b340_n3">Corregido: al añadir una imagen de referencia, la app podía cerrarse al tocar Generar.</string>
     <string name="b340_n4">Si el sistema cierra la app varias veces por falta de memoria, el error ya no aparece en cada inicio ni el modelo se vuelve a cargar solo.</string>
     <string name="b340_n5">Las notificaciones en segundo plano de descargas, respuestas e imágenes son más estables; las tareas muy cortas ya no cierran la app.</string>
-    <string name="v333_vl_purpose">Ve imágenes, piensa antes</string>
     <string name="v333_moe_cpu_default">Activado, ahorra memoria</string>
     <string name="b333_n1">Recomendados reorganizados: una tarjeta por modelo, cambia entre Q4_0, Q4_K_M, MNN o la versión oficial; nuevo Qwen3-VL, que razona con imágenes.</string>
     <string name="b333_n2">Los modelos MoE cargan expertos bajo demanda por defecto, con 8 expertos activos, para ahorrar memoria.</string>
@@ -2423,9 +2407,6 @@
     <string name="rm336_add">Añadir</string>
     <string name="rm336_add_title">Añadir modelo externo</string>
     <string name="rm336_edit_title">Editar modelo externo</string>
-    <string name="rm336_name">Nombre</string>
-    <string name="rm336_base">Dirección (Base URL)</string>
-    <string name="rm336_key">Clave (API Key)</string>
     <string name="rm336_key_keep">Vacío = sin cambios</string>
     <string name="rm336_model">Nombre del modelo</string>
     <string name="rm336_fetch">Obtener lista</string>
@@ -2893,7 +2874,6 @@
     <string name="b402_ws_bench">Benchmark</string>
     <string name="b402_ws_bench_sub">Mide lo rápido que va el modelo actual en este teléfono</string>
     <string name="b402_ws_me">Sobre ti</string>
-    <string name="b402_ws_device">Este teléfono</string>
     <string name="b402_ws_device_sub">RAM %1$s · libre %2$s · batería %3$s</string>
     <string name="b402_ws_model">Modelo actual</string>
     <string name="b402_ws_none">Sin cargar</string>
@@ -2918,7 +2898,6 @@
     <string name="b402_ws_f2p">Cuéntame una historia corta de unas 200 palabras con un final sorprendente.</string>
     <string name="b402_ws_f3">Adivinanza</string>
     <string name="b402_ws_f3p">Ponme una adivinanza y dime si acierto cuando responda.</string>
-    <string name="b402_ws_open">Abrir el taller</string>
     <string name="b402_ws_card">Guías · benchmark · juegos</string>
     <string name="b402_cmp_update">Actualizar</string>
     <string name="b402_cmp_update_sub">Nueva versión %1$s (%2$s); la anterior ya no funciona, toca Actualizar</string>
@@ -3043,7 +3022,6 @@
     <string name="b701_act_retry">Reintentar descarga</string>
     <string name="b701_act_prompt">Escribe un prompt</string>
     <string name="b701_act_generate">Generar imagen</string>
-    <string name="b701_reuse_title">Modelo original no disponible</string>
     <string name="b701_reuse_model">Esta imagen usó «%1$s», que no está disponible. Se usará «%2$s».</string>
     <string name="b701_reuse_size">El tamaño cambiará de %1$s a %2$s.</string>
     <string name="b701_reuse_diff_title">Algunos ajustes cambiarán</string>
@@ -3153,4 +3131,6 @@
     <string name="r402_n1">Los chats de incógnito ya no leen ni escriben la memoria a largo plazo, y lo dicho en un rol no se guarda como hecho</string>
     <string name="r402_n2">Números de DNI y de tarjeta, códigos, contraseñas y claves nunca se guardan en la memoria; el control del móvil pregunta antes de escribirlos</string>
     <string name="r402_n3">El agente es más difícil de engañar: ignora instrucciones ocultas en páginas, pregunta antes de enlaces y descargas raros y te deja las páginas de pago</string>
+    <string name="r402_regen_here">Regenerar desde aquí</string>
+    <string name="r402_n4">También puedes regenerar respuestas intermedias: toca ⋯ debajo y elige «Regenerar desde aquí»; la conversación anterior queda como versión previa</string>
 </resources>

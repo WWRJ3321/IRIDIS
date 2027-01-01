@@ -1071,6 +1071,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app), VoiceChatBridge {
     }
 
     /**
+     * 4.0.2（#43）：从中间某条回复重新生成（最后一条仍走 [regenerate]，回复本身多一个版本）。
+     * 前面那条用户消息原样再答一次；原来的回复和后面的对话留在上一个版本里。
+     */
+    fun regenerateAt(assistantId: String) {
+        if (viewingOther() || busy()) return
+        val msgs = conversation.value.messages
+        if (msgs.lastOrNull { it.role == Role.ASSISTANT }?.id == assistantId) { regenerate(); return }
+        val next = MessageVersions.regenerateFrom(msgs, assistantId) ?: return
+        dropLongTaskResume()
+        conversation.update { it.copy(messages = next, updatedAt = System.currentTimeMillis()) }
+        measured.update { it - conversation.value.id }
+        startReply(Requester.CHAT)
+    }
+
+    /**
      * 2.0.x: editing a user message makes a new version of it (the old text and the conversation
      * that followed stay as the previous version, reachable with ‹ ›), then answers the new text.
      */

@@ -730,7 +730,6 @@
     <string name="agent_882d2c">%1$s chunks · cited %2$s times</string>
     <string name="agent_321562">Added %1$s / %2$s files (too large or unreadable ones skipped)</string>
     <string name="agent_b271e4">Index</string>
-    <string name="agent_eb0217">Re-read all files (usually not needed: changes update automatically)\n</string>
     <string name="agent_883acf">Delete \"%1$s\"?</string>
     <string name="agent_0ec9ea">More</string>
     <string name="agent_ae4ece">MCP services</string>
@@ -878,15 +877,10 @@
     <string name="chat_bcf4c8">Memory\u0020</string>
     <string name="chat_4cb9bb">GPU %1$s%% (device)</string>
     <string name="files_b4991b">Can\'t read this folder</string>
-    <string name="files_c4c4af">\u0020items</string>
     <string name="files_1d93c3">Open with another app</string>
     <string name="files_c31f48">Share</string>
-    <string name="files_226b09">Type</string>
     <string name="files_58f966">Size</string>
-    <string name="files_1303e6">Modified</string>
-    <string name="files_4f35e8">Path</string>
     <string name="files_645dbc">Preview</string>
-    <string name="files_d7098f">Open</string>
     <string name="files_9f2ce6">Open in other app</string>
     <string name="files_096449">View</string>
     <string name="files_8a8b89">System</string>
@@ -913,8 +907,6 @@
     <string name="imagegen_153fa6">Select</string>
     <string name="imagegen_86048b">Remove</string>
     <string name="imagegen_c8339f">Size</string>
-    <string name="imagegen_b8656e">In use:\u0020</string>
-    <string name="imagegen_62227c">Will use:\u0020</string>
     <string name="imagegen_28f942">(Not downloaded)</string>
     <string name="imagegen_1563a6">Step %1$s/%2$s</string>
     <string name="imagegen_e8561b">Saved to Gallery/Pictures/IRIDIS</string>
@@ -992,7 +984,6 @@
     <string name="models_dfd0cd">Length</string>
     <string name="models_2c1185">NPU model is fixed at %1$s tokens at compile time</string>
     <string name="models_422a72">Max output length</string>
-    <string name="models_528fa3">Sampling, performance &amp; cache</string>
     <string name="models_42ac9b">Sampling</string>
     <string name="models_c3318e">Performance</string>
     <string name="models_aadb83">Threads</string>
@@ -1535,8 +1526,6 @@
     <string name="data_7d4f8f">Strongest Qwen3.5, needs lots of RAM</string>
     <string name="data_e0fccf">Strongest Gemma, needs 16 GB RAM</string>
     <string name="data_7c8f8e">Lightweight Chinese model</string>
-    <string name="data_eec245">Previous gen, fastest, for low-end devices</string>
-    <string name="data_9b89f0">Previous gen, light for daily use</string>
     <string name="data_9026cb">General realistic style, 512×512</string>
     <string name="data_7c306e">Speech recognition</string>
     <string name="data_8df05e">Offline translation %1$s</string>
@@ -2026,7 +2015,6 @@
     <string name="mem27e_off">Long-term memory is off, nothing was saved</string>
     <string name="mem27e_user">About you</string>
     <string name="mem27e_memory">Remembered</string>
-    <string name="mem27e_saved">Remembered: %1$s (%2$s, used in new chats from now on)</string>
     <string name="mem27e_updated">Updated: %1$s (was: %2$s)</string>
     <string name="mem27e_dup">Already remembered: %1$s</string>
     <string name="mem27e_full">Memory is full (up to %1$d items). Delete some in the memory list first</string>
@@ -2083,7 +2071,6 @@
     <string name="v272_cfg_failed">Import failed: %1$s</string>
     <string name="v272_cfg_bad">Not an IRIDIS settings file</string>
     <string name="v272_cfg_confirm">From IRIDIS %1$s (%2$s), %3$d character cards. Importing overwrites current settings and replaces cards with the same name.</string>
-    <string name="v272_kb_truncated">First %1$d0k characters only · %2$d chunks</string>
     <string name="v272_kb_toolarge">%1$d files exceed the size limit and were not indexed: %2$s</string>
     <string name="v272_kb_skip_title">Some files were not imported</string>
     <string name="v272_kb_skip_big">%1$s: over the %2$d MB limit</string>
@@ -2181,8 +2168,6 @@
     <string name="v31_fl_ov_copy">Copy</string>
     <string name="v31_fl_ov_copied">Copied</string>
     <string name="r5_ig_arrange">Tidy</string>
-    <string name="r5_ig_quality">Quality</string>
-    <string name="r5_ig_negative">Negative</string>
     <string name="b4_gs_download">Get %1$s · %2$s</string>
     <string name="b4_gs_downloading">Downloading %1$s</string>
     <string name="b4_gs_retry">Try again</string>
@@ -2402,7 +2387,6 @@
     <string name="b340_n3">Fixed: adding a reference image to image generation could crash the app as soon as you tapped Generate.</string>
     <string name="b340_n4">When the system keeps closing the app for lack of memory, the error no longer pops up on every launch, and the model isn\'t reloaded automatically right away.</string>
     <string name="b340_n5">Background notifications for downloads, replies and image generation are steadier; tasks that end very quickly no longer crash the app.</string>
-    <string name="v333_vl_purpose">Sees images, thinks first</string>
     <string name="v333_moe_cpu_default">On by default, saves memory</string>
     <string name="b333_n1">Recommended downloads reorganized: one card per model, switch between Q4_0, Q4_K_M, MNN or the official build; added Qwen3-VL, which reasons over images.</string>
     <string name="b333_n2">MoE models now load experts on demand by default, with 8 active experts, to save memory.</string>
@@ -2423,9 +2407,6 @@
     <string name="rm336_add">Add</string>
     <string name="rm336_add_title">Add external model</string>
     <string name="rm336_edit_title">Edit external model</string>
-    <string name="rm336_name">Name</string>
-    <string name="rm336_base">Base URL</string>
-    <string name="rm336_key">API key</string>
     <string name="rm336_key_keep">Leave empty to keep</string>
     <string name="rm336_model">Model name</string>
     <string name="rm336_fetch">Fetch list</string>
@@ -2893,7 +2874,6 @@
     <string name="b402_ws_bench">Benchmark</string>
     <string name="b402_ws_bench_sub">See how fast this phone runs the current model</string>
     <string name="b402_ws_me">About you</string>
-    <string name="b402_ws_device">This phone</string>
     <string name="b402_ws_device_sub">RAM %1$s · free %2$s · battery %3$s</string>
     <string name="b402_ws_model">Current model</string>
     <string name="b402_ws_none">Not loaded</string>
@@ -2918,7 +2898,6 @@
     <string name="b402_ws_f2p">Tell me a short story of about 200 words with a surprising ending.</string>
     <string name="b402_ws_f3">Riddle</string>
     <string name="b402_ws_f3p">Give me a riddle to solve, and tell me if I\'m right after I answer.</string>
-    <string name="b402_ws_open">Open the workshop</string>
     <string name="b402_ws_card">Guides · benchmark · fun</string>
     <string name="b402_cmp_update">Update</string>
     <string name="b402_cmp_update_sub">New version %1$s (%2$s) available; the old one no longer works, tap Update</string>
@@ -3043,7 +3022,6 @@
     <string name="b701_act_retry">Retry download</string>
     <string name="b701_act_prompt">Write a prompt</string>
     <string name="b701_act_generate">Generate image</string>
-    <string name="b701_reuse_title">Original model unavailable</string>
     <string name="b701_reuse_model">This image used “%1$s”, which isn\'t available. “%2$s” will be used instead.</string>
     <string name="b701_reuse_size">Size will change from %1$s to %2$s.</string>
     <string name="b701_reuse_diff_title">Some settings will change</string>
@@ -3153,4 +3131,6 @@
     <string name="r402_n1">Incognito chats no longer read or write long-term memory, and role-play lines aren\'t remembered as facts</string>
     <string name="r402_n2">ID and bank card numbers, codes, passwords and keys are never saved to memory; phone control asks before typing them</string>
     <string name="r402_n3">The agent is harder to trick: it ignores instructions hidden in web pages, asks before odd links and downloads, and hands payment pages to you</string>
+    <string name="r402_regen_here">Regenerate from here</string>
+    <string name="r402_n4">Regenerate any reply, not just the last: tap ⋯ under it and pick \"Regenerate from here\"; the old thread stays as the previous version</string>
 </resources>

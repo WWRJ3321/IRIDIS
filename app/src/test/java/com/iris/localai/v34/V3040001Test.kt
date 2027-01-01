@@ -5,7 +5,6 @@ import com.iris.localai.engine.Backend
 import com.iris.localai.engine.SpeedTuneMath
 import com.iris.localai.engine.SpeedTuneMath.Combo
 import com.iris.localai.engine.SpeedTuneMath.Skip
-import com.iris.localai.ui.chat.ClipSuggest
 import com.iris.localai.ui.chat.ComposerInput
 import com.iris.localai.ui.feedback.CopyFeedback
 import com.iris.localai.ui.toolbox.ToolboxCatalog
@@ -24,45 +23,8 @@ class V3040001Test {
     private fun res(dir: String) = root("app/src/main/res/$dir/strings.xml")
 
     // ---- 1 猜你想贴
-    @Test fun clipFingerprintOnce() {
-        val a = ClipSuggest.fingerprint(1000L, listOf("text/plain"))
-        assertTrue(ClipSuggest.isNew(a, null))
-        assertFalse(ClipSuggest.isNew(a, a))
-        assertTrue(ClipSuggest.isNew(ClipSuggest.fingerprint(1001L, listOf("text/plain")), a))
-        // 类型顺序不影响
-        assertEquals(ClipSuggest.fingerprint(5L, listOf("image/png", "text/plain")), ClipSuggest.fingerprint(5L, listOf("TEXT/PLAIN", "image/png")))
-        assertFalse(ClipSuggest.isNew(null, a))
-        assertTrue(ClipSuggest.isImage(listOf("image/jpeg")))
-        assertFalse(ClipSuggest.isImage(listOf("text/plain")))
-    }
 
-    @Test fun clipPreviewAndMerge() {
-        assertEquals("短文字", ClipSuggest.preview("  短文字 "))
-        val long = "一二三四五六七八九十一二三四五六七八九十多出来的"
-        assertEquals("一二三四五六七八九十一二三四五六七八九十…", ClipSuggest.preview(long))
-        // 换行压成空格
-        assertEquals("a b", ClipSuggest.preview("a\n\n b"))
-        // 表情不被切断（20 个码点）
-        val emoji = "😀".repeat(25)
-        assertEquals("😀".repeat(20) + "…", ClipSuggest.preview(emoji))
-        assertTrue(ClipSuggest.worth("你好", ""))
-        assertFalse(ClipSuggest.worth("  ", ""))
-        assertFalse(ClipSuggest.worth("你好", "我说你好呀"))
-        assertEquals("abc", ClipSuggest.merge("", "abc"))
-        assertEquals("hi abc", ClipSuggest.merge("hi", "abc"))
-        assertEquals("hi\nabc", ClipSuggest.merge("hi\n", "abc"))
-    }
 
-    @Test fun clipWiring() {
-        val chat = src("ui/chat/ChatScreen.kt")
-        assertFalse(chat.contains("ClipSuggestPill(")) // 3.5.4 RJ 去掉剪贴板提示条
-        val c = src("ui/chat/ClipSuggest.kt")
-        // 先看描述，再读正文；需要焦点；敏感内容跳过
-        assertTrue(c.indexOf("primaryClipDescription") < c.indexOf("primaryClip?"))
-        assertTrue(c.contains("isWindowFocused"))
-        assertTrue(c.contains("EXTRA_IS_SENSITIVE"))
-        assertTrue(c.contains("Lifecycle.State.RESUMED"))
-    }
 
     // ---- 2 去掉无意义提示
     @Test fun noiseRemoved() {

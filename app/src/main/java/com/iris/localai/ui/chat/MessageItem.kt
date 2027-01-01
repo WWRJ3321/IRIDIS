@@ -394,6 +394,8 @@ private fun ActionRow(
             Box {
                 PressableIcon(IrisIcons.More, ActionRowText.MORE, size = btn, iconSize = iconSize, tint = c.glyph) { overflow = true }
                 IrisMenu(overflow, { overflow = false }) {
+                    // 4.0.2（#43）：不是最后一条时，「从这里重新生成」收在 ⋯ 里（最后一条外面已有按钮）
+                    if (!isLast) IrisMenuItem(I18n.s(R.string.r402_regen_here), IrisIcons.Reload) { overflow = false; onRegenerate() }
                     // translate the answer (thinking excluded), shown under the reply.
                     if (answer.isNotBlank()) IrisMenuItem(TranslateText.TRANSLATE, IrisIcons.Translate) { overflow = false; translator.translateMessage(message.id, answer) }
                     // 3.3.5：全屏选择文本（拖到边缘自动滚动，适合大段选中）

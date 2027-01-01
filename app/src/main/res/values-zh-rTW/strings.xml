@@ -730,7 +730,6 @@
     <string name="agent_882d2c">%1$s 段 · 引用 %2$s 次</string>
     <string name="agent_321562">已新增 %1$s / %2$s 個檔案（過大或無法讀取的已跳過）</string>
     <string name="agent_b271e4">索引</string>
-    <string name="agent_eb0217">重新讀取全部檔案（一般不需要：檔案變化會自動更新）\n</string>
     <string name="agent_883acf">刪除「%1$s」？</string>
     <string name="agent_0ec9ea">更多</string>
     <string name="agent_ae4ece">MCP 服務</string>
@@ -878,15 +877,10 @@
     <string name="chat_bcf4c8">記憶體\u0020</string>
     <string name="chat_4cb9bb">GPU %1$s%%（整機）</string>
     <string name="files_b4991b">無法讀取這個資料夾</string>
-    <string name="files_c4c4af">\u0020項</string>
     <string name="files_1d93c3">用其他應用開啟</string>
     <string name="files_c31f48">分享</string>
-    <string name="files_226b09">型別</string>
     <string name="files_58f966">大小</string>
-    <string name="files_1303e6">修改時間</string>
-    <string name="files_4f35e8">路徑</string>
     <string name="files_645dbc">預覽</string>
-    <string name="files_d7098f">開啟</string>
     <string name="files_9f2ce6">其他應用開啟</string>
     <string name="files_096449">查看</string>
     <string name="files_8a8b89">系統</string>
@@ -913,8 +907,6 @@
     <string name="imagegen_153fa6">選擇</string>
     <string name="imagegen_86048b">移除</string>
     <string name="imagegen_c8339f">尺寸</string>
-    <string name="imagegen_b8656e">正在用：</string>
-    <string name="imagegen_62227c">將使用：</string>
     <string name="imagegen_28f942">（未下載）</string>
     <string name="imagegen_1563a6">第 %1$s/%2$s 步</string>
     <string name="imagegen_e8561b">已儲存到 相簿/Pictures/IRIDIS</string>
@@ -992,7 +984,6 @@
     <string name="models_dfd0cd">長度</string>
     <string name="models_2c1185">NPU 模型編譯時固定為 %1$s tokens</string>
     <string name="models_422a72">最大生成長度</string>
-    <string name="models_528fa3">取樣、效能與快取</string>
     <string name="models_42ac9b">取樣</string>
     <string name="models_c3318e">效能</string>
     <string name="models_aadb83">執行緒數</string>
@@ -1535,8 +1526,6 @@
     <string name="data_7d4f8f">最強的 Qwen3.5，需要大記憶體</string>
     <string name="data_e0fccf">最強的 Gemma，需要 16 GB 記憶體</string>
     <string name="data_7c8f8e">輕量中文模型</string>
-    <string name="data_eec245">上一代，最快，適合低配</string>
-    <string name="data_9b89f0">上一代，輕快日常</string>
     <string name="data_9026cb">通用寫實風格，512×512</string>
     <string name="data_7c306e">語音辨識</string>
     <string name="data_8df05e">離線翻譯 %1$s</string>
@@ -2026,7 +2015,6 @@
     <string name="mem27e_off">長期記憶已關閉，沒有儲存</string>
     <string name="mem27e_user">關於你</string>
     <string name="mem27e_memory">記住的事</string>
-    <string name="mem27e_saved">已記住：%1$s（「%2$s」，之後的新對話都會參考）</string>
     <string name="mem27e_updated">已更新：%1$s（原：%2$s）</string>
     <string name="mem27e_dup">這條已經記過了：%1$s</string>
     <string name="mem27e_full">記憶已滿（最多 %1$d 條），請先在記憶列表裡刪掉一些</string>
@@ -2083,7 +2071,6 @@
     <string name="v272_cfg_failed">匯入失敗：%1$s</string>
     <string name="v272_cfg_bad">不是 IRIDIS 設定檔</string>
     <string name="v272_cfg_confirm">來自 IRIDIS %1$s（%2$s），含 %3$d 張角色卡。匯入會覆蓋目前設定，同名角色卡會被取代。</string>
-    <string name="v272_kb_truncated">只收錄前 %1$d 萬字 · %2$d 段</string>
     <string name="v272_kb_toolarge">%1$d 個檔案超過大小上限，未收錄：%2$s</string>
     <string name="v272_kb_skip_title">有檔案沒有匯入</string>
     <string name="v272_kb_skip_big">%1$s：超過 %2$d MB 上限</string>
@@ -2181,8 +2168,6 @@
     <string name="v31_fl_ov_copy">複製譯文</string>
     <string name="v31_fl_ov_copied">已複製</string>
     <string name="r5_ig_arrange">整理</string>
-    <string name="r5_ig_quality">畫質詞</string>
-    <string name="r5_ig_negative">負面詞</string>
     <string name="b4_gs_download">下載 %1$s · %2$s</string>
     <string name="b4_gs_downloading">正在下載 %1$s</string>
     <string name="b4_gs_retry">重新載入</string>
@@ -2402,7 +2387,6 @@
     <string name="b340_n3">修復：生圖時加了參考圖，有時一點生成應用就閃退。</string>
     <string name="b340_n4">記憶體不夠被系統連續關掉時，不再每次打開都彈錯誤，也不會一打開又自動載入模型。</string>
     <string name="b340_n5">下載、生成、生圖時的背景通知更穩，很快結束的任務不會再讓應用閃退。</string>
-    <string name="v333_vl_purpose">能看圖，先想再答</string>
     <string name="v333_moe_cpu_default">預設開啟，省記憶體</string>
     <string name="b333_n1">下載推薦重新整理：每個模型一張卡，可以切換 Q4_0、Q4_K_M、MNN 或官方版；新增能看圖推理的 Qwen3-VL。</string>
     <string name="b333_n2">MoE 模型預設開啟「專家按需載入」，啟用專家數預設 8，更省記憶體。</string>
@@ -2423,9 +2407,6 @@
     <string name="rm336_add">新增</string>
     <string name="rm336_add_title">新增外部模型</string>
     <string name="rm336_edit_title">編輯外部模型</string>
-    <string name="rm336_name">名稱</string>
-    <string name="rm336_base">位址（Base URL）</string>
-    <string name="rm336_key">金鑰（API Key）</string>
     <string name="rm336_key_keep">留空則不變</string>
     <string name="rm336_model">模型名稱</string>
     <string name="rm336_fetch">取得清單</string>
@@ -2893,7 +2874,6 @@
     <string name="b402_ws_bench">跑分</string>
     <string name="b402_ws_bench_sub">看看這臺手機用當前模型每秒能寫幾個字</string>
     <string name="b402_ws_me">個人資訊</string>
-    <string name="b402_ws_device">這臺手機</string>
     <string name="b402_ws_device_sub">記憶體 %1$s · 可用空間 %2$s · 電池 %3$s</string>
     <string name="b402_ws_model">當前模型</string>
     <string name="b402_ws_none">還沒載入</string>
@@ -2918,7 +2898,6 @@
     <string name="b402_ws_f2p">講一個 300 字左右、結尾出人意料的小故事。</string>
     <string name="b402_ws_f3">猜謎</string>
     <string name="b402_ws_f3p">出一個謎語讓我猜，等我回答後再告訴我對不對。</string>
-    <string name="b402_ws_open">開啟工坊</string>
     <string name="b402_ws_card">教程 · 跑分 · 好玩的</string>
     <string name="b402_cmp_update">更新</string>
     <string name="b402_cmp_update_sub">有新版本 %1$s（%2$s），舊版已不能用，點更新</string>
@@ -3043,7 +3022,6 @@
     <string name="b701_act_retry">重試下載</string>
     <string name="b701_act_prompt">填寫提示詞</string>
     <string name="b701_act_generate">生成圖片</string>
-    <string name="b701_reuse_title">原模型不可用</string>
     <string name="b701_reuse_model">這張圖用的是「%1$s」，現在不可用，將改用「%2$s」。</string>
     <string name="b701_reuse_size">尺寸會從 %1$s 改為 %2$s。</string>
     <string name="b701_reuse_diff_title">參數有變化</string>
@@ -3153,4 +3131,6 @@
     <string name="r402_n1">無痕對話不再讀寫長期記憶，角色扮演裡的話也不會被記成現實</string>
     <string name="r402_n2">身分證、銀行卡、驗證碼、密碼和金鑰不會被記進記憶，手機操作要輸入這些時先問你</string>
     <string name="r402_n3">智慧體更防騙：網頁裡藏的指令不照做，可疑連結和下載先問你；手機操作遇到支付頁交給你</string>
+    <string name="r402_regen_here">從這裡重新生成</string>
+    <string name="r402_n4">中間的回覆也能重新生成：點回覆下面的 ⋯ 選「從這裡重新生成」，原來的對話還在上一個版本裡</string>
 </resources>

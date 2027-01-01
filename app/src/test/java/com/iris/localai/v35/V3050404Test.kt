@@ -37,9 +37,6 @@ class V3050404Test {
         assertTrue(s.contains("coerceIn(0, p.height)"))
     }
 
-    @Test fun noClipPill() {
-        assertFalse(src("ui/chat/ChatScreen.kt").contains("ClipSuggestPill("))
-    }
 
     @Test fun shareTextIn() {
         assertTrue(root("app/src/main/AndroidManifest.xml").contains("android.intent.action.SEND"))

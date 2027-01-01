@@ -870,13 +870,6 @@ object ToolCallParser {
         return if (s.indexOf("</think>", open, ignoreCase = true) >= 0) -1 else open
     }
 
-    /**
-     * the canonical block of a complete call written inside thinking that never closed
-     * ([callEnd] stops the stream right after it), or null. The answer part of such a turn is
-     * empty, so without this the call was neither run nor shown.
-     */
-    @Deprecated("2.2.14: calls inside thinking are never run")
-    fun callInOpenThink(@Suppress("UNUSED_PARAMETER") raw: String): String? = null
 
     private fun k2ThinkEnd(s: String): Int {
         val m = RX_9.findAll(s).lastOrNull() ?: return 0
