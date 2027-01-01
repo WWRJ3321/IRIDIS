@@ -441,6 +441,8 @@ class AgentContainer(context: Context) {
     val undo = UndoStore(java.io.File(context.filesDir, "agent-undo"))
     private val fetcher = HttpWebFetcher()
     val browser by lazy { WebViewBrowser(appContextForTools) }
+    /** 4.0.1 第2包：试运行网页用的窗口（每次新建）。 */
+    private val preview by lazy { WebPreview(appContextForTools) }
     private val appContextForTools: Context = context.applicationContext ?: context
 
     /** phone intents and skills (built-in assets + workspace/skills). */
@@ -573,6 +575,7 @@ class AgentContainer(context: Context) {
         config = configView(),
         vision = vision,
         downloader = downloader,
+        preview = preview,
     )
 
     /**

@@ -128,6 +128,8 @@ class ToolEnv(
     val vision: Boolean = false,
     /** 3.7.1：web(save) 的下载器；null = 不可用。 */
     val downloader: WebDownloader? = null,
+    /** 4.0.1 第2包：写完网页后的自动试运行（null = 不试运行）。 */
+    val preview: PagePreview? = null,
 ) {
     /** 3.7.1 第二包：这次任务里每个文件被 read 了几次（同一个 ToolEnv = 同一次回复），用来提示读到哪了。 */
     internal val reads: MutableMap<String, Int> = java.util.concurrent.ConcurrentHashMap()

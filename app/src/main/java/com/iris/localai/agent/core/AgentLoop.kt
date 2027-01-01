@@ -360,6 +360,9 @@ class AgentLoop(
         var echoRetried = false
         var nudged = false
         var toolPushed = false
+        // 4.0.1 第2包：这次写过的网页文件（工作区相对路径）和已经为报错修了几轮
+        val webWritten = ArrayList<String>()
+        var webFixes = 0
         // raw text of each unreadable call attempt (kept in the UI and logged), and the card of attempt 1.
         val failedRaw = ArrayList<String>()
         var retryStep: AgentStep? = null
@@ -370,7 +373,7 @@ class AgentLoop(
             pendingNotes()?.takeIf { it.isNotBlank() }?.let { injectNote(msgs, it) }
             fixed = fit(msgs, fixed)
             val tLlm0 = System.currentTimeMillis()
-            val turn = model.complete(msgs.toList()) { callbacks.onText(AgentCarry.join(carry, ToolCallParser.visibleText(it))) }
+            val turn = model.complete(msgs.toList()) { callbacks.onText(liveText(it)) }
             android.util.Log.i(AGENT_TAG, "step $calls: llm=${System.currentTimeMillis() - tLlm0}ms msgs=${msgs.size} prompt~${msgs.sumOf { it.content.length / 4 }}tok raw=\"${turn.text.take(500).replace('\n', ' ')}\"")
             if (turn.error != null) return AgentOutcome(turn.text, steps.toList(), AgentStop.ERROR, turn.error)
             // a call written inside unfinished thinking (the stream is cut right after it, so
@@ -425,9 +428,26 @@ class AgentLoop(
                                 transcript = msgs + PromptMessage(PromptMessage.ASSISTANT, answerOf(text).trim()))
                         }
                     }
+                    // 4.0.1 第2包「干完要验收」：写过网页就先试运行；有报错交回模型修（最多 WebVerify.MAX_FIXES 轮）
+                    var left = ""
+                    if (clean.isNotBlank()) when (val v = verifyWeb(webWritten, webFixes < WebVerify.MAX_FIXES)) {
+                        null -> {}
+                        else -> {
+                            val (entry, report, step) = v
+                            if (report.errors.isNotEmpty() && webFixes < WebVerify.MAX_FIXES) {
+                                webFixes++
+                                update(step.copy(lead = AgentCarry.join(carry, ToolCallParser.visibleText(turn.text)).trim()))
+                                carry = ""; callbacks.onText("")
+                                msgs += PromptMessage(PromptMessage.ASSISTANT, clean)
+                                msgs += PromptMessage(PromptMessage.USER, WebVerify.fixPrompt(entry, report))
+                                continue
+                            }
+                            if (report.errors.isNotEmpty()) left = WebVerify.leftNote(entry, report)
+                        }
+                    }
                     val kept = carry.trim(); carry = ""
-                    return AgentOutcome(AgentCarry.join(kept, ToolCallParser.stripCalls(ToolRollup.stripEcho(turn.text))), steps.toList(), AgentStop.DONE,
-                        transcript = msgs + PromptMessage(PromptMessage.ASSISTANT, AgentCarry.join(kept, clean)))
+                    return AgentOutcome(AgentCarry.join(kept, ToolCallParser.stripCalls(ToolRollup.stripEcho(turn.text))) + left, steps.toList(), AgentStop.DONE,
+                        transcript = msgs + PromptMessage(PromptMessage.ASSISTANT, AgentCarry.join(kept, clean) + left))
                 }
                 is ParsedReply.Malformed -> {
                     failedRaw += turn.text
@@ -548,6 +568,7 @@ class AgentLoop(
                             status = if (result.ok) StepStatus.OK else StepStatus.ERROR
                             android.util.Log.i(AGENT_TAG, "step $calls: tool=${call.name} ok=${result.ok} ${System.currentTimeMillis() - stepStart}ms")
                             if (result.ok && tool.risk in CHANGES) callbacks.onWorkspaceChanged()
+                            if (result.ok && call.name in WebVerify.WRITE_NAMES) noteWebWrite(call.args, webWritten)
                             if (result.ok && tool.risk == ToolRisk.MEMORY) callbacks.onMemoryChanged()
                         }
                     }
@@ -631,6 +652,54 @@ class AgentLoop(
     private fun logRaw(attempt: Int, error: String, raw: String) {
         android.util.Log.w(AGENT_TAG, "unreadable call attempt $attempt ($error), raw ${raw.length} chars:")
         raw.chunked(3000).forEachIndexed { i, c -> android.util.Log.w(AGENT_TAG, "raw[$attempt.$i] $c") }
+    }
+
+    /** 流式时显示的文字：被藏起来的写文件调用换成「正在写 x · 第 N 行…」（4.0.1 第2包，以前看着像卡住）。 */
+    private fun liveText(raw: String): String {
+        val visible = ToolCallParser.visibleText(raw)
+        val shown = AgentCarry.join(carry, visible)
+        if (visible.length >= raw.length || !raw.startsWith(visible)) return shown
+        val p = WriteProgress.of(raw.substring(visible.length)) ?: return shown
+        return if (shown.isBlank()) p else shown.trimEnd() + "\n\n" + p
+    }
+
+    private fun noteWebWrite(args: kotlinx.serialization.json.JsonObject, into: MutableList<String>) {
+        val path = Args.str(args, "path", "file", "file_path", "filename") ?: return
+        val rel = runCatching { env.sandbox.relative(env.sandbox.resolve(path)) }.getOrNull() ?: return
+        if (WebVerify.isWebFile(rel)) { into.remove(rel); into += rel }
+    }
+
+    /**
+     * 试运行这次写过的网页（没有 [ToolEnv.preview]、没写网页、找不到入口页 = null）。清空 [written]。
+     * [fixing]：有报错时还会交回模型修（卡片写「修复中」）。
+     */
+    private suspend fun verifyWeb(written: MutableList<String>, fixing: Boolean): Triple<String, PreviewReport, AgentStep>? {
+        val pv = env.preview ?: return null
+        if (written.isEmpty()) return null
+        val entry = WebVerify.entryFor(written.toList()) { p -> runCatching { env.sandbox.resolve(p).isFile }.getOrDefault(false) }
+        written.clear()
+        entry ?: return null
+        // 不用 publish：正在流出的回答留在屏幕上，卡片出现在它上面
+        var step = AgentStep(tool = WebVerify.STEP_TOOL, title = "试运行 $entry", result = "试运行中…")
+        steps += step; callbacks.onSteps(steps.toList())
+        var report: PreviewReport? = null
+        var failed: String? = null
+        runTool {
+            try { report = pv.check(env.sandbox.resolve(entry), env.sandbox.root) } catch (e: CancellationException) { throw e } catch (t: Throwable) { failed = t.message ?: t.javaClass.simpleName }
+            ToolResult(true, "", "")
+        }
+        val r = report
+        if (r == null) {
+            android.util.Log.w(AGENT_TAG, "preview $entry failed: $failed")
+            update(step.copy(result = "没能试运行", status = StepStatus.ERROR, detail = failed.orEmpty()))
+            return null
+        }
+        android.util.Log.i(AGENT_TAG, "preview $entry: loaded=${r.loaded} errors=${r.errors.size}")
+        step = step.copy(result = WebVerify.summary(r, fixing), status = if (r.errors.isEmpty()) StepStatus.OK else StepStatus.ERROR, detail = WebVerify.detail(entry, r),
+            // 交付时卡片上带文件卡（打开 = 全屏预览）；还要交回去修时不带
+            files = if (r.errors.isEmpty() || !fixing) listOf(entry) else emptyList())
+        update(step)
+        return Triple(entry, r, step)
     }
 
     private fun publish(s: AgentStep) {
