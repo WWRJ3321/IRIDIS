@@ -2,6 +2,7 @@ package com.iris.localai.v30
 
 import com.iris.localai.data.UpdateNotes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -66,7 +67,7 @@ class V301Test {
         assertTrue(!s.contains("I18n.s(R.string.v250_style) + \" · \""))
         assertTrue(s.contains("SectionTitle(I18n.s(R.string.v250_style))"))
         assertTrue(s.contains("I18n.s(R.string.b301_mode), icon = IrisIcons.Contrast"))
-        assertTrue(s.contains("icon = IrisIcons.Island"))
+        assertFalse(s.contains("s.dynamicIsland")) // 4.0.3 灵动岛已去掉
         assertTrue(src("ui/settings/AppearanceTheme.kt").contains("icon = IrisIcons.Palette"))
     }
 

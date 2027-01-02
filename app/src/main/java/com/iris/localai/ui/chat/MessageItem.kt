@@ -431,6 +431,7 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
             if (ThinkFold.shouldFold(autoFold, streaming, answerStarted)) expanded = false
         }
     }
+    var full by rememberSaveable { mutableStateOf(false) }
     val reduce = LocalReduceMotion.current
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, if (reduce) snap() else IrisMotion.standard(), label = "thinkArrow")
     val thinking by remember(inProgress) { derivedStateOf { inProgress() } }
@@ -483,9 +484,29 @@ private fun ThinkingBlock(text: () -> String, inProgress: () -> Boolean, streami
         // 是展开 / 收起发卡的主因）；收起到底后不再组合正文（ScrollSafeFold 的 present）。
         ScrollSafeFold(visible = expanded && (hasText || (streaming && thinking)), tweenMs = com.iris.localai.ui.components.FoldMotion.THINK_MS) {
             val line = c.outline
+            // 4.0.3 半折叠（RJ）：思考进行中只露最后几行、顶部渐隐、自动跟到底；点正文看全部
+            val peek = ThinkPeek.active(streaming, thinking, full)
+            val peekStyle = IrisType.secondary.copy(lineHeight = IrisType.message.lineHeight.times(0.88f)).chatScaled()
+            val peekH = with(androidx.compose.ui.platform.LocalDensity.current) { peekStyle.lineHeight.toDp() } * ThinkPeek.LINES
+            val peekScroll = rememberScrollState()
+            if (peek) androidx.compose.runtime.LaunchedEffect(Unit) {
+                androidx.compose.runtime.snapshotFlow { peekScroll.maxValue }.collect { peekScroll.scrollTo(it) }
+            }
             ThinkingParagraphs(
                 text, animate = streaming && thinking,
                 modifier = Modifier
+                    .then(if (!peek) Modifier else Modifier
+                        .clickable(interactionSource = null, indication = null) { full = true }
+                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            if (peekScroll.value > 0) drawRect(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                            )
+                        }
+                        .heightIn(max = peekH)
+                        .verticalScroll(peekScroll, enabled = false))
                     .padding(start = IrisDimens.space6, top = IrisDimens.space4)
                     .drawBehind {
                         val w = com.iris.localai.ui.theme.IrisStroke.Medium.toPx() // Beta6（U3）：竖线 4 dp → 2 dp 圆头
@@ -862,6 +883,12 @@ private fun KbSourceChips(sources: List<String>, all: List<String> = sources) {
 }
 
 /** 思考自动收起：何时收起。纯函数，单测覆盖。 */
+/** 4.0.3 半折叠思考：进行中只露 [LINES] 行，点开看全部。纯函数，单测。 */
+internal object ThinkPeek {
+    const val LINES = 4
+    fun active(streaming: Boolean, thinking: Boolean, full: Boolean): Boolean = streaming && thinking && !full
+}
+
 internal object ThinkFold {
     fun shouldFold(enabled: Boolean, streaming: Boolean, answerStarted: Boolean): Boolean = enabled && streaming && answerStarted
     /** 3.1.2：思考块初始是否展开——「思考默认折叠」打开时一律收起。 */

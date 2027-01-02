@@ -50,7 +50,7 @@ class V3050801Test {
     @Test fun islandYieldsToTitlePill() {
         val m = src("ui/MainActivity.kt")
         assertTrue(m.contains("TitlePillHost.hidden = pageOwn"))
-        assertTrue(m.contains("if (titlePill) addAll(com.iris.localai.ui.components.TitleLoad.SHOWN)"))
+        assertTrue(!m.contains("ui.island.DynamicIsland(")) // 4.0.3 灵动岛已去掉
         val p = src("ui/components/TitleLoadPill.kt")
         assertTrue(p.contains("object TitlePillHost"))
         assertTrue(p.contains("TaskProgress.requestStop(id)"))

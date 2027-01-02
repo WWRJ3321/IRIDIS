@@ -99,6 +99,6 @@ class V343Test {
         assertFalse(IslandLogic.dot(true, img))
         assertTrue(IslandLogic.GROW_FROM in 0.1f..0.9f)
         val main = root("app/src/main/java/com/iris/localai/ui/MainActivity.kt")
-        assertTrue(main.contains("compact = top == Route.CHAT.name"))
+        assertTrue(!main.contains("ui.island.DynamicIsland(")) // 4.0.3 灵动岛已去掉
     }
 }

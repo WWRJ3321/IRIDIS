@@ -53,7 +53,7 @@ class V3050501Test {
         assertEquals(TitleLoad.State.TITLE, TitleLoad.state(t.copy(phase = TaskProgress.Phase.STOPPED), true))
         assertTrue(src("ui/components/Kit.kt").contains("TitleLoadPill(title"))
         // 加载不再上黑岛（所有页面）
-        assertTrue(src("ui/MainActivity.kt").contains("            add(com.iris.localai.task.TaskProgress.Kind.OTHER)"))
+        assertTrue(!src("ui/MainActivity.kt").contains("ui.island.DynamicIsland(")) // 4.0.3 灵动岛已去掉
     }
 
     @Test fun menuStrip() {

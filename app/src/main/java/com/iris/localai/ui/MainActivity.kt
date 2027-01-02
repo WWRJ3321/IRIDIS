@@ -478,27 +478,7 @@ private fun AppNavigation(chat: ChatViewModel, showTour: Boolean = false, tourSt
         if (top == Route.DOWNLOAD_MODELS.name) add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD)
     }
     androidx.compose.runtime.SideEffect { com.iris.localai.ui.components.TitlePillHost.hidden = pageOwn }
-    val titlePill = com.iris.localai.ui.components.TitlePillHost.shown > 0 && top != Route.CHAT.name
-    com.iris.localai.ui.island.DynamicIsland(
-        enabled = appSettings.dynamicIsland && !tour.active,
-        bottomPad = if (top == Route.CHAT.name) 146f else 16f, // 对话页放在输入框卡片上方
-        compact = top == Route.CHAT.name, // 3.3.1：对话页只显示小进度圆点，不挡消息
-        hidden = buildSet {
-            if (top == Route.IMAGEGEN.name) { add(com.iris.localai.task.TaskProgress.Kind.IMAGE_GEN); add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD) } // 生图页的模型卡片自己显示下载进度
-            if (top == Route.DOWNLOAD_MODELS.name) add(com.iris.localai.task.TaskProgress.Kind.DOWNLOAD)
-            add(com.iris.localai.task.TaskProgress.Kind.OTHER) // 对话页底部已有加载行；3.5.5 其他页由顶上标题胶囊展开显示加载（RJ），不再上黑岛
-            // 3.5.8：有标题胶囊的页面，生图 / 下载也由标题胶囊显示，不再上黑岛
-            if (titlePill) addAll(com.iris.localai.ui.components.TitleLoad.SHOWN)
-        },
-        onOpen = { t ->
-            when (t.kind) {
-                com.iris.localai.task.TaskProgress.Kind.IMAGE_GEN -> push(Route.IMAGEGEN)
-                com.iris.localai.task.TaskProgress.Kind.DOWNLOAD -> push(Route.DOWNLOAD_MODELS)
-                com.iris.localai.task.TaskProgress.Kind.OTHER -> if (t.id == com.iris.localai.task.LoadIsland.ID) stack = listOf(Route.CHAT.name)
-                else -> {}
-            }
-        },
-    )
+    // 4.0.3：应用内灵动岛已去掉（RJ）：对话页有下载条，其他页有标题胶囊
     if (tour.active) TourOverlay(tour, navigate = ::tourNavigate)
     // 4.0.0 Beta2：装着旧版组件时，回到对话页提示一次更新
     if (!tour.active && top == Route.CHAT.name) com.iris.localai.ui.settings.ComponentUpdatePrompt()

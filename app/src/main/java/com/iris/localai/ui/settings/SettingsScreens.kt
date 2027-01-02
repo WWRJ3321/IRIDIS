@@ -1348,7 +1348,6 @@ fun AppearancePage(vm: SettingsViewModel, onBack: () -> Unit) {
             // 3.7.4：「更多」——不常用的界面小玩意（灵动岛、闲言碎语、太阳系、经典输入框），放在外观页底部（#36 改编）。
             SectionTitle(I18n.s(R.string.b374_more))
             SettingsGroup {
-                SwitchRow(I18n.s(R.string.v30_island), s.dynamicIsland, icon = IrisIcons.Island) { on -> vm.update { it.copy(dynamicIsland = on) } }
                 Divider()
                 SwitchRow(I18n.s(R.string.v30_quips), s.idleQuips, icon = IrisIcons.Spark) { on -> vm.update { it.copy(idleQuips = on) } }
                 Divider()
