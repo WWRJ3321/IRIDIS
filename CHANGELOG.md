@@ -4,6 +4,7 @@
 
 ## 4.0.3
 
+- 4000303（4.0.3 第3包）：接入 MobiInfer（上海交通大学 IPADS-SAI，v0.5.16.1，Apache-2.0 + 商用附加条款）：不进 APK，首次加载时从其官方 GitHub Release 下载安装包（固定 SHA-256），解出 lib/arm64-v8a 的引擎库到 filesDir/mobi，按依赖顺序 System.load；同名 JNI 外壳 com.mobiinfer.demo.LlamaEngine；MobiEngine（历史不变只提交新一句，否则 fullReset + restoreHistory）；HTP 崩溃标记回退。推荐列表 Qwen4-35B-A3B（魔搭 fengerhu1/…-hexagon-iq2-nl-g16，主干 + 专家 + DFlashSpine 草稿约 23.7 GB），仅骁龙 8 Elite / Gen 5 显示。与 GenieX 同名 libllama.so 互斥，需重启切换。移除 Edge0（libiris_edge0.so、cpp/edge0、build-edge0.sh、ModelFormat.EDGE0 → MOBI）。开源许可页、README、THIRD_PARTY_NOTICES 注明商用须另签。r403_n4。V4000303Test。
 - 4000302（4.0.3 第2包，群友反馈）：① 知识库注入上限 INJECT_SNIPPETS 2→5、INJECT_CHARS 1200→2400（条数仍按相关度自适应，KbBudget 15% 限制不变）。② 智能体+思考：调用写在未闭合 <think> 末尾（流被截停）时照常执行（OpenThinkCall），不再判空回答后催答导致任务中断。r403_n2/n3。V4000302Test。
 - 4000301（4.0.3 第1包）：引擎升级 llama.cpp b13852、MNN 3.6.3。
 

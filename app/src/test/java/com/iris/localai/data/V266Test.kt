@@ -4,7 +4,6 @@ import com.iris.localai.data.ModelSort
 import com.iris.localai.data.RecommendedCatalog
 import com.iris.localai.data.RecommendedCatalog.Section
 import com.iris.localai.data.UpdateNotes
-import com.iris.localai.engine.edge0.Edge0Assets
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -20,7 +19,7 @@ class V266Test {
         assertEquals("Gemma 4", ModelSort.series("Gemma 4 19B REAP（IQ3_XXS）"))
         assertEquals("Gemma 4", ModelSort.series("Gemma 4 E2B"))
         assertEquals("LFM2.5", ModelSort.series("LFM2.5 24B-A2B 无审查（IQ2_XS）"))
-        assertEquals("Edge0", ModelSort.series("Edge0-35B（实验）"))
+        assertEquals("Edge0", ModelSort.series("Edge0-35B（实验）")) // 名字规则仍在，条目 4.0.3 已删
         assertEquals("Nanbeige 4.2", ModelSort.series("Nanbeige 4.2 3B"))
         assertEquals("Qwen3", ModelSort.series("Qwen3 8B"))
         assertEquals("Qwen3.5", ModelSort.series("Qwen3.5 0.8B 推理版"))
@@ -74,7 +73,7 @@ class V266Test {
         // 语音保持原顺序（与语音页一致）
         assertEquals(RecommendedCatalog.ITEMS.filter { it.section == Section.SPEECH }, RecommendedCatalog.section(Section.SPEECH))
         // 跳卡片详情仍按 id，不受排序影响
-        assertNotNull(RecommendedCatalog.byId(Edge0Assets.REPO))
+        assertNotNull(RecommendedCatalog.byId(RecommendedCatalog.MINICPM5_APEX_REPO)) // 4.0.3：Edge0 条目已删
     }
 
 }

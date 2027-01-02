@@ -40,7 +40,7 @@ class V3040504Test {
         assertFalse(EngineCtx.canShrink(ModelFormat.LITERT, Backend.GPU))
         assertFalse(EngineCtx.canShrink(ModelFormat.LITERT, Backend.NPU))
         assertFalse(EngineCtx.canShrink(ModelFormat.QAIRT, Backend.NPU))
-        assertFalse(EngineCtx.canShrink(ModelFormat.EDGE0, Backend.CPU))
+        assertFalse(EngineCtx.canShrink(ModelFormat.MOBI, Backend.NPU))
         // 真的变小才提示
         assertTrue(EngineCtx.cutNotice(ModelFormat.GGUF, Backend.CPU, 16384, 8192))
         assertFalse(EngineCtx.cutNotice(ModelFormat.GGUF, Backend.CPU, 8192, 8192))
@@ -60,7 +60,7 @@ class V3040504Test {
         assertEquals(65536, EngineCtx.effective(ModelFormat.LITERT, Backend.GPU, 65536))
         assertEquals(131072, EngineCtx.effective(ModelFormat.GGUF, Backend.NPU, 524288))
         assertEquals(524288, EngineCtx.effective(ModelFormat.GGUF, Backend.CPU, 524288))
-        assertEquals(4096, EngineCtx.effective(ModelFormat.EDGE0, Backend.CPU, 2048))
+        assertEquals(1024, EngineCtx.effective(ModelFormat.MOBI, Backend.NPU, 512)) // 4.0.3：MobiInfer 1024–16384
         assertEquals(0, EngineCtx.effective(ModelFormat.MNN, Backend.CPU, 0))
         assertTrue(src("engine/EngineManager.kt").contains("EngineCtx.effective(model.format, backend, cfg0.contextLength)"))
         val full = root("app/src/full/java/com/iris/localai/engine/mnn/MnnEngine.kt")

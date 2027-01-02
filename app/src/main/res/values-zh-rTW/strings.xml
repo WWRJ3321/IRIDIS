@@ -1933,17 +1933,6 @@
     <string name="ex263_txt">純文字 (.txt)</string>
     <string name="models264_guide_link">看懂這些術語 ›</string>
     <string name="api264_more">也支援：識圖（image_url）、生圖 /v1/images/generations、朗讀 /v1/audio/speech、轉寫 /v1/audio/transcriptions；/v1/models 含已裝語音模型</string>
-    <string name="e265_unsupported">本機不支援 Edge0：需要 arm64 且 CPU 支援 i8mm（驍龍 8 Gen 2 / 天璣 9200 及以後）</string>
-    <string name="e265_lib_missing">Edge0 引擎庫載入失敗</string>
-    <string name="e265_bad_assets">Edge0 資產目錄無效：%1$s</string>
-    <string name="e265_load_failed">Edge0 載入失敗：%1$s</string>
-    <string name="e265_experimental">實驗</string>
-    <string name="e265_not_loaded">模型未載入</string>
-    <string name="e265_cpu_only">Edge0 只用 CPU</string>
-    <string name="e265_no_shift">Edge0 不支援上下文滑動</string>
-    <string name="e265_full_only">Edge0 需安裝 full 版本</string>
-    <string name="e265_purpose">35B MoE，專家從儲存串流讀取，僅 CPU；實驗</string>
-    <string name="e265_files">整個資產目錄（也可「匯入資料夾」）</string>
     <string name="dl267_speed">測速</string>
     <string name="s267_fold">思考自動收起</string>
     <string name="s267_fold_sub">正文開始時收起思考</string>
@@ -3137,4 +3126,11 @@
     <string name="r402_n5">帶圖片或檔案來問時不再插入知識庫內容，免得回答跑偏；要用知識庫就說「根據我的知識庫」</string>
     <string name="r403_n2">知識庫每次最多引用 5 條（原本固定 2 條），依相關度自動決定</string>
     <string name="r403_n3">智慧體開著思考時，模型在思考裡發起的工具呼叫會照常執行，不再想到一半就停</string>
+    <string name="r403_n4">新引擎 MobiInfer（上海交大）：驍龍 8 Elite 及以上可下載 Qwen4-35B-A3B，用 NPU 執行；首次載入自動下載引擎庫。移除 Edge0</string>
+    <string name="r403_mobi_purpose">上海交大 MobiInfer 引擎，35B MoE 純 NPU；僅驍龍 8 Elite 起、16 GB 記憶體。商用須聯繫原作者授權</string>
+    <string name="r403_mobi_unsupported">MobiInfer 只支援驍龍 8 Elite / 8 Elite Gen 5</string>
+    <string name="r403_mobi_full_only">MobiInfer 需安裝 full 版本</string>
+    <string name="r403_mobi_npu_only">MobiInfer 自動選擇後端</string>
+    <string name="r403_mobi_no_shift">MobiInfer 不支援上下文滑動</string>
+    <string name="r403_mobi_files">整包約 23.7 GB；首次載入另下載引擎庫約 59 MB</string>
 </resources>

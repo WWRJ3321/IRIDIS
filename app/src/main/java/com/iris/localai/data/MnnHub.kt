@@ -2,8 +2,8 @@ package com.iris.localai.data
 
 import com.iris.localai.I18n
 import com.iris.localai.R
-import com.iris.localai.engine.edge0.Edge0Assets
-import com.iris.localai.engine.edge0.Edge0Support
+import com.iris.localai.engine.mobi.MobiAssets
+import com.iris.localai.engine.mobi.MobiSupport
 import com.iris.localai.util.HintLog
 import com.iris.localai.util.io.ParallelDownload
 import android.os.StatFs
@@ -93,21 +93,21 @@ class MnnHub(private val repo: ModelRepository) {
                 val hit = all.firstOrNull { it.type == "file" && it.path == file } ?: throw IOException(I18n.s(R.string.mtk244_file_missing, file, repoId))
                 return@withContext downloadSingle(order, repoId, hit.path, hit.size)
             }
-            // an Edge0 asset repo — the whole folder (each file chunked + sha256), only on i8mm phones.
-            val edge0 = Edge0Assets.isFileSet(all.filter { it.type == "file" && '/' !in it.path }.map { it.path }.toSet())
-            if (edge0 && !Edge0Support.deviceOk()) throw IOException(I18n.s(R.string.e265_unsupported))
+            // 4.0.3：MobiInfer 整包（主干 + 专家目录 + 草稿），只在骁龙 8 Elite 起。
+            val mobi = MobiAssets.isFileSet(all.filter { it.type == "file" }.map { it.path }.toSet())
+            if (mobi && !MobiSupport.deviceOk()) throw IOException(I18n.s(R.string.r403_mobi_unsupported))
             // a LiteRT-LM repo (litert-community/…) — download its one generic .litertlm file.
-            if (!edge0) pickLiteRtFile(all.filter { it.type == "file" }.map { it.path to it.size })?.let { (path, size) ->
+            if (!mobi) pickLiteRtFile(all.filter { it.type == "file" }.map { it.path to it.size })?.let { (path, size) ->
                 return@withContext downloadSingle(order, repoId, path, size)
             }
             // a GGUF repo (no MNN set) — download its one Q4 .gguf file.
-            if (!edge0 && !MnnModels.isModelFileSet(all.filter { it.type == "file" && '/' !in it.path }.map { it.path }.toSet())) {
+            if (!mobi && !MnnModels.isModelFileSet(all.filter { it.type == "file" && '/' !in it.path }.map { it.path }.toSet())) {
                 pickGgufFile(all.filter { it.type == "file" }.map { it.path to it.size })?.let { (path, size) ->
                     return@withContext downloadSingle(order, repoId, path, size)
                 }
             }
-            val files = all.filter { it.type == "file" && MnnModels.shouldCopy(it.path) }
-            if (!edge0 && !MnnModels.isModelFileSet(files.filter { '/' !in it.path }.map { it.path }.toSet())) {
+            val files = all.filter { it.type == "file" && (if (mobi) MobiAssets.shouldDownload(it.path) else MnnModels.shouldCopy(it.path)) }
+            if (!mobi && !MnnModels.isModelFileSet(files.filter { '/' !in it.path }.map { it.path }.toSet())) {
                 throw IOException(I18n.s(R.string.data_5f9c4b, repoId))
             }
             val total = files.sumOf { it.size }
@@ -141,7 +141,7 @@ class MnnHub(private val repo: ModelRepository) {
         }
         repo.refresh()
         LocalModel(target.name, target.absolutePath, MnnModels.folderSize(target),
-            if (Edge0Assets.isAssetDir(target)) ModelFormat.EDGE0 else ModelFormat.MNN)
+            if (MobiAssets.isAssetDir(target)) ModelFormat.MOBI else ModelFormat.MNN)
     }
 
     /** One .litertlm file into models/ (resumable through its .part), listed only when complete. */

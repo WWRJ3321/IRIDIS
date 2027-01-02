@@ -12,6 +12,12 @@
     "url": "https://github.com/ggml-org/llama.cpp/tree/785322d17f2d51e5185cf996a1f4e46d87640841"
   },
   {
+    "name": "MobiInfer (SJTU IPADS, downloaded at first use)",
+    "license": "Apache-2.0 + commercial terms",
+    "file": "apache-2.0-mobiinfer.txt",
+    "url": "https://github.com/IPADS-SAI/Mobiinfer-Android/tree/7b4c89a"
+  },
+  {
     "name": "nlohmann/json",
     "license": "MIT",
     "file": "mit-nlohmann-json.txt",

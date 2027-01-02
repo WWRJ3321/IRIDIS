@@ -74,6 +74,8 @@ object DownloadSources {
         listOf("E2B", "E4B", "12B").forEach { put("litert-community/gemma-4-$it-it-litert-lm", MsRepo("litert-community/gemma-4-$it-it-litert-lm")) }
         // gated on Hugging Face (Gemma terms), open on ModelScope; the mt69xx files match HF by size (HF hides the SHA of gated files).
         put("litert-community/Gemma3-1B-IT", MsRepo("litert-community/Gemma3-1B-IT"))
+        // 4.0.3：MobiInfer 整包只在魔搭（官方发布处）。
+        put(com.iris.localai.engine.mobi.MobiAssets.REPO, MsRepo(com.iris.localai.engine.mobi.MobiAssets.REPO))
         listOf("1.7B", "4B").forEach { put("XHToken/Spark-X2.6-$it-GGUF", MsRepo("XHToken/Spark-X2.6-$it-GGUF")) }
         // GGUF twins of the MNN entries — same ids on ModelScope, sizes + SHA-256 checked against HF 2026-11-06.
         (listOf("Qwen3.5-0.8B", "Qwen3.5-2B", "Qwen3.5-4B", "Qwen3.5-9B", "Qwen3-0.6B", "Qwen3-1.7B", "Qwen3-4B", "Qwen3-8B").map { "lmstudio-community/$it-GGUF" } +

@@ -13,8 +13,6 @@ object EngineCtx {
     /** GenieX llama_cpp（GGUF 走 NPU）的上限。 */
     const val GENIEX_GGUF_MAX = 131072
     const val GENIEX_GGUF_MIN = 512
-    /** Edge0 预填块默认 4096，上下文低于它会加载失败（I-024）。 */
-    const val EDGE0_MIN = 4096
     /** 上下文固定在包里的 NPU 模型（QAIRT、LiteRT NPU），加载前读不到，按这个估内存。 */
     const val NPU_FIXED_ESTIMATE = 4096
 
@@ -28,13 +26,13 @@ object EngineCtx {
         fixed(format, backend) -> NPU_FIXED_ESTIMATE
         format == ModelFormat.MNN -> requested.coerceIn(MNN_MIN, MNN_MAX)
         format == ModelFormat.GGUF && backend == Backend.NPU -> requested.coerceIn(GENIEX_GGUF_MIN, GENIEX_GGUF_MAX)
-        format == ModelFormat.EDGE0 -> maxOf(requested, EDGE0_MIN)
+        format == ModelFormat.MOBI -> com.iris.localai.engine.mobi.MobiSupport.context(requested)
         else -> requested
     }
 
     /**
      * 内存不够时能不能缩短这次的上下文：只有 GGUF（llama.cpp / GenieX llama_cpp）和 MNN 真的会变小、又不用重编。
-     * LiteRT GPU 改 maxNumTokens 要重编 GPU 程序（几分钟）；QAIRT、LiteRT NPU 固定；Edge0 下限 4096；外部模型不占内存。
+     * LiteRT GPU 改 maxNumTokens 要重编 GPU 程序（几分钟）；QAIRT、LiteRT NPU 固定；MobiInfer 1024–16384；外部模型不占内存。
      */
     fun canShrink(format: ModelFormat, backend: Backend): Boolean =
         format == ModelFormat.GGUF || format == ModelFormat.MNN

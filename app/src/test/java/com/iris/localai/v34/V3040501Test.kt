@@ -80,15 +80,6 @@ class V3040501Test {
         assertTrue(r.contains("ModelLinks.BACKUP_NAME") && r.contains("ModelLinks.restore(null,"))
     }
 
-    @Test fun edge0ContextNeverBelowPrefillChunk() {
-        val E = com.iris.localai.engine.edge0.Edge0Support
-        org.junit.Assert.assertEquals(4096, E.loadContext(2048))
-        org.junit.Assert.assertEquals(4096, E.loadContext(1))
-        org.junit.Assert.assertEquals(8192, E.loadContext(8192))
-        org.junit.Assert.assertEquals(0, E.loadContext(0))
-        assertTrue(src("engine/edge0/Edge0Engine.kt").contains("Edge0Support.loadContext(config.contextLength)"))
-    }
-
     @Test fun memoryCheckCountsWeightsOnceAndSkipsEdge0() {
         val P = com.iris.localai.engine.load.MemoryPreflight
         val gb = 1024L * 1024 * 1024
@@ -96,7 +87,7 @@ class V3040501Test {
         org.junit.Assert.assertEquals(P.need(qwen, 8192, true), P.need(qwen, 8192, false))
         assertTrue(P.need(qwen, 8192, true) < 10 * gb)
         val em = src("engine/EngineManager.kt")
-        assertTrue(em.contains("if (model.format == ModelFormat.EDGE0) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK"))
+        assertTrue(em.contains("if (model.format == ModelFormat.MOBI) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK"))
         assertTrue(em.contains("EngineCtx.warnOnLoad(v.level == MemoryPreflight.Level.SHORT, settings.current.warnPopups, memConfirmed)")) // 3.4.5 C-06 起经 EngineCtx
     }
 }

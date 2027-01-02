@@ -1933,17 +1933,6 @@
     <string name="ex263_txt">Texto (.txt)</string>
     <string name="models264_guide_link">¿Qué significan estos términos? ›</string>
     <string name="api264_more">También: imágenes en el chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models incluye los modelos de voz instalados</string>
-    <string name="e265_unsupported">Edge0 requiere una CPU arm64 con i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 o posterior)</string>
-    <string name="e265_lib_missing">No se pudo cargar el motor Edge0</string>
-    <string name="e265_bad_assets">Carpeta de recursos Edge0 no válida: %1$s</string>
-    <string name="e265_load_failed">Edge0 no se pudo cargar: %1$s</string>
-    <string name="e265_experimental">experimental</string>
-    <string name="e265_not_loaded">Modelo no cargado</string>
-    <string name="e265_cpu_only">Edge0 solo usa CPU</string>
-    <string name="e265_no_shift">Edge0 no admite desplazamiento de contexto</string>
-    <string name="e265_full_only">Edge0 requiere la versión full</string>
-    <string name="e265_purpose">MoE 35B, expertos en streaming, solo CPU</string>
-    <string name="e265_files">Toda la carpeta de recursos (o Importar carpeta)</string>
     <string name="dl267_speed">Prueba</string>
     <string name="s267_fold">Plegar razonamiento</string>
     <string name="s267_fold_sub">Al empezar la respuesta</string>
@@ -3137,4 +3126,11 @@
     <string name="r402_n5">Las preguntas con imágenes o archivos ya no añaden fragmentos de la base de conocimiento; di «según mi base de conocimiento» para usarla</string>
     <string name="r403_n2">La base de conocimiento cita hasta 5 fragmentos (antes siempre 2), según la relevancia</string>
     <string name="r403_n3">Con el razonamiento activo, las llamadas a herramientas dentro del razonamiento se ejecutan en vez de cortarse a medias</string>
+    <string name="r403_n4">Nuevo motor MobiInfer (SJTU): en Snapdragon 8 Elite o posterior, descarga Qwen4-35B-A3B y ejecútalo en la NPU; el motor se descarga en la primera carga. Edge0 eliminado</string>
+    <string name="r403_mobi_purpose">Motor MobiInfer (SJTU), MoE de 35B en la NPU; solo Snapdragon 8 Elite+ con 16 GB. Uso comercial solo con licencia de los autores</string>
+    <string name="r403_mobi_unsupported">MobiInfer requiere Snapdragon 8 Elite / 8 Elite Gen 5</string>
+    <string name="r403_mobi_full_only">MobiInfer requiere la versión full</string>
+    <string name="r403_mobi_npu_only">MobiInfer elige el backend por sí mismo</string>
+    <string name="r403_mobi_no_shift">MobiInfer no admite desplazamiento de contexto</string>
+    <string name="r403_mobi_files">Unos 23,7 GB; la primera carga descarga además el motor (~59 MB)</string>
 </resources>

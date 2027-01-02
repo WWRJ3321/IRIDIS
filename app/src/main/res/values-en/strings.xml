@@ -1933,17 +1933,6 @@
     <string name="ex263_txt">Plain text (.txt)</string>
     <string name="models264_guide_link">What do these terms mean? ›</string>
     <string name="api264_more">Also: images in chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models lists installed voice models</string>
-    <string name="e265_unsupported">Edge0 needs an arm64 CPU with i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 or newer)</string>
-    <string name="e265_lib_missing">Could not load the Edge0 engine library</string>
-    <string name="e265_bad_assets">Invalid Edge0 asset folder: %1$s</string>
-    <string name="e265_load_failed">Edge0 failed to load: %1$s</string>
-    <string name="e265_experimental">experimental</string>
-    <string name="e265_not_loaded">Model not loaded</string>
-    <string name="e265_cpu_only">Edge0 is CPU only</string>
-    <string name="e265_no_shift">Edge0 has no context shift</string>
-    <string name="e265_full_only">Edge0 needs the full build</string>
-    <string name="e265_purpose">35B MoE, experts streamed, CPU only</string>
-    <string name="e265_files">The whole asset folder (or use Import folder)</string>
     <string name="dl267_speed">Speed test</string>
     <string name="s267_fold">Auto-fold thinking</string>
     <string name="s267_fold_sub">Fold it when the answer starts</string>
@@ -3137,4 +3126,11 @@
     <string name="r402_n5">Questions sent with pictures or files no longer pull in knowledge-base snippets, so answers stay on the attachment; say \"from my knowledge base\" to use it</string>
     <string name="r403_n2">The knowledge base now cites up to 5 snippets (was always 2), chosen by relevance</string>
     <string name="r403_n3">With thinking on, agent tool calls written inside the thinking now run instead of stopping halfway</string>
+    <string name="r403_n4">New engine MobiInfer (SJTU): on Snapdragon 8 Elite and newer, download Qwen4-35B-A3B and run it on the NPU; the engine downloads on first load. Edge0 removed</string>
+    <string name="r403_mobi_purpose">SJTU MobiInfer engine, 35B MoE on the NPU; Snapdragon 8 Elite+ with 16 GB only. Commercial use needs the authors\' licence</string>
+    <string name="r403_mobi_unsupported">MobiInfer needs a Snapdragon 8 Elite / 8 Elite Gen 5</string>
+    <string name="r403_mobi_full_only">MobiInfer needs the full build</string>
+    <string name="r403_mobi_npu_only">MobiInfer picks its backend itself</string>
+    <string name="r403_mobi_no_shift">MobiInfer has no context shift</string>
+    <string name="r403_mobi_files">About 23.7 GB; the first load also downloads the ~59 MB engine</string>
 </resources>

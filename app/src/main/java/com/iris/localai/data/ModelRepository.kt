@@ -2,8 +2,8 @@ package com.iris.localai.data
 
 import com.iris.localai.I18n
 import com.iris.localai.R
-import com.iris.localai.engine.edge0.Edge0Assets
-import com.iris.localai.engine.edge0.Edge0Support
+import com.iris.localai.engine.mobi.MobiAssets
+import com.iris.localai.engine.mobi.MobiSupport
 import com.iris.localai.engine.geniex.QairtBundle
 import com.iris.localai.knowledge.KbEmbedModels
 import android.content.Context
@@ -105,8 +105,8 @@ class ModelRepository(private val context: Context) {
 
     /** a GGUF model folder (main .gguf + optional mmproj*.gguf) lists its main(s); everything else as [entryOf]. */
     private fun entriesOf(f: File, mnn: Boolean): List<LocalModel> {
-        // an Edge0 asset folder holds .gguf files too — never list them as GGUF models.
-        if (f.isDirectory && !f.name.endsWith(PART_SUFFIX) && Edge0Assets.isAssetDir(f)) return listOfNotNull(entryOf(f, mnn))
+        // a MobiInfer folder holds .gguf files too — never list them as GGUF models.
+        if (f.isDirectory && !f.name.endsWith(PART_SUFFIX) && MobiAssets.isAssetDir(f)) return listOfNotNull(entryOf(f, mnn))
         if (f.isDirectory && !f.name.endsWith(PART_SUFFIX) && !f.name.startsWith(".") && ModelFormat.GGUF in EngineFactory.supportedFormats) {
             val names = f.list().orEmpty().toList()
             if (!(mnn && MnnModels.isModelDir(f))) {
@@ -121,8 +121,8 @@ class ModelRepository(private val context: Context) {
         if (f.name.endsWith(PART_SUFFIX) || f.name.startsWith(".")) return null
         if (f.isDirectory) {
             if (mnn && MnnModels.isModelDir(f)) return LocalModel(f.name, f.absolutePath, MnnModels.folderSize(f), ModelFormat.MNN)
-            if (ModelFormat.EDGE0 in EngineFactory.supportedFormats && Edge0Assets.isAssetDir(f))
-                return LocalModel(f.name, f.absolutePath, MnnModels.folderSize(f), ModelFormat.EDGE0)
+            if (ModelFormat.MOBI in EngineFactory.supportedFormats && MobiAssets.isAssetDir(f))
+                return LocalModel(f.name, f.absolutePath, MnnModels.folderSize(f), ModelFormat.MOBI)
             // Qualcomm AI Hub QAIRT bundle folders (GenieX, full flavour).
             if (ModelFormat.QAIRT in EngineFactory.supportedFormats &&
                 QairtBundle.isFileSet(f.list().orEmpty().toSet())
@@ -447,12 +447,12 @@ class ModelRepository(private val context: Context) {
         }
         walk(rootId, "", 0)
         val topNames = entries.filter { '/' !in it.rel }.map { it.rel }.toSet()
-        // 导入 Edge0 资产目录（整个文件夹原样复制）。
-        val edge0 = Edge0Assets.isFileSet(topNames)
-        if (edge0 && ModelFormat.EDGE0 !in EngineFactory.supportedFormats) throw IOException(I18n.s(R.string.e265_full_only))
-        if (edge0 && !Edge0Support.deviceOk()) throw IOException(I18n.s(R.string.e265_unsupported))
+        // 导入 MobiInfer 模型文件夹（整个文件夹原样复制）。
+        val mobi = MobiAssets.isFileSet(entries.map { it.rel })
+        if (mobi && ModelFormat.MOBI !in EngineFactory.supportedFormats) throw IOException(I18n.s(R.string.r403_mobi_full_only))
+        if (mobi && !MobiSupport.deviceOk()) throw IOException(I18n.s(R.string.r403_mobi_unsupported))
         // a folder of GGUF files (main + mmproj) → flat GGUF imports, projector linked.
-        if (!edge0 && !MnnModels.isModelFileSet(topNames) && topNames.any { GgufFolder.isGguf(it) }) {
+        if (!mobi && !MnnModels.isModelFileSet(topNames) && topNames.any { GgufFolder.isGguf(it) }) {
             val ggufEntries = entries.filter { '/' !in it.rel && GgufFolder.isGguf(it.rel) }
             val sniffed = ggufEntries.filter { !isProjectorFile(it.rel) }.filter { e ->
                 runCatching {
@@ -522,9 +522,9 @@ class ModelRepository(private val context: Context) {
             refresh()
             return@withContext find(plan.mains.first()) ?: throw IOException(I18n.s(R.string.mm245_incomplete, plan.mains.first()))
         }
-        if (!edge0 && ModelFormat.MNN !in EngineFactory.supportedFormats) throw IOException(I18n.s(R.string.data_c1bcc7))
+        if (!mobi && ModelFormat.MNN !in EngineFactory.supportedFormats) throw IOException(I18n.s(R.string.data_c1bcc7))
         val folderFormat = when {
-            edge0 -> ModelFormat.EDGE0
+            mobi -> ModelFormat.MOBI
             MnnModels.isModelFileSet(topNames) -> ModelFormat.MNN
             qairt && QairtBundle.isFileSet(topNames) -> ModelFormat.QAIRT
             else -> throw IOException(

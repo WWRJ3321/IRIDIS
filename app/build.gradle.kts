@@ -62,7 +62,7 @@ android {
         applicationId = "com.iridis"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4000302
+        versionCode = 4000303
         versionName = "4.0.3"
 
         ndk { abiFilters += "arm64-v8a" }
@@ -190,11 +190,7 @@ android {
         // Tests read sources/assets by repo-relative paths (app/src/main/...), the same way runtests.sh runs them.
         unitTests.all { test ->
             test.workingDir = rootDir
-            prebuiltNative?.let { dir ->
-                val edge = dir.resolve("arm64-v8a/libiris_edge0.so")
-                test.systemProperty("iris.prebuiltNative", dir.absolutePath)
-                if (edge.isFile) test.inputs.file(edge)
-            }
+            prebuiltNative?.let { dir -> test.systemProperty("iris.prebuiltNative", dir.absolutePath) }
         }
     }
 

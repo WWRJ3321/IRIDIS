@@ -1,6 +1,6 @@
 package com.iris.localai.engine
 
-import com.iris.localai.engine.edge0.Edge0Engine
+import com.iris.localai.engine.mobi.MobiEngine
 import com.iris.localai.engine.litert.QualcommNpuRuntime
 import com.iris.localai.engine.load.*
 import com.iris.localai.engine.resources.*
@@ -19,7 +19,7 @@ import com.iris.localai.engine.mnn.MnnEngine
  * for GGUF (when chosen per model / as the default GGUF engine) and AI Hub QAIRT bundle folders.
  */
 object EngineFactory {
-    val supportedFormats: Set<ModelFormat> = setOf(ModelFormat.GGUF, ModelFormat.LITERT, ModelFormat.MNN, ModelFormat.QAIRT, ModelFormat.EDGE0)
+    val supportedFormats: Set<ModelFormat> = setOf(ModelFormat.GGUF, ModelFormat.LITERT, ModelFormat.MNN, ModelFormat.QAIRT, ModelFormat.MOBI)
 
     // 3.4.6：天玑 NPU 已移除，NPU 只有高通一条路。
     fun npu(context: Context): NpuSupport = QualcommNpuRuntime.get(context)
@@ -32,7 +32,7 @@ object EngineFactory {
         ModelFormat.LITERT -> LiteRtEngine(context)
         ModelFormat.MNN -> MnnEngine(context)
         ModelFormat.QAIRT -> GenieXEngine(context)
-        ModelFormat.EDGE0 -> Edge0Engine()
+        ModelFormat.MOBI -> MobiEngine(context)
         ModelFormat.REMOTE -> com.iris.localai.engine.remote.RemoteEngine(context)
     }
 }

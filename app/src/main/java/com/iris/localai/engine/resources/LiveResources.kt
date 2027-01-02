@@ -60,7 +60,7 @@ object LiveResourcePolicy {
         ModelFormat.MNN -> if (backend == Backend.CPU) LiveApply.LIVE_POLICY else LiveApply.RELOAD
         ModelFormat.LITERT -> LiveApply.RELOAD
         ModelFormat.QAIRT -> LiveApply.NEXT_REPLY
-        ModelFormat.EDGE0 -> LiveApply.RELOAD
+        ModelFormat.MOBI -> LiveApply.RELOAD
         ModelFormat.REMOTE -> LiveApply.NEXT_REPLY
         null -> LiveApply.NEXT_REPLY
     }

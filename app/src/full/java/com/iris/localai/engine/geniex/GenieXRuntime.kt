@@ -165,6 +165,10 @@ class GenieXRuntime private constructor(context: Context) : GenieXSupport {
     /** Loads the runtime into this process once. Throws an IllegalStateException with a Chinese message. */
     fun ensureLoaded(): Unit = synchronized(loadLock) {
         if (loadedFrom != null) return@synchronized
+        // 4.0.3：MobiInfer 也带 libllama.so（同名），已在本进程就不能再载 GenieX。
+        if (com.iris.localai.engine.mobi.MobiRuntime.inProcess()) {
+            throw IllegalStateException("本次已加载过 MobiInfer 引擎（同名库冲突）。请彻底退出 IRIDIS 再打开，然后先加载这个模型")
+        }
         diskState().let { st ->
             if (st !is NpuState.Installed) {
                 _state.value = st

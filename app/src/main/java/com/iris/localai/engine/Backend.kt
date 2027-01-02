@@ -175,10 +175,11 @@ object BackendCapabilities {
                 BackendOption(Backend.GPU, false, "API"),
                 BackendOption(Backend.NPU, false, "API"),
             )
-            ModelFormat.EDGE0 -> listOf(
-                BackendOption(Backend.CPU, true, detail = "armv8.6-a · i8mm"),
-                BackendOption(Backend.GPU, false, I18n.s(R.string.e265_cpu_only)),
-                BackendOption(Backend.NPU, false, I18n.s(R.string.e265_cpu_only)),
+            // MobiInfer 自己选后端（NPU 为主，不行退 GPU/CPU），IRIDIS 只给一个选项。
+            ModelFormat.MOBI -> listOf(
+                BackendOption(Backend.CPU, false, I18n.s(R.string.r403_mobi_npu_only)),
+                BackendOption(Backend.GPU, false, I18n.s(R.string.r403_mobi_npu_only)),
+                BackendOption(Backend.NPU, true, detail = "Hexagon · MobiInfer"),
             )
         }
     }
@@ -195,7 +196,7 @@ object BackendCapabilities {
         )
         ModelFormat.MNN -> EngineFeatures(mmap = true)
         ModelFormat.QAIRT -> GenieXRules.QAIRT_FEATURES
-        ModelFormat.EDGE0 -> EngineFeatures(minP = false, repeatPenalty = false)
+        ModelFormat.MOBI -> EngineFeatures(minP = false, repeatPenalty = false)
         ModelFormat.REMOTE -> EngineFeatures(minP = false, repeatPenalty = false, presenceFrequency = true, seed = true)
     }
 
@@ -205,7 +206,7 @@ object BackendCapabilities {
         ModelFormat.LITERT -> I18n.s(R.string.engine_ee01f1)
         ModelFormat.MNN -> I18n.s(R.string.engine_4d508e)
         ModelFormat.QAIRT -> I18n.s(R.string.engine_c7c233)
-        ModelFormat.EDGE0 -> I18n.s(R.string.e265_no_shift)
+        ModelFormat.MOBI -> I18n.s(R.string.r403_mobi_no_shift)
         ModelFormat.REMOTE -> null
     }
 

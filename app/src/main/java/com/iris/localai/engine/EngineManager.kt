@@ -232,8 +232,8 @@ class EngineManager(
         val cfg = cfg0.copy(contextLength = EngineCtx.effective(model.format, backend, cfg0.contextLength))
         // 3.3.6：外部模型不占本机内存
         if (model.format == ModelFormat.REMOTE) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
-        // 3.4.5：Edge0 边用边从存储读专家，不整个进内存，按文件大小估会把 35B 算成 27 GB，也会误把上下文缩到 4096 以下
-        if (model.format == ModelFormat.EDGE0) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
+        // 3.4.5 / 4.0.3：MobiInfer 边用边从存储调专家，不整个进内存，按文件大小估会把 35B 算成 27 GB，也会误把上下文缩到 4096 以下
+        if (model.format == ModelFormat.MOBI) return MemoryPreflight.Verdict(MemoryPreflight.Level.OK, 0, 0, null) to false
         val mi = android.app.ActivityManager.MemoryInfo()
         appContext.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(mi)
         // the vision projector (mmproj) is loaded too — count it.
@@ -548,7 +548,7 @@ class EngineManager(
                 val (v, moe) = withContext(kotlinx.coroutines.Dispatchers.IO) { memoryPlan(model, cfg, preferred) }
                 moeCpu = moe
                 // 3.4.1：内存明显不够时按可用内存缩短这次的上下文（KV），不再加载后长输出时被系统杀掉
-                // 3.4.5（C-02）：只缩真的能缩、缩了不用重编的引擎（GGUF、MNN）；LiteRT / QAIRT / Edge0 只提示
+                // 3.4.5（C-02）：只缩真的能缩、缩了不用重编的引擎（GGUF、MNN）；LiteRT / QAIRT / MobiInfer 只提示
                 // 3.4.5（C-06）：点了「仍要加载」按原上下文加载
                 if (EngineCtx.shrinkOnLoad(model.format, preferred, moe, memConfirmed) && v.level == MemoryPreflight.Level.SHORT) {
                     val eff = EngineCtx.effective(model.format, preferred, cfg.contextLength)

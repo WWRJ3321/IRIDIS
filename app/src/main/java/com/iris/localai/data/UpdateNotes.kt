@@ -23,6 +23,7 @@ object UpdateNotes {
     val RELEASES: List<Release> = listOf(
         // 4.0.3：引擎升级（llama.cpp b13852、MNN 3.6.3）
         Release("4.0.3", listOf(
+            f(R.string.r403_n4, "新引擎 MobiInfer（上海交大）：骁龙 8 Elite 及以上可下载 Qwen4-35B-A3B，用 NPU 跑；首次加载自动下载引擎库。移除 Edge0"),
             f(R.string.r403_n2, "知识库每次最多引用 5 条（原来固定 2 条），按相关度多少自动决定"),
             f(R.string.r403_n3, "智能体开着思考时，模型在思考里发起的工具调用会照常执行，不再想到一半就停"),
             f(R.string.r403_n1, "引擎升级：llama.cpp b13852、MNN 3.6.3"),

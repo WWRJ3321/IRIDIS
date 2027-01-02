@@ -171,8 +171,8 @@ enum class ModelFormat(val label: String, val extensions: Set<String>) {
     MNN("MNN", emptySet()),
     /** a Qualcomm AI Hub (QAIRT / Genie) bundle folder: genie_config.json + *.bin + tokenizer.json. Run by GenieX, NPU only. */
     QAIRT("GenieX · QAIRT", emptySet()),
-    /** 实验: an Edge0 asset folder (model.json + base/lora/prerouter.gguf + assets.tsv), run by edge0-infer, CPU only. */
-    EDGE0("Edge0", emptySet()),
+    /** 4.0.3：MobiInfer 模型文件夹（models/qwen4-les-hexagon.gguf + experts-htp-tiled/），骁龙 8 Elite 起 NPU。 */
+    MOBI("MobiInfer", emptySet()),
     /** 3.3.6：外部模型（OpenAI 兼容 API），不是文件；条目来自 [com.iris.localai.engine.remote.RemoteProviders]。 */
     REMOTE("API", emptySet());
 
@@ -200,14 +200,14 @@ data class LocalModel(
     val fileDisplayName: String get() = when (format) {
         ModelFormat.MNN -> ModelNames.displayMnn(fileName)
         ModelFormat.QAIRT -> QairtBundle.displayName(fileName)
-        ModelFormat.EDGE0 -> if (fileName.startsWith("Edge0-35B", ignoreCase = true)) "Edge0-35B" else fileName
+        ModelFormat.MOBI -> if (fileName.contains("Qwen4-35B", ignoreCase = true)) "Qwen4-35B-A3B（MobiInfer）" else fileName
         ModelFormat.REMOTE -> fileName.substringAfter('/')
         else -> ModelNames.display(fileName)
     }
     val quantization: String? get() = if (isFolder || format == ModelFormat.REMOTE) null else ModelNames.quantization(fileName)
     /** 3.3.6：外部模型（API）。 */
     val isRemote: Boolean get() = format == ModelFormat.REMOTE
-    val isFolder: Boolean get() = format == ModelFormat.MNN || format == ModelFormat.QAIRT || format == ModelFormat.EDGE0
+    val isFolder: Boolean get() = format == ModelFormat.MNN || format == ModelFormat.QAIRT || format == ModelFormat.MOBI
 }
 
 @Serializable

@@ -67,13 +67,13 @@
 
 # 2.3.0 ③ 本地翻译: JNI entry points of libiris_bergamot.so
 -keep class com.iris.localai.translate.BergamotNative { native <methods>; *; }
-# 2.6.5: Edge0 (libiris_edge0.so) JNI + its stream callback (called by name from native code).
--keep class com.iris.localai.engine.edge0.Edge0Native { native <methods>; *; }
--keep interface com.iris.localai.engine.edge0.Edge0Native$Events { *; }
--keepclassmembers class * implements com.iris.localai.engine.edge0.Edge0Native$Events { void onEvent(int, int, byte[]); }
 
 # 3.1 PdfBox-Android: fonts / filters are looked up by name; JPEG2000 and BouncyCastle are optional.
 -keep class com.tom_roush.** { *; }
 -dontwarn com.gemalto.jp2.**
 -dontwarn org.bouncycastle.**
 -dontwarn com.tom_roush.**
+
+# 4.0.3: MobiInfer JNI（libmobiinfer.so 按类名/方法名绑定，回调 onPrefillProgressFromNative）。
+-keep class com.mobiinfer.demo.LlamaEngine { *; }
+-keep class com.mobiinfer.demo.LlamaEngineKt { *; }

@@ -1933,17 +1933,6 @@
     <string name="ex263_txt">テキスト (.txt)</string>
     <string name="models264_guide_link">用語の意味を見る ›</string>
     <string name="api264_more">対応：画像入力（image_url）、/v1/images/generations、/v1/audio/speech、/v1/audio/transcriptions（/v1/models に音声モデルも表示）</string>
-    <string name="e265_unsupported">Edge0 には i8mm 対応の arm64 CPU が必要です（Snapdragon 8 Gen 2 / Dimensity 9200 以降）</string>
-    <string name="e265_lib_missing">Edge0 エンジンを読み込めません</string>
-    <string name="e265_bad_assets">Edge0 アセットフォルダが無効です：%1$s</string>
-    <string name="e265_load_failed">Edge0 の読み込みに失敗：%1$s</string>
-    <string name="e265_experimental">実験的</string>
-    <string name="e265_not_loaded">モデル未読み込み</string>
-    <string name="e265_cpu_only">Edge0 は CPU のみ</string>
-    <string name="e265_no_shift">Edge0 はコンテキストシフト非対応</string>
-    <string name="e265_full_only">Edge0 は full 版が必要です</string>
-    <string name="e265_purpose">35B MoE・専門家を逐次読込・CPUのみ</string>
-    <string name="e265_files">アセットフォルダ全体（「フォルダを読み込む」も可）</string>
     <string name="dl267_speed">速度測定</string>
     <string name="s267_fold">思考を自動で折りたたむ</string>
     <string name="s267_fold_sub">回答が始まったら折りたたむ</string>
@@ -3137,4 +3126,11 @@
     <string name="r402_n5">画像やファイル付きの質問にはナレッジベースを差し込まず、回答がずれないようにしました。使いたいときは「ナレッジベースから」と伝えてください</string>
     <string name="r403_n2">ナレッジベースの引用を最大 5 件に（以前は常に 2 件）。関連度で自動調整</string>
     <string name="r403_n3">エージェントで思考オン時、思考内のツール呼び出しも実行し、途中で止まらないように</string>
+    <string name="r403_n4">新エンジン MobiInfer（上海交通大学）：Snapdragon 8 Elite 以降で Qwen4-35B-A3B を NPU 実行。初回読み込み時にエンジンを自動取得。Edge0 を削除</string>
+    <string name="r403_mobi_purpose">上海交通大学 MobiInfer エンジン、35B MoE を NPU で実行。Snapdragon 8 Elite 以降・16 GB のみ。商用は作者の許諾が必要</string>
+    <string name="r403_mobi_unsupported">MobiInfer は Snapdragon 8 Elite / 8 Elite Gen 5 のみ対応</string>
+    <string name="r403_mobi_full_only">MobiInfer には full 版が必要です</string>
+    <string name="r403_mobi_npu_only">MobiInfer がバックエンドを自動選択</string>
+    <string name="r403_mobi_no_shift">MobiInfer はコンテキストスライド非対応</string>
+    <string name="r403_mobi_files">約 23.7 GB。初回読み込み時にエンジン（約 59 MB）も取得</string>
 </resources>

@@ -144,7 +144,7 @@ object DownloadText {
         is RecommendedCatalog.Kind.Hub -> when (item.engine) {
             RecommendedCatalog.Engine.MNN -> I18n.s(R.string.models_ddd4f5)
             RecommendedCatalog.Engine.LITERT -> I18n.s(R.string.models_b351da)
-            RecommendedCatalog.Engine.EDGE0 -> I18n.s(R.string.e265_files)
+            RecommendedCatalog.Engine.MOBI -> I18n.s(R.string.r403_mobi_files)
             else -> I18n.s(R.string.models_89d8e3)
         }
         is RecommendedCatalog.Kind.Image -> I18n.s(R.string.models_aa40ac)

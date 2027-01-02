@@ -1933,17 +1933,6 @@
     <string name="ex263_txt">Text (.txt)</string>
     <string name="models264_guide_link">Was bedeuten die Begriffe? ›</string>
     <string name="api264_more">Außerdem: Bilder im Chat (image_url), /v1/images/generations, /v1/audio/speech, /v1/audio/transcriptions; /v1/models listet installierte Sprachmodelle</string>
-    <string name="e265_unsupported">Edge0 braucht eine arm64-CPU mit i8mm (Snapdragon 8 Gen 2 / Dimensity 9200 oder neuer)</string>
-    <string name="e265_lib_missing">Edge0-Engine konnte nicht geladen werden</string>
-    <string name="e265_bad_assets">Ungültiger Edge0-Asset-Ordner: %1$s</string>
-    <string name="e265_load_failed">Edge0 konnte nicht laden: %1$s</string>
-    <string name="e265_experimental">experimentell</string>
-    <string name="e265_not_loaded">Modell nicht geladen</string>
-    <string name="e265_cpu_only">Edge0 nur auf CPU</string>
-    <string name="e265_no_shift">Edge0 ohne Kontextverschiebung</string>
-    <string name="e265_full_only">Edge0 braucht die Full-Version</string>
-    <string name="e265_purpose">35B-MoE, Experten gestreamt, nur CPU</string>
-    <string name="e265_files">Ganzer Asset-Ordner (oder Ordner importieren)</string>
     <string name="dl267_speed">Speedtest</string>
     <string name="s267_fold">Denken automatisch einklappen</string>
     <string name="s267_fold_sub">Einklappen, sobald die Antwort beginnt</string>
@@ -3137,4 +3126,11 @@
     <string name="r402_n5">Fragen mit Bildern oder Dateien ziehen keine Wissensbasis-Ausschnitte mehr heran; sag „aus meiner Wissensbasis“, um sie zu nutzen</string>
     <string name="r403_n2">Die Wissensbasis zitiert jetzt bis zu 5 Ausschnitte (bisher immer 2), je nach Relevanz</string>
     <string name="r403_n3">Bei aktiviertem Denken werden Tool-Aufrufe im Denkteil jetzt ausgeführt, statt auf halbem Weg abzubrechen</string>
+    <string name="r403_n4">Neue Engine MobiInfer (SJTU): ab Snapdragon 8 Elite Qwen4-35B-A3B herunterladen und auf der NPU ausführen; die Engine lädt beim ersten Start. Edge0 entfernt</string>
+    <string name="r403_mobi_purpose">MobiInfer-Engine (SJTU), 35B-MoE auf der NPU; nur Snapdragon 8 Elite+ mit 16 GB. Kommerzielle Nutzung nur mit Lizenz der Autoren</string>
+    <string name="r403_mobi_unsupported">MobiInfer braucht Snapdragon 8 Elite / 8 Elite Gen 5</string>
+    <string name="r403_mobi_full_only">MobiInfer braucht die Full-Version</string>
+    <string name="r403_mobi_npu_only">MobiInfer wählt das Backend selbst</string>
+    <string name="r403_mobi_no_shift">MobiInfer unterstützt kein Kontext-Verschieben</string>
+    <string name="r403_mobi_files">Etwa 23,7 GB; beim ersten Laden zusätzlich ~59 MB Engine</string>
 </resources>

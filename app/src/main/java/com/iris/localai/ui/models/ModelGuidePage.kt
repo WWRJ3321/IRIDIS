@@ -63,7 +63,8 @@ object ModelGuide {
     const val L_LITERT = "litert-community/gemma-4-E2B-it-litert-lm"
     const val L_9B = "unsloth/Qwen3.5-9B-GGUF#Q4_0"
     const val L_SMALL = "taobao-mnn/Qwen3.5-0.8B-MNN"
-    val LINKS: List<String> get() = listOf(L_GGUF, L_MNN, L_LITERT, L_9B, L_SMALL, com.iris.localai.engine.edge0.Edge0Assets.REPO)
+    const val L_MOE = com.iris.localai.data.RecommendedCatalog.MINICPM5_APEX_REPO
+    val LINKS: List<String> get() = listOf(L_GGUF, L_MNN, L_LITERT, L_9B, L_SMALL, L_MOE)
 
     fun chinese(): Boolean = runCatching { I18n.s(R.string.lang_code) }.getOrDefault("zh").startsWith("zh")
 
@@ -125,7 +126,7 @@ object ModelGuide {
         )),
         Section(MOE, "稠密与 MoE", listOf(
             Item("稠密", "每个字所有参数都参与。9B 稠密 = 每字算 90 亿。"),
-            Item("MoE", "混合专家：每个字只用几个专家。A3B、A4B = 激活参数量。", com.iris.localai.engine.edge0.Edge0Assets.REPO),
+            Item("MoE", "混合专家：每个字只用几个专家。A3B、A4B = 激活参数量。", L_MOE),
             Item("经验", "内存看总参数，速度看激活参数：26B-A4B 要装下 26B，速度接近 4B。"),
             Item("专家按需加载", "内存不够时冷门专家留在存储里用到再读：能跑，但慢。"),
         )),
@@ -141,7 +142,7 @@ object ModelGuide {
         Section(PHONE, "手机能跑多大", listOf(
             Item("8 GB", "4B 以内的 Q4，或小 MoE。", L_SMALL),
             Item("12 GB", "7–9B 的 Q4。", L_9B),
-            Item("16 GB 以上", "14B 的 Q4，或 26B-A4B 类 MoE（偏紧）。", com.iris.localai.engine.edge0.Edge0Assets.REPO),
+            Item("16 GB 以上", "14B 的 Q4，或 26B-A4B 类 MoE（偏紧）。", L_MOE),
             Item("速度", "GPU/NPU 比 CPU 快；同内存下 MoE 常比稠密快。先跑「测速」。"),
         )),
     )
@@ -179,7 +180,7 @@ object ModelGuide {
         )),
         Section(MOE, "Dense vs MoE", listOf(
             Item("Dense", "Every parameter runs for every token."),
-            Item("MoE", "Mixture of experts: a few experts per token. A3B / A4B = active params.", com.iris.localai.engine.edge0.Edge0Assets.REPO),
+            Item("MoE", "Mixture of experts: a few experts per token. A3B / A4B = active params.", L_MOE),
             Item("Rule of thumb", "Memory follows total params; speed follows active params."),
             Item("Experts on demand", "Rare experts stay on storage until needed: runs, but slower."),
         )),
@@ -195,7 +196,7 @@ object ModelGuide {
         Section(PHONE, "What fits on a phone", listOf(
             Item("8 GB", "Up to 4B at Q4, or a small MoE.", L_SMALL),
             Item("12 GB", "7–9B at Q4.", L_9B),
-            Item("16 GB+", "14B at Q4, or a 26B-A4B MoE (tight).", com.iris.localai.engine.edge0.Edge0Assets.REPO),
+            Item("16 GB+", "14B at Q4, or a 26B-A4B MoE (tight).", L_MOE),
             Item("Speed", "GPU/NPU beat CPU; MoE often beats dense. Run the benchmark."),
         )),
     )

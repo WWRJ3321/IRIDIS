@@ -2,7 +2,8 @@ package com.iris.localai.data
 
 import com.iris.localai.I18n
 import com.iris.localai.R
-import com.iris.localai.engine.edge0.Edge0Assets
+import com.iris.localai.engine.mobi.MobiAssets
+import com.iris.localai.engine.mobi.MobiSupport
 import com.iris.localai.knowledge.KbEmbedModels
 import com.iris.localai.translate.TranslatePack
 import com.iris.localai.voice.VoiceKind
@@ -16,7 +17,7 @@ import com.iris.localai.voice.VoicePack
  */
 object RecommendedCatalog {
     enum class Section(val title: String) { CHAT(I18n.s(R.string.chat_859362)), FEATURED(I18n.s(R.string.data_6284d9)), IMAGE(I18n.s(R.string.chat_19a9bc)), SPEECH(I18n.s(R.string.settings_48df35)), TRANSLATE(I18n.s(R.string.chat_8b3607)), EMBED(I18n.s(R.string.kb251_embed_section)) }
-    enum class Engine(val label: String) { GGUF("GGUF"), MNN("MNN"), LITERT("LiteRT"), NPU("NPU"), ONNX("ONNX"), BERGAMOT("Bergamot"), EDGE0("Edge0") }
+    enum class Engine(val label: String) { GGUF("GGUF"), MNN("MNN"), LITERT("LiteRT"), NPU("NPU"), ONNX("ONNX"), BERGAMOT("Bergamot"), MOBI("MobiInfer") }
 
     sealed interface Kind {
         /** Whole-repo download through MnnHub.start (MNN folder / LiteRT file / Q4 GGUF picked automatically); 2.4.4: [file] = that one file instead. */
@@ -121,8 +122,8 @@ object RecommendedCatalog {
         return li.repoId != item.repoId
     }
 
-    /** Edge0-35B 资产目录总大小（转换产物 assets.tsv 合计）。 */
-    const val EDGE0_BYTES = 22_000_000_000L
+    /** MobiInfer Qwen4-35B-A3B 整包下载大小（主干 + 专家 + 草稿）。 */
+    const val MOBI_BYTES = MobiAssets.BYTES
     const val NANBEIGE_REPO = "bartowski/Nanbeige_Nanbeige4.2-3B-GGUF"
     /** 3.5.3：南北阁官方 4.3 3B（Apache 2.0，官方只出 Q4_K_M / Q6_K / Q8_0，没有 Q4_0）。 */
     const val NANBEIGE43_REPO = "Nanbeige/Nanbeige4.3-3B-GGUF"
@@ -173,7 +174,7 @@ object RecommendedCatalog {
             "$NANBEIGE43_REPO#Q4_K_M", Section.CHAT, "Nanbeige 4.3 3B", I18n.s(R.string.v255_nanbeige_purpose), 2_793_675_360L, Engine.GGUF,
             Kind.Gguf(NANBEIGE43_REPO, "Nanbeige4.3-3B-Q4_K_M.gguf", 2_793_675_360L, null, 0), false, quant = "Q4_K_M", licence = APACHE, variant = "Q4_K_M",
         ),
-        // MoE：MiniCPM5 一张卡（Q4_0 bartowski / APEX-I-Compact / 官方 LCO），Edge0-35B 一张卡。
+        // MoE：MiniCPM5 一张卡（Q4_0 bartowski / APEX-I-Compact / 官方 LCO），MobiInfer 一张卡（仅 8 Elite 起）。
         Item(
             "$MINICPM5_Q40_REPO#Q4_0", Section.CHAT, MINICPM5_NAME, I18n.s(R.string.b325_minicpm5_purpose),
             MINICPM5_Q40_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_Q40_REPO, "MiniCPM5-15B-A2.5B-Q4_0.gguf", MINICPM5_Q40_BYTES),
@@ -189,15 +190,21 @@ object RecommendedCatalog {
             MINICPM5_LCO_BYTES, Engine.GGUF, Kind.Gguf(MINICPM5_LCO_REPO, MINICPM5_LCO_FILE, MINICPM5_LCO_BYTES, sha256 = MINICPM5_LCO_SHA256),
             quant = "Q3_gud LCO", licence = APACHE, variant = "LCO",
         ),
-        // 实验: Edge0-35B（Qwen3.6-35B-A3B 底座 + LoRA + prerouter，SSD 流式专家，仅 CPU / i8mm）。
-        Item(
-            Edge0Assets.REPO, Section.CHAT, "Edge0-35B（实验）", I18n.s(R.string.e265_purpose),
-            EDGE0_BYTES, Engine.EDGE0, Kind.Hub(Edge0Assets.REPO), quant = "int4", licence = APACHE,
-        ),
         // ---- 特色模型：3.4.6 起没有条目（分区保留，以后要放可直接加） ----
         // ---- 生图 ----
         Item("sd15-qnn", Section.IMAGE, "Stable Diffusion 1.5", I18n.s(R.string.data_9026cb), 709_785_222L, Engine.NPU, Kind.Image("sd15-qnn"), top = true),
-    ) + voiceItems() + translateItems() + KbEmbedModels.catalogItems() // 知识库嵌入模型
+    ) + mobiItems() + voiceItems() + translateItems() + KbEmbedModels.catalogItems() // 知识库嵌入模型
+
+    /**
+     * 4.0.3：MobiInfer（上海交通大学 IPADS）Qwen4-35B-A3B 纯 NPU 整包，只在骁龙 8 Elite / Gen 5 显示。
+     * 许可 Apache-2.0 + 商用附加条款（商用须与原作者签书面协议）。
+     */
+    private fun mobiItems(): List<Item> = if (!MobiSupport.deviceOk()) emptyList() else listOf(
+        Item(
+            MobiAssets.REPO, Section.CHAT, "Qwen4-35B-A3B（MobiInfer · NPU）", I18n.s(R.string.r403_mobi_purpose),
+            MOBI_BYTES, Engine.MOBI, Kind.Hub(MobiAssets.REPO), quant = "IQ2_NL", licence = "Apache-2.0+",
+        ),
+    )
 
     /** 语音: every downloadable voice pack (识别 / 朗读), same order as the 语音 page. */
     private fun voiceItems(): List<Item> = VoicePack.entries.map { p ->
@@ -229,12 +236,10 @@ object RecommendedCatalog {
 
     /**
      * memory the model needs while running, for the 「内存可能不够」 hint. Equals the download size,
-     * except Edge0-35B: its experts stream from storage per token (only the dense trunk + router + a small
-     * expert cache stay resident), so the author's figure is ~3 GB of RAM for the 21.95 GB asset folder
-     * (Edge0 README, not measured on our devices). Only Edge0 is special-cased.
+     * except MobiInfer: its experts are scheduled from storage per layer, resident ≈ its default memory
+     * budget (10.2 GB). Only MobiInfer is special-cased.
      */
-    fun runBytes(item: Item): Long = if (item.engine == Engine.EDGE0) EDGE0_RUN_BYTES else item.sizeBytes
-    const val EDGE0_RUN_BYTES = 3_000_000_000L
+    fun runBytes(item: Item): Long = if (item.engine == Engine.MOBI) MobiAssets.RUN_BYTES else item.sizeBytes
     fun byId(id: String): Item? = ITEMS.firstOrNull { it.id == id }
     fun byRepo(repoId: String): Item? = ITEMS.firstOrNull { it.repoId == repoId }
 

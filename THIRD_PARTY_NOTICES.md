@@ -12,7 +12,6 @@
 | nlohmann/json, cpp-httplib 等 llama.cpp vendor 库 | 随 llama.cpp | MIT | 同上（见 third_party/llama.cpp/licenses） |
 | MNN (alibaba) | master @ 9f097c5，经 scripts/mnn-port-patch.py 修改 | Apache-2.0 | 附许可证；按 Apache-2.0 第 4(b) 条，补丁脚本在每个被修改的文件首行写入 `// Modified by IRIDIS: <改动说明>`（涉及 OpenCLRuntime.cpp、llm.hpp、llm.cpp、omni.cpp、MoEModule.cpp、PipelineModule.cpp） |
 | LiteRT-LM (Google) | 0.18.0 (Maven) | Apache-2.0 | 附许可证与 NOTICE |
-| edge0-infer (Edge0) + 其自带 ggml 0.24.0、nlohmann/json | 0.2.0（2.6.5，libiris_edge0.so） | Apache-2.0 / MIT / MIT | JNI 改编自其 Android 示例 |
 | sherpa-onnx (k2-fsa) | 1.13.8 AAR | Apache-2.0 | 附许可证 |
 | ONNX Runtime（静态链接于 sherpa-onnx） | — | MIT | 保留声明 |
 | Khronos OpenCL 头文件 | app/src/main/cpp/opencl | Apache-2.0 | 保留 CL/LICENSE |
@@ -36,6 +35,11 @@
 | 组件 | 来源 | 许可证 | 义务 / 风险 |
 |---|---|---|---|
 | Qualcomm AI Engine Direct (QNN) 2.50.0：libQnnHtp、libQnnSystem、libQnnHtpV*Stub/Skel | Maven Central `com.qualcomm.qti:qnn-runtime:2.50.0`（repo1.maven.org，备用 maven.aliyun.com 镜像）；仅在用户于 App 内接受 Qualcomm 许可证后、点「安装 NPU 运行库」时下载（full 版） | Qualcomm 专有许可证（非开源） | 不提交进仓库、不打包进 APK；安装前展示许可证并取得用户同意 |
+
+## 运行时下载的引擎（不随源码/APK 分发）
+| 组件 | 版本 | 许可证 | 备注 |
+|---|---|---|---|
+| MobiInfer（上海交通大学 IPADS-SAI，基于 llama.cpp / ggml） | v0.5.16.1（4.0.3 起） | Apache-2.0 + 商用附加条款 | 仅骁龙 8 Elite 及以上；首次使用时从其官方 GitHub Release 下载原生库。商用须与版权方（fengerhu1@sjtu.edu.cn）另签书面协议。IRIDIS 免费、非商用。许可全文见 App 内「开源许可」 |
 
 ## 运行时由用户下载的模型（生图 / 翻译）
 | 模型 | 来源 | 许可证 |
