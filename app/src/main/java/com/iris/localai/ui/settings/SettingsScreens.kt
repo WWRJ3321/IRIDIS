@@ -340,8 +340,8 @@ fun ColumnScope.ModelLoadSettings(vm: SettingsViewModel) {
 
             SectionTitle(I18n.s(R.string.settings_494ef0))
             SettingsGroup {
-                // QAIRT bundles only run on the NPU — nothing to choose.
-                val formats = EngineFactory.supportedFormats.filter { it != ModelFormat.QAIRT }
+                // QAIRT bundles only run on the NPU, MobiInfer picks its own backend (NPU first) — nothing to choose.
+                val formats = EngineFactory.supportedFormats.filter { it != ModelFormat.QAIRT && it != ModelFormat.MOBI }
                 // GGUF on the NPU runs on GenieX; the NPU choice is offered once its runtime is installed.
                 val gxReady = vm.geniex?.state?.collectAsState()?.value is NpuState.Installed
                 formats.forEachIndexed { i, f ->

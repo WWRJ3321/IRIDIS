@@ -199,12 +199,16 @@ object RecommendedCatalog {
      * 4.0.3：MobiInfer（上海交通大学 IPADS）Qwen4-35B-A3B 纯 NPU 整包，只在骁龙 8 Elite / Gen 5 显示。
      * 许可 Apache-2.0 + 商用附加条款（商用须与原作者签书面协议）。
      */
-    private fun mobiItems(): List<Item> = if (!MobiSupport.deviceOk()) emptyList() else listOf(
+    private fun mobiItems(): List<Item> = if (!MobiSupport.deviceOk()) emptyList() else mobiTiers()
+
+    /** 各档精度同一张卡（芯片切换）。纯函数，单测直接调。 */
+    fun mobiTiers(): List<Item> = MobiAssets.TIERS.map { t ->
         Item(
-            MobiAssets.REPO, Section.CHAT, "Qwen4-35B-A3B（MobiInfer · NPU）", I18n.s(R.string.r403_mobi_purpose),
-            MOBI_BYTES, Engine.MOBI, Kind.Hub(MobiAssets.REPO), quant = "IQ2_NL", licence = "Apache-2.0+",
-        ),
-    )
+            t.repo, Section.CHAT, MOBI_NAME, I18n.s(R.string.r403_mobi_purpose),
+            t.bytes, Engine.MOBI, Kind.Hub(t.repo), quant = t.quant, licence = "Apache-2.0+", variant = t.label,
+        )
+    }
+    const val MOBI_NAME = "Qwen4-35B-A3B（MobiInfer · NPU）"
 
     /** 语音: every downloadable voice pack (识别 / 朗读), same order as the 语音 page. */
     private fun voiceItems(): List<Item> = VoicePack.entries.map { p ->

@@ -46,6 +46,15 @@ class V4000303Test {
         assertFalse(MobiAssets.shouldDownload(".gitattributes"))
     }
 
+    @Test fun fiveTiersOneCard() {
+        val items = com.iris.localai.data.RecommendedCatalog.mobiTiers()
+        assertEquals(listOf("HQ2", "Mix23", "HQ3", "HQ4", "HQ5"), items.map { it.variant })
+        assertEquals(1, items.map { it.name }.distinct().size)
+        assertEquals(items.size, items.map { it.id }.distinct().size)
+        items.forEach { assertTrue(it.id, com.iris.localai.data.DownloadSources.modelScopeFor(it.repoId!!) != null) }
+        assertTrue(items.zipWithNext().all { (a, b) -> a.sizeBytes < b.sizeBytes })
+    }
+
     @Test fun turns() {
         val h = listOf(
             PromptMessage("system", "你是助手"), PromptMessage("user", "你好"),
@@ -76,7 +85,8 @@ class V4000303Test {
         assertTrue(any("app/src/main/assets/licenses/apache-2.0-mobiinfer.txt").readText().contains("ADDITIONAL TERMS (COMMERCIAL USE)"))
         assertTrue(any("app/src/main/assets/licenses/index.json").readText().contains("apache-2.0-mobiinfer.txt"))
         assertTrue(any("app/proguard-rules.pro").readText().contains("-keep class com.mobiinfer.demo.LlamaEngine"))
-        assertTrue(src("data/DownloadSources.kt").contains("MobiAssets.REPO"))
+        assertTrue(src("data/DownloadSources.kt").contains("MobiAssets.TIERS"))
+        assertTrue(src("ui/settings/SettingsScreens.kt").contains("it != ModelFormat.QAIRT && it != ModelFormat.MOBI"))
         assertTrue(any("app/src/full/java/com/iris/localai/engine/geniex/GenieXRuntime.kt").readText().contains("MobiRuntime.inProcess()"))
     }
 }
